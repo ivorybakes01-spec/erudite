@@ -47,6 +47,31 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertEqual(modifier, "PAST")
         self.assertEqual(warnings, [])
 
+    def test_unknown_verb_is_preserved_as_lexical_label(self):
+        mrs = FakeMRS()
+        mrs.rels[0] = FakeEP(
+            "_daxed/VBD_u_unknown",
+            {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"},
+        )
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["components"]["predicate"], "DAXED")
+        self.assertEqual(draft["components"]["modifier"], "PAST")
+
+    def test_unknown_noun_is_preserved_as_entity_label(self):
+        mrs = FakeMRS()
+        mrs.rels[1] = FakeEP("_dax/NN_u_unknown", {"ARG0": "x1"})
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["components"]["subject"], "DAX")
+
+    def test_unknown_noun_can_be_object(self):
+        mrs = FakeMRS()
+        mrs.rels[2] = FakeEP("_dax/NN_u_unknown", {"ARG0": "x2"})
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["components"]["object"], "DAX")
+
 
     def test_negation_is_rejected_instead_of_dropped(self):
         mrs = FakeMRS()
