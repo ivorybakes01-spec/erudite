@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from eru.contracts.cbit import CBitInput, PropositionRecord
+from eru.contracts.cbit import CBitInput
 from eru.dev import CBitInput as DeveloperCBitInput
 
 
