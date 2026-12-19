@@ -85,7 +85,7 @@ def imagine_from_cbit(
             if item.get("evidence_id") not in removed_evidence_ids
         ]
 
-    hypothetical = CBitImaginationView.restore(snapshot)
+    hypothetical = interface.restore(snapshot)
     hypothetical.add_evidence(
         assumption_id,
         EvidenceStance.SUPPORTS,
