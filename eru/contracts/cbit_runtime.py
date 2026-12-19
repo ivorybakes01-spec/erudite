@@ -19,12 +19,22 @@ class CBitInspectionView(CBitWorkspaceView, Protocol):
     def inspect(self, proposition_id: Any) -> PropositionRecord: ...
 
 
-class CBitQuestionView(Protocol):
-    """Snapshot operations needed to isolate hypothetical question assumptions."""
+class CBitSnapshotView(Protocol):
+    """Snapshot and restoration operations for isolated reasoning branches."""
 
     def snapshot(self) -> dict[str, Any]: ...
 
-    def restore(self, snapshot: dict[str, Any]) -> CBitQuestionView: ...
+    def restore(self, snapshot: dict[str, Any]) -> Any: ...
+
+
+class CBitQuestionView(CBitWorkspaceView, CBitSnapshotView, Protocol):
+    """Operations needed to run isolated hypothetical CBit questions."""
+
+    def observe(self, value: Any) -> Any: ...
+
+    def add_evidence(self, *args: Any, **kwargs: Any) -> Any: ...
+
+    def infer(self, **kwargs: Any) -> Any: ...
 
 
 class CBitAbductionView(CBitWorkspaceView, Protocol):
@@ -33,7 +43,7 @@ class CBitAbductionView(CBitWorkspaceView, Protocol):
     def abduce(self, proposition_id: Any) -> Any: ...
 
 
-class CBitImaginationView(CBitWorkspaceView, Protocol):
+class CBitImaginationView(CBitWorkspaceView, CBitSnapshotView, Protocol):
     """Operations needed to run and isolate hypothetical CBit scenarios."""
 
     def observe(self, value: Any) -> Any: ...
