@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from eru.dev.interface import DeveloperInterface
+from eru.contracts.cbit_runtime import CBitAbductionView
 from eru.knowledge.core.abduction import AbductiveCandidate
 from eru.knowledge.core.semantic_core import (
     FrequencyQualifier,
@@ -37,7 +37,7 @@ _RESERVED_ROLES = {
 }
 
 
-def parse_abduction_rule(interface: DeveloperInterface, text: str) -> TripleRule:
+def parse_abduction_rule(interface: CBitAbductionView, text: str) -> TripleRule:
     """Parse one explicitly declared single-premise explanation schema.
 
     Example: ``rain-flood (?RAIN HAS_PROPERTY HEAVY) => (?RAIN CAUSES FLOOD)``.
@@ -61,7 +61,7 @@ def parse_abduction_rule(interface: DeveloperInterface, text: str) -> TripleRule
 
 
 def abduce_for_cbit(
-    interface: DeveloperInterface,
+    interface: CBitAbductionView,
     text: str,
 ) -> tuple[tuple[PropositionId, AbductiveCandidate], ...]:
     """Create explanation hypotheses only for directly supported exact outcomes."""
@@ -85,7 +85,7 @@ def abduce_for_cbit(
     return tuple(results)
 
 
-def _parse_pattern(interface: DeveloperInterface, text: str) -> TriplePattern:
+def _parse_pattern(interface: CBitAbductionView, text: str) -> TriplePattern:
     statement = text.strip()
     if not statement.startswith("(") or not statement.endswith(")"):
         raise ValueError("rule patterns must be parenthesized CBit tuples")
@@ -145,7 +145,7 @@ def _parse_pattern(interface: DeveloperInterface, text: str) -> TriplePattern:
     )
 
 
-def _pattern_term(interface: DeveloperInterface, value: str) -> Variable | str:
+def _pattern_term(interface: CBitAbductionView, value: str) -> Variable | str:
     variable = _VARIABLE.fullmatch(value)
     if variable is not None:
         return Variable(variable.group(1))
