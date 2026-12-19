@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from eru.dev.interface import DeveloperInterface, PropositionRecord
+from eru.contracts.cbit import PropositionRecord
+from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.semantic_core import PropositionAssessment
 
 
