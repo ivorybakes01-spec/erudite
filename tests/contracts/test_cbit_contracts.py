@@ -28,9 +28,25 @@ class CBitContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             CBitInput("DOG", "CHASE", " ")
 
+    def test_non_string_required_component_is_rejected_cleanly(self) -> None:
+        with self.assertRaisesRegex(TypeError, "subject must be a string"):
+            CBitInput(None, "CHASE", "CAT")  # type: ignore[arg-type]
+
+    def test_non_string_optional_component_is_rejected_cleanly(self) -> None:
+        with self.assertRaisesRegex(TypeError, "context must be a string or None"):
+            CBitInput("DOG", "CHASE", "CAT", context=42)  # type: ignore[arg-type]
+
     def test_extra_role_and_value_must_be_paired(self) -> None:
         with self.assertRaises(ValueError):
             CBitInput("DOG", "CHASE", "CAT", extra_role="LOCATION")
+
+    def test_extra_proposition_requires_three_nonempty_strings(self) -> None:
+        with self.assertRaises(TypeError):
+            CBitInput(
+                "DOG", "CHASE", "CAT",
+                extra_role="DETAIL",
+                extra_proposition=("CAT", "IS_A", None),  # type: ignore[arg-type]
+            )
 
 
 if __name__ == "__main__":
