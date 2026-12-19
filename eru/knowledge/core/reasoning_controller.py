@@ -6,10 +6,11 @@ from dataclasses import dataclass
 from enum import Enum
 import json
 import re
-from typing import Callable, Protocol
+from typing import TYPE_CHECKING, Callable, Protocol
 from uuid import uuid4
 
-from eru.dev.interface import DeveloperInterface
+if TYPE_CHECKING:
+    from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.adaptation import (
     CorrectionDiagnosisRating,
     ErrorAnalysis,
