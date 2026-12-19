@@ -349,6 +349,69 @@ def candidate_debug_record(result: Any, rank: int, include_dmrs: bool) -> dict[s
     return candidate
 
 
+
+def translate_sentence(
+    sentence: str,
+    *,
+    grammar: str | Path = DEFAULT_GRAMMAR,
+    ace_executable: str | Path = DEFAULT_ACE,
+    include_debug: bool = False,
+    top: int = 5,
+) -> dict[str, Any]:
+    """Translate one sentence through ACE/ERG without invoking the CLI."""
+    if not isinstance(sentence, str) or not sentence.strip():
+        raise ValueError("enter an English sentence")
+    if top < 1:
+        raise ValueError("top must be at least 1")
+    grammar_path = Path(grammar).expanduser()
+    ace_path = Path(ace_executable).expanduser()
+    if not grammar_path.is_file():
+        raise FileNotFoundError(f"ERG grammar file not found: {grammar_path}")
+    if not ace_path.is_file():
+        raise FileNotFoundError(f"ACE executable not found: {ace_path}")
+    try:
+        from delphin import ace
+    except ImportError as error:
+        raise RuntimeError("PyDelphin is missing; install pydelphin in this environment") from error
+    response = ace.parse(str(grammar_path), sentence, executable=str(ace_path))
+    results = response.results()
+    if not results:
+        return {
+            "input": sentence,
+            "translation_status": "NEEDS_REVIEW",
+            "cbit": None,
+            "warnings": ["ACE/ERG returned no parse for this sentence."],
+        }
+    draft, warnings = make_draft_cbit(results[0].mrs())
+    if not include_debug:
+        return {
+            "input": sentence,
+            "translation_status": "TRANSLATED" if draft else "NEEDS_REVIEW",
+            "cbit": draft,
+            "warnings": warnings if draft is None else [],
+        }
+    return {
+        "input": sentence,
+        "parser": "ACE + ERG via PyDelphin",
+        "selected_parse_rank": 1,
+        "parse_count": len(results),
+        "translation_status": "TRANSLATED" if draft else "NEEDS_REVIEW",
+        "cbit": draft,
+        "candidates": [
+            candidate_debug_record(result, rank, True)
+            for rank, result in enumerate(results[:top], start=1)
+        ],
+        "warnings": warnings,
+        "limitations": [
+            "Only the highest-ranked ACE parse is considered for default translation.",
+            "The translator supports one clear lexical event and resolvable noun/name arguments.",
+            "Past tense is transferred as MODIFIER=PAST; present tense is unmarked.",
+            "Aspect, polarity, quantifiers, fourth-role arguments, adjuncts, and links are not transferred.",
+            "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
+        ],
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
         description="Translate a supported English sentence into a conservative CBit draft."
