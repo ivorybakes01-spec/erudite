@@ -1,0 +1,31 @@
+# English-to-CBit translation prototype
+
+## Current implementation
+
+The current transfer prototype is eru.translation.english_to_cbit. The root-level eru_translate.py remains as a compatibility launcher:
+
+```bash
+python eru_translate.py "The dog chased the cat." --grammar /path/to/erg.dat
+```
+
+The prototype uses ACE with a compiled DELPH-IN English Resource Grammar (ERG), accessed through PyDelphin. Install PyDelphin in the active Python environment and provide the ACE executable and grammar image using --ace and --grammar, or configure the defaults in the module.
+
+## Transfer policy
+
+This is deliberately not a complete English-to-CBit translator. It currently accepts only one clear lexical event predicate with a resolvable subject and optional object, and only when all non-grammatical MRS relations are accounted for by the current rules. Past tense is represented as MODIFIER=PAST; present tense is unmarked.
+
+Negation, unsupported tense, unresolved pronouns, extra event roles, subordinate clauses, and other untransferred relations cause abstention with NEEDS_REVIEW. This is intentional: a partial tuple must not be presented as a complete translation when relevant meaning was discarded.
+
+Use --debug to inspect candidate parses, MRS, DMRS, and transfer warnings. Use --json PATH to save the structured diagnostic output. The default translation path considers the highest-ranked ACE parse; debug output exposes additional candidates rather than silently selecting a lower-ranked reading.
+
+## Relationship to existing Eru language code
+
+This path is separate from eru.language and eru.semantics. Those packages use Eru's own seed/learned grammar and compositional analysis. The ACE/ERG path uses MRS/DMRS as its parser-facing representation. They should not be merged until a concrete adapter contract is specified and tested.
+
+## Relationship to canonical CBits
+
+The translator's padded-string CBit is a draft output contract. It is not the same class as the canonical role-bearing CBit/Proposition in eru.knowledge.core.semantic_core. Keep the boundary explicit. Conversion and knowledge promotion require a separate validation and evidence policy.
+
+## Dataset discipline
+
+The benchmark and corpus files are not interchangeable. In particular, rows marked as hold-out must remain excluded from rule extraction and tuning. Build explicit, testable transfer rules from reviewed non-hold-out examples, record their provenance, and preserve independent evaluation sets.
