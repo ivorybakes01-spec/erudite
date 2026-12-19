@@ -20,8 +20,10 @@ python3 -m venv .venv
 
 Core modules use the Python standard library. The ACE/ERG translator also
 requires an ACE executable and a separately obtained compiled ERG grammar
-image; installing PyDelphin alone does not provide either. The full test suite
-imports neural modules, so running all tests also requires PyTorch.
+image; installing PyDelphin alone does not provide either. The full test suite discovers optional neural tests, but those test modules
+skip cleanly when PyTorch is unavailable. Install `requirements-neural.txt`
+when working on or validating the neural experiments; it is not required for
+the core test suite.
 
 ## Tests
 
