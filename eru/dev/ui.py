@@ -72,6 +72,7 @@ from eru.runtime.counterfactual import (
     compare_assuming_absent,
     compare_assuming_replacement,
 )
+from eru.translation.english_to_cbit import translate_sentence
 
 
 _PAGE = r"""<!doctype html>
@@ -100,6 +101,16 @@ _PAGE = r"""<!doctype html>
     <p>Start with a word to look up its meanings, or explore everyday connections. Search results come from reference datasets; they are not automatically saved as facts. You choose what to add to your workspace.</p>
     <div class="quick-links"><a class="button" href="#lexicon-card">Look up a word</a><a class="button secondary" href="#conceptnet-card">Explore everyday knowledge</a><a class="button secondary" href="#tell-card">Tell Erudite something</a></div>
     <div id="dataset-status" class="dataset-status" aria-live="polite"><span class="dataset-pill">Checking available knowledge…</span></div>
+  </section>
+  <section class="card simple-card" id="english-translation-card">
+    <h2>Translate English into Eru</h2>
+    <p class="sub">Convert a supported English sentence into a structural CBit. This is translation only; it does not add facts to the reasoning workspace.</p>
+    <form id="english-translation-form">
+      <div class="field"><label for="english-translation-input">English sentence</label><textarea id="english-translation-input" name="sentence" required rows="2" placeholder="John daxed the repo."></textarea></div>
+      <label class="check"><input type="checkbox" name="advanced"> Advanced output (parse candidates, grammar structure, warnings, and limitations)</label>
+      <button type="submit">Translate to Eru</button>
+    </form>
+    <div id="english-translation-result" class="event" aria-live="polite" hidden></div>
   </section>
   <div class="layout">
     <section class="stack">
@@ -316,6 +327,46 @@ $('#compare-button').onclick=async()=>{try{const result=await request('/api/comp
 $('#hypothesis-form').addEventListener('submit',async e=>{e.preventDefault();try{const result=await request('/api/hypothesize',values(e.currentTarget));showResult('Hypothesis candidate created',result);await refresh()}catch(err){showNotice(err.message,true)}});
 $('#restore-button').onclick=async()=>{try{const payload=JSON.parse($('#snapshot-input').value);const result=await request('/api/restore',payload);showResult('Snapshot restored',result);await refresh()}catch(err){showNotice(err.message,true)}};
 $('#reset-button').onclick=async()=>{if(!confirm('Replace the autosaved local workspace with a new empty workspace? Download a snapshot first if you need the current data.'))return;try{const result=await request('/api/reset',{});showResult('Saved workspace reset',result);await refresh()}catch(err){showNotice(err.message,true)}};
+$('#english-translation-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const form=e.currentTarget;
+  const resultBox=$('#english-translation-result');
+  const sentence=form.elements.sentence.value.trim();
+  resultBox.hidden=false;
+  resultBox.textContent='Translating…';
+  try{
+    const result=await request('/api/translation/english-to-cbit',{
+      sentence,
+      advanced:form.elements.advanced.checked
+    });
+    resultBox.replaceChildren();
+    const heading=document.createElement('strong');
+    heading.textContent=result.translation_status==='TRANSLATED'?'Translation complete':'Needs review';
+    resultBox.append(heading);
+    if(result.cbit&&result.cbit.tuple){
+      const cbit=document.createElement('pre');
+      cbit.textContent=result.cbit.tuple;
+      resultBox.append(cbit);
+    }else{
+      const message=document.createElement('p');
+      message.textContent=(result.warnings||[]).join(' ')||'No CBit could be produced for this sentence.';
+      resultBox.append(message);
+    }
+    if(form.elements.advanced.checked){
+      const details=document.createElement('details');
+      details.open=true;
+      const summary=document.createElement('summary');
+      summary.textContent='Advanced translation details';
+      const pre=document.createElement('pre');
+      pre.textContent=JSON.stringify(result,null,2);
+      details.append(summary,pre);
+      resultBox.append(details);
+    }
+  }catch(error){
+    resultBox.textContent=error.message;
+    showNotice(error.message,true);
+  }
+});
 refresh();
 loadScenarios();
 loadTools();
@@ -363,7 +414,7 @@ _TOOL_METHODS = frozenset({
 })
 
 _READ_ONLY_POST_ENDPOINTS = frozenset({
-    "/api/scenarios/run", "/api/lexicon/lookup", "/api/native-cbit/search",
+    "/api/scenarios/run", "/api/lexicon/lookup", "/api/translation/english-to-cbit", "/api/native-cbit/search",
     "/api/native-cbit/category", "/api/native-cbit/senses", "/api/native-cbit/ask",
     "/api/inspect", "/api/compare",
 })
@@ -2014,6 +2065,18 @@ class DeveloperWorkbench:
         with self.lock:
             if path == "/api/state":
                 return 200, self.state()
+            if path == "/api/translation/english-to-cbit":
+                sentence = payload.get("sentence")
+                if not isinstance(sentence, str) or not sentence.strip():
+                    raise ValueError("enter an English sentence")
+                advanced = payload.get("advanced", False)
+                if not isinstance(advanced, bool):
+                    raise TypeError("advanced must be a boolean")
+                try:
+                    result = translate_sentence(sentence.strip(), include_debug=advanced)
+                except (FileNotFoundError, RuntimeError) as error:
+                    return 503, {"error": str(error)}
+                return 200, result
             if path == "/api/tools/invoke":
                 return 200, self.invoke_tool(payload)
             if path == "/api/cbit/feedback":
