@@ -1,59 +1,46 @@
 # Architecture overview
 
-This describes the current Python package layout. It records implemented
-responsibilities and known boundaries; it does not imply that every package is
-wired into the same end-user entry point.
+This describes implemented responsibilities and known boundaries. It does not imply that every package is wired into the same end-user entry point.
 
-## Main data flow
+## Language input paths
+
+Eru currently has two distinct English-input paths. They are complementary experiments, not interchangeable implementations:
 
 ```text
-English input
-  -> eru.language       grammar, parsing, lexical structures
-  -> eru.semantics      interpretation, composition, evidence boundaries
-  -> eru.adapters       explicit conversion between representations
-  -> eru.knowledge      canonical core, graph facts, and SQLite stores
-  -> eru.retrieval      indexed candidate and proof retrieval
-  -> eru.runtime        discourse, response, and interactive surfaces
+                         +-> eru.language -> eru.semantics -> existing runtime
+English input -----------|
+                         +-> ACE + ERG -> eru.translation -> draft CBit
 ```
 
-The optional neural experiments live in `eru.neural`. Their translator
-boundaries are typed and validated, but the neural models do not replace the
-deterministic semantic parser or automatically promote model output into
-established knowledge.
+- eru/language/ contains Eru's own deterministic seed/learned grammar, morphology, lexical structures, and constituent analysis.
+- eru/semantics/ composes the structures produced by Eru's language layer into semantic objects while retaining uncertainty and unresolved roles.
+- eru/translation/english_to_cbit.py is the newer ACE/ERG-backed transfer prototype introduced by the FORGOT IT direction. It consumes DELPH-IN MRS structures, audits whether the current transfer rules account for the semantic relations, and emits a draft CBit only for its supported slice. Unsupported structures return NEEDS_REVIEW.
+
+The ACE/ERG translator is not currently an adapter over eru.language.parser or SemanticComposer. It uses a different parser and semantic representation (MRS/DMRS). Do not force the two paths together by pretending their intermediate structures are equivalent. The newer translator is the current direction for the English-to-CBit transfer experiment; the existing language and semantic packages remain useful independent systems until an explicit, tested integration boundary is designed.
+
+The root eru_translate.py is a compatibility launcher for eru.translation.english_to_cbit. New implementation belongs in the package, not in the launcher.
 
 ## Package ownership
 
-- `eru/language/` parses supported forms and represents grammar, lexical
-  knowledge, and structure.
-- `eru/semantics/` composes interpretations and carries ambiguity, evidence,
-  polarity, scope, and extraction information.
-- `eru/knowledge/core/` owns the canonical `SemanticCore`, propositions,
-  evidence, and reasoner APIs.
-- `eru/knowledge/graph/` and `eru/knowledge/stores/` implement the graph and
-  SQLite-backed knowledge paths. `eru/knowledge/stores/memory.py` records and
-  replays source events for conversation memory.
-- `eru/retrieval/` indexes knowledge and evaluates bounded proof candidates.
-- `eru/runtime/` connects parsing, discourse, query handling, responses, and
-  command-line interaction.
-- `eru/adapters/` converts graph or semantic-layer values into the canonical
-  core explicitly.
-- `eru/neural/` contains optional classifiers, translation experiments,
-  datasets, and checkpoint-backed evaluation code.
-- `eru/tools/` contains demonstrations, diagnostics, and benchmarks.
+- eru/language/ parses supported forms and represents grammar, lexical knowledge, and structure.
+- eru/semantics/ composes interpretations and carries ambiguity, evidence, polarity, scope, and extraction information.
+- eru/translation/ contains the ACE/ERG-to-CBit transfer prototype. It currently has a narrow single-event support boundary and is deliberately separate from the older parser/composer path.
+- eru/adapters/ converts graph or semantic-layer values into the canonical core explicitly.
+- eru/knowledge/core/ owns the canonical SemanticCore, propositions, evidence, and reasoner APIs.
+- eru/knowledge/graph/ and eru/knowledge/stores/ implement graph and SQLite-backed knowledge paths.
+- eru/retrieval/ indexes knowledge and evaluates bounded proof candidates.
+- eru/runtime/ connects discourse, query handling, responses, and command-line interaction.
+- eru/neural/ contains optional classifiers, translation experiments, datasets, and checkpoint-backed evaluation code. It is not a dependency of the deterministic ACE/ERG transfer prototype.
+- eru/tools/ contains demonstrations, diagnostics, and benchmarks.
+
+## CBit and representation boundaries
+
+The ACE/ERG translator currently defines a small padded-string CBit draft format for display and JSON inspection. The canonical knowledge model in eru/knowledge/core/semantic_core.py is a different, role-bearing persistent representation with identity, evidence, and knowledge-state boundaries.
+
+These types must not be conflated or silently substituted for one another. A future integration should introduce an explicit, validated conversion step from a completed translator draft into the canonical model. A draft must not be promoted to established knowledge merely because it passed structural validation.
 
 ## Knowledge and reasoning boundaries
 
-The graph/runtime path, SQLite proof-query store, and canonical in-memory
-SemanticCore are related but distinct storage paths. The SemanticCore promoter
-is available as an adapter and is not the persistence mechanism behind every
-interactive entry point.
+The graph/runtime path, SQLite proof-query store, and canonical in-memory SemanticCore are related but distinct storage paths. The SemanticCore promoter is available as an adapter and is not the persistence mechanism behind every interactive entry point.
 
-The graph and canonical CBit models preserve TRIPLE, QUAD, and PENTA content
-as one role-bearing event. Existing graph inference and triple-rule matching
-remain explicitly triple-only. Extended components can be inspected and
-queried through role-aware CBit APIs; they are not silently projected into
-unrelated triples. See [ERU_BETA_TRIPLES.md](ERU_BETA_TRIPLES.md) for the
-canonical CBit rules and APIs.
-
-Translation, storage, and evidence are separate concerns. Parsing or storing a
-proposition does not itself establish its truth.
+Translation, storage, and evidence are separate concerns. Parsing or storing a proposition does not itself establish its truth.
