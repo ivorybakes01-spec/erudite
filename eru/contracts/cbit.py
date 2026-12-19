@@ -32,20 +32,46 @@ class CBitInput:
     prevalence: PrevalenceQualifier | None = None
 
     def __post_init__(self) -> None:
-        if not self.subject.strip() or not self.predicate.strip() or not self.object.strip():
-            raise ValueError("subject, predicate, and object must not be empty")
+        required_text = {
+            "subject": self.subject,
+            "predicate": self.predicate,
+            "object": self.object,
+        }
+        for name, value in required_text.items():
+            if not isinstance(value, str):
+                raise TypeError(f"{name} must be a string")
+            if not value.strip():
+                raise ValueError(f"{name} must not be empty")
+
+        optional_text = {
+            "extra_role": self.extra_role,
+            "extra_value": self.extra_value,
+            "modifier": self.modifier,
+            "context": self.context,
+        }
+        for name, value in optional_text.items():
+            if value is not None and not isinstance(value, str):
+                raise TypeError(f"{name} must be a string or None")
+
         if self.extra_proposition is None:
             if (self.extra_role is None) != (self.extra_value is None):
                 raise ValueError("extra_role and extra_value must be provided together")
-        elif (
-            self.extra_role is None
-            or self.extra_value is not None
-            or len(self.extra_proposition) != 3
-            or any(not item.strip() for item in self.extra_proposition)
-        ):
-            raise ValueError(
-                "a proposition fourth component needs a role and cannot be nested"
-            )
+        else:
+            if not isinstance(self.extra_proposition, tuple):
+                raise TypeError("extra_proposition must be a tuple of three strings")
+            if (
+                self.extra_role is None
+                or self.extra_value is not None
+                or len(self.extra_proposition) != 3
+            ):
+                raise ValueError(
+                    "a proposition fourth component needs a role and cannot be nested"
+                )
+            if any(not isinstance(item, str) for item in self.extra_proposition):
+                raise TypeError("extra_proposition components must be strings")
+            if any(not item.strip() for item in self.extra_proposition):
+                raise ValueError("extra_proposition components must not be empty")
+
         if self.data is not None and not isinstance(self.data, StructuredData):
             raise TypeError("data must be StructuredData")
         if self.frequency is not None and not isinstance(
