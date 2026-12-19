@@ -48,5 +48,27 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertEqual(warnings, [])
 
 
+    def test_negation_is_rejected_instead_of_dropped(self):
+        mrs = FakeMRS()
+        mrs.rels.append(FakeEP("neg", {"ARG0": "e1"}))
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("neg" in warning for warning in warnings))
+
+    def test_unmapped_event_role_is_rejected(self):
+        mrs = FakeMRS()
+        mrs.rels[0].args["ARG3"] = "x3"
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("ARG3" in warning for warning in warnings))
+
+    def test_future_tense_is_rejected(self):
+        mrs = FakeMRS()
+        mrs.variables["e1"]["TENSE"] = "fut"
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("tense" in warning for warning in warnings))
+
+
 if __name__ == "__main__":
     unittest.main()
