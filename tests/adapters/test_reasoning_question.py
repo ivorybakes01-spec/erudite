@@ -46,7 +46,7 @@ class ReasoningQuestionAdapterTests(unittest.TestCase):
             context="test-context",
         )
 
-        self.assertEqual(task.goal_proposition_ids, ("goal-1",))
+        self.assertEqual(task.goal_ids, ("goal-1",))
         self.assertEqual(
             interface.workspace.reasoner.created,
             [("DOG", "IS_A", "ANIMAL", "test-context")],
