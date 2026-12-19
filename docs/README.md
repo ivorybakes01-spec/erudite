@@ -33,6 +33,10 @@ quality.
 - [EruMap design notes](erumap.md): proposed file format and unresolved design
   decisions; this is not an implemented storage format.
 
+## Deterministic English-to-CBit translation
+
+- [ACE/ERG translation prototype](translation/README.md): current conservative English-to-CBit transfer path, supported slice, abstention behavior, and boundaries from the existing Eru parser.
+
 ## Neural translator and dataset experiments
 
 - [Neural Phase 1](NEURAL_PHASE_1.md): initial translator experiment.
