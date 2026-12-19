@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+import unittest
+
+from eru.translation.english_to_cbit import (
+    CBit,
+    PAD,
+    event_modifier,
+    label_from_predicate,
+    make_draft_cbit,
+)
+
+
+class FakeEP:
+    def __init__(self, predicate: str, args: dict[str, object]):
+        self.predicate = predicate
+        self.args = args
+
+
+class FakeMRS:
+    def __init__(self):
+        self.rels = [
+            FakeEP("_chase_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_cat_n_1", {"ARG0": "x2"}),
+            FakeEP("def_explicit_q", {"ARG0": "x1"}),
+        ]
+        self.variables = {"e1": {"TENSE": "past"}}
+
+
+class TranslationTransferTests(unittest.TestCase):
+    def test_predicate_label_removes_erg_morphology(self):
+        self.assertEqual(label_from_predicate('"_chase_v_1_rel"'), "CHASE")
+
+    def test_cbit_rejects_padding_as_subject(self):
+        self.assertTrue(any("subject and predicate" in issue for issue in CBit(PAD, "CHASE").validate()))
+
+    def test_simple_event_becomes_draft_cbit(self):
+        draft, warnings = make_draft_cbit(FakeMRS())
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["tuple"], f"(DOG CHASE CAT FOURTH={PAD} MODIFIER=PAST)")
+        self.assertTrue(any("LIMITED TRANSFER" in warning for warning in warnings))
+
+    def test_past_tense_modifier(self):
+        mrs = FakeMRS()
+        modifier, warnings = event_modifier(mrs, mrs.rels[0])
+        self.assertEqual(modifier, "PAST")
+        self.assertEqual(warnings, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
