@@ -48,3 +48,6 @@ These types must not be conflated or silently substituted for one another. A fut
 The graph/runtime path, SQLite proof-query store, and canonical in-memory SemanticCore are related but distinct storage paths. The SemanticCore promoter is available as an adapter and is not the persistence mechanism behind every interactive entry point.
 
 Translation, storage, and evidence are separate concerns. Parsing or storing a proposition does not itself establish its truth.
+
+
+**Runtime/developer-facade seam:** several `eru.runtime.cbit_*` modules import `DeveloperInterface` and related records from `eru.dev.interface`. They do more than annotate types: depending on the module, they inspect the interface workspace, call interface operations such as abduction or imagination, or read snapshots. Meanwhile `eru.dev.ui` composes several runtime modules. This is not by itself proof of a runtime import cycle, but it means the runtime layer is not independent of the developer facade. A safe future refactor should first separate shared data contracts (such as CBit input and proposition records) from the facade, then define narrow protocols for the specific workspace operations each runtime module uses. Keep `DeveloperInterface` as the public orchestration API and preserve existing behavior with integration tests while moving dependencies inward in small steps.
