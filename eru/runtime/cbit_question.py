@@ -93,7 +93,7 @@ def answer_cbit_question(
     """Run a question in a snapshot branch; neither assumptions nor deductions persist."""
     if max_inferences < 1:
         raise ValueError("max_inferences must be at least 1")
-    hypothetical = CBitQuestionView.restore(interface.snapshot())
+    hypothetical = interface.restore(interface.snapshot())
     assumption_texts: list[str] = []
     assumption_propositions: list[str] = []
     opposing_proposition_ids: set[str] = set()
@@ -132,7 +132,7 @@ def answer_cbit_question(
             hypothetical.snapshot(),
             opposing_proposition_ids,
         )
-        hypothetical = CBitQuestionView.restore(branch_snapshot)
+        hypothetical = hypothetical.restore(branch_snapshot)
 
     for proposition_id in assumption_propositions:
         hypothetical.add_evidence(
