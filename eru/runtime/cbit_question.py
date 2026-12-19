@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 
 from eru.contracts.cbit import CBitInput, PropositionRecord
-from eru.dev.interface import DeveloperInterface
+from eru.contracts.cbit_runtime import CBitQuestionView
 from eru.knowledge.core.semantic_core import (
     EvidenceStance,
     Polarity,
@@ -42,7 +42,7 @@ class CBitQuestionAnswer:
     matches: tuple[PropositionRecord, ...]
     answer: str | None
     assumptions: tuple[str, ...]
-    branch: DeveloperInterface
+    branch: CBitQuestionView
 
 
 def parse_cbit_question(text: str) -> CBitQuestion | None:
@@ -85,7 +85,7 @@ def parse_cbit_question(text: str) -> CBitQuestion | None:
 
 
 def answer_cbit_question(
-    interface: DeveloperInterface,
+    interface: CBitQuestionView,
     question: CBitQuestion,
     *,
     max_inferences: int = 1_000,
@@ -93,7 +93,7 @@ def answer_cbit_question(
     """Run a question in a snapshot branch; neither assumptions nor deductions persist."""
     if max_inferences < 1:
         raise ValueError("max_inferences must be at least 1")
-    hypothetical = DeveloperInterface.restore(interface.snapshot())
+    hypothetical = CBitQuestionView.restore(interface.snapshot())
     assumption_texts: list[str] = []
     assumption_propositions: list[str] = []
     opposing_proposition_ids: set[str] = set()
@@ -132,7 +132,7 @@ def answer_cbit_question(
             hypothetical.snapshot(),
             opposing_proposition_ids,
         )
-        hypothetical = DeveloperInterface.restore(branch_snapshot)
+        hypothetical = CBitQuestionView.restore(branch_snapshot)
 
     for proposition_id in assumption_propositions:
         hypothetical.add_evidence(
