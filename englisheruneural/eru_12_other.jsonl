@@ -1,0 +1,1000 @@
+{"id": "eru-19001", "category": "other", "group_id": null, "split": "train", "english": "Goodbye.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19002", "category": "other", "group_id": null, "split": "train", "english": ":D", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19003", "category": "other", "group_id": null, "split": "train", "english": "I am sorry.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19004", "category": "other", "group_id": null, "split": "train", "english": "Uh-huh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19005", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Kenji!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19006", "category": "other", "group_id": null, "split": "train", "english": "Ah, ugh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19007", "category": "other", "group_id": null, "split": "test", "english": "Yes...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19008", "category": "other", "group_id": null, "split": "train", "english": "Oh my!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19009", "category": "other", "group_id": null, "split": "train", "english": "Alright.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19010", "category": "other", "group_id": null, "split": "train", "english": "Hmm!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19011", "category": "other", "group_id": null, "split": "train", "english": "Hey!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19012", "category": "other", "group_id": null, "split": "train", "english": "Wow, thanks so much, Diego.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19013", "category": "other", "group_id": null, "split": "train", "english": "Congratulations.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19014", "category": "other", "group_id": null, "split": "val", "english": "Howdy, Fatima!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19015", "category": "other", "group_id": null, "split": "test", "english": "sorry, Amir!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19016", "category": "other", "group_id": null, "split": "val", "english": "Yay?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19017", "category": "other", "group_id": null, "split": "train", "english": "No!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19018", "category": "other", "group_id": null, "split": "train", "english": "See you later!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19019", "category": "other", "group_id": null, "split": "train", "english": "Hello there, Yusuf.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19020", "category": "other", "group_id": null, "split": "train", "english": "Hey, thank you very much, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19021", "category": "other", "group_id": null, "split": "train", "english": "ugh?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19022", "category": "other", "group_id": null, "split": "train", "english": "Many thanks, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19023", "category": "other", "group_id": null, "split": "train", "english": "Nice.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19024", "category": "other", "group_id": null, "split": "train", "english": "Howdy!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19025", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Omar.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19026", "category": "other", "group_id": null, "split": "train", "english": "No.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19027", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much, Julia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19028", "category": "other", "group_id": null, "split": "train", "english": "Maybe", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19029", "category": "other", "group_id": null, "split": "train", "english": "Hey, bravo", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19030", "category": "other", "group_id": null, "split": "train", "english": "Hello.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19031", "category": "other", "group_id": null, "split": "train", "english": "Ha", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19032", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot, Mia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19033", "category": "other", "group_id": null, "split": "train", "english": "Right...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19034", "category": "other", "group_id": null, "split": "test", "english": "Brilliant?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19035", "category": "other", "group_id": null, "split": "train", "english": "Really...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19036", "category": "other", "group_id": null, "split": "train", "english": "Oops, Priya.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19037", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19038", "category": "other", "group_id": null, "split": "train", "english": "Hey there, Liam!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19039", "category": "other", "group_id": null, "split": "train", "english": "Great.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19040", "category": "other", "group_id": null, "split": "test", "english": "Well, thanks so much!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19041", "category": "other", "group_id": null, "split": "train", "english": "Excuse me!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19042", "category": "other", "group_id": null, "split": "train", "english": "Many thanks!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19043", "category": "other", "group_id": null, "split": "train", "english": "Shh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19044", "category": "other", "group_id": null, "split": "train", "english": "Good night.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19045", "category": "other", "group_id": null, "split": "train", "english": "^_^", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19046", "category": "other", "group_id": null, "split": "test", "english": "Thank you, Omar!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19047", "category": "other", "group_id": null, "split": "train", "english": "Oops.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19048", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Elena.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19049", "category": "other", "group_id": null, "split": "train", "english": "Hi, Dan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19050", "category": "other", "group_id": null, "split": "train", "english": "Hi!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19051", "category": "other", "group_id": null, "split": "train", "english": "-_-", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19052", "category": "other", "group_id": null, "split": "test", "english": "Hi, Tom.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19053", "category": "other", "group_id": null, "split": "train", "english": "Bye!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19054", "category": "other", "group_id": null, "split": "train", "english": "Uh-oh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19055", "category": "other", "group_id": null, "split": "test", "english": "Ah, thank you, Ivan!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19056", "category": "other", "group_id": null, "split": "train", "english": "Psst!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19057", "category": "other", "group_id": null, "split": "train", "english": "XD", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19058", "category": "other", "group_id": null, "split": "train", "english": "Thanks!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19059", "category": "other", "group_id": null, "split": "train", "english": ":P :'(", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19060", "category": "other", "group_id": null, "split": "train", "english": "Magnificent?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19061", "category": "other", "group_id": null, "split": "train", "english": "fine?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19062", "category": "other", "group_id": null, "split": "train", "english": "Congratulations!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19063", "category": "other", "group_id": null, "split": "train", "english": "Howdy!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19064", "category": "other", "group_id": null, "split": "test", "english": "Thanks a lot, Sofia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19065", "category": "other", "group_id": null, "split": "train", "english": "Oh wow?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19066", "category": "other", "group_id": null, "split": "train", "english": "See you soon!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19067", "category": "other", "group_id": null, "split": "train", "english": "Aha!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19068", "category": "other", "group_id": null, "split": "train", "english": "Good night!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19069", "category": "other", "group_id": null, "split": "train", "english": "Sure.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19070", "category": "other", "group_id": null, "split": "train", "english": "Nice!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19071", "category": "other", "group_id": null, "split": "train", "english": "Well, please!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19072", "category": "other", "group_id": null, "split": "train", "english": "Good morning.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19073", "category": "other", "group_id": null, "split": "train", "english": "Okay, oh my.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19074", "category": "other", "group_id": null, "split": "train", "english": "Excuse me.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19075", "category": "other", "group_id": null, "split": "train", "english": "Hmph!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19076", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19077", "category": "other", "group_id": null, "split": "train", "english": "Ah!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19078", "category": "other", "group_id": null, "split": "train", "english": "Hey there, Mia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19079", "category": "other", "group_id": null, "split": "test", "english": "Hey there.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19080", "category": "other", "group_id": null, "split": "train", "english": "Good night, Julia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19081", "category": "other", "group_id": null, "split": "train", "english": "Maybe!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19082", "category": "other", "group_id": null, "split": "train", "english": "Oops!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19083", "category": "other", "group_id": null, "split": "train", "english": "Cheers!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19084", "category": "other", "group_id": null, "split": "train", "english": "Greetings!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19085", "category": "other", "group_id": null, "split": "train", "english": "Thank you.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19086", "category": "other", "group_id": null, "split": "train", "english": "please!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19087", "category": "other", "group_id": null, "split": "train", "english": "Splendid!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19088", "category": "other", "group_id": null, "split": "train", "english": "Oh, much appreciated.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19089", "category": "other", "group_id": null, "split": "train", "english": "Okay, huh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19090", "category": "other", "group_id": null, "split": "test", "english": "Okay, yeah", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19091", "category": "other", "group_id": null, "split": "train", "english": "take care.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19092", "category": "other", "group_id": null, "split": "train", "english": "Oh, yeah!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19093", "category": "other", "group_id": null, "split": "train", "english": "Ha?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19094", "category": "other", "group_id": null, "split": "train", "english": "Excellent", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19095", "category": "other", "group_id": null, "split": "train", "english": ":'(", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19096", "category": "other", "group_id": null, "split": "train", "english": "Hey, psst.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19097", "category": "other", "group_id": null, "split": "train", "english": "Ugh", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19098", "category": "other", "group_id": null, "split": "test", "english": "hello there, Alice!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19099", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much, Mateo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19100", "category": "other", "group_id": null, "split": "train", "english": "See you later.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19101", "category": "other", "group_id": null, "split": "test", "english": "No!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19102", "category": "other", "group_id": null, "split": "train", "english": "Eureka.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19103", "category": "other", "group_id": null, "split": "train", "english": "<3 :(", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19104", "category": "other", "group_id": null, "split": "train", "english": "Oops, Ivan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19105", "category": "other", "group_id": null, "split": "val", "english": "Thanks so much.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19106", "category": "other", "group_id": null, "split": "train", "english": "Hey!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19107", "category": "other", "group_id": null, "split": "train", "english": "Good evening, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19108", "category": "other", "group_id": null, "split": "train", "english": "Fine!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19109", "category": "other", "group_id": null, "split": "train", "english": "goodbye, Tom.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19110", "category": "other", "group_id": null, "split": "train", "english": "Huh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19111", "category": "other", "group_id": null, "split": "val", "english": "Thanks!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19112", "category": "other", "group_id": null, "split": "train", "english": ":(", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19113", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19114", "category": "other", "group_id": null, "split": "train", "english": "Thanks, Liam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19115", "category": "other", "group_id": null, "split": "train", "english": ":O", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19116", "category": "other", "group_id": null, "split": "train", "english": "Nice?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19117", "category": "other", "group_id": null, "split": "train", "english": ":/", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19118", "category": "other", "group_id": null, "split": "train", "english": "I am sorry!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19119", "category": "other", "group_id": null, "split": "val", "english": "Oh, aha...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19120", "category": "other", "group_id": null, "split": "train", "english": "Pardon me.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19121", "category": "other", "group_id": null, "split": "train", "english": "Hey, many thanks, Nina.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19122", "category": "other", "group_id": null, "split": "test", "english": "Hey.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19123", "category": "other", "group_id": null, "split": "train", "english": "Hey, fantastic.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19124", "category": "other", "group_id": null, "split": "train", "english": "oh, thanks, Carol!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19125", "category": "other", "group_id": null, "split": "test", "english": "My apologies, Liam.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19126", "category": "other", "group_id": null, "split": "train", "english": "I am sorry, Mia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19127", "category": "other", "group_id": null, "split": "train", "english": "o_o", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19128", "category": "other", "group_id": null, "split": "train", "english": "Okay, thanks!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19129", "category": "other", "group_id": null, "split": "train", "english": "Yay!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19130", "category": "other", "group_id": null, "split": "train", "english": ":'( :)", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19131", "category": "other", "group_id": null, "split": "train", "english": "Good evening!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19132", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19133", "category": "other", "group_id": null, "split": "train", "english": "My apologies, Fatima!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19134", "category": "other", "group_id": null, "split": "train", "english": "Okay, yes.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19135", "category": "other", "group_id": null, "split": "train", "english": "Fantastic!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19136", "category": "other", "group_id": null, "split": "train", "english": "Pardon me, Dan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19137", "category": "other", "group_id": null, "split": "train", "english": "Oh, right!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19138", "category": "other", "group_id": null, "split": "train", "english": ":-) :D", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19139", "category": "other", "group_id": null, "split": "test", "english": "Hi, Olga!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19140", "category": "other", "group_id": null, "split": "train", "english": "Boo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19141", "category": "other", "group_id": null, "split": "train", "english": "Wow, fantastic.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19142", "category": "other", "group_id": null, "split": "train", "english": "thanks so much, Hana!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19143", "category": "other", "group_id": null, "split": "train", "english": "See you later!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19144", "category": "other", "group_id": null, "split": "train", "english": "Hey, eureka.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19145", "category": "other", "group_id": null, "split": "train", "english": "Sorry about that, Liam.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19146", "category": "other", "group_id": null, "split": "train", "english": "Many thanks.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19147", "category": "other", "group_id": null, "split": "train", "english": "Greetings!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19148", "category": "other", "group_id": null, "split": "train", "english": "Hey there!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19149", "category": "other", "group_id": null, "split": "train", "english": "Oh dear", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19150", "category": "other", "group_id": null, "split": "train", "english": "Yeah!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19151", "category": "other", "group_id": null, "split": "train", "english": "Pardon!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19152", "category": "other", "group_id": null, "split": "train", "english": "Pardon, Sofia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19153", "category": "other", "group_id": null, "split": "train", "english": "Yep!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19154", "category": "other", "group_id": null, "split": "train", "english": "Well done...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19155", "category": "other", "group_id": null, "split": "train", "english": "Gosh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19156", "category": "other", "group_id": null, "split": "train", "english": "Ouch.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19157", "category": "other", "group_id": null, "split": "train", "english": "Good night, Ravi!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19158", "category": "other", "group_id": null, "split": "train", "english": "good evening.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19159", "category": "other", "group_id": null, "split": "test", "english": "oh...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19160", "category": "other", "group_id": null, "split": "train", "english": "pardon me, Nina!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19161", "category": "other", "group_id": null, "split": "train", "english": "terrific...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19162", "category": "other", "group_id": null, "split": "train", "english": "Oh, splendid.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19163", "category": "other", "group_id": null, "split": "train", "english": "Hello there, Diego.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19164", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19165", "category": "other", "group_id": null, "split": "train", "english": "Ah!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19166", "category": "other", "group_id": null, "split": "train", "english": "See you later, Bob.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19167", "category": "other", "group_id": null, "split": "train", "english": "Yikes.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19168", "category": "other", "group_id": null, "split": "train", "english": "Wow, brilliant", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19169", "category": "other", "group_id": null, "split": "train", "english": "Oh wow!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19170", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much, Omar.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19171", "category": "other", "group_id": null, "split": "train", "english": "Hi, Sam.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19172", "category": "other", "group_id": null, "split": "train", "english": "Well, right?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19173", "category": "other", "group_id": null, "split": "train", "english": "Okay, thank you, Omar.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19174", "category": "other", "group_id": null, "split": "train", "english": "Hi!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19175", "category": "other", "group_id": null, "split": "train", "english": "Sorry!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19176", "category": "other", "group_id": null, "split": "train", "english": "Hey, Liam.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19177", "category": "other", "group_id": null, "split": "train", "english": "Farewell.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19178", "category": "other", "group_id": null, "split": "train", "english": "Good night!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19179", "category": "other", "group_id": null, "split": "train", "english": "Phew.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19180", "category": "other", "group_id": null, "split": "train", "english": "Many thanks, Priya!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19181", "category": "other", "group_id": null, "split": "train", "english": "Hey, yikes", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19182", "category": "other", "group_id": null, "split": "val", "english": "Bye, Tom!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19183", "category": "other", "group_id": null, "split": "train", "english": "Aha.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19184", "category": "other", "group_id": null, "split": "train", "english": ";)", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19185", "category": "other", "group_id": null, "split": "train", "english": "Good grief...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19186", "category": "other", "group_id": null, "split": "train", "english": "Thank you!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19187", "category": "other", "group_id": null, "split": "train", "english": "Farewell!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19188", "category": "other", "group_id": null, "split": "train", "english": "See you soon!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19189", "category": "other", "group_id": null, "split": "train", "english": "-_- -_-", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19190", "category": "other", "group_id": null, "split": "val", "english": "Oh, thanks so much.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19191", "category": "other", "group_id": null, "split": "train", "english": "Oh, haha", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19192", "category": "other", "group_id": null, "split": "train", "english": "okay!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19193", "category": "other", "group_id": null, "split": "train", "english": "Bye, Hugo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19194", "category": "other", "group_id": null, "split": "train", "english": "Hmm hmm!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19195", "category": "other", "group_id": null, "split": "train", "english": "Awesome.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19196", "category": "other", "group_id": null, "split": "train", "english": "Oh no", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19197", "category": "other", "group_id": null, "split": "train", "english": "Really!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19198", "category": "other", "group_id": null, "split": "train", "english": "Cheers!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19199", "category": "other", "group_id": null, "split": "train", "english": ":D :P", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19200", "category": "other", "group_id": null, "split": "train", "english": "Apologies, Liam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19201", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Julia!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19202", "category": "other", "group_id": null, "split": "train", "english": "Neat", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19203", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much, Julia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19204", "category": "other", "group_id": null, "split": "train", "english": "ah, yippee!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19205", "category": "other", "group_id": null, "split": "train", "english": "Yikes?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19206", "category": "other", "group_id": null, "split": "train", "english": "Oh wow", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19207", "category": "other", "group_id": null, "split": "train", "english": "Uh-oh...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19208", "category": "other", "group_id": null, "split": "train", "english": ":P", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19209", "category": "other", "group_id": null, "split": "train", "english": "See you later, Ravi!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19210", "category": "other", "group_id": null, "split": "train", "english": "See you soon, Sam!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19211", "category": "other", "group_id": null, "split": "train", "english": "Goodbye, Sofia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19212", "category": "other", "group_id": null, "split": "train", "english": "Hello there.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19213", "category": "other", "group_id": null, "split": "train", "english": ":-)!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19214", "category": "other", "group_id": null, "split": "train", "english": "Hmm.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19215", "category": "other", "group_id": null, "split": "train", "english": "Well, psst!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19216", "category": "other", "group_id": null, "split": "train", "english": "Many thanks!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19217", "category": "other", "group_id": null, "split": "train", "english": "<3!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19218", "category": "other", "group_id": null, "split": "train", "english": "Ah, thank you very much, Chen.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19219", "category": "other", "group_id": null, "split": "train", "english": "Whoa...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19220", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19221", "category": "other", "group_id": null, "split": "train", "english": "Hmm hmm.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19222", "category": "other", "group_id": null, "split": "val", "english": "Cheers.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19223", "category": "other", "group_id": null, "split": "train", "english": "Sure?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19224", "category": "other", "group_id": null, "split": "train", "english": "great!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19225", "category": "other", "group_id": null, "split": "train", "english": "Goodbye!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19226", "category": "other", "group_id": null, "split": "train", "english": "Take care!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19227", "category": "other", "group_id": null, "split": "train", "english": "Ugh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19228", "category": "other", "group_id": null, "split": "val", "english": "Ah, haha...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19229", "category": "other", "group_id": null, "split": "train", "english": "Howdy, Bob!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19230", "category": "other", "group_id": null, "split": "train", "english": "Okay, thanks so much, Yusuf.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19231", "category": "other", "group_id": null, "split": "train", "english": "Great", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19232", "category": "other", "group_id": null, "split": "train", "english": "Neat!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19233", "category": "other", "group_id": null, "split": "train", "english": "Yay...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19234", "category": "other", "group_id": null, "split": "train", "english": "See you soon.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19235", "category": "other", "group_id": null, "split": "train", "english": "right!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19236", "category": "other", "group_id": null, "split": "train", "english": "Ah, shh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19237", "category": "other", "group_id": null, "split": "test", "english": "Hurrah!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19238", "category": "other", "group_id": null, "split": "train", "english": "Hmph.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19239", "category": "other", "group_id": null, "split": "train", "english": "Well, nice.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19240", "category": "other", "group_id": null, "split": "train", "english": "^_^ ^_^", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19241", "category": "other", "group_id": null, "split": "test", "english": "Goodbye!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19242", "category": "other", "group_id": null, "split": "train", "english": "Thanks, Lena!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19243", "category": "other", "group_id": null, "split": "train", "english": "Yippee!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19244", "category": "other", "group_id": null, "split": "train", "english": "Wow, well done!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19245", "category": "other", "group_id": null, "split": "train", "english": "Wow, eureka!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19246", "category": "other", "group_id": null, "split": "train", "english": "Wow, ha", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19247", "category": "other", "group_id": null, "split": "train", "english": "Indeed", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19248", "category": "other", "group_id": null, "split": "test", "english": "Sorry about that!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19249", "category": "other", "group_id": null, "split": "train", "english": "Indeed!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19250", "category": "other", "group_id": null, "split": "train", "english": "Apologies.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19251", "category": "other", "group_id": null, "split": "train", "english": "Nah.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19252", "category": "other", "group_id": null, "split": "train", "english": "Huh?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19253", "category": "other", "group_id": null, "split": "train", "english": "Haha.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19254", "category": "other", "group_id": null, "split": "train", "english": "Aw!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19255", "category": "other", "group_id": null, "split": "test", "english": "Psst!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19256", "category": "other", "group_id": null, "split": "train", "english": "Mm-hmm!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19257", "category": "other", "group_id": null, "split": "train", "english": "Thanks, Sam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19258", "category": "other", "group_id": null, "split": "train", "english": "Yes?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19259", "category": "other", "group_id": null, "split": "train", "english": "Thanks, Tom!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19260", "category": "other", "group_id": null, "split": "train", "english": "Wow, nope.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19261", "category": "other", "group_id": null, "split": "train", "english": "ah, yikes!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19262", "category": "other", "group_id": null, "split": "train", "english": "Oh, aha.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19263", "category": "other", "group_id": null, "split": "train", "english": "Sorry about that.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19264", "category": "other", "group_id": null, "split": "train", "english": ":)", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19265", "category": "other", "group_id": null, "split": "train", "english": "Bye, Nina.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19266", "category": "other", "group_id": null, "split": "train", "english": "Good afternoon!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19267", "category": "other", "group_id": null, "split": "train", "english": "My apologies, Ravi!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19268", "category": "other", "group_id": null, "split": "train", "english": "Ah, oh dear!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19269", "category": "other", "group_id": null, "split": "test", "english": "Magnificent.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19270", "category": "other", "group_id": null, "split": "train", "english": "Apologies!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19271", "category": "other", "group_id": null, "split": "train", "english": "Good morning, Tom!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19272", "category": "other", "group_id": null, "split": "test", "english": "Magnificent...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19273", "category": "other", "group_id": null, "split": "train", "english": "hello there, Julia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19274", "category": "other", "group_id": null, "split": "train", "english": "Greetings.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19275", "category": "other", "group_id": null, "split": "train", "english": "Cool!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19276", "category": "other", "group_id": null, "split": "train", "english": "XD!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19277", "category": "other", "group_id": null, "split": "train", "english": "Wow, ugh...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19278", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Mia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19279", "category": "other", "group_id": null, "split": "train", "english": ":-(", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19280", "category": "other", "group_id": null, "split": "test", "english": "Well, thank you very much!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19281", "category": "other", "group_id": null, "split": "train", "english": "Good grief!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19282", "category": "other", "group_id": null, "split": "train", "english": "Ouch!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19283", "category": "other", "group_id": null, "split": "train", "english": "Wow, thanks a lot, Tom.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19284", "category": "other", "group_id": null, "split": "train", "english": ":) :)", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19285", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Hugo!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19286", "category": "other", "group_id": null, "split": "train", "english": "hooray?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19287", "category": "other", "group_id": null, "split": "train", "english": "Okay, oh well!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19288", "category": "other", "group_id": null, "split": "train", "english": "Oh dear?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19289", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Julia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19290", "category": "other", "group_id": null, "split": "test", "english": "Yep.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19291", "category": "other", "group_id": null, "split": "train", "english": "Hey, ouch...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19292", "category": "other", "group_id": null, "split": "train", "english": "Goodbye, Sam!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19293", "category": "other", "group_id": null, "split": "train", "english": "Goodbye, Dan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19294", "category": "other", "group_id": null, "split": "train", "english": "Eureka!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19295", "category": "other", "group_id": null, "split": "train", "english": "Well, yay!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19296", "category": "other", "group_id": null, "split": "train", "english": "Nice!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19297", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Nina!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19298", "category": "other", "group_id": null, "split": "train", "english": "See you soon, Carol!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19299", "category": "other", "group_id": null, "split": "train", "english": "Hurrah", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19300", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Olga.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19301", "category": "other", "group_id": null, "split": "train", "english": "Hey, thanks so much!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19302", "category": "other", "group_id": null, "split": "val", "english": "Well, neat.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19303", "category": "other", "group_id": null, "split": "train", "english": "Hi, Ravi!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19304", "category": "other", "group_id": null, "split": "test", "english": ":'( :3", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19305", "category": "other", "group_id": null, "split": "val", "english": "Okay, much appreciated, Mateo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19306", "category": "other", "group_id": null, "split": "train", "english": "Farewell, Tom!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19307", "category": "other", "group_id": null, "split": "train", "english": "Magnificent!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19308", "category": "other", "group_id": null, "split": "train", "english": ":/!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19309", "category": "other", "group_id": null, "split": "train", "english": "Wow, cool", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19310", "category": "other", "group_id": null, "split": "train", "english": "Ha...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19311", "category": "other", "group_id": null, "split": "test", "english": "Oh, thank you, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19312", "category": "other", "group_id": null, "split": "train", "english": "Magnificent!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19313", "category": "other", "group_id": null, "split": "val", "english": "My apologies, Priya!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19314", "category": "other", "group_id": null, "split": "train", "english": "boo...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19315", "category": "other", "group_id": null, "split": "train", "english": "Hmph", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19316", "category": "other", "group_id": null, "split": "train", "english": "Okay, many thanks!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19317", "category": "other", "group_id": null, "split": "train", "english": "Wow?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19318", "category": "other", "group_id": null, "split": "train", "english": "Well, terrific!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19319", "category": "other", "group_id": null, "split": "train", "english": "See you soon, Mateo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19320", "category": "other", "group_id": null, "split": "train", "english": "Alas!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19321", "category": "other", "group_id": null, "split": "train", "english": "Good grief!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19322", "category": "other", "group_id": null, "split": "test", "english": "OK!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19323", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Elena.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19324", "category": "other", "group_id": null, "split": "train", "english": "Oops, Kenji.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19325", "category": "other", "group_id": null, "split": "train", "english": "Oh dear...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19326", "category": "other", "group_id": null, "split": "train", "english": "Awesome", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19327", "category": "other", "group_id": null, "split": "train", "english": "Ah, magnificent!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19328", "category": "other", "group_id": null, "split": "train", "english": "OK?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19329", "category": "other", "group_id": null, "split": "train", "english": "Oh, yeah?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19330", "category": "other", "group_id": null, "split": "val", "english": "Thank you, Yusuf.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19331", "category": "other", "group_id": null, "split": "train", "english": "thank you!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19332", "category": "other", "group_id": null, "split": "train", "english": "Well, uh-oh...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19333", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much, Tom.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19334", "category": "other", "group_id": null, "split": "train", "english": "good evening!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19335", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot, Yusuf!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19336", "category": "other", "group_id": null, "split": "train", "english": "Apologies, Dan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19337", "category": "other", "group_id": null, "split": "val", "english": "Well, much appreciated.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19338", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Alice.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19339", "category": "other", "group_id": null, "split": "train", "english": "Okay, mm-hmm...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19340", "category": "other", "group_id": null, "split": "train", "english": "Oh, thank you very much!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19341", "category": "other", "group_id": null, "split": "train", "english": "maybe?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19342", "category": "other", "group_id": null, "split": "train", "english": "Wow, thanks a lot!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19343", "category": "other", "group_id": null, "split": "train", "english": "Hooray...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19344", "category": "other", "group_id": null, "split": "train", "english": "Pardon me, Tom!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19345", "category": "other", "group_id": null, "split": "train", "english": "oh wow...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19346", "category": "other", "group_id": null, "split": "val", "english": "Oh, cheers.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19347", "category": "other", "group_id": null, "split": "train", "english": "Oh, maybe?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19348", "category": "other", "group_id": null, "split": "train", "english": "Hey, cheers!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19349", "category": "other", "group_id": null, "split": "train", "english": "My apologies, Maria.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19350", "category": "other", "group_id": null, "split": "train", "english": "See you later, Zoe!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19351", "category": "other", "group_id": null, "split": "val", "english": "Thank you very much!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19352", "category": "other", "group_id": null, "split": "train", "english": "Neat...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19353", "category": "other", "group_id": null, "split": "train", "english": "Hi there, Dan!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19354", "category": "other", "group_id": null, "split": "train", "english": "Well done", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19355", "category": "other", "group_id": null, "split": "train", "english": "Hey, thanks!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19356", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Mateo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19357", "category": "other", "group_id": null, "split": "train", "english": "Oh, congratulations...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19358", "category": "other", "group_id": null, "split": "train", "english": "Wow, many thanks.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19359", "category": "other", "group_id": null, "split": "train", "english": "Ah, right!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19360", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Alice.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19361", "category": "other", "group_id": null, "split": "train", "english": "my apologies, Carol.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19362", "category": "other", "group_id": null, "split": "train", "english": ":/ :3", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19363", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19364", "category": "other", "group_id": null, "split": "test", "english": "Sorry about that, Dan!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19365", "category": "other", "group_id": null, "split": "train", "english": "Welcome, Zoe!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19366", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19367", "category": "other", "group_id": null, "split": "train", "english": "Greetings, Zoe!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19368", "category": "other", "group_id": null, "split": "train", "english": "My apologies!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19369", "category": "other", "group_id": null, "split": "train", "english": "Hello!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19370", "category": "other", "group_id": null, "split": "train", "english": "Please?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19371", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot, Ivan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19372", "category": "other", "group_id": null, "split": "train", "english": "Hey there, Mia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19373", "category": "other", "group_id": null, "split": "train", "english": "Hey, yes!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19374", "category": "other", "group_id": null, "split": "train", "english": ":-)", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19375", "category": "other", "group_id": null, "split": "train", "english": "Hey, okay?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19376", "category": "other", "group_id": null, "split": "train", "english": "Perfect.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19377", "category": "other", "group_id": null, "split": "train", "english": "Ah, uh-huh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19378", "category": "other", "group_id": null, "split": "train", "english": "Greetings, Leila!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19379", "category": "other", "group_id": null, "split": "train", "english": "Ah, excellent...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19380", "category": "other", "group_id": null, "split": "val", "english": "Hey, oh my?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19381", "category": "other", "group_id": null, "split": "train", "english": "Thanks.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19382", "category": "other", "group_id": null, "split": "test", "english": "Take care, Kenji.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19383", "category": "other", "group_id": null, "split": "train", "english": "Ah, thanks so much, Diego.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19384", "category": "other", "group_id": null, "split": "train", "english": ":-D!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19385", "category": "other", "group_id": null, "split": "test", "english": "Hi, Mateo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19386", "category": "other", "group_id": null, "split": "train", "english": "Yay.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19387", "category": "other", "group_id": null, "split": "train", "english": "Sorry.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19388", "category": "other", "group_id": null, "split": "train", "english": "ah, mm-hmm.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19389", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Julia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19390", "category": "other", "group_id": null, "split": "train", "english": "Okay, perfect?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19391", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot, Nina!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19392", "category": "other", "group_id": null, "split": "train", "english": "Pardon.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19393", "category": "other", "group_id": null, "split": "train", "english": "excellent!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19394", "category": "other", "group_id": null, "split": "train", "english": "Hey, Carol!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19395", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Mateo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19396", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Ivan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19397", "category": "other", "group_id": null, "split": "train", "english": "Excellent.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19398", "category": "other", "group_id": null, "split": "train", "english": "Whoa.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19399", "category": "other", "group_id": null, "split": "train", "english": "See you soon, Hugo!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19400", "category": "other", "group_id": null, "split": "test", "english": "Hey, ouch!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19401", "category": "other", "group_id": null, "split": "test", "english": "Ah, yeah!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19402", "category": "other", "group_id": null, "split": "train", "english": "Okay, hooray!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19403", "category": "other", "group_id": null, "split": "train", "english": "Nah!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19404", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Kenji.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19405", "category": "other", "group_id": null, "split": "train", "english": "Pardon, Omar.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19406", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot, Yusuf!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19407", "category": "other", "group_id": null, "split": "train", "english": "Hello there, Omar.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19408", "category": "other", "group_id": null, "split": "val", "english": "nice...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19409", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Sofia!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19410", "category": "other", "group_id": null, "split": "train", "english": "Bye.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19411", "category": "other", "group_id": null, "split": "train", "english": "Good afternoon, Lena.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19412", "category": "other", "group_id": null, "split": "train", "english": "Hi there!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19413", "category": "other", "group_id": null, "split": "train", "english": "Okay, well done.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19414", "category": "other", "group_id": null, "split": "train", "english": "apologies, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19415", "category": "other", "group_id": null, "split": "train", "english": "Phew...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19416", "category": "other", "group_id": null, "split": "train", "english": "Awesome!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19417", "category": "other", "group_id": null, "split": "train", "english": "Hey, much appreciated, Carol.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19418", "category": "other", "group_id": null, "split": "train", "english": "Well done!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19419", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Carol.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19420", "category": "other", "group_id": null, "split": "train", "english": "Well, maybe!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19421", "category": "other", "group_id": null, "split": "train", "english": "Okay, terrific.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19422", "category": "other", "group_id": null, "split": "train", "english": "Oh dear.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19423", "category": "other", "group_id": null, "split": "train", "english": "hi, Chen.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19424", "category": "other", "group_id": null, "split": "train", "english": "My apologies.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19425", "category": "other", "group_id": null, "split": "train", "english": "Nice", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19426", "category": "other", "group_id": null, "split": "val", "english": "Aw.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19427", "category": "other", "group_id": null, "split": "train", "english": "Terrific!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19428", "category": "other", "group_id": null, "split": "train", "english": "Hurrah.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19429", "category": "other", "group_id": null, "split": "val", "english": "See you later, Sam!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19430", "category": "other", "group_id": null, "split": "train", "english": "Well done?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19431", "category": "other", "group_id": null, "split": "test", "english": "Pardon me!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19432", "category": "other", "group_id": null, "split": "train", "english": "much appreciated, Mia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19433", "category": "other", "group_id": null, "split": "train", "english": "Oh, congratulations.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19434", "category": "other", "group_id": null, "split": "train", "english": "Well, no!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19435", "category": "other", "group_id": null, "split": "train", "english": ":P :(", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19436", "category": "other", "group_id": null, "split": "train", "english": "Good morning!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19437", "category": "other", "group_id": null, "split": "train", "english": "Ah...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19438", "category": "other", "group_id": null, "split": "train", "english": "Well, mm-hmm!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19439", "category": "other", "group_id": null, "split": "train", "english": "Uh-oh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19440", "category": "other", "group_id": null, "split": "train", "english": "Good morning!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19441", "category": "other", "group_id": null, "split": "val", "english": ":) XD", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19442", "category": "other", "group_id": null, "split": "train", "english": ":3 ^_^", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19443", "category": "other", "group_id": null, "split": "train", "english": "hey there!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19444", "category": "other", "group_id": null, "split": "train", "english": "Hi there.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19445", "category": "other", "group_id": null, "split": "train", "english": "Okay, much appreciated!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19446", "category": "other", "group_id": null, "split": "train", "english": "Congratulations?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19447", "category": "other", "group_id": null, "split": "val", "english": "Well done!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19448", "category": "other", "group_id": null, "split": "train", "english": "Hmm hmm?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19449", "category": "other", "group_id": null, "split": "train", "english": "Oh, maybe...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19450", "category": "other", "group_id": null, "split": "val", "english": "<3 o_o", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19451", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Leila.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19452", "category": "other", "group_id": null, "split": "train", "english": "Welcome.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19453", "category": "other", "group_id": null, "split": "test", "english": "Hey there, Hugo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19454", "category": "other", "group_id": null, "split": "train", "english": "hey, hmm hmm!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19455", "category": "other", "group_id": null, "split": "train", "english": "Hello there, Zoe!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19456", "category": "other", "group_id": null, "split": "train", "english": "Ah, thank you very much, Ravi.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19457", "category": "other", "group_id": null, "split": "train", "english": "See you later, Dan!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19458", "category": "other", "group_id": null, "split": "val", "english": "Hi.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19459", "category": "other", "group_id": null, "split": "train", "english": "Okay, neat...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19460", "category": "other", "group_id": null, "split": "train", "english": "Hey, sure", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19461", "category": "other", "group_id": null, "split": "train", "english": "Alas", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19462", "category": "other", "group_id": null, "split": "train", "english": "Well, thanks so much.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19463", "category": "other", "group_id": null, "split": "train", "english": "Really.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19464", "category": "other", "group_id": null, "split": "train", "english": "Good night, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19465", "category": "other", "group_id": null, "split": "train", "english": "Ah, terrific", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19466", "category": "other", "group_id": null, "split": "train", "english": "My apologies, Ivan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19467", "category": "other", "group_id": null, "split": "train", "english": "Okay, cheers.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19468", "category": "other", "group_id": null, "split": "train", "english": "Hello there!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19469", "category": "other", "group_id": null, "split": "train", "english": "Ouch!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19470", "category": "other", "group_id": null, "split": "train", "english": "Excuse me, Zoe!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19471", "category": "other", "group_id": null, "split": "train", "english": "Ah, well done.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19472", "category": "other", "group_id": null, "split": "train", "english": "Howdy, Carol!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19473", "category": "other", "group_id": null, "split": "train", "english": "Welcome, Hugo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19474", "category": "other", "group_id": null, "split": "train", "english": "Hey, uh-huh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19475", "category": "other", "group_id": null, "split": "test", "english": "T_T", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19476", "category": "other", "group_id": null, "split": "train", "english": "Good afternoon!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19477", "category": "other", "group_id": null, "split": "train", "english": "Splendid...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19478", "category": "other", "group_id": null, "split": "train", "english": "Okay, right!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19479", "category": "other", "group_id": null, "split": "train", "english": "Wow, whoa!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19480", "category": "other", "group_id": null, "split": "train", "english": "Farewell!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19481", "category": "other", "group_id": null, "split": "train", "english": "<3", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19482", "category": "other", "group_id": null, "split": "train", "english": "Sure!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19483", "category": "other", "group_id": null, "split": "train", "english": "Apologies, Maria.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19484", "category": "other", "group_id": null, "split": "train", "english": "Wow, fantastic!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19485", "category": "other", "group_id": null, "split": "train", "english": "Good night, Alice!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19486", "category": "other", "group_id": null, "split": "val", "english": "Huh!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19487", "category": "other", "group_id": null, "split": "train", "english": ":( o_o", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19488", "category": "other", "group_id": null, "split": "train", "english": "Okay, haha?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19489", "category": "other", "group_id": null, "split": "train", "english": "Okay, neat.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19490", "category": "other", "group_id": null, "split": "train", "english": "See you later, Maria.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19491", "category": "other", "group_id": null, "split": "train", "english": "oh well!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19492", "category": "other", "group_id": null, "split": "train", "english": "-_-!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19493", "category": "other", "group_id": null, "split": "train", "english": "Gosh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19494", "category": "other", "group_id": null, "split": "train", "english": "Really", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19495", "category": "other", "group_id": null, "split": "train", "english": ":P!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19496", "category": "other", "group_id": null, "split": "train", "english": "Oh, aha!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19497", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Mateo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19498", "category": "other", "group_id": null, "split": "train", "english": "oh my.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19499", "category": "other", "group_id": null, "split": "val", "english": "good afternoon, Nina!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19500", "category": "other", "group_id": null, "split": "train", "english": "No...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19501", "category": "other", "group_id": null, "split": "train", "english": "Wow, many thanks, Yusuf.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19502", "category": "other", "group_id": null, "split": "train", "english": "Howdy.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19503", "category": "other", "group_id": null, "split": "train", "english": "My apologies, Carol!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19504", "category": "other", "group_id": null, "split": "train", "english": "Hi there, Mia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19505", "category": "other", "group_id": null, "split": "train", "english": "Okay, yep.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19506", "category": "other", "group_id": null, "split": "train", "english": "Neat.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19507", "category": "other", "group_id": null, "split": "train", "english": "Oh wow.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19508", "category": "other", "group_id": null, "split": "train", "english": ":)!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19509", "category": "other", "group_id": null, "split": "train", "english": "Welcome, Mateo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19510", "category": "other", "group_id": null, "split": "train", "english": "Sorry, Chen.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19511", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much, Amir!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19512", "category": "other", "group_id": null, "split": "val", "english": ":( <3", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19513", "category": "other", "group_id": null, "split": "train", "english": "Pardon, Ivan!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19514", "category": "other", "group_id": null, "split": "test", "english": "Thank you, Mateo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19515", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much, Olga!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19516", "category": "other", "group_id": null, "split": "test", "english": ":3", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19517", "category": "other", "group_id": null, "split": "test", "english": "XD :'(", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19518", "category": "other", "group_id": null, "split": "val", "english": "farewell, Liam.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19519", "category": "other", "group_id": null, "split": "test", "english": "Yeah...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19520", "category": "other", "group_id": null, "split": "test", "english": "Yippee?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19521", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19522", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot, Leila!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19523", "category": "other", "group_id": null, "split": "train", "english": "Ouch?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19524", "category": "other", "group_id": null, "split": "train", "english": "Wow, wow.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19525", "category": "other", "group_id": null, "split": "train", "english": "Perfect?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19526", "category": "other", "group_id": null, "split": "train", "english": "Ah, aha?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19527", "category": "other", "group_id": null, "split": "train", "english": "Maybe!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19528", "category": "other", "group_id": null, "split": "train", "english": "Good evening, Elena!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19529", "category": "other", "group_id": null, "split": "train", "english": "Farewell, Diego.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19530", "category": "other", "group_id": null, "split": "train", "english": "Sorry, Dan!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19531", "category": "other", "group_id": null, "split": "train", "english": "Ah.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19532", "category": "other", "group_id": null, "split": "val", "english": "Oh, huh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19533", "category": "other", "group_id": null, "split": "train", "english": ":-D", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19534", "category": "other", "group_id": null, "split": "train", "english": "Congratulations...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19535", "category": "other", "group_id": null, "split": "train", "english": "Indeed!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19536", "category": "other", "group_id": null, "split": "train", "english": "Many thanks, Bob!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19537", "category": "other", "group_id": null, "split": "train", "english": "psst?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19538", "category": "other", "group_id": null, "split": "train", "english": "Oh, nope!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19539", "category": "other", "group_id": null, "split": "train", "english": "Hey, please!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19540", "category": "other", "group_id": null, "split": "train", "english": "Oh my", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19541", "category": "other", "group_id": null, "split": "train", "english": "Hey, Maria.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19542", "category": "other", "group_id": null, "split": "train", "english": "Yippee.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19543", "category": "other", "group_id": null, "split": "train", "english": "Okay, yikes!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19544", "category": "other", "group_id": null, "split": "test", "english": "Eureka!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19545", "category": "other", "group_id": null, "split": "train", "english": "Bravo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19546", "category": "other", "group_id": null, "split": "test", "english": "Good afternoon.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19547", "category": "other", "group_id": null, "split": "train", "english": "Oh, aha?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19548", "category": "other", "group_id": null, "split": "test", "english": "Okay!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19549", "category": "other", "group_id": null, "split": "train", "english": "Oh, hmm hmm!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19550", "category": "other", "group_id": null, "split": "train", "english": "Whoa!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19551", "category": "other", "group_id": null, "split": "train", "english": "Wow, yeah!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19552", "category": "other", "group_id": null, "split": "train", "english": "Yep", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19553", "category": "other", "group_id": null, "split": "train", "english": "Thanks, Carol!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19554", "category": "other", "group_id": null, "split": "train", "english": "Bye, Omar!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19555", "category": "other", "group_id": null, "split": "val", "english": "Yikes!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19556", "category": "other", "group_id": null, "split": "train", "english": "Ugh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19557", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much, Hana!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19558", "category": "other", "group_id": null, "split": "test", "english": "hey there, Mateo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19559", "category": "other", "group_id": null, "split": "train", "english": ":O!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19560", "category": "other", "group_id": null, "split": "train", "english": "Hello there, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19561", "category": "other", "group_id": null, "split": "train", "english": "Take care, Ravi!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19562", "category": "other", "group_id": null, "split": "train", "english": "Ah, cheers, Alice!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19563", "category": "other", "group_id": null, "split": "train", "english": "Phew!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19564", "category": "other", "group_id": null, "split": "train", "english": "Bye, Bob!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19565", "category": "other", "group_id": null, "split": "train", "english": "Great!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19566", "category": "other", "group_id": null, "split": "train", "english": "Ah, uh-huh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19567", "category": "other", "group_id": null, "split": "train", "english": "Greetings, Alice!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19568", "category": "other", "group_id": null, "split": "train", "english": "Ah, hmm hmm!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19569", "category": "other", "group_id": null, "split": "train", "english": "Sorry about that, Kenji!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19570", "category": "other", "group_id": null, "split": "train", "english": "Well, thanks a lot!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19571", "category": "other", "group_id": null, "split": "train", "english": "o_o!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19572", "category": "other", "group_id": null, "split": "val", "english": "Terrific.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19573", "category": "other", "group_id": null, "split": "train", "english": "Well, ouch!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19574", "category": "other", "group_id": null, "split": "train", "english": "Good morning, Omar!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19575", "category": "other", "group_id": null, "split": "train", "english": "Sorry, Tom.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19576", "category": "other", "group_id": null, "split": "train", "english": "Well, many thanks!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19577", "category": "other", "group_id": null, "split": "train", "english": "Oh my?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19578", "category": "other", "group_id": null, "split": "train", "english": "Oh, thanks so much!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19579", "category": "other", "group_id": null, "split": "train", "english": "Take care!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19580", "category": "other", "group_id": null, "split": "train", "english": "Oh, good grief!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19581", "category": "other", "group_id": null, "split": "train", "english": "Wow, wow!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19582", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot, Tom!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19583", "category": "other", "group_id": null, "split": "train", "english": "Cool?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19584", "category": "other", "group_id": null, "split": "train", "english": ":P -_-", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19585", "category": "other", "group_id": null, "split": "train", "english": "Well, gosh...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19586", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Lena.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19587", "category": "other", "group_id": null, "split": "train", "english": "Well done.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19588", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Amir!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19589", "category": "other", "group_id": null, "split": "test", "english": "Aw", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19590", "category": "other", "group_id": null, "split": "val", "english": "Hey, oh no!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19591", "category": "other", "group_id": null, "split": "train", "english": "Welcome!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19592", "category": "other", "group_id": null, "split": "test", "english": "Thank you very much, Diego!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19593", "category": "other", "group_id": null, "split": "train", "english": "Well, indeed", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19594", "category": "other", "group_id": null, "split": "train", "english": "Maybe.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19595", "category": "other", "group_id": null, "split": "train", "english": "I am sorry, Fatima!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19596", "category": "other", "group_id": null, "split": "test", "english": "Oh, congratulations!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19597", "category": "other", "group_id": null, "split": "train", "english": "Many thanks, Elena!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19598", "category": "other", "group_id": null, "split": "train", "english": "Hey, cheers!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19599", "category": "other", "group_id": null, "split": "train", "english": "Ah, many thanks, Tom.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19600", "category": "other", "group_id": null, "split": "train", "english": "Great...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19601", "category": "other", "group_id": null, "split": "train", "english": "Ah, thanks, Yusuf.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19602", "category": "other", "group_id": null, "split": "train", "english": "Thanks, Chen.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19603", "category": "other", "group_id": null, "split": "train", "english": "okay?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19604", "category": "other", "group_id": null, "split": "train", "english": "Fine!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19605", "category": "other", "group_id": null, "split": "train", "english": "Bravo", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19606", "category": "other", "group_id": null, "split": "val", "english": "Okay, alas!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19607", "category": "other", "group_id": null, "split": "train", "english": "wow, much appreciated.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19608", "category": "other", "group_id": null, "split": "test", "english": "Wow, thanks a lot.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19609", "category": "other", "group_id": null, "split": "train", "english": "Wow!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19610", "category": "other", "group_id": null, "split": "train", "english": "Sorry, Ravi.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19611", "category": "other", "group_id": null, "split": "train", "english": "Oh, indeed!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19612", "category": "other", "group_id": null, "split": "train", "english": "Hey, thank you very much!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19613", "category": "other", "group_id": null, "split": "train", "english": "sorry, Carol!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19614", "category": "other", "group_id": null, "split": "train", "english": "Oh, much appreciated, Ivan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19615", "category": "other", "group_id": null, "split": "train", "english": "See you soon, Julia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19616", "category": "other", "group_id": null, "split": "train", "english": "Sorry, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19617", "category": "other", "group_id": null, "split": "train", "english": "Hey, many thanks.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19618", "category": "other", "group_id": null, "split": "train", "english": "Okay, hmm hmm!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19619", "category": "other", "group_id": null, "split": "test", "english": "Oh, hurrah!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19620", "category": "other", "group_id": null, "split": "train", "english": "Hmph...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19621", "category": "other", "group_id": null, "split": "train", "english": "Right", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19622", "category": "other", "group_id": null, "split": "train", "english": "psst.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19623", "category": "other", "group_id": null, "split": "train", "english": "Shh?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19624", "category": "other", "group_id": null, "split": "train", "english": "Ah, oh my?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19625", "category": "other", "group_id": null, "split": "train", "english": "Welcome!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19626", "category": "other", "group_id": null, "split": "train", "english": "Whoa", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19627", "category": "other", "group_id": null, "split": "train", "english": "Hey, Amir.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19628", "category": "other", "group_id": null, "split": "val", "english": "o_o :3", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19629", "category": "other", "group_id": null, "split": "train", "english": "Hey, OK!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19630", "category": "other", "group_id": null, "split": "train", "english": "oh dear!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19631", "category": "other", "group_id": null, "split": "train", "english": "apologies, Ivan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19632", "category": "other", "group_id": null, "split": "train", "english": "Well, thanks, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19633", "category": "other", "group_id": null, "split": "train", "english": "Wow, yes?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19634", "category": "other", "group_id": null, "split": "test", "english": "Hi, Chen!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19635", "category": "other", "group_id": null, "split": "train", "english": "Shh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19636", "category": "other", "group_id": null, "split": "train", "english": "Great?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19637", "category": "other", "group_id": null, "split": "train", "english": "Hello there, Liam.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19638", "category": "other", "group_id": null, "split": "train", "english": "Splendid?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19639", "category": "other", "group_id": null, "split": "train", "english": "Okay, yikes...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19640", "category": "other", "group_id": null, "split": "train", "english": "Hey there, Hana!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19641", "category": "other", "group_id": null, "split": "train", "english": "Congratulations", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19642", "category": "other", "group_id": null, "split": "val", "english": "Exactly!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19643", "category": "other", "group_id": null, "split": "val", "english": "See you later, Leila!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19644", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much, Liam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19645", "category": "other", "group_id": null, "split": "train", "english": "Ah, cheers, Liam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19646", "category": "other", "group_id": null, "split": "train", "english": "Ah, thanks a lot!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19647", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much, Lena!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19648", "category": "other", "group_id": null, "split": "val", "english": "Oh, thanks a lot, Priya.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19649", "category": "other", "group_id": null, "split": "train", "english": "Huh...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19650", "category": "other", "group_id": null, "split": "train", "english": "Hello, Julia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19651", "category": "other", "group_id": null, "split": "train", "english": ";)!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19652", "category": "other", "group_id": null, "split": "train", "english": "Uh-oh", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19653", "category": "other", "group_id": null, "split": "train", "english": "Good night, Omar.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19654", "category": "other", "group_id": null, "split": "train", "english": "Hmph?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19655", "category": "other", "group_id": null, "split": "train", "english": "Oh, ouch.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19656", "category": "other", "group_id": null, "split": "train", "english": "oh, thanks, Olga.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19657", "category": "other", "group_id": null, "split": "train", "english": "Yes!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19658", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much, Lena.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19659", "category": "other", "group_id": null, "split": "train", "english": "Well, thanks a lot, Kenji.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19660", "category": "other", "group_id": null, "split": "train", "english": "Well, oh dear!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19661", "category": "other", "group_id": null, "split": "train", "english": ":) :'(", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19662", "category": "other", "group_id": null, "split": "train", "english": "Hello, Hugo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19663", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Dan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19664", "category": "other", "group_id": null, "split": "train", "english": "OK", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19665", "category": "other", "group_id": null, "split": "test", "english": "Well, hmph!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19666", "category": "other", "group_id": null, "split": "val", "english": "Ha!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19667", "category": "other", "group_id": null, "split": "train", "english": "Many thanks, Alice!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19668", "category": "other", "group_id": null, "split": "train", "english": "Please!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19669", "category": "other", "group_id": null, "split": "train", "english": "Oh no!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19670", "category": "other", "group_id": null, "split": "train", "english": "good evening, Nina!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19671", "category": "other", "group_id": null, "split": "test", "english": "Brilliant!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19672", "category": "other", "group_id": null, "split": "train", "english": "Take care, Mia!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19673", "category": "other", "group_id": null, "split": "train", "english": "Phew?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19674", "category": "other", "group_id": null, "split": "train", "english": "Okay, thank you very much, Lena.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19675", "category": "other", "group_id": null, "split": "train", "english": "Hello there, Tom.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19676", "category": "other", "group_id": null, "split": "train", "english": "Please", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19677", "category": "other", "group_id": null, "split": "val", "english": "Perfect", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19678", "category": "other", "group_id": null, "split": "train", "english": "Ha.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19679", "category": "other", "group_id": null, "split": "train", "english": "Bye, Alice!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19680", "category": "other", "group_id": null, "split": "train", "english": "Thanks, Bob!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19681", "category": "other", "group_id": null, "split": "train", "english": "Well, shh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19682", "category": "other", "group_id": null, "split": "train", "english": "Many thanks, Omar!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19683", "category": "other", "group_id": null, "split": "train", "english": "Okay, oh no.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19684", "category": "other", "group_id": null, "split": "train", "english": "okay, thanks.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19685", "category": "other", "group_id": null, "split": "train", "english": "Hey, fine.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19686", "category": "other", "group_id": null, "split": "train", "english": "Ah, good grief...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19687", "category": "other", "group_id": null, "split": "test", "english": "Okay, thanks so much, Alice.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19688", "category": "other", "group_id": null, "split": "train", "english": ":P ;)", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19689", "category": "other", "group_id": null, "split": "train", "english": "Farewell, Hana.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19690", "category": "other", "group_id": null, "split": "train", "english": "Wow!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19691", "category": "other", "group_id": null, "split": "train", "english": "Wow...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19692", "category": "other", "group_id": null, "split": "train", "english": "Well, thanks!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19693", "category": "other", "group_id": null, "split": "train", "english": "Okay, ugh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19694", "category": "other", "group_id": null, "split": "train", "english": "Good night, Omar!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19695", "category": "other", "group_id": null, "split": "train", "english": "Hey, excellent...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19696", "category": "other", "group_id": null, "split": "train", "english": "Wow, oh well!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19697", "category": "other", "group_id": null, "split": "train", "english": ":) :O", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19698", "category": "other", "group_id": null, "split": "train", "english": "Sorry, Mia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19699", "category": "other", "group_id": null, "split": "train", "english": "Hmm hmm!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19700", "category": "other", "group_id": null, "split": "train", "english": "Wow, uh-oh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19701", "category": "other", "group_id": null, "split": "train", "english": "Sure...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19702", "category": "other", "group_id": null, "split": "train", "english": "Excuse me, Ivan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19703", "category": "other", "group_id": null, "split": "train", "english": "Oh well.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19704", "category": "other", "group_id": null, "split": "val", "english": "Hi there, Priya.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19705", "category": "other", "group_id": null, "split": "train", "english": "Alright!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19706", "category": "other", "group_id": null, "split": "train", "english": "See you soon, Diego!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19707", "category": "other", "group_id": null, "split": "train", "english": "Sorry about that, Julia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19708", "category": "other", "group_id": null, "split": "train", "english": "Oh no.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19709", "category": "other", "group_id": null, "split": "train", "english": "Well, alas?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19710", "category": "other", "group_id": null, "split": "train", "english": "Awesome?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19711", "category": "other", "group_id": null, "split": "train", "english": "Good evening, Kenji!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19712", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot, Elena!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19713", "category": "other", "group_id": null, "split": "train", "english": "Ah, okay.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19714", "category": "other", "group_id": null, "split": "train", "english": "Take care, Sofia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19715", "category": "other", "group_id": null, "split": "train", "english": "Okay, cheers, Yusuf!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19716", "category": "other", "group_id": null, "split": "train", "english": "Take care, Ivan!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19717", "category": "other", "group_id": null, "split": "train", "english": "Good morning, Yusuf.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19718", "category": "other", "group_id": null, "split": "train", "english": "Howdy, Diego.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19719", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Liam.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19720", "category": "other", "group_id": null, "split": "train", "english": "Congratulations!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19721", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19722", "category": "other", "group_id": null, "split": "train", "english": "Oh, please?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19723", "category": "other", "group_id": null, "split": "train", "english": "Okay, indeed!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19724", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Carol.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19725", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much, Maria.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19726", "category": "other", "group_id": null, "split": "train", "english": "Hello there, Amir.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19727", "category": "other", "group_id": null, "split": "train", "english": "Hi, Priya.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19728", "category": "other", "group_id": null, "split": "train", "english": "I am sorry, Lena!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19729", "category": "other", "group_id": null, "split": "train", "english": "Good night, Alice.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19730", "category": "other", "group_id": null, "split": "train", "english": "Ah, thank you!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19731", "category": "other", "group_id": null, "split": "train", "english": "Ah, wow.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19732", "category": "other", "group_id": null, "split": "train", "english": "Brilliant", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19733", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much, Lena.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19734", "category": "other", "group_id": null, "split": "train", "english": ":O :D", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19735", "category": "other", "group_id": null, "split": "train", "english": "Wow.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19736", "category": "other", "group_id": null, "split": "train", "english": "Farewell, Sam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19737", "category": "other", "group_id": null, "split": "train", "english": "Farewell, Dan!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19738", "category": "other", "group_id": null, "split": "train", "english": "Ah, really.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19739", "category": "other", "group_id": null, "split": "train", "english": "hello!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19740", "category": "other", "group_id": null, "split": "train", "english": "Oh, thank you very much, Nina!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19741", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Priya.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19742", "category": "other", "group_id": null, "split": "train", "english": "Haha!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19743", "category": "other", "group_id": null, "split": "train", "english": "Yay!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19744", "category": "other", "group_id": null, "split": "train", "english": "Oops, Sofia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19745", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Julia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19746", "category": "other", "group_id": null, "split": "train", "english": "My apologies, Nina!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19747", "category": "other", "group_id": null, "split": "train", "english": "Howdy, Liam.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19748", "category": "other", "group_id": null, "split": "train", "english": "o_o :'(", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19749", "category": "other", "group_id": null, "split": "train", "english": "Ah, thanks so much, Elena!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19750", "category": "other", "group_id": null, "split": "train", "english": "Oh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19751", "category": "other", "group_id": null, "split": "train", "english": "Good morning, Hugo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19752", "category": "other", "group_id": null, "split": "train", "english": "Ah, cool!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19753", "category": "other", "group_id": null, "split": "train", "english": "Howdy, Ivan!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19754", "category": "other", "group_id": null, "split": "train", "english": "Oh no!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19755", "category": "other", "group_id": null, "split": "train", "english": "Greetings, Nina!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19756", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much, Elena!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19757", "category": "other", "group_id": null, "split": "train", "english": "Ah, right", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19758", "category": "other", "group_id": null, "split": "train", "english": "Ha!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19759", "category": "other", "group_id": null, "split": "train", "english": "Take care, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19760", "category": "other", "group_id": null, "split": "train", "english": "Wow, thanks so much, Bob!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19761", "category": "other", "group_id": null, "split": "train", "english": "Apologies, Chen.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19762", "category": "other", "group_id": null, "split": "train", "english": "Sorry, Amir.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19763", "category": "other", "group_id": null, "split": "train", "english": "Well, yep.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19764", "category": "other", "group_id": null, "split": "val", "english": "XD :-D", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19765", "category": "other", "group_id": null, "split": "val", "english": "Good evening, Amir.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19766", "category": "other", "group_id": null, "split": "train", "english": "Well, thank you, Yusuf!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19767", "category": "other", "group_id": null, "split": "train", "english": "Alas.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19768", "category": "other", "group_id": null, "split": "train", "english": "See you soon, Fatima!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19769", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much, Omar!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19770", "category": "other", "group_id": null, "split": "val", "english": "Okay, thank you very much!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19771", "category": "other", "group_id": null, "split": "train", "english": "Excuse me, Leila!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19772", "category": "other", "group_id": null, "split": "train", "english": ":/ o_o", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19773", "category": "other", "group_id": null, "split": "train", "english": "Nope!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19774", "category": "other", "group_id": null, "split": "train", "english": "Eureka?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19775", "category": "other", "group_id": null, "split": "train", "english": "Okay, uh-huh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19776", "category": "other", "group_id": null, "split": "train", "english": "Apologies, Carol.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19777", "category": "other", "group_id": null, "split": "train", "english": "Bravo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19778", "category": "other", "group_id": null, "split": "test", "english": "Maybe...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19779", "category": "other", "group_id": null, "split": "train", "english": "Boo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19780", "category": "other", "group_id": null, "split": "train", "english": "Hey, yay!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19781", "category": "other", "group_id": null, "split": "train", "english": "Awesome!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19782", "category": "other", "group_id": null, "split": "val", "english": "Goodbye, Mia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19783", "category": "other", "group_id": null, "split": "train", "english": "Cool!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19784", "category": "other", "group_id": null, "split": "train", "english": "I am sorry, Ravi!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19785", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much, Sofia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19786", "category": "other", "group_id": null, "split": "train", "english": "Oh, psst?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19787", "category": "other", "group_id": null, "split": "train", "english": "Yeah", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19788", "category": "other", "group_id": null, "split": "train", "english": "See you later, Julia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19789", "category": "other", "group_id": null, "split": "train", "english": "Hey, Nina.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19790", "category": "other", "group_id": null, "split": "train", "english": "Cool", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19791", "category": "other", "group_id": null, "split": "train", "english": "Ah, oh no.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19792", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much, Zoe.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19793", "category": "other", "group_id": null, "split": "train", "english": ":D :3", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19794", "category": "other", "group_id": null, "split": "train", "english": "Farewell, Carol.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19795", "category": "other", "group_id": null, "split": "train", "english": "Bye, Carol.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19796", "category": "other", "group_id": null, "split": "train", "english": "Uh-huh...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19797", "category": "other", "group_id": null, "split": "train", "english": "Many thanks, Kenji.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19798", "category": "other", "group_id": null, "split": "train", "english": "Greetings, Kenji!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19799", "category": "other", "group_id": null, "split": "train", "english": "Well, ugh?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19800", "category": "other", "group_id": null, "split": "train", "english": "Thank you very much, Alice.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19801", "category": "other", "group_id": null, "split": "val", "english": "See you later, Mia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19802", "category": "other", "group_id": null, "split": "train", "english": "Hey, brilliant.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19803", "category": "other", "group_id": null, "split": "train", "english": "Hey, aha?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19804", "category": "other", "group_id": null, "split": "train", "english": "See you later, Alice!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19805", "category": "other", "group_id": null, "split": "test", "english": "Excellent?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19806", "category": "other", "group_id": null, "split": "train", "english": "goodbye, Amir!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19807", "category": "other", "group_id": null, "split": "train", "english": "Hi there, Ravi!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19808", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Olga.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19809", "category": "other", "group_id": null, "split": "train", "english": "Hello there!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19810", "category": "other", "group_id": null, "split": "train", "english": "Hey there, Diego!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19811", "category": "other", "group_id": null, "split": "train", "english": "Nope.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19812", "category": "other", "group_id": null, "split": "train", "english": "Ah", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19813", "category": "other", "group_id": null, "split": "train", "english": "Pardon, Tom.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19814", "category": "other", "group_id": null, "split": "test", "english": "Well, right!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19815", "category": "other", "group_id": null, "split": "train", "english": "Farewell, Amir.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19816", "category": "other", "group_id": null, "split": "train", "english": "good night, Elena!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19817", "category": "other", "group_id": null, "split": "train", "english": "Sorry about that, Ravi.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19818", "category": "other", "group_id": null, "split": "train", "english": "Well, yep?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19819", "category": "other", "group_id": null, "split": "train", "english": "Okay, yep?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19820", "category": "other", "group_id": null, "split": "train", "english": "Ah, phew?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19821", "category": "other", "group_id": null, "split": "train", "english": "Please.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19822", "category": "other", "group_id": null, "split": "train", "english": "Oh, well done!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19823", "category": "other", "group_id": null, "split": "train", "english": ":3!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19824", "category": "other", "group_id": null, "split": "train", "english": "ah, alright!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19825", "category": "other", "group_id": null, "split": "train", "english": "Good morning, Lena!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19826", "category": "other", "group_id": null, "split": "val", "english": "Indeed...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19827", "category": "other", "group_id": null, "split": "train", "english": "Bye, Dan!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19828", "category": "other", "group_id": null, "split": "train", "english": "Ah, thanks so much, Yusuf!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19829", "category": "other", "group_id": null, "split": "train", "english": "Gosh!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19830", "category": "other", "group_id": null, "split": "train", "english": "Many thanks, Zoe!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19831", "category": "other", "group_id": null, "split": "train", "english": "Wow, excellent.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19832", "category": "other", "group_id": null, "split": "train", "english": "Hi there!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19833", "category": "other", "group_id": null, "split": "train", "english": "Welcome, Omar!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19834", "category": "other", "group_id": null, "split": "train", "english": "Well, boo?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19835", "category": "other", "group_id": null, "split": "train", "english": "Oh, thank you, Fatima!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19836", "category": "other", "group_id": null, "split": "train", "english": "OK.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19837", "category": "other", "group_id": null, "split": "test", "english": "Apologies, Omar!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19838", "category": "other", "group_id": null, "split": "train", "english": "Sorry, Yusuf.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19839", "category": "other", "group_id": null, "split": "train", "english": "Ah, brilliant?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19840", "category": "other", "group_id": null, "split": "train", "english": "Yes!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19841", "category": "other", "group_id": null, "split": "train", "english": "Excellent!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19842", "category": "other", "group_id": null, "split": "test", "english": "Oh, many thanks.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19843", "category": "other", "group_id": null, "split": "train", "english": "okay, oh wow?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19844", "category": "other", "group_id": null, "split": "train", "english": "alas!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19845", "category": "other", "group_id": null, "split": "train", "english": "Wow, hmm...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19846", "category": "other", "group_id": null, "split": "train", "english": "My apologies, Julia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19847", "category": "other", "group_id": null, "split": "train", "english": "Many thanks, Elena!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19848", "category": "other", "group_id": null, "split": "train", "english": "welcome, Hugo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19849", "category": "other", "group_id": null, "split": "train", "english": "Good morning, Tom.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19850", "category": "other", "group_id": null, "split": "train", "english": "thanks a lot, Yusuf.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19851", "category": "other", "group_id": null, "split": "train", "english": "Oh, huh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19852", "category": "other", "group_id": null, "split": "train", "english": "Good afternoon, Alice!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19853", "category": "other", "group_id": null, "split": "train", "english": "Nah...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19854", "category": "other", "group_id": null, "split": "val", "english": "Hey, thanks.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19855", "category": "other", "group_id": null, "split": "train", "english": "Hey, alas!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19856", "category": "other", "group_id": null, "split": "train", "english": ":P :/", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19857", "category": "other", "group_id": null, "split": "train", "english": "oops, Hugo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19858", "category": "other", "group_id": null, "split": "test", "english": "hey, thanks a lot.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19859", "category": "other", "group_id": null, "split": "train", "english": "Welcome, Maria!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19860", "category": "other", "group_id": null, "split": "train", "english": "Hooray!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19861", "category": "other", "group_id": null, "split": "train", "english": "Good grief.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19862", "category": "other", "group_id": null, "split": "train", "english": "Hooray!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19863", "category": "other", "group_id": null, "split": "train", "english": "Nope!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19864", "category": "other", "group_id": null, "split": "train", "english": "Oh wow!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19865", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Priya.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19866", "category": "other", "group_id": null, "split": "train", "english": ":P XD", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19867", "category": "other", "group_id": null, "split": "test", "english": "Howdy, Yusuf.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19868", "category": "other", "group_id": null, "split": "train", "english": "OK!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19869", "category": "other", "group_id": null, "split": "train", "english": "Ah, thanks so much.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19870", "category": "other", "group_id": null, "split": "val", "english": "Pardon, Liam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19871", "category": "other", "group_id": null, "split": "train", "english": "Ah, uh-oh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19872", "category": "other", "group_id": null, "split": "train", "english": "Okay...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19873", "category": "other", "group_id": null, "split": "train", "english": "Good grief?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19874", "category": "other", "group_id": null, "split": "train", "english": "Excuse me, Tom.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19875", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Amir.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19876", "category": "other", "group_id": null, "split": "train", "english": "See you later, Diego!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19877", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Sam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19878", "category": "other", "group_id": null, "split": "test", "english": "Sorry, Diego!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19879", "category": "other", "group_id": null, "split": "train", "english": "Hey, thank you very much, Kenji!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19880", "category": "other", "group_id": null, "split": "train", "english": "Aw...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19881", "category": "other", "group_id": null, "split": "train", "english": "Well, thanks.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19882", "category": "other", "group_id": null, "split": "train", "english": "Good evening, Yusuf!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19883", "category": "other", "group_id": null, "split": "train", "english": "Ah, thank you very much.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19884", "category": "other", "group_id": null, "split": "train", "english": "Oh well?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19885", "category": "other", "group_id": null, "split": "train", "english": "Oh, yes?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19886", "category": "other", "group_id": null, "split": "train", "english": "Thank you, Chen!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19887", "category": "other", "group_id": null, "split": "train", "english": "Gosh?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19888", "category": "other", "group_id": null, "split": "val", "english": "Hey, thank you very much!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19889", "category": "other", "group_id": null, "split": "train", "english": "Well, bravo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19890", "category": "other", "group_id": null, "split": "train", "english": "Haha!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19891", "category": "other", "group_id": null, "split": "val", "english": "T_T!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19892", "category": "other", "group_id": null, "split": "test", "english": "Cheers, Liam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19893", "category": "other", "group_id": null, "split": "test", "english": "Wow, cheers.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19894", "category": "other", "group_id": null, "split": "val", "english": "Ah, oh wow.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19895", "category": "other", "group_id": null, "split": "train", "english": "Well, awesome!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19896", "category": "other", "group_id": null, "split": "train", "english": "Okay, nah!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19897", "category": "other", "group_id": null, "split": "val", "english": "Thanks so much, Chen.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19898", "category": "other", "group_id": null, "split": "test", "english": "Pardon, Hana!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19899", "category": "other", "group_id": null, "split": "train", "english": "My apologies, Priya.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19900", "category": "other", "group_id": null, "split": "train", "english": ":3 :-D", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19901", "category": "other", "group_id": null, "split": "train", "english": "Oh, oh well...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19902", "category": "other", "group_id": null, "split": "train", "english": "Huh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19903", "category": "other", "group_id": null, "split": "train", "english": "Apologies, Ravi.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19904", "category": "other", "group_id": null, "split": "train", "english": "Apologies, Sofia!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19905", "category": "other", "group_id": null, "split": "train", "english": "Brilliant.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19906", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much, Liam.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19907", "category": "other", "group_id": null, "split": "train", "english": "See you later, Diego.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19908", "category": "other", "group_id": null, "split": "train", "english": "Hey, splendid!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19909", "category": "other", "group_id": null, "split": "train", "english": "Exactly.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19910", "category": "other", "group_id": null, "split": "train", "english": "Yes.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19911", "category": "other", "group_id": null, "split": "train", "english": "Hmm hmm...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19912", "category": "other", "group_id": null, "split": "train", "english": "I am sorry, Liam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19913", "category": "other", "group_id": null, "split": "train", "english": "Hello, Nina.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19914", "category": "other", "group_id": null, "split": "train", "english": "Wow, ha.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19915", "category": "other", "group_id": null, "split": "train", "english": "Hey, Priya.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19916", "category": "other", "group_id": null, "split": "test", "english": "Huh", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19917", "category": "other", "group_id": null, "split": "train", "english": "Okay, great!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19918", "category": "other", "group_id": null, "split": "train", "english": "Ah, eureka!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19919", "category": "other", "group_id": null, "split": "train", "english": "okay, oh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19920", "category": "other", "group_id": null, "split": "train", "english": "Hey there, Fatima!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19921", "category": "other", "group_id": null, "split": "train", "english": "Hurrah...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19922", "category": "other", "group_id": null, "split": "train", "english": "Terrific!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19923", "category": "other", "group_id": null, "split": "train", "english": "Hooray.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19924", "category": "other", "group_id": null, "split": "val", "english": "Ah, no", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19925", "category": "other", "group_id": null, "split": "train", "english": "Wow, exactly.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19926", "category": "other", "group_id": null, "split": "val", "english": "Many thanks, Julia!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19927", "category": "other", "group_id": null, "split": "val", "english": "Good night, Nina.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19928", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Yusuf!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19929", "category": "other", "group_id": null, "split": "train", "english": "Hey, Bob.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19930", "category": "other", "group_id": null, "split": "train", "english": "Pardon, Maria.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19931", "category": "other", "group_id": null, "split": "train", "english": "Hello, Liam.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19932", "category": "other", "group_id": null, "split": "train", "english": "Okay, boo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19933", "category": "other", "group_id": null, "split": "train", "english": "See you later, Olga!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19934", "category": "other", "group_id": null, "split": "train", "english": "Farewell, Lena.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19935", "category": "other", "group_id": null, "split": "train", "english": "Yep...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19936", "category": "other", "group_id": null, "split": "train", "english": "Well, uh-huh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19937", "category": "other", "group_id": null, "split": "train", "english": "Cheers, Sofia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19938", "category": "other", "group_id": null, "split": "train", "english": "Okay, huh.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19939", "category": "other", "group_id": null, "split": "train", "english": "Oh, nice", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19940", "category": "other", "group_id": null, "split": "train", "english": "Oh, thank you very much.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19941", "category": "other", "group_id": null, "split": "train", "english": "Well, oh dear.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19942", "category": "other", "group_id": null, "split": "train", "english": "Alright...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19943", "category": "other", "group_id": null, "split": "train", "english": "Thanks, Chen!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19944", "category": "other", "group_id": null, "split": "train", "english": "Pardon, Ravi.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19945", "category": "other", "group_id": null, "split": "train", "english": "Hey, yay!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19946", "category": "other", "group_id": null, "split": "test", "english": "Take care, Carol!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19947", "category": "other", "group_id": null, "split": "test", "english": "See you soon, Chen.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19948", "category": "other", "group_id": null, "split": "train", "english": "Well, hmm hmm!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19949", "category": "other", "group_id": null, "split": "train", "english": "Pardon, Ivan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19950", "category": "other", "group_id": null, "split": "train", "english": "Good afternoon, Alice.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19951", "category": "other", "group_id": null, "split": "train", "english": "Okay, thanks a lot, Hana.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19952", "category": "other", "group_id": null, "split": "train", "english": "Sure!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19953", "category": "other", "group_id": null, "split": "train", "english": "Well, gosh", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19954", "category": "other", "group_id": null, "split": "train", "english": "Many thanks, Maria.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19955", "category": "other", "group_id": null, "split": "train", "english": "Psst", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19956", "category": "other", "group_id": null, "split": "train", "english": "Thanks a lot, Hugo.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19957", "category": "other", "group_id": null, "split": "train", "english": "Much appreciated, Priya!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19958", "category": "other", "group_id": null, "split": "train", "english": "Thanks, Priya!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19959", "category": "other", "group_id": null, "split": "train", "english": "Take care, Julia.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19960", "category": "other", "group_id": null, "split": "train", "english": "Greetings, Fatima.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19961", "category": "other", "group_id": null, "split": "train", "english": "Excuse me, Maria!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19962", "category": "other", "group_id": null, "split": "val", "english": "Hey, gosh!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19963", "category": "other", "group_id": null, "split": "test", "english": ":-D :'(", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19964", "category": "other", "group_id": null, "split": "train", "english": "Ah, many thanks!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19965", "category": "other", "group_id": null, "split": "train", "english": "Oops, Nina!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19966", "category": "other", "group_id": null, "split": "train", "english": "Excuse me, Ravi!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19967", "category": "other", "group_id": null, "split": "train", "english": "Wow, many thanks, Sam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19968", "category": "other", "group_id": null, "split": "val", "english": ":( ^_^", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19969", "category": "other", "group_id": null, "split": "train", "english": "I am sorry, Carol.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19970", "category": "other", "group_id": null, "split": "train", "english": "Hi, Hana.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19971", "category": "other", "group_id": null, "split": "train", "english": "Thanks so much, Dan.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19972", "category": "other", "group_id": null, "split": "train", "english": "Okay, bravo?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19973", "category": "other", "group_id": null, "split": "train", "english": "fantastic.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19974", "category": "other", "group_id": null, "split": "train", "english": "Mm-hmm.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19975", "category": "other", "group_id": null, "split": "train", "english": "Oh, boo", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19976", "category": "other", "group_id": null, "split": "train", "english": "Goodbye, Maria!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19977", "category": "other", "group_id": null, "split": "train", "english": "Perfect!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19978", "category": "other", "group_id": null, "split": "train", "english": "Ah, cheers!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19979", "category": "other", "group_id": null, "split": "train", "english": "Hi there, Mateo!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19980", "category": "other", "group_id": null, "split": "train", "english": "Wow, oh well...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19981", "category": "other", "group_id": null, "split": "train", "english": "Ah, oh wow!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19982", "category": "other", "group_id": null, "split": "train", "english": "Hey, thank you, Liam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19983", "category": "other", "group_id": null, "split": "train", "english": ":D!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19984", "category": "other", "group_id": null, "split": "train", "english": "Oh, nope.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19985", "category": "other", "group_id": null, "split": "train", "english": "Right?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19986", "category": "other", "group_id": null, "split": "train", "english": "Okay.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19987", "category": "other", "group_id": null, "split": "train", "english": "mm-hmm", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19988", "category": "other", "group_id": null, "split": "train", "english": "Farewell, Liam!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19989", "category": "other", "group_id": null, "split": "train", "english": "Phew", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19990", "category": "other", "group_id": null, "split": "train", "english": "Uh-oh?", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19991", "category": "other", "group_id": null, "split": "train", "english": "Perfect!!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19992", "category": "other", "group_id": null, "split": "train", "english": ":'( :/", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19993", "category": "other", "group_id": null, "split": "train", "english": "Well, ouch...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19994", "category": "other", "group_id": null, "split": "train", "english": "Yep!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19995", "category": "other", "group_id": null, "split": "train", "english": "^_^ :)", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19996", "category": "other", "group_id": null, "split": "train", "english": ":-(!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19997", "category": "other", "group_id": null, "split": "train", "english": "Eureka...", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19998", "category": "other", "group_id": null, "split": "train", "english": "Sorry, Hana.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-19999", "category": "other", "group_id": null, "split": "train", "english": "Wow, please.", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}
+{"id": "eru-20000", "category": "other", "group_id": null, "split": "train", "english": "I am sorry, Mateo!", "act": "OTHER", "reified": null, "target": "ACT:\nOTHER\n\nGRAPH:\nNONE\n\nREIFIED:\nNONE"}

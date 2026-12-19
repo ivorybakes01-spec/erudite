@@ -1,0 +1,17 @@
+{
+  "base_model": "google/flan-t5-small",
+  "batch_size": 4,
+  "epochs": 20,
+  "learning_rate": 5e-05,
+  "seed": 1729,
+  "total_parameters": 77305216,
+  "trainable_parameters": 344064,
+  "training_examples": 10510,
+  "tuning_method": "LoRA",
+  "validation": {
+    "exact": 116,
+    "exact_accuracy": 0.90625,
+    "examples": 128,
+    "loss": 0.015512086934691638
+  }
+}

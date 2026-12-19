@@ -1,0 +1,2227 @@
+"""Canonical, in-memory semantic objects for Eru.
+
+This is an additive foundation. It does not parse language, infer claims,
+assert event occurrence, or replace the graph, lexicon, or memory systems.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from decimal import Decimal, InvalidOperation
+from enum import Enum
+from typing import NewType
+from uuid import uuid4
+
+from eru.knowledge.core.structured_data import StructuredData
+
+
+ConceptId = NewType("ConceptId", str)
+PropositionId = NewType("PropositionId", str)
+EvidenceId = NewType("EvidenceId", str)
+DerivationId = NewType("DerivationId", str)
+EventId = NewType("EventId", str)
+ReferentId = ConceptId | EventId | PropositionId
+
+
+def _new_id() -> str:
+    return str(uuid4())
+
+
+@dataclass(frozen=True)
+class Concept:
+    """A persistent referent identity; metadata does not imply existence."""
+
+    id: ConceptId
+    label: str | None = None
+    description: str | None = None
+
+
+# Compatibility name retained for users of the first semantic-core slice.
+SemanticConcept = Concept
+
+
+class Polarity(str, Enum):
+    POSITIVE = "POSITIVE"
+    NEGATIVE = "NEGATIVE"
+    UNRESOLVED = "UNRESOLVED"
+
+
+class Scope(str, Enum):
+    INDIVIDUAL = "INDIVIDUAL"
+    KIND = "KIND"
+    UNRESOLVED = "UNRESOLVED"
+
+
+class Quantification(str, Enum):
+    NONE = "NONE"
+    GENERIC = "GENERIC"
+    EVERY = "EVERY"
+    SOME = "SOME"
+    NO = "NO"
+    UNRESOLVED = "UNRESOLVED"
+
+
+class FrequencyQualifier(str, Enum):
+    SOMETIMES = "SOMETIMES"
+    OCCASIONALLY = "OCCASIONALLY"
+    RARELY = "RARELY"
+    OFTEN = "OFTEN"
+    FREQUENTLY = "FREQUENTLY"
+    USUALLY = "USUALLY"
+    ALWAYS = "ALWAYS"
+    NEVER = "NEVER"
+
+
+class PrevalenceQualifier(str, Enum):
+    MOSTLY = "MOSTLY"
+    MAINLY = "MAINLY"
+    PREDOMINANTLY = "PREDOMINANTLY"
+
+
+@dataclass(frozen=True)
+class Argument:
+    role: str
+    referent: ReferentId
+
+    def __post_init__(self) -> None:
+        if not self.role.strip():
+            raise ValueError("argument role must not be empty")
+
+
+class CBitSize(str, Enum):
+    TRIPLE = "TRIPLE"
+    QUAD = "QUAD"
+    PENTA = "PENTA"
+    HEXA = "HEXA"
+    HEPTA = "HEPTA"
+
+
+class CBitComponentKind(str, Enum):
+    ENTITY = "ENTITY"
+    PREDICATE = "PREDICATE"
+    PREDICATE_DEPENDENT = "PREDICATE_DEPENDENT"
+    MODIFIER = "MODIFIER"
+    FREQUENCY = "FREQUENCY"
+    PREVALENCE = "PREVALENCE"
+
+
+@dataclass(frozen=True)
+class CBitComponent:
+    kind: CBitComponentKind
+    role: str
+    value: str | ReferentId
+
+
+@dataclass(frozen=True)
+class Proposition:
+    """Canonical statement content, independent of evidence or belief status."""
+
+    id: PropositionId
+    predicate: str
+    arguments: tuple[Argument, ...]
+    polarity: Polarity
+    scope: Scope
+    quantification: Quantification
+    context: str | None = None
+    data: StructuredData | None = None
+
+    def __post_init__(self) -> None:
+        if not self.predicate.strip():
+            raise ValueError("proposition predicate must not be empty")
+        if not self.arguments:
+            raise ValueError("proposition must have at least one argument")
+        if not isinstance(self.polarity, Polarity):
+            raise TypeError("proposition polarity must be a Polarity")
+        if not isinstance(self.scope, Scope):
+            raise TypeError("proposition scope must be a Scope")
+        if not isinstance(self.quantification, Quantification):
+            raise TypeError("proposition quantification must be a Quantification")
+        if self.data is not None and not isinstance(self.data, StructuredData):
+            raise TypeError("proposition data must be StructuredData")
+
+    def referent_for_role(self, role: str) -> ReferentId | None:
+        """Return the referent occupying a named argument role, if present."""
+        return next(
+            (argument.referent for argument in self.arguments if argument.role == role),
+            None,
+        )
+
+    @property
+    def subject(self) -> ReferentId | None:
+        """Return the SUBJECT referent for triple-shaped propositions."""
+        return self.referent_for_role("SUBJECT")
+
+    @property
+    def object(self) -> ReferentId | None:
+        """Return the OBJECT referent for triple-shaped propositions."""
+        return self.referent_for_role("OBJECT")
+
+
+# Triple-shaped access is an API view over the canonical proposition model.
+Triple = Proposition
+
+
+@dataclass(frozen=True)
+class CBit:
+    """A validated three-to-seven-component view over one canonical proposition.
+
+    The proposition remains the sole persistent object. Component roles are
+    stored as named arguments, so nested references and existing proposition
+    IDs remain unchanged.
+    """
+
+    proposition: Proposition
+
+    def __post_init__(self) -> None:
+        roles: dict[str, int] = {}
+        for argument in self.proposition.arguments:
+            roles[argument.role] = roles.get(argument.role, 0) + 1
+        if roles.get("SUBJECT") != 1 or roles.get("OBJECT") != 1:
+            raise ValueError("a CBit requires exactly one SUBJECT and one OBJECT")
+        if any(count != 1 for count in roles.values()):
+            raise ValueError("CBit component roles must be unique")
+
+        qualifier_roles = {"MODIFIER", "FREQUENCY", "PREVALENCE"}
+        semantic_roles = set(roles) - {"SUBJECT", "OBJECT"} - qualifier_roles
+        if len(semantic_roles) > 1:
+            raise ValueError("a CBit can contain at most one predicate-dependent component")
+        if "PREDICATE" in semantic_roles:
+            raise ValueError("PREDICATE is a CBit component, not an argument role")
+        if len(self.proposition.arguments) > 6:
+            raise ValueError("a CBit cannot contain more than seven total components")
+
+    @property
+    def id(self) -> PropositionId:
+        return self.proposition.id
+
+    @property
+    def subject(self) -> ReferentId:
+        referent = self.proposition.referent_for_role("SUBJECT")
+        if referent is None:
+            raise RuntimeError("validated CBit is missing its SUBJECT")
+        return referent
+
+    @property
+    def predicate(self) -> str:
+        return self.proposition.predicate
+
+    @property
+    def object(self) -> ReferentId:
+        referent = self.proposition.referent_for_role("OBJECT")
+        if referent is None:
+            raise RuntimeError("validated CBit is missing its OBJECT")
+        return referent
+
+    @property
+    def fourth_component(self) -> CBitComponent | None:
+        argument = next(
+            (
+                item
+                for item in self.proposition.arguments
+                if item.role
+                not in {"SUBJECT", "OBJECT", "MODIFIER", "FREQUENCY", "PREVALENCE"}
+            ),
+            None,
+        )
+        if argument is None:
+            return None
+        return CBitComponent(
+            CBitComponentKind.PREDICATE_DEPENDENT,
+            argument.role,
+            argument.referent,
+        )
+
+    @property
+    def modifier(self) -> CBitComponent | None:
+        argument = next(
+            (item for item in self.proposition.arguments if item.role == "MODIFIER"),
+            None,
+        )
+        if argument is None:
+            return None
+        return CBitComponent(
+            CBitComponentKind.MODIFIER,
+            argument.role,
+            argument.referent,
+        )
+
+    @property
+    def frequency(self) -> CBitComponent | None:
+        argument = next(
+            (item for item in self.proposition.arguments if item.role == "FREQUENCY"),
+            None,
+        )
+        if argument is None:
+            return None
+        return CBitComponent(
+            CBitComponentKind.FREQUENCY,
+            argument.role,
+            argument.referent,
+        )
+
+    @property
+    def prevalence(self) -> CBitComponent | None:
+        argument = next(
+            (item for item in self.proposition.arguments if item.role == "PREVALENCE"),
+            None,
+        )
+        if argument is None:
+            return None
+        return CBitComponent(
+            CBitComponentKind.PREVALENCE,
+            argument.role,
+            argument.referent,
+        )
+
+    @property
+    def size(self) -> CBitSize:
+        size = len(self.components)
+        return {
+            3: CBitSize.TRIPLE,
+            4: CBitSize.QUAD,
+            5: CBitSize.PENTA,
+            6: CBitSize.HEXA,
+            7: CBitSize.HEPTA,
+        }[size]
+
+    @property
+    def fourth_role_ambiguous(self) -> bool:
+        component = self.fourth_component
+        return component is not None and component.role == "PREDICATE_DEPENDENT"
+
+    @property
+    def components(self) -> tuple[CBitComponent, ...]:
+        components = [
+            CBitComponent(CBitComponentKind.ENTITY, "SUBJECT", self.subject),
+            CBitComponent(CBitComponentKind.PREDICATE, "PREDICATE", self.predicate),
+            CBitComponent(CBitComponentKind.ENTITY, "OBJECT", self.object),
+        ]
+        if self.fourth_component is not None:
+            components.append(self.fourth_component)
+        if self.modifier is not None:
+            components.append(self.modifier)
+        if self.frequency is not None:
+            components.append(self.frequency)
+        if self.prevalence is not None:
+            components.append(self.prevalence)
+        return tuple(components)
+
+
+class EvidenceStance(str, Enum):
+    SUPPORTS = "SUPPORTS"
+    CHALLENGES = "CHALLENGES"
+
+
+class EvidenceOrigin(str, Enum):
+    """How direct evidence entered the system; never inferred from its source text."""
+
+    UNSPECIFIED = "UNSPECIFIED"
+    OBSERVATION = "OBSERVATION"
+    TESTIMONY = "TESTIMONY"
+    DOCUMENT = "DOCUMENT"
+    TOOL_OUTPUT = "TOOL_OUTPUT"
+    HUMAN_REVIEW = "HUMAN_REVIEW"
+
+
+@dataclass(frozen=True)
+class Evidence:
+    """One source occurrence bearing on a proposition."""
+
+    id: EvidenceId
+    proposition_id: PropositionId
+    stance: EvidenceStance
+    source: str
+    confidence: float
+    content: str | None = None
+    origin: EvidenceOrigin = EvidenceOrigin.UNSPECIFIED
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.stance, EvidenceStance):
+            raise TypeError("evidence stance must be an EvidenceStance")
+        if not isinstance(self.origin, EvidenceOrigin):
+            raise TypeError("evidence origin must be an EvidenceOrigin")
+        if not self.source.strip():
+            raise ValueError("evidence source must not be empty")
+        if not 0.0 <= self.confidence <= 1.0:
+            raise ValueError("evidence confidence must be between 0 and 1")
+
+
+def _finite_decimal(value: Decimal | int | float | str, label: str) -> Decimal:
+    if isinstance(value, bool):
+        raise ValueError(f"{label} must be a finite number")
+    try:
+        normalized = value if isinstance(value, Decimal) else Decimal(str(value))
+    except (InvalidOperation, ValueError) as error:
+        raise ValueError(f"{label} must be a finite number") from error
+    if not normalized.is_finite():
+        raise ValueError(f"{label} must be a finite number")
+    return normalized
+
+
+@dataclass(frozen=True)
+class QuantityMeasurement:
+    """A typed numeric value attached to one proposition and its evidence."""
+
+    proposition_id: PropositionId
+    evidence_id: EvidenceId
+    value: Decimal
+    unit: str
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "value", _finite_decimal(self.value, "quantity"))
+        if not self.unit.strip():
+            raise ValueError("quantity unit must not be empty")
+
+
+@dataclass(frozen=True)
+class SpatialPosition:
+    """A point in a named coordinate frame, attached to supporting evidence."""
+
+    proposition_id: PropositionId
+    evidence_id: EvidenceId
+    frame: str
+    coordinates: tuple[Decimal, ...]
+    unit: str
+
+    def __post_init__(self) -> None:
+        coordinates = tuple(
+            _finite_decimal(value, "coordinate") for value in self.coordinates
+        )
+        if len(coordinates) not in (2, 3):
+            raise ValueError("a spatial position must be 2D or 3D")
+        if not self.frame.strip():
+            raise ValueError("coordinate frame must not be empty")
+        if not self.unit.strip():
+            raise ValueError("coordinate unit must not be empty")
+        object.__setattr__(self, "coordinates", coordinates)
+
+
+@dataclass(frozen=True)
+class SpatialRegion:
+    """An axis-aligned 2D or 3D region in a named coordinate frame."""
+
+    proposition_id: PropositionId
+    evidence_id: EvidenceId
+    frame: str
+    minimum: tuple[Decimal, ...]
+    maximum: tuple[Decimal, ...]
+    unit: str
+
+    def __post_init__(self) -> None:
+        minimum = tuple(_finite_decimal(value, "region minimum") for value in self.minimum)
+        maximum = tuple(_finite_decimal(value, "region maximum") for value in self.maximum)
+        if len(minimum) not in (2, 3) or len(minimum) != len(maximum):
+            raise ValueError("a spatial region must have matching 2D or 3D bounds")
+        if any(low > high for low, high in zip(minimum, maximum, strict=True)):
+            raise ValueError("spatial region minimums must not exceed maximums")
+        if not self.frame.strip():
+            raise ValueError("coordinate frame must not be empty")
+        if not self.unit.strip():
+            raise ValueError("coordinate unit must not be empty")
+        object.__setattr__(self, "minimum", minimum)
+        object.__setattr__(self, "maximum", maximum)
+
+
+@dataclass(frozen=True)
+class Derivation:
+    """A single rule application supporting a conclusion proposition."""
+
+    id: DerivationId
+    conclusion: PropositionId
+    rule: str
+    premises: tuple[PropositionId, ...]
+    confidence: float | None = None
+    engine_managed: bool = False
+
+    def __post_init__(self) -> None:
+        if not self.rule.strip():
+            raise ValueError("derivation rule must not be empty")
+        if not self.premises:
+            raise ValueError("derivation must reference at least one premise")
+        if self.confidence is not None and not 0.0 <= self.confidence <= 1.0:
+            raise ValueError("derivation confidence must be between 0 and 1")
+
+
+@dataclass(frozen=True)
+class Event:
+    """A particular event frame; its identity does not assert occurrence."""
+
+    id: EventId
+    action: str
+    roles: tuple[Argument, ...]
+
+    def __post_init__(self) -> None:
+        if not self.action.strip():
+            raise ValueError("event action must not be empty")
+
+
+class PropositionAssessment(str, Enum):
+    UNKNOWN = "UNKNOWN"
+    SUPPORTED = "SUPPORTED"
+    CHALLENGED = "CHALLENGED"
+    CONFLICTING = "CONFLICTING"
+    INFERRED = "INFERRED"
+
+
+@dataclass(frozen=True)
+class EvidenceBalance:
+    direct_support_weight: Decimal
+    supporting_weight: Decimal
+    challenging_weight: Decimal
+    derivation_weight: Decimal
+
+
+class KnowledgeStatus(str, Enum):
+    """Explicit epistemic state for a proposition.
+
+    This remains separate from proposition structure: a proposition may be stored
+    without being established, and a learned or inferred status does not imply a
+    user-approved truth claim.
+    """
+
+    UNKNOWN = "UNKNOWN"
+    OBSERVED = "OBSERVED"
+    LEARNED = "LEARNED"
+    INFERRED = "INFERRED"
+    PROVISIONAL = "PROVISIONAL"
+    ESTABLISHED = "ESTABLISHED"
+    CONTRADICTED = "CONTRADICTED"
+
+
+@dataclass(frozen=True)
+class ApprovalAuthority(str, Enum):
+    """Authoritative actor labels for knowledge promotion and approval."""
+
+    USER = "user"
+    SYSTEM = "system"
+    AUTOMATED = "automated"
+    EXTERNAL = "external"
+
+
+class ContradictionResolution(str, Enum):
+    """Conservative disposition for an adjudicated contradiction."""
+
+    PRESERVE_BOTH = "preserve_both"
+    REQUIRE_ADJUDICATION = "require_adjudication"
+    SUPERSEDE_IN_CONTEXT = "supersede_in_context"
+
+
+@dataclass(frozen=True)
+class ContradictionPolicy:
+    """Rules for recording, reviewing, and resolving incompatible claims.
+
+    Resolution is deliberately nonautomatic by default. Context and time are
+    retained as separate metadata, and no historical claim is silently deleted.
+    """
+
+    resolution: ContradictionResolution = ContradictionResolution.REQUIRE_ADJUDICATION
+    preserve_history: bool = True
+    require_reason: bool = True
+    require_authority: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "resolution", ContradictionResolution(self.resolution))
+        if self.resolution is not ContradictionResolution.PRESERVE_BOTH and not self.preserve_history:
+            raise ValueError("contradiction policies must preserve history unless both claims remain active")
+
+    def validate(self, *, reason: str | None, authority: str | ApprovalAuthority | None = None) -> tuple[bool, str | None]:
+        if self.require_reason and (reason is None or not str(reason).strip()):
+            return False, "contradiction marking requires a reason"
+        if self.require_authority and (authority is None or not str(authority).strip()):
+            return False, "contradiction marking requires an explicit authority"
+        return True, None
+
+    def policy_summary(self) -> dict[str, object]:
+        return {
+            "resolution": self.resolution.value,
+            "preserve_history": self.preserve_history,
+            "require_reason": self.require_reason,
+            "require_authority": self.require_authority,
+            "automatic_resolution_allowed": False,
+        }
+
+
+class PredicateApprovalScope(str, Enum):
+    """How a predicate-definition approval is allowed to affect dependent claims.
+
+    The default is intentionally conservative: approving a predicate definition does
+    not automatically authorize every proposition that uses that predicate. Each
+    proposition must still satisfy the promotion policy and its own evidence base.
+    """
+
+    DEFINITION_ONLY = "definition_only"
+    DEPENDENT_PROPOSITIONS = "dependent_propositions"
+    EXPLICIT_PROPOSITIONS = "explicit_propositions"
+
+    def review_summary(self) -> dict[str, object]:
+        """Describe the conservative semantics of the predicate scope for review."""
+        if self is PredicateApprovalScope.DEFINITION_ONLY:
+            return {
+                "scope": self.value,
+                "definition_approval_affects_propositions": False,
+                "dependent_claims_require_separate_review": True,
+                "requires_explicit_proposition_approval": True,
+                "summary": "Approving the predicate definition does not approve every proposition using the predicate; each proposition keeps its own review gate.",
+            }
+        if self is PredicateApprovalScope.DEPENDENT_PROPOSITIONS:
+            return {
+                "scope": self.value,
+                "definition_approval_affects_propositions": True,
+                "dependent_claims_require_separate_review": True,
+                "requires_explicit_proposition_approval": True,
+                "summary": "The definition may justify dependent claims only after those claims are explicitly reviewed under the active policy.",
+            }
+        return {
+            "scope": self.value,
+            "definition_approval_affects_propositions": False,
+            "dependent_claims_require_separate_review": True,
+            "requires_explicit_proposition_approval": True,
+            "summary": "Every proposition still requires explicit proposition-level approval even if the predicate definition has already been reviewed.",
+        }
+
+
+def _normalize_actor_name(actor: str | ApprovalAuthority | Enum | None) -> str:
+    if actor is None:
+        return ""
+    if isinstance(actor, Enum):
+        actor = actor.value
+    return str(actor).strip().casefold()
+
+
+@dataclass(frozen=True)
+class ApprovalScenario:
+    """A user-facing approval scenario describing how a promotion may be justified."""
+
+    name: str
+    description: str
+    actor: str | ApprovalAuthority | None = None
+    authority: str | ApprovalAuthority | None = None
+    requires_reason: bool = True
+    requires_evidence: bool = True
+
+    def __post_init__(self) -> None:
+        if not self.name.strip():
+            raise ValueError("approval scenario name must not be empty")
+        if not self.description.strip():
+            raise ValueError("approval scenario description must not be empty")
+
+    def to_dict(self) -> dict[str, object]:
+        """Return a serialized, review-friendly form for UX or persistence."""
+        return {
+            "name": self.name,
+            "description": self.description,
+            "actor": _normalize_actor_name(self.actor) if self.actor is not None else None,
+            "authority": _normalize_actor_name(self.authority) if self.authority is not None else None,
+            "requires_reason": self.requires_reason,
+            "requires_evidence": self.requires_evidence,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, object]) -> "ApprovalScenario":
+        """Restore an approval scenario from its serialized review form."""
+        if not isinstance(payload, dict):
+            raise TypeError("approval scenario payload must be a dictionary")
+        return cls(
+            name=str(payload.get("name", "")),
+            description=str(payload.get("description", "")),
+            actor=payload.get("actor"),
+            authority=payload.get("authority"),
+            requires_reason=bool(payload.get("requires_reason", True)),
+            requires_evidence=bool(payload.get("requires_evidence", True)),
+        )
+
+
+@dataclass(frozen=True)
+class PromotionPolicy:
+    """Explicit approval policy for moving knowledge from provisional to established.
+
+    This is intentionally conservative: promotion is not a free-form status
+    assignment. It requires an authorized actor, an optional authority class, and
+    enough evidence to justify the transition while preserving the original
+    evidence trail.
+
+    The actor is the entity performing the approval. The authority is the class of
+    authority under which the action is considered valid (for example, a human
+    user, a trusted system, or a delegated automated validator). Keeping the two
+    values separate makes the promotion boundary auditable without conflating who
+    acted with why the action was legitimate.
+    """
+
+    allowed_actors: tuple[str | ApprovalAuthority, ...] = ("user", "system")
+    allowed_authorities: tuple[str | ApprovalAuthority, ...] = ()
+    require_reason: bool = True
+    require_evidence: bool = True
+    minimum_supporting_evidence: int = 1
+    minimum_confidence: float = 0.75
+
+    def __post_init__(self) -> None:
+        if not self.allowed_actors:
+            raise ValueError("promotion policy requires at least one allowed actor")
+        normalized = tuple(_normalize_actor_name(actor) for actor in self.allowed_actors)
+        object.__setattr__(self, "allowed_actors", normalized)
+        normalized_authorities = tuple(
+            _normalize_actor_name(authority) for authority in self.allowed_authorities
+        )
+        object.__setattr__(self, "allowed_authorities", normalized_authorities)
+        if self.minimum_supporting_evidence < 0:
+            raise ValueError("minimum supporting evidence must be non-negative")
+        if not 0.0 <= self.minimum_confidence <= 1.0:
+            raise ValueError("minimum confidence must be between 0 and 1")
+
+    @property
+    def authority_taxonomy(self) -> tuple[str, ...]:
+        """Return the normalized authority classes relevant to this policy."""
+        candidates = self.allowed_authorities or self.allowed_actors
+        normalized = []
+        seen: set[str] = set()
+        for candidate in candidates:
+            key = _normalize_actor_name(candidate)
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            normalized.append(key)
+        return tuple(normalized)
+
+    def scenarios(self) -> tuple[ApprovalScenario, ...]:
+        """Return declarative approval scenarios that the policy covers."""
+        return (
+            ApprovalScenario(
+                "user_manual_approval",
+                "A human user approves the transition from provisional to established knowledge.",
+                actor=ApprovalAuthority.USER,
+                authority=self.allowed_authorities[0] if self.allowed_authorities else None,
+                requires_reason=self.require_reason,
+                requires_evidence=self.require_evidence,
+            ),
+            ApprovalScenario(
+                "system_validated_approval",
+                "A trusted system actor approves a claim only when the configured authority class is accepted.",
+                actor=ApprovalAuthority.SYSTEM,
+                authority=self.allowed_authorities[1] if len(self.allowed_authorities) > 1 else None,
+                requires_reason=self.require_reason,
+                requires_evidence=self.require_evidence,
+            ),
+            ApprovalScenario(
+                "automated_review_approval",
+                "A delegated automated reviewer may approve a transition only under the policy's explicit authority bounds.",
+                actor=ApprovalAuthority.AUTOMATED,
+                authority=self.allowed_authorities[2] if len(self.allowed_authorities) > 2 else None,
+                requires_reason=self.require_reason,
+                requires_evidence=self.require_evidence,
+            ),
+        )
+
+    def policy_summary(self) -> dict[str, object]:
+        """Return a structured view of the approval policy for review or UI rendering."""
+        scenarios = [item.to_dict() for item in self.scenarios()]
+        return {
+            "allowed_actors": list(self.allowed_actors),
+            "allowed_authorities": list(self.allowed_authorities),
+            "authority_taxonomy": list(self.authority_taxonomy),
+            "require_reason": self.require_reason,
+            "require_evidence": self.require_evidence,
+            "minimum_supporting_evidence": self.minimum_supporting_evidence,
+            "minimum_confidence": self.minimum_confidence,
+            "scenario_count": len(scenarios),
+            "scenarios": scenarios,
+        }
+
+    def describe(self) -> str:
+        """Render a human-readable summary of the policy boundary."""
+        actors = ", ".join(repr(actor) for actor in self.allowed_actors)
+        authorities = ", ".join(repr(authority) for authority in self.allowed_authorities) if self.allowed_authorities else "any authority when supplied"
+        scenarios = "; ".join(
+            f"{item.name}={item.actor or 'any'}:{item.authority or 'any'}"
+            for item in self.scenarios()
+        )
+        return (
+            f"Promotion requires an actor in ({actors}) and an optional authority class "
+            f"from ({authorities}); the approval must include a reason when reason is required, "
+            f"supporting evidence >= {self.minimum_supporting_evidence}, and confidence >= {self.minimum_confidence:.2f}. "
+            f"Approval scenarios: {scenarios}."
+        )
+
+    def can_promote(
+        self,
+        *,
+        actor: str | ApprovalAuthority | None,
+        current_status: KnowledgeStatus | None = None,
+        reason: str | None = None,
+        evidence_count: int = 0,
+        confidence: float = 0.0,
+        authority: str | ApprovalAuthority | None = None,
+    ) -> tuple[bool, str | None]:
+        actor_key = _normalize_actor_name(actor)
+        if actor_key not in self.allowed_actors:
+            return False, f"actor {actor!r} is not authorized to approve knowledge"
+        if authority is not None:
+            authority_key = _normalize_actor_name(authority)
+            if not authority_key:
+                return False, "approval authority must not be empty"
+            if self.allowed_authorities and authority_key not in self.allowed_authorities:
+                return False, f"authority {authority!r} is not authorized to approve knowledge"
+        if self.require_reason and (reason is None or not str(reason).strip()):
+            return False, "promotion requires a reason"
+        if current_status is KnowledgeStatus.ESTABLISHED:
+            return False, "proposition is already established"
+        if self.require_evidence and evidence_count < self.minimum_supporting_evidence:
+            return False, "promotion requires stronger supporting evidence"
+        if confidence < self.minimum_confidence:
+            return False, "promotion requires minimum confidence threshold"
+        return True, None
+
+
+AuthorityPolicy = PromotionPolicy
+
+
+@dataclass(frozen=True)
+class ApprovalRecord:
+    """An explicit human or system approval event for a proposition."""
+
+    id: str
+    proposition_id: PropositionId
+    approved: bool
+    status: KnowledgeStatus
+    actor: str
+    reason: str | None = None
+    authority: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.actor.strip():
+            raise ValueError("approval actor must not be empty")
+        if not isinstance(self.status, KnowledgeStatus):
+            raise TypeError("approval status must be a KnowledgeStatus")
+        if self.authority is not None and not str(self.authority).strip():
+            raise ValueError("approval authority must not be empty")
+
+
+@dataclass(frozen=True)
+class RevisionRecord:
+    """A status-change record preserving the previous and new epistemic state."""
+
+    id: str
+    proposition_id: PropositionId
+    previous_status: KnowledgeStatus | None
+    new_status: KnowledgeStatus
+    actor: str
+    reason: str | None = None
+    authority: str | None = None
+    context: str | None = None
+    valid_from: str | None = None
+    valid_until: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.actor.strip():
+            raise ValueError("revision actor must not be empty")
+        if not isinstance(self.new_status, KnowledgeStatus):
+            raise TypeError("revision new status must be a KnowledgeStatus")
+        if self.previous_status is not None and not isinstance(self.previous_status, KnowledgeStatus):
+            raise TypeError("revision previous status must be a KnowledgeStatus or None")
+        if self.authority is not None and not str(self.authority).strip():
+            raise ValueError("revision authority must not be empty")
+
+
+class ClaimStatus(str, Enum):
+    """Legacy status vocabulary used only by SemanticClaim compatibility."""
+
+    DIRECT = "DIRECT"
+    INFERRED = "INFERRED"
+
+
+@dataclass(frozen=True)
+class ClaimPremise:
+    """Legacy triple-shaped premise; canonical derivations use proposition IDs."""
+
+    subject: ConceptId
+    relation: str
+    object: ConceptId
+
+
+@dataclass(frozen=True)
+class SemanticClaim:
+    """Deprecated graph-shaped compatibility value, not canonical storage."""
+
+    subject: ConceptId
+    relation: str
+    object: ConceptId
+    status: ClaimStatus
+    confidence: float
+    source: str
+    evidence: tuple[str, ...] = ()
+    premises: tuple[ClaimPremise, ...] = ()
+    derivation: str | None = None
+    additional_arguments: tuple[Argument, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.status, ClaimStatus):
+            raise TypeError("claim status must be a ClaimStatus")
+        if not self.relation.strip():
+            raise ValueError("claim relation must not be empty")
+        if not self.source.strip():
+            raise ValueError("claim source must not be empty")
+        if not 0.0 <= self.confidence <= 1.0:
+            raise ValueError("claim confidence must be between 0 and 1")
+        if self.status is ClaimStatus.DIRECT:
+            if not self.evidence or not any(item.strip() for item in self.evidence):
+                raise ValueError("direct claims must retain evidence")
+            if self.premises or self.derivation is not None:
+                raise ValueError("direct claims cannot have inferred derivation data")
+        elif self.status is ClaimStatus.INFERRED:
+            if not self.premises or not self.derivation or not self.derivation.strip():
+                raise ValueError("inferred claims must retain premises and derivation")
+
+
+class SemanticCore:
+    """In-memory registry of concepts, propositions, evidence, derivations, events."""
+
+    def __init__(self) -> None:
+        self._concepts: dict[ConceptId, Concept] = {}
+        self._propositions: dict[PropositionId, Proposition] = {}
+        self._proposition_keys: dict[tuple[object, ...], PropositionId] = {}
+        self._evidence: dict[EvidenceId, Evidence] = {}
+        self._quantity_measurements: dict[
+            tuple[PropositionId, EvidenceId], QuantityMeasurement
+        ] = {}
+        self._spatial_positions: dict[
+            tuple[PropositionId, EvidenceId], SpatialPosition
+        ] = {}
+        self._spatial_regions: dict[
+            tuple[PropositionId, EvidenceId], SpatialRegion
+        ] = {}
+        self._derivations: dict[DerivationId, Derivation] = {}
+        self._events: dict[EventId, Event] = {}
+        self._status_by_proposition: dict[PropositionId, KnowledgeStatus] = {}
+        self._approvals: dict[str, ApprovalRecord] = {}
+        self._revisions: list[RevisionRecord] = []
+        self._promotion_policy = PromotionPolicy()
+        self._contradiction_policy = ContradictionPolicy()
+
+    def create_concept(
+        self,
+        *,
+        label: str | None = None,
+        description: str | None = None,
+    ) -> Concept:
+        concept = Concept(ConceptId(_new_id()), label, description)
+        self._concepts[concept.id] = concept
+        return concept
+
+    def get_concept(self, concept_id: ConceptId) -> Concept | None:
+        return self._concepts.get(concept_id)
+
+    def has_concept(self, concept_id: ConceptId) -> bool:
+        return concept_id in self._concepts
+
+    def update_concept(
+        self,
+        concept_id: ConceptId,
+        *,
+        label: str | None = None,
+        description: str | None = None,
+    ) -> Concept:
+        concept = self._require_concept(concept_id)
+        updated = replace(
+            concept,
+            label=concept.label if label is None else label,
+            description=concept.description if description is None else description,
+        )
+        self._concepts[concept_id] = updated
+        return updated
+
+    def concepts(self) -> tuple[Concept, ...]:
+        return tuple(self._concepts.values())
+
+    def create_proposition(
+        self,
+        predicate: str,
+        arguments: tuple[Argument, ...],
+        *,
+        polarity: Polarity,
+        scope: Scope,
+        quantification: Quantification,
+        context: str | None = None,
+        data: StructuredData | None = None,
+    ) -> Proposition:
+        ordered_arguments = tuple(sorted(
+            arguments,
+            key=lambda argument: (argument.role, str(argument.referent)),
+        ))
+        key = (
+            predicate,
+            ordered_arguments,
+            polarity,
+            scope,
+            quantification,
+            context,
+            data,
+        )
+        existing_id = self._proposition_keys.get(key)
+        if existing_id is not None:
+            return self._propositions[existing_id]
+        for argument in ordered_arguments:
+            self._require_referent(argument.referent)
+        proposition = Proposition(
+            PropositionId(_new_id()),
+            predicate,
+            ordered_arguments,
+            polarity,
+            scope,
+            quantification,
+            context,
+            data,
+        )
+        self._propositions[proposition.id] = proposition
+        self._proposition_keys[key] = proposition.id
+        return proposition
+
+    def create_triple(
+        self,
+        subject: ReferentId,
+        predicate: str,
+        obj: ReferentId,
+        *,
+        context: str | None = None,
+    ) -> Triple:
+        """Create or retrieve an ID-bearing subject-predicate-object triple.
+
+        ``obj`` may be a Concept/Event ID or another Proposition ID, enabling
+        arbitrary recursive triple references. Creating a triple does not add
+        evidence or establish that the proposition is true.
+        """
+        return self.create_proposition(
+            predicate,
+            (
+                Argument("SUBJECT", subject),
+                Argument("OBJECT", obj),
+            ),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            context=context,
+        )
+
+    def create_cbit(
+        self,
+        subject: ReferentId,
+        predicate: str,
+        obj: ReferentId,
+        *,
+        fourth_component: ReferentId | None = None,
+        fourth_role: str | None = None,
+        modifier: ReferentId | None = None,
+        frequency: ReferentId | None = None,
+        prevalence: ReferentId | None = None,
+        context: str | None = None,
+        data: StructuredData | None = None,
+    ) -> CBit:
+        """Create a three-to-seven-component CBit without empty slots.
+
+        A fourth component with no supplied role is retained under the explicit
+        ``PREDICATE_DEPENDENT`` role and is reported as ambiguous. A modifier is
+        stored separately, never inferred from its position. Frequency and
+        prevalence are typed by their named roles, not folded into the modifier.
+        """
+        if fourth_component is None and fourth_role is not None:
+            raise ValueError("fourth_role requires a fourth_component")
+        if fourth_role is not None and (
+            not fourth_role.strip()
+            or fourth_role
+            in {
+                "SUBJECT",
+                "OBJECT",
+                "MODIFIER",
+                "FREQUENCY",
+                "PREVALENCE",
+                "PREDICATE",
+            }
+        ):
+            raise ValueError("fourth_role must be a non-reserved semantic role")
+        arguments = [Argument("SUBJECT", subject), Argument("OBJECT", obj)]
+        if fourth_component is not None:
+            arguments.append(
+                Argument(fourth_role or "PREDICATE_DEPENDENT", fourth_component)
+            )
+        if modifier is not None:
+            arguments.append(Argument("MODIFIER", modifier))
+        if frequency is not None:
+            arguments.append(Argument("FREQUENCY", frequency))
+        if prevalence is not None:
+            arguments.append(Argument("PREVALENCE", prevalence))
+        proposition = self.create_proposition(
+            predicate,
+            tuple(arguments),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            context=context,
+            data=data,
+        )
+        return CBit(proposition)
+
+    def get_cbit(self, cbit_id: PropositionId) -> CBit | None:
+        proposition = self.get_proposition(cbit_id)
+        if proposition is None:
+            return None
+        try:
+            return CBit(proposition)
+        except ValueError:
+            return None
+
+    def cbits(self) -> tuple[CBit, ...]:
+        """Return valid CBit views without reifying or flattening propositions."""
+        return tuple(
+            cbit
+            for proposition in self.propositions()
+            if (cbit := self.get_cbit(proposition.id)) is not None
+        )
+
+    def get_triple(self, triple_id: PropositionId) -> Triple | None:
+        """Resolve an ID using the same registry as all propositions."""
+        return self.get_proposition(triple_id)
+
+    def triples(self) -> tuple[Triple, ...]:
+        """Return canonical propositions through the triple-shaped API."""
+        return self.propositions()
+
+    def get_proposition(self, proposition_id: PropositionId) -> Proposition | None:
+        return self._propositions.get(proposition_id)
+
+    def propositions(self) -> tuple[Proposition, ...]:
+        return tuple(self._propositions.values())
+
+    def status_for(self, proposition_id: PropositionId) -> KnowledgeStatus:
+        """Return the current epistemic state for a proposition."""
+        self._require_proposition(proposition_id)
+        return self._status_by_proposition.get(proposition_id, KnowledgeStatus.UNKNOWN)
+
+    def set_status(
+        self,
+        proposition_id: PropositionId,
+        status: KnowledgeStatus,
+        *,
+        actor: str | ApprovalAuthority,
+        reason: str | None = None,
+        authority: str | ApprovalAuthority | None = None,
+        context: str | None = None,
+        valid_from: str | None = None,
+        valid_until: str | None = None,
+    ) -> RevisionRecord:
+        """Record a status transition while preserving the prior state."""
+        self._require_proposition(proposition_id)
+        if not isinstance(status, KnowledgeStatus):
+            raise TypeError("status must be a KnowledgeStatus")
+        actor_name = _normalize_actor_name(actor)
+        if not actor_name:
+            raise ValueError("status actor must not be empty")
+        authority_name = _normalize_actor_name(authority) or actor_name
+        previous = self._status_by_proposition.get(proposition_id)
+        self._status_by_proposition[proposition_id] = status
+        revision = RevisionRecord(
+            _new_id(),
+            proposition_id,
+            previous,
+            status,
+            actor_name,
+            reason,
+            authority=authority_name,
+            context=context,
+            valid_from=valid_from,
+            valid_until=valid_until,
+        )
+        self._revisions.append(revision)
+        return revision
+
+    def mark_contradicted(
+        self,
+        proposition_id: PropositionId,
+        *,
+        actor: str | ApprovalAuthority,
+        reason: str | None = None,
+        authority: str | ApprovalAuthority | None = None,
+        context: str | None = None,
+        valid_from: str | None = None,
+        valid_until: str | None = None,
+    ) -> RevisionRecord:
+        """Record an explicit contradiction status without erasing the proposition."""
+        self._require_proposition(proposition_id)
+        allowed, detail = self._contradiction_policy.validate(reason=reason, authority=authority)
+        if not allowed:
+            raise ValueError(detail or "contradiction policy rejected the status change")
+        return self.set_status(
+            proposition_id,
+            KnowledgeStatus.CONTRADICTED,
+            actor=actor,
+            reason=reason,
+            authority=authority,
+            context=context,
+            valid_from=valid_from,
+            valid_until=valid_until,
+        )
+
+    def revisions_for(self, proposition_id: PropositionId) -> tuple[RevisionRecord, ...]:
+        """Return historical status changes for a proposition."""
+        self._require_proposition(proposition_id)
+        return tuple(
+            item for item in self._revisions if item.proposition_id == proposition_id
+        )
+
+    def revision_history(self, proposition_id: PropositionId) -> tuple[RevisionRecord, ...]:
+        """Compatibility alias for the proposition revision log."""
+        return self.revisions_for(proposition_id)
+
+    @property
+    def promotion_policy(self) -> PromotionPolicy:
+        return self._promotion_policy
+
+    def policy_summary(self) -> dict[str, object]:
+        """Render the configured approval policy in a reviewable dictionary form."""
+        return self._promotion_policy.policy_summary()
+
+    def describe_promotion_policy(self) -> str:
+        """Return a human-readable summary of the configured approval policy."""
+        return self._promotion_policy.describe()
+
+    def set_promotion_policy(self, policy: PromotionPolicy) -> PromotionPolicy:
+        if not isinstance(policy, PromotionPolicy):
+            raise TypeError("promotion policy must be a PromotionPolicy")
+        self._promotion_policy = policy
+        return policy
+
+    @property
+    def contradiction_policy(self) -> ContradictionPolicy:
+        return self._contradiction_policy
+
+    def set_contradiction_policy(self, policy: ContradictionPolicy) -> ContradictionPolicy:
+        if not isinstance(policy, ContradictionPolicy):
+            raise TypeError("contradiction policy must be a ContradictionPolicy")
+        self._contradiction_policy = policy
+        return policy
+
+    def contradiction_policy_summary(self) -> dict[str, object]:
+        return self._contradiction_policy.policy_summary()
+
+    def can_promote(
+        self,
+        proposition_id: PropositionId,
+        *,
+        actor: str | ApprovalAuthority,
+        reason: str | None = None,
+        evidence_count: int = 0,
+        confidence: float = 0.0,
+        authority: str | ApprovalAuthority | None = None,
+    ) -> tuple[bool, str | None]:
+        self._require_proposition(proposition_id)
+        return self._promotion_policy.can_promote(
+            actor=actor,
+            current_status=self.status_for(proposition_id),
+            reason=reason,
+            evidence_count=evidence_count,
+            confidence=confidence,
+            authority=authority,
+        )
+
+    def promote(
+        self,
+        proposition_id: PropositionId,
+        *,
+        actor: str | ApprovalAuthority,
+        reason: str | None = None,
+        status: KnowledgeStatus | None = None,
+        evidence_count: int = 0,
+        confidence: float = 0.0,
+        authority: str | ApprovalAuthority | None = None,
+        context: str | None = None,
+        valid_from: str | None = None,
+        valid_until: str | None = None,
+    ) -> ApprovalRecord:
+        """Promote a proposition to an approved knowledge state under the configured policy."""
+        self._require_proposition(proposition_id)
+        current_status = self.status_for(proposition_id)
+        target_status = status or KnowledgeStatus.ESTABLISHED
+        allowed, detail = self._promotion_policy.can_promote(
+            actor=actor,
+            current_status=current_status,
+            reason=reason,
+            evidence_count=evidence_count,
+            confidence=confidence,
+            authority=authority,
+        )
+        if not allowed:
+            raise ValueError(detail or "promotion policy rejected the approval request")
+        return self.approve(
+            proposition_id,
+            actor=actor,
+            approved=True,
+            status=target_status,
+            reason=reason,
+            authority=authority,
+            context=context,
+            valid_from=valid_from,
+            valid_until=valid_until,
+        )
+
+    def approve(
+        self,
+        proposition_id: PropositionId,
+        *,
+        actor: str | ApprovalAuthority,
+        approved: bool = True,
+        status: KnowledgeStatus | None = None,
+        reason: str | None = None,
+        authority: str | ApprovalAuthority | None = None,
+        context: str | None = None,
+        valid_from: str | None = None,
+        valid_until: str | None = None,
+    ) -> ApprovalRecord:
+        """Create an approval record and update proposition status when approved."""
+        self._require_proposition(proposition_id)
+        actor_name = _normalize_actor_name(actor)
+        if not actor_name:
+            raise ValueError("approval actor must not be empty")
+        authority_name = _normalize_actor_name(authority) or actor_name
+        final_status = status or (
+            KnowledgeStatus.ESTABLISHED if approved else KnowledgeStatus.PROVISIONAL
+        )
+        approval = ApprovalRecord(
+            _new_id(),
+            proposition_id,
+            approved,
+            final_status,
+            actor_name,
+            reason,
+            authority=authority_name,
+        )
+        self._approvals[approval.id] = approval
+        if approved:
+            self.set_status(
+                proposition_id,
+                final_status,
+                actor=actor_name,
+                reason=reason,
+                authority=authority_name,
+                context=context,
+                valid_from=valid_from,
+                valid_until=valid_until,
+            )
+        return approval
+
+    def record_approval(
+        self,
+        proposition_id: PropositionId,
+        *,
+        actor: str | ApprovalAuthority,
+        approved: bool = True,
+        status: KnowledgeStatus | None = None,
+        reason: str | None = None,
+    ) -> ApprovalRecord:
+        """Compatibility alias for a proposition approval event."""
+        return self.approve(
+            proposition_id,
+            actor=actor,
+            approved=approved,
+            status=status,
+            reason=reason,
+        )
+
+    def approvals_for(self, proposition_id: PropositionId) -> tuple[ApprovalRecord, ...]:
+        """Return approval events for a proposition."""
+        self._require_proposition(proposition_id)
+        return tuple(
+            item for item in self._approvals.values() if item.proposition_id == proposition_id
+        )
+
+    def approval_history(self, proposition_id: PropositionId) -> tuple[ApprovalRecord, ...]:
+        """Compatibility alias for the proposition approval log."""
+        return self.approvals_for(proposition_id)
+
+    def resolve_referent(self, referent_id: ReferentId) -> Concept | Proposition | Event:
+        """Resolve a typed semantic reference without promoting its content."""
+        referent_key = str(referent_id)
+        if referent_key in self._concepts:
+            return self._concepts[ConceptId(referent_key)]
+        if referent_key in self._propositions:
+            return self._propositions[PropositionId(referent_key)]
+        if referent_key in self._events:
+            return self._events[EventId(referent_key)]
+        raise KeyError(f"unknown semantic referent ID: {referent_key}")
+
+    def to_dict(self) -> dict[str, object]:
+        """Serialize this core as a typed, reference-preserving snapshot."""
+        return {
+            "format_version": 5,
+            "promotion_policy": {
+                "allowed_actors": list(self._promotion_policy.allowed_actors),
+                "allowed_authorities": list(self._promotion_policy.allowed_authorities),
+                "require_reason": self._promotion_policy.require_reason,
+                "require_evidence": self._promotion_policy.require_evidence,
+                "minimum_supporting_evidence": self._promotion_policy.minimum_supporting_evidence,
+                "minimum_confidence": self._promotion_policy.minimum_confidence,
+            },
+            "contradiction_policy": self._contradiction_policy.policy_summary(),
+            "concepts": [
+                {
+                    "id": str(item.id),
+                    "label": item.label,
+                    "description": item.description,
+                }
+                for item in self._concepts.values()
+            ],
+            "propositions": [
+                {
+                    "id": str(item.id),
+                    "predicate": item.predicate,
+                    "arguments": [
+                        {
+                            "role": argument.role,
+                            "referent_type": self._referent_type(argument.referent),
+                            "referent_id": str(argument.referent),
+                        }
+                        for argument in item.arguments
+                    ],
+                    "polarity": item.polarity.value,
+                    "scope": item.scope.value,
+                    "quantification": item.quantification.value,
+                    "context": item.context,
+                    "data": (
+                        None
+                        if item.data is None
+                        else {"kind": item.data.kind, "value": item.data.value}
+                    ),
+                }
+                for item in self._propositions.values()
+            ],
+            "evidence": [
+                {
+                    "id": str(item.id),
+                    "proposition_id": str(item.proposition_id),
+                    "stance": item.stance.value,
+                    "source": item.source,
+                    "confidence": item.confidence,
+                    "content": item.content,
+                    "origin": item.origin.value,
+                }
+                for item in self._evidence.values()
+            ],
+            "quantity_measurements": [
+                {
+                    "proposition_id": str(item.proposition_id),
+                    "evidence_id": str(item.evidence_id),
+                    "value": str(item.value),
+                    "unit": item.unit,
+                }
+                for item in self._quantity_measurements.values()
+            ],
+            "spatial_positions": [
+                {
+                    "proposition_id": str(item.proposition_id),
+                    "evidence_id": str(item.evidence_id),
+                    "frame": item.frame,
+                    "coordinates": [str(value) for value in item.coordinates],
+                    "unit": item.unit,
+                }
+                for item in self._spatial_positions.values()
+            ],
+            "spatial_regions": [
+                {
+                    "proposition_id": str(item.proposition_id),
+                    "evidence_id": str(item.evidence_id),
+                    "frame": item.frame,
+                    "minimum": [str(value) for value in item.minimum],
+                    "maximum": [str(value) for value in item.maximum],
+                    "unit": item.unit,
+                }
+                for item in self._spatial_regions.values()
+            ],
+            "derivations": [
+                {
+                    "id": str(item.id),
+                    "conclusion": str(item.conclusion),
+                    "rule": item.rule,
+                    "premises": [str(premise) for premise in item.premises],
+                    "confidence": item.confidence,
+                    "engine_managed": item.engine_managed,
+                }
+                for item in self._derivations.values()
+            ],
+            "events": [
+                {
+                    "id": str(item.id),
+                    "action": item.action,
+                    "roles": [
+                        {
+                            "role": role.role,
+                            "referent_type": self._referent_type(role.referent),
+                            "referent_id": str(role.referent),
+                        }
+                        for role in item.roles
+                    ],
+                }
+                for item in self._events.values()
+            ],
+            "statuses": [
+                {
+                    "proposition_id": str(proposition_id),
+                    "status": status.value,
+                }
+                for proposition_id, status in self._status_by_proposition.items()
+            ],
+            "approvals": [
+                {
+                    "id": str(item.id),
+                    "proposition_id": str(item.proposition_id),
+                    "approved": item.approved,
+                    "status": item.status.value,
+                    "actor": item.actor,
+                    "reason": item.reason,
+                    "authority": item.authority,
+                }
+                for item in self._approvals.values()
+            ],
+            "revisions": [
+                {
+                    "id": str(item.id),
+                    "proposition_id": str(item.proposition_id),
+                    "previous_status": None if item.previous_status is None else item.previous_status.value,
+                    "new_status": item.new_status.value,
+                    "actor": item.actor,
+                    "reason": item.reason,
+                    "authority": item.authority,
+                    "context": item.context,
+                    "valid_from": item.valid_from,
+                    "valid_until": item.valid_until,
+                }
+                for item in self._revisions
+            ],
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, object]) -> SemanticCore:
+        """Restore a semantic-core snapshot, including nested proposition refs."""
+        version = payload.get("format_version")
+        if version not in (1, 2, 3, 4, 5):
+            raise ValueError("unsupported SemanticCore snapshot format")
+        core = cls()
+
+        for raw in cls._snapshot_list(payload, "concepts"):
+            if not isinstance(raw, dict):
+                raise TypeError("snapshot concepts must be objects")
+            concept = Concept(
+                ConceptId(str(raw["id"])),
+                raw.get("label"),
+                raw.get("description"),
+            )
+            if concept.id in core._concepts:
+                raise ValueError(f"duplicate concept ID: {concept.id}")
+            core._concepts[concept.id] = concept
+
+        pending_propositions: list[Proposition] = []
+        for raw in cls._snapshot_list(payload, "propositions"):
+            if not isinstance(raw, dict):
+                raise TypeError("snapshot propositions must be objects")
+            arguments = tuple(
+                Argument(
+                    str(argument["role"]),
+                    cls._snapshot_referent(argument),
+                )
+                for argument in cls._snapshot_dict_list(raw, "arguments")
+            )
+            proposition = Proposition(
+                PropositionId(str(raw["id"])),
+                str(raw["predicate"]),
+                arguments,
+                Polarity(str(raw["polarity"])),
+                Scope(str(raw["scope"])),
+                Quantification(str(raw["quantification"])),
+                None if raw.get("context") is None else str(raw["context"]),
+                cls._snapshot_structured_data(raw.get("data")),
+            )
+            if proposition.id in {item.id for item in pending_propositions}:
+                raise ValueError(f"duplicate proposition ID: {proposition.id}")
+            pending_propositions.append(proposition)
+
+        pending_events: list[Event] = []
+        for raw in cls._snapshot_list(payload, "events"):
+            if not isinstance(raw, dict):
+                raise TypeError("snapshot events must be objects")
+            event = Event(
+                EventId(str(raw["id"])),
+                str(raw["action"]),
+                tuple(
+                    Argument(
+                        str(argument["role"]),
+                        cls._snapshot_referent(argument),
+                    )
+                    for argument in cls._snapshot_dict_list(raw, "roles")
+                ),
+            )
+            pending_events.append(event)
+
+        while pending_propositions or pending_events:
+            unresolved_propositions = []
+            unresolved_events = []
+            progressed = False
+            for proposition in pending_propositions:
+                try:
+                    for argument in proposition.arguments:
+                        core._require_referent(argument.referent)
+                except KeyError:
+                    unresolved_propositions.append(proposition)
+                    continue
+                core._register_proposition(proposition)
+                progressed = True
+            for event in pending_events:
+                try:
+                    for argument in event.roles:
+                        core._require_referent(argument.referent)
+                except KeyError:
+                    unresolved_events.append(event)
+                    continue
+                if event.id in core._events:
+                    raise ValueError(f"duplicate event ID: {event.id}")
+                core._events[event.id] = event
+                progressed = True
+            if not progressed:
+                waiting = ", ".join(
+                    str(item.id)
+                    for item in (*unresolved_propositions, *unresolved_events)
+                )
+                raise ValueError(
+                    "snapshot has unknown, cyclic, or unresolved proposition references: "
+                    + waiting
+                )
+            pending_propositions = unresolved_propositions
+            pending_events = unresolved_events
+
+        for raw in cls._snapshot_list(payload, "evidence"):
+            if not isinstance(raw, dict):
+                raise TypeError("snapshot evidence must be objects")
+            item = Evidence(
+                EvidenceId(str(raw["id"])),
+                PropositionId(str(raw["proposition_id"])),
+                EvidenceStance(str(raw["stance"])),
+                str(raw["source"]),
+                float(raw["confidence"]),
+                raw.get("content"),
+                EvidenceOrigin(str(raw.get("origin", "UNSPECIFIED"))),
+            )
+            core._require_proposition(item.proposition_id)
+            if item.id in core._evidence:
+                raise ValueError(f"duplicate evidence ID: {item.id}")
+            core._evidence[item.id] = item
+
+        for raw in cls._snapshot_dict_list(payload, "quantity_measurements"):
+            core.record_quantity_measurement(
+                PropositionId(str(raw["proposition_id"])),
+                EvidenceId(str(raw["evidence_id"])),
+                str(raw["value"]),
+                str(raw["unit"]),
+            )
+        for raw in cls._snapshot_dict_list(payload, "spatial_positions"):
+            coordinates = raw.get("coordinates")
+            if not isinstance(coordinates, list):
+                raise TypeError("snapshot spatial coordinates must be a list")
+            core.record_spatial_position(
+                PropositionId(str(raw["proposition_id"])),
+                EvidenceId(str(raw["evidence_id"])),
+                frame=str(raw["frame"]),
+                coordinates=tuple(str(value) for value in coordinates),
+                unit=str(raw["unit"]),
+            )
+        for raw in cls._snapshot_dict_list(payload, "spatial_regions"):
+            minimum = raw.get("minimum")
+            maximum = raw.get("maximum")
+            if not isinstance(minimum, list) or not isinstance(maximum, list):
+                raise TypeError("snapshot spatial bounds must be lists")
+            core.record_spatial_region(
+                PropositionId(str(raw["proposition_id"])),
+                EvidenceId(str(raw["evidence_id"])),
+                frame=str(raw["frame"]),
+                minimum=tuple(str(value) for value in minimum),
+                maximum=tuple(str(value) for value in maximum),
+                unit=str(raw["unit"]),
+            )
+
+        for raw in cls._snapshot_list(payload, "derivations"):
+            if not isinstance(raw, dict):
+                raise TypeError("snapshot derivations must be objects")
+            engine_managed = raw.get("engine_managed", False)
+            if not isinstance(engine_managed, bool):
+                raise TypeError("snapshot derivation engine_managed must be a boolean")
+            item = Derivation(
+                DerivationId(str(raw["id"])),
+                PropositionId(str(raw["conclusion"])),
+                str(raw["rule"]),
+                tuple(PropositionId(str(value)) for value in raw["premises"]),
+                None if raw.get("confidence") is None else float(raw["confidence"]),
+                engine_managed,
+            )
+            core._require_proposition(item.conclusion)
+            for premise in item.premises:
+                core._require_proposition(premise)
+            if item.id in core._derivations:
+                raise ValueError(f"duplicate derivation ID: {item.id}")
+            core._derivations[item.id] = item
+
+        policy_payload = payload.get("promotion_policy")
+        if policy_payload is not None:
+            if not isinstance(policy_payload, dict):
+                raise TypeError("snapshot promotion_policy must be an object")
+            core._promotion_policy = PromotionPolicy(
+                allowed_actors=tuple(str(item) for item in policy_payload.get("allowed_actors", ("user", "system"))),
+                allowed_authorities=tuple(str(item) for item in policy_payload.get("allowed_authorities", ())),
+                require_reason=bool(policy_payload.get("require_reason", True)),
+                require_evidence=bool(policy_payload.get("require_evidence", True)),
+                minimum_supporting_evidence=int(policy_payload.get("minimum_supporting_evidence", 1)),
+                minimum_confidence=float(policy_payload.get("minimum_confidence", 0.75)),
+            )
+
+        contradiction_payload = payload.get("contradiction_policy")
+        if contradiction_payload is not None:
+            if not isinstance(contradiction_payload, dict):
+                raise TypeError("snapshot contradiction_policy must be an object")
+            core._contradiction_policy = ContradictionPolicy(
+                resolution=ContradictionResolution(str(contradiction_payload.get("resolution", "require_adjudication"))),
+                preserve_history=bool(contradiction_payload.get("preserve_history", True)),
+                require_reason=bool(contradiction_payload.get("require_reason", True)),
+                require_authority=bool(contradiction_payload.get("require_authority", False)),
+            )
+
+        for raw in cls._snapshot_list(payload, "statuses"):
+            if not isinstance(raw, dict):
+                raise TypeError("snapshot statuses must be objects")
+            proposition_id = PropositionId(str(raw["proposition_id"]))
+            core._require_proposition(proposition_id)
+            core._status_by_proposition[proposition_id] = KnowledgeStatus(str(raw["status"]))
+
+        for raw in cls._snapshot_list(payload, "approvals"):
+            if not isinstance(raw, dict):
+                raise TypeError("snapshot approvals must be objects")
+            item = ApprovalRecord(
+                str(raw["id"]),
+                PropositionId(str(raw["proposition_id"])),
+                bool(raw.get("approved", True)),
+                KnowledgeStatus(str(raw["status"])),
+                str(raw["actor"]),
+                raw.get("reason"),
+                authority=raw.get("authority"),
+            )
+            core._require_proposition(item.proposition_id)
+            if item.id in core._approvals:
+                raise ValueError(f"duplicate approval ID: {item.id}")
+            core._approvals[item.id] = item
+
+        for raw in cls._snapshot_list(payload, "revisions"):
+            if not isinstance(raw, dict):
+                raise TypeError("snapshot revisions must be objects")
+            previous_status = raw.get("previous_status")
+            item = RevisionRecord(
+                str(raw["id"]),
+                PropositionId(str(raw["proposition_id"])),
+                None if previous_status is None else KnowledgeStatus(str(previous_status)),
+                KnowledgeStatus(str(raw["new_status"])),
+                str(raw["actor"]),
+                raw.get("reason"),
+                authority=raw.get("authority"),
+                context=raw.get("context"),
+                valid_from=raw.get("valid_from"),
+                valid_until=raw.get("valid_until"),
+            )
+            core._require_proposition(item.proposition_id)
+            core._revisions.append(item)
+        return core
+
+    @staticmethod
+    def _snapshot_list(payload: dict[str, object], key: str) -> list[object]:
+        value = payload.get(key, [])
+        if not isinstance(value, list):
+            raise TypeError(f"snapshot {key} must be a list")
+        return value
+
+    @classmethod
+    def _snapshot_dict_list(
+        cls,
+        payload: dict[str, object],
+        key: str,
+    ) -> list[dict[str, object]]:
+        values = cls._snapshot_list(payload, key)
+        if not all(isinstance(value, dict) for value in values):
+            raise TypeError(f"snapshot {key} entries must be objects")
+        return values
+
+    @staticmethod
+    def _snapshot_referent(argument: dict[str, object]) -> ReferentId:
+        referent_id = str(argument["referent_id"])
+        referent_type = argument["referent_type"]
+        id_type = {
+            "concept": ConceptId,
+            "proposition": PropositionId,
+            "event": EventId,
+        }.get(str(referent_type))
+        if id_type is None:
+            raise ValueError(f"unsupported referent type: {referent_type!r}")
+        return id_type(referent_id)
+
+    @staticmethod
+    def _snapshot_structured_data(raw: object) -> StructuredData | None:
+        if raw is None:
+            return None
+        if not isinstance(raw, dict):
+            raise TypeError("snapshot proposition data must be an object")
+        return StructuredData(str(raw["kind"]), str(raw["value"]))
+
+    def _referent_type(self, referent: ReferentId) -> str:
+        referent_id = str(referent)
+        if referent_id in self._propositions:
+            return "proposition"
+        if referent_id in self._events:
+            return "event"
+        if referent_id in self._concepts:
+            return "concept"
+        raise KeyError(f"unknown semantic referent ID: {referent_id}")
+
+    def _register_proposition(self, proposition: Proposition) -> None:
+        key = (
+            proposition.predicate,
+            proposition.arguments,
+            proposition.polarity,
+            proposition.scope,
+            proposition.quantification,
+            proposition.context,
+            proposition.data,
+        )
+        existing_id = self._proposition_keys.get(key)
+        if existing_id is not None and existing_id != proposition.id:
+            raise ValueError(
+                "snapshot contains duplicate canonical propositions with distinct IDs"
+            )
+        if proposition.id in self._propositions:
+            raise ValueError(f"duplicate proposition ID: {proposition.id}")
+        self._propositions[proposition.id] = proposition
+        self._proposition_keys[key] = proposition.id
+
+    def create_evidence(
+        self,
+        proposition_id: PropositionId,
+        stance: EvidenceStance,
+        source: str,
+        confidence: float,
+        *,
+        content: str | None = None,
+        origin: EvidenceOrigin = EvidenceOrigin.UNSPECIFIED,
+    ) -> Evidence:
+        self._require_proposition(proposition_id)
+        evidence = Evidence(
+            EvidenceId(_new_id()),
+            proposition_id,
+            stance,
+            source,
+            confidence,
+            content,
+            origin,
+        )
+        self._evidence[evidence.id] = evidence
+        return evidence
+
+    def record_quantity_measurement(
+        self,
+        proposition_id: PropositionId,
+        evidence_id: EvidenceId,
+        value: Decimal | int | float | str,
+        unit: str,
+    ) -> QuantityMeasurement:
+        self._require_supporting_evidence(proposition_id, evidence_id)
+        measurement = QuantityMeasurement(
+            proposition_id,
+            evidence_id,
+            _finite_decimal(value, "quantity"),
+            unit,
+        )
+        key = (proposition_id, evidence_id)
+        existing = self._quantity_measurements.get(key)
+        if existing is not None and existing != measurement:
+            raise ValueError("evidence already has a different quantity measurement")
+        self._quantity_measurements[key] = measurement
+        return measurement
+
+    def quantity_measurements_for(
+        self, proposition_id: PropositionId
+    ) -> tuple[QuantityMeasurement, ...]:
+        self._require_proposition(proposition_id)
+        return tuple(
+            item
+            for (recorded_id, _), item in self._quantity_measurements.items()
+            if recorded_id == proposition_id
+        )
+
+    def quantity_measurements(self) -> tuple[QuantityMeasurement, ...]:
+        return tuple(self._quantity_measurements.values())
+
+    def record_spatial_position(
+        self,
+        proposition_id: PropositionId,
+        evidence_id: EvidenceId,
+        *,
+        frame: str,
+        coordinates: tuple[Decimal | int | float | str, ...],
+        unit: str,
+    ) -> SpatialPosition:
+        self._require_supporting_evidence(proposition_id, evidence_id)
+        position = SpatialPosition(
+            proposition_id,
+            evidence_id,
+            frame,
+            tuple(_finite_decimal(value, "coordinate") for value in coordinates),
+            unit,
+        )
+        key = (proposition_id, evidence_id)
+        existing = self._spatial_positions.get(key)
+        if existing is not None and existing != position:
+            raise ValueError("evidence already has a different spatial position")
+        self._spatial_positions[key] = position
+        return position
+
+    def spatial_positions_for(
+        self, proposition_id: PropositionId
+    ) -> tuple[SpatialPosition, ...]:
+        self._require_proposition(proposition_id)
+        return tuple(
+            item
+            for (recorded_id, _), item in self._spatial_positions.items()
+            if recorded_id == proposition_id
+        )
+
+    def spatial_positions(self) -> tuple[SpatialPosition, ...]:
+        return tuple(self._spatial_positions.values())
+
+    def record_spatial_region(
+        self,
+        proposition_id: PropositionId,
+        evidence_id: EvidenceId,
+        *,
+        frame: str,
+        minimum: tuple[Decimal | int | float | str, ...],
+        maximum: tuple[Decimal | int | float | str, ...],
+        unit: str,
+    ) -> SpatialRegion:
+        self._require_supporting_evidence(proposition_id, evidence_id)
+        region = SpatialRegion(
+            proposition_id,
+            evidence_id,
+            frame,
+            tuple(_finite_decimal(value, "region minimum") for value in minimum),
+            tuple(_finite_decimal(value, "region maximum") for value in maximum),
+            unit,
+        )
+        key = (proposition_id, evidence_id)
+        existing = self._spatial_regions.get(key)
+        if existing is not None and existing != region:
+            raise ValueError("evidence already has a different spatial region")
+        self._spatial_regions[key] = region
+        return region
+
+    def spatial_regions_for(
+        self, proposition_id: PropositionId
+    ) -> tuple[SpatialRegion, ...]:
+        self._require_proposition(proposition_id)
+        return tuple(
+            item
+            for (recorded_id, _), item in self._spatial_regions.items()
+            if recorded_id == proposition_id
+        )
+
+    def spatial_regions(self) -> tuple[SpatialRegion, ...]:
+        return tuple(self._spatial_regions.values())
+
+    def _require_supporting_evidence(
+        self,
+        proposition_id: PropositionId,
+        evidence_id: EvidenceId,
+    ) -> Evidence:
+        self._require_proposition(proposition_id)
+        evidence = self.get_evidence(evidence_id)
+        if evidence is None or evidence.proposition_id != proposition_id:
+            raise ValueError("typed data must link to evidence for its proposition")
+        if evidence.stance is not EvidenceStance.SUPPORTS:
+            raise ValueError("typed data requires supporting evidence")
+        return evidence
+
+    def get_evidence(self, evidence_id: EvidenceId) -> Evidence | None:
+        return self._evidence.get(evidence_id)
+
+    def evidences(self) -> tuple[Evidence, ...]:
+        """Return all source evidence records in insertion order."""
+        return tuple(self._evidence.values())
+
+    def evidence_for(self, proposition_id: PropositionId) -> tuple[Evidence, ...]:
+        self._require_proposition(proposition_id)
+        return tuple(
+            item for item in self._evidence.values()
+            if item.proposition_id == proposition_id
+        )
+
+    def create_derivation(
+        self,
+        conclusion: PropositionId,
+        rule: str,
+        premises: tuple[PropositionId, ...],
+        *,
+        confidence: float | None = None,
+        engine_managed: bool = False,
+    ) -> Derivation:
+        self._require_proposition(conclusion)
+        for premise_id in premises:
+            self._require_proposition(premise_id)
+        derivation = Derivation(
+            DerivationId(_new_id()),
+            conclusion,
+            rule,
+            premises,
+            confidence,
+            engine_managed,
+        )
+        self._derivations[derivation.id] = derivation
+        return derivation
+
+    def get_derivation(self, derivation_id: DerivationId) -> Derivation | None:
+        return self._derivations.get(derivation_id)
+
+    def derivations_for(self, proposition_id: PropositionId) -> tuple[Derivation, ...]:
+        self._require_proposition(proposition_id)
+        return tuple(
+            item for item in self._derivations.values()
+            if item.conclusion == proposition_id
+        )
+
+    def remove_rule_engine_derivations(
+        self,
+        rule_names: tuple[str, ...] = (),
+        *,
+        context_scope: tuple[str | None, ...] | None = None,
+    ) -> tuple[Derivation, ...]:
+        """Remove selected rule-engine outputs, optionally within contexts."""
+        active_rule_names = set(rule_names)
+        removed = tuple(
+            item
+            for item in self._derivations.values()
+            if (
+                item.rule in active_rule_names
+                or (context_scope is None and item.engine_managed)
+            )
+            and (
+                context_scope is None
+                or self._propositions[item.conclusion].context in context_scope
+            )
+        )
+        for derivation in removed:
+            del self._derivations[derivation.id]
+        return removed
+
+    def create_event(
+        self,
+        action: str,
+        roles: tuple[Argument, ...],
+    ) -> Event:
+        for role in roles:
+            self._require_referent(role.referent)
+        event = Event(EventId(_new_id()), action, roles)
+        self._events[event.id] = event
+        return event
+
+    def get_event(self, event_id: EventId) -> Event | None:
+        return self._events.get(event_id)
+
+    def events(self) -> tuple[Event, ...]:
+        return tuple(self._events.values())
+
+    def assessment_for(self, proposition_id: PropositionId) -> PropositionAssessment:
+        """Return a confidence-weighted evidence view without changing the claim."""
+        self._require_proposition(proposition_id)
+        balance = self.evidence_balance_for(proposition_id)
+        has_derivation = balance.derivation_weight > 0
+        if balance.supporting_weight > 0 and balance.challenging_weight > 0:
+            if balance.supporting_weight == balance.challenging_weight:
+                return PropositionAssessment.CONFLICTING
+            if balance.supporting_weight > balance.challenging_weight:
+                return (
+                    PropositionAssessment.SUPPORTED
+                    if balance.direct_support_weight > 0
+                    else PropositionAssessment.INFERRED
+                )
+            return PropositionAssessment.CHALLENGED
+        if balance.direct_support_weight > 0:
+            return PropositionAssessment.SUPPORTED
+        if balance.challenging_weight > 0:
+            return PropositionAssessment.CHALLENGED
+        if has_derivation:
+            return PropositionAssessment.INFERRED
+        return PropositionAssessment.UNKNOWN
+
+    def evidence_balance_for(self, proposition_id: PropositionId) -> EvidenceBalance:
+        """Sum source confidence by stance; count the strongest proof once.
+
+        A derivation with explicit confidence uses that value. A defeasible
+        derivation without a confidence declaration contributes a neutral 0.5.
+        """
+        self._require_proposition(proposition_id)
+        evidence = self.evidence_for(proposition_id)
+        direct_support = sum(
+            (
+                Decimal(str(item.confidence))
+                for item in evidence
+                if item.stance is EvidenceStance.SUPPORTS
+            ),
+            Decimal(0),
+        )
+        challenge = sum(
+            (
+                Decimal(str(item.confidence))
+                for item in evidence
+                if item.stance is EvidenceStance.CHALLENGES
+            ),
+            Decimal(0),
+        )
+        derivation_weights = [
+            Decimal("0.5")
+            if item.confidence is None
+            else Decimal(str(item.confidence))
+            for item in self.derivations_for(proposition_id)
+        ]
+        derivation = max(derivation_weights, default=Decimal(0))
+        return EvidenceBalance(
+            direct_support,
+            direct_support + derivation,
+            challenge,
+            derivation,
+        )
+
+    def add_claim(self, claim: SemanticClaim) -> SemanticClaim:
+        """Translate the old triple-shaped API into canonical records."""
+        subject = self._require_concept(claim.subject)
+        obj = self._require_concept(claim.object)
+        proposition = self.create_proposition(
+            claim.relation,
+            (
+                Argument("SUBJECT", subject.id),
+                Argument("OBJECT", obj.id),
+            ),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.UNRESOLVED,
+            quantification=Quantification.UNRESOLVED,
+        )
+        if claim.status is ClaimStatus.DIRECT:
+            for text in claim.evidence:
+                self.create_evidence(
+                    proposition.id,
+                    EvidenceStance.SUPPORTS,
+                    claim.source,
+                    claim.confidence,
+                    content=text,
+                )
+        else:
+            premise_ids: list[PropositionId] = []
+            for premise in claim.premises:
+                premise_subject = self._require_concept(premise.subject)
+                premise_object = self._require_concept(premise.object)
+                premise_proposition = self.create_proposition(
+                    premise.relation,
+                    (
+                        Argument("SUBJECT", premise_subject.id),
+                        Argument("OBJECT", premise_object.id),
+                    ),
+                    polarity=Polarity.POSITIVE,
+                    scope=Scope.UNRESOLVED,
+                    quantification=Quantification.UNRESOLVED,
+                )
+                premise_ids.append(premise_proposition.id)
+            self.create_derivation(
+                proposition.id,
+                claim.derivation or claim.source,
+                tuple(premise_ids),
+                confidence=claim.confidence,
+            )
+        return claim
+
+    def claims(self) -> tuple[SemanticClaim, ...]:
+        """Compatibility view over canonical propositions and support records."""
+        result: list[SemanticClaim] = []
+        for proposition in self.propositions():
+            subject = self._argument_referent(proposition, "SUBJECT")
+            obj = self._argument_referent(proposition, "OBJECT")
+            if subject is None or obj is None:
+                continue
+            direct_evidence = tuple(
+                item for item in self.evidence_for(proposition.id)
+                if item.stance is EvidenceStance.SUPPORTS
+            )
+            if direct_evidence:
+                result.append(SemanticClaim(
+                    subject,
+                    proposition.predicate,
+                    obj,
+                    ClaimStatus.DIRECT,
+                    max(item.confidence for item in direct_evidence),
+                    direct_evidence[0].source,
+                    tuple(item.content or item.source for item in direct_evidence),
+                ))
+            for derivation in self.derivations_for(proposition.id):
+                premises: list[ClaimPremise] = []
+                for premise_id in derivation.premises:
+                    premise_proposition = self._require_proposition(premise_id)
+                    premise_subject = self._argument_referent(premise_proposition, "SUBJECT")
+                    premise_object = self._argument_referent(premise_proposition, "OBJECT")
+                    if premise_subject is not None and premise_object is not None:
+                        premises.append(ClaimPremise(
+                            premise_subject,
+                            premise_proposition.predicate,
+                            premise_object,
+                        ))
+                if premises:
+                    result.append(SemanticClaim(
+                        subject,
+                        proposition.predicate,
+                        obj,
+                        ClaimStatus.INFERRED,
+                        (
+                            derivation.confidence
+                            if derivation.confidence is not None
+                            else 0.0
+                        ),
+                        "legacy_compatibility",
+                        premises=tuple(premises),
+                        derivation=derivation.rule,
+                    ))
+        return tuple(result)
+
+    def _argument_referent(
+        self,
+        proposition: Proposition,
+        role: str,
+    ) -> ConceptId | None:
+        argument = next(
+            (item for item in proposition.arguments if item.role == role),
+            None,
+        )
+        if argument is None or argument.referent not in self._concepts:
+            return None
+        return ConceptId(str(argument.referent))
+
+    def _require_concept(self, concept_id: ConceptId) -> Concept:
+        concept = self.get_concept(concept_id)
+        if concept is None:
+            raise KeyError(f"unknown concept ID: {concept_id}")
+        return concept
+
+    def _require_proposition(self, proposition_id: PropositionId) -> Proposition:
+        proposition = self.get_proposition(proposition_id)
+        if proposition is None:
+            raise KeyError(f"unknown proposition ID: {proposition_id}")
+        return proposition
+
+    def _require_referent(self, referent: ReferentId) -> None:
+        referent_id = str(referent)
+        if (
+            referent_id not in self._concepts
+            and referent_id not in self._events
+            and referent_id not in self._propositions
+        ):
+            raise KeyError(f"unknown semantic referent ID: {referent_id}")

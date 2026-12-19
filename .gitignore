@@ -1,0 +1,27 @@
+# Python bytecode and test-runner cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.tmp
+# Project-local environments
+.venv/
+venv/
+
+# Local conversation database and SQLite sidecar files
+/conversation.sqlite
+/conversation.sqlite-shm
+/conversation.sqlite-wal
+
+# Local browser workbench workspace
+/data/eru_workbench_workspace.json
+
+# Locally built lexical-data indexes
+/data/knowledge/*.sqlite3
+/data/knowledge/*.sqlite3-shm
+/data/knowledge/*.sqlite3-wal
+/data/knowledge/conceptnet-assertions-5.7.0.csv.gz
+
+# Local editor and operating-system metadata
+.DS_Store
+.idea/
+.vscode/

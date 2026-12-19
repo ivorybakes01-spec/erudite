@@ -1,0 +1,94 @@
+{
+  "act_accuracy": 0.95,
+  "act_correct": 19,
+  "benchmark": "unknown_set_v2.jsonl",
+  "by_frame_count": {
+    "1": {
+      "exact": 0,
+      "examples": 7,
+      "frame_count_correct": 7,
+      "frames_exact": 0,
+      "links_exact": 7,
+      "parseable": 7,
+      "semantic_exact": 0,
+      "semantic_exact_accuracy": 0.0
+    },
+    "2": {
+      "exact": 0,
+      "examples": 9,
+      "frame_count_correct": 0,
+      "frames_exact": 0,
+      "links_exact": 0,
+      "parseable": 8,
+      "semantic_exact": 0,
+      "semantic_exact_accuracy": 0.0
+    },
+    "3": {
+      "exact": 0,
+      "examples": 3,
+      "frame_count_correct": 0,
+      "frames_exact": 0,
+      "links_exact": 0,
+      "parseable": 3,
+      "semantic_exact": 0,
+      "semantic_exact_accuracy": 0.0
+    },
+    "4": {
+      "exact": 0,
+      "examples": 1,
+      "frame_count_correct": 0,
+      "frames_exact": 0,
+      "links_exact": 0,
+      "parseable": 1,
+      "semantic_exact": 0,
+      "semantic_exact_accuracy": 0.0
+    }
+  },
+  "exact": 0,
+  "exact_accuracy": 0.0,
+  "examples": 20,
+  "frame_count_accuracy": 0.35,
+  "frame_count_correct": 7,
+  "frame_field_accuracy": 0.2777777777777778,
+  "frame_fields_correct": 50,
+  "frame_fields_total": 180,
+  "links_accuracy": 0.35,
+  "links_correct": 7,
+  "loss": 0.6157866239547729,
+  "mismatch_examples": [
+    {
+      "english": "Ivo repaired the bronze cup.",
+      "expected": "ACT:\nASSERTION\n\nFRAMES:\nFRAME 1\nSUBJECT=IVO\nPREDICATE=REPAIR\nOBJECT=CUP\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=PAST\n\nFRAME 2\nSUBJECT=CUP\nPREDICATE=MATERIAL\nOBJECT=BRONZE\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nCONNECTIONS:\nFROM=FRAME 2\nROLE=PROPERTY_OF\nTO=FRAME 1.OBJECT",
+      "prediction": "ACT: ASSERTION FRAMES: FRAME 1 SUBJECT=IVO PREDICATE=REPAIR OBJECT=BOX FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=NOTAPPLICABLEPARTCBIT CONNECTIONS:",
+      "problem": "semantic structure mismatch"
+    },
+    {
+      "english": "Aurelia will carry the folded map tomorrow.",
+      "expected": "ACT:\nASSERTION\n\nFRAMES:\nFRAME 1\nSUBJECT=AURELIA\nPREDICATE=CARRY\nOBJECT=MAP\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=FUTURE\n\nFRAME 2\nSUBJECT=MAP\nPREDICATE=STATE\nOBJECT=FOLDED\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nFRAME 3\nSUBJECT=AURELIA\nPREDICATE=TIME\nOBJECT=TOMORROW\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nCONNECTIONS:\nFROM=FRAME 2\nROLE=PROPERTY_OF\nTO=FRAME 1.OBJECT\nFROM=FRAME 3\nROLE=TIME\nTO=FRAME 1",
+      "prediction": "ACT: ASSERTION FRAMES: FRAME 1 SUBJECT= Aurelia PREDICATE=CARRY OBJECT=MAP FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=FUTURE CONNECTIONS:",
+      "problem": "semantic structure mismatch"
+    },
+    {
+      "english": "Niamh sang.",
+      "expected": "ACT:\nASSERTION\n\nFRAMES:\nFRAME 1\nSUBJECT=NIAMH\nPREDICATE=SING\nOBJECT=NOTAPPLICABLEPARTCBIT\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=PAST\n\nCONNECTIONS:",
+      "prediction": "ACT: ASSERTION FRAMES: FRAME 1 SUBJECT=NINAH PREDICATE=SING OBJECT=SING FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=NOTAPPLICABLEPARTCBIT CONNECTIONS:",
+      "problem": "semantic structure mismatch"
+    },
+    {
+      "english": "Otho is moving the cart now.",
+      "expected": "ACT:\nASSERTION\n\nFRAMES:\nFRAME 1\nSUBJECT=OTHO\nPREDICATE=MOVE\nOBJECT=CART\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=PROGRESSIVE\n\nFRAME 2\nSUBJECT=OTHO\nPREDICATE=TIME\nOBJECT=NOW\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nCONNECTIONS:\nFROM=FRAME 2\nROLE=TIME\nTO=FRAME 1",
+      "prediction": "ACT: ASSERTION FRAMES: FRAME 1 SUBJECT=OATHO PREDICATE=MOVE OBJECT=CAR FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=PROGRESSIVE CONNECTIONS:",
+      "problem": "semantic structure mismatch"
+    },
+    {
+      "english": "Did Zuleika catch the trout?",
+      "expected": "ACT:\nQUESTION\n\nFRAMES:\nFRAME 1\nSUBJECT=ZULEIKA\nPREDICATE=CATCH\nOBJECT=TROUT\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=PAST\n\nCONNECTIONS:",
+      "prediction": "ACT: QUESTION FRAMES: FRAME 1 SUBJECT=ZLEKA PREDICATE=CATCH OBJECT=TABLE FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=NOTAPPLICABLEPARTCBIT CONNECTIONS:",
+      "problem": "semantic structure mismatch"
+    }
+  ],
+  "parseable": 19,
+  "parseable_accuracy": 0.95,
+  "semantic_exact": 0,
+  "semantic_exact_accuracy": 0.0
+}

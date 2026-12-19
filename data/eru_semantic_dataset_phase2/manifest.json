@@ -1,0 +1,96 @@
+{
+  "audit": {
+    "cross_split_equivalence_violations": 0,
+    "cross_split_paraphrase_family_violations": 0,
+    "duplicate_ids": 0,
+    "duplicate_surface_examples": 0,
+    "examples_by_category": {
+      "assertion.ambiguity": 500,
+      "assertion.attitude": 1600,
+      "assertion.logical": 1800,
+      "assertion.modality_scope": 1000,
+      "assertion.nary": 1000,
+      "assertion.negation": 1200,
+      "assertion.simple": 2000,
+      "assertion.temporal": 900,
+      "command.action": 3000,
+      "other.greeting": 1000,
+      "question.question_can_ability": 600,
+      "question.question_location_at": 100,
+      "question.question_location_found": 100,
+      "question.question_location_possessive": 100,
+      "question.question_what_location_of": 100,
+      "question.question_what_object": 1000,
+      "question.question_what_place_in": 100,
+      "question.question_where_be": 100,
+      "question.question_where_located": 100,
+      "question.question_where_situated": 100,
+      "question.question_which_location_in": 100,
+      "question.question_which_place_in": 100,
+      "question.question_who_subject": 1000,
+      "question.question_yes_no_do": 2400
+    },
+    "examples_by_communicative_act": {
+      "ASSERTION": 10000,
+      "COMMAND": 3000,
+      "OTHER": 1000,
+      "QUESTION": 6000
+    },
+    "grouping_limitations": [
+      "Only canonical semantic content and explicit paraphrase_group IDs are grouped.",
+      "Lexical/template families with different meanings are not automatically grouped.",
+      "Held-out lexical and template generalization is not guaranteed."
+    ],
+    "invalid_examples": 0,
+    "records_missing_generation_metadata": 0,
+    "rejected_examples": 0,
+    "rejection_reasons": {},
+    "self_grade_failures": 0,
+    "semantic_duplicate_examples": 3569,
+    "semantic_groups": 16431,
+    "split_sizes": {
+      "test": 4000,
+      "train": 12000,
+      "validation": 4000
+    },
+    "total_examples": 20000,
+    "unique_semantic_content_groups": 16431,
+    "unique_surface_strings": 20000,
+    "valid_examples": 20000
+  },
+  "configuration": {
+    "seed": 0,
+    "target_examples": 20000,
+    "test_ratio": 0.2,
+    "validation_ratio": 0.2
+  },
+  "counts_by_act": {
+    "ASSERTION": 10000,
+    "COMMAND": 3000,
+    "OTHER": 1000,
+    "QUESTION": 6000
+  },
+  "dataset_name": "eru_semantic_dataset_phase2",
+  "files": {
+    "dataset": "dataset.jsonl",
+    "splits": {
+      "test": "splits/test.jsonl",
+      "train": "splits/train.jsonl",
+      "validation": "splits/validation.jsonl"
+    }
+  },
+  "generator_version": "2.0.0",
+  "schema_version": "1.0",
+  "sha256": {
+    "dataset.jsonl": "1f25a6f02fab6a44c17549466f1b02881266256230fa5ebc0e573ecb4ee4e46d",
+    "splits/test.jsonl": "a4e0dbd6616caf6b5ea9622e378f4a3bfa7f605f90fa5fa2d34e72dee45949eb",
+    "splits/train.jsonl": "b4635f72ff6fddd925ecf8b082f7b656a5fb000cb22af6fb49252fad2a69da17",
+    "splits/validation.jsonl": "bd33d2ba155a09b9983fdbca2c3894eec446e8b176134a866264d311b4d46228"
+  },
+  "verification": {
+    "english_semantics": "controlled generation templates inspected; no independent English parser or human review of all generated records",
+    "semantic_grader": "self-match required for each record",
+    "specification_distribution": "preserves the prior implementation's 50/30/15/5 act mix; a separate authoritative generation-spec file was not found",
+    "structural_schema": "all accepted records validated"
+  }
+}

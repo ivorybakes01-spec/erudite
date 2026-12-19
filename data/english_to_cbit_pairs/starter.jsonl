@@ -1,0 +1,21 @@
+{"id":"tr-001","split":"train","english":"Mira likes tea.","target":"ACT:\nASSERTION\n\nCBITS:\n(MIRA LIKE TEA)"}
+{"id":"tr-002","split":"train","english":"Jon owns a bicycle.","target":"ACT:\nASSERTION\n\nCBITS:\n(JON OWN BICYCLE)"}
+{"id":"tr-003","split":"train","english":"The bird sees a fish.","target":"ACT:\nASSERTION\n\nCBITS:\n(BIRD SEE FISH)"}
+{"id":"tr-004","split":"train","english":"Nora visits the library.","target":"ACT:\nASSERTION\n\nCBITS:\n(NORA VISIT LIBRARY)"}
+{"id":"tr-005","split":"train","english":"A fox lives in a forest.","target":"ACT:\nASSERTION\n\nCBITS:\n(FOX LIVE FOREST)"}
+{"id":"tr-006","split":"train","english":"Eli reads a story.","target":"ACT:\nASSERTION\n\nCBITS:\n(ELI READ STORY)"}
+{"id":"tr-007","split":"train","english":"Tessa painted the door red.","target":"ACT:\nASSERTION\n\nCBITS:\n(TESSA PAINT DOOR FOURTH=RESULT_COLOR:RED)"}
+{"id":"tr-008","split":"train","english":"Kai gave the map to Lena.","target":"ACT:\nASSERTION\n\nCBITS:\n(KAI GIVE MAP FOURTH=RECIPIENT:LENA)"}
+{"id":"tr-009","split":"train","english":"A dog carries a stick.","target":"ACT:\nASSERTION\n\nCBITS:\n(DOG CARRY STICK)"}
+{"id":"tr-010","split":"train","english":"Ravi opened the window yesterday.","target":"ACT:\nASSERTION\n\nCBITS:\n(RAVI OPEN WINDOW MODIFIER=PAST)"}
+{"id":"tr-011","split":"train","english":"Zoe borrowed a book from Omar yesterday.","target":"ACT:\nASSERTION\n\nCBITS:\n(ZOE BORROW BOOK FOURTH=SOURCE:OMAR MODIFIER=PAST)"}
+{"id":"tr-012","split":"train","english":"The student studies mathematics.","target":"ACT:\nASSERTION\n\nCBITS:\n(STUDENT STUDY MATHEMATICS)"}
+{"id":"tr-013","split":"train","english":"Nora placed the book on the table.","target":"ACT:\nASSERTION\n\nCBITS:\n(NORA PLACE BOOK FOURTH=LOCATION:TABLE)"}
+{"id":"tr-014","split":"train","english":"Mira drinks tea.","target":"ACT:\nASSERTION\n\nCBITS:\n(MIRA DRINK TEA)"}
+{"id":"tr-015","split":"train","english":"Kai sent the book to Mira yesterday.","target":"ACT:\nASSERTION\n\nCBITS:\n(KAI SEND BOOK FOURTH=RECIPIENT:MIRA MODIFIER=PAST)"}
+{"id":"va-001","split":"val","english":"Jon owns a story.","target":"ACT:\nASSERTION\n\nCBITS:\n(JON OWN STORY)"}
+{"id":"va-002","split":"val","english":"Tessa placed tea on the table.","target":"ACT:\nASSERTION\n\nCBITS:\n(TESSA PLACE TEA FOURTH=LOCATION:TABLE)"}
+{"id":"va-003","split":"val","english":"Ravi carried the book yesterday.","target":"ACT:\nASSERTION\n\nCBITS:\n(RAVI CARRY BOOK MODIFIER=PAST)"}
+{"id":"te-001","split":"test","english":"Jon drinks tea.","target":"ACT:\nASSERTION\n\nCBITS:\n(JON DRINK TEA)"}
+{"id":"te-002","split":"test","english":"Kai sent tea to Nora yesterday.","target":"ACT:\nASSERTION\n\nCBITS:\n(KAI SEND TEA FOURTH=RECIPIENT:NORA MODIFIER=PAST)"}
+{"id":"te-003","split":"test","english":"Tessa painted the canvas blue yesterday.","target":"ACT:\nASSERTION\n\nCBITS:\n(TESSA PAINT CANVAS FOURTH=RESULT_COLOR:BLUE MODIFIER=PAST)"}

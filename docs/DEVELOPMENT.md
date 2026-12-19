@@ -1,0 +1,114 @@
+# Development and testing
+
+Run commands from the repository root. The repository has no package installer
+metadata; the optional neural models require the CPU PyTorch dependency listed
+in `requirements-neural.txt`.
+
+## Environment
+
+Use an isolated environment and install the neural requirement when working on
+neural modules:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-neural.txt
+```
+
+Core and non-neural modules use the Python standard library. The test suite
+imports neural modules, so running all tests also requires PyTorch.
+
+## Tests
+
+Run the full suite:
+
+```bash
+.venv/bin/python -m pytest -q
+```
+
+The tests use `unittest` cases and can also be discovered through:
+
+```bash
+.venv/bin/python -m unittest discover -q
+```
+
+There is no repository-wide lint or type-check configuration at present.
+Keep static cleanup limited to findings that can be verified against the code
+and tests; do not add tooling dependencies as part of routine maintenance.
+
+## Known maintenance boundaries
+
+- `eru/knowledge/core/semantic_dataset.py` and
+  `eru/knowledge/core/triple_reasoner.py` are among the largest source modules.
+  They combine related data-model and query/reasoning APIs with broad existing
+  test coverage. A future split should be planned around explicit ownership
+  boundaries and preserve compatibility imports.
+- `eru/tools/demo.py` is a long, executable walkthrough with embedded
+  capability checks. It is not an import-safe library module. Keep it as an
+  entry point unless a separate migration is planned for its demonstrations
+  and tests.
+- `english-wordnet-2025-json/` is indexed through the separate lexical-base
+  service. Its provenance and attribution are recorded in
+  [DATASETS.md](DATASETS.md) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+Run a focused area with a module path, for example:
+
+```bash
+.venv/bin/python -m pytest tests/knowledge -q
+```
+
+## Entry points
+
+- `python demo.py` or `python -m eru.tools.demo`: fixed demonstration.
+- `python interactive.py` or `python -m eru.runtime.interactive`: interactive
+  shell.
+- `python conversation_demo.py` or
+  `python -m eru.runtime.conversation_demo`: proof-driven conversation demo.
+  Its default database is the local `conversation.sqlite`; pass
+  `--database PATH` to use another database.
+- `python -m eru.tools.capability_probe`: read-only capability diagnostic.
+- `python -m eru.knowledge.lexical_base import-json`: build the local
+  Open English WordNet index; use the `lookup` subcommand to inspect senses.
+- `python -m eru.knowledge.native_cbit_dataset`: compile the indexed noun
+  taxonomy into the standalone Eru-native CBit dataset.
+- `python -m eru.neural.test`: optional neural translator playground.
+
+## Canonical reasoning workspace
+
+`ReasoningWorkspace` composes the canonical reasoner with separate partial
+understanding, rule, comparison, and hypothesis services. Unknown CBit structure
+can be preserved without treating it as asserted knowledge:
+
+```python
+from eru.knowledge.core.reasoning_workspace import ReasoningWorkspace
+from eru.knowledge.core.inference_rules import category_transitivity_rule
+
+workspace = ReasoningWorkspace()
+observation = workspace.observe_cbit(
+    "ALICE", "GLORP", "BOOK_SPECIFIC",
+    fourth_component="CAROL", fourth_role="PARTNER", modifier="PAST",
+)
+print(observation.understanding.explain())
+
+workspace.promote_text("Every Vorp is a Naru.")
+workspace.promote_text("Every Naru is a Keld.")
+result = workspace.infer((category_transitivity_rule(predicate="IS_A"),))
+assert result.converged
+```
+
+`observe_cbit` stores structure only; it does not add evidence. `promote_text`
+uses the existing language interpretation and evidence path. Rule builders are
+opt-in semantic declarations: no predicate is treated as transitive or
+inheritable automatically. `ReasoningWorkspace.to_dict()` and `from_dict()`
+round-trip the canonical reasoner and the separate hypothesis registry.
+
+Training, evaluation, dataset generation, and benchmark commands are described
+in their focused documents and module help. They may write checkpoint or
+dataset artifacts; inspect their arguments before running them.
+
+## Repository hygiene
+
+`.gitignore` excludes Python caches, local virtual environments, and the local
+conversation database. The checked-in-style datasets and neural checkpoints
+are retained because the current code and experiments use them. No source,
+data, or checkpoint files should be removed as cache cleanup without checking
+their consumers first.

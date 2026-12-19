@@ -1,0 +1,94 @@
+{
+  "act_accuracy": 1.0,
+  "act_correct": 25,
+  "benchmark": "review_set_v1.jsonl",
+  "by_frame_count": {
+    "1": {
+      "exact": 0,
+      "examples": 2,
+      "frame_count_correct": 2,
+      "frames_exact": 0,
+      "links_exact": 2,
+      "parseable": 2,
+      "semantic_exact": 0,
+      "semantic_exact_accuracy": 0.0
+    },
+    "2": {
+      "exact": 0,
+      "examples": 12,
+      "frame_count_correct": 0,
+      "frames_exact": 0,
+      "links_exact": 0,
+      "parseable": 12,
+      "semantic_exact": 0,
+      "semantic_exact_accuracy": 0.0
+    },
+    "3": {
+      "exact": 0,
+      "examples": 9,
+      "frame_count_correct": 0,
+      "frames_exact": 0,
+      "links_exact": 0,
+      "parseable": 9,
+      "semantic_exact": 0,
+      "semantic_exact_accuracy": 0.0
+    },
+    "4": {
+      "exact": 0,
+      "examples": 2,
+      "frame_count_correct": 0,
+      "frames_exact": 0,
+      "links_exact": 0,
+      "parseable": 2,
+      "semantic_exact": 0,
+      "semantic_exact_accuracy": 0.0
+    }
+  },
+  "exact": 0,
+  "exact_accuracy": 0.0,
+  "examples": 25,
+  "frame_count_accuracy": 0.08,
+  "frame_count_correct": 2,
+  "frame_field_accuracy": 0.22295081967213115,
+  "frame_fields_correct": 68,
+  "frame_fields_total": 305,
+  "links_accuracy": 0.08,
+  "links_correct": 2,
+  "loss": 0.8755918315478733,
+  "mismatch_examples": [
+    {
+      "english": "Mara cleaned a small brass compass yesterday.",
+      "expected": "ACT:\nASSERTION\n\nFRAMES:\nFRAME 1\nSUBJECT=MARA\nPREDICATE=CLEAN\nOBJECT=COMPASS\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=PAST\n\nFRAME 2\nSUBJECT=COMPASS\nPREDICATE=SIZE\nOBJECT=SMALL\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nFRAME 3\nSUBJECT=COMPASS\nPREDICATE=MATERIAL\nOBJECT=BRASS\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nCONNECTIONS:\nFROM=FRAME 2\nROLE=PROPERTY_OF\nTO=FRAME 1.OBJECT\nFROM=FRAME 3\nROLE=PROPERTY_OF\nTO=FRAME 1.OBJECT",
+      "prediction": "ACT: ASSERTION FRAMES: FRAME 1 SUBJECT=MARA PREDICATE=CLOSE OBJECT=COMPASS FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=PAST CONNECTIONS:",
+      "problem": "semantic structure mismatch"
+    },
+    {
+      "english": "Oren drew a map of the ravine.",
+      "expected": "ACT:\nASSERTION\n\nFRAMES:\nFRAME 1\nSUBJECT=OREN\nPREDICATE=DRAW\nOBJECT=MAP\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nFRAME 2\nSUBJECT=MAP\nPREDICATE=DEPICTS\nOBJECT=RAVINE\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nCONNECTIONS:\nFROM=FRAME 2\nROLE=RELATION_OF\nTO=FRAME 1.OBJECT",
+      "prediction": "ACT: ASSERTION FRAMES: FRAME 1 SUBJECT=Oren PREDICATE=DRAW OBJECT=MAP FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=PAST CONNECTIONS:",
+      "problem": "semantic structure mismatch"
+    },
+    {
+      "english": "Sana is planting three white tulips.",
+      "expected": "ACT:\nASSERTION\n\nFRAMES:\nFRAME 1\nSUBJECT=SANA\nPREDICATE=PLANT\nOBJECT=TULIP\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=PROGRESSIVE\n\nFRAME 2\nSUBJECT=TULIP\nPREDICATE=AMOUNTNUM\nOBJECT=THREE\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nFRAME 3\nSUBJECT=TULIP\nPREDICATE=COLOR\nOBJECT=WHITE\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nCONNECTIONS:\nFROM=FRAME 2\nROLE=PROPERTY_OF\nTO=FRAME 1.OBJECT\nFROM=FRAME 3\nROLE=PROPERTY_OF\nTO=FRAME 1.OBJECT",
+      "prediction": "ACT: ASSERTION FRAMES: FRAME 1 SUBJECT=SANA PREDICATE=PLACE OBJECT=TABLE FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=NOTAPPLICABLEPARTCBIT CONNECTIONS:",
+      "problem": "semantic structure mismatch"
+    },
+    {
+      "english": "The cedar cabinet was repaired by Ines.",
+      "expected": "ACT:\nASSERTION\n\nFRAMES:\nFRAME 1\nSUBJECT=INES\nPREDICATE=REPAIR\nOBJECT=CABINET\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=PAST\n\nFRAME 2\nSUBJECT=CABINET\nPREDICATE=MATERIAL\nOBJECT=CEDAR\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nCONNECTIONS:\nFROM=FRAME 2\nROLE=PROPERTY_OF\nTO=FRAME 1.OBJECT",
+      "prediction": "ACT: ASSERTION FRAMES: FRAME 1 SUBJECT=INES PREDICATE=REPAIR OBJECT=CARRY FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=PAST CONNECTIONS:",
+      "problem": "semantic structure mismatch"
+    },
+    {
+      "english": "The small banner was carried by Joon yesterday.",
+      "expected": "ACT:\nASSERTION\n\nFRAMES:\nFRAME 1\nSUBJECT=JOON\nPREDICATE=CARRY\nOBJECT=BANNER\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=PAST\n\nFRAME 2\nSUBJECT=BANNER\nPREDICATE=SIZE\nOBJECT=SMALL\nFOURTH=NOTAPPLICABLEPARTCBIT\nMODIFIER=NOTAPPLICABLEPARTCBIT\n\nCONNECTIONS:\nFROM=FRAME 2\nROLE=PROPERTY_OF\nTO=FRAME 1.OBJECT",
+      "prediction": "ACT: ASSERTION FRAMES: FRAME 1 SUBJECT=JOON PREDICATE=CARRY OBJECT=PARKER FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=PAST CONNECTIONS:",
+      "problem": "semantic structure mismatch"
+    }
+  ],
+  "parseable": 25,
+  "parseable_accuracy": 1.0,
+  "semantic_exact": 0,
+  "semantic_exact_accuracy": 0.0
+}
