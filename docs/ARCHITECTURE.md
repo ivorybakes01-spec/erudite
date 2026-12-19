@@ -22,6 +22,8 @@ The ACE/ERG translator is not currently an adapter over `eru.language.parser` or
 
 The root `eru_translate.py` is a compatibility launcher for `eru.translation.english_to_cbit`. New implementation belongs in the package, not in the launcher.
 
+**Developer-interface adapter seam:** `eru.adapters.reasoning_question` currently accepts `DeveloperInterface` directly and uses its workspace reasoner to create a goal triple for supported yes/no questions. `DeveloperInterface.run_reasoning_question` imports this adapter locally, avoiding an eager import cycle but leaving the adapter coupled to the broad developer facade. Existing coverage exercises the public facade; a future decoupling should introduce a narrow structural protocol for the workspace/reasoner operations and direct adapter tests before changing the dependency.
+
 ## Package ownership
 
 - `eru/language/` owns grammar, lexical learning, morphology, and language-specific structure.
