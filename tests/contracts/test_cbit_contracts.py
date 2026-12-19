@@ -2,13 +2,21 @@ from __future__ import annotations
 
 import unittest
 
-from eru.contracts.cbit import CBitInput
+from eru.contracts.cbit import CBitInput, PropositionRecord
 from eru.dev import CBitInput as DeveloperCBitInput
+from eru.dev.interface import (
+    CBitInput as InterfaceCBitInput,
+    PropositionRecord as InterfacePropositionRecord,
+)
 
 
 class CBitContractTests(unittest.TestCase):
     def test_developer_api_reexports_shared_cbit_input(self) -> None:
         self.assertIs(DeveloperCBitInput, CBitInput)
+
+    def test_legacy_interface_imports_remain_compatible(self) -> None:
+        self.assertIs(InterfaceCBitInput, CBitInput)
+        self.assertIs(InterfacePropositionRecord, PropositionRecord)
 
     def test_valid_cbit_input_preserves_optional_fields(self) -> None:
         value = CBitInput(
