@@ -8,7 +8,7 @@ from collections import deque
 from dataclasses import dataclass
 
 from eru.contracts.cbit import CBitInput, PropositionRecord
-from eru.dev.interface import DeveloperInterface
+from eru.contracts.cbit_runtime import CBitInspectionView
 from eru.knowledge.core.semantic_core import (
     EvidenceStance,
     FrequencyQualifier,
@@ -237,7 +237,7 @@ def parse_cbit_query_pattern(text: str) -> CBitQueryPattern:
 
 
 def find_matching_cbit_patterns(
-    interface: DeveloperInterface,
+    interface: CBitInspectionView,
     pattern: CBitQueryPattern,
 ) -> tuple[PropositionRecord, ...]:
     """Return stored CBits matching a query without creating a proposition."""
@@ -298,7 +298,7 @@ def _parse_context_prefix(text: str) -> tuple[str | None, str]:
 
 
 def find_matching_cbits(
-    interface: DeveloperInterface,
+    interface: CBitInspectionView,
     value: CBitInput,
 ) -> tuple[PropositionRecord, ...]:
     """Find stored CBits with the exact tuple shape, without creating concepts."""
@@ -443,7 +443,7 @@ def _matches_nested_proposition(
 
 
 def find_explicit_causal_links(
-    interface: DeveloperInterface,
+    interface: CBitInspectionView,
     concept: str,
     *,
     direction: str,
@@ -474,7 +474,7 @@ def find_explicit_causal_links(
 
 
 def find_explicit_causal_paths(
-    interface: DeveloperInterface,
+    interface: CBitInspectionView,
     start: str,
     target: str,
     *,
@@ -547,7 +547,7 @@ def find_explicit_causal_paths(
 
 
 def find_supported_temporal_cycles(
-    interface: DeveloperInterface,
+    interface: CBitInspectionView,
     *,
     context: str | None = None,
     all_contexts: bool = False,
