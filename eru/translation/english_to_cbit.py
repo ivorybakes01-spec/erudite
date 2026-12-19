@@ -66,8 +66,25 @@ class CBit:
         return "(" + " ".join(parts) + ")"
 
 
+def unknown_predicate_parts(predicate: str) -> tuple[str, str] | None:
+    """Return the surface form and POS tag from an ERG unknown-word predicate."""
+    match = re.fullmatch(
+        r'"?_?([^/"]+)/((?:NN|VB|JJ|RB)[A-Z]*)_u_unknown"?',
+        str(predicate),
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    return match.group(1), match.group(2).upper()
+
+
 def label_from_predicate(predicate: str) -> str:
-    """Best-effort ERG predicate -> lexical label; never maps synonyms."""
+    """Convert an ERG predicate to a lexical label without assigning meaning."""
+    unknown = unknown_predicate_parts(predicate)
+    if unknown:
+        surface, _pos = unknown
+        return re.sub(r"[^A-Za-z0-9]+", "_", surface).strip("_").upper() or "UNKNOWN"
+
     p = predicate.strip('"')
     p = re.sub(r"^_+", "", p)
     p = re.sub(r"_rel$", "", p)
@@ -127,8 +144,9 @@ def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str
                 matches.append(str(name).upper().replace(" ", "_"))
             continue
 
-        # Only nouns are accepted as entity anchors in this first transfer slice.
-        if "_n_" in low or re.search(r"(?:^|_)n_\d+(?:_rel)?$", low):
+        # Unknown nouns are still lexical anchors: preserve their surface form.
+        unknown = unknown_predicate_parts(pred)
+        if (unknown and unknown[1].startswith("NN")) or "_n_" in low or re.search(r"(?:^|_)n_\d+(?:_rel)?$", low):
             matches.append(label_from_predicate(pred))
         elif "pron" in low:
             matches.append("PRONOUN")
@@ -145,7 +163,8 @@ def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str
 
 def is_likely_event(ep: Any) -> bool:
     p = str(ep.predicate).lower()
-    return "_v_" in p or p.endswith("_v_rel")
+    unknown = unknown_predicate_parts(p)
+    return (unknown is not None and unknown[1].startswith("VB")) or "_v_" in p or p.endswith("_v_rel")
 
 
 def is_entity_anchor(ep: Any, variable: str | None) -> bool:
@@ -155,7 +174,12 @@ def is_entity_anchor(ep: Any, variable: str | None) -> bool:
     low = str(ep.predicate).lower()
     if "named" in low:
         return bool(ep.args.get("CARG"))
-    return "_n_" in low or bool(re.search(r"(?:^|_)n_\d+(?:_rel)?$", low))
+    unknown = unknown_predicate_parts(low)
+    return (
+        (unknown is not None and unknown[1].startswith("NN"))
+        or "_n_" in low
+        or bool(re.search(r"(?:^|_)n_\d+(?:_rel)?$", low))
+    )
 
 
 def audit_supported_semantics(
@@ -226,9 +250,6 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
 
     event = events[0]
     event_predicate = str(event.predicate)
-    if "unknown" in event_predicate.lower():
-        return None, ["The event predicate is unknown to the grammar's lexicon."]
-
     args = event.args
     subject_var = args.get("ARG1")
     object_var = args.get("ARG2")
