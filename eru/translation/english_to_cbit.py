@@ -6,7 +6,7 @@ Requires Python 3.10+, PyDelphin, ACE, and a compiled DELPH-IN grammar
 ACE/ERG installation used during development; --grammar and --ace override
 them.
 
-This version only translates a narrow class of clear, single-event sentences.
+This version translates a narrow class of single-event and structurally linked multi-event sentences.
 Anything outside that supported slice returns NEEDS_REVIEW rather than
 silently guessing.
 """
@@ -324,9 +324,29 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     if len(events) > 1:
         connected_children = {connection["to"] for connection in connections}
         root_ids = {event_ids[id(event)] for event in events} - connected_children
-        if not connections or len(root_ids) != 1 or len(connected_children) != len(events) - 1:
+        parent_counts: dict[int, int] = {}
+        for connection in connections:
+            parent_counts[connection["to"]] = parent_counts.get(connection["to"], 0) + 1
+        reachable: set[int] = set()
+        pending = list(root_ids)
+        while pending:
+            current = pending.pop()
+            if current in reachable:
+                continue
+            reachable.add(current)
+            pending.extend(
+                connection["to"] for connection in connections
+                if connection["from"] == current
+            )
+        if (
+            not connections
+            or len(root_ids) != 1
+            or len(connected_children) != len(events) - 1
+            or any(count != 1 for count in parent_counts.values())
+            or len(reachable) != len(events)
+        ):
             return None, warnings + [
-                "Multiple event predicates were found, but their relationships could not be represented unambiguously."
+                "Multiple event predicates were found, but their relationships could not be represented as one unambiguous connected structure."
             ]
 
     completeness_warnings = _audit_multi_event_semantics(mrs, events, participant_vars)
@@ -466,7 +486,7 @@ def translate_sentence(
         "warnings": warnings,
         "limitations": [
             "Only the highest-ranked ACE parse is considered for default translation.",
-            "The translator supports one clear lexical event and resolvable noun/name arguments.",
+            "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
             "Past tense is transferred as MODIFIER=PAST; present tense is unmarked.",
             "Aspect, polarity, quantifiers, fourth-role arguments, adjuncts, and links are not transferred.",
             "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
