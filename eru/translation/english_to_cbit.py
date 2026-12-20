@@ -284,6 +284,7 @@ def _temporal_operator(ep: Any) -> bool:
     """Whether an EP is a supported ERG before/after operator."""
     return str(ep.predicate).lower() in {
         "_before_p_state", "_after_p_state", "_before_p", "_after_p",
+        "_before_x_h", "_after_x_h",
     }
 
 
