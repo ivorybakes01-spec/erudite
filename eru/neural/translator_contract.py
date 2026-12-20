@@ -50,6 +50,7 @@ class TranslatorCBit:
             fourth_component=self.fourth_component,
             fourth_role=self.fourth_role,
             modifier=self.modifier,
+            modality=self.modality,
         )
 
 
