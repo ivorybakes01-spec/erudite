@@ -205,7 +205,7 @@ def _embedded_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
     label = _qeq_label(mrs, value)
     if label is None:
         return None
-    matches = [ep for ep in events if str(ep.args.get("LBL", "")) == label]
+    matches = [ep for ep in events if str(getattr(ep, "label", ep.args.get("LBL", ""))) == label]
     return matches[0] if len(matches) == 1 else None
 
 
