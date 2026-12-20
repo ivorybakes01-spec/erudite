@@ -429,21 +429,17 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
 
     if temporal_ops:
         operator = temporal_ops[0]
-        # In ERG before/after adjuncts, ARG1 is the matrix event and
-        # ARG2 is the adjunct event. In both constructions ARG2 occurs first:
-        # "A before B" and "A after B" are distinguished by their lexical
-        # operator's argument interpretation, validated below by test cases.
+        # ERG temporal adjuncts use ARG1 for the matrix event and ARG2
+        # for the event in the adjunct. Both "A before B" and "A after B"
+        # place the adjunct event before/after the matrix event respectively:
+        # for BEFORE, B precedes A; for AFTER, A follows B, so B also precedes A.
         matrix_event = _temporal_endpoint_event(mrs, operator.args.get("ARG1"), events)
         adjunct_event = _temporal_endpoint_event(mrs, operator.args.get("ARG2"), events)
         if matrix_event is None or adjunct_event is None or matrix_event is adjunct_event:
             return None, warnings + [
                 "Temporal operator arguments could not be resolved to two distinct event frames."
             ]
-        predicate = str(operator.predicate).lower()
-        if predicate.startswith("_before"):
-            earlier_event, later_event = adjunct_event, matrix_event
-        else:
-            earlier_event, later_event = matrix_event, adjunct_event
+        earlier_event, later_event = adjunct_event, matrix_event
         connections.append({
             "from": event_ids[id(earlier_event)],
             "role": "BEFORE",
