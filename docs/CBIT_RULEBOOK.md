@@ -106,8 +106,9 @@ sentence in English is grammatically a transitive three-word clause.
 
 The semantic core stores a proposition with named arguments. Its validated
 CBit view requires one `SUBJECT` and one `OBJECT`, permits at most one
-predicate-dependent argument and one each of `MODIFIER`, `FREQUENCY`, and
-`PREVALENCE`, and exposes three- through eight-component sizes. The
+predicate-dependent argument and one each of `MODIFIER`, `FREQUENCY`,
+`PREVALENCE`, and `MODALITY`, and exposes three- through eight-component
+sizes. The
 sentence-level `ACT` and frame `CONNECTIONS` are not CBit components.
 
 ### Three through eight components
@@ -151,7 +152,7 @@ Seven components, with the existing optional semantic components:
 Eight components, with modality added independently:
 
 ```text
-(ZOR MOVE NOTAPPLICABLEPARTCBIT FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=PAST FREQUENCY=SOMETIMES PREVALENCE=MOSTLY MODALITY=CAPABILITY)
+(BIRD FLY SOUTH FOURTH=SEASON:WINTER MODIFIER=PAST FREQUENCY=SOMETIMES PREVALENCE=MOSTLY MODALITY=CAPABILITY)
 ```
 
 The frequency vocabulary is `SOMETIMES`, `OCCASIONALLY`, `RARELY`, `OFTEN`,
