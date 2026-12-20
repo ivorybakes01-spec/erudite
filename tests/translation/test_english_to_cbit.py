@@ -47,6 +47,18 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertEqual(modifier, "PAST")
         self.assertEqual(warnings, [])
 
+    def test_modality_is_independent_of_modifier(self):
+        cbit = CBit("ZOR", "MOVE", modifier="PAST", modality="CAPABILITY")
+        self.assertEqual(
+            cbit.render(),
+            f"(ZOR MOVE {PAD} FOURTH={PAD} MODIFIER=PAST MODALITY=CAPABILITY)",
+        )
+        self.assertEqual(cbit.validate(), [])
+
+    def test_invalid_modality_label_is_rejected(self):
+        cbit = CBit("ZOR", "MOVE", modality="can move")
+        self.assertTrue(any("modality" in issue for issue in cbit.validate()))
+
     def test_unknown_verb_is_preserved_as_lexical_label(self):
         mrs = FakeMRS()
         mrs.rels[0] = FakeEP(
