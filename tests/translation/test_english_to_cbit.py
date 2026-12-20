@@ -83,6 +83,66 @@ class TranslationTransferTests(unittest.TestCase):
             [{"from": 1, "role": "CONTENT", "to": 2}],
         )
 
+    def test_conditional_operator_becomes_condition_and_result_links(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_move_v_cause", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h10"}),
+            FakeEP("_open_v_1", {"ARG0": "e2", "ARG1": "x3", "LBL": "h20"}),
+            FakeEP("_if_x_then", {"ARG0": "e3", "ARG1": "h4", "ARG2": "h5"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
+            FakeEP("_box_n_of", {"ARG0": "x2"}),
+            FakeEP("_door_n_1", {"ARG0": "x3"}),
+            FakeEP("_the_q", {"ARG0": "x2"}),
+            FakeEP("_the_q", {"ARG0": "x3"}),
+        ]
+        mrs.hcons = [
+            FakeHCons("h4", "qeq", "h20"),
+            FakeHCons("h5", "qeq", "h10"),
+        ]
+        mrs.variables = {
+            "e1": {"TENSE": "pres"},
+            "e2": {"TENSE": "fut"},
+            "e3": {},
+        }
+
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(warnings, [])
+        self.assertEqual(
+            draft["tuple"],
+            "ACT:\nASSERTION\n\nFRAMES:\n"
+            f"FRAME 1\n(ZOR MOVE BOX FOURTH={PAD} MODIFIER={PAD})\n"
+            f"FRAME 2\n(DOOR OPEN {PAD} FOURTH={PAD} MODIFIER=FUTURE)\n"
+            f"FRAME 3\n(IF CONDITIONAL {PAD} FOURTH={PAD} MODIFIER={PAD})\n\n"
+            "CONNECTIONS:\n"
+            "FROM=FRAME 3\nROLE=CONDITION\nTO=FRAME 1\n"
+            "FROM=FRAME 3\nROLE=RESULT\nTO=FRAME 2",
+        )
+        self.assertEqual(
+            draft["components"]["connections"],
+            [
+                {"from": 3, "role": "CONDITION", "to": 1},
+                {"from": 3, "role": "RESULT", "to": 2},
+            ],
+        )
+
+    def test_conditional_operator_with_unresolved_endpoint_is_rejected(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_move_v_cause", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h10"}),
+            FakeEP("_open_v_1", {"ARG0": "e2", "ARG1": "x3", "LBL": "h20"}),
+            FakeEP("_if_x_then", {"ARG0": "e3", "ARG1": "h4", "ARG2": "h5"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
+            FakeEP("_box_n_of", {"ARG0": "x2"}),
+            FakeEP("_door_n_1", {"ARG0": "x3"}),
+        ]
+        mrs.hcons = [FakeHCons("h4", "qeq", "h20")]
+        mrs.variables = {"e1": {"TENSE": "pres"}, "e2": {"TENSE": "fut"}}
+
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("Conditional operator arguments" in warning for warning in warnings))
+
     def test_past_tense_modifier(self):
         mrs = FakeMRS()
         modifier, warnings = event_modifier(mrs, mrs.rels[0])
