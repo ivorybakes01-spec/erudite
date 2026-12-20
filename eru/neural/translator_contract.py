@@ -249,4 +249,4 @@ def serialize_five_slot_cbit(cbit: TranslatorCBit) -> str:
     ]
     if cbit.modality is not None:
         slots.append(f"MODALITY={cbit.modality}")
-    return "\\n".join(slots)
+    return "\n".join(slots)
