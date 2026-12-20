@@ -30,7 +30,7 @@ class TranslatorContractTests(unittest.TestCase):
 
     def test_cbit_modality_is_parsed_independently(self) -> None:
         raw = (
-            "ACT:\\nASSERTION\\n\\nCBITS:\\n"
+            "ACT:\nASSERTION\n\nCBITS:\n"
             "(ZOR MOVE NOTAPPLICABLEPARTCBIT MODIFIER=PAST MODALITY=CAPABILITY)"
         )
         validation = parse_translator_output("Zor could move.", raw)
