@@ -126,6 +126,24 @@ class TranslationTransferTests(unittest.TestCase):
             ],
         )
 
+    def test_pronoun_without_coreference_link_is_not_resolved_from_nearby_noun(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_block_v_1", {"ARG0": "e1", "ARG1": "x2", "ARG2": "x3", "LBL": "h10"}),
+            FakeEP("_move_v_cause", {"ARG0": "e2", "ARG1": "x1", "ARG2": "x4", "LBL": "h20"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
+            FakeEP("_box_n_of", {"ARG0": "x4"}),
+            FakeEP("_door_n_1", {"ARG0": "x3"}),
+            FakeEP("pron", {"ARG0": "x2"}),
+            FakeEP("pronoun_q", {"ARG0": "x2"}),
+        ]
+        mrs.hcons = []
+        mrs.variables = {"e1": {"TENSE": "past"}, "e2": {"TENSE": "past"}}
+
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("Pronoun antecedent is unresolved" in warning for warning in warnings))
+
     def test_because_operator_links_cause_to_effect(self):
         mrs = FakeMRS()
         mrs.rels = [
