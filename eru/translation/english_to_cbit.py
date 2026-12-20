@@ -275,6 +275,11 @@ def _conditional_operator(ep: Any) -> bool:
     return str(ep.predicate).lower() == "_if_x_then"
 
 
+def _causal_operator(ep: Any) -> bool:
+    """Whether an EP is the ERG because operator handled by this transfer."""
+    return str(ep.predicate).lower() == "_because_x"
+
+
 def _audit_multi_event_semantics(
     mrs: Any, events: list[Any], participant_vars: set[str],
     relationship_operators: list[Any],
@@ -309,12 +314,16 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     """Translate supported event and conditional structures into CBit frames."""
     events = [ep for ep in mrs.rels if is_likely_event(ep)]
     conditional_ops = [ep for ep in mrs.rels if _conditional_operator(ep)]
+    causal_ops = [ep for ep in mrs.rels if _causal_operator(ep)]
+    relationship_ops = conditional_ops + causal_ops
     if not events:
         return None, ["No clear lexical event predicate was found."]
     if len(events) > 4:
         return None, [f"Found {len(events)} event predicates; the current frame limit is four."]
     if len(conditional_ops) > 1:
         return None, ["Multiple conditional operators were found; nested/compound conditionals need review."]
+    if len(causal_ops) > 1:
+        return None, ["Multiple causal operators were found; nested/compound causal structures need review."]
 
     event_frames: list[dict[str, Any]] = []
     event_ids = {id(ep): index + 1 for index, ep in enumerate(events)}
@@ -359,6 +368,21 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             {"from": conditional_id, "role": "RESULT", "to": event_ids[id(result_event)]},
         ])
 
+    if causal_ops:
+        operator = causal_ops[0]
+        # ERG _because_x orders its arguments as EFFECT first, CAUSE second.
+        effect_event = _embedded_event(mrs, operator.args.get("ARG1"), events)
+        cause_event = _embedded_event(mrs, operator.args.get("ARG2"), events)
+        if effect_event is None or cause_event is None or effect_event is cause_event:
+            return None, warnings + [
+                "Causal operator arguments could not be resolved to two distinct event frames."
+            ]
+        connections.append({
+            "from": event_ids[id(cause_event)],
+            "role": "CAUSE",
+            "to": event_ids[id(effect_event)],
+        })
+
     all_frames = event_frames + relationship_frames
     # Every frame in a multi-frame transfer must belong to one explicit,
     # unambiguous connection tree. Relationship operators provide the root
@@ -393,7 +417,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             ]
 
     completeness_warnings = _audit_multi_event_semantics(
-        mrs, events, participant_vars, conditional_ops
+        mrs, events, participant_vars, relationship_ops
     )
     if completeness_warnings:
         return None, warnings + completeness_warnings
