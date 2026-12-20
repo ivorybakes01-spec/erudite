@@ -229,6 +229,8 @@ def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
 
     if tense == "past":
         return "PAST", []
+    if tense in {"fut", "future"}:
+        return "FUTURE", []
     if tense in {"pres", "present", "untensed", ""}:
         return PAD, []
     return PAD, [f"Event tense {tense!r} is not mapped; review required."]
