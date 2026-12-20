@@ -15,6 +15,14 @@ class FakeEP:
     def __init__(self, predicate: str, args: dict[str, object]):
         self.predicate = predicate
         self.args = args
+        self.label = args.get("LBL")
+
+
+class FakeHCons:
+    def __init__(self, hi: str, relation: str, lo: str):
+        self.hi = hi
+        self.relation = relation
+        self.lo = lo
 
 
 class FakeMRS:
@@ -26,6 +34,7 @@ class FakeMRS:
             FakeEP("def_explicit_q", {"ARG0": "x1"}),
         ]
         self.variables = {"e1": {"TENSE": "past"}}
+        self.hcons = []
 
 
 class TranslationTransferTests(unittest.TestCase):
@@ -40,6 +49,34 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNotNone(draft, warnings)
         self.assertEqual(draft["tuple"], f"(DOG CHASE CAT FOURTH={PAD} MODIFIER=PAST)")
         self.assertTrue(any("LIMITED TRANSFER" in warning for warning in warnings))
+
+    def test_embedded_event_becomes_content_linked_frames(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_want_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "h9", "LBL": "h1"}),
+            FakeEP("_move_v_cause", {"ARG0": "e2", "ARG1": "x1", "ARG2": "x2", "LBL": "h10"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
+            FakeEP("_box_n_of", {"ARG0": "x2"}),
+            FakeEP("_the_q", {"ARG0": "x2"}),
+        ]
+        mrs.rels[0].label = "h1"
+        mrs.rels[1].label = "h10"
+        mrs.hcons = [FakeHCons("h9", "qeq", "h10")]
+        mrs.variables = {"e1": {"TENSE": "pres"}, "e2": {"TENSE": "untensed"}}
+
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["tuple"],
+            "ACT:\nASSERTION\n\nFRAMES:\n"
+            f"FRAME 1\n(ZOR WANT {PAD} FOURTH={PAD} MODIFIER={PAD})\n"
+            f"FRAME 2\n(ZOR MOVE BOX FOURTH={PAD} MODIFIER={PAD})\n\n"
+            "CONNECTIONS:\nFROM=FRAME 1\nROLE=CONTENT\nTO=FRAME 2",
+        )
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 1, "role": "CONTENT", "to": 2}],
+        )
 
     def test_past_tense_modifier(self):
         mrs = FakeMRS()
