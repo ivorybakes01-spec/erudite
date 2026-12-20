@@ -41,6 +41,11 @@ class TranslationTransferTests(unittest.TestCase):
     def test_predicate_label_removes_erg_morphology(self):
         self.assertEqual(label_from_predicate('"_chase_v_1_rel"'), "CHASE")
 
+    def test_predicate_label_removes_textual_erg_sense_suffixes(self):
+        self.assertEqual(label_from_predicate("_move_v_cause"), "MOVE")
+        self.assertEqual(label_from_predicate("_box_n_of"), "BOX")
+        self.assertEqual(label_from_predicate("_look_up_v_1"), "LOOK_UP")
+
     def test_cbit_rejects_padding_as_subject(self):
         self.assertTrue(any("subject and predicate" in issue for issue in CBit(PAD, "CHASE").validate()))
 
