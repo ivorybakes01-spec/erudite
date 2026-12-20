@@ -131,13 +131,12 @@ class TranslationTransferTests(unittest.TestCase):
         mrs.rels = [
             FakeEP("_open_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x3", "LBL": "h20"}),
             FakeEP("_move_v_cause", {"ARG0": "e2", "ARG1": "x1", "ARG2": "x2", "LBL": "h10"}),
-            FakeEP("_before_p_state", {"ARG0": "e3", "ARG1": "h4", "ARG2": "x5"}),
-            FakeEP("nominalization", {"ARG0": "x5", "ARG1": "h6"}),
+            FakeEP("_before_x_h", {"ARG0": "e3", "ARG1": "h4", "ARG2": "h5"}),
             FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
             FakeEP("_box_n_of", {"ARG0": "x2"}),
             FakeEP("_door_n_1", {"ARG0": "x3"}),
         ]
-        mrs.hcons = [FakeHCons("h4", "qeq", "h20"), FakeHCons("h6", "qeq", "h10")]
+        mrs.hcons = [FakeHCons("h4", "qeq", "h20"), FakeHCons("h5", "qeq", "h10")]
         mrs.variables = {"e1": {"TENSE": "past"}, "e2": {"TENSE": "untensed"}}
 
         draft, warnings = make_draft_cbit(mrs)
@@ -152,13 +151,12 @@ class TranslationTransferTests(unittest.TestCase):
         mrs.rels = [
             FakeEP("_move_v_cause", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h20"}),
             FakeEP("_open_v_1", {"ARG0": "e2", "ARG1": "x1", "ARG2": "x3", "LBL": "h10"}),
-            FakeEP("_after_p_state", {"ARG0": "e3", "ARG1": "h4", "ARG2": "x5"}),
-            FakeEP("nominalization", {"ARG0": "x5", "ARG1": "h6"}),
+            FakeEP("_after_x_h", {"ARG0": "e3", "ARG1": "h4", "ARG2": "h5"}),
             FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
             FakeEP("_box_n_of", {"ARG0": "x2"}),
             FakeEP("_door_n_1", {"ARG0": "x3"}),
         ]
-        mrs.hcons = [FakeHCons("h4", "qeq", "h20"), FakeHCons("h6", "qeq", "h10")]
+        mrs.hcons = [FakeHCons("h4", "qeq", "h20"), FakeHCons("h5", "qeq", "h10")]
         mrs.variables = {"e1": {"TENSE": "past"}, "e2": {"TENSE": "untensed"}}
 
         draft, warnings = make_draft_cbit(mrs)
