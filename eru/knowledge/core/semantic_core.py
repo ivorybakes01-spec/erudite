@@ -165,7 +165,7 @@ Triple = Proposition
 
 @dataclass(frozen=True)
 class CBit:
-    """A validated three-to-seven-component view over one canonical proposition.
+    """A validated three-to-eight-component view over one canonical proposition.
 
     The proposition remains the sole persistent object. Component roles are
     stored as named arguments, so nested references and existing proposition
