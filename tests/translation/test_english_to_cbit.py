@@ -147,7 +147,8 @@ class TranslationTransferTests(unittest.TestCase):
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNotNone(draft, warnings)
         self.assertEqual(draft["components"]["modifier"], "FUTURE")
-        self.assertEqual(warnings, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("LIMITED TRANSFER", warnings[0])
 
 
 if __name__ == "__main__":
