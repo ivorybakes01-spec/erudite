@@ -187,126 +187,169 @@ def is_entity_anchor(ep: Any, variable: str | None) -> bool:
     )
 
 
-def audit_supported_semantics(
-    mrs: Any, event: Any, subject_var: str | None, object_var: str | None
-) -> list[str]:
-    """
-    Reject semantic relations that the current one-frame transfer does not encode.
-
-    Only basic articles/determiners are temporarily tolerated. Every other
-    non-frame relation must be accounted for before a CBit is emitted.
-    """
-    unsupported: list[str] = []
-    allowed_anchor_vars = {v for v in (subject_var, object_var) if v}
-    unhandled: list[str] = []
-
-    for ep in mrs.rels:
-        if ep is event or is_safe_ignored_quantifier(ep):
-            continue
-        if any(is_entity_anchor(ep, variable) for variable in allowed_anchor_vars):
-            continue
-        unhandled.append(str(ep.predicate))
-
-    if unhandled:
-        unique = list(dict.fromkeys(unhandled))
-        unsupported.append(
-            "Sentence contains semantic relations not represented by the current "
-            "CBit transfer: " + ", ".join(unique)
-        )
-
-    # ARG1 and ARG2 are the only event roles this first transfer slice maps.
-    extra_roles = []
-    for role, value in event.args.items():
-        match = re.fullmatch(r"ARG(\d+)", str(role))
-        if match and int(match.group(1)) > 2 and value is not None:
-            extra_roles.append(str(role))
-    if extra_roles:
-        unsupported.append(
-            "Event has additional argument role(s) not mapped yet: "
-            + ", ".join(sorted(extra_roles))
-        )
-
-    return unsupported
+def _qeq_label(mrs: Any, handle: str) -> str | None:
+    """Resolve an MRS handle through a qeq constraint to its target label."""
+    for constraint in getattr(mrs, "hcons", ()) or ():
+        hi = getattr(constraint, "hi", None)
+        relation = getattr(constraint, "relation", None)
+        lo = getattr(constraint, "lo", None)
+        if str(hi) == handle and str(relation).lower() == "qeq" and lo:
+            return str(lo)
+    return None
 
 
-def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
-    """Transfer only past tense for now; present tense remains unmarked."""
-    event_var = event.args.get("ARG0")
-    variables = getattr(mrs, "variables", {}) or {}
-    properties = variables.get(event_var, {}) if event_var else {}
-    tense = str(properties.get("TENSE", "")).lower() if isinstance(properties, dict) else ""
-
-    if tense == "past":
-        return "PAST", []
-    if tense in {"pres", "present", ""}:
-        return PAD, []
-
-    return PAD, [f"Event tense {tense!r} is not mapped; review required."]
+def _embedded_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
+    """Find an event selected by an event-valued handle argument."""
+    if not isinstance(value, str) or not value.startswith("h"):
+        return None
+    label = _qeq_label(mrs, value)
+    if label is None:
+        return None
+    matches = [ep for ep in events if str(ep.args.get("LBL", "")) == label]
+    return matches[0] if len(matches) == 1 else None
 
 
-def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
-    """Translate one simple event frame only when the whole MRS is accounted for."""
-    events = [ep for ep in mrs.rels if is_likely_event(ep)]
-
-    if len(events) != 1:
-        return None, [
-            f"Expected one clear lexical event predicate; found {len(events)}."
-        ]
-
-    event = events[0]
-    event_predicate = str(event.predicate)
+def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | None]:
+    """Build one event CBit; return its object variable for completeness auditing."""
     args = event.args
     subject_var = args.get("ARG1")
-    object_var = args.get("ARG2")
-    subject, subject_warnings = resolve_entity(mrs, subject_var)
+    object_value = args.get("ARG2")
+    subject, warnings = resolve_entity(mrs, subject_var)
+    object_var = object_value if isinstance(object_value, str) and object_value.startswith("x") else None
     if object_var:
         obj, object_warnings = resolve_entity(mrs, object_var)
+        warnings.extend(object_warnings)
+        if obj is None:
+            return None, warnings + ["Object variable exists but could not be resolved; abstaining."], object_var
     else:
-        obj, object_warnings = None, []
-    warnings = subject_warnings + object_warnings
-
+        obj = None
     if subject is None:
-        return None, warnings + [
-            "Subject could not be resolved; abstaining rather than inventing one."
-        ]
-    if object_var and obj is None:
-        return None, warnings + [
-            "Object variable exists but could not be resolved; abstaining."
-        ]
-
-    # Do not silently discard negation, subordinate clauses, adjectives,
-    # pronouns, causal links, adverbs, or any other untransferred relation.
-    completeness_warnings = audit_supported_semantics(
-        mrs, event, subject_var, object_var
-    )
-    if completeness_warnings:
-        return None, warnings + completeness_warnings
-
-    predicate = label_from_predicate(event_predicate)
-    if predicate == "UNKNOWN":
-        return None, warnings + ["Could not derive a usable event label."]
+        return None, warnings + ["Subject could not be resolved; abstaining rather than inventing one."], object_var
 
     modifier, modifier_warnings = event_modifier(mrs, event)
     warnings.extend(modifier_warnings)
     if modifier_warnings:
-        return None, warnings
+        return None, warnings, object_var
 
     cbit = CBit(
         subject=subject,
-        predicate=predicate,
+        predicate=label_from_predicate(str(event.predicate)),
         object=obj or PAD,
         modifier=modifier,
     )
     errors = cbit.validate()
     if errors:
-        return None, warnings + errors
+        return None, warnings + errors, object_var
+    return cbit, warnings, object_var
 
-    warnings.append(
-        "LIMITED TRANSFER: one event and its resolved noun/name arguments only; "
-        "quantifier scope is not represented yet."
-    )
-    return {"tuple": cbit.render(), "components": asdict(cbit)}, warnings
 
+def _audit_multi_event_semantics(
+    mrs: Any, events: list[Any], participant_vars: set[str]
+) -> list[str]:
+    """Reject semantic relations not represented by a frame or its arguments."""
+    unhandled: list[str] = []
+    for ep in mrs.rels:
+        if ep in events or is_safe_ignored_quantifier(ep):
+            continue
+        if any(is_entity_anchor(ep, variable) for variable in participant_vars):
+            continue
+        unhandled.append(str(ep.predicate))
+    if unhandled:
+        unique = list(dict.fromkeys(unhandled))
+        return [
+            "Sentence contains semantic relations not represented by the frame transfer: "
+            + ", ".join(unique)
+        ]
+    for event in events:
+        extra = [
+            str(role) for role, value in event.args.items()
+            if re.fullmatch(r"ARG(\d+)", str(role))
+            and int(re.fullmatch(r"ARG(\d+)", str(role)).group(1)) > 2
+            and value is not None
+        ]
+        if extra:
+            return ["Event has additional argument role(s) not mapped yet: " + ", ".join(sorted(extra))]
+    return []
+
+
+def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
+    """Translate supported event structures into sentence-level CBit frames."""
+    events = [ep for ep in mrs.rels if is_likely_event(ep)]
+    if not events:
+        return None, ["No clear lexical event predicate was found."]
+    if len(events) > 4:
+        return None, [f"Found {len(events)} event predicates; the current frame limit is four."]
+
+    event_frames: list[dict[str, Any]] = []
+    event_ids = {id(ep): index + 1 for index, ep in enumerate(events)}
+    participant_vars: set[str] = set()
+    warnings: list[str] = []
+    for event in events:
+        for role in ("ARG1", "ARG2"):
+            value = event.args.get(role)
+            if isinstance(value, str) and value.startswith("x"):
+                participant_vars.add(value)
+        cbit, frame_warnings, _object_var = _event_cbit(mrs, event)
+        warnings.extend(frame_warnings)
+        if cbit is None:
+            return None, warnings
+        event_frames.append({"frame": event_ids[id(event)], "cbit": cbit})
+
+    connections: list[dict[str, Any]] = []
+    for parent in events:
+        child = _embedded_event(mrs, parent.args.get("ARG2"), events)
+        if child is not None:
+            connections.append({
+                "from": event_ids[id(parent)],
+                "role": "CONTENT",
+                "to": event_ids[id(child)],
+            })
+
+    # A multi-event sentence is supported only when every additional event is
+    # structurally attached to another event. Never connect by mere co-occurrence.
+    if len(events) > 1:
+        connected_children = {connection["to"] for connection in connections}
+        root_ids = {event_ids[id(event)] for event in events} - connected_children
+        if not connections or len(root_ids) != 1 or len(connected_children) != len(events) - 1:
+            return None, warnings + [
+                "Multiple event predicates were found, but their relationships could not be represented unambiguously."
+            ]
+
+    completeness_warnings = _audit_multi_event_semantics(mrs, events, participant_vars)
+    if completeness_warnings:
+        return None, warnings + completeness_warnings
+
+    frame_lines = []
+    for frame in event_frames:
+        frame_lines.extend([f"FRAME {frame['frame']}", frame["cbit"].render()])
+    connection_lines = []
+    for connection in connections:
+        connection_lines.extend([
+            f"FROM=FRAME {connection['from']}",
+            f"ROLE={connection['role']}",
+            f"TO=FRAME {connection['to']}",
+        ])
+    output = "ACT:\nASSERTION\n\nFRAMES:\n" + "\n".join(frame_lines)
+    output += "\n\nCONNECTIONS:\n" + "\n".join(connection_lines)
+
+    if len(event_frames) == 1:
+        cbit = event_frames[0]["cbit"]
+        warnings.append(
+            "LIMITED TRANSFER: one event and its resolved noun/name arguments only; "
+            "quantifier scope is not represented yet."
+        )
+        return {"tuple": cbit.render(), "components": asdict(cbit)}, warnings
+
+    return {
+        "tuple": output,
+        "components": {
+            "frames": [
+                {"frame": frame["frame"], "cbit": asdict(frame["cbit"])}
+                for frame in event_frames
+            ],
+            "connections": connections,
+        },
+    }, warnings
 
 def dmrs_summary(mrs: Any) -> dict[str, Any] | None:
     try:
