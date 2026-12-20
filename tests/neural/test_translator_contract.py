@@ -39,6 +39,11 @@ class TranslatorContractTests(unittest.TestCase):
         cbit = validation.output.cbits[0]
         self.assertEqual(cbit.modifier, "PAST")
         self.assertEqual(cbit.modality, "CAPABILITY")
+        representation = cbit.to_representation()
+        self.assertIn(
+            ("MODALITY", "CAPABILITY"),
+            {(item.role, item.referent) for item in representation.arguments},
+        )
 
     def test_missing_graph_is_rejected(self) -> None:
         validation = parse_translator_output("Why?", "ACT:\nQUESTION")
