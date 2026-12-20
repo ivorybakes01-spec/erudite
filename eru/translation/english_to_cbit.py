@@ -209,6 +209,20 @@ def _embedded_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
     return matches[0] if len(matches) == 1 else None
 
 
+def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
+    """Transfer past tense; present and untensed events remain unmarked."""
+    event_var = event.args.get("ARG0")
+    variables = getattr(mrs, "variables", {}) or {}
+    properties = variables.get(event_var, {}) if event_var else {}
+    tense = str(properties.get("TENSE", "")).lower() if isinstance(properties, dict) else ""
+
+    if tense == "past":
+        return "PAST", []
+    if tense in {"pres", "present", "untensed", ""}:
+        return PAD, []
+    return PAD, [f"Event tense {tense!r} is not mapped; review required."]
+
+
 def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | None]:
     """Build one event CBit; return its object variable for completeness auditing."""
     args = event.args
