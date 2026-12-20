@@ -94,10 +94,21 @@ def label_from_predicate(predicate: str) -> str:
     p = re.sub(r"^_+", "", p)
     p = re.sub(r"_rel$", "", p)
     bits = p.split("_")
-    if len(bits) >= 2 and bits[-1].isdigit():
-        bits = bits[:-1]
-    if len(bits) >= 2 and bits[-1] in {"n", "v", "a", "r", "p", "x", "q"}:
-        bits = bits[:-1]
+    # ERG predicates place the part-of-speech marker after the lexical
+    # material. Everything after that marker is predicate-specific sense
+    # metadata (which may be numeric or textual, e.g. _move_v_cause).
+    pos_index = next(
+        (index for index, bit in enumerate(bits) if bit in {"n", "v", "a", "r", "p", "x", "q"}),
+        None,
+    )
+    if pos_index is not None and pos_index > 0:
+        bits = bits[:pos_index]
+    else:
+        # Retain the older cleanup for nonstandard predicate spellings.
+        if len(bits) >= 2 and bits[-1].isdigit():
+            bits = bits[:-1]
+        if len(bits) >= 2 and bits[-1] in {"n", "v", "a", "r", "p", "x", "q"}:
+            bits = bits[:-1]
     word = "_".join(bits) if bits else p
     return re.sub(r"[^A-Za-z0-9]+", "_", word).strip("_").upper() or "UNKNOWN"
 
