@@ -126,6 +126,61 @@ class TranslationTransferTests(unittest.TestCase):
             ],
         )
 
+    def test_because_operator_links_cause_to_effect(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_move_v_cause", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h10"}),
+            FakeEP("_block_v_1", {"ARG0": "e2", "ARG1": "x1", "ARG2": "x3", "LBL": "h20"}),
+            FakeEP("_because_x", {"ARG0": "e3", "ARG1": "h4", "ARG2": "h5"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
+            FakeEP("_box_n_of", {"ARG0": "x2"}),
+            FakeEP("_door_n_1", {"ARG0": "x3"}),
+            FakeEP("_the_q", {"ARG0": "x2"}),
+            FakeEP("_the_q", {"ARG0": "x3"}),
+        ]
+        mrs.hcons = [
+            FakeHCons("h4", "qeq", "h10"),
+            FakeHCons("h5", "qeq", "h20"),
+        ]
+        mrs.variables = {
+            "e1": {"TENSE": "past"},
+            "e2": {"TENSE": "past"},
+            "e3": {},
+        }
+
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(warnings, [])
+        self.assertEqual(
+            draft["tuple"],
+            "ACT:\nASSERTION\n\nFRAMES:\n"
+            f"FRAME 1\n(ZOR MOVE BOX FOURTH={PAD} MODIFIER=PAST)\n"
+            f"FRAME 2\n(ZOR BLOCK DOOR FOURTH={PAD} MODIFIER=PAST)\n\n"
+            "CONNECTIONS:\n"
+            "FROM=FRAME 2\nROLE=CAUSE\nTO=FRAME 1",
+        )
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 2, "role": "CAUSE", "to": 1}],
+        )
+
+    def test_because_operator_with_unresolved_endpoint_is_rejected(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_move_v_cause", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h10"}),
+            FakeEP("_block_v_1", {"ARG0": "e2", "ARG1": "x1", "ARG2": "x3", "LBL": "h20"}),
+            FakeEP("_because_x", {"ARG0": "e3", "ARG1": "h4", "ARG2": "h5"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
+            FakeEP("_box_n_of", {"ARG0": "x2"}),
+            FakeEP("_door_n_1", {"ARG0": "x3"}),
+        ]
+        mrs.hcons = [FakeHCons("h4", "qeq", "h10")]
+        mrs.variables = {"e1": {"TENSE": "past"}, "e2": {"TENSE": "past"}}
+
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("Causal operator arguments" in warning for warning in warnings))
+
     def test_conditional_operator_with_unresolved_endpoint_is_rejected(self):
         mrs = FakeMRS()
         mrs.rels = [
