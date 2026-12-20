@@ -725,7 +725,7 @@ Use links with the meaning and direction documented in reviewed examples.
 | `CONTENT` | A speaking/thinking/knowing frame relates to the proposition it reports or embeds. |
 | `RELATIVE` | A relative-clause frame describes a particular argument of another frame. |
 | `COORDINATION` | Connects coordinated propositions; preserve clause order and use the reviewed direction convention. |
-| `CAUSE` | Reserved for an explicitly expressed causal relation; use only with reviewed examples. |
+| `CAUSE` | Directed from the cause event frame to the effect event frame; use only when an explicit causal operator establishes both endpoints. |
 | `CONDITION` | Links a conditional operator frame to its antecedent frame. |
 | `RESULT` | Links a conditional operator frame to its consequence frame. |
 | `TIME` | A `TIME` frame links to the event or proposition it temporally locates. |
@@ -733,11 +733,13 @@ Use links with the meaning and direction documented in reviewed examples.
 | `RELATION_OF` | An additional relation frame links to the participant it elaborates. |
 
 The sentence-level connection role `CAUSE` is distinct from a direct-CBIT
-predicate such as `CAUSES`. In the terminal CBIT workspace, `CAUSES` may be
-asserted explicitly and inspected with `causes` or `effects`; those commands
-show only directly supported links and do not infer transitivity or infer
-causation from temporal order. The connection label remains reserved for
-explicitly expressed causal relations in translated frame bundles.
+predicate such as `CAUSES`. In translated frame bundles, `FROM` is the cause
+event and `TO` is the effect event. For ERG's `_because_x` operator, `ARG1`
+identifies the effect and `ARG2` identifies the cause; the translator reverses
+those endpoints when emitting the directed `CAUSE` connection. In the terminal
+CBIT workspace, `CAUSES` may be asserted explicitly and inspected with `causes`
+or `effects`; those commands show only directly supported links and do not
+infer transitivity or infer causation from temporal order.
 
 The direct-CBIT shell also supports bounded **abduction** over a user-registered
 one-condition rule. A rule such as
