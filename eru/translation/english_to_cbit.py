@@ -270,13 +270,19 @@ def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | Non
     return cbit, warnings, object_var
 
 
+def _conditional_operator(ep: Any) -> bool:
+    """Whether an EP is the ERG conditional operator handled by this transfer."""
+    return str(ep.predicate).lower() == "_if_x_then"
+
+
 def _audit_multi_event_semantics(
-    mrs: Any, events: list[Any], participant_vars: set[str]
+    mrs: Any, events: list[Any], participant_vars: set[str],
+    relationship_operators: list[Any],
 ) -> list[str]:
     """Reject semantic relations not represented by a frame or its arguments."""
     unhandled: list[str] = []
     for ep in mrs.rels:
-        if ep in events or is_safe_ignored_quantifier(ep):
+        if ep in events or ep in relationship_operators or is_safe_ignored_quantifier(ep):
             continue
         if any(is_entity_anchor(ep, variable) for variable in participant_vars):
             continue
@@ -300,12 +306,15 @@ def _audit_multi_event_semantics(
 
 
 def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
-    """Translate supported event structures into sentence-level CBit frames."""
+    """Translate supported event and conditional structures into CBit frames."""
     events = [ep for ep in mrs.rels if is_likely_event(ep)]
+    conditional_ops = [ep for ep in mrs.rels if _conditional_operator(ep)]
     if not events:
         return None, ["No clear lexical event predicate was found."]
     if len(events) > 4:
         return None, [f"Found {len(events)} event predicates; the current frame limit is four."]
+    if len(conditional_ops) > 1:
+        return None, ["Multiple conditional operators were found; nested/compound conditionals need review."]
 
     event_frames: list[dict[str, Any]] = []
     event_ids = {id(ep): index + 1 for index, ep in enumerate(events)}
@@ -332,42 +341,65 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
                 "to": event_ids[id(child)],
             })
 
-    # A multi-event sentence is supported only when every additional event is
-    # structurally attached to another event. Never connect by mere co-occurrence.
-    if len(events) > 1:
+    relationship_frames: list[dict[str, Any]] = []
+    if conditional_ops:
+        operator = conditional_ops[0]
+        # ERG _if_x_then orders its arguments as RESULT first, CONDITION second.
+        result_event = _embedded_event(mrs, operator.args.get("ARG1"), events)
+        condition_event = _embedded_event(mrs, operator.args.get("ARG2"), events)
+        if result_event is None or condition_event is None or result_event is condition_event:
+            return None, warnings + [
+                "Conditional operator arguments could not be resolved to two distinct event frames."
+            ]
+        conditional_id = len(events) + 1
+        conditional_cbit = CBit("IF", "CONDITIONAL")
+        relationship_frames.append({"frame": conditional_id, "cbit": conditional_cbit})
+        connections.extend([
+            {"from": conditional_id, "role": "CONDITION", "to": event_ids[id(condition_event)]},
+            {"from": conditional_id, "role": "RESULT", "to": event_ids[id(result_event)]},
+        ])
+
+    all_frames = event_frames + relationship_frames
+    # Every frame in a multi-frame transfer must belong to one explicit,
+    # unambiguous connection tree. Relationship operators provide the root
+    # for structures such as IF -> CONDITION/RESULT.
+    if len(all_frames) > 1:
+        frame_ids = {frame["frame"] for frame in all_frames}
         connected_children = {connection["to"] for connection in connections}
-        root_ids = {event_ids[id(event)] for event in events} - connected_children
+        root_ids = frame_ids - connected_children
         parent_counts: dict[int, int] = {}
         for connection in connections:
             parent_counts[connection["to"]] = parent_counts.get(connection["to"], 0) + 1
         reachable: set[int] = set()
         pending = list(root_ids)
         while pending:
-            current = pending.pop()
-            if current in reachable:
+            current_id = pending.pop()
+            if current_id in reachable:
                 continue
-            reachable.add(current)
+            reachable.add(current_id)
             pending.extend(
                 connection["to"] for connection in connections
-                if connection["from"] == current
+                if connection["from"] == current_id
             )
         if (
             not connections
             or len(root_ids) != 1
-            or len(connected_children) != len(events) - 1
+            or len(connected_children) != len(all_frames) - 1
             or any(count != 1 for count in parent_counts.values())
-            or len(reachable) != len(events)
+            or len(reachable) != len(all_frames)
         ):
             return None, warnings + [
-                "Multiple event predicates were found, but their relationships could not be represented as one unambiguous connected structure."
+                "Multiple frames were found, but their relationships could not be represented as one unambiguous connected structure."
             ]
 
-    completeness_warnings = _audit_multi_event_semantics(mrs, events, participant_vars)
+    completeness_warnings = _audit_multi_event_semantics(
+        mrs, events, participant_vars, conditional_ops
+    )
     if completeness_warnings:
         return None, warnings + completeness_warnings
 
     frame_lines = []
-    for frame in event_frames:
+    for frame in all_frames:
         frame_lines.extend([f"FRAME {frame['frame']}", frame["cbit"].render()])
     connection_lines = []
     for connection in connections:
@@ -379,8 +411,8 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     output = "ACT:\nASSERTION\n\nFRAMES:\n" + "\n".join(frame_lines)
     output += "\n\nCONNECTIONS:\n" + "\n".join(connection_lines)
 
-    if len(event_frames) == 1:
-        cbit = event_frames[0]["cbit"]
+    if len(all_frames) == 1:
+        cbit = all_frames[0]["cbit"]
         warnings.append(
             "LIMITED TRANSFER: one event and its resolved noun/name arguments only; "
             "quantifier scope is not represented yet."
@@ -392,7 +424,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         "components": {
             "frames": [
                 {"frame": frame["frame"], "cbit": asdict(frame["cbit"])}
-                for frame in event_frames
+                for frame in all_frames
             ],
             "connections": connections,
         },
