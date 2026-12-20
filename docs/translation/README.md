@@ -12,9 +12,9 @@ The prototype uses ACE with a compiled DELPH-IN English Resource Grammar (ERG), 
 
 ## Transfer policy
 
-This is deliberately not a complete English-to-CBit translator. It currently accepts only one clear lexical event predicate with a resolvable subject and optional object, and only when all non-grammatical MRS relations are accounted for by the current rules. Past tense is represented as MODIFIER=PAST; present tense is unmarked. The CBit draft and canonical CBit formats now have an independent MODALITY component, but ACE/MRS extraction of English modal constructions is not implemented yet.
+This is deliberately not a complete English-to-CBit translator. It accepts a single clear lexical event or a structurally linked set of up to four event predicates, with resolvable subjects and optional objects, and only when all non-grammatical MRS relations are accounted for by the current rules. An event-valued ARG2 handle is followed through an MRS qeq constraint; a resolved embedded event becomes a separate frame connected with CONTENT. Events are never linked merely because they occur in the same sentence. Past tense is represented as MODIFIER=PAST; present and untensed embedded events are unmarked. The CBit draft and canonical CBit formats have an independent MODALITY component, but ACE/MRS extraction of English modal constructions is not implemented yet.
 
-Negation, unsupported tense, unresolved pronouns, extra event roles, subordinate clauses, modal constructions not yet transferred, and other untransferred relations cause abstention with NEEDS_REVIEW. This is intentional: a partial tuple must not be presented as a complete translation when relevant meaning was discarded.
+Negation, unsupported tense, unresolved pronouns, extra event roles, event structures without an unambiguous supported link, modal constructions not yet transferred, and other untransferred relations cause abstention with NEEDS_REVIEW. This is intentional: a partial tuple must not be presented as a complete translation when relevant meaning was discarded.
 
 Use --debug to inspect candidate parses, MRS, DMRS, and transfer warnings. Use --json PATH to save the structured diagnostic output. The default translation path considers the highest-ranked ACE parse; debug output exposes additional candidates rather than silently selecting a lower-ranked reading.
 
