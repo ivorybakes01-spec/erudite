@@ -28,6 +28,18 @@ class TranslatorContractTests(unittest.TestCase):
         self.assertIsNone(validation.output)
         self.assertTrue(any("malformed graph edge" in issue for issue in validation.issues))
 
+    def test_cbit_modality_is_parsed_independently(self) -> None:
+        raw = (
+            "ACT:\\nASSERTION\\n\\nCBITS:\\n"
+            "(ZOR MOVE NOTAPPLICABLEPARTCBIT MODIFIER=PAST MODALITY=CAPABILITY)"
+        )
+        validation = parse_translator_output("Zor could move.", raw)
+
+        self.assertTrue(validation.accepted, validation.issues)
+        cbit = validation.output.cbits[0]
+        self.assertEqual(cbit.modifier, "PAST")
+        self.assertEqual(cbit.modality, "CAPABILITY")
+
     def test_missing_graph_is_rejected(self) -> None:
         validation = parse_translator_output("Why?", "ACT:\nQUESTION")
 
