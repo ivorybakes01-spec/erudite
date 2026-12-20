@@ -141,12 +141,13 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNone(draft)
         self.assertTrue(any("ARG3" in warning for warning in warnings))
 
-    def test_future_tense_is_rejected(self):
+    def test_future_tense_maps_to_future_modifier(self):
         mrs = FakeMRS()
         mrs.variables["e1"]["TENSE"] = "fut"
         draft, warnings = make_draft_cbit(mrs)
-        self.assertIsNone(draft)
-        self.assertTrue(any("tense" in warning for warning in warnings))
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["components"]["modifier"], "FUTURE")
+        self.assertEqual(warnings, [])
 
 
 if __name__ == "__main__":
