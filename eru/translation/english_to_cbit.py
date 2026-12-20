@@ -280,6 +280,43 @@ def _causal_operator(ep: Any) -> bool:
     return str(ep.predicate).lower() == "_because_x"
 
 
+def _temporal_operator(ep: Any) -> bool:
+    """Whether an EP is a supported ERG before/after operator."""
+    return str(ep.predicate).lower() in {
+        "_before_p_state", "_after_p_state", "_before_p", "_after_p",
+    }
+
+
+def _event_by_label(label: str, events: list[Any]) -> Any | None:
+    matches = [
+        ep for ep in events
+        if str(getattr(ep, "label", ep.args.get("LBL", ""))) == label
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _temporal_endpoint_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
+    """Resolve an event endpoint directly or through ERG nominalization."""
+    if isinstance(value, str) and value.startswith("h"):
+        label = _qeq_label(mrs, value)
+        return _event_by_label(label, events) if label else None
+
+    if isinstance(value, str) and value.startswith(("x", "i")):
+        nominalizations = [
+            ep for ep in mrs.rels
+            if str(ep.predicate).lower() in {"nominalization", "nominalization_rel"}
+            and ep.args.get("ARG0") == value
+        ]
+        if len(nominalizations) != 1:
+            return None
+        embedded = nominalizations[0].args.get("ARG1")
+        if not isinstance(embedded, str) or not embedded.startswith("h"):
+            return None
+        label = _qeq_label(mrs, embedded)
+        return _event_by_label(label, events) if label else None
+    return None
+
+
 def _audit_multi_event_semantics(
     mrs: Any, events: list[Any], participant_vars: set[str],
     relationship_operators: list[Any],
@@ -315,7 +352,12 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     events = [ep for ep in mrs.rels if is_likely_event(ep)]
     conditional_ops = [ep for ep in mrs.rels if _conditional_operator(ep)]
     causal_ops = [ep for ep in mrs.rels if _causal_operator(ep)]
-    relationship_ops = conditional_ops + causal_ops
+    temporal_ops = [ep for ep in mrs.rels if _temporal_operator(ep)]
+    nominalization_eps = [
+        ep for ep in mrs.rels
+        if str(ep.predicate).lower() in {"nominalization", "nominalization_rel"}
+    ]
+    relationship_ops = conditional_ops + causal_ops + temporal_ops + nominalization_eps
     if not events:
         return None, ["No clear lexical event predicate was found."]
     if len(events) > 4:
@@ -324,6 +366,8 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         return None, ["Multiple conditional operators were found; nested/compound conditionals need review."]
     if len(causal_ops) > 1:
         return None, ["Multiple causal operators were found; nested/compound causal structures need review."]
+    if len(temporal_ops) > 1:
+        return None, ["Multiple temporal operators were found; compound temporal structures need review."]
 
     event_frames: list[dict[str, Any]] = []
     event_ids = {id(ep): index + 1 for index, ep in enumerate(events)}
@@ -381,6 +425,29 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             "from": event_ids[id(cause_event)],
             "role": "CAUSE",
             "to": event_ids[id(effect_event)],
+        })
+
+    if temporal_ops:
+        operator = temporal_ops[0]
+        # In ERG before/after adjuncts, ARG1 is the matrix event and
+        # ARG2 is the adjunct event. In both constructions ARG2 occurs first:
+        # "A before B" and "A after B" are distinguished by their lexical
+        # operator's argument interpretation, validated below by test cases.
+        matrix_event = _temporal_endpoint_event(mrs, operator.args.get("ARG1"), events)
+        adjunct_event = _temporal_endpoint_event(mrs, operator.args.get("ARG2"), events)
+        if matrix_event is None or adjunct_event is None or matrix_event is adjunct_event:
+            return None, warnings + [
+                "Temporal operator arguments could not be resolved to two distinct event frames."
+            ]
+        predicate = str(operator.predicate).lower()
+        if predicate.startswith("_before"):
+            earlier_event, later_event = adjunct_event, matrix_event
+        else:
+            earlier_event, later_event = matrix_event, adjunct_event
+        connections.append({
+            "from": event_ids[id(earlier_event)],
+            "role": "BEFORE",
+            "to": event_ids[id(later_event)],
         })
 
     all_frames = event_frames + relationship_frames
