@@ -6,7 +6,7 @@ Requires Python 3.10+, PyDelphin, ACE, and a compiled DELPH-IN grammar
 ACE/ERG installation used during development; --grammar and --ace override
 them.
 
-This version translates a narrow class of single-event and structurally linked multi-event sentences.
+This version translates a narrow class of single-event and structurally linked multi-event sentences, including explicit conditional, causal, and temporal links.
 Anything outside that supported slice returns NEEDS_REVIEW rather than
 silently guessing.
 """
