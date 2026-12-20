@@ -726,6 +726,7 @@ Use links with the meaning and direction documented in reviewed examples.
 | `RELATIVE` | A relative-clause frame describes a particular argument of another frame. |
 | `COORDINATION` | Connects coordinated propositions; preserve clause order and use the reviewed direction convention. |
 | `CAUSE` | Directed from the cause event frame to the effect event frame; use only when an explicit causal operator establishes both endpoints. |
+| `BEFORE` | Directed from the earlier event frame to the later event frame; use only when an explicit temporal construction establishes both endpoints. |
 | `CONDITION` | Links a conditional operator frame to its antecedent frame. |
 | `RESULT` | Links a conditional operator frame to its consequence frame. |
 | `TIME` | A `TIME` frame links to the event or proposition it temporally locates. |
@@ -740,6 +741,9 @@ those endpoints when emitting the directed `CAUSE` connection. In the terminal
 CBIT workspace, `CAUSES` may be asserted explicitly and inspected with `causes`
 or `effects`; those commands show only directly supported links and do not
 infer transitivity or infer causation from temporal order.
+
+
+An explicit temporal `BEFORE` connection records ordering, not causation. The current English transfer recognizes the ERG `_before_p_state` and `_after_p_state` operators. In both patterns, the event in the adjunct is ARG2 and the matrix event is ARG1; the adjunct event precedes the matrix event for both constructions (for example, the event after `before` occurs earlier, and the event after `after` is what the matrix event follows). The translator emits `FROM=adjunct-event ROLE=BEFORE TO=matrix-event`. If either endpoint cannot be resolved to a distinct event frame, the sentence remains `NEEDS_REVIEW`.
 
 The direct-CBIT shell also supports bounded **abduction** over a user-registered
 one-condition rule. A rule such as
