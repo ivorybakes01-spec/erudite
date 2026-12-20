@@ -194,7 +194,8 @@ def _parse_cbit(line: str) -> TranslatorCBit | None:
 
 
 def _parse_five_slot_cbit(lines: list[str]) -> TranslatorCBit | None:
-    expected = ("SUBJECT", "PREDICATE", "OBJECT", "FOURTH", "MODIFIER")
+    base_slots = ("SUBJECT", "PREDICATE", "OBJECT", "FOURTH", "MODIFIER")
+    expected = base_slots + (("MODALITY",) if len(lines) == 6 else ())
     if len(lines) != len(expected):
         return None
     slots: dict[str, str] = {}
@@ -225,21 +226,27 @@ def _parse_five_slot_cbit(lines: list[str]) -> TranslatorCBit | None:
         modifier = None
     elif not _MODIFIER.fullmatch("MODIFIER=" + modifier):
         return None
-    return TranslatorCBit(subject, predicate, obj, component, role, modifier)
+    modality = slots.get("MODALITY")
+    if modality is not None and not _MODALITY.fullmatch("MODALITY=" + modality):
+        return None
+    return TranslatorCBit(subject, predicate, obj, component, role, modifier, modality)
 
 
 def serialize_five_slot_cbit(cbit: TranslatorCBit) -> str:
-    """Serialize a typed CBit as five independent neural output slots."""
+    """Serialize a typed CBit as five legacy slots plus optional MODALITY."""
     fourth = _NOT_APPLICABLE
     if cbit.fourth_component is not None:
         if cbit.fourth_role == "PREDICATE_DEPENDENT":
             fourth = cbit.fourth_component
         else:
             fourth = f"{cbit.fourth_role}:{cbit.fourth_component}"
-    return "\n".join((
+    slots = [
         f"SUBJECT={cbit.subject}",
         f"PREDICATE={cbit.predicate}",
         f"OBJECT={cbit.object}",
         f"FOURTH={fourth}",
         f"MODIFIER={cbit.modifier or _NOT_APPLICABLE}",
-    ))
+    ]
+    if cbit.modality is not None:
+        slots.append(f"MODALITY={cbit.modality}")
+    return "\\n".join(slots)
