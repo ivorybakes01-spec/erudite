@@ -221,7 +221,7 @@ def _embedded_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
 
 
 def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
-    """Transfer past tense; present and untensed events remain unmarked."""
+    """Transfer past/future tense; present and untensed events remain unmarked."""
     event_var = event.args.get("ARG0")
     variables = getattr(mrs, "variables", {}) or {}
     properties = variables.get(event_var, {}) if event_var else {}
@@ -532,7 +532,7 @@ def translate_sentence(
         "limitations": [
             "Only the highest-ranked ACE parse is considered for default translation.",
             "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
-            "Past tense is transferred as MODIFIER=PAST; present tense is unmarked.",
+            "Past and future tense are transferred as MODIFIER=PAST and MODIFIER=FUTURE; present tense is unmarked.",
             "Aspect, polarity, quantifiers, fourth-role arguments, adjuncts, and links are not transferred.",
             "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
         ],
