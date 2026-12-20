@@ -34,6 +34,7 @@ class CBit:
     modifier: str = PAD
     frequency: str | None = None
     prevalence: str | None = None
+    modality: str | None = None
 
     def validate(self) -> list[str]:
         errors: list[str] = []
@@ -49,6 +50,8 @@ class CBit:
             errors.append("if frequency is used, prevalence must be present/padded")
         if self.prevalence is not None and self.frequency is None:
             errors.append("if prevalence is used, frequency must be present/padded")
+        if self.modality is not None and (not isinstance(self.modality, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]*", self.modality)):
+            errors.append("modality must be a non-empty uppercase label")
         return errors
 
     def render(self) -> str:
@@ -63,6 +66,8 @@ class CBit:
             parts.append(f"FREQUENCY={self.frequency}")
         if self.prevalence is not None:
             parts.append(f"PREVALENCE={self.prevalence}")
+        if self.modality is not None:
+            parts.append(f"MODALITY={self.modality}")
         return "(" + " ".join(parts) + ")"
 
 
