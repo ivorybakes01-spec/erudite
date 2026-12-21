@@ -307,6 +307,28 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNone(draft)
         self.assertTrue(any("neg" in warning for warning in warnings))
 
+    def test_give_event_maps_arg3_to_predicate_specific_recipient(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_give_v_1", {
+                "ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "ARG3": "x3"
+            }),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Asgore"}),
+            FakeEP("_flower_n_1", {"ARG0": "x2"}),
+            FakeEP("named", {"ARG0": "x3", "CARG": "Frisk"}),
+        ]
+        mrs.variables = {"e1": {"TENSE": "past"}}
+        mrs.hcons = []
+
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(warnings, [])
+        self.assertEqual(
+            draft["tuple"],
+            f"(ASGORE GIVE FLOWER FOURTH=RECIPIENT:FRISK MODIFIER=PAST)",
+        )
+        self.assertEqual(draft["components"]["fourth"], "RECIPIENT:FRISK")
+
     def test_unmapped_event_role_is_rejected(self):
         mrs = FakeMRS()
         mrs.rels[0].args["ARG3"] = "x3"
