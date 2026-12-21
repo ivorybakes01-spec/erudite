@@ -52,13 +52,11 @@ This is acceptable only if the declaration is a trusted, reviewed rule-authoring
 
 That conflicts with the run method's stated contract that prior outputs are rebuilt from the current supplied rule set.
 
-A focused regression test should:
-1. Run rules A and B in a selected context.
-2. Run again in that context with only A.
-3. Verify B's old conclusion is no longer treated as inferred, and check downstream conclusions that depended on B.
-4. Confirm unrelated contexts are unchanged.
+Regression tests have been added for omitted-rule retraction and manual-derivation preservation. The implementation now removes engine-managed derivations in the selected context regardless of whether their rule names are still supplied, while preserving non-engine derivations.
 
-The correct retraction boundary needs careful design: a scoped run should only rebuild outputs in its selected contexts, but it must remove all engine-managed outputs there, not only outputs whose rule names are still supplied.
+**Remaining ownership limitation:** the current derivation model has only an `engine_managed` boolean, not a reasoning-engine/run identity. If multiple independent rule-engine instances share one SemanticCore, a scoped recompute could remove engine-managed derivations created by another instance in the same context. This should be addressed with explicit engine/run ownership before Eru relies on multiple independent inference engines sharing one core.
+
+The tests have been committed but have not yet been executed in a local Python environment.
 
 
 ### F-04 — Self-evaluation checks trace support, not rule validity
@@ -84,7 +82,7 @@ In a context-scoped call, `remove_rule_engine_derivations()` selects a derivatio
 
 This also demonstrates why a display name is not a safe provenance identity. Cleanup should be based on derivation ownership/engine identity and the selected context, not merely a potentially colliding human-readable rule name.
 
-A regression test should create a non-engine derivation whose rule label matches a rule passed to a context-scoped run, then verify that the manual derivation survives recomputation.
+A regression test now creates a non-engine derivation whose rule label matches a rule passed to a context-scoped run, then verifies that the manual derivation survives recomputation. It has not yet been run locally.
 
 ### F-05 — Confidence threshold semantics need explicit justification
 
@@ -118,4 +116,4 @@ These are useful foundations and should be preserved.
 
 ## Current status
 
-No reasoning implementation has been changed as part of this preliminary audit. The findings above need focused tests and inspection of the corresponding SemanticCore removal, snapshot, and derivation APIs before any defect is declared or fixed.
+The scoped derivation-cleanup implementation has been changed on this branch, and two focused regression tests have been added. No local test execution has occurred yet, so the change is not verified. The remaining findings are still audit items, not implemented fixes.
