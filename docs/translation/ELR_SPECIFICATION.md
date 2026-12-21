@@ -57,6 +57,7 @@ The following decisions were established during Phase 0:
 17. Source spans use zero-based Unicode code-point offsets with an exclusive end offset. The coordinate system is declared explicitly so offsets cannot be misinterpreted.
 18. ELR schema versions use semantic versioning: major for breaking changes, minor for backward-compatible additions, and patch for clarifications or fixes that do not change the structure.
 19. Readers must not silently reinterpret unsupported schema versions. Unsupported major versions produce an explicit incompatibility result; compatible minor and patch versions may be read according to declared feature support, and unknown optional fields should be preserved when possible.
+20. Readers and writers preserve unknown fields when round-tripping a document, without treating those fields as understood or usable data.
 
 ## 3. Top-level structure
 
@@ -402,6 +403,8 @@ The eventual contract should define a JSON Schema (or equivalent machine-checkab
 **Decision:** Schema versions use semantic versioning (`MAJOR.MINOR.PATCH`): major versions indicate breaking structural or semantic contract changes; minor versions add backward-compatible capabilities; patch versions clarify or fix the schema without changing its structure or meaning.
 
 **Decision:** Readers must not silently reinterpret an unsupported schema version. An unsupported major version produces an explicit incompatibility result rather than a guessed interpretation. Minor and patch versions may be read when the reader supports the features they use. Unknown optional fields should be preserved when possible; unknown required features or fields must produce an explicit unsupported-feature result rather than being ignored.
+
+**Decision:** When a reader loads and then writes an ELR document, it should preserve unknown fields and their values without interpreting, modifying, or using them. If safe preservation is not possible, the operation must report that limitation rather than silently dropping the data. Preserving an unknown field does not imply that the implementation understands or supports its meaning.
 
 **Still open:** exact JSON property names, detailed reader/writer compatibility rules, and whether the canonical schema will target a specific JSON Schema draft.
 
