@@ -646,5 +646,82 @@ class TripleRuleEngineTests(unittest.TestCase):
         self.assertEqual(result[0].derivation.premises, (fact.id,))
 
 
+    def test_context_scoped_run_retracts_outputs_from_omitted_rules(self) -> None:
+        true_value = self.reasoner.entity("TRUE")
+        eligible = self.reasoner.create_triple(
+            self.alice, "ELIGIBLE", true_value, context="event-a"
+        )
+        self.support(eligible)
+        person = Variable("person")
+        rule_a = TripleRule(
+            "eligible permits entry",
+            (TriplePattern(person, "ELIGIBLE", true_value.id, context="event-a"),),
+            TriplePattern(person, "MAY_ENTER", true_value.id, context="event-a"),
+        )
+        rule_b = TripleRule(
+            "eligible grants access",
+            (TriplePattern(person, "ELIGIBLE", true_value.id, context="event-a"),),
+            TriplePattern(person, "CAN_ACCESS", true_value.id, context="event-a"),
+        )
+
+        first_run = self.engine.run(
+            (rule_a, rule_b), context_scope=("event-a",)
+        )
+        self.assertEqual(len(first_run.inferences), 2)
+        may_enter = next(
+            item for item in self.reasoner.core.propositions()
+            if item.predicate == "MAY_ENTER"
+        )
+        can_access = next(
+            item for item in self.reasoner.core.propositions()
+            if item.predicate == "CAN_ACCESS"
+        )
+
+        second_run = self.engine.run((rule_a,), context_scope=("event-a",))
+
+        self.assertTrue(second_run.converged)
+        self.assertIs(
+            self.reasoner.core.assessment_for(may_enter.id),
+            PropositionAssessment.INFERRED,
+        )
+        self.assertIs(
+            self.reasoner.core.assessment_for(can_access.id),
+            PropositionAssessment.UNKNOWN,
+        )
+        self.assertEqual(self.reasoner.core.derivations_for(can_access.id), ())
+        self.assertEqual(second_run.retracted, (can_access.id,))
+
+    def test_context_scoped_run_preserves_manual_derivation_with_colliding_rule_name(self) -> None:
+        true_value = self.reasoner.entity("TRUE")
+        eligible = self.reasoner.create_triple(
+            self.alice, "ELIGIBLE", true_value, context="event-a"
+        )
+        self.support(eligible)
+        manual_premise = self.reasoner.create_triple(
+            self.bob, "MANUAL_PREMISE", true_value, context="event-a"
+        )
+        manual_conclusion = self.reasoner.create_triple(
+            self.bob, "MANUAL_CONCLUSION", true_value, context="event-a"
+        )
+        manual_derivation = self.reasoner.core.create_derivation(
+            manual_conclusion.id,
+            "shared rule label",
+            (manual_premise.id,),
+            engine_managed=False,
+        )
+        person = Variable("person")
+        rule = TripleRule(
+            "shared rule label",
+            (TriplePattern(person, "ELIGIBLE", true_value.id, context="event-a"),),
+            TriplePattern(person, "MAY_ENTER", true_value.id, context="event-a"),
+        )
+
+        self.engine.run((rule,), context_scope=("event-a",))
+
+        self.assertEqual(
+            self.reasoner.core.derivations_for(manual_conclusion.id),
+            (manual_derivation,),
+        )
+
 if __name__ == "__main__":
     unittest.main()
