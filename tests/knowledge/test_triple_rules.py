@@ -655,13 +655,13 @@ class TripleRuleEngineTests(unittest.TestCase):
         person = Variable("person")
         rule_a = TripleRule(
             "eligible permits entry",
-            (TriplePattern(person, "ELIGIBLE", true_value.id, context="event-a"),),
-            TriplePattern(person, "MAY_ENTER", true_value.id, context="event-a"),
+            (TriplePattern(person, "ELIGIBLE", true_value.id, context="event-a", context_is_set=True),),
+            TriplePattern(person, "MAY_ENTER", true_value.id, context="event-a", context_is_set=True),
         )
         rule_b = TripleRule(
             "eligible grants access",
-            (TriplePattern(person, "ELIGIBLE", true_value.id, context="event-a"),),
-            TriplePattern(person, "CAN_ACCESS", true_value.id, context="event-a"),
+            (TriplePattern(person, "ELIGIBLE", true_value.id, context="event-a", context_is_set=True),),
+            TriplePattern(person, "CAN_ACCESS", true_value.id, context="event-a", context_is_set=True),
         )
 
         first_run = self.engine.run(
@@ -712,8 +712,8 @@ class TripleRuleEngineTests(unittest.TestCase):
         person = Variable("person")
         rule = TripleRule(
             "shared rule label",
-            (TriplePattern(person, "ELIGIBLE", true_value.id, context="event-a"),),
-            TriplePattern(person, "MAY_ENTER", true_value.id, context="event-a"),
+            (TriplePattern(person, "ELIGIBLE", true_value.id, context="event-a", context_is_set=True),),
+            TriplePattern(person, "MAY_ENTER", true_value.id, context="event-a", context_is_set=True),
         )
 
         self.engine.run((rule,), context_scope=("event-a",))
