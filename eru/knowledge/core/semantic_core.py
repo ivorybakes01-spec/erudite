@@ -447,8 +447,13 @@ class Derivation:
     premises: tuple[PropositionId, ...]
     confidence: float | None = None
     engine_managed: bool = False
+    engine_owner_id: str | None = None
 
     def __post_init__(self) -> None:
+        if self.engine_owner_id is not None and not self.engine_managed:
+            raise ValueError("only engine-managed derivations may have an engine owner")
+        if self.engine_owner_id is not None and not self.engine_owner_id.strip():
+            raise ValueError("derivation engine owner ID must not be empty")
         if not self.rule.strip():
             raise ValueError("derivation rule must not be empty")
         if not self.premises:
@@ -1455,6 +1460,7 @@ class SemanticCore:
                     "premises": [str(premise) for premise in item.premises],
                     "confidence": item.confidence,
                     "engine_managed": item.engine_managed,
+                    "engine_owner_id": item.engine_owner_id,
                 }
                 for item in self._derivations.values()
             ],
@@ -1662,6 +1668,9 @@ class SemanticCore:
             engine_managed = raw.get("engine_managed", False)
             if not isinstance(engine_managed, bool):
                 raise TypeError("snapshot derivation engine_managed must be a boolean")
+            engine_owner_id = raw.get("engine_owner_id")
+            if engine_owner_id is not None and not isinstance(engine_owner_id, str):
+                raise TypeError("snapshot derivation engine_owner_id must be a string or null")
             item = Derivation(
                 DerivationId(str(raw["id"])),
                 PropositionId(str(raw["conclusion"])),
@@ -1669,6 +1678,7 @@ class SemanticCore:
                 tuple(PropositionId(str(value)) for value in raw["premises"]),
                 None if raw.get("confidence") is None else float(raw["confidence"]),
                 engine_managed,
+                engine_owner_id,
             )
             core._require_proposition(item.conclusion)
             for premise in item.premises:
@@ -1982,6 +1992,7 @@ class SemanticCore:
         *,
         confidence: float | None = None,
         engine_managed: bool = False,
+        engine_owner_id: str | None = None,
     ) -> Derivation:
         self._require_proposition(conclusion)
         for premise_id in premises:
@@ -1993,6 +2004,7 @@ class SemanticCore:
             premises,
             confidence,
             engine_managed,
+            engine_owner_id,
         )
         self._derivations[derivation.id] = derivation
         return derivation
@@ -2012,20 +2024,23 @@ class SemanticCore:
         rule_names: tuple[str, ...] = (),
         *,
         context_scope: tuple[str | None, ...] | None = None,
+        engine_owner_id: str | None = None,
     ) -> tuple[Derivation, ...]:
-        """Remove engine-managed outputs globally or within selected contexts.
+        """Remove engine-managed outputs, optionally limited to one engine owner.
 
-        The rule_names argument is retained for API compatibility, but cleanup
-        is based on derivation ownership rather than display names. A scoped
-        recompute must also remove outputs from rules omitted from the new rule
-        set; otherwise stale conclusions survive. Non-engine derivations are
-        never removed merely because their human-readable rule label collides.
+        Rule names are retained for API compatibility but are not ownership
+        identifiers. When engine_owner_id is supplied, derivations from other
+        engines and legacy ownerless derivations are preserved.
         """
         del rule_names  # Display names are not a safe ownership identifier.
         removed = tuple(
             item
             for item in self._derivations.values()
             if item.engine_managed
+            and (
+                engine_owner_id is None
+                or item.engine_owner_id == engine_owner_id
+            )
             and (
                 context_scope is None
                 or self._propositions[item.conclusion].context in context_scope
