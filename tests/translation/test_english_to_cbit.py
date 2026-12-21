@@ -322,7 +322,7 @@ class TranslationTransferTests(unittest.TestCase):
 
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNotNone(draft, warnings)
-        self.assertEqual(warnings, [])
+        self.assertTrue(any("LIMITED TRANSFER" in warning for warning in warnings))
         self.assertEqual(
             draft["tuple"],
             f"(ASGORE GIVE FLOWER FOURTH=RECIPIENT:FRISK MODIFIER=PAST)",
