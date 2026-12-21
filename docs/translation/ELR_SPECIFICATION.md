@@ -62,6 +62,7 @@ The following decisions were established during Phase 0:
 22. Relationship vocabularies use standardized core types with extensible namespaced types; relationships remain directed with explicit endpoints, and unknown types are preserved without being interpreted.
 23. Relationship endpoints may reference any supported ELR object type. Each relationship type defines which endpoint types are valid; endpoints are not restricted to clauses.
 24. Relationships declare directionality as `DIRECTED` or `UNDIRECTED`. Undirected relationships still store two explicit endpoints, but endpoint order carries no semantic direction.
+25. Multi-part linguistic relationships are represented by relationship groups with stable IDs and multiple member references. Pairwise relationships remain available for genuinely separate relations.
 
 ## 3. Top-level structure
 
@@ -217,7 +218,9 @@ Do not collapse distinct linguistic relations into one another. In particular, t
 
 **Decision:** Every relationship declares directionality as `DIRECTED` or `UNDIRECTED`. Both forms store two explicit endpoints. For `DIRECTED`, source and target have distinct semantic roles. For `UNDIRECTED`, the two endpoints are semantically unordered; their storage order must not be interpreted as direction. Relationship type definitions specify which directionality is valid.
 
-**Still open:** the endpoint type vocabulary and rules for representing multi-part relations need a dedicated pass.
+**Decision:** Multi-part linguistic relationships are represented by relationship groups. A group has a stable ID and references multiple members, preserving that those members participate in one construction. The group carries the applicable relationship type, directionality where meaningful, and supporting evidence/provenance. Members may reference any supported ELR object type, subject to the relationship type's endpoint/member rules. Ordinary pairwise relationships remain available when the linguistic analysis identifies separate two-part relations; they must not be substituted for a group when doing so would lose the unity of one multi-part construction.
+
+The exact serialized fields and membership constraints for relationship groups remain part of the detailed JSON schema work.
 
 ## 4. Grammatical features
 
@@ -434,6 +437,7 @@ These items are intentionally not settled by the current decisions:
 - Raw analyzer output storage and retention.
 - Validation severity levels and partial-analysis behavior.
 - How adapter-reported alternatives are represented when their structures overlap or share nodes.
+- Exact JSON fields and validation constraints for relationship groups, including member cardinality and how group directionality is expressed.
 
 These questions should be resolved explicitly before implementation relies on a particular choice.
 
