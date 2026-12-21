@@ -44,30 +44,47 @@ This is acceptable only if the declaration is a trusted, reviewed rule-authoring
 - Should rule safety be an approval/review state rather than an unrestricted enum chosen at construction?
 - Confidence must not be treated as a substitute for deductive validity.
 
-### F-03 — Rule-set replacement and stale derivations need verification
+### F-03 — Context-scoped rule replacement can leave stale derivations
 
-TripleRuleEngine.run() documents rebuilding engine conclusions from the supplied rule set. Its implementation calls remove_rule_engine_derivations() with the names of the rules supplied in that run.
+**Confirmed by code inspection; regression test still required.**
 
-**Refined potential defect to test:** With an unrestricted run (`context_scope=None`), SemanticCore removes all engine-managed derivations, so ordinary rule-set replacement appears to be handled. With a context-scoped run, however, removal is filtered to the names of the currently supplied rules. A previously active engine-managed rule omitted from the new scoped rule set may therefore leave stale conclusions in that context. This behavior needs a focused regression test and a clear contract for scoped versus global rule runs.
+`TripleRuleEngine.run()` passes only the names of the rules supplied in the current run to `SemanticCore.remove_rule_engine_derivations()`. In an unrestricted run, the core removes every derivation marked `engine_managed`. In a context-scoped run, the removal predicate instead selects derivations whose rule name is in the current rule-name set. Consequently, a prior engine-managed derivation from a rule omitted from the new scoped rule set is not removed, even when its conclusion is in the selected context.
 
-A regression test should:
-1. Run rules A and B to a fixed point.
-2. Run again with only A.
-3. Check whether B's conclusion and every conclusion depending solely on B are retracted or otherwise explicitly marked stale.
-4. Confirm that unrelated manually supported and manually derived records remain intact.
+That conflicts with the run method's stated contract that prior outputs are rebuilt from the current supplied rule set.
 
-Do not change behavior until the intended lifecycle of registered versus one-shot rules is clarified.
+A focused regression test should:
+1. Run rules A and B in a selected context.
+2. Run again in that context with only A.
+3. Verify B's old conclusion is no longer treated as inferred, and check downstream conclusions that depended on B.
+4. Confirm unrelated contexts are unchanged.
 
-### F-04 — Proof self-evaluation is a trace audit, not yet demonstrated as a rule verifier
+The correct retraction boundary needs careful design: a scoped run should only rebuild outputs in its selected contexts, but it must remove all engine-managed outputs there, not only outputs whose rule names are still supplied.
 
-TripleReasoner.self_evaluate() checks proposition assessments, cycles, missing evidence/derivations, provisional learning records, and derivation confidence. It does not visibly replay each rule against its premise propositions.
 
-That makes it useful as a conservative provenance audit, but it should not be described as independent proof verification unless the rule application itself is checked.
+### F-04 — Self-evaluation checks trace support, not rule validity
 
-**Questions to resolve**
-- Does the system distinguish “trace is complete” from “inference is valid”?
-- Can a derivation with a nonexistent or changed rule still pass self-evaluation?
-- Are all premise IDs validated and all premise structures checked against the referenced rule?
+**Confirmed by code inspection.**
+
+`TripleReasoner.self_evaluate()` recursively checks the trace's assessments, cycles, missing evidence/derivations, provisional learning records, and derivation confidence. It does not replay a derivation against the rule's premise patterns and conclusion pattern. The derivation trace exposes a rule name, but self-evaluation does not resolve that name to a rule definition and re-run the match.
+
+This makes self-evaluation a useful conservative trace/provenance audit. It does not establish that the inference rule was validly applied. The `follows` field should therefore be interpreted as “the recorded support trace passes these checks,” not “the inference has been independently proved valid.”
+
+A separate verifier should eventually distinguish at least:
+- trace completeness and provenance integrity;
+- rule identity and availability;
+- successful replay of the exact rule against the recorded premises and conclusion;
+- evidence and assumption status of the leaves.
+
+
+### F-06 — Rule-name matching can remove non-engine derivations in scoped runs
+
+**Confirmed by code inspection; regression test still required.**
+
+In a context-scoped call, `remove_rule_engine_derivations()` selects a derivation when its rule name is in the active rule-name set. That part of the predicate is not restricted to `engine_managed=True`. A manually created derivation that uses the same display name as one of the supplied rules can therefore be removed by an inference run, despite the run method documenting that non-engine derivations are preserved.
+
+This also demonstrates why a display name is not a safe provenance identity. Cleanup should be based on derivation ownership/engine identity and the selected context, not merely a potentially colliding human-readable rule name.
+
+A regression test should create a non-engine derivation whose rule label matches a rule passed to a context-scoped run, then verify that the manual derivation survives recomputation.
 
 ### F-05 — Confidence threshold semantics need explicit justification
 
@@ -93,6 +110,7 @@ These are useful foundations and should be preserved.
 1. **Rule identity:** same name/different definition, changed definition, missing definition, and restored snapshot.
 2. **Rule safety:** invalid rule marked DEDUCTIVE; DEFEASIBLE rule; rule approval/review state.
 3. **Rule-set changes:** remove one rule, remove a premise, add a counterexample/exception, and recompute dependent conclusions.
+4. **Scoped cleanup:** omitted rules in scoped recomputation; manual derivation with a colliding rule label; unrelated contexts preserved.
 4. **Proof validity:** valid derivation, wrong premise, wrong role, wrong context, wrong quantifier, missing premise, and cyclic provenance.
 5. **Evidence state changes:** supporting evidence challenged, conflicting evidence added, and direct evidence retained alongside a derivation.
 6. **Budgets:** stop exactly at the inference budget, exceed it, and resume/recompute without claiming convergence.
