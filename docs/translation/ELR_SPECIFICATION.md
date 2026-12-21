@@ -63,6 +63,7 @@ The following decisions were established during Phase 0:
 23. Relationship endpoints may reference any supported ELR object type. Each relationship type defines which endpoint types are valid; endpoints are not restricted to clauses.
 24. Relationships declare directionality as `DIRECTED` or `UNDIRECTED`. Undirected relationships still store two explicit endpoints, but endpoint order carries no semantic direction.
 25. Multi-part linguistic relationships are represented by relationship groups with stable IDs and multiple member references. Pairwise relationships remain available for genuinely separate relations.
+26. Resolved coreference is represented canonically by shared entity reference IDs across mentions. Unresolved mentions remain explicitly unresolved; separate identity relationships are not required merely to express shared reference.
 
 ## 3. Top-level structure
 
@@ -198,6 +199,8 @@ Preserve:
 If a pronoun or other expression cannot be resolved, retain the mention and mark the reference unresolved. Do not resolve it merely by proximity or guesswork.
 
 A shared reference is a linguistic coreference result, not proof that the entity exists in the world.
+
+**Decision:** When two or more mentions are resolved as referring to the same entity, they share one entity reference ID. This is the canonical representation of resolved coreference; a separate identity relationship is not required merely to express that shared reference. If coreference is not resolved, mentions retain their own mention records and an explicit unresolved status rather than sharing a guessed reference ID.
 
 ### 3.8 Relationships
 
@@ -432,7 +435,7 @@ These items are intentionally not settled by the current decisions:
 - Controlled vocabularies for clause types, relationship types, grammatical features, and statuses.
 - Exact representation of multiword predicates and discontinuous spans.
 - Exact representation of non-clausal fragments, coordination, ellipsis, and constructions without a straightforward predicate.
-- Whether entity references are interpretation-local, sentence-local, or document-level, and how cross-sentence coreference is handled.
+- Whether entity references are interpretation-local, sentence-local, or document-level, and how cross-sentence coreference is handled. Shared reference IDs are the canonical mechanism for resolved coreference, but their scope still needs to be defined.
 - Representation of parser scores and confidence across different analyzers.
 - Raw analyzer output storage and retention.
 - Validation severity levels and partial-analysis behavior.
