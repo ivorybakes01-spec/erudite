@@ -2013,15 +2013,19 @@ class SemanticCore:
         *,
         context_scope: tuple[str | None, ...] | None = None,
     ) -> tuple[Derivation, ...]:
-        """Remove selected rule-engine outputs, optionally within contexts."""
-        active_rule_names = set(rule_names)
+        """Remove engine-managed outputs globally or within selected contexts.
+
+        The rule_names argument is retained for API compatibility, but cleanup
+        is based on derivation ownership rather than display names. A scoped
+        recompute must also remove outputs from rules omitted from the new rule
+        set; otherwise stale conclusions survive. Non-engine derivations are
+        never removed merely because their human-readable rule label collides.
+        """
+        del rule_names  # Display names are not a safe ownership identifier.
         removed = tuple(
             item
             for item in self._derivations.values()
-            if (
-                item.rule in active_rule_names
-                or (context_scope is None and item.engine_managed)
-            )
+            if item.engine_managed
             and (
                 context_scope is None
                 or self._propositions[item.conclusion].context in context_scope
