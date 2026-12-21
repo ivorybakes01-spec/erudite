@@ -32,6 +32,8 @@ Responsibilities are deliberately separated:
 
 ELR must not change the CBit schema to accommodate parser output. If the formatter cannot represent some ELR information, it must preserve the ELR and report the limitation rather than silently discard information.
 
+**Architecture boundary:** ELR is the stable intermediate contract between language analysis and CBit formatting. It must preserve enough normalized linguistic structure that the formatter can convert supported content into the existing CBits quickly and deterministically. Changes to the downstream reasoning system must not require redesigning the analyzer adapters or ELR; only the CBit formatter or its explicitly versioned interface may need coordinated changes. The translator does not depend on reasoning-system internals and does not perform reasoning.
+
 A linguistic representation is not an assertion that a described entity, event, or property exists.
 
 ## 2. Core design decisions
