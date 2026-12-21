@@ -1,0 +1,418 @@
+# Eru Linguistic Representation (ELR) Specification
+
+**Status:** Draft — Phase 0 design contract  
+**Scope:** English-to-CBit translation architecture; parser-independent intermediate representation  
+**Branch:** `architecture/reorganize-translation`
+
+This document records the current ELR design decisions. It is a contract for the next implementation phase, not a claim that every field or enum has already been finalized. Items marked **Open** must be resolved before the relevant implementation depends on them.
+
+## 1. Purpose and boundaries
+
+ELR is Eru's parser-independent representation of linguistic analysis. It preserves what an analyzer extracts from language so that a separate formatter can convert supported structures into the existing CBit architecture.
+
+The pipeline is:
+
+```text
+Input text
+  -> sentence segmentation
+  -> language-specific analyzer
+  -> analyzer-output adapter
+  -> ELR
+  -> CBit formatter
+  -> existing CBits and typed connections
+```
+
+Responsibilities are deliberately separated:
+
+- **Analyzer:** identifies linguistic structure and possible analyses.
+- **Adapter:** converts analyzer-specific output into ELR.
+- **ELR:** stores linguistic structure, alternatives, uncertainty, source evidence, and provenance. It does not reason about truth.
+- **CBit formatter:** formats supported ELR structures into the existing CBit system. It does not decide what is true or invent missing meaning.
+- **Reasoning system:** operates on Eru's knowledge structures after translation. It is outside ELR.
+
+ELR must not change the CBit schema to accommodate parser output. If the formatter cannot represent some ELR information, it must preserve the ELR and report the limitation rather than silently discard information.
+
+A linguistic representation is not an assertion that a described entity, event, or property exists.
+
+## 2. Core design decisions
+
+The following decisions were established during Phase 0:
+
+1. An input document contains sentence-level ELRs: one ELR sentence record per segmented sentence.
+2. A sentence may contain multiple alternative interpretations. Alternatives remain separate; a parser preference does not make one interpretation certain.
+3. Original input text and source spans are preserved so extracted structures can be traced back to the source.
+4. Unknown words are preserved as lexical items. Their meanings must not be invented.
+5. Reliably extracted grammatical information is retained even if the current CBit formatter cannot encode it.
+6. Feature states distinguish at least **known**, **unknown**, **not expressed**, and **not applicable**. These states are not interchangeable.
+7. Raw analyzer output may be retained separately for diagnostics and traceability. ELR itself must not depend on parser-specific structures or terminology.
+8. Predicates and their arguments belong to their respective clauses. Stable IDs support references across clauses.
+9. Clauses are stored as a flat collection within an interpretation and connected by explicit relationships, rather than requiring nested clause objects.
+10. Entity mentions can share a reference when coreference is resolved. Unresolved references remain explicitly unresolved.
+11. Predicates preserve their surface form and normalized lemma separately. Analyzer lexical identity may also be retained as provenance.
+12. Argument roles are predicate-specific. Analyzer argument positions must not be treated as universal semantic roles.
+13. Relationships are typed, directed, and evidence-backed. Temporal order does not by itself imply causation.
+14. Grammatical features use an extensible typed collection and attach to the structure they describe.
+15. Parser preference, extraction certainty, and resolution status are separate properties. None of them establishes truth.
+
+## 3. Top-level structure
+
+The conceptual structure is:
+
+```text
+ELR_DOCUMENT
+  document_id
+  source
+    original_text
+    language
+  sentences[]
+    sentence_id
+    source_span
+    interpretations[]
+      interpretation_id
+      clauses[]
+        clause_id
+        source_span
+        predicates[]
+        arguments[]
+        features[]
+      entity_mentions[]
+      relationships[]
+      features[]
+      analysis_status
+      parser_preference
+  analyzer_metadata
+  raw_analysis_reference
+```
+
+This is a conceptual hierarchy, not a finalized serialization schema. The exact field names and wire format remain open.
+
+### 3.1 Document
+
+The document groups the complete supplied input and its sentence records. It is organizational; it does not perform reasoning.
+
+Required concepts:
+
+- Stable document identifier.
+- Original input text.
+- Language identifier, when known.
+- Ordered sentence records.
+- Analyzer and adapter provenance sufficient to identify how the analysis was produced.
+
+### 3.2 Sentence
+
+Each sentence record corresponds to one segmented source sentence and contains one or more interpretations when available.
+
+Required concepts:
+
+- Stable sentence identifier.
+- Source span into the original input.
+- One or more interpretation records, or an explicit analysis status if no usable interpretation was produced.
+
+### 3.3 Interpretation
+
+An interpretation is one coherent analysis of a sentence. Alternative interpretations must not be merged into one structure in a way that makes mutually exclusive readings appear simultaneously asserted.
+
+An interpretation contains:
+
+- A flat collection of clauses.
+- Entity mentions and their reference links.
+- Explicit relationships between relevant structures.
+- Grammatical features attached at the appropriate scope.
+- Analysis and resolution statuses.
+- Optional parser preference/ranking information.
+
+A preferred interpretation remains an interpretation, not a fact.
+
+### 3.4 Clause
+
+Clauses are flat members of an interpretation. Each clause has a stable ID and its own source span where available.
+
+Predicates and arguments are associated with the clause in which the analyzer identifies them. Cross-clause connections are represented by explicit references and relationships, not by silently nesting one clause inside another.
+
+A clause may also carry features that apply to the clause as a whole.
+
+### 3.5 Predicate
+
+A predicate record preserves, where available:
+
+- Stable ELR-local predicate ID.
+- Surface form as written in the source.
+- Normalized lemma.
+- Source span.
+- Predicate-specific lexical identity from the analyzer, stored as provenance rather than as a required parser-independent identifier.
+- Its arguments.
+- Features that apply to the predicate.
+- Extraction and resolution status.
+
+Example:
+
+```text
+PREDICATE
+  surface_form: "running"
+  lemma: "run"
+  source_span: span("running")
+  analyzer_lexical_identity: "_run_v_1"  # optional provenance
+```
+
+Surface form and lemma must not overwrite one another.
+
+### 3.6 Argument
+
+An argument links a predicate to a linguistic participant, entity mention, or other argument value identified by the analysis.
+
+Preserve separately, when available:
+
+- Stable argument ID.
+- Referenced mention/entity or other argument value.
+- Grammatical role.
+- Semantic role.
+- Original analyzer argument position.
+- Predicate-specific role identity.
+- Source evidence and span.
+- Extraction and resolution status.
+
+Argument positions such as ARG1, ARG2, or ARG3 are analyzer-level positions. They are not universal semantic roles. Role mappings must be justified for the particular predicate and construction; unknown roles remain unknown.
+
+### 3.7 Entity mentions and references
+
+A mention records an occurrence in the source text. Multiple mentions may point to a shared entity reference when the analysis resolves them as referring to the same entity.
+
+Preserve:
+
+- Mention ID and source span.
+- Surface text.
+- Optional grammatical information.
+- Shared reference ID when resolved.
+- Resolution status and supporting evidence.
+
+If a pronoun or other expression cannot be resolved, retain the mention and mark the reference unresolved. Do not resolve it merely by proximity or guesswork.
+
+A shared reference is a linguistic coreference result, not proof that the entity exists in the world.
+
+### 3.8 Relationships
+
+Relationships connect clauses, predicates, mentions, or other explicitly supported targets. Each relationship is:
+
+- Typed.
+- Directed, with explicit source and target.
+- Evidence-backed, with source span and/or analyzer evidence.
+- Accompanied by an explicit resolution status.
+
+Possible relationship types include causal, reason, temporal-before, temporal-after, condition, contrast, purpose, and coordination. This list is illustrative and extensible, not a finalized closed enum.
+
+Do not collapse distinct linguistic relations into one another. In particular, temporal order alone must never create a causal relationship.
+
+**Open:** The final controlled vocabulary, endpoint types, and rules for representing symmetric or multi-part relations need a dedicated pass.
+
+## 4. Grammatical features
+
+Grammatical information is represented as an extensible collection of typed features rather than a permanently fixed set of fields.
+
+A feature has, conceptually:
+
+- Feature name/type.
+- Value, when known.
+- Status.
+- Source evidence and optional source span.
+- Scope/owner: the clause, predicate, argument, or mention to which it applies.
+- Provenance.
+
+Example:
+
+```text
+FEATURE
+  name: ASPECT
+  value: PROGRESSIVE
+  status: KNOWN
+  source: "is opening"
+  owner: predicate_id
+```
+
+Feature ownership matters. Tense or aspect may be associated with a predicate or clause according to the analyzer's analysis; number may belong to a noun phrase or mention; modality belongs to the relevant predicate or clause. Do not place every feature at sentence level by default.
+
+The feature system must be able to preserve information that the current CBit formatter does not support.
+
+## 5. Statuses and uncertainty
+
+At minimum, the model must distinguish these feature states:
+
+- **KNOWN:** a value was identified.
+- **UNKNOWN:** the feature may apply, but the analyzer could not determine its value.
+- **NOT_EXPRESSED:** the feature is not expressed in the relevant linguistic structure.
+- **NOT_APPLICABLE:** the feature does not apply to that structure.
+
+Do not use a missing field as a substitute for one of these states when the distinction matters.
+
+Three independent dimensions must remain separate:
+
+1. **Parser preference:** relative preference or ranking among alternative interpretations, if supplied by the analyzer.
+2. **Extraction certainty:** whether a particular element or value was identified, uncertain, or unavailable.
+3. **Resolution status:** whether a reference, argument, or relationship was resolved.
+
+The exact enums and whether extraction certainty should be categorical, numeric, or both are **Open**. Parser scores must retain their scale and source; scores from different analyzers must not be assumed comparable.
+
+No confidence or status field is a truth value.
+
+## 6. Unknown lexical items
+
+Unknown words must remain in ELR with their exact surface form and source span. Preserve grammatical information when the analyzer can identify it, such as a possible part of speech or syntactic role.
+
+An unknown lexical item does not invalidate the entire sentence. ELR must not fabricate a lemma, definition, entity identity, or semantic role to make the structure look complete.
+
+**Open:** The exact lexical-status vocabulary and how temporary analyzer-assigned identifiers are represented need to be specified with the adapter contract.
+
+## 7. Source spans and evidence
+
+Every extracted element should retain a source span whenever the analyzer or adapter can provide one. Spans must refer to the original input, not to normalized or rewritten text.
+
+**Open:** The canonical offset unit (for example, Unicode code points or UTF-8 byte offsets), end-point convention, and handling of normalized text/token alignment must be fixed before implementation. The source-span type must identify its coordinate system so offsets cannot be misinterpreted.
+
+Evidence may include source spans, source text, analyzer relation identifiers, or references to raw analyzer structures. Evidence supports traceability; it does not establish that a proposition is true.
+
+## 8. Analyzer adapter and raw output
+
+The analyzer is replaceable. Each language-specific analyzer must be isolated behind an adapter that converts its output into the common ELR model.
+
+The adapter may understand parser-specific concepts, but parser-specific types must not leak into the core ELR contract. Analyzer lexical IDs, raw handles, parser scores, and native relation labels belong in optional provenance fields or an external raw-analysis record.
+
+Raw analyzer output may be retained for debugging and reproducibility, separately from normalized ELR. The ELR must remain usable without loading or interpreting that raw output.
+
+**Open:** Raw-output storage format, retention policy, and whether it is embedded or referenced externally are implementation decisions.
+
+## 9. Formatter contract
+
+The CBit formatter consumes ELR, not raw parser output.
+
+It must:
+
+- Use only information supported by ELR.
+- Respect the existing CBit architecture.
+- Preserve explicit predicate-specific argument roles.
+- Create typed connections only when supported by the linguistic structure.
+- Never infer causation from temporal order.
+- Never turn alternative interpretations into one combined reading.
+- Report unsupported, ambiguous, or unrepresentable information.
+- Never silently discard ELR information.
+
+If a feature or structure cannot currently be represented in CBits, the formatter may return a partial result or a review status according to the established translation-report contract, but ELR remains intact.
+
+The formatter does not evaluate truth, resolve beliefs, or decide whether represented entities/events exist.
+
+## 10. Validation requirements
+
+An ELR validator should check structural integrity, not factual truth.
+
+Minimum validation responsibilities:
+
+1. IDs are unique within their defined scope.
+2. Every reference points to an existing target or carries an explicit unresolved status.
+3. Every relationship has a valid type, direction, and endpoint references.
+4. Relationship evidence is present where required by the relationship contract.
+5. Feature values and statuses are structurally compatible.
+6. A feature is attached to a valid owner and scope.
+7. Source spans are valid under the declared coordinate system and remain within the original input.
+8. Alternative interpretations remain separate.
+9. Parser-specific data is confined to provenance/raw-analysis areas.
+10. Unknown or unsupported information is not silently converted into a guessed value.
+
+Validation must not reject a sentence merely because it contains unknown words, unresolved references, or features unsupported by the current formatter. Those conditions should be represented explicitly.
+
+**Open:** Exact severity levels (error, warning, review-needed), partial-structure rules, and serialization schema validation need to be finalized.
+
+## 11. Illustrative examples
+
+These examples show intended meaning, not a final JSON schema.
+
+### 11.1 Predicate-specific arguments
+
+Input: "Asgore gave Frisk a flower."
+
+```text
+CLAUSE C1
+  PREDICATE P1
+    surface_form: "gave"
+    lemma: "give"
+    ARGUMENTS
+      giver: mention("Asgore")
+      recipient: mention("Frisk")
+      theme: mention("a flower")
+```
+
+The semantic roles are specific to GIVE. The example does not establish a universal ARG1/ARG2/ARG3 mapping.
+
+### 11.2 Multiple clauses and a reason relationship
+
+Input: "Zor opened the door because the room was cold."
+
+```text
+CLAUSES
+  C1: "Zor opened the door."
+  C2: "the room was cold"
+
+RELATIONSHIP
+  type: REASON
+  source: C2
+  target: C1
+  evidence: "because"
+```
+
+The clauses are stored flat. The explicit relationship connects them.
+
+### 11.3 Ambiguous attachment
+
+Input: "I saw the man with the telescope."
+
+If the analyzer returns both readings, preserve them as separate interpretations:
+
+- One interpretation attaches the telescope phrase to the seeing event.
+- Another attaches the telescope phrase to the man.
+
+Do not combine both readings into one interpretation or silently discard an analyzer-reported alternative. If the analyzer returns only one reading, ELR records the analysis it received; it must not claim to have discovered alternatives that were not supplied.
+
+### 11.4 Unknown word
+
+Input: "The dax is sitting."
+
+Preserve "dax" as an unknown lexical item with its source span and any available grammatical analysis. Do not invent its meaning. Other parts of the sentence may still be represented.
+
+### 11.5 Unsupported grammatical information
+
+Input: "Zor is opening the door."
+
+If progressive aspect is identified, retain it in ELR even if the current formatter cannot encode it. The formatter must report that limitation rather than erase the aspect from the intermediate representation.
+
+### 11.6 Unresolved reference
+
+Input: "Zor picked up a box. He carried it outside."
+
+If the analyzer resolves "He" and "it", the corresponding mentions may share references with "Zor" and "a box". If either reference is unresolved, preserve the mention and mark it unresolved rather than guessing.
+
+## 12. Open design questions
+
+These items are intentionally not settled by the current decisions:
+
+- Exact serialized schema and required/optional field definitions.
+- Canonical source-span coordinate system and normalization alignment.
+- Controlled vocabularies for clause types, relationship types, grammatical features, and statuses.
+- Exact representation of multiword predicates and discontinuous spans.
+- Exact representation of non-clausal fragments, coordination, ellipsis, and constructions without a straightforward predicate.
+- Whether entity references are interpretation-local, sentence-local, or document-level, and how cross-sentence coreference is handled.
+- Representation of parser scores and confidence across different analyzers.
+- Raw analyzer output storage and retention.
+- Validation severity levels and partial-analysis behavior.
+- How adapter-reported alternatives are represented when their structures overlap or share nodes.
+
+These questions should be resolved explicitly before implementation relies on a particular choice.
+
+## 13. Definition of done for the ELR contract
+
+The contract is ready for implementation when:
+
+- The top-level hierarchy and object ownership are unambiguous.
+- Required fields and data types are specified.
+- Status and relationship vocabularies are defined or have a clear extensibility mechanism.
+- Reference and relationship integrity rules are testable.
+- Source-span coordinates are unambiguous.
+- Analyzer-specific data is isolated from core ELR.
+- Examples cover simple clauses, multiple clauses, ambiguity, unknown words, unresolved references, and unsupported grammatical features.
+- The adapter and formatter interfaces can be implemented without changing CBits or importing parser-specific structures into the formatter.
