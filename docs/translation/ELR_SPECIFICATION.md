@@ -53,6 +53,8 @@ The following decisions were established during Phase 0:
 13. Relationships are typed, directed, and evidence-backed. Temporal order does not by itself imply causation.
 14. Grammatical features use an extensible typed collection and attach to the structure they describe.
 15. Parser preference, extraction certainty, and resolution status are separate properties. None of them establishes truth.
+16. JSON is the official ELR serialization format.
+17. Source spans use zero-based Unicode code-point offsets with an exclusive end offset. The coordinate system is declared explicitly so offsets cannot be misinterpreted.
 
 ## 3. Top-level structure
 
@@ -265,7 +267,7 @@ An unknown lexical item does not invalidate the entire sentence. ELR must not fa
 
 Every extracted element should retain a source span whenever the analyzer or adapter can provide one. Spans must refer to the original input, not to normalized or rewritten text.
 
-**Open:** The canonical offset unit (for example, Unicode code points or UTF-8 byte offsets), end-point convention, and handling of normalized text/token alignment must be fixed before implementation. The source-span type must identify its coordinate system so offsets cannot be misinterpreted.
+**Decision:** Source spans use zero-based Unicode code-point offsets into the original input text, with an exclusive end offset. For example, in `The dax moved.`, `dax` has `start: 4` and `end: 7`. The span representation must declare this coordinate system explicitly. Offsets always refer to the original input; any normalized-text or token alignment must be represented separately rather than changing the meaning of source offsets.
 
 Evidence may include source spans, source text, analyzer relation identifiers, or references to raw analyzer structures. Evidence supports traceability; it does not establish that a proposition is true.
 
@@ -402,7 +404,7 @@ The eventual contract should define a JSON Schema (or equivalent machine-checkab
 These items are intentionally not settled by the current decisions:
 
 - Exact serialized schema and required/optional field definitions.
-- Canonical source-span coordinate system and normalization alignment.
+- Normalized-text and token alignment details beyond the canonical source offsets.
 - Controlled vocabularies for clause types, relationship types, grammatical features, and statuses.
 - Exact representation of multiword predicates and discontinuous spans.
 - Exact representation of non-clausal fragments, coordination, ellipsis, and constructions without a straightforward predicate.
