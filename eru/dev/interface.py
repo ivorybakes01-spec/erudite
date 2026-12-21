@@ -152,6 +152,7 @@ from eru.knowledge.core.triple_rules import (
     InferenceRun,
     TriplePattern,
     TripleRule,
+    TripleRuleEngine,
 )
 from eru.knowledge.native_cbit_dataset import read_native_dataset
 from eru.knowledge.lexical_base import OpenEnglishWordNet
