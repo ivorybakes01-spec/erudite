@@ -691,6 +691,46 @@ class TripleRuleEngineTests(unittest.TestCase):
         self.assertEqual(self.reasoner.core.derivations_for(can_access.id), ())
         self.assertEqual(second_run.retracted, (can_access.id,))
 
+    def test_context_scoped_run_preserves_derivations_owned_by_another_engine(self) -> None:
+        true_value = self.reasoner.entity("TRUE")
+        premise = self.reasoner.create_triple(
+            self.alice, "ELIGIBLE", true_value, context="event-a"
+        )
+        self.support(premise)
+        person = Variable("person")
+        rule = TripleRule(
+            "separately-managed-same-context-rule",
+            (
+                TriplePattern(
+                    person, "ELIGIBLE", true_value.id,
+                    context="event-a", context_is_set=True,
+                ),
+            ),
+            TriplePattern(
+                person, "MAY_ENTER", true_value.id,
+                context="event-a", context_is_set=True,
+            ),
+        )
+        separate_engine = TripleRuleEngine(self.reasoner)
+        separate_run = separate_engine.run(
+            (rule,), context_scope=("event-a",)
+        )
+        self.assertEqual(len(separate_run.inferences), 1)
+        conclusion = separate_run.inferences[0].conclusion
+        separate_derivations = self.reasoner.core.derivations_for(conclusion.id)
+        self.assertEqual(len(separate_derivations), 1)
+        self.assertEqual(
+            separate_derivations[0].engine_owner_id, separate_engine.owner_id
+        )
+
+        own_run = self.engine.run((), context_scope=("event-a",))
+
+        self.assertTrue(own_run.converged)
+        self.assertEqual(
+            self.reasoner.core.derivations_for(conclusion.id),
+            separate_derivations,
+        )
+
     def test_context_scoped_run_preserves_manual_derivation_with_colliding_rule_name(self) -> None:
         true_value = self.reasoner.entity("TRUE")
         eligible = self.reasoner.create_triple(
