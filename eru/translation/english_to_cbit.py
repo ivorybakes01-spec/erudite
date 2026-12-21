@@ -236,8 +236,21 @@ def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
     return PAD, [f"Event tense {tense!r} is not mapped; review required."]
 
 
+# Only predicate/role pairs reviewed against the ERG argument structure belong here.
+# Do not infer a role from argument position for predicates absent from this map.
+PREDICATE_ARGUMENT_ROLES: dict[str, dict[str, str]] = {
+    "GIVE": {"ARG3": "RECIPIENT"},
+}
+
+
+def _predicate_argument_roles(event: Any) -> dict[str, str]:
+    return PREDICATE_ARGUMENT_ROLES.get(
+        label_from_predicate(str(event.predicate)), {}
+    )
+
+
 def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | None]:
-    """Build one event CBit; return its object variable for completeness auditing."""
+    """Build one event CBit using only reviewed predicate-specific argument roles."""
     args = event.args
     subject_var = args.get("ARG1")
     object_value = args.get("ARG2")
@@ -253,6 +266,28 @@ def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | Non
     if subject is None:
         return None, warnings + ["Subject could not be resolved; abstaining rather than inventing one."], object_var
 
+    fourth = PAD
+    for argument_name, role_name in _predicate_argument_roles(event).items():
+        value = args.get(argument_name)
+        if value is None:
+            continue
+        if not isinstance(value, str) or not value.startswith("x"):
+            return None, warnings + [
+                f"Mapped {argument_name} for {label_from_predicate(str(event.predicate))} "
+                "is not a resolvable entity variable."
+            ], object_var
+        participant, participant_warnings = resolve_entity(mrs, value)
+        warnings.extend(participant_warnings)
+        if participant is None:
+            return None, warnings + [
+                f"Predicate-specific {role_name} participant could not be resolved; abstaining."
+            ], object_var
+        if fourth != PAD:
+            return None, warnings + [
+                "More than one predicate-specific argument is present, but the CBit has only one fourth component."
+            ], object_var
+        fourth = f"{role_name}:{participant}"
+
     modifier, modifier_warnings = event_modifier(mrs, event)
     warnings.extend(modifier_warnings)
     if modifier_warnings:
@@ -262,6 +297,7 @@ def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | Non
         subject=subject,
         predicate=label_from_predicate(str(event.predicate)),
         object=obj or PAD,
+        fourth=fourth,
         modifier=modifier,
     )
     errors = cbit.validate()
@@ -343,8 +379,10 @@ def _audit_multi_event_semantics(
             and int(re.fullmatch(r"ARG(\d+)", str(role)).group(1)) > 2
             and value is not None
         ]
-        if extra:
-            return ["Event has additional argument role(s) not mapped yet: " + ", ".join(sorted(extra))]
+        mapped = set(_predicate_argument_roles(event))
+        unmapped = [role for role in extra if role not in mapped]
+        if unmapped:
+            return ["Event has additional argument role(s) not mapped yet: " + ", ".join(sorted(unmapped))]
     return []
 
 
@@ -375,7 +413,8 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     participant_vars: set[str] = set()
     warnings: list[str] = []
     for event in events:
-        for role in ("ARG1", "ARG2"):
+        participant_roles = ("ARG1", "ARG2", *_predicate_argument_roles(event).keys())
+        for role in participant_roles:
             value = event.args.get(role)
             if isinstance(value, str) and value.startswith("x"):
                 participant_vars.add(value)
