@@ -183,7 +183,11 @@ class DeveloperInterface:
         self.workspace = workspace or ReasoningWorkspace(lexical_base=lexical_base)
         if workspace is not None and lexical_base is not None:
             self.workspace.lexical_base = lexical_base
-        self._rules: dict[str, TripleRule] = {}
+        # Registered interface rules have their own inference ownership scope.
+        # Direct workspace inference must not retract registered-rule outputs,
+        # or vice versa, even when both operate on the same SemanticCore.
+        self._registered_rule_engine = TripleRuleEngine(self.workspace.reasoner)
+        self._rules: dict[str, TripleRule] = {};
         self._candidate_rules: dict[str, TripleRule] = {}
         self._actions: dict[str, ActionSchema] = {}
         self._goals = GoalAgenda()
@@ -782,7 +786,7 @@ class DeveloperInterface:
             if missing:
                 raise KeyError(f"unregistered reasoning rules: {', '.join(missing)}")
             selected = tuple(self._rules[name] for name in names)
-        return self.workspace.infer(
+        return self._registered_rule_engine.run(
             selected,
             max_rounds=max_rounds,
             max_inferences=max_inferences,
