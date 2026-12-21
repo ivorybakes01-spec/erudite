@@ -55,6 +55,7 @@ The following decisions were established during Phase 0:
 15. Parser preference, extraction certainty, and resolution status are separate properties. None of them establishes truth.
 16. JSON is the official ELR serialization format.
 17. Source spans use zero-based Unicode code-point offsets with an exclusive end offset. The coordinate system is declared explicitly so offsets cannot be misinterpreted.
+18. ELR schema versions use semantic versioning: major for breaking changes, minor for backward-compatible additions, and patch for clarifications or fixes that do not change the structure.
 
 ## 3. Top-level structure
 
@@ -395,9 +396,11 @@ If the analyzer resolves "He" and "it", the corresponding mentions may share ref
 
 JSON is the interchange and storage format, not a reasoning model and not a constraint on the internal implementation language. Python implementations may use dataclasses or other typed internal objects, provided they serialize to and validate against the agreed JSON contract.
 
-The eventual contract should define a JSON Schema (or equivalent machine-checkable schema) so required fields, types, enums, references, and structural constraints can be validated consistently. The schema version must be explicit so future ELR evolution can be handled deliberately.
+The eventual contract should define a JSON Schema (or equivalent machine-checkable schema) so required fields, types, enums, references, and structural constraints can be validated consistently. Every serialized ELR document must carry an explicit schema version.
 
-**Still open:** exact JSON property names, schema versioning policy, compatibility rules, and whether the canonical schema will target a specific JSON Schema draft.
+**Decision:** Schema versions use semantic versioning (`MAJOR.MINOR.PATCH`): major versions indicate breaking structural or semantic contract changes; minor versions add backward-compatible capabilities; patch versions clarify or fix the schema without changing its structure or meaning.
+
+**Still open:** exact JSON property names, compatibility rules for readers and writers, and whether the canonical schema will target a specific JSON Schema draft.
 
 ## 13. Open design questions
 
