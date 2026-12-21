@@ -67,6 +67,7 @@ The following decisions were established during Phase 0:
 27. Entity reference IDs are document-level, allowing resolved coreference across sentence boundaries. References must remain interpretation-consistent: mutually exclusive alternatives must not be accidentally merged through shared IDs.
 28. Predicates support multiword constructions: preserve a normalized lexical head, all surface components and their source spans (including discontinuous spans), and a construction identity linking the components.
 29. Ellipsis is represented explicitly as omitted linguistic material, not silently completed as though it appeared in the source. Where an elided element is linked to a parallel or licensing construction, preserve that link as linguistic evidence; do not invent a recovery when the analysis does not support one.
+30. ELR supports non-clausal fragments alongside clauses. Fragments preserve their analyzed linguistic content without being forced into complete clauses or having missing subjects, predicates, or other material invented.
 
 ## 3. Top-level structure
 
@@ -91,6 +92,15 @@ ELR_DOCUMENT
         features[]
       entity_mentions[]
       relationships[]
+      fragments[]
+        fragment_id
+        source_span
+        predicates[]
+        arguments[]
+        entity_mentions[]
+        features[]
+        relationships[]
+        analysis_status
       features[]
       analysis_status
       parser_preference
@@ -145,7 +155,17 @@ Predicates and arguments are associated with the clause in which the analyzer id
 
 A clause may also carry features that apply to the clause as a whole.
 
-### 3.5 Predicate
+### 3.5 Non-clausal fragments
+
+**Decision:** An interpretation may contain non-clausal fragments alongside its clause collection. A fragment is a linguistic unit that the analysis does not identify as a complete clause. It has a stable ID, source span where available, and an explicit analysis status. It may preserve any supported predicates, arguments, entity mentions, grammatical features, and relationships without requiring those elements to be wrapped in an invented complete clause.
+
+Examples include standalone responses such as `Yes.`, exclamative phrases such as `What a beautiful day!`, prepositional or subordinate fragments such as `Because of the rain.`, and non-finite phrases such as `Running through the forest.` Their exact classification depends on the linguistic analysis; these examples do not prescribe one universal fragment subtype.
+
+A fragment must not cause the translator to invent an unexpressed subject, predicate, or other missing material merely to satisfy the clause structure. If an analysis identifies omitted material, represent it under the ellipsis contract. If the structure cannot be analyzed further, preserve the fragment with an appropriate unresolved or incomplete status rather than discarding it.
+
+The exact fragment subtype vocabulary and JSON fields remain part of detailed schema work.
+
+### 3.6 Predicate
 
 A predicate record preserves, where available:
 
@@ -451,7 +471,7 @@ These items are intentionally not settled by the current decisions:
 - Normalized-text and token alignment details beyond the canonical source offsets.
 - Controlled vocabularies for clause types, relationship types, grammatical features, and statuses.
 - Exact serialized fields and validation rules for multiword predicate components, construction identities, and discontinuous source spans.
-- Exact representation of non-clausal fragments and constructions without a straightforward predicate.
+- Exact fragment subtype vocabulary and JSON fields, and representation of constructions without a straightforward predicate.
 - Exact JSON fields and validation constraints for elided elements, including how omitted slots and licensing links are serialized.
 - Exact mechanics for maintaining document-level entity references across alternative interpretations, including how conflicting coreference assignments are isolated.
 - Representation of parser scores and confidence across different analyzers.
