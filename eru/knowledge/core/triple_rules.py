@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 from typing import Union, cast
+from uuid import uuid4
 
 from eru.knowledge.core.semantic_core import (
     Argument,
@@ -348,6 +349,7 @@ class TripleRuleEngine:
 
     def __init__(self, reasoner: TripleReasoner) -> None:
         self.reasoner = reasoner
+        self.owner_id = str(uuid4())
 
     def describe_rule(self, rule: TripleRule) -> str:
         """Render a rule in a reviewable, inspectable form."""
@@ -503,6 +505,7 @@ class TripleRuleEngine:
                 premise_ids,
                 confidence=1.0 if rule.safety is RuleSafety.DEDUCTIVE else None,
                 engine_managed=True,
+                engine_owner_id=self.owner_id,
             )
             if existing is None:
                 results.append(InferenceResult(conclusion, derivation))
@@ -575,6 +578,7 @@ class TripleRuleEngine:
         self.reasoner.core.remove_rule_engine_derivations(
             tuple(rule.name for rule in rules),
             context_scope=context_scope,
+            engine_owner_id=self.owner_id,
         )
 
         def retracted_ids() -> tuple[PropositionId, ...]:
