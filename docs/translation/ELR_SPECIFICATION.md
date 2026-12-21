@@ -65,6 +65,7 @@ The following decisions were established during Phase 0:
 25. Multi-part linguistic relationships are represented by relationship groups with stable IDs and multiple member references. Pairwise relationships remain available for genuinely separate relations.
 26. Resolved coreference is represented canonically by shared entity reference IDs across mentions. Unresolved mentions remain explicitly unresolved; separate identity relationships are not required merely to express shared reference.
 27. Entity reference IDs are document-level, allowing resolved coreference across sentence boundaries. References must remain interpretation-consistent: mutually exclusive alternatives must not be accidentally merged through shared IDs.
+28. Predicates support multiword constructions: preserve a normalized lexical head, all surface components and their source spans (including discontinuous spans), and a construction identity linking the components.
 
 ## 3. Top-level structure
 
@@ -167,6 +168,10 @@ PREDICATE
 ```
 
 Surface form and lemma must not overwrite one another.
+
+**Decision:** A predicate may consist of multiple surface components rather than one contiguous token sequence. Preserve the normalized lexical head, each surface component, each component's source span, and a construction identity linking the components as one predicate construction. Components may be discontinuous in the source. Do not collapse the original component information into a fabricated contiguous span or lose particles that contribute to the construction's meaning.
+
+For example, in `Alice looked up the answer`, the predicate construction includes the surface components `looked` and `up`; the normalized lexical head may be `look`. The construction identity links both components while retaining their individual source spans.
 
 ### 3.6 Argument
 
@@ -436,7 +441,7 @@ These items are intentionally not settled by the current decisions:
 - Exact serialized schema and required/optional field definitions.
 - Normalized-text and token alignment details beyond the canonical source offsets.
 - Controlled vocabularies for clause types, relationship types, grammatical features, and statuses.
-- Exact representation of multiword predicates and discontinuous spans.
+- Exact serialized fields and validation rules for multiword predicate components, construction identities, and discontinuous source spans.
 - Exact representation of non-clausal fragments, coordination, ellipsis, and constructions without a straightforward predicate.
 - Exact mechanics for maintaining document-level entity references across alternative interpretations, including how conflicting coreference assignments are isolated.
 - Representation of parser scores and confidence across different analyzers.
