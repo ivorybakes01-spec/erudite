@@ -72,6 +72,7 @@ The following decisions were established during Phase 0:
 30. ELR supports non-clausal fragments alongside clauses. Fragments preserve their analyzed linguistic content without being forced into complete clauses or having missing subjects, predicates, or other material invented.
 31. ELR explicitly preserves interrogative constructions and their type, distinguishing yes/no questions, WH questions, embedded questions, and other analyzer-supported question forms. Question structure must not be converted into an ordinary assertion.
 32. The translator preserves sentence-level structures and document-level connections without contextually resolving pronouns. Pronouns remain explicit mentions with unresolved reference slots unless the analyzer directly supplies a linguistic resolution. Contextual pronoun resolution and evaluation of competing referents belong to the reasoning system. The formatter must preserve unresolved pronouns in CBit-compatible form where possible and report any representational limitation rather than inventing an identity or silently dropping the mention.
+33. Linguistic analysis status and CBit formatting status are separate dimensions. Analysis records whether the analyzer/adapter produced a complete, partial, or failed linguistic analysis. Formatting records whether the ELR content was fully represented in CBits, only partly represented, or could not be represented faithfully. A formatting limitation must not be reported as an analysis failure, and a successful analysis does not guarantee that every ELR structure is representable in CBits. Input that is linguistically unfinished remains explicitly unfinished; the translator must not complete it or invent omitted content.
 
 ## 3. Top-level structure
 
@@ -334,6 +335,17 @@ The exact enums and whether extraction certainty should be categorical, numeric,
 
 No confidence or status field is a truth value.
 
+### 5.1 Analysis and formatting outcomes
+
+**Decision:** Analysis and formatting outcomes are reported independently.
+
+- **Analysis status** describes the linguistic analysis produced by the analyzer/adapter: `COMPLETE`, `PARTIAL`, or `FAILED`. A partial analysis preserves all structures and information that were reliably extracted, along with explicit gaps or unfinished portions. `FAILED` means no usable linguistic analysis was produced; it does not mean the input is meaningless.
+- **Formatting status** describes the result of converting ELR into the existing CBit structures: `COMPLETE`, `PARTIAL`, or `UNREPRESENTABLE`. `PARTIAL` means some ELR content was formatted while other content could not be represented faithfully. `UNREPRESENTABLE` means no faithful CBit result can be produced for the relevant ELR content. A formatter limitation does not change the ELR analysis status.
+
+A translation report must identify which dimension each status belongs to and list every omitted or unsupported element with its reason. It must not silently discard ELR information. `NEEDS_REVIEW` may be reported as a diagnostic where appropriate, but it must not replace or conflate the independent analysis and formatting outcomes.
+
+An input that ends mid-construction or otherwise signals an unfinished linguistic unit is represented as unfinished (for example, an explicit `UNFINISHED` status on the relevant construction/fragment). The translator preserves what is present and does not invent the missing continuation. `UNFINISHED` describes the input structure; it is not itself an analysis failure or a claim that the input is invalid.
+
 ## 6. Unknown lexical items
 
 Unknown words must remain in ELR with their exact surface form and source span. Preserve grammatical information when the analyzer can identify it, such as a possible part of speech or syntactic role.
@@ -462,6 +474,12 @@ Input: "Zor is opening the door."
 
 If progressive aspect is identified, retain it in ELR even if the current formatter cannot encode it. The formatter must report that limitation rather than erase the aspect from the intermediate representation.
 
+### 11.6 Unfinished construction
+
+Input: `Nora handed Eli the blue folder because...`
+
+Preserve the clause `Nora handed Eli the blue folder` and the expressed `BECAUSE` construction. Mark the explanation/construction as `UNFINISHED` because the input ends before its complement or continuation is supplied. Do not invent a reason, add missing words, or attempt to complete the sentence. The unfinished status describes the linguistic input; it does not make the supplied clause invalid.
+
 ### 11.6 Unresolved pronouns across sentences
 
 Input: "Zor picked up a box. He carried it outside."
@@ -499,7 +517,7 @@ These items are intentionally not settled by the current decisions:
 - Exact mechanics for maintaining explicit linguistically resolved entity references across alternative interpretations, including how conflicting assignments are isolated.
 - Representation of parser scores and confidence across different analyzers.
 - Raw analyzer output storage and retention.
-- Validation severity levels and partial-analysis behavior.
+- Detailed serialization of independent analysis and formatting outcome statuses, including diagnostic/report structure.
 - How adapter-reported alternatives are represented when their structures overlap or share nodes.
 - Exact JSON fields and validation constraints for relationship groups, including member cardinality and how group directionality is expressed.
 
@@ -515,5 +533,6 @@ The contract is ready for implementation when:
 - Reference and relationship integrity rules are testable.
 - Source-span coordinates are unambiguous.
 - Analyzer-specific data is isolated from core ELR.
-- Examples cover simple clauses, multiple clauses, ambiguity, unknown words, unresolved pronouns across sentences, and unsupported grammatical features.
+- Examples cover simple clauses, multiple clauses, ambiguity, unknown lexical items without translator-assigned semantic judgments, unfinished input, unresolved pronouns across sentences, and unsupported grammatical features.
+- Analysis outcomes and CBit formatting outcomes are independently represented and validated.
 - The adapter and formatter interfaces can be implemented without changing CBits or importing parser-specific structures into the formatter.
