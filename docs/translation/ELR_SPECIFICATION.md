@@ -60,6 +60,7 @@ The following decisions were established during Phase 0:
 20. Readers and writers preserve unknown fields when round-tripping a document, without treating those fields as understood or usable data.
 21. Grammatical feature vocabularies use standardized core names with extensible namespaced extensions; every feature declares a value type, and unknown feature names are preserved without being interpreted.
 22. Relationship vocabularies use standardized core types with extensible namespaced types; relationships remain directed with explicit endpoints, and unknown types are preserved without being interpreted.
+23. Relationship endpoints may reference any supported ELR object type. Each relationship type defines which endpoint types are valid; endpoints are not restricted to clauses.
 
 ## 3. Top-level structure
 
@@ -211,7 +212,9 @@ Do not collapse distinct linguistic relations into one another. In particular, t
 
 **Decision:** Relationship types use standardized core names (`CAUSE`, `REASON`, `BEFORE`, `AFTER`, `CONDITION`, `CONTRAST`, `PURPOSE`, and `COORDINATION`) while allowing distinguishable namespaced extensions. Every relationship remains directed and identifies explicit source and target endpoints. Unknown relationship types are preserved but not interpreted by unsupported implementations.
 
-**Still open:** endpoint type definitions and rules for representing symmetric or multi-part relations need a dedicated pass.
+**Decision:** Relationship endpoints may reference any supported ELR object type, including clauses, predicates, arguments, and entity mentions. Endpoint validity is constrained by the relationship type's definition; allowing a broad set of endpoint object types does not mean every combination is valid. For example, a temporal relation may connect predicates, while a clause-level reason relation may connect clauses. Mention coreference may be represented by shared reference IDs or a dedicated relationship if its contract requires one.
+
+**Still open:** the endpoint type vocabulary and rules for representing symmetric or multi-part relations need a dedicated pass.
 
 ## 4. Grammatical features
 
