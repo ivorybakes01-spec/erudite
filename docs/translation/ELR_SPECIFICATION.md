@@ -480,7 +480,7 @@ Input: `Nora handed Eli the blue folder because...`
 
 Preserve the clause `Nora handed Eli the blue folder` and the expressed `BECAUSE` construction. Mark the explanation/construction as `UNFINISHED` because the input ends before its complement or continuation is supplied. Do not invent a reason, add missing words, or attempt to complete the sentence. The unfinished status describes the linguistic input; it does not make the supplied clause invalid.
 
-### 11.6 Unresolved pronouns across sentences
+### 11.7 Unresolved pronouns across sentences
 
 Input: "Zor picked up a box. He carried it outside."
 
