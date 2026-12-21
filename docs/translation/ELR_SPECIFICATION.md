@@ -66,11 +66,12 @@ The following decisions were established during Phase 0:
 24. Relationships declare directionality as `DIRECTED` or `UNDIRECTED`. Undirected relationships still store two explicit endpoints, but endpoint order carries no semantic direction.
 25. Multi-part linguistic relationships are represented by relationship groups with stable IDs and multiple member references. Pairwise relationships remain available for genuinely separate relations.
 26. Resolved coreference is represented canonically by shared entity reference IDs across mentions. Unresolved mentions remain explicitly unresolved; separate identity relationships are not required merely to express shared reference.
-27. Entity reference IDs are document-level, allowing resolved coreference across sentence boundaries. References must remain interpretation-consistent: mutually exclusive alternatives must not be accidentally merged through shared IDs.
+27. Entity reference IDs may be document-level so a later component can represent references across sentence boundaries. The translator must not resolve pronouns by contextual reasoning or assign them to earlier entities. Pronoun mentions and their unresolved reference slots remain distinct unless the linguistic analyzer supplies a direct, explicit resolution as part of its linguistic analysis; contextual identity decisions belong to the reasoning system. Any resolved references must remain interpretation-consistent: mutually exclusive alternatives must not be accidentally merged through shared IDs.
 28. Predicates support multiword constructions: preserve a normalized lexical head, all surface components and their source spans (including discontinuous spans), and a construction identity linking the components.
 29. Ellipsis is represented explicitly as omitted linguistic material, not silently completed as though it appeared in the source. Where an elided element is linked to a parallel or licensing construction, preserve that link as linguistic evidence; do not invent a recovery when the analysis does not support one.
 30. ELR supports non-clausal fragments alongside clauses. Fragments preserve their analyzed linguistic content without being forced into complete clauses or having missing subjects, predicates, or other material invented.
 31. ELR explicitly preserves interrogative constructions and their type, distinguishing yes/no questions, WH questions, embedded questions, and other analyzer-supported question forms. Question structure must not be converted into an ordinary assertion.
+32. The translator preserves sentence-level structures and document-level connections without contextually resolving pronouns. Pronouns remain explicit mentions with unresolved reference slots unless the analyzer directly supplies a linguistic resolution. Contextual pronoun resolution and evaluation of competing referents belong to the reasoning system. The formatter must preserve unresolved pronouns in CBit-compatible form where possible and report any representational limitation rather than inventing an identity or silently dropping the mention.
 
 ## 3. Top-level structure
 
@@ -108,6 +109,7 @@ ELR_DOCUMENT
       features[]
       analysis_status
       parser_preference
+  document_relationships[]
   analyzer_metadata
   raw_analysis_reference
 ```
@@ -128,7 +130,7 @@ Required concepts:
 
 ### 3.2 Sentence
 
-Each sentence record corresponds to one segmented source sentence and contains one or more interpretations when available.
+Each sentence record corresponds to one segmented source sentence and contains one or more interpretations when available. Sentence records remain independently identifiable; document-level connections may link them without merging their sentence structures.
 
 Required concepts:
 
@@ -232,7 +234,7 @@ Argument positions such as ARG1, ARG2, or ARG3 are analyzer-level positions. The
 
 ### 3.7 Entity mentions and references
 
-A mention records an occurrence in the source text. Multiple mentions may point to a shared entity reference when the analysis resolves them as referring to the same entity.
+A mention records an occurrence in the source text. Multiple mentions may point to a shared entity reference only when an explicit linguistic analysis supplies that resolution. Contextual reasoning about who a pronoun refers to is not a translator responsibility.
 
 Preserve:
 
@@ -242,13 +244,13 @@ Preserve:
 - Shared reference ID when resolved.
 - Resolution status and supporting evidence.
 
-If a pronoun or other expression cannot be resolved, retain the mention and mark the reference unresolved. Do not resolve it merely by proximity or guesswork.
+If a pronoun or other expression is not explicitly resolved by the linguistic analyzer, retain the mention and mark its reference unresolved. The translator must not resolve it through contextual reasoning, including proximity, grammatical compatibility, or plausibility. The reasoning system may later evaluate the unresolved reference using document context and its own evidence and uncertainty rules.
 
 A shared reference is a linguistic coreference result, not proof that the entity exists in the world.
 
-**Decision:** When two or more mentions are resolved as referring to the same entity, they share one entity reference ID. This is the canonical representation of resolved coreference; a separate identity relationship is not required merely to express that shared reference. If coreference is not resolved, mentions retain their own mention records and an explicit unresolved status rather than sharing a guessed reference ID.
+**Decision:** When a linguistic analysis explicitly resolves two or more mentions as referring to the same entity, they may share one entity reference ID. If a reference is not explicitly resolved by linguistic analysis, mentions retain their own records and an explicit unresolved status rather than sharing a guessed reference ID. In particular, the translator does not infer that a pronoun refers to a previous mention merely from context, proximity, grammatical compatibility, or plausibility.
 
-**Decision:** Entity reference IDs are scoped to the document, not merely to an individual sentence. This permits resolved coreference across sentence boundaries. Shared references must nevertheless respect interpretation alternatives: mutually exclusive readings must not be merged by assigning them a shared reference that incorrectly makes their entities identical. Where alternatives support different coreference outcomes, those outcomes remain separate within their respective interpretations.
+**Decision:** Entity reference IDs may be scoped to the document so references can be represented across sentence boundaries. This scope does not authorize the translator to perform contextual coreference reasoning. Pronoun mentions remain independently represented with unresolved reference slots for the reasoning system to evaluate later. Any explicit linguistic resolutions must respect interpretation alternatives: mutually exclusive readings must not be merged by assigning them a shared reference that incorrectly makes their entities identical.
 
 ### 3.8 Relationships
 
@@ -460,11 +462,11 @@ Input: "Zor is opening the door."
 
 If progressive aspect is identified, retain it in ELR even if the current formatter cannot encode it. The formatter must report that limitation rather than erase the aspect from the intermediate representation.
 
-### 11.6 Unresolved reference
+### 11.6 Unresolved pronouns across sentences
 
 Input: "Zor picked up a box. He carried it outside."
 
-If the analyzer resolves "He" and "it", the corresponding mentions may share references with "Zor" and "a box". If either reference is unresolved, preserve the mention and mark it unresolved rather than guessing.
+Preserve both sentence structures independently. The mentions "He" and "it" remain explicit pronoun mentions with unresolved reference slots; the translator does not assign them to "Zor" or "a box" by contextual reasoning. Preserve document-level sentence connections and all grammatical information that may help downstream reasoning. The formatter should represent the pronouns in CBit-compatible form where possible, for example as distinct mentions in the second sentence, rather than replacing them with guessed entity identities. If the existing CBit architecture cannot faithfully represent an unresolved pronoun, report the limitation instead of inventing an identity or silently dropping it.
 
 ## 12. Serialization format
 
@@ -493,7 +495,8 @@ These items are intentionally not settled by the current decisions:
 - Exact fragment subtype vocabulary and JSON fields, and representation of constructions without a straightforward predicate.
 - Exact JSON fields and full vocabulary for interrogative constructions, including interrogative scope and WH-element roles.
 - Exact JSON fields and validation constraints for elided elements, including how omitted slots and licensing links are serialized.
-- Exact mechanics for maintaining document-level entity references across alternative interpretations, including how conflicting coreference assignments are isolated.
+- Exact mechanics for document-level sentence connections and preserving unresolved pronoun reference slots in CBit-compatible output.
+- Exact mechanics for maintaining explicit linguistically resolved entity references across alternative interpretations, including how conflicting assignments are isolated.
 - Representation of parser scores and confidence across different analyzers.
 - Raw analyzer output storage and retention.
 - Validation severity levels and partial-analysis behavior.
@@ -512,5 +515,5 @@ The contract is ready for implementation when:
 - Reference and relationship integrity rules are testable.
 - Source-span coordinates are unambiguous.
 - Analyzer-specific data is isolated from core ELR.
-- Examples cover simple clauses, multiple clauses, ambiguity, unknown words, unresolved references, and unsupported grammatical features.
+- Examples cover simple clauses, multiple clauses, ambiguity, unknown words, unresolved pronouns across sentences, and unsupported grammatical features.
 - The adapter and formatter interfaces can be implemented without changing CBits or importing parser-specific structures into the formatter.
