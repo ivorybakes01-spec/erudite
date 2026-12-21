@@ -66,6 +66,7 @@ The following decisions were established during Phase 0:
 26. Resolved coreference is represented canonically by shared entity reference IDs across mentions. Unresolved mentions remain explicitly unresolved; separate identity relationships are not required merely to express shared reference.
 27. Entity reference IDs are document-level, allowing resolved coreference across sentence boundaries. References must remain interpretation-consistent: mutually exclusive alternatives must not be accidentally merged through shared IDs.
 28. Predicates support multiword constructions: preserve a normalized lexical head, all surface components and their source spans (including discontinuous spans), and a construction identity linking the components.
+29. Ellipsis is represented explicitly as omitted linguistic material, not silently completed as though it appeared in the source. Where an elided element is linked to a parallel or licensing construction, preserve that link as linguistic evidence; do not invent a recovery when the analysis does not support one.
 
 ## 3. Top-level structure
 
@@ -232,6 +233,14 @@ Do not collapse distinct linguistic relations into one another. In particular, t
 **Decision:** Multi-part linguistic relationships are represented by relationship groups. A group has a stable ID and references multiple members, preserving that those members participate in one construction. The group carries the applicable relationship type, directionality where meaningful, and supporting evidence/provenance. Members may reference any supported ELR object type, subject to the relationship type's endpoint/member rules. Ordinary pairwise relationships remain available when the linguistic analysis identifies separate two-part relations; they must not be substituted for a group when doing so would lose the unity of one multi-part construction.
 
 The exact serialized fields and membership constraints for relationship groups remain part of the detailed JSON schema work.
+
+### 3.9 Ellipsis and omitted material
+
+**Decision:** Linguistic material omitted by ellipsis is represented explicitly as omitted, rather than being silently inserted into the source representation. The ELR must preserve the distinction between material actually expressed in the input and material that an analysis identifies as elided.
+
+When an elided element can be linked to a parallel or otherwise licensing construction, preserve that relationship and its supporting evidence. For example, in `Alice likes tea, and Bob coffee`, the second coordinated clause contains an elided predicate. Its ELR representation may link the omitted predicate slot to the corresponding predicate in the parallel clause, while still marking the predicate as elided and retaining the source evidence. This link records a linguistic recovery licensed by the construction; it does not make the omitted word part of the original text.
+
+If the omitted material cannot be recovered reliably, preserve an incomplete/elided structure and its unresolved status. Do not guess the missing words, predicate, arguments, or meaning merely to make the representation complete. The exact JSON fields and validation rules for elided elements remain part of detailed schema work.
 
 ## 4. Grammatical features
 
@@ -442,7 +451,8 @@ These items are intentionally not settled by the current decisions:
 - Normalized-text and token alignment details beyond the canonical source offsets.
 - Controlled vocabularies for clause types, relationship types, grammatical features, and statuses.
 - Exact serialized fields and validation rules for multiword predicate components, construction identities, and discontinuous source spans.
-- Exact representation of non-clausal fragments, coordination, ellipsis, and constructions without a straightforward predicate.
+- Exact representation of non-clausal fragments and constructions without a straightforward predicate.
+- Exact JSON fields and validation constraints for elided elements, including how omitted slots and licensing links are serialized.
 - Exact mechanics for maintaining document-level entity references across alternative interpretations, including how conflicting coreference assignments are isolated.
 - Representation of parser scores and confidence across different analyzers.
 - Raw analyzer output storage and retention.
