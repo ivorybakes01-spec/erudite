@@ -59,6 +59,7 @@ The following decisions were established during Phase 0:
 19. Readers must not silently reinterpret unsupported schema versions. Unsupported major versions produce an explicit incompatibility result; compatible minor and patch versions may be read according to declared feature support, and unknown optional fields should be preserved when possible.
 20. Readers and writers preserve unknown fields when round-tripping a document, without treating those fields as understood or usable data.
 21. Grammatical feature vocabularies use standardized core names with extensible namespaced extensions; every feature declares a value type, and unknown feature names are preserved without being interpreted.
+22. Relationship vocabularies use standardized core types with extensible namespaced types; relationships remain directed with explicit endpoints, and unknown types are preserved without being interpreted.
 
 ## 3. Top-level structure
 
@@ -208,7 +209,9 @@ Possible relationship types include causal, reason, temporal-before, temporal-af
 
 Do not collapse distinct linguistic relations into one another. In particular, temporal order alone must never create a causal relationship.
 
-**Open:** The final controlled vocabulary, endpoint types, and rules for representing symmetric or multi-part relations need a dedicated pass.
+**Decision:** Relationship types use standardized core names (`CAUSE`, `REASON`, `BEFORE`, `AFTER`, `CONDITION`, `CONTRAST`, `PURPOSE`, and `COORDINATION`) while allowing distinguishable namespaced extensions. Every relationship remains directed and identifies explicit source and target endpoints. Unknown relationship types are preserved but not interpreted by unsupported implementations.
+
+**Still open:** endpoint type definitions and rules for representing symmetric or multi-part relations need a dedicated pass.
 
 ## 4. Grammatical features
 
