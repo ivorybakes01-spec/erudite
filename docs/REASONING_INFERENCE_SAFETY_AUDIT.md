@@ -48,7 +48,7 @@ This is acceptable only if the declaration is a trusted, reviewed rule-authoring
 
 TripleRuleEngine.run() documents rebuilding engine conclusions from the supplied rule set. Its implementation calls remove_rule_engine_derivations() with the names of the rules supplied in that run.
 
-**Potential defect to test:** If a previous run used rules A and B, and a later run supplies only A, does the conclusion previously produced by B remain? If so, conclusions from a rule no longer in the active rule set may remain supported. Dependent conclusions may remain as well.
+**Refined potential defect to test:** With an unrestricted run (`context_scope=None`), SemanticCore removes all engine-managed derivations, so ordinary rule-set replacement appears to be handled. With a context-scoped run, however, removal is filtered to the names of the currently supplied rules. A previously active engine-managed rule omitted from the new scoped rule set may therefore leave stale conclusions in that context. This behavior needs a focused regression test and a clear contract for scoped versus global rule runs.
 
 A regression test should:
 1. Run rules A and B to a fixed point.
