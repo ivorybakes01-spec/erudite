@@ -73,6 +73,7 @@ The following decisions were established during Phase 0:
 31. ELR explicitly preserves interrogative constructions and their type, distinguishing yes/no questions, WH questions, embedded questions, and other analyzer-supported question forms. Question structure must not be converted into an ordinary assertion.
 32. The translator preserves sentence-level structures and document-level connections without contextually resolving pronouns. Pronouns remain explicit mentions with unresolved reference slots unless the analyzer directly supplies a linguistic resolution. Contextual pronoun resolution and evaluation of competing referents belong to the reasoning system. The formatter must preserve unresolved pronouns in CBit-compatible form where possible and report any representational limitation rather than inventing an identity or silently dropping the mention.
 33. Linguistic analysis status and CBit formatting status are separate dimensions. Analysis records whether the analyzer/adapter produced a complete, partial, or failed linguistic analysis. Formatting records whether the ELR content was fully represented in CBits, only partly represented, or could not be represented faithfully. A formatting limitation must not be reported as an analysis failure, and a successful analysis does not guarantee that every ELR structure is representable in CBits. Input that is linguistically unfinished remains explicitly unfinished; the translator must not complete it or invent omitted content.
+34. Cross-sentence linguistic connections are represented at document scope using the same typed relationship and relationship-group mechanisms used within sentence interpretations. Preserve sentence records independently; document-level relationships may connect supported objects across sentences when the analyzer supplies linguistic evidence for the connection. Do not create a separate cross-sentence relationship system, resolve pronouns contextually, or infer causation from sentence order or temporal sequence. The exact serialized fields for document-level relationships remain part of JSON schema work.
 
 ## 3. Top-level structure
 
@@ -127,11 +128,14 @@ Required concepts:
 - Original input text.
 - Language identifier, when known.
 - Ordered sentence records.
+- Document-level relationships connecting supported objects across sentences when supplied by linguistic analysis, using the same relationship types, directionality rules, evidence requirements, and relationship-group mechanism as sentence-level relationships.
 - Analyzer and adapter provenance sufficient to identify how the analysis was produced.
 
 ### 3.2 Sentence
 
 Each sentence record corresponds to one segmented source sentence and contains one or more interpretations when available. Sentence records remain independently identifiable; document-level connections may link them without merging their sentence structures.
+
+Cross-sentence connections belong to the containing document's `document_relationships[]`, not to a merged sentence or a special parallel structure. Such relationships reuse the established relationship vocabulary, directionality, evidence, and relationship-group rules. They are included only when supported by the linguistic analysis; the translator does not invent contextual links or resolve pronouns.
 
 Required concepts:
 
@@ -480,7 +484,13 @@ Input: `Nora handed Eli the blue folder because...`
 
 Preserve the clause `Nora handed Eli the blue folder` and the expressed `BECAUSE` construction. Mark the explanation/construction as `UNFINISHED` because the input ends before its complement or continuation is supplied. Do not invent a reason, add missing words, or attempt to complete the sentence. The unfinished status describes the linguistic input; it does not make the supplied clause invalid.
 
-### 11.7 Unresolved pronouns across sentences
+### 11.7 Cross-sentence relationships
+
+Input: `The bell rang. The class began.`
+
+Keep two independent sentence records. If the analyzer identifies an explicit linguistic connection between the ringing and the class beginning, represent that connection in the document's `document_relationships[]` using the existing typed relationship mechanism and its supporting evidence. Do not infer a causal relationship merely from the order of the sentences. If no linguistic connection is identified, preserve the two sentences without inventing one.
+
+### 11.8 Unresolved pronouns across sentences
 
 Input: "Zor picked up a box. He carried it outside."
 
@@ -513,7 +523,7 @@ These items are intentionally not settled by the current decisions:
 - Exact fragment subtype vocabulary and JSON fields, and representation of constructions without a straightforward predicate.
 - Exact JSON fields and full vocabulary for interrogative constructions, including interrogative scope and WH-element roles.
 - Exact JSON fields and validation constraints for elided elements, including how omitted slots and licensing links are serialized.
-- Exact mechanics for document-level sentence connections and preserving unresolved pronoun reference slots in CBit-compatible output.
+- Exact JSON fields and validation constraints for document-level relationships, alongside preserving unresolved pronoun reference slots in CBit-compatible output.
 - Exact mechanics for maintaining explicit linguistically resolved entity references across alternative interpretations, including how conflicting assignments are isolated.
 - Representation of parser scores and confidence across different analyzers.
 - Raw analyzer output storage and retention.
