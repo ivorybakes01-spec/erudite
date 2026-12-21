@@ -68,6 +68,7 @@ The following decisions were established during Phase 0:
 28. Predicates support multiword constructions: preserve a normalized lexical head, all surface components and their source spans (including discontinuous spans), and a construction identity linking the components.
 29. Ellipsis is represented explicitly as omitted linguistic material, not silently completed as though it appeared in the source. Where an elided element is linked to a parallel or licensing construction, preserve that link as linguistic evidence; do not invent a recovery when the analysis does not support one.
 30. ELR supports non-clausal fragments alongside clauses. Fragments preserve their analyzed linguistic content without being forced into complete clauses or having missing subjects, predicates, or other material invented.
+31. ELR explicitly preserves interrogative constructions and their type, distinguishing yes/no questions, WH questions, embedded questions, and other analyzer-supported question forms. Question structure must not be converted into an ordinary assertion.
 
 ## 3. Top-level structure
 
@@ -90,6 +91,7 @@ ELR_DOCUMENT
         predicates[]
         arguments[]
         features[]
+        interrogative_structure
       entity_mentions[]
       relationships[]
       fragments[]
@@ -165,7 +167,22 @@ A fragment must not cause the translator to invent an unexpressed subject, predi
 
 The exact fragment subtype vocabulary and JSON fields remain part of detailed schema work.
 
-### 3.6 Predicate
+### 3.6 Interrogative constructions
+
+**Decision:** ELR explicitly preserves question structure rather than treating interrogative input as an ordinary declarative assertion. Where supported by the analysis, record the interrogative construction's type and the linguistic structure it applies to.
+
+At minimum, distinguish:
+
+- **YES_NO:** a polar question such as `Did Alice leave?`.
+- **WH:** a question containing an interrogative element such as `Who opened the door?`. Preserve the interrogative element and its role or unresolved answer slot where the analysis provides that information.
+- **EMBEDDED:** an interrogative clause embedded within another construction, such as `I wonder whether Bob arrived.`. Preserve that it is embedded; do not mistake the embedded question for the matrix clause's direct speech act.
+- **OTHER:** another question construction identified by the analyzer, with its available structure preserved rather than forced into one of the categories above.
+
+Direct-question force and embedded interrogative content must remain distinguishable. Question type, scope, and relevant interrogative elements should be represented as linguistic structure/features with source evidence. The presence of a question does not assert that its possible answer is true, and the formatter must not turn the question into a declarative proposition.
+
+If the analyzer cannot determine a subtype, preserve the interrogative status with an unknown or unresolved subtype rather than guessing. Exact JSON fields and the complete question-construction vocabulary remain part of detailed schema work.
+
+### 3.7 Predicate
 
 A predicate record preserves, where available:
 
@@ -472,6 +489,7 @@ These items are intentionally not settled by the current decisions:
 - Controlled vocabularies for clause types, relationship types, grammatical features, and statuses.
 - Exact serialized fields and validation rules for multiword predicate components, construction identities, and discontinuous source spans.
 - Exact fragment subtype vocabulary and JSON fields, and representation of constructions without a straightforward predicate.
+- Exact JSON fields and full vocabulary for interrogative constructions, including interrogative scope and WH-element roles.
 - Exact JSON fields and validation constraints for elided elements, including how omitted slots and licensing links are serialized.
 - Exact mechanics for maintaining document-level entity references across alternative interpretations, including how conflicting coreference assignments are isolated.
 - Representation of parser scores and confidence across different analyzers.
