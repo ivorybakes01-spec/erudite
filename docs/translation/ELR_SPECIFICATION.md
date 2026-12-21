@@ -58,6 +58,7 @@ The following decisions were established during Phase 0:
 18. ELR schema versions use semantic versioning: major for breaking changes, minor for backward-compatible additions, and patch for clarifications or fixes that do not change the structure.
 19. Readers must not silently reinterpret unsupported schema versions. Unsupported major versions produce an explicit incompatibility result; compatible minor and patch versions may be read according to declared feature support, and unknown optional fields should be preserved when possible.
 20. Readers and writers preserve unknown fields when round-tripping a document, without treating those fields as understood or usable data.
+21. Grammatical feature vocabularies use standardized core names with extensible namespaced extensions; every feature declares a value type, and unknown feature names are preserved without being interpreted.
 
 ## 3. Top-level structure
 
@@ -236,6 +237,8 @@ FEATURE
 Feature ownership matters. Tense or aspect may be associated with a predicate or clause according to the analyzer's analysis; number may belong to a noun phrase or mention; modality belongs to the relevant predicate or clause. Do not place every feature at sentence level by default.
 
 The feature system must be able to preserve information that the current CBit formatter does not support.
+
+**Decision:** The feature vocabulary has standardized core names (for example, `TENSE`, `ASPECT`, `NUMBER`, and `MODALITY`) and permits extensions. Extension names must be distinguishable from core names, preferably through an explicit namespace or prefix. Every feature declares its value type so consumers can validate its shape without guessing. Unknown feature names and values are preserved, but are not interpreted or used by implementations that do not support them.
 
 ## 5. Statuses and uncertainty
 
