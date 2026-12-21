@@ -2028,13 +2028,14 @@ class SemanticCore:
     ) -> tuple[Derivation, ...]:
         """Remove engine-managed outputs, optionally limited to one engine owner.
 
-        Rule names are not globally unique ownership identifiers, but they
-        safely narrow cleanup within a specific engine owner. When
-        engine_owner_id is supplied, derivations from other engines and legacy
-        ownerless derivations are preserved. An empty rule_names tuple retains
-        the historical all-rules behavior for the selected owner.
+        A run rebuilds the selected owner's outputs from the supplied rule set,
+        so cleanup removes all of that owner's derivations in the selected
+        context. Rule names are retained as an API-compatibility argument, but
+        are not an ownership boundary: filtering by the newly supplied names
+        would leave stale outputs from omitted rules behind. When an owner is
+        supplied, other engines' and legacy ownerless derivations are preserved.
         """
-        selected_rule_names = set(rule_names)
+        del rule_names
         removed = tuple(
             item
             for item in self._derivations.values()
@@ -2042,10 +2043,6 @@ class SemanticCore:
             and (
                 engine_owner_id is None
                 or item.engine_owner_id == engine_owner_id
-            )
-            and (
-                not selected_rule_names
-                or item.rule in selected_rule_names
             )
             and (
                 context_scope is None
