@@ -84,7 +84,7 @@ ELR_DOCUMENT
   raw_analysis_reference
 ```
 
-This is a conceptual hierarchy, not a finalized serialization schema. The exact field names and wire format remain open.
+This is a conceptual hierarchy, not a finalized serialization schema. **Decision:** JSON is the chosen serialized/wire format for ELR documents. Exact field names and required/optional field definitions remain open.
 
 ### 3.1 Document
 
@@ -387,7 +387,17 @@ Input: "Zor picked up a box. He carried it outside."
 
 If the analyzer resolves "He" and "it", the corresponding mentions may share references with "Zor" and "a box". If either reference is unresolved, preserve the mention and mark it unresolved rather than guessing.
 
-## 12. Open design questions
+## 12. Serialization format
+
+**Decision:** ELR documents will be serialized as JSON.
+
+JSON is the interchange and storage format, not a reasoning model and not a constraint on the internal implementation language. Python implementations may use dataclasses or other typed internal objects, provided they serialize to and validate against the agreed JSON contract.
+
+The eventual contract should define a JSON Schema (or equivalent machine-checkable schema) so required fields, types, enums, references, and structural constraints can be validated consistently. The schema version must be explicit so future ELR evolution can be handled deliberately.
+
+**Still open:** exact JSON property names, schema versioning policy, compatibility rules, and whether the canonical schema will target a specific JSON Schema draft.
+
+## 13. Open design questions
 
 These items are intentionally not settled by the current decisions:
 
@@ -404,7 +414,7 @@ These items are intentionally not settled by the current decisions:
 
 These questions should be resolved explicitly before implementation relies on a particular choice.
 
-## 13. Definition of done for the ELR contract
+## 14. Definition of done for the ELR contract
 
 The contract is ready for implementation when:
 
