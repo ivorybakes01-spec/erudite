@@ -71,6 +71,33 @@ class AcquisitionQuantityReasonerTests(unittest.TestCase):
             amount_evidence_id=amount_evidence.id,
         )
 
+    def _add_acquisition(self, amount_value, description, starting_state=None):
+        event = self.core.create_event(
+            "ACQUIRE",
+            (Argument("AGENT", self.owner.id), Argument("ITEM_KIND", self.apples.id)),
+        )
+        def claim(predicate, content):
+            proposition = self.core.create_proposition(
+                predicate, (Argument("EVENT", event.id),),
+                polarity=Polarity.POSITIVE, scope=Scope.INDIVIDUAL,
+                quantification=Quantification.NONE,
+            )
+            evidence = self.core.create_evidence(
+                proposition.id, EvidenceStance.SUPPORTS, "user", 1.0, content=content
+            )
+            return proposition, evidence
+        occurred, occurred_evidence = claim("OCCURRED", description+" occurred")
+        succeeded, succeeded_evidence = claim("SUCCEEDED", description+" succeeded")
+        amount, amount_evidence = claim("ACQUISITION_AMOUNT", description)
+        self.core.record_quantity_measurement(amount.id, amount_evidence.id, amount_value, "ITEMS")
+        return self.core.record_acquisition_transition(
+            starting_state=starting_state or self.starting_state,
+            event_id=event.id,
+            occurrence_proposition_id=occurred.id, occurrence_evidence_id=occurred_evidence.id,
+            success_proposition_id=succeeded.id, success_evidence_id=succeeded_evidence.id,
+            amount_proposition_id=amount.id, amount_evidence_id=amount_evidence.id,
+        )
+
     def test_successful_acquisition_adds_to_starting_quantity(self):
         result = AcquisitionQuantityReasoner(self.core).evaluate(self.transition)
         self.assertEqual(str(result.value), "7")
@@ -130,6 +157,36 @@ class AcquisitionQuantityReasonerTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(len(self.core.derived_quantity_states()), 1)
         self.assertEqual(len(self.core.derivations_for(first.conclusion_proposition_id)), 1)
+
+    def test_chained_acquisitions_use_prior_derived_state(self):
+        first = AcquisitionQuantityReasoner(self.core).derive(self.transition)
+        second_transition = self._add_acquisition(2, "Two more apples acquired", first)
+        second = AcquisitionQuantityReasoner(self.core).derive(second_transition)
+        self.assertEqual(str(first.value), "7")
+        self.assertEqual(str(second.value), "9")
+        self.assertTrue(first.verify(self.core))
+        self.assertTrue(second.verify(self.core))
+        self.assertEqual(second.transition.starting_derived_state_id, first.id)
+
+    def test_chained_quantity_snapshot_round_trip(self):
+        first = AcquisitionQuantityReasoner(self.core).derive(self.transition)
+        second_transition = self._add_acquisition(2, "Two more apples acquired", first)
+        AcquisitionQuantityReasoner(self.core).derive(second_transition)
+        restored = SemanticCore.from_dict(self.core.to_dict())
+        states = restored.derived_quantity_states()
+        self.assertEqual([str(item.value) for item in states], ["7", "9"])
+        self.assertTrue(all(item.verify(restored) for item in states))
+
+    def test_chained_state_fails_when_earlier_acquisition_is_challenged(self):
+        first = AcquisitionQuantityReasoner(self.core).derive(self.transition)
+        second_transition = self._add_acquisition(2, "Two more apples acquired", first)
+        second = AcquisitionQuantityReasoner(self.core).derive(second_transition)
+        self.core.create_evidence(
+            self.transition.success_proposition_id,
+            EvidenceStance.CHALLENGES, "contrary source", 1.0,
+        )
+        self.assertFalse(first.verify(self.core))
+        self.assertFalse(second.verify(self.core))
 
     def test_derived_quantity_state_survives_snapshot_round_trip(self):
         derived = AcquisitionQuantityReasoner(self.core).derive(self.transition)
