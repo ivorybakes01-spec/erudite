@@ -10,7 +10,7 @@ from decimal import Decimal, InvalidOperation
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from eru.knowledge.core.semantic_core import ConceptId, EvidenceId, PropositionId
+    from eru.knowledge.core.semantic_core import ConceptId, EventId, EvidenceId, PropositionId
 
 
 @dataclass(frozen=True)
@@ -37,3 +37,22 @@ class QuantityState:
             raise ValueError("quantity state unit must not be empty")
         object.__setattr__(self, "value", value)
         object.__setattr__(self, "unit", self.unit.strip().upper())
+
+
+
+@dataclass(frozen=True)
+class QuantityTransition:
+    """Evidence-linked acquisition candidate; it does not calculate a new state."""
+
+    owner_id: ConceptId
+    item_kind_id: ConceptId
+    starting_proposition_id: PropositionId
+    starting_evidence_id: EvidenceId
+    event_id: EventId
+    occurrence_proposition_id: PropositionId
+    occurrence_evidence_id: EvidenceId
+    success_proposition_id: PropositionId
+    success_evidence_id: EvidenceId
+    amount_proposition_id: PropositionId
+    amount_evidence_id: EvidenceId
+
