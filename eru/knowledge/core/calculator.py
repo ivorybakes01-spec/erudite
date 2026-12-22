@@ -14,6 +14,36 @@ _MAX_ABSOLUTE_EXPONENT = 1_000
 
 
 @dataclass(frozen=True)
+class CalculationStep:
+    """One independently checkable arithmetic operation."""
+
+    operator: str
+    operands: tuple[Decimal, ...]
+    result: Decimal
+
+
+@dataclass(frozen=True)
+class CalculationTrace:
+    """An arithmetic result together with its ordered operation trace."""
+
+    expression: str
+    variables: tuple[tuple[str, Decimal], ...]
+    steps: tuple[CalculationStep, ...]
+    result: Decimal
+
+    def verify(self) -> bool:
+        """Replay every recorded operation and check the final result."""
+        for step in self.steps:
+            try:
+                expected = _apply_operator(step.operator, step.operands)
+            except ValueError:
+                return False
+            if expected != step.result:
+                return False
+        return True
+
+
+@dataclass(frozen=True)
 class Calculation:
     """A reproducible arithmetic result with its original expression."""
 
@@ -31,12 +61,27 @@ class Calculator:
     ) -> Decimal:
         return calculate(expression, variables)
 
+    def evaluate_with_trace(
+        self,
+        expression: str,
+        variables: Mapping[str, Decimal | int | float | str] | None = None,
+    ) -> CalculationTrace:
+        return calculate_with_trace(expression, variables)
+
 
 def calculate(
     expression: str,
     variables: Mapping[str, Decimal | int | float | str] | None = None,
 ) -> Decimal:
-    """Calculate an arithmetic expression using explicitly supplied variables.
+    """Calculate arithmetic using explicitly supplied variables."""
+    return calculate_with_trace(expression, variables).result
+
+
+def calculate_with_trace(
+    expression: str,
+    variables: Mapping[str, Decimal | int | float | str] | None = None,
+) -> CalculationTrace:
+    """Evaluate arithmetic and retain each operation in evaluation order.
 
     Supported syntax: numeric literals, named variables, parentheses, unary
     signs, addition, subtraction, multiplication, division, and integer powers.
@@ -81,6 +126,8 @@ def calculate(
             continue
         raise ValueError(f"unsupported arithmetic syntax: {type(node).__name__}")
 
+    steps: list[CalculationStep] = []
+
     def visit(node: ast.AST) -> Decimal:
         if isinstance(node, ast.Expression):
             return visit(node.body)
@@ -93,34 +140,73 @@ def calculate(
                 raise ValueError(f"no value was provided for {node.id}") from error
         if isinstance(node, ast.UnaryOp):
             value = visit(node.operand)
-            return value if isinstance(node.op, ast.UAdd) else -value
+            operator = "+" if isinstance(node.op, ast.UAdd) else "-"
+            result = _apply_operator(operator, (value,))
+            steps.append(CalculationStep(operator, (value,), result))
+            return result
         if isinstance(node, ast.BinOp):
             left, right = visit(node.left), visit(node.right)
-            with localcontext() as context:
-                context.prec = 50
-                if isinstance(node.op, ast.Add):
-                    result = left + right
-                elif isinstance(node.op, ast.Sub):
-                    result = left - right
-                elif isinstance(node.op, ast.Mult):
-                    result = left * right
-                elif isinstance(node.op, ast.Div):
-                    result = left / right
-                else:
-                    if right != right.to_integral_value() or abs(right) > _MAX_POWER:
-                        raise ValueError("powers must be integers from -100 to 100")
-                    result = left ** int(right)
-            if not result.is_finite() or abs(result.adjusted()) > _MAX_ABSOLUTE_EXPONENT:
-                raise ValueError("calculation result is outside the supported range")
+            if isinstance(node.op, ast.Add):
+                operator = "+"
+            elif isinstance(node.op, ast.Sub):
+                operator = "-"
+            elif isinstance(node.op, ast.Mult):
+                operator = "*"
+            elif isinstance(node.op, ast.Div):
+                operator = "/"
+            else:
+                operator = "**"
+            result = _apply_operator(operator, (left, right))
+            steps.append(CalculationStep(operator, (left, right), result))
             return result
         raise ValueError(f"unsupported arithmetic syntax: {type(node).__name__}")
 
     try:
         with localcontext() as context:
             context.prec = 50
-            return visit(tree)
+            result = visit(tree)
     except (DecimalException, InvalidOperation, OverflowError, ZeroDivisionError) as error:
         raise ValueError("expression could not be evaluated") from error
+
+    trace = CalculationTrace(
+        expression,
+        tuple(sorted(values.items())),
+        tuple(steps),
+        result,
+    )
+    if not trace.verify():
+        raise ArithmeticError("calculation trace failed internal verification")
+    return trace
+
+
+def _apply_operator(operator: str, operands: tuple[Decimal, ...]) -> Decimal:
+    with localcontext() as context:
+        context.prec = 50
+        if operator == "+" and len(operands) == 1:
+            result = operands[0]
+        elif operator == "-" and len(operands) == 1:
+            result = -operands[0]
+        elif len(operands) == 2:
+            left, right = operands
+            if operator == "+":
+                result = left + right
+            elif operator == "-":
+                result = left - right
+            elif operator == "*":
+                result = left * right
+            elif operator == "/":
+                result = left / right
+            elif operator == "**":
+                if right != right.to_integral_value() or abs(right) > _MAX_POWER:
+                    raise ValueError("powers must be integers from -100 to 100")
+                result = left ** int(right)
+            else:
+                raise ValueError("unsupported arithmetic operator")
+        else:
+            raise ValueError("invalid arithmetic operation")
+    if not result.is_finite() or abs(result.adjusted()) > _MAX_ABSOLUTE_EXPONENT:
+        raise ValueError("calculation result is outside the supported range")
+    return result
 
 
 def _decimal(value: object, label: str) -> Decimal:
