@@ -185,6 +185,7 @@
       "required": [
         "interpretation_id",
         "clauses",
+        "lexical_items",
         "entity_mentions",
         "relationships",
         "fragments",
@@ -243,6 +244,13 @@
           "items": {
             "$ref": "#/$defs/provenance"
           }
+        },
+        "lexical_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lexicalItem"
+          },
+          "description": "Individual lexical items identified in this interpretation, distinct from larger entity mentions. No semantic definition or unknown-status judgment is implied."
         }
       }
     },
@@ -1370,6 +1378,55 @@
           "description": "For UNDIRECTED relationships, endpoint order carries no semantic meaning."
         }
       ]
+    },
+    "lexicalItem": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "lexical_item_id",
+        "surface_form",
+        "source_spans"
+      ],
+      "properties": {
+        "lexical_item_id": {
+          "$ref": "#/$defs/id"
+        },
+        "surface_form": {
+          "type": "string"
+        },
+        "lemma": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_spans": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "part_of_speech": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "analyzer_lexical_identity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "extraction_status": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      },
+      "description": "A source-grounded lexical item. Preserve the form and available linguistic analysis; do not require the translator to label it semantically unknown or invent a meaning."
     }
   }
 }
