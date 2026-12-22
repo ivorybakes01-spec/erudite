@@ -74,6 +74,7 @@ The following decisions were established during Phase 0:
 32. The translator preserves sentence-level structures and document-level connections without contextually resolving pronouns. Pronouns remain explicit mentions with unresolved reference slots unless the analyzer directly supplies a linguistic resolution. Contextual pronoun resolution and evaluation of competing referents belong to the reasoning system. The formatter must preserve unresolved pronouns in CBit-compatible form where possible and report any representational limitation rather than inventing an identity or silently dropping the mention.
 33. Linguistic analysis status and CBit formatting status are separate dimensions. Analysis records whether the analyzer/adapter produced a complete, partial, or failed linguistic analysis. Formatting records whether the ELR content was fully represented in CBits, only partly represented, or could not be represented faithfully. A formatting limitation must not be reported as an analysis failure, and a successful analysis does not guarantee that every ELR structure is representable in CBits. Input that is linguistically unfinished remains explicitly unfinished; the translator must not complete it or invent omitted content.
 34. Cross-sentence linguistic connections are represented at document scope using the same typed relationship and relationship-group mechanisms used within sentence interpretations. Preserve sentence records independently; document-level relationships may connect supported objects across sentences when the analyzer supplies linguistic evidence for the connection. Do not create a separate cross-sentence relationship system, resolve pronouns contextually, or infer causation from sentence order or temporal sequence. The exact serialized fields for document-level relationships remain part of JSON schema work.
+35. Every supported language is analyzed by a language-specific analyzer and adapter, but all adapters produce the same parser-independent ELR contract. Language-specific grammar and parser details remain inside the analyzer/adapter boundary; they must not create incompatible language-specific ELR formats or leak parser-specific structures into core ELR. The shared CBit formatter consumes ELR regardless of source language and formats only what the existing CBit architecture can faithfully represent. Language-specific distinctions that cannot be normalized without loss must be preserved as typed, namespaced ELR features or structures, not silently discarded or forced into an inaccurate common category. Translation remains linguistic analysis and formatting only; it does not perform reasoning or truth evaluation.
 
 ## 3. Top-level structure
 
@@ -368,7 +369,9 @@ Evidence may include source spans, source text, analyzer relation identifiers, o
 
 ## 8. Analyzer adapter and raw output
 
-The analyzer is replaceable. Each language-specific analyzer must be isolated behind an adapter that converts its output into the common ELR model.
+The analyzer is replaceable. Each language-specific analyzer must be isolated behind an adapter that converts its output into the same common ELR model. English, German, Japanese, and any future supported languages must not define incompatible ELR variants. Each adapter handles the linguistic analysis and parser-specific details of its own language, then maps supported findings into the shared parser-independent contract. The shared CBit formatter consumes that ELR without depending on which language or analyzer produced it.
+
+A language-independent contract does not require pretending that all languages express grammar in identical ways. Language-specific distinctions must be retained in appropriate ELR structures or typed, namespaced features when they cannot be mapped losslessly to a core feature. An adapter must not silently discard such distinctions or force them into an inaccurate category. If a distinction cannot be represented by the current ELR contract, the adapter must preserve the available source/provenance and report the limitation for contract evolution.
 
 The adapter may understand parser-specific concepts, but parser-specific types must not leak into the core ELR contract. Analyzer lexical IDs, raw handles, parser scores, and native relation labels belong in optional provenance fields or an external raw-analysis record.
 
@@ -517,6 +520,7 @@ The eventual contract should define a JSON Schema (or equivalent machine-checkab
 These items are intentionally not settled by the current decisions:
 
 - Exact serialized schema and required/optional field definitions.
+- Detailed rules and extension mechanisms for preserving language-specific grammatical distinctions in the shared ELR without introducing incompatible language-specific variants.
 - Normalized-text and token alignment details beyond the canonical source offsets.
 - Controlled vocabularies for clause types, relationship types, grammatical features, and statuses.
 - Exact serialized fields and validation rules for multiword predicate components, construction identities, and discontinuous source spans.
