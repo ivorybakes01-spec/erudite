@@ -3,10 +3,7 @@ from __future__ import annotations
 import unittest
 
 from eru.knowledge.core.hypotheses import HypothesisRegistry, HypothesisStatus
-from eru.knowledge.core.quantity_pattern_discoverer import (
-    QuantityPatternDiscoverer,
-    QuantityChangeDirection,
-)
+from eru.knowledge.core.quantity_pattern_discoverer import QuantityPatternDiscoverer
 from eru.knowledge.core.semantic_core import (
     Argument,
     EvidenceStance,
@@ -128,25 +125,11 @@ class QuantityPatternDiscovererTests(unittest.TestCase):
 
     def test_reused_occurrence_evidence_does_not_count_as_independent_examples(self):
         first, evidence = self._record(5)
-        second_event = self.core.create_event(
-            "SHIFT",
-            (
-                Argument("AGENT", self.owner.id),
-                Argument("ITEM_KIND", self.items.id),
-            ),
-        )
         after_state = self._quantity_state(7, "another after measurement")
-        occurred = self.core.create_proposition(
-            "OCCURRED",
-            (Argument("EVENT", second_event.id),),
-            polarity=Polarity.POSITIVE,
-            scope=Scope.INDIVIDUAL,
-            quantification=Quantification.NONE,
-        )
         # Reusing evidence for a different occurrence proposition is invalid,
         # so create a second observation of the same original event instead.
         original_event = self.core.get_event(first.event_id)
-        duplicate = self.core.record_quantity_change_observation(
+        self.core.record_quantity_change_observation(
             before_state=self.before_state,
             after_state=after_state,
             event_id=original_event.id,
