@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from eru.knowledge.core.structured_data import StructuredData
 from eru.knowledge.core.quantity_units import unit_definition
-from eru.knowledge.core.quantity_state import DerivedQuantityState, QuantityState, QuantityTransition
+from eru.knowledge.core.quantity_state import DerivedQuantityState, QuantityChangeObservation, QuantityState, QuantityTransition
 
 
 ConceptId = NewType("ConceptId", str)
@@ -908,6 +908,7 @@ class SemanticCore:
             tuple[ConceptId, ConceptId, PropositionId, EvidenceId], QuantityState
         ] = {}
         self._quantity_transitions: dict[tuple[object, ...], QuantityTransition] = {}
+        self._quantity_change_observations: dict[str, QuantityChangeObservation] = {}
         self._derived_quantity_states: dict[tuple[object, ...], DerivedQuantityState] = {}
         self._spatial_positions: dict[
             tuple[PropositionId, EvidenceId], SpatialPosition
@@ -1375,7 +1376,7 @@ class SemanticCore:
     def to_dict(self) -> dict[str, object]:
         """Serialize this core as a typed, reference-preserving snapshot."""
         return {
-            "format_version": 8,
+            "format_version": 9,
             "promotion_policy": {
                 "allowed_actors": list(self._promotion_policy.allowed_actors),
                 "allowed_authorities": list(self._promotion_policy.allowed_authorities),
@@ -1446,6 +1447,21 @@ class SemanticCore:
                     "evidence_id": str(item.evidence_id),
                 }
                 for item in self._quantity_states.values()
+            ],
+            "quantity_change_observations": [
+                {
+                    "id": item.id,
+                    "owner_id": str(item.owner_id),
+                    "item_kind_id": str(item.item_kind_id),
+                    "event_id": str(item.event_id),
+                    "before_proposition_id": str(item.before_proposition_id),
+                    "before_evidence_id": str(item.before_evidence_id),
+                    "after_proposition_id": str(item.after_proposition_id),
+                    "after_evidence_id": str(item.after_evidence_id),
+                    "occurrence_proposition_id": str(item.occurrence_proposition_id),
+                    "occurrence_evidence_id": str(item.occurrence_evidence_id),
+                }
+                for item in self._quantity_change_observations.values()
             ],
             "quantity_transitions": [
                 {
@@ -1581,7 +1597,7 @@ class SemanticCore:
     def from_dict(cls, payload: dict[str, object]) -> SemanticCore:
         """Restore a semantic-core snapshot, including nested proposition refs."""
         version = payload.get("format_version")
-        if version not in (1, 2, 3, 4, 5, 6, 7, 8):
+        if version not in (1, 2, 3, 4, 5, 6, 7, 8, 9):
             raise ValueError("unsupported SemanticCore snapshot format")
         core = cls()
 
@@ -1706,6 +1722,40 @@ class SemanticCore:
                 PropositionId(str(raw["proposition_id"])),
                 EvidenceId(str(raw["evidence_id"])),
             )
+        for raw in cls._snapshot_dict_list(payload, "quantity_change_observations"):
+            before = next(
+                (item for item in core.quantity_states()
+                 if item.proposition_id == PropositionId(str(raw["before_proposition_id"]))
+                 and item.evidence_id == EvidenceId(str(raw["before_evidence_id"]))),
+                None,
+            )
+            after = next(
+                (item for item in core.quantity_states()
+                 if item.proposition_id == PropositionId(str(raw["after_proposition_id"]))
+                 and item.evidence_id == EvidenceId(str(raw["after_evidence_id"]))),
+                None,
+            )
+            if before is None or after is None:
+                raise ValueError("snapshot quantity change observation has unresolved quantity states")
+            observation = core.record_quantity_change_observation(
+                before_state=before,
+                after_state=after,
+                event_id=EventId(str(raw["event_id"])),
+                occurrence_proposition_id=PropositionId(str(raw["occurrence_proposition_id"])),
+                occurrence_evidence_id=EvidenceId(str(raw["occurrence_evidence_id"])),
+            )
+            core._quantity_change_observations.pop(observation.id)
+            restored = QuantityChangeObservation(
+                str(raw["id"]), observation.owner_id, observation.item_kind_id,
+                observation.event_id, observation.before_proposition_id,
+                observation.before_evidence_id, observation.after_proposition_id,
+                observation.after_evidence_id, observation.occurrence_proposition_id,
+                observation.occurrence_evidence_id,
+            )
+            if restored.id in core._quantity_change_observations:
+                raise ValueError("snapshot contains duplicate quantity change observation IDs")
+            core._quantity_change_observations[restored.id] = restored
+
         for raw in cls._snapshot_dict_list(payload, "quantity_transitions"):
             if raw.get("starting_derived_state_id") is not None:
                 continue
@@ -2136,6 +2186,52 @@ class SemanticCore:
 
     def quantity_states(self) -> tuple[QuantityState, ...]:
         return tuple(self._quantity_states.values())
+
+    def record_quantity_change_observation(
+        self,
+        *,
+        before_state: QuantityState,
+        after_state: QuantityState,
+        event_id: EventId,
+        occurrence_proposition_id: PropositionId,
+        occurrence_evidence_id: EvidenceId,
+    ) -> QuantityChangeObservation:
+        """Retain an observed event-linked quantity change without inferring its cause."""
+        if before_state not in self._quantity_states.values():
+            raise ValueError("before quantity state is not registered in this core")
+        if after_state not in self._quantity_states.values():
+            raise ValueError("after quantity state is not registered in this core")
+        if (before_state.owner_id, before_state.item_kind_id) != (
+            after_state.owner_id, after_state.item_kind_id
+        ):
+            raise ValueError("before and after quantity states must describe the same owner and item kind")
+        event = self.get_event(event_id)
+        if event is None:
+            raise KeyError(f"unknown event ID: {event_id}")
+        event_referents = {item.referent for item in event.roles}
+        if before_state.owner_id not in event_referents or before_state.item_kind_id not in event_referents:
+            raise ValueError("event must reference the observed owner and item kind")
+        proposition = self._require_proposition(occurrence_proposition_id)
+        if proposition.predicate.strip().upper() != "OCCURRED":
+            raise ValueError("quantity change observation requires an OCCURRED proposition")
+        if proposition.polarity is not Polarity.POSITIVE:
+            raise ValueError("OCCURRED proposition must have positive polarity")
+        if proposition.referent_for_role("EVENT") != event_id:
+            raise ValueError("OCCURRED proposition must reference the observed event")
+        self._require_supporting_evidence(occurrence_proposition_id, occurrence_evidence_id)
+        if self.assessment_for(occurrence_proposition_id) is not PropositionAssessment.SUPPORTED:
+            raise ValueError("event occurrence must be unconflicted and supported")
+        observation = QuantityChangeObservation(
+            _new_id(), before_state.owner_id, before_state.item_kind_id, event_id,
+            before_state.proposition_id, before_state.evidence_id,
+            after_state.proposition_id, after_state.evidence_id,
+            occurrence_proposition_id, occurrence_evidence_id,
+        )
+        self._quantity_change_observations[observation.id] = observation
+        return observation
+
+    def quantity_change_observations(self) -> tuple[QuantityChangeObservation, ...]:
+        return tuple(self._quantity_change_observations.values())
 
     def record_acquisition_transition(
         self,
