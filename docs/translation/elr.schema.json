@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://erudite.example/schemas/elr-0.1.0.schema.json",
+  "$id": "urn:erudite:elr:schema:0.1.0",
   "title": "Eru Linguistic Representation (ELR) Document",
   "description": "Draft machine-checkable structural schema for parser-independent ELR. This schema validates shape and local types; cross-reference integrity and linguistic constraints require a separate semantic validator.",
   "type": "object",
