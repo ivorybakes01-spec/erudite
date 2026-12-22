@@ -54,6 +54,7 @@ class QuantityTransition:
     success_evidence_id: EvidenceId
     amount_proposition_id: PropositionId
     amount_evidence_id: EvidenceId
+    starting_derived_state_id: str | None = None
 
 
 @dataclass(frozen=True)
