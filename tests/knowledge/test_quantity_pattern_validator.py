@@ -137,6 +137,22 @@ class QuantityPatternValidatorTests(unittest.TestCase):
         self.assertEqual(len(result.excluded_observations), 1)
         self.assertIn("overlaps", result.excluded_observations[0].reason)
 
+    def test_new_evidence_attached_by_later_discovery_is_not_validation(self):
+        hypothesis, _ = self._candidate()
+        later_observation, _, _, _ = self._record(6)
+
+        QuantityPatternDiscoverer(
+            self.core, self.hypotheses, minimum_examples=2
+        ).discover()
+
+        result = QuantityPatternValidator(self.core, self.hypotheses).validate(
+            hypothesis.id, (later_observation.id,)
+        )
+
+        self.assertEqual(result.independent_validation_count, 0)
+        self.assertEqual(len(result.excluded_observations), 1)
+        self.assertIn("overlaps", result.excluded_observations[0].reason)
+
     def test_nonmatching_signature_is_excluded(self):
         hypothesis, _ = self._candidate()
         different_action, _, _, _ = self._record(6, action="TRANSFER")
