@@ -175,6 +175,31 @@ class QuantityPatternDiscovererTests(unittest.TestCase):
         self.assertEqual(len(self.hypotheses.all()), 1)
         self.assertEqual(first.groups[0].hypotheses, second.groups[0].hypotheses)
 
+
+    def test_unchanged_quantity_is_a_distinct_observed_outcome(self):
+        self._record(3)
+        self._record(3)
+
+        group = QuantityPatternDiscoverer(
+            self.core, self.hypotheses, minimum_examples=2
+        ).discover().groups[0]
+
+        self.assertEqual(group.unchanged_count, 2)
+        self.assertEqual(group.increase_count, 0)
+        self.assertEqual(group.decrease_count, 0)
+        self.assertEqual(len(group.unchanged_observation_ids), 2)
+        self.assertEqual(len(group.hypotheses), 1)
+        self.assertIn("unchanged", group.hypotheses[0].interpretation)
+        self.assertEqual(group.hypotheses[0].status, HypothesisStatus.SUPPORTED)
+
+    def test_minimum_examples_must_be_an_integer_of_at_least_two(self):
+        for invalid in (True, 1, 2.5, "2"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "integer of at least 2"):
+                    QuantityPatternDiscoverer(
+                        self.core, self.hypotheses, minimum_examples=invalid
+                    )
+
     def test_different_event_actions_are_not_merged(self):
         self._record(5, action="SHIFT")
         self._record(8, action="TRANSFER")
