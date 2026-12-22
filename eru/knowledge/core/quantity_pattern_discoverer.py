@@ -44,6 +44,7 @@ class QuantityPatternGroup:
     signature: EventFeatureSignature
     context: str
     observation_ids: tuple[str, ...]
+    occurrence_evidence_ids: tuple[str, ...]
     increase_count: int
     decrease_count: int
     unchanged_count: int
@@ -288,6 +289,7 @@ class QuantityPatternDiscoverer:
             signature=signature,
             context=context,
             observation_ids=tuple(record.observation.id for record in records),
+            occurrence_evidence_ids=tuple(sorted(by_evidence)),
             increase_count=len(records_by_direction[QuantityChangeDirection.INCREASE]),
             decrease_count=len(records_by_direction[QuantityChangeDirection.DECREASE]),
             unchanged_count=len(records_by_direction[QuantityChangeDirection.UNCHANGED]),
