@@ -67,6 +67,10 @@ class RelationshipPattern:
     challenging_subject_ids: tuple[ConceptId, ...]
     ambiguous_subject_ids: tuple[ConceptId, ...]
     hypotheses: tuple[SemanticHypothesis, ...]
+    # Frozen boundary of the population and evidence considered at discovery time.
+    # Validation must not reuse these subjects or evidence records.
+    discovery_subject_ids: tuple[ConceptId, ...] = ()
+    discovery_evidence_ids: tuple[str, ...] = ()
 
     @property
     def independent_support_count(self) -> int:
@@ -235,6 +239,15 @@ class RelationshipPatternDiscoverer:
                         challenging,
                         tuple(sorted(ambiguous_subjects, key=str)),
                         (self.hypotheses.get(hypothesis.id),),
+                        tuple(sorted(antecedent_subjects, key=str)),
+                        tuple(sorted({
+                            evidence_id
+                            for subject_id in antecedent_subjects
+                            for signature in (antecedent, consequent)
+                            for observation in (by_subject[subject_id].get(signature),)
+                            if observation is not None
+                            for evidence_id in observation.evidence_ids
+                        })),
                     )
                 )
 
