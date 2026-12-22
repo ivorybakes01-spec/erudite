@@ -356,6 +356,16 @@ class QuantityStateTests(unittest.TestCase):
                 self.proposition.id, self.evidence.id,
             )
 
+    def test_quantity_state_rejects_negative_measurement(self):
+        self.core.record_quantity_measurement(
+            self.proposition.id, self.evidence.id, -1, "ITEMS"
+        )
+        with self.assertRaisesRegex(ValueError, "non-negative"):
+            self.core.record_quantity_state(
+                self.johnny.id, self.apple.id,
+                self.proposition.id, self.evidence.id,
+            )
+
     def test_quantity_state_requires_count_unit(self):
         self.core.record_quantity_measurement(
             self.proposition.id, self.evidence.id, 3, "KG"
