@@ -154,6 +154,7 @@ An interpretation is one coherent analysis of a sentence. Alternative interpreta
 An interpretation contains:
 
 - A flat collection of clauses.
+- Individual lexical items, preserved separately from larger entity mentions, with source spans and available grammatical analysis. Their presence does not require the translator to assign a semantic unknown-status judgment or invent a meaning.
 - Entity mentions and their reference links.
 - Explicit relationships between relevant structures.
 - Grammatical features attached at the appropriate scope.
