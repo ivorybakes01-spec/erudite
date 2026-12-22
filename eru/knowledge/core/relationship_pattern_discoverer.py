@@ -129,7 +129,9 @@ class RelationshipPatternDiscoverer:
             if not self._same_comparison_scope(antecedent, consequent):
                 continue
 
-            examples: list[tuple[ConceptId, Polarity, tuple[str, ...]]] = []
+            examples: list[
+                tuple[ConceptId, Polarity, tuple[str, ...], tuple[str, ...]]
+            ] = []
             antecedent_subjects = {
                 subject_id for subject_id, properties in by_subject.items()
                 if (item := properties.get(antecedent)) is not None
@@ -154,15 +156,20 @@ class RelationshipPatternDiscoverer:
                     continue
                 if second.polarity not in (Polarity.POSITIVE, Polarity.NEGATIVE):
                     continue
-                examples.append((subject_id, second.polarity, second.evidence_ids))
+                examples.append((
+                    subject_id,
+                    second.polarity,
+                    first.evidence_ids,
+                    second.evidence_ids,
+                ))
 
             for expected in (Polarity.POSITIVE, Polarity.NEGATIVE):
                 supporting = tuple(sorted(
-                    (subject for subject, polarity, _ in examples if polarity is expected),
+                    (subject for subject, polarity, _, _ in examples if polarity is expected),
                     key=str,
                 ))
                 challenging = tuple(sorted(
-                    (subject for subject, polarity, _ in examples if polarity is not expected),
+                    (subject for subject, polarity, _, _ in examples if polarity is not expected),
                     key=str,
                 ))
                 if len(supporting) < self.minimum_examples:
@@ -197,11 +204,22 @@ class RelationshipPatternDiscoverer:
                 )
 
                 example_by_subject = {
-                    subject: evidence_ids
-                    for subject, _, evidence_ids in examples
+                    subject: (antecedent_evidence_ids, consequent_evidence_ids)
+                    for subject, _, antecedent_evidence_ids, consequent_evidence_ids
+                    in examples
                 }
                 for subject_id in (*supporting, *challenging):
-                    for evidence_id in example_by_subject[subject_id]:
+                    antecedent_evidence_ids, consequent_evidence_ids = (
+                        example_by_subject[subject_id]
+                    )
+                    # Evidence for the antecedent establishes that the sample
+                    # meets the condition; consequent evidence supports or
+                    # challenges the proposed association.
+                    for evidence_id in antecedent_evidence_ids:
+                        self.hypotheses.attach_evidence(
+                            hypothesis.id, evidence_id, supports=True
+                        )
+                    for evidence_id in consequent_evidence_ids:
                         self.hypotheses.attach_evidence(
                             hypothesis.id,
                             evidence_id,
