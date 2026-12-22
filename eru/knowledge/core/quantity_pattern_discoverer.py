@@ -236,10 +236,6 @@ class QuantityPatternDiscoverer:
             if len(directions) == 1
         }
         hypotheses: list[SemanticHypothesis] = []
-        participant_text = ",".join(
-            f"{role}:{relationship}"
-            for role, relationship in signature.participant_structure
-        )
         target_id = _event_feature_target_id(signature)
 
         for direction in QuantityChangeDirection:
