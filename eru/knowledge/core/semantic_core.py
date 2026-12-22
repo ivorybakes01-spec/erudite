@@ -1919,7 +1919,7 @@ class SemanticCore:
         if definition.dimension != "count":
             raise ValueError("quantity state requires a count unit")
         if measurement.value < 0:
-            raise ValueError("quantity state must not be negative")
+            raise ValueError("quantity state value must be non-negative")
         state = QuantityState(
             owner_id,
             item_kind_id,
