@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import unittest
-from dataclasses import replace
 
 from eru.knowledge.core.hypotheses import HypothesisRegistry
 from eru.knowledge.core.quantity_pattern_discoverer import (
@@ -110,8 +109,8 @@ class QuantityPatternValidatorTests(unittest.TestCase):
         matching, _, _, _ = self._record(6)
         mismatch, _, _, _ = self._record(1)
 
-        result = QuantityPatternValidator(self.core).validate(
-            hypothesis, (matching.id, mismatch.id)
+        result = QuantityPatternValidator(self.core, self.hypotheses).validate(
+            hypothesis.id, (matching.id, mismatch.id)
         )
 
         self.assertEqual(result.expected_direction, QuantityChangeDirection.INCREASE)
@@ -128,8 +127,8 @@ class QuantityPatternValidatorTests(unittest.TestCase):
         hypothesis, discovery_observations = self._candidate()
         new_observation, _, _, _ = self._record(6)
 
-        result = QuantityPatternValidator(self.core).validate(
-            hypothesis,
+        result = QuantityPatternValidator(self.core, self.hypotheses).validate(
+            hypothesis.id,
             (discovery_observations[0].id, new_observation.id),
         )
 
@@ -142,8 +141,8 @@ class QuantityPatternValidatorTests(unittest.TestCase):
         hypothesis, _ = self._candidate()
         different_action, _, _, _ = self._record(6, action="TRANSFER")
 
-        result = QuantityPatternValidator(self.core).validate(
-            hypothesis, (different_action.id,)
+        result = QuantityPatternValidator(self.core, self.hypotheses).validate(
+            hypothesis.id, (different_action.id,)
         )
 
         self.assertEqual(result.cases, ())
@@ -157,8 +156,8 @@ class QuantityPatternValidatorTests(unittest.TestCase):
             original, evidence, event, occurred, 7
         )
 
-        result = QuantityPatternValidator(self.core).validate(
-            hypothesis, (original.id, duplicate.id)
+        result = QuantityPatternValidator(self.core, self.hypotheses).validate(
+            hypothesis.id, (original.id, duplicate.id)
         )
 
         self.assertEqual(result.independent_validation_count, 1)
@@ -172,8 +171,8 @@ class QuantityPatternValidatorTests(unittest.TestCase):
             original, evidence, event, occurred, 1
         )
 
-        result = QuantityPatternValidator(self.core).validate(
-            hypothesis, (original.id, conflicting.id)
+        result = QuantityPatternValidator(self.core, self.hypotheses).validate(
+            hypothesis.id, (original.id, conflicting.id)
         )
 
         self.assertEqual(result.independent_validation_count, 1)
@@ -186,18 +185,26 @@ class QuantityPatternValidatorTests(unittest.TestCase):
         observation, _, _, _ = self._record(6)
 
         with self.assertRaisesRegex(ValueError, "must be unique"):
-            QuantityPatternValidator(self.core).validate(
-                hypothesis, (observation.id, observation.id)
+            QuantityPatternValidator(self.core, self.hypotheses).validate(
+                hypothesis.id, (observation.id, observation.id)
             )
 
     def test_single_discovery_example_cannot_be_validated_as_a_pattern(self):
         hypothesis, _ = self._candidate()
-        one_example = replace(hypothesis, evidence=hypothesis.evidence[:1])
+        one_example = self.hypotheses.propose(
+            hypothesis.target_kind,
+            hypothesis.target_id,
+            hypothesis.interpretation,
+            context=hypothesis.context,
+        )
+        self.hypotheses.attach_evidence(
+            one_example.id, hypothesis.evidence[0].evidence_id, supports=True
+        )
         observation, _, _, _ = self._record(6)
 
         with self.assertRaisesRegex(ValueError, "at least two independent"):
-            QuantityPatternValidator(self.core).validate(
-                one_example, (observation.id,)
+            QuantityPatternValidator(self.core, self.hypotheses).validate(
+                one_example.id, (observation.id,)
             )
 
 
