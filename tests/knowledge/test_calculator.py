@@ -1,7 +1,11 @@
 import unittest
 from decimal import Decimal
 
-from eru.knowledge.core.calculator import Calculator, calculate
+from eru.knowledge.core.calculator import (
+    Calculator,
+    calculate,
+    calculate_with_trace,
+)
 
 
 class CalculatorTests(unittest.TestCase):
@@ -20,18 +24,44 @@ class CalculatorTests(unittest.TestCase):
             with self.subTest(expression=expression):
                 self.assertEqual(calculate(expression), Decimal(expected))
 
-    def test_explicit_variables(self):
+    def test_explicit_generic_variables(self):
         self.assertEqual(
-            Calculator().evaluate("starting + acquired", {
-                "starting": 3,
-                "acquired": Decimal("4"),
+            Calculator().evaluate("x + y", {
+                "x": 3,
+                "y": Decimal("4"),
             }),
             Decimal("7"),
         )
 
     def test_missing_variables_are_not_invented(self):
         with self.assertRaisesRegex(ValueError, "no value was provided"):
-            calculate("starting + acquired", {"starting": 3})
+            calculate("x + y", {"x": 3})
+
+    def test_multi_operation_trace_preserves_evaluation_order(self):
+        trace = calculate_with_trace("(x + y) * z - w", {
+            "x": 3,
+            "y": 4,
+            "z": 2,
+            "w": 5,
+        })
+        self.assertEqual(trace.result, Decimal("9"))
+        self.assertEqual(
+            [(step.operator, step.result) for step in trace.steps],
+            [("+", Decimal("7")), ("*", Decimal("14")), ("-", Decimal("9"))],
+        )
+        self.assertTrue(trace.verify())
+
+    def test_trace_verification_detects_modified_step(self):
+        trace = calculate_with_trace("3 + 4 * 2")
+        first = trace.steps[0]
+        altered = type(first)(first.operator, first.operands, Decimal("999"))
+        corrupted = type(trace)(
+            trace.expression,
+            trace.variables,
+            (altered, *trace.steps[1:]),
+            trace.result,
+        )
+        self.assertFalse(corrupted.verify())
 
     def test_rejects_arbitrary_python(self):
         for expression in (
