@@ -2205,6 +2205,10 @@ class SemanticCore:
             after_state.owner_id, after_state.item_kind_id
         ):
             raise ValueError("before and after quantity states must describe the same owner and item kind")
+        for state in (before_state, after_state):
+            self._require_supporting_evidence(state.proposition_id, state.evidence_id)
+            if self.assessment_for(state.proposition_id) is not PropositionAssessment.SUPPORTED:
+                raise ValueError("before and after quantity states must be unconflicted and supported")
         event = self.get_event(event_id)
         if event is None:
             raise KeyError(f"unknown event ID: {event_id}")
