@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from dataclasses import replace
 
 from eru.knowledge.core.hypotheses import HypothesisRegistry
 from eru.knowledge.core.quantity_pattern_discoverer import (
@@ -187,6 +188,16 @@ class QuantityPatternValidatorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must be unique"):
             QuantityPatternValidator(self.core).validate(
                 hypothesis, (observation.id, observation.id)
+            )
+
+    def test_single_discovery_example_cannot_be_validated_as_a_pattern(self):
+        hypothesis, _ = self._candidate()
+        one_example = replace(hypothesis, evidence=hypothesis.evidence[:1])
+        observation, _, _, _ = self._record(6)
+
+        with self.assertRaisesRegex(ValueError, "at least two independent"):
+            QuantityPatternValidator(self.core).validate(
+                one_example, (observation.id,)
             )
 
 
