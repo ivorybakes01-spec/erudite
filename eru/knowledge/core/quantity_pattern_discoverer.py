@@ -240,10 +240,7 @@ class QuantityPatternDiscoverer:
             f"{role}:{relationship}"
             for role, relationship in signature.participant_structure
         )
-        target_id = (
-            f"action={signature.action};roles={','.join(signature.role_names)};"
-            f"participants={participant_text}"
-        )
+        target_id = _event_feature_target_id(signature)
 
         for direction in QuantityChangeDirection:
             supporting_ids = {
@@ -314,3 +311,15 @@ class QuantityPatternDiscoverer:
             hypotheses=tuple(hypotheses),
             conflicting_evidence_ids=conflicting_ids,
         )
+
+
+
+def _event_feature_target_id(signature: EventFeatureSignature) -> str:
+    participant_text = ",".join(
+        f"{role}:{relationship}"
+        for role, relationship in signature.participant_structure
+    )
+    return (
+        f"action={signature.action};roles={','.join(signature.role_names)};"
+        f"participants={participant_text}"
+    )
