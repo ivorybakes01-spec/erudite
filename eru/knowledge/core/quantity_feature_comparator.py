@@ -32,6 +32,9 @@ class QuantityFeatureOutcome:
     increase_count: int
     decrease_count: int
     unchanged_count: int
+    independent_increase_count: int
+    independent_decrease_count: int
+    independent_unchanged_count: int
     independent_example_count: int
     conflicting_evidence_ids: tuple[str, ...]
 
@@ -168,6 +171,10 @@ class QuantityFeatureComparator:
             for evidence_id, directions in by_evidence.items()
             if len(directions) == 1
         }
+        independent_counts = {
+            direction: sum(value is direction for value in independent.values())
+            for direction in _QuantityDirection
+        }
         return QuantityFeatureOutcome(
             feature=feature,
             value=value,
@@ -175,6 +182,9 @@ class QuantityFeatureComparator:
             increase_count=counts[_QuantityDirection.INCREASE],
             decrease_count=counts[_QuantityDirection.DECREASE],
             unchanged_count=counts[_QuantityDirection.UNCHANGED],
+            independent_increase_count=independent_counts[_QuantityDirection.INCREASE],
+            independent_decrease_count=independent_counts[_QuantityDirection.DECREASE],
+            independent_unchanged_count=independent_counts[_QuantityDirection.UNCHANGED],
             independent_example_count=len(independent),
             conflicting_evidence_ids=conflicts,
         )
