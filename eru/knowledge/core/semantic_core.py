@@ -907,6 +907,7 @@ class SemanticCore:
         self._quantity_states: dict[
             tuple[ConceptId, ConceptId, PropositionId, EvidenceId], QuantityState
         ] = {}
+        self._quantity_transitions: dict[tuple[object, ...], QuantityTransition] = {}
         self._spatial_positions: dict[
             tuple[PropositionId, EvidenceId], SpatialPosition
         ] = {}
