@@ -13,6 +13,8 @@ from typing import NewType
 from uuid import uuid4
 
 from eru.knowledge.core.structured_data import StructuredData
+from eru.knowledge.core.quantity_units import unit_definition
+from eru.knowledge.core.quantity_state import QuantityState
 
 
 ConceptId = NewType("ConceptId", str)
@@ -902,6 +904,9 @@ class SemanticCore:
         self._quantity_measurements: dict[
             tuple[PropositionId, EvidenceId], QuantityMeasurement
         ] = {}
+        self._quantity_states: dict[
+            tuple[ConceptId, ConceptId, PropositionId, EvidenceId], QuantityState
+        ] = {}
         self._spatial_positions: dict[
             tuple[PropositionId, EvidenceId], SpatialPosition
         ] = {}
@@ -1368,7 +1373,7 @@ class SemanticCore:
     def to_dict(self) -> dict[str, object]:
         """Serialize this core as a typed, reference-preserving snapshot."""
         return {
-            "format_version": 5,
+            "format_version": 6,
             "promotion_policy": {
                 "allowed_actors": list(self._promotion_policy.allowed_actors),
                 "allowed_authorities": list(self._promotion_policy.allowed_authorities),
@@ -1430,6 +1435,15 @@ class SemanticCore:
                     "unit": item.unit,
                 }
                 for item in self._quantity_measurements.values()
+            ],
+            "quantity_states": [
+                {
+                    "owner_id": str(item.owner_id),
+                    "item_kind_id": str(item.item_kind_id),
+                    "proposition_id": str(item.proposition_id),
+                    "evidence_id": str(item.evidence_id),
+                }
+                for item in self._quantity_states.values()
             ],
             "spatial_positions": [
                 {
@@ -1519,7 +1533,7 @@ class SemanticCore:
     def from_dict(cls, payload: dict[str, object]) -> SemanticCore:
         """Restore a semantic-core snapshot, including nested proposition refs."""
         version = payload.get("format_version")
-        if version not in (1, 2, 3, 4, 5):
+        if version not in (1, 2, 3, 4, 5, 6):
             raise ValueError("unsupported SemanticCore snapshot format")
         core = cls()
 
@@ -1636,6 +1650,13 @@ class SemanticCore:
                 EvidenceId(str(raw["evidence_id"])),
                 str(raw["value"]),
                 str(raw["unit"]),
+            )
+        for raw in cls._snapshot_dict_list(payload, "quantity_states"):
+            core.record_quantity_state(
+                ConceptId(str(raw["owner_id"])),
+                ConceptId(str(raw["item_kind_id"])),
+                PropositionId(str(raw["proposition_id"])),
+                EvidenceId(str(raw["evidence_id"])),
             )
         for raw in cls._snapshot_dict_list(payload, "spatial_positions"):
             coordinates = raw.get("coordinates")
@@ -1880,6 +1901,54 @@ class SemanticCore:
 
     def quantity_measurements(self) -> tuple[QuantityMeasurement, ...]:
         return tuple(self._quantity_measurements.values())
+
+    def record_quantity_state(
+        self,
+        owner_id: ConceptId,
+        item_kind_id: ConceptId,
+        proposition_id: PropositionId,
+        evidence_id: EvidenceId,
+    ) -> QuantityState:
+        """Record an observed owner/item quantity backed by matching evidence."""
+        self._require_concept(owner_id)
+        self._require_concept(item_kind_id)
+        measurement = self._quantity_measurements.get((proposition_id, evidence_id))
+        if measurement is None:
+            raise ValueError("quantity state requires a matching quantity measurement")
+        definition = unit_definition(measurement.unit)
+        if definition.dimension != "count":
+            raise ValueError("quantity state requires a count unit")
+        if measurement.value < 0:
+            raise ValueError("quantity state must not be negative")
+        state = QuantityState(
+            owner_id,
+            item_kind_id,
+            proposition_id,
+            evidence_id,
+            measurement.value,
+            measurement.unit,
+        )
+        key = (owner_id, item_kind_id, proposition_id, evidence_id)
+        existing = self._quantity_states.get(key)
+        if existing is not None and existing != state:
+            raise ValueError("evidence already has a different quantity state")
+        self._quantity_states[key] = state
+        return state
+
+    def quantity_states_for(
+        self,
+        owner_id: ConceptId,
+        item_kind_id: ConceptId,
+    ) -> tuple[QuantityState, ...]:
+        self._require_concept(owner_id)
+        self._require_concept(item_kind_id)
+        return tuple(
+            item for item in self._quantity_states.values()
+            if item.owner_id == owner_id and item.item_kind_id == item_kind_id
+        )
+
+    def quantity_states(self) -> tuple[QuantityState, ...]:
+        return tuple(self._quantity_states.values())
 
     def record_spatial_position(
         self,
