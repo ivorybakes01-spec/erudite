@@ -67,20 +67,20 @@ class QuantityFeatureComparatorTests(unittest.TestCase):
         )
         return observation, occurrence_evidence, event, occurred
 
-    def _outcome(self, result, feature, value):
+    def _find_feature_outcome(self, result, feature, value):
         return next(
             item for item in result.outcomes
             if item.feature == feature and item.value == value
         )
 
-    def test_action_feature_reports_mixed_outcomes_without_merging_actions(self):
+    def test_action_feature_reports_mixed_find_feature_outcomes_without_merging_actions(self):
         self._record(5, action="SHIFT")
         self._record(1, action="SHIFT")
         self._record(8, action="TRANSFER")
 
         result = QuantityFeatureComparator(self.core).compare()
-        shift = self._outcome(result, "event.action", "shift")
-        transfer = self._outcome(result, "event.action", "transfer")
+        shift = self._find_feature_outcome(result, "event.action", "shift")
+        transfer = self._find_feature_outcome(result, "event.action", "transfer")
 
         self.assertEqual((shift.increase_count, shift.decrease_count), (1, 1))
         self.assertEqual(shift.independent_example_count, 2)
@@ -98,10 +98,10 @@ class QuantityFeatureComparatorTests(unittest.TestCase):
         ))
 
         result = QuantityFeatureComparator(self.core).compare()
-        owner_agent = self._outcome(
+        owner_agent = self._find_feature_outcome(
             result, "event.participant:agent", "QUANTITY_OWNER"
         )
-        item_agent = self._outcome(
+        item_agent = self._find_feature_outcome(
             result, "event.participant:agent", "ITEM_KIND"
         )
 
@@ -122,7 +122,7 @@ class QuantityFeatureComparatorTests(unittest.TestCase):
         )
 
         result = QuantityFeatureComparator(self.core).compare()
-        action = self._outcome(result, "event.action", "shift")
+        action = self._find_feature_outcome(result, "event.action", "shift")
         self.assertEqual(len(action.observation_ids), 2)
         self.assertEqual(action.increase_count, 2)
         self.assertEqual(action.independent_example_count, 1)
@@ -140,7 +140,7 @@ class QuantityFeatureComparatorTests(unittest.TestCase):
         )
 
         result = QuantityFeatureComparator(self.core).compare()
-        action = self._outcome(result, "event.action", "shift")
+        action = self._find_feature_outcome(result, "event.action", "shift")
         self.assertEqual(action.independent_example_count, 0)
         self.assertEqual(action.independent_increase_count, 0)
         self.assertEqual(action.independent_decrease_count, 0)
