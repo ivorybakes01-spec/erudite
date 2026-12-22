@@ -51,7 +51,7 @@ class QuantityFeatureComparisonResult:
 @dataclass(frozen=True)
 class _Record:
     observation: QuantityChangeObservation
-    direction: QuantityChangeDirection
+    direction: _QuantityDirection
     occurrence_evidence_id: str
 
 
@@ -150,8 +150,8 @@ class QuantityFeatureComparator:
     def _summarize(
         feature: str, value: str, records: list[_Record]
     ) -> QuantityFeatureOutcome:
-        by_evidence: dict[str, set[QuantityChangeDirection]] = {}
-        counts = {direction: 0 for direction in QuantityChangeDirection}
+        by_evidence: dict[str, set[_QuantityDirection]] = {}
+        counts = {direction: 0 for direction in _QuantityDirection}
         for record in records:
             counts[record.direction] += 1
             by_evidence.setdefault(record.occurrence_evidence_id, set()).add(
@@ -172,9 +172,9 @@ class QuantityFeatureComparator:
             feature=feature,
             value=value,
             observation_ids=tuple(record.observation.id for record in records),
-            increase_count=counts[QuantityChangeDirection.INCREASE],
-            decrease_count=counts[QuantityChangeDirection.DECREASE],
-            unchanged_count=counts[QuantityChangeDirection.UNCHANGED],
+            increase_count=counts[_QuantityDirection.INCREASE],
+            decrease_count=counts[_QuantityDirection.DECREASE],
+            unchanged_count=counts[_QuantityDirection.UNCHANGED],
             independent_example_count=len(independent),
             conflicting_evidence_ids=conflicts,
         )
