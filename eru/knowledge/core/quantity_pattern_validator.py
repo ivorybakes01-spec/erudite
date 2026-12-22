@@ -12,6 +12,7 @@ from enum import Enum
 from typing import Iterable
 
 from eru.knowledge.core.hypotheses import (
+    HypothesisRegistry,
     HypothesisStatus,
     SemanticHypothesis,
 )
@@ -84,12 +85,7 @@ class QuantityPatternValidator:
 
     def __init__(self, core: SemanticCore) -> None:
         self.core = core
-        self._discoverer = QuantityPatternDiscoverer(
-            core,
-            # The validator never calls discover(); this registry is only
-            # needed to reuse the discoverer's exact signature/context logic.
-            _NoHypothesisRegistry(),
-        )
+        self._discoverer = QuantityPatternDiscoverer(core, HypothesisRegistry())
         self._difference_reasoner = QuantityDifferenceReasoner(core)
 
     def validate(
@@ -242,9 +238,3 @@ class QuantityPatternValidator:
             return QuantityChangeDirection.DECREASE
         return QuantityChangeDirection.UNCHANGED
 
-
-class _NoHypothesisRegistry:
-    """Minimal placeholder; signature extraction does not access the registry."""
-
-    def all(self):
-        return ()
