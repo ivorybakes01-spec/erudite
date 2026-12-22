@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from eru.knowledge.core.structured_data import StructuredData
 from eru.knowledge.core.quantity_units import unit_definition
-from eru.knowledge.core.quantity_state import QuantityState, QuantityTransition
+from eru.knowledge.core.quantity_state import DerivedQuantityState, QuantityState, QuantityTransition
 
 
 ConceptId = NewType("ConceptId", str)
@@ -908,6 +908,7 @@ class SemanticCore:
             tuple[ConceptId, ConceptId, PropositionId, EvidenceId], QuantityState
         ] = {}
         self._quantity_transitions: dict[tuple[object, ...], QuantityTransition] = {}
+        self._derived_quantity_states: dict[tuple[object, ...], DerivedQuantityState] = {}
         self._spatial_positions: dict[
             tuple[PropositionId, EvidenceId], SpatialPosition
         ] = {}
@@ -1374,7 +1375,7 @@ class SemanticCore:
     def to_dict(self) -> dict[str, object]:
         """Serialize this core as a typed, reference-preserving snapshot."""
         return {
-            "format_version": 7,
+            "format_version": 8,
             "promotion_policy": {
                 "allowed_actors": list(self._promotion_policy.allowed_actors),
                 "allowed_authorities": list(self._promotion_policy.allowed_authorities),
@@ -1459,6 +1460,36 @@ class SemanticCore:
                     "amount_evidence_id": str(item.amount_evidence_id),
                 }
                 for item in self._quantity_transitions.values()
+            ],
+            "derived_quantity_states": [
+                {
+                    "id": item.id,
+                    "owner_id": str(item.owner_id),
+                    "item_kind_id": str(item.item_kind_id),
+                    "starting_proposition_id": str(item.transition.starting_proposition_id),
+                    "starting_evidence_id": str(item.transition.starting_evidence_id),
+                    "event_id": str(item.transition.event_id),
+                    "occurrence_proposition_id": str(item.transition.occurrence_proposition_id),
+                    "occurrence_evidence_id": str(item.transition.occurrence_evidence_id),
+                    "success_proposition_id": str(item.transition.success_proposition_id),
+                    "success_evidence_id": str(item.transition.success_evidence_id),
+                    "amount_proposition_id": str(item.transition.amount_proposition_id),
+                    "amount_evidence_id": str(item.transition.amount_evidence_id),
+                    "value": str(item.value),
+                    "unit": item.unit,
+                    "conclusion_proposition_id": str(item.conclusion_proposition_id),
+                    "derivation_id": str(item.derivation_id),
+                    "trace": {
+                        "expression": item.trace.expression,
+                        "variables": [[name, str(value)] for name, value in item.trace.variables],
+                        "steps": [
+                            {"operator": step.operator, "operands": [str(value) for value in step.operands], "result": str(step.result)}
+                            for step in item.trace.steps
+                        ],
+                        "result": str(item.trace.result),
+                    },
+                }
+                for item in self._derived_quantity_states.values()
             ],
             "spatial_positions": [
                 {
@@ -1548,7 +1579,7 @@ class SemanticCore:
     def from_dict(cls, payload: dict[str, object]) -> SemanticCore:
         """Restore a semantic-core snapshot, including nested proposition refs."""
         version = payload.get("format_version")
-        if version not in (1, 2, 3, 4, 5, 6, 7):
+        if version not in (1, 2, 3, 4, 5, 6, 7, 8):
             raise ValueError("unsupported SemanticCore snapshot format")
         core = cls()
 
@@ -1743,6 +1774,64 @@ class SemanticCore:
             if item.id in core._derivations:
                 raise ValueError(f"duplicate derivation ID: {item.id}")
             core._derivations[item.id] = item
+
+        for raw in cls._snapshot_dict_list(payload, "derived_quantity_states"):
+            from eru.knowledge.core.calculator import CalculationStep, CalculationTrace
+
+            transition = next(
+                (
+                    item for item in core.quantity_transitions()
+                    if item.starting_proposition_id == PropositionId(str(raw["starting_proposition_id"]))
+                    and item.starting_evidence_id == EvidenceId(str(raw["starting_evidence_id"]))
+                    and item.event_id == EventId(str(raw["event_id"]))
+                    and item.occurrence_proposition_id == PropositionId(str(raw["occurrence_proposition_id"]))
+                    and item.occurrence_evidence_id == EvidenceId(str(raw["occurrence_evidence_id"]))
+                    and item.success_proposition_id == PropositionId(str(raw["success_proposition_id"]))
+                    and item.success_evidence_id == EvidenceId(str(raw["success_evidence_id"]))
+                    and item.amount_proposition_id == PropositionId(str(raw["amount_proposition_id"]))
+                    and item.amount_evidence_id == EvidenceId(str(raw["amount_evidence_id"]))
+                ),
+                None,
+            )
+            if transition is None:
+                raise ValueError("snapshot derived quantity state has no acquisition transition")
+            trace_payload = raw.get("trace")
+            if not isinstance(trace_payload, dict):
+                raise TypeError("snapshot derived quantity trace must be an object")
+            variables = trace_payload.get("variables")
+            steps = trace_payload.get("steps")
+            if not isinstance(variables, list) or not isinstance(steps, list):
+                raise TypeError("snapshot derived quantity trace variables and steps must be lists")
+            trace = CalculationTrace(
+                str(trace_payload["expression"]),
+                tuple((str(item[0]), Decimal(str(item[1]))) for item in variables),
+                tuple(
+                    CalculationStep(
+                        str(item["operator"]),
+                        tuple(Decimal(str(value)) for value in item["operands"]),
+                        Decimal(str(item["result"])),
+                    )
+                    for item in steps
+                ),
+                Decimal(str(trace_payload["result"])),
+            )
+            state = DerivedQuantityState(
+                str(raw["id"]),
+                ConceptId(str(raw["owner_id"])),
+                ConceptId(str(raw["item_kind_id"])),
+                transition,
+                Decimal(str(raw["value"])),
+                str(raw["unit"]),
+                PropositionId(str(raw["conclusion_proposition_id"])),
+                DerivationId(str(raw["derivation_id"])),
+                trace,
+            )
+            key = core._quantity_transition_key(transition)
+            if key in core._derived_quantity_states:
+                raise ValueError("snapshot contains duplicate derived quantity states")
+            core._derived_quantity_states[key] = state
+            if not state.verify(core):
+                raise ValueError("snapshot derived quantity state failed proof verification")
 
         policy_payload = payload.get("promotion_policy")
         if policy_payload is not None:
@@ -2086,6 +2175,94 @@ class SemanticCore:
 
     def quantity_transitions(self) -> tuple[QuantityTransition, ...]:
         return tuple(self._quantity_transitions.values())
+
+    @staticmethod
+    def _quantity_transition_key(transition: QuantityTransition) -> tuple[object, ...]:
+        return (
+            transition.starting_proposition_id,
+            transition.starting_evidence_id,
+            transition.event_id,
+            transition.occurrence_proposition_id,
+            transition.occurrence_evidence_id,
+            transition.success_proposition_id,
+            transition.success_evidence_id,
+            transition.amount_proposition_id,
+            transition.amount_evidence_id,
+        )
+
+    def record_derived_quantity_state(self, result) -> DerivedQuantityState:
+        """Persist one verified acquisition result as an inferred quantity state."""
+        from eru.knowledge.core.acquisition_quantity_reasoner import AcquisitionQuantityReasoner
+
+        transition = result.transition
+        if transition not in self._quantity_transitions.values():
+            raise ValueError("derived quantity requires a registered acquisition transition")
+        verified = AcquisitionQuantityReasoner(self).evaluate(transition)
+        if (
+            verified.value != result.value
+            or verified.unit != result.unit
+            or verified.trace != result.trace
+        ):
+            raise ValueError("derived quantity result does not match verified acquisition arithmetic")
+
+        key = self._quantity_transition_key(transition)
+        existing = self._derived_quantity_states.get(key)
+        if existing is not None:
+            if not existing.verify(self):
+                raise ValueError("existing derived quantity state no longer verifies")
+            return existing
+
+        conclusion = self.create_proposition(
+            "HAS_QUANTITY",
+            (
+                Argument("SUBJECT", transition.owner_id),
+                Argument("OBJECT", transition.item_kind_id),
+            ),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            data=StructuredData("NUMBER", str(result.value)),
+        )
+        premises = (
+            transition.starting_proposition_id,
+            transition.amount_proposition_id,
+            transition.occurrence_proposition_id,
+            transition.success_proposition_id,
+        )
+        derivation = self.create_derivation(
+            conclusion.id,
+            "ACQUISITION_QUANTITY_ADDITION_V1",
+            premises,
+        )
+        state = DerivedQuantityState(
+            _new_id(),
+            transition.owner_id,
+            transition.item_kind_id,
+            transition,
+            result.value,
+            result.unit,
+            conclusion.id,
+            derivation.id,
+            result.trace,
+        )
+        self._derived_quantity_states[key] = state
+        if not state.verify(self):
+            del self._derived_quantity_states[key]
+            raise ArithmeticError("derived quantity state failed proof verification")
+        return state
+
+    def derived_quantity_states_for(
+        self, owner_id: ConceptId, item_kind_id: ConceptId
+    ) -> tuple[DerivedQuantityState, ...]:
+        self._require_concept(owner_id)
+        self._require_concept(item_kind_id)
+        return tuple(
+            item for item in self._derived_quantity_states.values()
+            if item.owner_id == owner_id and item.item_kind_id == item_kind_id
+        )
+
+    def derived_quantity_states(self) -> tuple[DerivedQuantityState, ...]:
+        return tuple(self._derived_quantity_states.values())
 
     def record_spatial_position(
         self,
