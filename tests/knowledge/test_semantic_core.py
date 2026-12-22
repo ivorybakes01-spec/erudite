@@ -415,6 +415,111 @@ class QuantityStateTests(unittest.TestCase):
         )
 
 
+    def _acquisition_fixture(self):
+        from eru.knowledge.core.semantic_core import EventId
+
+        self.core.record_quantity_measurement(
+            self.proposition.id, self.evidence.id, 3, "ITEMS"
+        )
+        starting = self.core.record_quantity_state(
+            self.johnny.id, self.apple.id, self.proposition.id, self.evidence.id
+        )
+        event = self.core.create_event(
+            "ACQUIRE",
+            (
+                Argument("AGENT", self.johnny.id),
+                Argument("ITEM_KIND", self.apple.id),
+            ),
+        )
+
+        def claim(predicate, content):
+            proposition = self.core.create_proposition(
+                predicate,
+                (Argument("EVENT", event.id),),
+                polarity=Polarity.POSITIVE,
+                scope=Scope.INDIVIDUAL,
+                quantification=Quantification.NONE,
+            )
+            evidence = self.core.create_evidence(
+                proposition.id, EvidenceStance.SUPPORTS, "user", 1.0,
+                content=content,
+            )
+            return proposition, evidence
+
+        occurred, occurred_evidence = claim("OCCURRED", "The acquisition occurred.")
+        succeeded, succeeded_evidence = claim("SUCCEEDED", "The acquisition succeeded.")
+        amount, amount_evidence = claim("ACQUISITION_AMOUNT", "Four apples were acquired.")
+        self.core.record_quantity_measurement(
+            amount.id, amount_evidence.id, 4, "ITEMS"
+        )
+        args = dict(
+            starting_state=starting,
+            event_id=event.id,
+            occurrence_proposition_id=occurred.id,
+            occurrence_evidence_id=occurred_evidence.id,
+            success_proposition_id=succeeded.id,
+            success_evidence_id=succeeded_evidence.id,
+            amount_proposition_id=amount.id,
+            amount_evidence_id=amount_evidence.id,
+        )
+        return starting, event, args
+
+    def test_successful_acquisition_transition_is_recorded_without_arithmetic(self):
+        starting, event, args = self._acquisition_fixture()
+
+        transition = self.core.record_acquisition_transition(**args)
+
+        self.assertEqual(transition.event_id, event.id)
+        self.assertEqual(transition.owner_id, self.johnny.id)
+        self.assertEqual(transition.item_kind_id, self.apple.id)
+        self.assertEqual(transition.starting_proposition_id, starting.proposition_id)
+        self.assertEqual(
+            self.core.quantity_states_for(self.johnny.id, self.apple.id),
+            (starting,),
+        )
+        self.assertEqual(len(self.core.quantity_transitions()), 1)
+
+    def test_acquisition_transition_rejects_wrong_owner(self):
+        _, _, args = self._acquisition_fixture()
+        other = self.core.create_concept(label="Carol")
+        event = self.core.create_event(
+            "ACQUIRE",
+            (
+                Argument("AGENT", other.id),
+                Argument("ITEM_KIND", self.apple.id),
+            ),
+        )
+        args["event_id"] = event.id
+
+        with self.assertRaisesRegex(ValueError, "agent must match"):
+            self.core.record_acquisition_transition(**args)
+
+    def test_acquisition_transition_rejects_conflicting_occurrence_evidence(self):
+        _, _, args = self._acquisition_fixture()
+        self.core.create_evidence(
+            args["occurrence_proposition_id"],
+            EvidenceStance.CHALLENGES,
+            "contrary source",
+            1.0,
+            content="The acquisition did not occur.",
+        )
+
+        with self.assertRaisesRegex(ValueError, "unconflicted and supported"):
+            self.core.record_acquisition_transition(**args)
+
+    def test_acquisition_transition_snapshot_round_trip(self):
+        _, _, args = self._acquisition_fixture()
+        transition = self.core.record_acquisition_transition(**args)
+
+        restored = SemanticCore.from_dict(self.core.to_dict())
+
+        self.assertEqual(restored.quantity_transitions(), (transition,))
+        self.assertEqual(
+            restored.quantity_states_for(self.johnny.id, self.apple.id)[0].value,
+            Decimal("3"),
+        )
+
+
 class DerivationAndEventTests(unittest.TestCase):
     def setUp(self):
         self.core = SemanticCore()
