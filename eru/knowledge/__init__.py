@@ -1,6 +1,10 @@
 """Canonical and graph-based knowledge representations."""
 
-from eru.knowledge.core.acquisition_quantity_reasoner import (\n    AcquisitionQuantityReasoner,\n    AcquisitionQuantityResult,\n)\nfrom eru.knowledge.core.arithmetic_reasoner import (
+from eru.knowledge.core.acquisition_quantity_reasoner import (
+    AcquisitionQuantityReasoner,
+    AcquisitionQuantityResult,
+)
+from eru.knowledge.core.arithmetic_reasoner import (
     ArithmeticEvaluation,
     ArithmeticInput,
     ArithmeticReasoner,
@@ -65,7 +69,9 @@ from eru.knowledge.core.triple_rules import (
     Variable,
 )
 
-__all__ = [\n    "AcquisitionQuantityReasoner",\n    "AcquisitionQuantityResult",
+__all__ = [
+    "AcquisitionQuantityReasoner",
+    "AcquisitionQuantityResult",
     "ArithmeticEvaluation",
     "ArithmeticInput",
     "ArithmeticReasoner",
