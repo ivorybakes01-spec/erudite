@@ -76,10 +76,12 @@ class QuantityPatternValidation:
 class QuantityPatternValidator:
     """Test a discovered association against explicitly selected new examples.
 
-    Every evidence ID already attached to the hypothesis (supporting or
-    challenging) is treated as discovery evidence. Validation observations
-    sharing any of those IDs are excluded. Repeated observation records that
-    share one validation occurrence ID count as one independent case.
+    The preferred call supplies the occurrence-evidence IDs captured by the
+    QuantityPatternGroup at discovery time. This freezes the discovery boundary
+    even if a later discovery pass adds evidence to the same hypothesis.
+    Without that snapshot, the validator conservatively treats all currently
+    attached hypothesis evidence as discovery evidence. Repeated observation
+    records sharing one validation occurrence ID count as one independent case.
     """
 
     def __init__(
@@ -94,6 +96,8 @@ class QuantityPatternValidator:
         self,
         hypothesis_id: str,
         validation_observation_ids: Iterable[str],
+        *,
+        discovery_evidence_ids: Iterable[str] | None = None,
     ) -> QuantityPatternValidation:
         hypothesis = self.hypotheses.get(hypothesis_id)
         if hypothesis.target_kind != "EVENT_QUANTITY_ASSOCIATION":
@@ -108,11 +112,19 @@ class QuantityPatternValidator:
         if len(requested_ids) != len(set(requested_ids)):
             raise ValueError("validation observation IDs must be unique")
 
-        discovery_ids = tuple(sorted({item.evidence_id for item in hypothesis.evidence}))
+        if discovery_evidence_ids is None:
+            discovery_ids = tuple(sorted({item.evidence_id for item in hypothesis.evidence}))
+        else:
+            supplied_discovery_ids = tuple(str(item) for item in discovery_evidence_ids)
+            if any(not item.strip() for item in supplied_discovery_ids):
+                raise ValueError("discovery evidence IDs must not be empty")
+            if len(supplied_discovery_ids) != len(set(supplied_discovery_ids)):
+                raise ValueError("discovery evidence IDs must be unique")
+            discovery_ids = tuple(sorted(supplied_discovery_ids))
         discovery_set = set(discovery_ids)
         support_ids = {
             item.evidence_id for item in hypothesis.evidence
-            if item.stance == "SUPPORTS"
+            if item.stance == "SUPPORTS" and item.evidence_id in discovery_set
         }
         if len(support_ids) < 2:
             raise ValueError(
