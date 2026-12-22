@@ -225,6 +225,71 @@ class AcquisitionQuantityReasonerTests(unittest.TestCase):
         self.assertFalse(derived.verify(self.core))
 
 
+    def _record_generic_quantity_change(self, after_value):
+        from eru.knowledge.core.quantity_difference_reasoner import QuantityDifferenceReasoner
+
+        after_prop = self.core.create_proposition(
+            "HAS_QUANTITY",
+            (Argument("SUBJECT", self.owner.id), Argument("OBJECT", self.apples.id)),
+            polarity=Polarity.POSITIVE, scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        after_evidence = self.core.create_evidence(
+            after_prop.id, EvidenceStance.SUPPORTS, "observer", 1.0
+        )
+        self.core.record_quantity_measurement(
+            after_prop.id, after_evidence.id, after_value, "ITEMS"
+        )
+        after_state = self.core.record_quantity_state(
+            self.owner.id, self.apples.id, after_prop.id, after_evidence.id
+        )
+        event = self.core.create_event(
+            "SOMETHING_HAPPENED",
+            (Argument("PARTICIPANT", self.owner.id), Argument("ITEM_KIND", self.apples.id)),
+        )
+        occurred = self.core.create_proposition(
+            "OCCURRED", (Argument("EVENT", event.id),),
+            polarity=Polarity.POSITIVE, scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        occurred_evidence = self.core.create_evidence(
+            occurred.id, EvidenceStance.SUPPORTS, "observer", 1.0
+        )
+        observation = self.core.record_quantity_change_observation(
+            before_state=self.starting_state,
+            after_state=after_state,
+            event_id=event.id,
+            occurrence_proposition_id=occurred.id,
+            occurrence_evidence_id=occurred_evidence.id,
+        )
+        return QuantityDifferenceReasoner(self.core), observation, occurred.id
+
+    def test_generic_quantity_difference_is_after_minus_before(self):
+        reasoner, observation, _ = self._record_generic_quantity_change(7)
+        result = reasoner.evaluate(observation)
+        self.assertEqual(str(result.before_value), "3")
+        self.assertEqual(str(result.after_value), "7")
+        self.assertEqual(str(result.difference), "4")
+        self.assertEqual(result.unit, "ITEMS")
+        self.assertEqual(result.trace.expression, "after - before")
+        self.assertTrue(result.verify(self.core))
+
+    def test_generic_quantity_difference_can_be_negative(self):
+        reasoner, observation, _ = self._record_generic_quantity_change(1)
+        result = reasoner.evaluate(observation)
+        self.assertEqual(str(result.difference), "-2")
+        self.assertTrue(result.verify(self.core))
+
+    def test_generic_quantity_difference_fails_if_evidence_is_challenged(self):
+        reasoner, observation, occurred_id = self._record_generic_quantity_change(7)
+        result = reasoner.evaluate(observation)
+        self.core.create_evidence(
+            occurred_id, EvidenceStance.CHALLENGES, "contrary source", 1.0
+        )
+        self.assertFalse(result.verify(self.core))
+        with self.assertRaisesRegex(ValueError, "occurrence evidence"):
+            reasoner.evaluate(observation)
+
     def test_generic_quantity_change_observation_records_before_and_after(self):
         from eru.knowledge.core.semantic_core import EventId
 
