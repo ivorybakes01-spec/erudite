@@ -27,6 +27,13 @@ from eru.knowledge.core.quantity_pattern_discoverer import (
     QuantityPatternDiscoverer,
     QuantityPatternGroup,
 )
+from eru.knowledge.core.quantity_pattern_validator import (
+    ExcludedValidationObservation,
+    QuantityPatternValidation,
+    QuantityPatternValidator,
+    QuantityValidationCase,
+    QuantityValidationStatus,
+)
 from eru.knowledge.core.arithmetic_reasoner import (
     ArithmeticEvaluation,
     ArithmeticInput,
@@ -107,6 +114,11 @@ __all__ = [
     "QuantityPatternDiscovery",
     "QuantityPatternDiscoverer",
     "QuantityPatternGroup",
+    "ExcludedValidationObservation",
+    "QuantityPatternValidation",
+    "QuantityPatternValidator",
+    "QuantityValidationCase",
+    "QuantityValidationStatus",
     "AcquisitionQuantityReasoner",
     "AcquisitionQuantityResult",
     "DerivedQuantityState",
