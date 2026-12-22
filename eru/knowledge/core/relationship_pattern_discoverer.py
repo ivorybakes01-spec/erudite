@@ -52,6 +52,8 @@ class PropertyObservation:
 class ExcludedPropertyProposition:
     proposition_id: PropositionId
     reason: str
+    subject_id: ConceptId | None = None
+    signature: PropertySignature | None = None
 
 
 @dataclass(frozen=True)
@@ -128,7 +130,21 @@ class RelationshipPatternDiscoverer:
                 continue
 
             examples: list[tuple[ConceptId, Polarity, tuple[str, ...]]] = []
-            ambiguous_subjects: list[ConceptId] = []
+            antecedent_subjects = {
+                subject_id for subject_id, properties in by_subject.items()
+                if (item := properties.get(antecedent)) is not None
+                and item.polarity is Polarity.POSITIVE
+            }
+            ambiguous_subjects = sorted(
+                {
+                    item.subject_id
+                    for item in excluded
+                    if item.subject_id in antecedent_subjects
+                    and item.signature == consequent
+                    and "opposing supported polarities" in item.reason
+                },
+                key=str,
+            )
             for subject_id, properties in by_subject.items():
                 first = properties.get(antecedent)
                 second = properties.get(consequent)
@@ -137,7 +153,6 @@ class RelationshipPatternDiscoverer:
                 if first.polarity is not Polarity.POSITIVE:
                     continue
                 if second.polarity not in (Polarity.POSITIVE, Polarity.NEGATIVE):
-                    ambiguous_subjects.append(subject_id)
                     continue
                 examples.append((subject_id, second.polarity, second.evidence_ids))
 
@@ -229,9 +244,16 @@ class RelationshipPatternDiscoverer:
             subject_id = proposition.arguments[0].referent
             if not self.core.has_concept(ConceptId(str(subject_id))):
                 continue
+            signature = PropertySignature(
+                " ".join(proposition.predicate.casefold().split()),
+                proposition.scope,
+                proposition.quantification,
+                proposition.context,
+            )
             if proposition.polarity not in (Polarity.POSITIVE, Polarity.NEGATIVE):
                 excluded.append(ExcludedPropertyProposition(
-                    proposition.id, "property polarity is unresolved"
+                    proposition.id, "property polarity is unresolved",
+                    ConceptId(str(subject_id)), signature,
                 ))
                 continue
 
@@ -244,21 +266,17 @@ class RelationshipPatternDiscoverer:
             )
             if not supporting:
                 excluded.append(ExcludedPropertyProposition(
-                    proposition.id, "no direct supporting evidence"
+                    proposition.id, "no direct supporting evidence",
+                    ConceptId(str(subject_id)), signature,
                 ))
                 continue
             if challenging or self.core.assessment_for(proposition.id) is not PropositionAssessment.SUPPORTED:
                 excluded.append(ExcludedPropertyProposition(
-                    proposition.id, "proposition is challenged or not supported"
+                    proposition.id, "proposition is challenged or not supported",
+                    ConceptId(str(subject_id)), signature,
                 ))
                 continue
 
-            signature = PropertySignature(
-                " ".join(proposition.predicate.casefold().split()),
-                proposition.scope,
-                proposition.quantification,
-                proposition.context,
-            )
             key = (ConceptId(str(subject_id)), signature, proposition.polarity)
             proposition_ids, evidence_ids = grouped.setdefault(key, ([], set()))
             proposition_ids.append(proposition.id)
@@ -300,6 +318,8 @@ class RelationshipPatternDiscoverer:
                 ExcludedPropertyProposition(
                     proposition_id,
                     "opposing supported polarities exist for this subject/property",
+                    subject,
+                    signature,
                 )
                 for proposition_id in proposition_ids
             )
