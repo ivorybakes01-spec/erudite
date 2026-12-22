@@ -5,6 +5,7 @@ from eru.knowledge.core.semantic_core import (
     Argument,
     EvidenceStance,
     Polarity,
+    PropositionAssessment,
     Quantification,
     Scope,
     SemanticCore,
@@ -92,6 +93,63 @@ class AcquisitionQuantityReasonerTests(unittest.TestCase):
         fake = replace(self.transition, event_id=type(self.transition.event_id)("missing"))
         with self.assertRaisesRegex(ValueError, "not registered"):
             AcquisitionQuantityReasoner(self.core).evaluate(fake)
+
+    def test_derive_persists_a_verifiable_quantity_state(self):
+        derived = AcquisitionQuantityReasoner(self.core).derive(self.transition)
+        self.assertEqual(str(derived.value), "7")
+        self.assertEqual(derived.unit, "ITEMS")
+        self.assertTrue(derived.verify(self.core))
+        self.assertEqual(
+            self.core.quantity_states_for(self.owner.id, self.apples.id),
+            (self.starting_state,),
+        )
+        self.assertEqual(
+            self.core.derived_quantity_states_for(self.owner.id, self.apples.id),
+            (derived,),
+        )
+        self.assertIs(
+            self.core.assessment_for(derived.conclusion_proposition_id),
+            PropositionAssessment.INFERRED,
+        )
+        derivation = self.core.get_derivation(derived.derivation_id)
+        self.assertEqual(derivation.rule, "ACQUISITION_QUANTITY_ADDITION_V1")
+        self.assertEqual(
+            derivation.premises,
+            (
+                self.transition.starting_proposition_id,
+                self.transition.amount_proposition_id,
+                self.transition.occurrence_proposition_id,
+                self.transition.success_proposition_id,
+            ),
+        )
+
+    def test_reapplying_same_transition_does_not_double_count(self):
+        reasoner = AcquisitionQuantityReasoner(self.core)
+        first = reasoner.derive(self.transition)
+        second = reasoner.derive(self.transition)
+        self.assertEqual(first, second)
+        self.assertEqual(len(self.core.derived_quantity_states()), 1)
+        self.assertEqual(len(self.core.derivations_for(first.conclusion_proposition_id)), 1)
+
+    def test_derived_quantity_state_survives_snapshot_round_trip(self):
+        derived = AcquisitionQuantityReasoner(self.core).derive(self.transition)
+        restored = SemanticCore.from_dict(self.core.to_dict())
+        restored_states = restored.derived_quantity_states()
+        self.assertEqual(len(restored_states), 1)
+        restored_state = restored_states[0]
+        self.assertEqual(restored_state.value, derived.value)
+        self.assertEqual(restored_state.unit, derived.unit)
+        self.assertTrue(restored_state.verify(restored))
+
+    def test_derived_state_verification_fails_after_success_is_challenged(self):
+        derived = AcquisitionQuantityReasoner(self.core).derive(self.transition)
+        self.core.create_evidence(
+            self.transition.success_proposition_id,
+            EvidenceStance.CHALLENGES,
+            "contrary source",
+            1.0,
+        )
+        self.assertFalse(derived.verify(self.core))
 
 
 if __name__ == "__main__":
