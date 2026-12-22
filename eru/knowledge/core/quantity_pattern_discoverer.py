@@ -47,6 +47,9 @@ class QuantityPatternGroup:
     decrease_count: int
     unchanged_count: int
     independent_example_count: int
+    increase_observation_ids: tuple[str, ...]
+    decrease_observation_ids: tuple[str, ...]
+    unchanged_observation_ids: tuple[str, ...]
     hypotheses: tuple[SemanticHypothesis, ...]
     conflicting_evidence_ids: tuple[str, ...] = ()
 
@@ -248,18 +251,11 @@ class QuantityPatternDiscoverer:
             for record in records:
                 if independent_ids.get(record.occurrence_evidence_id) is not record.direction:
                     continue
-                observation = record.observation
-                provenance_ids = (
-                    str(observation.before_evidence_id),
-                    str(observation.after_evidence_id),
+                self.hypotheses.attach_evidence(
+                    hypothesis.id,
                     record.occurrence_evidence_id,
+                    supports=record.direction is direction,
                 )
-                for evidence_id in provenance_ids:
-                    self.hypotheses.attach_evidence(
-                        hypothesis.id,
-                        evidence_id,
-                        supports=record.direction is direction,
-                    )
             hypotheses.append(self.hypotheses.get(hypothesis.id))
 
         return QuantityPatternGroup(
@@ -270,6 +266,18 @@ class QuantityPatternDiscoverer:
             decrease_count=len(records_by_direction[QuantityChangeDirection.DECREASE]),
             unchanged_count=len(records_by_direction[QuantityChangeDirection.UNCHANGED]),
             independent_example_count=len(independent_ids),
+            increase_observation_ids=tuple(
+                record.observation.id
+                for record in records_by_direction[QuantityChangeDirection.INCREASE]
+            ),
+            decrease_observation_ids=tuple(
+                record.observation.id
+                for record in records_by_direction[QuantityChangeDirection.DECREASE]
+            ),
+            unchanged_observation_ids=tuple(
+                record.observation.id
+                for record in records_by_direction[QuantityChangeDirection.UNCHANGED]
+            ),
             hypotheses=tuple(hypotheses),
             conflicting_evidence_ids=conflicting_ids,
         )
