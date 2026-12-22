@@ -84,6 +84,8 @@ class QuantityFeatureComparatorTests(unittest.TestCase):
 
         self.assertEqual((shift.increase_count, shift.decrease_count), (1, 1))
         self.assertEqual(shift.independent_example_count, 2)
+        self.assertEqual(shift.independent_increase_count, 1)
+        self.assertEqual(shift.independent_decrease_count, 1)
         self.assertEqual(transfer.increase_count, 1)
         self.assertEqual(transfer.independent_example_count, 1)
 
@@ -124,6 +126,7 @@ class QuantityFeatureComparatorTests(unittest.TestCase):
         self.assertEqual(len(action.observation_ids), 2)
         self.assertEqual(action.increase_count, 2)
         self.assertEqual(action.independent_example_count, 1)
+        self.assertEqual(action.independent_increase_count, 1)
 
     def test_conflicting_directions_for_same_occurrence_are_reported(self):
         first, evidence, event, occurred = self._record(5)
@@ -139,6 +142,8 @@ class QuantityFeatureComparatorTests(unittest.TestCase):
         result = QuantityFeatureComparator(self.core).compare()
         action = self._outcome(result, "event.action", "shift")
         self.assertEqual(action.independent_example_count, 0)
+        self.assertEqual(action.independent_increase_count, 0)
+        self.assertEqual(action.independent_decrease_count, 0)
         self.assertEqual(action.conflicting_evidence_ids, (str(evidence.id),))
 
     def test_comparison_does_not_create_or_promote_hypotheses(self):
