@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from eru.knowledge.core.calculator import CalculationTrace, calculate_with_trace
-from eru.knowledge.core.quantity_state import QuantityState, QuantityTransition
+from eru.knowledge.core.quantity_state import DerivedQuantityState, QuantityState, QuantityTransition
 from eru.knowledge.core.quantity_units import convert_value, unit_definition
 from eru.knowledge.core.semantic_core import (
     EvidenceStance,
@@ -25,7 +25,7 @@ class AcquisitionQuantityResult:
     """Calculated quantity with its validated transition and source references."""
 
     transition: QuantityTransition
-    starting_state: QuantityState
+    starting_state: QuantityState | DerivedQuantityState
     starting_value: Decimal
     acquired_value: Decimal
     unit: str
@@ -38,26 +38,30 @@ class AcquisitionQuantityResult:
     def verify(self, core: SemanticCore) -> bool:
         if self.transition not in core.quantity_transitions():
             return False
-        if self.starting_state not in core.quantity_states():
+        if isinstance(self.starting_state, DerivedQuantityState):
+            if self.starting_state not in core.derived_quantity_states() or not self.starting_state.verify(core):
+                return False
+        elif self.starting_state not in core.quantity_states():
             return False
         transition = self.transition
-        if (
-            self.starting_state.owner_id != transition.owner_id
-            or self.starting_state.item_kind_id != transition.item_kind_id
-            or self.starting_state.proposition_id != transition.starting_proposition_id
-            or self.starting_state.evidence_id != transition.starting_evidence_id
-        ):
+        if self.starting_state.owner_id != transition.owner_id or self.starting_state.item_kind_id != transition.item_kind_id:
             return False
+        if isinstance(self.starting_state, DerivedQuantityState):
+            if transition.starting_derived_state_id != self.starting_state.id or self.starting_state.conclusion_proposition_id != transition.starting_proposition_id:
+                return False
+            expected_start, starting_unit = self.starting_state.value, self.starting_state.unit
+        else:
+            if transition.starting_derived_state_id is not None or self.starting_state.proposition_id != transition.starting_proposition_id or self.starting_state.evidence_id != transition.starting_evidence_id:
+                return False
+            starting_measurement = _measurement(core, transition.starting_proposition_id, transition.starting_evidence_id)
+            if starting_measurement is None or not _supported(core, transition.starting_proposition_id, transition.starting_evidence_id):
+                return False
+            expected_start, starting_unit = starting_measurement.value, starting_measurement.unit
 
-        starting_measurement = _measurement(
-            core, transition.starting_proposition_id, transition.starting_evidence_id
-        )
         amount_measurement = _measurement(
             core, transition.amount_proposition_id, transition.amount_evidence_id
         )
-        if starting_measurement is None or amount_measurement is None:
-            return False
-        if not _supported(core, transition.starting_proposition_id, transition.starting_evidence_id):
+        if amount_measurement is None:
             return False
         if not _supported(core, transition.amount_proposition_id, transition.amount_evidence_id):
             return False
@@ -65,18 +69,17 @@ class AcquisitionQuantityResult:
             return False
         if not _supported(core, transition.success_proposition_id, transition.success_evidence_id):
             return False
-        if unit_definition(starting_measurement.unit).dimension != "count":
+        if unit_definition(starting_unit).dimension != "count":
             return False
         if unit_definition(amount_measurement.unit).dimension != "count":
             return False
 
         converted_amount = convert_value(
-            amount_measurement.value, amount_measurement.unit, starting_measurement.unit
+            amount_measurement.value, amount_measurement.unit, starting_unit
         )
-        expected_start = starting_measurement.value
         if self.starting_value != expected_start or self.acquired_value != converted_amount:
             return False
-        if self.unit != starting_measurement.unit:
+        if self.unit != starting_unit:
             return False
         if dict(self.trace.variables) != {
             "acquired": converted_amount,
@@ -95,29 +98,26 @@ class AcquisitionQuantityReasoner:
     def evaluate(self, transition: QuantityTransition) -> AcquisitionQuantityResult:
         if transition not in self.core.quantity_transitions():
             raise ValueError("acquisition transition is not registered in this core")
-        starting_state = next(
-            (
-                state for state in self.core.quantity_states()
-                if state.owner_id == transition.owner_id
-                and state.item_kind_id == transition.item_kind_id
-                and state.proposition_id == transition.starting_proposition_id
-                and state.evidence_id == transition.starting_evidence_id
-            ),
-            None,
-        )
-        if starting_state is None:
-            raise ValueError("acquisition transition has no registered starting quantity state")
+        if transition.starting_derived_state_id is not None:
+            starting_state = next((state for state in self.core.derived_quantity_states() if state.id == transition.starting_derived_state_id), None)
+            if starting_state is None or not starting_state.verify(self.core):
+                raise ValueError("acquisition transition has no valid starting derived quantity state")
+            if starting_state.conclusion_proposition_id != transition.starting_proposition_id:
+                raise ValueError("starting derived quantity proposition does not match transition")
+            starting_value, starting_unit = starting_state.value, starting_state.unit
+        else:
+            starting_state = next((state for state in self.core.quantity_states() if state.owner_id == transition.owner_id and state.item_kind_id == transition.item_kind_id and state.proposition_id == transition.starting_proposition_id and state.evidence_id == transition.starting_evidence_id), None)
+            if starting_state is None:
+                raise ValueError("acquisition transition has no registered starting quantity state")
+            starting = _measurement(self.core, transition.starting_proposition_id, transition.starting_evidence_id)
+            if starting is None or not _supported(self.core, transition.starting_proposition_id, transition.starting_evidence_id):
+                raise ValueError("starting observed quantity is no longer supported")
+            starting_value, starting_unit = starting.value, starting.unit
 
-        starting = _measurement(
-            self.core, transition.starting_proposition_id, transition.starting_evidence_id
-        )
-        amount = _measurement(
-            self.core, transition.amount_proposition_id, transition.amount_evidence_id
-        )
-        if starting is None or amount is None:
-            raise ValueError("acquisition transition is missing a source measurement")
+        amount = _measurement(self.core, transition.amount_proposition_id, transition.amount_evidence_id)
+        if amount is None:
+            raise ValueError("acquisition transition is missing its amount measurement")
         for proposition_id, evidence_id in (
-            (transition.starting_proposition_id, transition.starting_evidence_id),
             (transition.amount_proposition_id, transition.amount_evidence_id),
             (transition.occurrence_proposition_id, transition.occurrence_evidence_id),
             (transition.success_proposition_id, transition.success_evidence_id),
@@ -125,15 +125,15 @@ class AcquisitionQuantityReasoner:
             if not _supported(self.core, proposition_id, evidence_id):
                 raise ValueError("acquisition transition evidence is no longer unconflicted and supported")
 
-        if unit_definition(starting.unit).dimension != "count" or unit_definition(amount.unit).dimension != "count":
+        if unit_definition(starting_unit).dimension != "count" or unit_definition(amount.unit).dimension != "count":
             raise ValueError("acquisition addition requires compatible count units")
-        acquired_value = convert_value(amount.value, amount.unit, starting.unit)
+        acquired_value = convert_value(amount.value, amount.unit, starting_unit)
         trace = calculate_with_trace(
             "starting + acquired",
-            {"starting": starting.value, "acquired": acquired_value},
+            {"starting": starting_value, "acquired": acquired_value},
         )
         result = AcquisitionQuantityResult(
-            transition, starting_state, starting.value, acquired_value, starting.unit, trace
+            transition, starting_state, starting_value, acquired_value, starting_unit, trace
         )
         if not result.verify(self.core):
             raise ArithmeticError("acquisition quantity calculation failed verification")
