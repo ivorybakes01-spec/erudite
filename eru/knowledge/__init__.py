@@ -1,5 +1,10 @@
 """Canonical and graph-based knowledge representations."""
 
+from eru.knowledge.core.hypotheses import (
+    HypothesisRegistry,
+    HypothesisStatus,
+    SemanticHypothesis,
+)
 from eru.knowledge.core.acquisition_quantity_reasoner import (
     AcquisitionQuantityReasoner,
     AcquisitionQuantityResult,
@@ -119,6 +124,9 @@ __all__ = [
     "QuantityPatternValidator",
     "QuantityValidationCase",
     "QuantityValidationStatus",
+    "HypothesisRegistry",
+    "HypothesisStatus",
+    "SemanticHypothesis",
     "AcquisitionQuantityReasoner",
     "AcquisitionQuantityResult",
     "DerivedQuantityState",
