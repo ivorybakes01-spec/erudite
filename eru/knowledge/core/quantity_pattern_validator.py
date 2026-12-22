@@ -14,7 +14,6 @@ from typing import Iterable
 from eru.knowledge.core.hypotheses import (
     HypothesisRegistry,
     HypothesisStatus,
-    SemanticHypothesis,
 )
 from eru.knowledge.core.quantity_difference_reasoner import QuantityDifferenceReasoner
 from eru.knowledge.core.quantity_pattern_discoverer import (
