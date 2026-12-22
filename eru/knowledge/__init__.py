@@ -4,7 +4,29 @@ from eru.knowledge.core.acquisition_quantity_reasoner import (
     AcquisitionQuantityReasoner,
     AcquisitionQuantityResult,
 )
-from eru.knowledge.core.quantity_state import DerivedQuantityState
+from eru.knowledge.core.quantity_state import (
+    DerivedQuantityState,
+    QuantityChangeObservation,
+    QuantityState,
+)
+from eru.knowledge.core.quantity_difference_reasoner import (
+    QuantityDifferenceReasoner,
+    QuantityDifferenceResult,
+)
+from eru.knowledge.core.quantity_feature_comparator import (
+    ExcludedFeatureObservation,
+    QuantityFeatureComparator,
+    QuantityFeatureComparisonResult,
+    QuantityFeatureOutcome,
+)
+from eru.knowledge.core.quantity_pattern_discoverer import (
+    EventFeatureSignature,
+    ExcludedQuantityObservation,
+    QuantityChangeDirection,
+    QuantityPatternDiscovery,
+    QuantityPatternDiscoverer,
+    QuantityPatternGroup,
+)
 from eru.knowledge.core.arithmetic_reasoner import (
     ArithmeticEvaluation,
     ArithmeticInput,
@@ -71,6 +93,20 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "QuantityChangeObservation",
+    "QuantityState",
+    "QuantityDifferenceReasoner",
+    "QuantityDifferenceResult",
+    "ExcludedFeatureObservation",
+    "QuantityFeatureComparator",
+    "QuantityFeatureComparisonResult",
+    "QuantityFeatureOutcome",
+    "EventFeatureSignature",
+    "ExcludedQuantityObservation",
+    "QuantityChangeDirection",
+    "QuantityPatternDiscovery",
+    "QuantityPatternDiscoverer",
+    "QuantityPatternGroup",
     "AcquisitionQuantityReasoner",
     "AcquisitionQuantityResult",
     "DerivedQuantityState",
