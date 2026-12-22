@@ -40,6 +40,22 @@ class QuantityState:
 
 
 @dataclass(frozen=True)
+class QuantityChangeObservation:
+    """Evidence-backed before/after quantity observations around an event."""
+
+    id: str
+    owner_id: ConceptId
+    item_kind_id: ConceptId
+    event_id: EventId
+    before_proposition_id: PropositionId
+    before_evidence_id: EvidenceId
+    after_proposition_id: PropositionId
+    after_evidence_id: EvidenceId
+    occurrence_proposition_id: PropositionId
+    occurrence_evidence_id: EvidenceId
+
+
+@dataclass(frozen=True)
 class QuantityTransition:
     """Acquisition transition from an observed or previously derived quantity state."""
 
