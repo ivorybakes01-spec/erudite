@@ -416,8 +416,6 @@ class QuantityStateTests(unittest.TestCase):
 
 
     def _acquisition_fixture(self):
-        from eru.knowledge.core.semantic_core import EventId
-
         self.core.record_quantity_measurement(
             self.proposition.id, self.evidence.id, 3, "ITEMS"
         )
