@@ -9,11 +9,17 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
+from enum import Enum
 
 from eru.knowledge.core.quantity_difference_reasoner import QuantityDifferenceReasoner
-from eru.knowledge.core.quantity_pattern_discoverer import QuantityChangeDirection
 from eru.knowledge.core.quantity_state import QuantityChangeObservation
 from eru.knowledge.core.semantic_core import SemanticCore
+
+
+class _QuantityDirection(str, Enum):
+    INCREASE = "INCREASE"
+    DECREASE = "DECREASE"
+    UNCHANGED = "UNCHANGED"
 
 
 @dataclass(frozen=True)
@@ -84,11 +90,11 @@ class QuantityFeatureComparator:
     def _evaluate(self, observation: QuantityChangeObservation) -> _Record:
         result = self._difference_reasoner.evaluate(observation)
         direction = (
-            QuantityChangeDirection.INCREASE
+            _QuantityDirection.INCREASE
             if result.difference > Decimal(0)
-            else QuantityChangeDirection.DECREASE
+            else _QuantityDirection.DECREASE
             if result.difference < Decimal(0)
-            else QuantityChangeDirection.UNCHANGED
+            else _QuantityDirection.UNCHANGED
         )
         return _Record(
             observation,
