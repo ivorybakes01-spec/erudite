@@ -97,7 +97,7 @@ class ArithmeticReasonerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "mapping key"):
             ArithmeticReasoner(self.core).evaluate("x3 + 1", {"wrong": item})
 
-    def test_trace_verification_detects_changed_source_measurement(self):
+    def test_result_retains_verifiable_source_measurement(self):
         item = self.measured_input(3)
         result = ArithmeticReasoner(self.core).evaluate("x3 + 1", {"x3": item})
         self.assertTrue(result.verify(self.core))
