@@ -22,12 +22,14 @@ class QuantityPatternDiscovererTests(unittest.TestCase):
         self.items = self.core.create_concept(label="objects")
         self.before_state = self._quantity_state(3, "initial measurement")
 
-    def _quantity_state(self, value, source):
+    def _quantity_state(self, value, source, *, owner=None, items=None):
+        owner = owner or self.owner
+        items = items or self.items
         proposition = self.core.create_proposition(
             "HAS_QUANTITY",
             (
-                Argument("SUBJECT", self.owner.id),
-                Argument("OBJECT", self.items.id),
+                Argument("SUBJECT", owner.id),
+                Argument("OBJECT", items.id),
             ),
             polarity=Polarity.POSITIVE,
             scope=Scope.INDIVIDUAL,
@@ -40,21 +42,49 @@ class QuantityPatternDiscovererTests(unittest.TestCase):
             proposition.id, evidence.id, value, "ITEMS"
         )
         state = self.core.record_quantity_state(
-            self.owner.id, self.items.id, proposition.id, evidence.id
+            owner.id, items.id, proposition.id, evidence.id
         )
         return state
 
-    def _record(self, after_value, *, action="SHIFT", occurrence_evidence=None):
+    def _record(
+        self,
+        after_value,
+        *,
+        action="SHIFT",
+        occurrence_evidence=None,
+        owner=None,
+        items=None,
+        before_state=None,
+        role_layout=None,
+    ):
+        owner = owner or self.owner
+        items = items or self.items
+        before_state = before_state or self.before_state
         after_state = self._quantity_state(
-            after_value, f"after-measurement-{after_value}-{len(self.core.quantity_states())}"
+            after_value,
+            f"after-measurement-{after_value}-{len(self.core.quantity_states())}",
+            owner=owner,
+            items=items,
         )
-        event = self.core.create_event(
-            action,
-            (
-                Argument("AGENT", self.owner.id),
-                Argument("ITEM_KIND", self.items.id),
-            ),
+        role_layout = role_layout or (
+            ("AGENT", "OWNER"),
+            ("ITEM_KIND", "ITEM"),
         )
+        referents = {
+            "OWNER": owner.id,
+            "ITEM": items.id,
+        }
+        event_roles = []
+        for role_name, participant in role_layout:
+            if participant.startswith("OTHER:"):
+                label = participant.split(":", 1)[1]
+                if label not in referents:
+                    referents[label] = self.core.create_concept(label=label).id
+                referent = referents[label]
+            else:
+                referent = referents[participant]
+            event_roles.append(Argument(role_name, referent))
+        event = self.core.create_event(action, tuple(event_roles))
         occurred = self.core.create_proposition(
             "OCCURRED",
             (Argument("EVENT", event.id),),
@@ -70,7 +100,7 @@ class QuantityPatternDiscovererTests(unittest.TestCase):
                 1.0,
             )
         observation = self.core.record_quantity_change_observation(
-            before_state=self.before_state,
+            before_state=before_state,
             after_state=after_state,
             event_id=event.id,
             occurrence_proposition_id=occurred.id,
@@ -191,6 +221,87 @@ class QuantityPatternDiscovererTests(unittest.TestCase):
         self.assertEqual(len(group.hypotheses), 1)
         self.assertIn("unchanged", group.hypotheses[0].interpretation)
         self.assertEqual(group.hypotheses[0].status, HypothesisStatus.SUPPORTED)
+
+
+    def test_role_relationships_to_owner_and_item_kind_split_patterns(self):
+        self._record(5, role_layout=(
+            ("AGENT", "OWNER"),
+            ("ITEM_KIND", "ITEM"),
+        ))
+        self._record(8, role_layout=(
+            ("AGENT", "ITEM"),
+            ("ITEM_KIND", "OWNER"),
+        ))
+
+        result = QuantityPatternDiscoverer(
+            self.core, self.hypotheses, minimum_examples=2
+        ).discover()
+
+        self.assertEqual(len(result.groups), 2)
+        self.assertTrue(all(group.hypotheses == () for group in result.groups))
+        structures = {group.signature.participant_structure for group in result.groups}
+        self.assertEqual(
+            structures,
+            {
+                (("agent", "QUANTITY_OWNER"), ("item_kind", "ITEM_KIND")),
+                (("agent", "ITEM_KIND"), ("item_kind", "QUANTITY_OWNER")),
+            },
+        )
+
+    def test_different_entity_ids_with_same_participant_structure_share_pattern(self):
+        self._record(5)
+        other_owner = self.core.create_concept(label="another person")
+        other_items = self.core.create_concept(label="another item kind")
+        other_before = self._quantity_state(
+            3, "other initial measurement", owner=other_owner, items=other_items
+        )
+        self._record(
+            5,
+            owner=other_owner,
+            items=other_items,
+            before_state=other_before,
+        )
+
+        result = QuantityPatternDiscoverer(
+            self.core, self.hypotheses, minimum_examples=2
+        ).discover()
+
+        self.assertEqual(len(result.groups), 1)
+        self.assertEqual(result.groups[0].independent_example_count, 2)
+        self.assertEqual(len(result.groups[0].hypotheses), 1)
+
+    def test_shared_other_participant_relationship_is_part_of_pattern(self):
+        shared_other = (
+            ("AGENT", "OWNER"),
+            ("ITEM_KIND", "ITEM"),
+            ("SOURCE", "OTHER:third-party"),
+            ("DESTINATION", "OTHER:third-party"),
+        )
+        distinct_others = (
+            ("AGENT", "OWNER"),
+            ("ITEM_KIND", "ITEM"),
+            ("SOURCE", "OTHER:source"),
+            ("DESTINATION", "OTHER:destination"),
+        )
+        self._record(5, role_layout=shared_other)
+        self._record(8, role_layout=distinct_others)
+
+        result = QuantityPatternDiscoverer(
+            self.core, self.hypotheses, minimum_examples=2
+        ).discover()
+
+        self.assertEqual(len(result.groups), 2)
+        structures = {group.signature.participant_structure for group in result.groups}
+        self.assertIn(
+            (("agent", "QUANTITY_OWNER"), ("destination", "OTHER_0"),
+             ("item_kind", "ITEM_KIND"), ("source", "OTHER_0")),
+            structures,
+        )
+        self.assertIn(
+            (("agent", "QUANTITY_OWNER"), ("destination", "OTHER_1"),
+             ("item_kind", "ITEM_KIND"), ("source", "OTHER_0")),
+            structures,
+        )
 
     def test_minimum_examples_must_be_an_integer_of_at_least_two(self):
         for invalid in (True, 1, 2.5, "2"):
