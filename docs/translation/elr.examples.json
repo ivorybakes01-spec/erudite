@@ -95,6 +95,31 @@
                   "adapter_id": "example-adapter",
                   "analyzer_version": "0.1"
                 }
+              ],
+              "lexical_items": [
+                {
+                  "lexical_item_id": "S1-L1",
+                  "surface_form": "dax",
+                  "lemma": null,
+                  "source_spans": [
+                    {
+                      "start": 4,
+                      "end": 7,
+                      "coordinate_system": "unicode_codepoint"
+                    }
+                  ],
+                  "part_of_speech": {
+                    "name": "NOUN"
+                  },
+                  "extraction_status": "IDENTIFIED",
+                  "provenance": [
+                    {
+                      "analyzer_id": "example-analyzer",
+                      "adapter_id": "example-adapter",
+                      "analyzer_version": "0.1"
+                    }
+                  ]
+                }
               ]
             }
           ]
@@ -266,7 +291,8 @@
                   "adapter_id": "example-adapter",
                   "analyzer_version": "0.1"
                 }
-              ]
+              ],
+              "lexical_items": []
             },
             {
               "interpretation_id": "S2-I2-ATTACH-NP",
@@ -377,7 +403,8 @@
                   "adapter_id": "example-adapter",
                   "analyzer_version": "0.1"
                 }
-              ]
+              ],
+              "lexical_items": []
             }
           ]
         },
@@ -547,7 +574,8 @@
                   "adapter_id": "example-adapter",
                   "analyzer_version": "0.1"
                 }
-              ]
+              ],
+              "lexical_items": []
             }
           ]
         }
