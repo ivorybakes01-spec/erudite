@@ -161,7 +161,6 @@ class QuantityPatternDiscoverer:
             enumerate(event.roles),
             key=lambda item: (item[1].role.casefold(), item[0]),
         )
-        participant_labels: dict[str, str] = {}
         other_referents: dict[str, str] = {}
         participant_structure: list[tuple[str, str]] = []
         for _, role in normalized_roles:
