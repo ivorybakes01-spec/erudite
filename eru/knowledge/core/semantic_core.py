@@ -1779,76 +1779,121 @@ class SemanticCore:
                 raise ValueError(f"duplicate derivation ID: {item.id}")
             core._derivations[item.id] = item
 
-        for raw in cls._snapshot_dict_list(payload, "derived_quantity_states"):
-            from eru.knowledge.core.calculator import CalculationStep, CalculationTrace
+        pending_derived_states = list(
+            cls._snapshot_dict_list(payload, "derived_quantity_states")
+        )
+        while pending_derived_states:
+            remaining: list[dict[str, object]] = []
+            restored_any = False
+            for raw in pending_derived_states:
+                from eru.knowledge.core.calculator import CalculationStep, CalculationTrace
 
-            transition = next(
-                (
-                    item for item in core.quantity_transitions()
-                    if item.starting_proposition_id == PropositionId(str(raw["starting_proposition_id"]))
-                    and item.starting_evidence_id == (EvidenceId(str(raw["starting_evidence_id"])) if raw.get("starting_evidence_id") is not None else None)
-                    and item.starting_derived_state_id == raw.get("starting_derived_state_id")
-                    and item.event_id == EventId(str(raw["event_id"]))
-                    and item.occurrence_proposition_id == PropositionId(str(raw["occurrence_proposition_id"]))
-                    and item.occurrence_evidence_id == EvidenceId(str(raw["occurrence_evidence_id"]))
-                    and item.success_proposition_id == PropositionId(str(raw["success_proposition_id"]))
-                    and item.success_evidence_id == EvidenceId(str(raw["success_evidence_id"]))
-                    and item.amount_proposition_id == PropositionId(str(raw["amount_proposition_id"]))
-                    and item.amount_evidence_id == EvidenceId(str(raw["amount_evidence_id"]))
-                ),
-                None,
-            )
-            if transition is None:
-                start_derived = next((item for item in core.derived_quantity_states() if item.id == raw.get("starting_derived_state_id")), None)
-                if start_derived is None:
-                    raise ValueError("snapshot derived quantity state has no prior derived starting state")
-                transition = core.record_acquisition_transition(
-                    starting_state=start_derived,
-                    event_id=EventId(str(raw["event_id"])),
-                    occurrence_proposition_id=PropositionId(str(raw["occurrence_proposition_id"])),
-                    occurrence_evidence_id=EvidenceId(str(raw["occurrence_evidence_id"])),
-                    success_proposition_id=PropositionId(str(raw["success_proposition_id"])),
-                    success_evidence_id=EvidenceId(str(raw["success_evidence_id"])),
-                    amount_proposition_id=PropositionId(str(raw["amount_proposition_id"])),
-                    amount_evidence_id=EvidenceId(str(raw["amount_evidence_id"])),
-                )
-            trace_payload = raw.get("trace")
-            if not isinstance(trace_payload, dict):
-                raise TypeError("snapshot derived quantity trace must be an object")
-            variables = trace_payload.get("variables")
-            steps = trace_payload.get("steps")
-            if not isinstance(variables, list) or not isinstance(steps, list):
-                raise TypeError("snapshot derived quantity trace variables and steps must be lists")
-            trace = CalculationTrace(
-                str(trace_payload["expression"]),
-                tuple((str(item[0]), Decimal(str(item[1]))) for item in variables),
-                tuple(
-                    CalculationStep(
-                        str(item["operator"]),
-                        tuple(Decimal(str(value)) for value in item["operands"]),
-                        Decimal(str(item["result"])),
+                starting_derived_id = raw.get("starting_derived_state_id")
+                start_derived = (
+                    next(
+                        (
+                            item for item in core.derived_quantity_states()
+                            if item.id == starting_derived_id
+                        ),
+                        None,
                     )
-                    for item in steps
-                ),
-                Decimal(str(trace_payload["result"])),
-            )
-            state = DerivedQuantityState(
-                str(raw["id"]),
-                ConceptId(str(raw["owner_id"])),
-                ConceptId(str(raw["item_kind_id"])),
-                transition,
-                Decimal(str(raw["value"])),
-                str(raw["unit"]),
-                PropositionId(str(raw["conclusion_proposition_id"])),
-                DerivationId(str(raw["derivation_id"])),
-                trace,
-            )
-            key = core._quantity_transition_key(transition)
-            if key in core._derived_quantity_states:
-                raise ValueError("snapshot contains duplicate derived quantity states")
-            core._derived_quantity_states[key] = state
-            if not state.verify(core):
-                raise ValueError("snapshot derived quantity state failed proof verification")
+                    if starting_derived_id is not None
+                    else None
+                )
+                if starting_derived_id is not None and start_derived is None:
+                    remaining.append(raw)
+                    continue
+
+                transition = next(
+                    (
+                        item for item in core.quantity_transitions()
+                        if item.starting_proposition_id == PropositionId(str(raw["starting_proposition_id"]))
+                        and item.starting_evidence_id == (
+                            EvidenceId(str(raw["starting_evidence_id"]))
+                            if raw.get("starting_evidence_id") is not None
+                            else None
+                        )
+                        and item.starting_derived_state_id == starting_derived_id
+                        and item.event_id == EventId(str(raw["event_id"]))
+                        and item.occurrence_proposition_id == PropositionId(str(raw["occurrence_proposition_id"]))
+                        and item.occurrence_evidence_id == EvidenceId(str(raw["occurrence_evidence_id"]))
+                        and item.success_proposition_id == PropositionId(str(raw["success_proposition_id"]))
+                        and item.success_evidence_id == EvidenceId(str(raw["success_evidence_id"]))
+                        and item.amount_proposition_id == PropositionId(str(raw["amount_proposition_id"]))
+                        and item.amount_evidence_id == EvidenceId(str(raw["amount_evidence_id"]))
+                    ),
+                    None,
+                )
+                if transition is None:
+                    if start_derived is None:
+                        raise ValueError(
+                            "snapshot derived quantity state has no registered acquisition transition"
+                        )
+                    transition = core.record_acquisition_transition(
+                        starting_state=start_derived,
+                        event_id=EventId(str(raw["event_id"])),
+                        occurrence_proposition_id=PropositionId(str(raw["occurrence_proposition_id"])),
+                        occurrence_evidence_id=EvidenceId(str(raw["occurrence_evidence_id"])),
+                        success_proposition_id=PropositionId(str(raw["success_proposition_id"])),
+                        success_evidence_id=EvidenceId(str(raw["success_evidence_id"])),
+                        amount_proposition_id=PropositionId(str(raw["amount_proposition_id"])),
+                        amount_evidence_id=EvidenceId(str(raw["amount_evidence_id"])),
+                    )
+
+                trace_payload = raw.get("trace")
+                if not isinstance(trace_payload, dict):
+                    raise TypeError("snapshot derived quantity trace must be an object")
+                variables = trace_payload.get("variables")
+                steps = trace_payload.get("steps")
+                if not isinstance(variables, list) or not isinstance(steps, list):
+                    raise TypeError(
+                        "snapshot derived quantity trace variables and steps must be lists"
+                    )
+                trace = CalculationTrace(
+                    str(trace_payload["expression"]),
+                    tuple(
+                        (str(item[0]), Decimal(str(item[1])))
+                        for item in variables
+                    ),
+                    tuple(
+                        CalculationStep(
+                            str(item["operator"]),
+                            tuple(Decimal(str(value)) for value in item["operands"]),
+                            Decimal(str(item["result"])),
+                        )
+                        for item in steps
+                    ),
+                    Decimal(str(trace_payload["result"])),
+                )
+                state = DerivedQuantityState(
+                    str(raw["id"]),
+                    ConceptId(str(raw["owner_id"])),
+                    ConceptId(str(raw["item_kind_id"])),
+                    transition,
+                    Decimal(str(raw["value"])),
+                    str(raw["unit"]),
+                    PropositionId(str(raw["conclusion_proposition_id"])),
+                    DerivationId(str(raw["derivation_id"])),
+                    trace,
+                )
+                key = core._quantity_transition_key(transition)
+                if key in core._derived_quantity_states:
+                    raise ValueError("snapshot contains duplicate derived quantity states")
+                core._derived_quantity_states[key] = state
+                if not state.verify(core):
+                    del core._derived_quantity_states[key]
+                    raise ValueError("snapshot derived quantity state failed proof verification")
+                restored_any = True
+
+            if not restored_any:
+                unresolved_ids = [
+                    str(raw.get("id", "<unknown>")) for raw in remaining
+                ]
+                raise ValueError(
+                    "snapshot derived quantity states contain unresolved dependencies: "
+                    + ", ".join(unresolved_ids)
+                )
+            pending_derived_states = remaining
 
         policy_payload = payload.get("promotion_policy")
         if policy_payload is not None:
