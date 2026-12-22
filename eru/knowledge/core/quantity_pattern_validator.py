@@ -83,16 +83,20 @@ class QuantityPatternValidator:
     share one validation occurrence ID count as one independent case.
     """
 
-    def __init__(self, core: SemanticCore) -> None:
+    def __init__(
+        self, core: SemanticCore, hypotheses: HypothesisRegistry
+    ) -> None:
         self.core = core
-        self._discoverer = QuantityPatternDiscoverer(core, HypothesisRegistry())
+        self.hypotheses = hypotheses
+        self._discoverer = QuantityPatternDiscoverer(core, hypotheses)
         self._difference_reasoner = QuantityDifferenceReasoner(core)
 
     def validate(
         self,
-        hypothesis: SemanticHypothesis,
+        hypothesis_id: str,
         validation_observation_ids: Iterable[str],
     ) -> QuantityPatternValidation:
+        hypothesis = self.hypotheses.get(hypothesis_id)
         if hypothesis.target_kind != "EVENT_QUANTITY_ASSOCIATION":
             raise ValueError("hypothesis is not an event/quantity association")
         if hypothesis.status in {
