@@ -1,5 +1,11 @@
 """Canonical and graph-based knowledge representations."""
 
+from eru.knowledge.core.arithmetic_reasoner import (
+    ArithmeticEvaluation,
+    ArithmeticInput,
+    ArithmeticReasoner,
+)
+
 from eru.knowledge.core.semantic_core import (
     ApprovalAuthority,
     ApprovalRecord,
@@ -60,6 +66,9 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "ArithmeticEvaluation",
+    "ArithmeticInput",
+    "ArithmeticReasoner",
     "ApprovalAuthority",
     "CBit",
     "CBitComponent",
