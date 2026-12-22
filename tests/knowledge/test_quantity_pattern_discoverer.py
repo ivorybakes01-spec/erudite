@@ -298,8 +298,8 @@ class QuantityPatternDiscovererTests(unittest.TestCase):
             structures,
         )
         self.assertIn(
-            (("agent", "QUANTITY_OWNER"), ("destination", "OTHER_1"),
-             ("item_kind", "ITEM_KIND"), ("source", "OTHER_0")),
+            (("agent", "QUANTITY_OWNER"), ("destination", "OTHER_0"),
+             ("item_kind", "ITEM_KIND"), ("source", "OTHER_1")),
             structures,
         )
 
