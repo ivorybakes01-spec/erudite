@@ -224,5 +224,33 @@ class QuantityPatternValidatorTests(unittest.TestCase):
             )
 
 
+    def test_explicit_discovery_snapshot_survives_later_discovery_pass(self):
+        self._record(5)
+        self._record(8)
+        discovery = QuantityPatternDiscoverer(
+            self.core, self.hypotheses, minimum_examples=2
+        ).discover()
+        group = discovery.groups[0]
+        hypothesis = group.hypotheses[0]
+        frozen_discovery_ids = group.occurrence_evidence_ids
+
+        later_observation, _, _, _ = self._record(6)
+        # A later discovery pass may add this evidence to the hypothesis.
+        QuantityPatternDiscoverer(
+            self.core, self.hypotheses, minimum_examples=2
+        ).discover()
+
+        result = QuantityPatternValidator(self.core, self.hypotheses).validate(
+            hypothesis.id,
+            (later_observation.id,),
+            discovery_evidence_ids=frozen_discovery_ids,
+        )
+
+        self.assertEqual(result.discovery_evidence_ids, frozen_discovery_ids)
+        self.assertEqual(result.independent_validation_count, 1)
+        self.assertEqual(result.match_count, 1)
+        self.assertEqual(result.excluded_observations, ())
+
+
 if __name__ == "__main__":
     unittest.main()
