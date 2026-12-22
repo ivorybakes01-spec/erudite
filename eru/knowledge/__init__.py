@@ -4,6 +4,7 @@ from eru.knowledge.core.acquisition_quantity_reasoner import (
     AcquisitionQuantityReasoner,
     AcquisitionQuantityResult,
 )
+from eru.knowledge.core.quantity_state import DerivedQuantityState
 from eru.knowledge.core.arithmetic_reasoner import (
     ArithmeticEvaluation,
     ArithmeticInput,
@@ -72,6 +73,7 @@ from eru.knowledge.core.triple_rules import (
 __all__ = [
     "AcquisitionQuantityReasoner",
     "AcquisitionQuantityResult",
+    "DerivedQuantityState",
     "ArithmeticEvaluation",
     "ArithmeticInput",
     "ArithmeticReasoner",
