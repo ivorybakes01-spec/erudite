@@ -34,6 +34,7 @@ class EventFeatureSignature:
 
     action: str
     role_names: tuple[str, ...]
+    participant_structure: tuple[tuple[str, str], ...]
 
 
 @dataclass(frozen=True)
@@ -156,9 +157,35 @@ class QuantityPatternDiscoverer:
         if event is None or before is None or after is None:
             raise ValueError("observation references a missing event or quantity proposition")
 
+        normalized_roles = sorted(
+            enumerate(event.roles),
+            key=lambda item: (item[1].role.casefold(), item[0]),
+        )
+        participant_labels: dict[str, str] = {}
+        other_referents: dict[str, str] = {}
+        participant_structure: list[tuple[str, str]] = []
+        for _, role in normalized_roles:
+            referent = str(role.referent)
+            is_owner = referent == str(observation.owner_id)
+            is_item_kind = referent == str(observation.item_kind_id)
+            if is_owner and is_item_kind:
+                relationship = "OWNER_AND_ITEM_KIND"
+            elif is_owner:
+                relationship = "QUANTITY_OWNER"
+            elif is_item_kind:
+                relationship = "ITEM_KIND"
+            else:
+                if referent not in other_referents:
+                    other_referents[referent] = f"OTHER_{len(other_referents)}"
+                relationship = other_referents[referent]
+            participant_structure.append(
+                (role.role.casefold(), relationship)
+            )
+
         signature = EventFeatureSignature(
             action=" ".join(event.action.casefold().split()),
-            role_names=tuple(sorted(role.role.casefold() for role in event.roles)),
+            role_names=tuple(role_name for role_name, _ in participant_structure),
+            participant_structure=tuple(participant_structure),
         )
         context = (
             f"before(scope={before.scope.value}, quantification={before.quantification.value}, "
@@ -169,6 +196,7 @@ class QuantityPatternDiscoverer:
         key = (
             signature.action,
             signature.role_names,
+            signature.participant_structure,
             before.scope,
             before.quantification,
             before.context,
@@ -209,8 +237,13 @@ class QuantityPatternDiscoverer:
             if len(directions) == 1
         }
         hypotheses: list[SemanticHypothesis] = []
+        participant_text = ",".join(
+            f"{role}:{relationship}"
+            for role, relationship in signature.participant_structure
+        )
         target_id = (
-            f"action={signature.action};roles={','.join(signature.role_names)}"
+            f"action={signature.action};roles={','.join(signature.role_names)};"
+            f"participants={participant_text}"
         )
 
         for direction in QuantityChangeDirection:
@@ -223,8 +256,9 @@ class QuantityPatternDiscoverer:
                 continue
 
             interpretation = (
-                f"Events with action {signature.action!r} and role structure "
-                f"{signature.role_names!r} were observed alongside a net "
+                f"Events with action {signature.action!r}, role structure "
+                f"{signature.role_names!r}, and participant relationships "
+                f"{signature.participant_structure!r} were observed alongside a net "
                 f"quantity {direction.value.lower()}."
             )
             existing = next(
