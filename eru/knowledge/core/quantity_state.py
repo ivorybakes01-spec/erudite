@@ -1,7 +1,5 @@
-"""Evidence-backed observed quantity states.
+"""Observed and derived quantity states with explicit provenance."""
 
-Derived state transitions are intentionally not implemented in this module yet.
-"""
 
 from __future__ import annotations
 
@@ -56,8 +54,6 @@ class QuantityTransition:
     success_evidence_id: EvidenceId
     amount_proposition_id: PropositionId
     amount_evidence_id: EvidenceId
-
-
 
 
 @dataclass(frozen=True)
