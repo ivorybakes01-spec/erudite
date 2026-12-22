@@ -1450,7 +1450,8 @@ class SemanticCore:
             "quantity_transitions": [
                 {
                     "starting_proposition_id": str(item.starting_proposition_id),
-                    "starting_evidence_id": str(item.starting_evidence_id),
+                    "starting_evidence_id": str(item.starting_evidence_id) if item.starting_evidence_id is not None else None,
+                    "starting_derived_state_id": item.starting_derived_state_id,
                     "event_id": str(item.event_id),
                     "occurrence_proposition_id": str(item.occurrence_proposition_id),
                     "occurrence_evidence_id": str(item.occurrence_evidence_id),
@@ -1467,7 +1468,8 @@ class SemanticCore:
                     "owner_id": str(item.owner_id),
                     "item_kind_id": str(item.item_kind_id),
                     "starting_proposition_id": str(item.transition.starting_proposition_id),
-                    "starting_evidence_id": str(item.transition.starting_evidence_id),
+                    "starting_evidence_id": str(item.transition.starting_evidence_id) if item.transition.starting_evidence_id is not None else None,
+                    "starting_derived_state_id": item.transition.starting_derived_state_id,
                     "event_id": str(item.transition.event_id),
                     "occurrence_proposition_id": str(item.transition.occurrence_proposition_id),
                     "occurrence_evidence_id": str(item.transition.occurrence_evidence_id),
@@ -1705,6 +1707,8 @@ class SemanticCore:
                 EvidenceId(str(raw["evidence_id"])),
             )
         for raw in cls._snapshot_dict_list(payload, "quantity_transitions"):
+            if raw.get("starting_derived_state_id") is not None:
+                continue
             start = next(
                 (
                     item for item in core.quantity_states()
@@ -1782,7 +1786,8 @@ class SemanticCore:
                 (
                     item for item in core.quantity_transitions()
                     if item.starting_proposition_id == PropositionId(str(raw["starting_proposition_id"]))
-                    and item.starting_evidence_id == EvidenceId(str(raw["starting_evidence_id"]))
+                    and item.starting_evidence_id == (EvidenceId(str(raw["starting_evidence_id"])) if raw.get("starting_evidence_id") is not None else None)
+                    and item.starting_derived_state_id == raw.get("starting_derived_state_id")
                     and item.event_id == EventId(str(raw["event_id"]))
                     and item.occurrence_proposition_id == PropositionId(str(raw["occurrence_proposition_id"]))
                     and item.occurrence_evidence_id == EvidenceId(str(raw["occurrence_evidence_id"]))
@@ -1794,7 +1799,19 @@ class SemanticCore:
                 None,
             )
             if transition is None:
-                raise ValueError("snapshot derived quantity state has no acquisition transition")
+                start_derived = next((item for item in core.derived_quantity_states() if item.id == raw.get("starting_derived_state_id")), None)
+                if start_derived is None:
+                    raise ValueError("snapshot derived quantity state has no prior derived starting state")
+                transition = core.record_acquisition_transition(
+                    starting_state=start_derived,
+                    event_id=EventId(str(raw["event_id"])),
+                    occurrence_proposition_id=PropositionId(str(raw["occurrence_proposition_id"])),
+                    occurrence_evidence_id=EvidenceId(str(raw["occurrence_evidence_id"])),
+                    success_proposition_id=PropositionId(str(raw["success_proposition_id"])),
+                    success_evidence_id=EvidenceId(str(raw["success_evidence_id"])),
+                    amount_proposition_id=PropositionId(str(raw["amount_proposition_id"])),
+                    amount_evidence_id=EvidenceId(str(raw["amount_evidence_id"])),
+                )
             trace_payload = raw.get("trace")
             if not isinstance(trace_payload, dict):
                 raise TypeError("snapshot derived quantity trace must be an object")
@@ -2078,7 +2095,7 @@ class SemanticCore:
     def record_acquisition_transition(
         self,
         *,
-        starting_state: QuantityState,
+        starting_state: QuantityState | DerivedQuantityState,
         event_id: EventId,
         occurrence_proposition_id: PropositionId,
         occurrence_evidence_id: EvidenceId,
@@ -2088,7 +2105,11 @@ class SemanticCore:
         amount_evidence_id: EvidenceId,
     ) -> QuantityTransition:
         """Validate and retain a successful, evidenced acquisition without arithmetic."""
-        if starting_state not in self._quantity_states.values():
+        is_derived_start = isinstance(starting_state, DerivedQuantityState)
+        if is_derived_start:
+            if starting_state not in self._derived_quantity_states.values() or not starting_state.verify(self):
+                raise ValueError("starting derived quantity state is not registered and verified in this core")
+        elif starting_state not in self._quantity_states.values():
             raise ValueError("starting quantity state is not registered in this core")
         event = self.get_event(event_id)
         if event is None:
@@ -2146,8 +2167,8 @@ class SemanticCore:
         transition = QuantityTransition(
             starting_state.owner_id,
             starting_state.item_kind_id,
-            starting_state.proposition_id,
-            starting_state.evidence_id,
+            starting_state.conclusion_proposition_id if is_derived_start else starting_state.proposition_id,
+            None if is_derived_start else starting_state.evidence_id,
             event_id,
             occurrence_proposition_id,
             occurrence_evidence_id,
@@ -2155,10 +2176,12 @@ class SemanticCore:
             success_evidence_id,
             amount_proposition_id,
             amount_evidence_id,
+            starting_state.id if is_derived_start else None,
         )
         key = (
             transition.starting_proposition_id,
             transition.starting_evidence_id,
+            transition.starting_derived_state_id,
             transition.event_id,
             transition.occurrence_proposition_id,
             transition.occurrence_evidence_id,
