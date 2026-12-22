@@ -47,6 +47,14 @@ from eru.knowledge.core.relationship_pattern_discoverer import (
     RelationshipPatternDiscovery,
     RelationshipPatternDiscoverer,
 )
+from eru.knowledge.core.relationship_pattern_validator import (
+    ExcludedRelationshipValidationSubject,
+    RelationshipPatternValidation,
+    RelationshipPatternValidator,
+    RelationshipValidationCase,
+    RelationshipValidationStatus,
+)
+
 from eru.knowledge.core.arithmetic_reasoner import (
     ArithmeticEvaluation,
     ArithmeticInput,
@@ -138,6 +146,11 @@ __all__ = [
     "RelationshipPattern",
     "RelationshipPatternDiscovery",
     "RelationshipPatternDiscoverer",
+    "ExcludedRelationshipValidationSubject",
+    "RelationshipPatternValidation",
+    "RelationshipPatternValidator",
+    "RelationshipValidationCase",
+    "RelationshipValidationStatus",
     "HypothesisRegistry",
     "HypothesisStatus",
     "SemanticHypothesis",
