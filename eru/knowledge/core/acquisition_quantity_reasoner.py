@@ -139,6 +139,11 @@ class AcquisitionQuantityReasoner:
             raise ArithmeticError("acquisition quantity calculation failed verification")
         return result
 
+    def derive(self, transition: QuantityTransition):
+        """Persist the verified result once, retaining its inspectable proof links."""
+        result = self.evaluate(transition)
+        return self.core.record_derived_quantity_state(result)
+
 
 def _measurement(core: SemanticCore, proposition_id, evidence_id):
     return next(
