@@ -177,6 +177,22 @@ class AcquisitionQuantityReasonerTests(unittest.TestCase):
         self.assertEqual([str(item.value) for item in states], ["7", "9"])
         self.assertTrue(all(item.verify(restored) for item in states))
 
+    def test_chained_snapshot_restores_when_states_are_out_of_order(self):
+        first = AcquisitionQuantityReasoner(self.core).derive(self.transition)
+        second_transition = self._add_acquisition(2, "Two more apples acquired", first)
+        second = AcquisitionQuantityReasoner(self.core).derive(second_transition)
+
+        snapshot = self.core.to_dict()
+        snapshot["derived_quantity_states"] = list(
+            reversed(snapshot["derived_quantity_states"])
+        )
+        restored = SemanticCore.from_dict(snapshot)
+
+        states = restored.derived_quantity_states()
+        self.assertEqual([str(item.value) for item in states], ["7", "9"])
+        self.assertTrue(all(item.verify(restored) for item in states))
+        self.assertEqual(states[1].transition.starting_derived_state_id, states[0].id)
+
     def test_chained_state_fails_when_earlier_acquisition_is_challenged(self):
         first = AcquisitionQuantityReasoner(self.core).derive(self.transition)
         second_transition = self._add_acquisition(2, "Two more apples acquired", first)
