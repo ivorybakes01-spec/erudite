@@ -225,5 +225,86 @@ class AcquisitionQuantityReasonerTests(unittest.TestCase):
         self.assertFalse(derived.verify(self.core))
 
 
+    def test_generic_quantity_change_observation_records_before_and_after(self):
+        from eru.knowledge.core.semantic_core import EventId
+
+        after_prop = self.core.create_proposition(
+            "HAS_QUANTITY",
+            (Argument("SUBJECT", self.owner.id), Argument("OBJECT", self.apples.id)),
+            polarity=Polarity.POSITIVE, scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        after_evidence = self.core.create_evidence(
+            after_prop.id, EvidenceStance.SUPPORTS, "observer", 1.0
+        )
+        self.core.record_quantity_measurement(after_prop.id, after_evidence.id, 7, "ITEMS")
+        after_state = self.core.record_quantity_state(
+            self.owner.id, self.apples.id, after_prop.id, after_evidence.id
+        )
+        event = self.core.create_event(
+            "SOMETHING_HAPPENED",
+            (Argument("PARTICIPANT", self.owner.id), Argument("ITEM_KIND", self.apples.id)),
+        )
+        occurred = self.core.create_proposition(
+            "OCCURRED", (Argument("EVENT", event.id),),
+            polarity=Polarity.POSITIVE, scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        occurred_evidence = self.core.create_evidence(
+            occurred.id, EvidenceStance.SUPPORTS, "observer", 1.0
+        )
+
+        observation = self.core.record_quantity_change_observation(
+            before_state=self.starting_state,
+            after_state=after_state,
+            event_id=event.id,
+            occurrence_proposition_id=occurred.id,
+            occurrence_evidence_id=occurred_evidence.id,
+        )
+
+        self.assertEqual(observation.owner_id, self.owner.id)
+        self.assertEqual(observation.item_kind_id, self.apples.id)
+        self.assertEqual(observation.event_id, event.id)
+        self.assertEqual(observation.before_proposition_id, self.starting_state.proposition_id)
+        self.assertEqual(observation.after_proposition_id, after_state.proposition_id)
+        self.assertEqual(self.core.quantity_change_observations(), (observation,))
+
+    def test_quantity_change_observation_snapshot_round_trip(self):
+        after_prop = self.core.create_proposition(
+            "HAS_QUANTITY",
+            (Argument("SUBJECT", self.owner.id), Argument("OBJECT", self.apples.id)),
+            polarity=Polarity.POSITIVE, scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        after_evidence = self.core.create_evidence(
+            after_prop.id, EvidenceStance.SUPPORTS, "observer", 1.0
+        )
+        self.core.record_quantity_measurement(after_prop.id, after_evidence.id, 7, "ITEMS")
+        after_state = self.core.record_quantity_state(
+            self.owner.id, self.apples.id, after_prop.id, after_evidence.id
+        )
+        occurred_prop = self.core.get_proposition(self.transition.occurrence_proposition_id)
+        event = self.core.get_event(self.transition.event_id)
+        observation = self.core.record_quantity_change_observation(
+            before_state=self.starting_state,
+            after_state=after_state,
+            event_id=event.id,
+            occurrence_proposition_id=occurred_prop.id,
+            occurrence_evidence_id=self.transition.occurrence_evidence_id,
+        )
+
+        restored = SemanticCore.from_dict(self.core.to_dict())
+        restored_observations = restored.quantity_change_observations()
+        self.assertEqual(len(restored_observations), 1)
+        self.assertEqual(restored_observations[0].id, observation.id)
+        self.assertEqual(
+            restored_observations[0].before_proposition_id,
+            observation.before_proposition_id,
+        )
+        self.assertEqual(
+            restored_observations[0].after_proposition_id,
+            observation.after_proposition_id,
+        )
+
 if __name__ == "__main__":
     unittest.main()
