@@ -19,12 +19,7 @@ from eru.knowledge.core.quantity_difference_reasoner import (
     QuantityDifferenceReasoner,
 )
 from eru.knowledge.core.quantity_state import QuantityChangeObservation
-from eru.knowledge.core.semantic_core import (
-    Proposition,
-    Scope,
-    Quantification,
-    SemanticCore,
-)
+from eru.knowledge.core.semantic_core import SemanticCore
 
 
 class QuantityChangeDirection(str, Enum):
@@ -95,7 +90,11 @@ class QuantityPatternDiscoverer:
         *,
         minimum_examples: int = 2,
     ) -> None:
-        if isinstance(minimum_examples, bool) or minimum_examples < 2:
+        if (
+            isinstance(minimum_examples, bool)
+            or not isinstance(minimum_examples, int)
+            or minimum_examples < 2
+        ):
             raise ValueError("minimum_examples must be an integer of at least 2")
         self.core = core
         self.hypotheses = hypotheses
@@ -246,12 +245,21 @@ class QuantityPatternDiscoverer:
                 context=context,
             )
 
-            for evidence_id, observed_direction in independent_ids.items():
-                self.hypotheses.attach_evidence(
-                    hypothesis.id,
-                    evidence_id,
-                    supports=observed_direction is direction,
+            for record in records:
+                if independent_ids.get(record.occurrence_evidence_id) is not record.direction:
+                    continue
+                observation = record.observation
+                provenance_ids = (
+                    str(observation.before_evidence_id),
+                    str(observation.after_evidence_id),
+                    record.occurrence_evidence_id,
                 )
+                for evidence_id in provenance_ids:
+                    self.hypotheses.attach_evidence(
+                        hypothesis.id,
+                        evidence_id,
+                        supports=record.direction is direction,
+                    )
             hypotheses.append(self.hypotheses.get(hypothesis.id))
 
         return QuantityPatternGroup(
