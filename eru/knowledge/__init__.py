@@ -39,6 +39,14 @@ from eru.knowledge.core.quantity_pattern_validator import (
     QuantityValidationCase,
     QuantityValidationStatus,
 )
+from eru.knowledge.core.relationship_pattern_discoverer import (
+    ExcludedPropertyProposition,
+    PropertyObservation,
+    PropertySignature,
+    RelationshipPattern,
+    RelationshipPatternDiscovery,
+    RelationshipPatternDiscoverer,
+)
 from eru.knowledge.core.arithmetic_reasoner import (
     ArithmeticEvaluation,
     ArithmeticInput,
@@ -124,6 +132,12 @@ __all__ = [
     "QuantityPatternValidator",
     "QuantityValidationCase",
     "QuantityValidationStatus",
+    "ExcludedPropertyProposition",
+    "PropertyObservation",
+    "PropertySignature",
+    "RelationshipPattern",
+    "RelationshipPatternDiscovery",
+    "RelationshipPatternDiscoverer",
     "HypothesisRegistry",
     "HypothesisStatus",
     "SemanticHypothesis",
