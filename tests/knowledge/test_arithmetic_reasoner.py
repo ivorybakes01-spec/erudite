@@ -30,6 +30,7 @@ class ArithmeticReasonerTests(unittest.TestCase):
             polarity=Polarity.POSITIVE,
             scope=Scope.INDIVIDUAL,
             quantification=Quantification.NONE,
+            context=f"measurement-{value}",
         )
         evidence = self.core.create_evidence(
             proposition.id,
