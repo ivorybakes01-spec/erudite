@@ -111,8 +111,10 @@ class QuantityPatternValidator:
             item.evidence_id for item in hypothesis.evidence
             if item.stance == "SUPPORTS"
         }
-        if not support_ids:
-            raise ValueError("hypothesis has no supporting discovery evidence")
+        if len(support_ids) < 2:
+            raise ValueError(
+                "hypothesis requires at least two independent supporting discovery examples"
+            )
 
         observations = self.core.quantity_change_observations()
         by_occurrence: dict[str, list[QuantityChangeObservation]] = {}
