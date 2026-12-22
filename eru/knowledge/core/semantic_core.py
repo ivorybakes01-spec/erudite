@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from eru.knowledge.core.structured_data import StructuredData
 from eru.knowledge.core.quantity_units import unit_definition
-from eru.knowledge.core.quantity_state import QuantityState
+from eru.knowledge.core.quantity_state import QuantityState, QuantityTransition
 
 
 ConceptId = NewType("ConceptId", str)
@@ -1373,7 +1373,7 @@ class SemanticCore:
     def to_dict(self) -> dict[str, object]:
         """Serialize this core as a typed, reference-preserving snapshot."""
         return {
-            "format_version": 6,
+            "format_version": 7,
             "promotion_policy": {
                 "allowed_actors": list(self._promotion_policy.allowed_actors),
                 "allowed_authorities": list(self._promotion_policy.allowed_authorities),
@@ -1444,6 +1444,20 @@ class SemanticCore:
                     "evidence_id": str(item.evidence_id),
                 }
                 for item in self._quantity_states.values()
+            ],
+            "quantity_transitions": [
+                {
+                    "starting_proposition_id": str(item.starting_proposition_id),
+                    "starting_evidence_id": str(item.starting_evidence_id),
+                    "event_id": str(item.event_id),
+                    "occurrence_proposition_id": str(item.occurrence_proposition_id),
+                    "occurrence_evidence_id": str(item.occurrence_evidence_id),
+                    "success_proposition_id": str(item.success_proposition_id),
+                    "success_evidence_id": str(item.success_evidence_id),
+                    "amount_proposition_id": str(item.amount_proposition_id),
+                    "amount_evidence_id": str(item.amount_evidence_id),
+                }
+                for item in self._quantity_transitions.values()
             ],
             "spatial_positions": [
                 {
@@ -1533,7 +1547,7 @@ class SemanticCore:
     def from_dict(cls, payload: dict[str, object]) -> SemanticCore:
         """Restore a semantic-core snapshot, including nested proposition refs."""
         version = payload.get("format_version")
-        if version not in (1, 2, 3, 4, 5, 6):
+        if version not in (1, 2, 3, 4, 5, 6, 7):
             raise ValueError("unsupported SemanticCore snapshot format")
         core = cls()
 
@@ -1657,6 +1671,27 @@ class SemanticCore:
                 ConceptId(str(raw["item_kind_id"])),
                 PropositionId(str(raw["proposition_id"])),
                 EvidenceId(str(raw["evidence_id"])),
+            )
+        for raw in cls._snapshot_dict_list(payload, "quantity_transitions"):
+            start = next(
+                (
+                    item for item in core.quantity_states()
+                    if item.proposition_id == PropositionId(str(raw["starting_proposition_id"]))
+                    and item.evidence_id == EvidenceId(str(raw["starting_evidence_id"]))
+                ),
+                None,
+            )
+            if start is None:
+                raise ValueError("snapshot quantity transition has no starting quantity state")
+            core.record_acquisition_transition(
+                starting_state=start,
+                event_id=EventId(str(raw["event_id"])),
+                occurrence_proposition_id=PropositionId(str(raw["occurrence_proposition_id"])),
+                occurrence_evidence_id=EvidenceId(str(raw["occurrence_evidence_id"])),
+                success_proposition_id=PropositionId(str(raw["success_proposition_id"])),
+                success_evidence_id=EvidenceId(str(raw["success_evidence_id"])),
+                amount_proposition_id=PropositionId(str(raw["amount_proposition_id"])),
+                amount_evidence_id=EvidenceId(str(raw["amount_evidence_id"])),
             )
         for raw in cls._snapshot_dict_list(payload, "spatial_positions"):
             coordinates = raw.get("coordinates")
@@ -1949,6 +1984,107 @@ class SemanticCore:
 
     def quantity_states(self) -> tuple[QuantityState, ...]:
         return tuple(self._quantity_states.values())
+
+    def record_acquisition_transition(
+        self,
+        *,
+        starting_state: QuantityState,
+        event_id: EventId,
+        occurrence_proposition_id: PropositionId,
+        occurrence_evidence_id: EvidenceId,
+        success_proposition_id: PropositionId,
+        success_evidence_id: EvidenceId,
+        amount_proposition_id: PropositionId,
+        amount_evidence_id: EvidenceId,
+    ) -> QuantityTransition:
+        """Validate and retain a successful, evidenced acquisition without arithmetic."""
+        if starting_state not in self._quantity_states.values():
+            raise ValueError("starting quantity state is not registered in this core")
+        event = self.get_event(event_id)
+        if event is None:
+            raise KeyError(f"unknown event ID: {event_id}")
+        if event.action.strip().upper() != "ACQUIRE":
+            raise ValueError("quantity transition requires an ACQUIRE event")
+
+        def one_role(role: str) -> ReferentId:
+            matches = [item.referent for item in event.roles if item.role.strip().upper() == role]
+            if len(matches) != 1:
+                raise ValueError(f"ACQUIRE event requires exactly one {role} role")
+            return matches[0]
+
+        if one_role("AGENT") != starting_state.owner_id:
+            raise ValueError("acquisition agent must match the starting quantity owner")
+        if one_role("ITEM_KIND") != starting_state.item_kind_id:
+            raise ValueError("acquisition item kind must match the starting quantity item kind")
+
+        def require_supported_event_claim(
+            proposition_id: PropositionId,
+            evidence_id: EvidenceId,
+            predicate: str,
+        ) -> Proposition:
+            proposition = self._require_proposition(proposition_id)
+            if proposition.predicate.strip().upper() != predicate:
+                raise ValueError(f"transition requires a {predicate} proposition")
+            if proposition.polarity is not Polarity.POSITIVE:
+                raise ValueError(f"{predicate} proposition must have positive polarity")
+            if proposition.referent_for_role("EVENT") != event_id:
+                raise ValueError(f"{predicate} proposition must reference the acquisition event")
+            self._require_supporting_evidence(proposition_id, evidence_id)
+            if self.assessment_for(proposition_id) is not PropositionAssessment.SUPPORTED:
+                raise ValueError(f"{predicate} evidence must be unconflicted and supported")
+            return proposition
+
+        require_supported_event_claim(
+            occurrence_proposition_id, occurrence_evidence_id, "OCCURRED"
+        )
+        require_supported_event_claim(
+            success_proposition_id, success_evidence_id, "SUCCEEDED"
+        )
+        require_supported_event_claim(
+            amount_proposition_id, amount_evidence_id, "ACQUISITION_AMOUNT"
+        )
+        measurement = self._quantity_measurements.get(
+            (amount_proposition_id, amount_evidence_id)
+        )
+        if measurement is None:
+            raise ValueError("acquisition amount requires a matching quantity measurement")
+        if unit_definition(measurement.unit).dimension != "count":
+            raise ValueError("acquisition amount requires a count unit")
+        if measurement.value < 0:
+            raise ValueError("acquisition amount must be non-negative")
+
+        transition = QuantityTransition(
+            starting_state.owner_id,
+            starting_state.item_kind_id,
+            starting_state.proposition_id,
+            starting_state.evidence_id,
+            event_id,
+            occurrence_proposition_id,
+            occurrence_evidence_id,
+            success_proposition_id,
+            success_evidence_id,
+            amount_proposition_id,
+            amount_evidence_id,
+        )
+        key = (
+            transition.starting_proposition_id,
+            transition.starting_evidence_id,
+            transition.event_id,
+            transition.occurrence_proposition_id,
+            transition.occurrence_evidence_id,
+            transition.success_proposition_id,
+            transition.success_evidence_id,
+            transition.amount_proposition_id,
+            transition.amount_evidence_id,
+        )
+        existing = self._quantity_transitions.get(key)
+        if existing is not None and existing != transition:
+            raise ValueError("acquisition transition conflicts with an existing record")
+        self._quantity_transitions[key] = transition
+        return transition
+
+    def quantity_transitions(self) -> tuple[QuantityTransition, ...]:
+        return tuple(self._quantity_transitions.values())
 
     def record_spatial_position(
         self,
