@@ -41,7 +41,7 @@ class QuantityState:
 
 @dataclass(frozen=True)
 class QuantityTransition:
-    """Evidence-linked acquisition candidate; it does not calculate a new state."""
+    """Acquisition transition from an observed or previously derived quantity state."""
 
     owner_id: ConceptId
     item_kind_id: ConceptId
