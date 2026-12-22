@@ -2204,6 +2204,7 @@ class SemanticCore:
         return (
             transition.starting_proposition_id,
             transition.starting_evidence_id,
+            transition.starting_derived_state_id,
             transition.event_id,
             transition.occurrence_proposition_id,
             transition.occurrence_evidence_id,
