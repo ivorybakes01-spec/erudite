@@ -114,10 +114,10 @@ class QuantityFeatureComparator:
             ("event.action", " ".join(event.action.casefold().split())),
             ("quantity.before.scope", before.scope.value),
             ("quantity.before.quantification", before.quantification.value),
-            ("quantity.before.context", before.context),
+            ("quantity.before.context", before.context or ""),
             ("quantity.after.scope", after.scope.value),
             ("quantity.after.quantification", after.quantification.value),
-            ("quantity.after.context", after.context),
+            ("quantity.after.context", after.context or ""),
         ]
 
         for _, role in normalized_roles:
@@ -138,7 +138,7 @@ class QuantityFeatureComparator:
             features.append((f"event.role_present:{role_name}", "TRUE"))
             features.append((f"event.participant:{role_name}", relationship))
 
-        return tuple(features)
+        return tuple(sorted(set(features)))
 
     @staticmethod
     def _summarize(
