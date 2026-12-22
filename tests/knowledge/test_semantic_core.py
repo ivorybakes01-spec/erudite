@@ -297,6 +297,114 @@ class PropositionTests(unittest.TestCase):
             )
 
 
+class QuantityStateTests(unittest.TestCase):
+    def setUp(self):
+        from eru.knowledge.core.semantic_core import EvidenceStance
+        self.core = SemanticCore()
+        self.johnny = self.core.create_concept(label="Johnny")
+        self.apple = self.core.create_concept(label="apple")
+        self.proposition = self.core.create_proposition(
+            "HAS_QUANTITY",
+            (
+                Argument("OWNER", self.johnny.id),
+                Argument("ITEM_KIND", self.apple.id),
+            ),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        self.evidence = self.core.create_evidence(
+            self.proposition.id,
+            EvidenceStance.SUPPORTS,
+            "user",
+            1.0,
+            content="Johnny has three apples.",
+        )
+
+    def test_observed_count_state_requires_matching_measurement(self):
+        with self.assertRaisesRegex(ValueError, "matching quantity measurement"):
+            self.core.record_quantity_state(
+                self.johnny.id, self.apple.id,
+                self.proposition.id, self.evidence.id,
+            )
+        self.core.record_quantity_measurement(
+            self.proposition.id, self.evidence.id, 3, "ITEMS"
+        )
+        state = self.core.record_quantity_state(
+            self.johnny.id, self.apple.id,
+            self.proposition.id, self.evidence.id,
+        )
+        self.assertEqual(state.value, Decimal("3"))
+        self.assertEqual(state.unit, "ITEMS")
+        self.assertEqual(
+            self.core.quantity_states_for(self.johnny.id, self.apple.id),
+            (state,),
+        )
+
+    def test_quantity_state_rejects_unknown_owner_or_item_kind(self):
+        self.core.record_quantity_measurement(
+            self.proposition.id, self.evidence.id, 3, "ITEMS"
+        )
+        with self.assertRaises(KeyError):
+            self.core.record_quantity_state(
+                ConceptId("missing"), self.apple.id,
+                self.proposition.id, self.evidence.id,
+            )
+        with self.assertRaises(KeyError):
+            self.core.record_quantity_state(
+                self.johnny.id, ConceptId("missing"),
+                self.proposition.id, self.evidence.id,
+            )
+
+    def test_quantity_state_requires_count_unit(self):
+        self.core.record_quantity_measurement(
+            self.proposition.id, self.evidence.id, 3, "KG"
+        )
+        with self.assertRaisesRegex(ValueError, "count unit"):
+            self.core.record_quantity_state(
+                self.johnny.id, self.apple.id,
+                self.proposition.id, self.evidence.id,
+            )
+
+    def test_quantity_state_snapshot_round_trip_preserves_evidence_links(self):
+        self.core.record_quantity_measurement(
+            self.proposition.id, self.evidence.id, 3, "ITEMS"
+        )
+        state = self.core.record_quantity_state(
+            self.johnny.id, self.apple.id,
+            self.proposition.id, self.evidence.id,
+        )
+        restored = SemanticCore.from_dict(self.core.to_dict())
+        restored_states = restored.quantity_states_for(
+            self.johnny.id, self.apple.id
+        )
+        self.assertEqual(restored_states, (state,))
+        self.assertEqual(
+            restored.get_evidence(state.evidence_id).proposition_id,
+            state.proposition_id,
+        )
+
+    def test_event_description_does_not_automatically_change_quantity_state(self):
+        self.core.record_quantity_measurement(
+            self.proposition.id, self.evidence.id, 3, "ITEMS"
+        )
+        self.core.record_quantity_state(
+            self.johnny.id, self.apple.id,
+            self.proposition.id, self.evidence.id,
+        )
+        self.core.create_event(
+            "ACQUIRE",
+            (
+                Argument("AGENT", self.johnny.id),
+                Argument("ITEM_KIND", self.apple.id),
+            ),
+        )
+        self.assertEqual(
+            self.core.quantity_states_for(self.johnny.id, self.apple.id)[0].value,
+            Decimal("3"),
+        )
+
+
 class DerivationAndEventTests(unittest.TestCase):
     def setUp(self):
         self.core = SemanticCore()
