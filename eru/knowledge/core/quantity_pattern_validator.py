@@ -164,13 +164,14 @@ class QuantityPatternValidator:
                     "validation evidence overlaps evidence already attached to the hypothesis",
                 ))
                 continue
-            if not self._matches_hypothesis(observation, hypothesis):
-                excluded.append(ExcludedValidationObservation(
-                    observation_id,
-                    "observation does not match the hypothesis signature and scope",
-                ))
-                continue
             try:
+                matches = self._matches_hypothesis(observation, hypothesis)
+                if not matches:
+                    excluded.append(ExcludedValidationObservation(
+                        observation_id,
+                        "observation does not match the hypothesis signature and scope",
+                    ))
+                    continue
                 direction = self._direction(observation)
             except (KeyError, ValueError, ArithmeticError) as error:
                 excluded.append(ExcludedValidationObservation(
