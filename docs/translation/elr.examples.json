@@ -1,0 +1,568 @@
+{
+  "$comment": "Illustrative ELR fixture. Validate each document in examples independently against elr.schema.json. Vocabulary values are illustrative, not a finalized controlled vocabulary.",
+  "examples": [
+    {
+      "schema_version": "0.1.0",
+      "document_id": "DOC-EXAMPLE-001",
+      "source": {
+        "original_text": "The dax moved. I saw the man with the telescope. Nora handed Eli the blue folder because...",
+        "language": "en"
+      },
+      "sentences": [
+        {
+          "sentence_id": "S1",
+          "source_span": {
+            "start": 0,
+            "end": 14,
+            "coordinate_system": "unicode_codepoint"
+          },
+          "analysis_status": "COMPLETE",
+          "interpretations": [
+            {
+              "interpretation_id": "S1-I1",
+              "clauses": [
+                {
+                  "clause_id": "S1-C1",
+                  "source_span": {
+                    "start": 0,
+                    "end": 14,
+                    "coordinate_system": "unicode_codepoint"
+                  },
+                  "predicates": [
+                    {
+                      "predicate_id": "S1-P1",
+                      "surface_form": "moved",
+                      "lemma": "move",
+                      "source_spans": [
+                        {
+                          "start": 8,
+                          "end": 13,
+                          "coordinate_system": "unicode_codepoint"
+                        }
+                      ],
+                      "arguments": [
+                        {
+                          "argument_id": "S1-A1",
+                          "predicate_id": "S1-P1",
+                          "role": {
+                            "name": "THEME"
+                          },
+                          "value": {
+                            "kind": "ENTITY_MENTION",
+                            "mention_id": "S1-M1"
+                          },
+                          "extraction_status": "IDENTIFIED",
+                          "resolution_status": "RESOLVED"
+                        }
+                      ],
+                      "features": [],
+                      "extraction_status": "IDENTIFIED",
+                      "resolution_status": "NOT_APPLICABLE"
+                    }
+                  ],
+                  "features": [],
+                  "analysis_status": "COMPLETE"
+                }
+              ],
+              "entity_mentions": [
+                {
+                  "mention_id": "S1-M1",
+                  "surface_form": "The dax",
+                  "normalized_form": null,
+                  "source_spans": [
+                    {
+                      "start": 0,
+                      "end": 7,
+                      "coordinate_system": "unicode_codepoint"
+                    }
+                  ],
+                  "entity_reference_id": "ENTITY-DAX",
+                  "reference_status": "RESOLVED",
+                  "mention_type": {
+                    "name": "NOMINAL"
+                  },
+                  "features": [],
+                  "extraction_status": "IDENTIFIED"
+                }
+              ],
+              "relationships": [],
+              "fragments": [],
+              "features": [],
+              "analysis_status": "COMPLETE",
+              "provenance": [
+                {
+                  "analyzer_id": "example-analyzer",
+                  "adapter_id": "example-adapter",
+                  "analyzer_version": "0.1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "sentence_id": "S2",
+          "source_span": {
+            "start": 15,
+            "end": 48,
+            "coordinate_system": "unicode_codepoint"
+          },
+          "analysis_status": "COMPLETE",
+          "interpretations": [
+            {
+              "interpretation_id": "S2-I1-ATTACH-VERB",
+              "clauses": [
+                {
+                  "clause_id": "S2-C1",
+                  "source_span": {
+                    "start": 15,
+                    "end": 48,
+                    "coordinate_system": "unicode_codepoint"
+                  },
+                  "predicates": [
+                    {
+                      "predicate_id": "S2-P1",
+                      "surface_form": "saw",
+                      "lemma": "see",
+                      "source_spans": [
+                        {
+                          "start": 17,
+                          "end": 20,
+                          "coordinate_system": "unicode_codepoint"
+                        }
+                      ],
+                      "arguments": [
+                        {
+                          "argument_id": "S2-A1",
+                          "predicate_id": "S2-P1",
+                          "role": {
+                            "name": "EXPERIENCER"
+                          },
+                          "value": {
+                            "kind": "ENTITY_MENTION",
+                            "mention_id": "S2-M1"
+                          },
+                          "extraction_status": "IDENTIFIED",
+                          "resolution_status": "RESOLVED"
+                        },
+                        {
+                          "argument_id": "S2-A2",
+                          "predicate_id": "S2-P1",
+                          "role": {
+                            "name": "THEME"
+                          },
+                          "value": {
+                            "kind": "ENTITY_MENTION",
+                            "mention_id": "S2-M2"
+                          },
+                          "extraction_status": "IDENTIFIED",
+                          "resolution_status": "RESOLVED"
+                        }
+                      ],
+                      "features": [],
+                      "extraction_status": "IDENTIFIED",
+                      "resolution_status": "NOT_APPLICABLE"
+                    }
+                  ],
+                  "features": [],
+                  "analysis_status": "COMPLETE"
+                }
+              ],
+              "entity_mentions": [
+                {
+                  "mention_id": "S2-M1",
+                  "surface_form": "I",
+                  "normalized_form": null,
+                  "source_spans": [
+                    {
+                      "start": 15,
+                      "end": 16,
+                      "coordinate_system": "unicode_codepoint"
+                    }
+                  ],
+                  "entity_reference_id": "ENTITY-SPEAKER",
+                  "reference_status": "RESOLVED",
+                  "mention_type": {
+                    "name": "NOMINAL"
+                  },
+                  "features": [],
+                  "extraction_status": "IDENTIFIED"
+                },
+                {
+                  "mention_id": "S2-M2",
+                  "surface_form": "the man",
+                  "normalized_form": null,
+                  "source_spans": [
+                    {
+                      "start": 21,
+                      "end": 28,
+                      "coordinate_system": "unicode_codepoint"
+                    }
+                  ],
+                  "entity_reference_id": "ENTITY-MAN",
+                  "reference_status": "RESOLVED",
+                  "mention_type": {
+                    "name": "NOMINAL"
+                  },
+                  "features": [],
+                  "extraction_status": "IDENTIFIED"
+                },
+                {
+                  "mention_id": "S2-M3",
+                  "surface_form": "the telescope",
+                  "normalized_form": null,
+                  "source_spans": [
+                    {
+                      "start": 34,
+                      "end": 47,
+                      "coordinate_system": "unicode_codepoint"
+                    }
+                  ],
+                  "entity_reference_id": "ENTITY-TELESCOPE",
+                  "reference_status": "RESOLVED",
+                  "mention_type": {
+                    "name": "NOMINAL"
+                  },
+                  "features": [],
+                  "extraction_status": "IDENTIFIED"
+                }
+              ],
+              "relationships": [
+                {
+                  "relationship_id": "S2-R1",
+                  "type": {
+                    "name": "INSTRUMENT"
+                  },
+                  "directionality": "DIRECTED",
+                  "endpoints": {
+                    "source": {
+                      "object_type": "ENTITY_MENTION",
+                      "object_id": "S2-M3"
+                    },
+                    "target": {
+                      "object_type": "PREDICATE",
+                      "object_id": "S2-P1"
+                    }
+                  },
+                  "evidence": [
+                    {
+                      "source_spans": [
+                        {
+                          "start": 29,
+                          "end": 47,
+                          "coordinate_system": "unicode_codepoint"
+                        }
+                      ]
+                    }
+                  ],
+                  "extraction_status": "IDENTIFIED"
+                }
+              ],
+              "fragments": [],
+              "features": [],
+              "analysis_status": "COMPLETE",
+              "provenance": [
+                {
+                  "analyzer_id": "example-analyzer",
+                  "adapter_id": "example-adapter",
+                  "analyzer_version": "0.1"
+                }
+              ]
+            },
+            {
+              "interpretation_id": "S2-I2-ATTACH-NP",
+              "clauses": [
+                {
+                  "clause_id": "S2-C2",
+                  "source_span": {
+                    "start": 15,
+                    "end": 48,
+                    "coordinate_system": "unicode_codepoint"
+                  },
+                  "predicates": [
+                    {
+                      "predicate_id": "S2-P2",
+                      "surface_form": "saw",
+                      "lemma": "see",
+                      "source_spans": [
+                        {
+                          "start": 17,
+                          "end": 20,
+                          "coordinate_system": "unicode_codepoint"
+                        }
+                      ],
+                      "arguments": [
+                        {
+                          "argument_id": "S2-A3",
+                          "predicate_id": "S2-P2",
+                          "role": {
+                            "name": "EXPERIENCER"
+                          },
+                          "value": {
+                            "kind": "ENTITY_MENTION",
+                            "mention_id": "S2-M4"
+                          },
+                          "extraction_status": "IDENTIFIED",
+                          "resolution_status": "RESOLVED"
+                        },
+                        {
+                          "argument_id": "S2-A4",
+                          "predicate_id": "S2-P2",
+                          "role": {
+                            "name": "THEME"
+                          },
+                          "value": {
+                            "kind": "ENTITY_MENTION",
+                            "mention_id": "S2-M5"
+                          },
+                          "extraction_status": "IDENTIFIED",
+                          "resolution_status": "RESOLVED"
+                        }
+                      ],
+                      "features": [],
+                      "extraction_status": "IDENTIFIED",
+                      "resolution_status": "NOT_APPLICABLE"
+                    }
+                  ],
+                  "features": [],
+                  "analysis_status": "COMPLETE"
+                }
+              ],
+              "entity_mentions": [
+                {
+                  "mention_id": "S2-M4",
+                  "surface_form": "I",
+                  "normalized_form": null,
+                  "source_spans": [
+                    {
+                      "start": 15,
+                      "end": 16,
+                      "coordinate_system": "unicode_codepoint"
+                    }
+                  ],
+                  "entity_reference_id": "ENTITY-SPEAKER",
+                  "reference_status": "RESOLVED",
+                  "mention_type": {
+                    "name": "NOMINAL"
+                  },
+                  "features": [],
+                  "extraction_status": "IDENTIFIED"
+                },
+                {
+                  "mention_id": "S2-M5",
+                  "surface_form": "the man with the telescope",
+                  "normalized_form": null,
+                  "source_spans": [
+                    {
+                      "start": 21,
+                      "end": 47,
+                      "coordinate_system": "unicode_codepoint"
+                    }
+                  ],
+                  "entity_reference_id": "ENTITY-MAN-WITH-TELESCOPE",
+                  "reference_status": "RESOLVED",
+                  "mention_type": {
+                    "name": "NOMINAL"
+                  },
+                  "features": [],
+                  "extraction_status": "IDENTIFIED"
+                }
+              ],
+              "relationships": [],
+              "fragments": [],
+              "features": [],
+              "analysis_status": "COMPLETE",
+              "provenance": [
+                {
+                  "analyzer_id": "example-analyzer",
+                  "adapter_id": "example-adapter",
+                  "analyzer_version": "0.1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "sentence_id": "S3",
+          "source_span": {
+            "start": 49,
+            "end": 91,
+            "coordinate_system": "unicode_codepoint"
+          },
+          "analysis_status": "PARTIAL",
+          "interpretations": [
+            {
+              "interpretation_id": "S3-I1",
+              "clauses": [
+                {
+                  "clause_id": "S3-C1",
+                  "source_span": {
+                    "start": 49,
+                    "end": 91,
+                    "coordinate_system": "unicode_codepoint"
+                  },
+                  "predicates": [
+                    {
+                      "predicate_id": "S3-P1",
+                      "surface_form": "handed",
+                      "lemma": "hand",
+                      "source_spans": [
+                        {
+                          "start": 54,
+                          "end": 60,
+                          "coordinate_system": "unicode_codepoint"
+                        }
+                      ],
+                      "arguments": [
+                        {
+                          "argument_id": "S3-A1",
+                          "predicate_id": "S3-P1",
+                          "role": {
+                            "name": "AGENT"
+                          },
+                          "value": {
+                            "kind": "ENTITY_MENTION",
+                            "mention_id": "S3-M1"
+                          },
+                          "extraction_status": "IDENTIFIED",
+                          "resolution_status": "RESOLVED"
+                        },
+                        {
+                          "argument_id": "S3-A2",
+                          "predicate_id": "S3-P1",
+                          "role": {
+                            "name": "RECIPIENT"
+                          },
+                          "value": {
+                            "kind": "ENTITY_MENTION",
+                            "mention_id": "S3-M2"
+                          },
+                          "extraction_status": "IDENTIFIED",
+                          "resolution_status": "RESOLVED"
+                        },
+                        {
+                          "argument_id": "S3-A3",
+                          "predicate_id": "S3-P1",
+                          "role": {
+                            "name": "THEME"
+                          },
+                          "value": {
+                            "kind": "ENTITY_MENTION",
+                            "mention_id": "S3-M3"
+                          },
+                          "extraction_status": "IDENTIFIED",
+                          "resolution_status": "RESOLVED"
+                        }
+                      ],
+                      "features": [],
+                      "extraction_status": "IDENTIFIED",
+                      "resolution_status": "NOT_APPLICABLE"
+                    }
+                  ],
+                  "ellipsis": [
+                    {
+                      "ellipsis_id": "S3-E1",
+                      "status": "UNFINISHED",
+                      "omitted_slot": {
+                        "name": "BECAUSE_COMPLEMENT"
+                      },
+                      "source_spans": [
+                        {
+                          "start": 81,
+                          "end": 91,
+                          "coordinate_system": "unicode_codepoint"
+                        }
+                      ]
+                    }
+                  ],
+                  "features": [],
+                  "analysis_status": "PARTIAL"
+                }
+              ],
+              "entity_mentions": [
+                {
+                  "mention_id": "S3-M1",
+                  "surface_form": "Nora",
+                  "normalized_form": null,
+                  "source_spans": [
+                    {
+                      "start": 49,
+                      "end": 53,
+                      "coordinate_system": "unicode_codepoint"
+                    }
+                  ],
+                  "entity_reference_id": "ENTITY-NORA",
+                  "reference_status": "RESOLVED",
+                  "mention_type": {
+                    "name": "NOMINAL"
+                  },
+                  "features": [],
+                  "extraction_status": "IDENTIFIED"
+                },
+                {
+                  "mention_id": "S3-M2",
+                  "surface_form": "Eli",
+                  "normalized_form": null,
+                  "source_spans": [
+                    {
+                      "start": 61,
+                      "end": 64,
+                      "coordinate_system": "unicode_codepoint"
+                    }
+                  ],
+                  "entity_reference_id": "ENTITY-ELI",
+                  "reference_status": "RESOLVED",
+                  "mention_type": {
+                    "name": "NOMINAL"
+                  },
+                  "features": [],
+                  "extraction_status": "IDENTIFIED"
+                },
+                {
+                  "mention_id": "S3-M3",
+                  "surface_form": "the blue folder",
+                  "normalized_form": null,
+                  "source_spans": [
+                    {
+                      "start": 65,
+                      "end": 80,
+                      "coordinate_system": "unicode_codepoint"
+                    }
+                  ],
+                  "entity_reference_id": "ENTITY-FOLDER",
+                  "reference_status": "RESOLVED",
+                  "mention_type": {
+                    "name": "NOMINAL"
+                  },
+                  "features": [],
+                  "extraction_status": "IDENTIFIED"
+                }
+              ],
+              "relationships": [],
+              "fragments": [],
+              "features": [],
+              "analysis_status": "PARTIAL",
+              "provenance": [
+                {
+                  "analyzer_id": "example-analyzer",
+                  "adapter_id": "example-adapter",
+                  "analyzer_version": "0.1"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "document_relationships": [],
+      "analyzer_metadata": [
+        {
+          "analyzer_id": "example-analyzer",
+          "adapter_id": "example-adapter",
+          "language": "en",
+          "version": "0.1",
+          "attempt_order": 1,
+          "outcome": "SUCCEEDED"
+        }
+      ]
+    }
+  ]
+}
