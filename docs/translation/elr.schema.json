@@ -9,6 +9,7 @@
     "schema_version",
     "document_id",
     "source",
+    "paragraphs",
     "sentences",
     "document_relationships",
     "analyzer_metadata"
@@ -24,6 +25,13 @@
     },
     "source": {
       "$ref": "#/$defs/source"
+    },
+    "paragraphs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/paragraph"
+      },
+      "description": "Paragraph groups in source order. Each paragraph references top-level sentence records by ID; sentence ELRs are not nested or duplicated."
     },
     "sentences": {
       "type": "array",
@@ -1452,6 +1460,33 @@
         }
       },
       "description": "A source-grounded lexical item. Preserve the form and available linguistic analysis; do not require the translator to label it semantically unknown or invent a meaning."
+    },
+    "paragraph": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "paragraph_id",
+        "source_span",
+        "sentence_ids"
+      ],
+      "properties": {
+        "paragraph_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_span": {
+          "$ref": "#/$defs/span"
+        },
+        "sentence_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "Ordered IDs of the top-level sentence records belonging to this paragraph."
+        }
+      },
+      "description": "A document-level organizational group of sentence records. It does not contain or duplicate sentence ELRs."
     }
   }
 }
