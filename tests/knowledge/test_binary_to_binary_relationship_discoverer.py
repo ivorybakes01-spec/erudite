@@ -153,5 +153,26 @@ class BinaryToBinaryRelationshipDiscovererTests(unittest.TestCase):
         self.assertTrue(result.excluded_relations)
 
 
+    def test_one_shared_entity_cannot_inflate_independent_example_count(self):
+        owner = self._concept("alice")
+        pets = (self._concept("dog-1"), self._concept("dog-2"))
+        companions = (self._concept("cat-1"), self._concept("cat-2"))
+        for pet in pets:
+            self._relation("OWNS", "OWNER", owner, "PET", pet)
+        for companion in companions:
+            self._relation(
+                "LIVES_WITH", "RESIDENT", owner,
+                "COMPANION", companion,
+            )
+
+        result = self._discover()
+        self.assertFalse(any(
+            item.relation_a.predicate == "lives_with"
+            and item.relation_b.predicate == "owns"
+            and item.shared_role_mapping == (("RESIDENT", "OWNER"),)
+            for item in result.patterns
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()
