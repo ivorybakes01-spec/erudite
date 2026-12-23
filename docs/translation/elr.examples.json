@@ -8,6 +8,21 @@
         "original_text": "The dax moved. I saw the man with the telescope. Nora handed Eli the blue folder because...",
         "language": "en"
       },
+      "paragraphs": [
+        {
+          "paragraph_id": "P1",
+          "source_span": {
+            "start": 0,
+            "end": 91,
+            "coordinate_system": "unicode_codepoint"
+          },
+          "sentence_ids": [
+            "S1",
+            "S2",
+            "S3"
+          ]
+        }
+      ],
       "sentences": [
         {
           "sentence_id": "S1",
