@@ -84,6 +84,8 @@ The following decisions were established during Phase 0:
 40. Analyzer provenance records the context scope supplied to each analyzer attempt. It distinguishes sentence-only input from document-context input and, when document context is supplied, records the IDs of the other sentence records made available to that analyzer. This is provenance about available input, not a claim that the analyzer relied on every supplied sentence or resolved an ambiguity correctly. It does not authorize the translator to select or discard interpretations. The record belongs to the analyzer attempt, so different analyzers or attempts may have different context scopes.
 
 41. A document preserves paragraph structure separately from sentence records. Paragraphs are ordered document-level groups with stable IDs, source spans, and ordered references to their member sentence IDs. Sentence records remain top-level and independently identifiable; paragraphs do not contain or duplicate sentence ELRs. Each sentence belongs to exactly one paragraph, and paragraph membership preserves source order. If the input has no detectable paragraph breaks, represent it as one paragraph. Paragraph boundaries are organizational metadata and do not imply semantic, causal, or discourse relationships.
+42. A document may preserve its source organization through an ordered, hierarchical `document_blocks[]` collection. Blocks have stable IDs, types, parent references, sibling order, and source spans. Blocks reference existing paragraph records rather than duplicating paragraph or sentence content. A `PARAGRAPH` block references exactly one paragraph record; structural containers such as `LIST` and `DIALOGUE` contain typed child blocks, with `LIST_ITEM` and `DIALOGUE_TURN` respectively able to contain child `PARAGRAPH` blocks. All nesting uses the same parent-reference mechanism. The hierarchy preserves document organization only; it does not imply semantic, causal, temporal, or discourse relationships. New and unknown block types remain preservable without interpretation by unsupported implementations. Existing paragraph and sentence records remain canonical.
+
 
 ## 3. Top-level structure
 
@@ -99,6 +101,13 @@ ELR_DOCUMENT
     paragraph_id
     source_span
     sentence_ids[]
+  document_blocks[]
+    block_id
+    block_type
+    parent_block_id
+    order
+    source_span
+    paragraph_id  # required for PARAGRAPH blocks
   sentences[]
     sentence_id
     source_span
@@ -146,6 +155,7 @@ Required concepts:
 - Original input text.
 - Language identifier, when known.
 - Ordered paragraph records that group sentence IDs without containing or duplicating sentence ELRs.
+- When document-block structure is represented, an ordered `document_blocks[]` hierarchy that references canonical paragraph records without duplicating their content.
 - Ordered sentence records.
 - Document-level relationships connecting supported objects across sentences when supplied by linguistic analysis, using the same relationship types, directionality rules, evidence requirements, and relationship-group mechanism as sentence-level relationships.
 - Analyzer and adapter provenance sufficient to identify how the analysis was produced.
@@ -162,6 +172,25 @@ If the supplied input contains no detectable paragraph breaks, represent it as o
 Paragraph boundaries do not, by themselves, establish semantic, causal, temporal, coreference, or other discourse relationships. Such relationships must still be represented explicitly and supported by linguistic analysis. Paragraph grouping must not cause interpretations to be merged or ambiguities to be resolved.
 
 The initial paragraph model groups sentence records only. Other document block types, such as headings, list items, or table cells, are not silently forced into this model; their representation can be specified separately if required.
+
+### 3.1.2 Document blocks
+
+**Decision 42:** A document may preserve its source organization through an ordered, hierarchical `document_blocks[]` collection. Paragraph records and sentence records remain canonical; document blocks organize and reference them without copying their linguistic content.
+
+Each block has:
+
+- `block_id`: stable identifier unique within the document.
+- `block_type`: a type name. Core initial types are `PARAGRAPH`, `HEADING`, `LIST`, `LIST_ITEM`, `DIALOGUE`, and `DIALOGUE_TURN`. The vocabulary is extensible; unknown types must be preserved without being treated as understood.
+- `parent_block_id`: the parent block's ID, or `null` for a top-level block.
+- `order`: a non-negative integer giving the block's position among its siblings.
+- `source_span`: the block's source span, using the document's declared coordinate system.
+- `paragraph_id`: required for a `PARAGRAPH` block and referencing exactly one existing paragraph record; omitted for other block types unless a future extension explicitly defines it.
+
+All nesting uses `parent_block_id`. A list contains list-item blocks; a list item may contain paragraph blocks and nested lists. A dialogue contains dialogue-turn blocks; a dialogue turn may contain paragraph blocks. A top-level paragraph is represented by a top-level paragraph block. A paragraph block references the existing paragraph record; it does not duplicate its sentence IDs or sentence ELRs. Every paragraph represented in the block hierarchy is referenced by exactly one paragraph block. Each block has one parent at most, sibling order values are unique, parent references must resolve, and parent cycles are prohibited. Detailed containment validation is performed by the structural validator; unsupported child/type combinations must be reported rather than silently reinterpreted.
+
+Headings and other standalone blocks preserve their source span and type. Their linguistic content, when analyzed, remains in the existing sentence/paragraph structures; block records do not create substitute ELRs. The document-block hierarchy is organizational only. Nesting, adjacency, and order do not establish semantic, causal, temporal, coreference, or discourse relationships.
+
+For migration compatibility, documents using an earlier schema version may omit `document_blocks`. When the feature is present, it must follow this contract. The exact set of supported block types may grow without changing the paragraph or sentence ELR contracts.
 
 ### 3.2 Sentence
 
