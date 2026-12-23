@@ -130,6 +130,43 @@ class BinaryToBinaryRelationshipValidatorTests(unittest.TestCase):
                 self.core, self.hypotheses
             ).validate(pattern, [pair])
 
+
+    def test_validation_cannot_reuse_one_relation_binding(self):
+        pattern = self._pattern()
+        owner, pet1, pet2 = (
+            self._concept("carol"),
+            self._concept("dog-3"),
+            self._concept("dog-4"),
+        )
+        self._relation(
+            "OWNS", "OWNER", owner, "PET", pet1, "heldout-owns-1"
+        )
+        self._relation(
+            "OWNS", "OWNER", owner, "PET", pet2, "heldout-owns-2"
+        )
+        self._relation(
+            "LIVES_WITH", "RESIDENT", owner, "COMPANION", pet1,
+            "heldout-lives-1",
+        )
+        self._relation(
+            "LIVES_WITH", "RESIDENT", owner, "COMPANION", pet2,
+            "heldout-lives-2",
+        )
+        pairs = [
+            (
+                {"RESIDENT": owner.id, "COMPANION": pet1.id},
+                {"OWNER": owner.id, "PET": pet1.id},
+            ),
+            (
+                {"RESIDENT": owner.id, "COMPANION": pet2.id},
+                {"OWNER": owner.id, "PET": pet2.id},
+            ),
+        ]
+        with self.assertRaises(ValueError):
+            BinaryToBinaryRelationshipValidator(
+                self.core, self.hypotheses
+            ).validate(pattern, pairs)
+
     def test_duplicate_validation_pairs_are_rejected(self):
         pattern = self._pattern()
         pair = self._heldout("carol", "dog-3")
