@@ -108,6 +108,18 @@ class BinaryToBinaryRelationshipDiscovererTests(unittest.TestCase):
         pattern = self._pattern(self._discover())
         self.assertEqual(pattern.independent_support_count, 2)
 
+
+    def test_one_relation_observation_cannot_be_reused_as_two_examples(self):
+        owner = self._concept("alice")
+        dog = self._concept("dog-1")
+        cat1 = self._concept("cat-1")
+        cat2 = self._concept("cat-2")
+        self._relation("OWNS", "OWNER", owner, "PET", dog)
+        self._relation("LIVES_WITH", "RESIDENT", owner, "COMPANION", cat1)
+        self._relation("LIVES_WITH", "RESIDENT", owner, "COMPANION", cat2)
+        result = self._discover()
+        self.assertEqual(result.patterns, ())
+
     def test_relations_without_shared_entities_are_not_associated(self):
         self._relation(
             "OWNS", "OWNER", self._concept("alice"), "PET", self._concept("dog")
