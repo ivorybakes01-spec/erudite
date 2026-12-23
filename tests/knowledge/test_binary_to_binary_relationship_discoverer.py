@@ -57,7 +57,7 @@ class BinaryToBinaryRelationshipDiscovererTests(unittest.TestCase):
             self.core, self.hypotheses, minimum_examples=2
         ).discover()
 
-    def _pattern(self, result, mapping=(("OWNER", "RESIDENT"), ("PET", "COMPANION"))):
+    def _pattern(self, result, mapping=(("COMPANION", "PET"), ("RESIDENT", "OWNER"))):
         return next(
             item for item in result.patterns
             if item.relation_a.predicate == "lives_with"
@@ -74,7 +74,7 @@ class BinaryToBinaryRelationshipDiscovererTests(unittest.TestCase):
         self.assertEqual(pattern.hypotheses[0].status, HypothesisStatus.SUPPORTED)
         self.assertEqual(
             pattern.shared_role_mapping,
-            (("OWNER", "RESIDENT"), ("PET", "COMPANION")),
+            (("COMPANION", "PET"), ("RESIDENT", "OWNER")),
         )
 
     def test_discovers_relations_sharing_one_entity_binding(self):
@@ -85,7 +85,7 @@ class BinaryToBinaryRelationshipDiscovererTests(unittest.TestCase):
             "bob", "dog-2", resident_label="bob", animal_label="cat-2"
         )
         result = self._discover()
-        pattern = self._pattern(result, mapping=(("OWNER", "RESIDENT"),))
+        pattern = self._pattern(result, mapping=(("RESIDENT", "OWNER"),))
         self.assertEqual(pattern.independent_support_count, 2)
 
     def test_one_paired_binding_does_not_create_hypothesis(self):
