@@ -118,7 +118,7 @@ class BinaryToBinaryRelationshipDiscoverer:
         patterns: list[BinaryToBinaryPattern] = []
         for (relation_a, relation_b, mapping), examples in grouped.items():
             ordered_discovery_examples = tuple(sorted(examples, key=self._pair_key))
-            ordered_examples = self._independent_examples(examples)
+            ordered_examples = self._independent_examples(examples, mapping)
             if len(ordered_examples) < self.minimum_examples:
                 continue
             target_id = self._target_id(relation_a, relation_b, mapping)
@@ -174,15 +174,31 @@ class BinaryToBinaryRelationshipDiscoverer:
 
 
     @classmethod
-    def _independent_examples(cls, examples):
-        """Return a deterministic maximum matching of relation-binding pairs.
+    def _independent_examples(cls, examples, shared_role_mapping):
+        """Return independent pairs with unique shared-entity bindings.
 
-        A relation observation may support at most one independent example on
-        either side. This prevents one proposition being reused in several
-        pairings to inflate the apparent sample size.
+        Each shared entity binding is one sample. A relation observation may
+        support at most one sample on either side, and multiple pairings that
+        reuse the same shared entity cannot inflate the sample count.
         """
+        one_pair_per_shared_binding = {}
+        for pair in sorted(examples, key=cls._pair_key):
+            first_binding, second_binding = pair
+            first_values = dict(first_binding)
+            second_values = dict(second_binding)
+            shared_key = tuple(
+                (
+                    role_a,
+                    str(first_values[role_a]),
+                    role_b,
+                    str(second_values[role_b]),
+                )
+                for role_a, role_b in shared_role_mapping
+            )
+            one_pair_per_shared_binding.setdefault(shared_key, pair)
+
         adjacency = {}
-        for first_binding, second_binding in examples:
+        for first_binding, second_binding in one_pair_per_shared_binding.values():
             adjacency.setdefault(first_binding, set()).add(second_binding)
 
         matched_right = {}
