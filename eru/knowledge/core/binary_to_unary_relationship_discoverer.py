@@ -16,7 +16,10 @@ from eru.knowledge.core.hypotheses import (
     HypothesisStatus,
     SemanticHypothesis,
 )
-from eru.knowledge.core.relationship_pattern_discoverer import PropertySignature
+from eru.knowledge.core.relationship_pattern_discoverer import (
+    PropertyObservation,
+    PropertySignature,
+)
 from eru.knowledge.core.semantic_core import (
     ConceptId,
     EvidenceStance,
@@ -86,7 +89,7 @@ class BinaryToUnaryPattern:
 @dataclass(frozen=True)
 class BinaryToUnaryDiscovery:
     relations: tuple[BinaryRelationObservation, ...]
-    properties: tuple[object, ...]
+    properties: tuple[PropertyObservation, ...]
     patterns: tuple[BinaryToUnaryPattern, ...]
     excluded_relations: tuple[ExcludedBinaryRelationProposition, ...]
     excluded_properties: tuple[ExcludedEndpointPropertyProposition, ...]
@@ -121,7 +124,7 @@ class BinaryToUnaryRelationshipDiscoverer:
         relations, excluded_relations = self._collect_relations()
         properties, excluded_properties = self._collect_properties()
         property_by_subject: dict[
-            ConceptId, dict[PropertySignature, object]
+            ConceptId, dict[PropertySignature, PropertyObservation]
         ] = {}
         for item in properties:
             property_by_subject.setdefault(item.subject_id, {})[item.signature] = item
@@ -145,7 +148,10 @@ class BinaryToUnaryRelationshipDiscoverer:
                     if not self._same_scope(relation_signature, property_signature):
                         continue
                     samples: list[
-                        tuple[tuple[tuple[str, ConceptId], ...], object]
+                        tuple[
+                            tuple[tuple[str, ConceptId], ...],
+                            PropertyObservation,
+                        ]
                     ] = []
                     ambiguous: list[tuple[tuple[str, ConceptId], ...]] = []
                     for relation in relation_samples:
