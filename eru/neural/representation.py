@@ -102,14 +102,18 @@ class EruRepresentation:
         semantic = [
             argument
             for argument in self.arguments
-            if argument.role not in {"SUBJECT", "OBJECT", "MODIFIER"}
+            if argument.role not in {
+                "SUBJECT", "OBJECT", "MODIFIER", "MODALITY",
+                "FREQUENCY", "PREVALENCE",
+            }
         ]
         if any(argument.role == "PREDICATE" for argument in semantic):
             raise RepresentationError("PREDICATE is a component, not an argument role")
         modifier = by_role.get("MODIFIER")
-        if len(semantic) > 1 or len(self.arguments) > 4:
+        modality = by_role.get("MODALITY")
+        if len(semantic) > 1 or len(self.arguments) > 7:
             raise RepresentationError(
-                "a CBit supports at most one predicate-dependent component and one modifier"
+                "a CBit supports at most one predicate-dependent component and one each of its qualifiers"
             )
         components = [
             CBitComponent(CBitComponentKind.ENTITY, "SUBJECT", subject.referent),
@@ -135,16 +139,27 @@ class EruRepresentation:
                     modifier.referent,
                 )
             )
+        if modality is not None:
+            components.append(
+                CBitComponent(
+                    CBitComponentKind.MODALITY,
+                    "MODALITY",
+                    modality.referent,
+                )
+            )
         return tuple(components)
 
     @property
     def cbit_size(self) -> CBitSize:
         components = self.cbit_components()
-        if len(components) == 5:
-            return CBitSize.PENTA
-        if len(components) == 4:
-            return CBitSize.QUAD
-        return CBitSize.TRIPLE
+        return {
+            3: CBitSize.TRIPLE,
+            4: CBitSize.QUAD,
+            5: CBitSize.PENTA,
+            6: CBitSize.HEXA,
+            7: CBitSize.HEPTA,
+            8: CBitSize.OCTA,
+        }[len(components)]
 
     @property
     def fourth_role_ambiguous(self) -> bool:
@@ -168,6 +183,7 @@ class EruRepresentation:
         fourth_component: str | None = None,
         fourth_role: str | None = None,
         modifier: str | None = None,
+        modality: str | None = None,
         polarity: str = "POSITIVE",
         scope: str = "INDIVIDUAL",
         quantification: str = "NONE",
@@ -189,6 +205,8 @@ class EruRepresentation:
             )
         if modifier is not None:
             arguments.append(ArgumentValue("MODIFIER", modifier))
+        if modality is not None:
+            arguments.append(ArgumentValue("MODALITY", modality))
         representation = cls(
             predicate,
             tuple(arguments),

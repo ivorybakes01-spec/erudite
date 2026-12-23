@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from eru.dev.interface import DeveloperInterface
+from eru.contracts.reasoning import ReasoningInterfaceView
 from eru.knowledge.core.reasoning_controller import (
     ReasoningQueryPattern,
     ReasoningTask,
@@ -15,7 +15,7 @@ from eru.semantics.semantic import SemanticStatus, parse_semantic
 
 
 def task_from_english_question(
-    interface: DeveloperInterface,
+    interface: ReasoningInterfaceView,
     question: str,
     *,
     context: str | None = None,

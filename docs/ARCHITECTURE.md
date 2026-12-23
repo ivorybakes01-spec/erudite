@@ -1,59 +1,53 @@
 # Architecture overview
 
-This describes the current Python package layout. It records implemented
-responsibilities and known boundaries; it does not imply that every package is
-wired into the same end-user entry point.
+This describes implemented responsibilities and known boundaries. It does not imply that every package is wired into the same end-user entry point.
 
-## Main data flow
+## Language input paths
+
+Eru currently has two distinct English-input paths. They are complementary experiments, not interchangeable implementations:
 
 ```text
-English input
-  -> eru.language       grammar, parsing, lexical structures
-  -> eru.semantics      interpretation, composition, evidence boundaries
-  -> eru.adapters       explicit conversion between representations
-  -> eru.knowledge      canonical core, graph facts, and SQLite stores
-  -> eru.retrieval      indexed candidate and proof retrieval
-  -> eru.runtime        discourse, response, and interactive surfaces
+                         +-> eru.language <-> eru.semantics -> existing runtime
+English input -----------|
+                         +-> ACE + ERG -> eru.translation -> draft CBit
 ```
 
-The optional neural experiments live in `eru.neural`. Their translator
-boundaries are typed and validated, but the neural models do not replace the
-deterministic semantic parser or automatically promote model output into
-established knowledge.
+- `eru/language/` contains Eru's deterministic seed/learned grammar, morphology, lexical structures, and constituent analysis.
+- `eru/semantics/` composes language-layer structures into semantic objects while retaining uncertainty and unresolved roles.
+- `eru/translation/english_to_cbit.py` is the newer ACE/ERG-backed transfer prototype introduced by the FORGOT IT direction. It consumes DELPH-IN MRS structures, audits whether the current transfer rules account for the semantic relations, and emits a draft CBit only for its supported slice. Unsupported structures return `NEEDS_REVIEW`.
+
+The ACE/ERG translator is not currently an adapter over `eru.language.parser` or `SemanticComposer`. It uses a different parser and semantic representation (MRS/DMRS). Do not force the two paths together by pretending their intermediate structures are equivalent. The newer translator is the current direction for the English-to-CBit transfer experiment.
+
+**Important dependency clarification:** the existing `eru.language` and `eru.semantics` packages are not fully independent or cleanly layered today. The semantic package imports language primitives, while `eru.language.structure` imports semantic data types. The semantic composer also connects both sides. This cross-package dependency is real and should be treated as an architectural seam to investigate—not hidden behind a claim that the semantic package is language-independent. Any future decoupling should begin with a small shared contract for structural analysis and semantic result types, backed by import and behavior tests.
+
+The root `eru_translate.py` is a compatibility launcher for `eru.translation.english_to_cbit`. New implementation belongs in the package, not in the launcher.
+
+**Developer-interface adapter seam:** `eru.adapters.reasoning_question` now accepts the narrow `ReasoningInterfaceView` protocol from `eru.contracts.reasoning`, rather than importing the broad `DeveloperInterface`. The protocol describes only the workspace/reasoner operations needed to create a goal triple. `DeveloperInterface.run_reasoning_question` remains the public orchestration API and satisfies the protocol structurally. Direct adapter tests use a small fake implementation to verify that the adapter needs no other facade behavior.
 
 ## Package ownership
 
-- `eru/language/` parses supported forms and represents grammar, lexical
-  knowledge, and structure.
-- `eru/semantics/` composes interpretations and carries ambiguity, evidence,
-  polarity, scope, and extraction information.
-- `eru/knowledge/core/` owns the canonical `SemanticCore`, propositions,
-  evidence, and reasoner APIs.
-- `eru/knowledge/graph/` and `eru/knowledge/stores/` implement the graph and
-  SQLite-backed knowledge paths. `eru/knowledge/stores/memory.py` records and
-  replays source events for conversation memory.
+- `eru/language/` owns grammar, lexical learning, morphology, and language-specific structure.
+- `eru/semantics/` owns semantic interpretation and composition over language-layer inputs; it currently has the cross-dependency described above.
+- `eru/translation/` contains the ACE/ERG-to-CBit transfer prototype. It currently has a narrow single-event support boundary and is deliberately separate from the existing parser/composer path.
+- `eru/adapters/` converts graph or semantic-layer values into the canonical core explicitly.
+- `eru/knowledge/core/` owns the canonical SemanticCore, propositions, evidence, and reasoner APIs.
+- `eru/knowledge/graph/` and `eru/knowledge/stores/` implement graph and SQLite-backed knowledge paths.
 - `eru/retrieval/` indexes knowledge and evaluates bounded proof candidates.
-- `eru/runtime/` connects parsing, discourse, query handling, responses, and
-  command-line interaction.
-- `eru/adapters/` converts graph or semantic-layer values into the canonical
-  core explicitly.
-- `eru/neural/` contains optional classifiers, translation experiments,
-  datasets, and checkpoint-backed evaluation code.
+- `eru/runtime/` connects discourse, query handling, responses, and command-line interaction.
+- `eru/neural/` contains optional classifiers, translation experiments, datasets, and checkpoint-backed evaluation code. It is not a dependency of the deterministic ACE/ERG transfer prototype.
 - `eru/tools/` contains demonstrations, diagnostics, and benchmarks.
+
+## CBit and representation boundaries
+
+The ACE/ERG translator currently defines a small padded-string CBit draft format for display and JSON inspection. The canonical knowledge model in `eru/knowledge/core/semantic_core.py` is a different, role-bearing persistent representation with identity, evidence, and knowledge-state boundaries.
+
+These types must not be conflated or silently substituted for one another. A future integration should introduce an explicit, validated conversion step from a completed translator draft into the canonical model. A draft must not be promoted to established knowledge merely because it passed structural validation.
 
 ## Knowledge and reasoning boundaries
 
-The graph/runtime path, SQLite proof-query store, and canonical in-memory
-SemanticCore are related but distinct storage paths. The SemanticCore promoter
-is available as an adapter and is not the persistence mechanism behind every
-interactive entry point.
+The graph/runtime path, SQLite proof-query store, and canonical in-memory SemanticCore are related but distinct storage paths. The SemanticCore promoter is available as an adapter and is not the persistence mechanism behind every interactive entry point.
 
-The graph and canonical CBit models preserve TRIPLE, QUAD, and PENTA content
-as one role-bearing event. Existing graph inference and triple-rule matching
-remain explicitly triple-only. Extended components can be inspected and
-queried through role-aware CBit APIs; they are not silently projected into
-unrelated triples. See [ERU_BETA_TRIPLES.md](ERU_BETA_TRIPLES.md) for the
-canonical CBit rules and APIs.
+Translation, storage, and evidence are separate concerns. Parsing or storing a proposition does not itself establish its truth.
 
-Translation, storage, and evidence are separate concerns. Parsing or storing a
-proposition does not itself establish its truth.
+
+**Runtime/developer-facade seam:** shared `CBitInput` and `PropositionRecord` data types now live in `eru.contracts.cbit`; `CBitInput` validates required and optional text fields and fourth-component shape at runtime, and `eru.dev.interface` re-exports the types by importing them, preserving the existing `eru.dev` public API. The CBit runtime modules now depend on narrow structural protocols in `eru.contracts.cbit_runtime` for inspection, snapshots, abduction, imagination, and workspace access rather than importing `DeveloperInterface`. The question adapter similarly uses `ReasoningInterfaceView` from `eru.contracts.reasoning`. `DeveloperInterface` remains the public orchestration API and satisfies these protocols structurally. `eru.dev.ui` and `eru.runtime.interactive` remain application-level composition points and may depend on both runtime capabilities and the developer facade; that is intentional orchestration, not a lower-level runtime dependency.

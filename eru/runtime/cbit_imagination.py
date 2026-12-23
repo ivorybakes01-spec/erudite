@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from eru.dev.interface import DeveloperInterface
+from eru.contracts.cbit_runtime import CBitImaginationView
 from eru.knowledge.core.creativity import HypotheticalScenario
 from eru.knowledge.core.semantic_core import (
     EvidenceStance,
@@ -31,7 +31,7 @@ class ImaginationResult:
 
 
 def imagine_from_cbit(
-    interface: DeveloperInterface,
+    interface: CBitImaginationView,
     assumption_text: str,
     *,
     max_inferences: int = 1_000,
@@ -85,7 +85,7 @@ def imagine_from_cbit(
             if item.get("evidence_id") not in removed_evidence_ids
         ]
 
-    hypothetical = DeveloperInterface.restore(snapshot)
+    hypothetical = interface.restore(snapshot)
     hypothetical.add_evidence(
         assumption_id,
         EvidenceStance.SUPPORTS,

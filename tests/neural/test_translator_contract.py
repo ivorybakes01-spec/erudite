@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import unittest
 
-from eru.neural.translator_contract import parse_translator_output
+from eru.neural.translator_contract import (
+    TranslatorCBit,
+    parse_translator_output,
+    serialize_five_slot_cbit,
+)
 
 
 class TranslatorContractTests(unittest.TestCase):
@@ -27,6 +31,31 @@ class TranslatorContractTests(unittest.TestCase):
         self.assertFalse(validation.accepted)
         self.assertIsNone(validation.output)
         self.assertTrue(any("malformed graph edge" in issue for issue in validation.issues))
+
+    def test_cbit_modality_is_parsed_independently(self) -> None:
+        raw = (
+            "ACT:\nASSERTION\n\nCBITS:\n"
+            "(ZOR MOVE NOTAPPLICABLEPARTCBIT MODIFIER=PAST MODALITY=CAPABILITY)"
+        )
+        validation = parse_translator_output("Zor could move.", raw)
+
+        self.assertTrue(validation.accepted, validation.issues)
+        cbit = validation.output.cbits[0]
+        self.assertEqual(cbit.modifier, "PAST")
+        self.assertEqual(cbit.modality, "CAPABILITY")
+        representation = cbit.to_representation()
+        self.assertIn(
+            ("MODALITY", "CAPABILITY"),
+            {(item.role, item.referent) for item in representation.arguments},
+        )
+
+    def test_named_slots_round_trip_modality(self) -> None:
+        cbit = TranslatorCBit("ZOR", "MOVE", "NOTAPPLICABLEPARTCBIT", modifier="PAST", modality="CAPABILITY")
+        serialized = serialize_five_slot_cbit(cbit)
+        validation = parse_translator_output("Zor could move.", "ACT:\nASSERTION\n\nCBITS:\n" + serialized)
+
+        self.assertTrue(validation.accepted, validation.issues)
+        self.assertEqual(validation.output.cbits[0].modality, "CAPABILITY")
 
     def test_missing_graph_is_rejected(self) -> None:
         validation = parse_translator_output("Why?", "ACT:\nQUESTION")

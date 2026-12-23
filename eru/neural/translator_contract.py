@@ -12,6 +12,7 @@ _EDGE = re.compile(r"^\(([^()\n]+)\)-\[:([^\]\n]+)\]->\(([^()\n]+)\)$")
 _FOURTH_ROLE = re.compile(r"^FOURTH=([A-Z][A-Z0-9_]*):([A-Z][A-Z0-9_]*)$")
 _FOURTH_UNKNOWN = re.compile(r"^FOURTH=([A-Z][A-Z0-9_]*)$")
 _MODIFIER = re.compile(r"^MODIFIER=([A-Z][A-Z0-9_]*)$")
+_MODALITY = re.compile(r"^MODALITY=([A-Z][A-Z0-9_]*)$")
 _LABEL = re.compile(r"^[A-Z][A-Z0-9_]*$")
 _ACTS = {"ASSERTION", "QUESTION", "CORRECTION", "EXPLANATION"}
 _NOT_APPLICABLE = "NOTAPPLICABLEPARTCBIT"
@@ -32,6 +33,7 @@ class TranslatorCBit:
     fourth_component: str | None = None
     fourth_role: str | None = None
     modifier: str | None = None
+    modality: str | None = None
 
     @property
     def fourth_role_ambiguous(self) -> bool:
@@ -48,6 +50,7 @@ class TranslatorCBit:
             fourth_component=self.fourth_component,
             fourth_role=self.fourth_role,
             modifier=self.modifier,
+            modality=self.modality,
         )
 
 
@@ -150,12 +153,7 @@ def _parse_cbit(line: str) -> TranslatorCBit | None:
     if not line.startswith("(") or not line.endswith(")"):
         return None
     fields = line[1:-1].split()
-    if len(fields) < 3 or len(fields) > 5:
-        return None
-    if len(fields) == 5 and not (
-        (_FOURTH_ROLE.fullmatch(fields[3]) or _FOURTH_UNKNOWN.fullmatch(fields[3]))
-        and _MODIFIER.fullmatch(fields[4])
-    ):
+    if len(fields) < 3 or len(fields) > 6:
         return None
     subject, predicate, obj = fields[:3]
     if not all(_LABEL.fullmatch(item) for item in (subject, predicate, obj)):
@@ -164,10 +162,12 @@ def _parse_cbit(line: str) -> TranslatorCBit | None:
     fourth_component: str | None = None
     fourth_role: str | None = None
     modifier: str | None = None
+    modality: str | None = None
     for field in fields[3:]:
         fourth_match = _FOURTH_ROLE.fullmatch(field)
         unknown_match = _FOURTH_UNKNOWN.fullmatch(field)
         modifier_match = _MODIFIER.fullmatch(field)
+        modality_match = _MODALITY.fullmatch(field)
         if fourth_match is not None and fourth_component is None:
             fourth_role, fourth_component = fourth_match.groups()
             if fourth_role in {"SUBJECT", "OBJECT", "MODIFIER", "PREDICATE"}:
@@ -177,11 +177,11 @@ def _parse_cbit(line: str) -> TranslatorCBit | None:
             fourth_component = unknown_match.group(1)
         elif modifier_match is not None and modifier is None:
             modifier = modifier_match.group(1)
+        elif modality_match is not None and modality is None:
+            modality = modality_match.group(1)
         else:
             return None
 
-    if len(fields) == 5 and (fourth_component is None or modifier is None):
-        return None
     return TranslatorCBit(
         subject,
         predicate,
@@ -189,11 +189,13 @@ def _parse_cbit(line: str) -> TranslatorCBit | None:
         fourth_component,
         fourth_role,
         modifier,
+        modality,
     )
 
 
 def _parse_five_slot_cbit(lines: list[str]) -> TranslatorCBit | None:
-    expected = ("SUBJECT", "PREDICATE", "OBJECT", "FOURTH", "MODIFIER")
+    base_slots = ("SUBJECT", "PREDICATE", "OBJECT", "FOURTH", "MODIFIER")
+    expected = base_slots + (("MODALITY",) if len(lines) == 6 else ())
     if len(lines) != len(expected):
         return None
     slots: dict[str, str] = {}
@@ -224,21 +226,27 @@ def _parse_five_slot_cbit(lines: list[str]) -> TranslatorCBit | None:
         modifier = None
     elif not _MODIFIER.fullmatch("MODIFIER=" + modifier):
         return None
-    return TranslatorCBit(subject, predicate, obj, component, role, modifier)
+    modality = slots.get("MODALITY")
+    if modality is not None and not _MODALITY.fullmatch("MODALITY=" + modality):
+        return None
+    return TranslatorCBit(subject, predicate, obj, component, role, modifier, modality)
 
 
 def serialize_five_slot_cbit(cbit: TranslatorCBit) -> str:
-    """Serialize a typed CBit as five independent neural output slots."""
+    """Serialize a typed CBit as five legacy slots plus optional MODALITY."""
     fourth = _NOT_APPLICABLE
     if cbit.fourth_component is not None:
         if cbit.fourth_role == "PREDICATE_DEPENDENT":
             fourth = cbit.fourth_component
         else:
             fourth = f"{cbit.fourth_role}:{cbit.fourth_component}"
-    return "\n".join((
+    slots = [
         f"SUBJECT={cbit.subject}",
         f"PREDICATE={cbit.predicate}",
         f"OBJECT={cbit.object}",
         f"FOURTH={fourth}",
         f"MODIFIER={cbit.modifier or _NOT_APPLICABLE}",
-    ))
+    ]
+    if cbit.modality is not None:
+        slots.append(f"MODALITY={cbit.modality}")
+    return "\n".join(slots)

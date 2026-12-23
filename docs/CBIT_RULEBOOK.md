@@ -30,14 +30,14 @@ with it.
 ## Quick start
 
 A CBit is written as a parenthesized tuple with three required components and
-up to four optional components:
+up to five optional components:
 
 ```text
 (SUBJECT PREDICATE OBJECT)
 ```
 
 ```text
-(SUBJECT PREDICATE OBJECT FOURTH=ROLE:VALUE MODIFIER=VALUE)
+(SUBJECT PREDICATE OBJECT FOURTH=ROLE:VALUE MODIFIER=VALUE MODALITY=VALUE)
 ```
 
 Frequency and prevalence are separate typed components, so they can coexist
@@ -98,6 +98,7 @@ A CBit is the project's compact, readable view of a proposition:
 | 5 (optional) | Tense/aspect or another supported modifier | `MODIFIER=PAST` |
 | 6 (optional) | Qualitative event frequency | `FREQUENCY=SOMETIMES` |
 | 7 (optional) | Qualitative prevalence in a relevant group | `PREVALENCE=MOSTLY` |
+| 8 (optional) | Modal status of the proposition | `MODALITY=CAPABILITY` |
 
 The first three positions form the familiar subject–predicate–object core.
 This is a convenient view over the semantic model, not a claim that every
@@ -105,11 +106,12 @@ sentence in English is grammatically a transitive three-word clause.
 
 The semantic core stores a proposition with named arguments. Its validated
 CBit view requires one `SUBJECT` and one `OBJECT`, permits at most one
-predicate-dependent argument and one each of `MODIFIER`, `FREQUENCY`, and
-`PREVALENCE`, and exposes three- through seven-component sizes. The
+predicate-dependent argument and one each of `MODIFIER`, `FREQUENCY`,
+`PREVALENCE`, and `MODALITY`, and exposes three- through eight-component
+sizes. The
 sentence-level `ACT` and frame `CONNECTIONS` are not CBit components.
 
-### Three through seven components
+### Three through eight components
 
 Three components:
 
@@ -141,10 +143,16 @@ Six components, with tense, frequency, and prevalence:
 (BIRD CAN_FLY FLY MODIFIER=PAST FREQUENCY=OFTEN PREVALENCE=MOSTLY)
 ```
 
-Seven components, with all optional semantic components:
+Seven components, with the existing optional semantic components:
 
 ```text
 (BIRD FLY SOUTH FOURTH=SEASON:WINTER MODIFIER=PAST FREQUENCY=SOMETIMES PREVALENCE=MOSTLY)
+```
+
+Eight components, with modality added independently:
+
+```text
+(BIRD FLY SOUTH FOURTH=SEASON:WINTER MODIFIER=PAST FREQUENCY=SOMETIMES PREVALENCE=MOSTLY MODALITY=CAPABILITY)
 ```
 
 The frequency vocabulary is `SOMETIMES`, `OCCASIONALLY`, `RARELY`, `OFTEN`,
@@ -250,6 +258,26 @@ when the predicate defines one. A modifier is written with its own prefix:
 ```text
 MODIFIER=PAST
 ```
+
+### Modality
+
+`MODALITY` is an independent qualifier of the proposition. It does not replace
+`PREDICATE`, `MODIFIER`, `FREQUENCY`, or `PREVALENCE`. For example:
+
+```text
+(ZOR MOVE NOTAPPLICABLEPARTCBIT MODALITY=CAPABILITY)
+(ZOR MOVE NOTAPPLICABLEPARTCBIT MODALITY=POSSIBILITY)
+(ZOR MOVE NOTAPPLICABLEPARTCBIT MODIFIER=PAST MODALITY=CAPABILITY)
+```
+
+The initial controlled vocabulary is `CAPABILITY`, `NO_CAPABILITY`,
+`POSSIBILITY`, `PROBABILITY`, `RECOMMENDATION`, `NECESSITY`, `OBLIGATION`,
+`PREDICTION`, and `INTENTION`. These labels are distinct; translation must not
+collapse obligation into physical necessity or treat a prediction as a
+capability. English forms such as `could`, `should`, and `will` are context-
+dependent and must remain unresolved when the parse does not distinguish their
+reading. Modality records the meaning expressed by the sentence; it does not
+measure evidence confidence or establish truth.
 
 Labels are normalized as uppercase symbols: they start with a letter and
 contain only letters, digits, and underscores. Do not put an unnormalized
@@ -697,7 +725,8 @@ Use links with the meaning and direction documented in reviewed examples.
 | `CONTENT` | A speaking/thinking/knowing frame relates to the proposition it reports or embeds. |
 | `RELATIVE` | A relative-clause frame describes a particular argument of another frame. |
 | `COORDINATION` | Connects coordinated propositions; preserve clause order and use the reviewed direction convention. |
-| `CAUSE` | Reserved for an explicitly expressed causal relation; use only with reviewed examples. |
+| `CAUSE` | Directed from the cause event frame to the effect event frame; use only when an explicit causal operator establishes both endpoints. |
+| `BEFORE` | Directed from the earlier event frame to the later event frame; use only when an explicit temporal construction establishes both endpoints. |
 | `CONDITION` | Links a conditional operator frame to its antecedent frame. |
 | `RESULT` | Links a conditional operator frame to its consequence frame. |
 | `TIME` | A `TIME` frame links to the event or proposition it temporally locates. |
@@ -705,11 +734,16 @@ Use links with the meaning and direction documented in reviewed examples.
 | `RELATION_OF` | An additional relation frame links to the participant it elaborates. |
 
 The sentence-level connection role `CAUSE` is distinct from a direct-CBIT
-predicate such as `CAUSES`. In the terminal CBIT workspace, `CAUSES` may be
-asserted explicitly and inspected with `causes` or `effects`; those commands
-show only directly supported links and do not infer transitivity or infer
-causation from temporal order. The connection label remains reserved for
-explicitly expressed causal relations in translated frame bundles.
+predicate such as `CAUSES`. In translated frame bundles, `FROM` is the cause
+event and `TO` is the effect event. For ERG's `_because_x` operator, `ARG1`
+identifies the effect and `ARG2` identifies the cause; the translator reverses
+those endpoints when emitting the directed `CAUSE` connection. In the terminal
+CBIT workspace, `CAUSES` may be asserted explicitly and inspected with `causes`
+or `effects`; those commands show only directly supported links and do not
+infer transitivity or infer causation from temporal order.
+
+
+An explicit temporal `BEFORE` connection records ordering, not causation. The current English transfer recognizes the ERG `_before_p_state` and `_after_p_state` operators. In both patterns, the event in the adjunct is ARG2 and the matrix event is ARG1; the adjunct event precedes the matrix event for both constructions (for example, the event after `before` occurs earlier, and the event after `after` is what the matrix event follows). The translator emits `FROM=adjunct-event ROLE=BEFORE TO=matrix-event`. If either endpoint cannot be resolved to a distinct event frame, the sentence remains `NEEDS_REVIEW`.
 
 The direct-CBIT shell also supports bounded **abduction** over a user-registered
 one-condition rule. A rule such as
@@ -1208,7 +1242,7 @@ Unless a task-specific output contract has been explicitly extended and
 reviewed, do not assume the current neural format fully represents:
 
 - arbitrary quantifier scope (`every`, `some`, `no`, and their interactions);
-- modality, belief, uncertainty, or evidential status;
+- belief and evidential status;
 - all combinations of negation, tense, and aspect;
 - complex coordination, causal scope, or discourse relations;
 - arbitrary spatial and temporal relations;
@@ -1247,6 +1281,7 @@ for command syntax and evidence behavior.
 | Modifier | The one optional supported label after the fourth component. |
 | Frequency | A qualitative `FREQUENCY` value such as `SOMETIMES` or `OFTEN`. |
 | Prevalence | A qualitative `PREVALENCE` value such as `MOSTLY` for a relevant group. |
+| Modality | A typed qualifier describing capability, possibility, probability, recommendation, necessity, obligation, prediction, or intention. |
 | Review candidate | A proposed translation awaiting human validation; not an asserted fact. |
 | Pointer evidence | Token and character offsets showing where a copied value came from. |
 | Reward reference | A separate, explicitly reviewed English-to-CBit pair used by the exact-match reward path. |

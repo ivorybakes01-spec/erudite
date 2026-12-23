@@ -1,0 +1,2 @@
+# Optional dependency for the ACE/ERG English-to-CBit prototype.
+pydelphin>=1.9,<2
