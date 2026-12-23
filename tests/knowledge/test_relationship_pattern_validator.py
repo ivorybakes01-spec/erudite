@@ -222,5 +222,25 @@ class RelationshipPatternValidatorTests(unittest.TestCase):
             ).validate(pattern, [subject.id])
 
 
+    def test_discovery_boundary_overrides_cannot_remove_frozen_members(self):
+        pattern = self._discovered_pattern()
+        subject = pattern.discovery_subject_ids[0]
+        validator = RelationshipPatternValidator(self.core, self.hypotheses)
+
+        with self.assertRaisesRegex(ValueError, "cannot remove frozen discovery subjects"):
+            validator.validate(
+                pattern,
+                [subject],
+                discovery_subject_ids=(),
+            )
+
+        with self.assertRaisesRegex(ValueError, "cannot remove frozen discovery evidence"):
+            validator.validate(
+                pattern,
+                [subject],
+                discovery_evidence_ids=(),
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
