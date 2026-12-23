@@ -169,5 +169,45 @@ class RelationshipDiscoveryCrossFamilySafetyTests(unittest.TestCase):
             self.assertNotIn("because", interpretation)
 
 
+    def test_scope_mismatches_are_not_combined_across_any_family(self):
+        scenarios = (
+            ("unary-to-unary", RelationshipPatternDiscoverer),
+            ("binary-to-unary", BinaryToUnaryRelationshipDiscoverer),
+            ("binary-to-binary", BinaryToBinaryRelationshipDiscoverer),
+        )
+        for name, discoverer_type in scenarios:
+            with self.subTest(family=name):
+                self.core = SemanticCore()
+                self.hypotheses = HypothesisRegistry()
+                self._source_index = 0
+                for index, owner_label in enumerate(("alice", "bob")):
+                    owner = self._concept(owner_label)
+                    pet = self._concept(f"bird-{index}")
+                    if name == "unary-to-unary":
+                        self._unary("HAS_WINGS", owner, scope=Scope.KIND)
+                        self._unary(
+                            "CAN_FLY", owner,
+                            scope=Scope.KIND if index == 0 else Scope.INDIVIDUAL,
+                        )
+                    elif name == "binary-to-unary":
+                        self._binary("OWNS", "OWNER", owner, "PET", pet)
+                        self._unary(
+                            "HAS_WINGS", pet,
+                            scope=Scope.KIND if index == 0 else Scope.INDIVIDUAL,
+                        )
+                    else:
+                        self._binary("OWNS", "OWNER", owner, "PET", pet)
+                        self._binary(
+                            "LIVES_WITH", "RESIDENT", owner,
+                            "COMPANION", pet,
+                            scope=Scope.KIND if index == 0 else Scope.INDIVIDUAL,
+                        )
+                result = discoverer_type(
+                    self.core, self.hypotheses, minimum_examples=2
+                ).discover()
+                self.assertEqual(result.patterns, ())
+                self.assertEqual(self.hypotheses.all(), ())
+
+
 if __name__ == "__main__":
     unittest.main()
