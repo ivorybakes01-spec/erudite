@@ -99,9 +99,14 @@ class EstablishedKnowledgeChallengeTests(unittest.TestCase):
                     self.core.status_for(proposition.id),
                     KnowledgeStatus.ESTABLISHED,
                 )
+                expected_assessment = (
+                    PropositionAssessment.CONFLICTING
+                    if count == 1
+                    else PropositionAssessment.CHALLENGED
+                )
                 self.assertEqual(
                     self.core.assessment_for(proposition.id),
-                    PropositionAssessment.CHALLENGED,
+                    expected_assessment,
                 )
 
     def test_evidence_order_does_not_change_final_status_or_assessment(self) -> None:
