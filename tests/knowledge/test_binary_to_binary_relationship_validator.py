@@ -132,34 +132,56 @@ class BinaryToBinaryRelationshipValidatorTests(unittest.TestCase):
 
 
     def test_validation_cannot_reuse_one_relation_binding(self):
-        pattern = self._pattern()
-        owner, pet1, pet2 = (
-            self._concept("carol"),
-            self._concept("dog-3"),
-            self._concept("dog-4"),
+        # Discover a one-role pattern: LIVES_WITH and OWNS share only OWNER.
+        for owner_label, pet_label, companion_label in (
+            ("alice", "dog-1", "cat-1"),
+            ("bob", "dog-2", "cat-2"),
+        ):
+            owner = self._concept(owner_label)
+            pet = self._concept(pet_label)
+            companion = self._concept(companion_label)
+            self._relation(
+                "OWNS", "OWNER", owner, "PET", pet,
+                f"discovery-owns-{owner_label}",
+            )
+            self._relation(
+                "LIVES_WITH", "RESIDENT", owner, "COMPANION", companion,
+                f"discovery-lives-{owner_label}",
+            )
+
+        result = BinaryToBinaryRelationshipDiscoverer(
+            self.core, self.hypotheses, minimum_examples=2
+        ).discover()
+        pattern = next(
+            item for item in result.patterns
+            if item.relation_a.predicate == "lives_with"
+            and item.relation_b.predicate == "owns"
+            and item.shared_role_mapping == (("RESIDENT", "OWNER"),)
+        )
+
+        owner = self._concept("carol")
+        pet = self._concept("dog-3")
+        companion1 = self._concept("cat-3")
+        companion2 = self._concept("cat-4")
+        self._relation(
+            "OWNS", "OWNER", owner, "PET", pet, "heldout-owns"
         )
         self._relation(
-            "OWNS", "OWNER", owner, "PET", pet1, "heldout-owns-1"
-        )
-        self._relation(
-            "OWNS", "OWNER", owner, "PET", pet2, "heldout-owns-2"
-        )
-        self._relation(
-            "LIVES_WITH", "RESIDENT", owner, "COMPANION", pet1,
+            "LIVES_WITH", "RESIDENT", owner, "COMPANION", companion1,
             "heldout-lives-1",
         )
         self._relation(
-            "LIVES_WITH", "RESIDENT", owner, "COMPANION", pet2,
+            "LIVES_WITH", "RESIDENT", owner, "COMPANION", companion2,
             "heldout-lives-2",
         )
         pairs = [
             (
-                {"RESIDENT": owner.id, "COMPANION": pet1.id},
-                {"OWNER": owner.id, "PET": pet1.id},
+                {"RESIDENT": owner.id, "COMPANION": companion1.id},
+                {"OWNER": owner.id, "PET": pet.id},
             ),
             (
-                {"RESIDENT": owner.id, "COMPANION": pet2.id},
-                {"OWNER": owner.id, "PET": pet2.id},
+                {"RESIDENT": owner.id, "COMPANION": companion2.id},
+                {"OWNER": owner.id, "PET": pet.id},
             ),
         ]
         with self.assertRaises(ValueError):
