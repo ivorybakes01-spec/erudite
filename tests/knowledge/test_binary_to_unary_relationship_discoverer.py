@@ -126,10 +126,8 @@ class BinaryToUnaryRelationshipDiscovererTests(unittest.TestCase):
         self.assertEqual(pattern.independent_challenge_count, 0)
 
     def test_same_binding_does_not_count_twice(self):
-        self._sample("alice", "dog-1")
+        owner, pet = self._sample("alice", "dog-1")
         self._sample("bob", "dog-2")
-        owner = next(item for item in self.core.concepts() if item.label == "alice")
-        pet = next(item for item in self.core.concepts() if item.label == "dog-1")
         self._relation(owner, pet, source="duplicate relation evidence")
         self._property(pet, "FURRY", source="duplicate property evidence")
         pattern = self._pattern(self._discover())
