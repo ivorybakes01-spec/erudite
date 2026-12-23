@@ -2,7 +2,7 @@
   "$comment": "Illustrative ELR fixture. Validate each document in examples independently against elr.schema.json. Vocabulary values are illustrative, not a finalized controlled vocabulary.",
   "examples": [
     {
-      "schema_version": "0.1.0",
+      "schema_version": "0.2.0",
       "document_id": "DOC-EXAMPLE-001",
       "source": {
         "original_text": "The dax moved. I saw the man with the telescope. Nora handed Eli the blue folder because...",
@@ -604,6 +604,20 @@
           "version": "0.1",
           "attempt_order": 1,
           "outcome": "SUCCEEDED"
+        }
+      ],
+      "document_blocks": [
+        {
+          "block_id": "B1",
+          "block_type": "PARAGRAPH",
+          "parent_block_id": null,
+          "order": 0,
+          "source_span": {
+            "start": 0,
+            "end": 91,
+            "coordinate_system": "unicode_codepoint"
+          },
+          "paragraph_id": "P1"
         }
       ]
     }
