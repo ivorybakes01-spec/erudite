@@ -64,7 +64,7 @@ class BinaryToBinaryRelationshipValidatorTests(unittest.TestCase):
             if item.relation_a.predicate == "lives_with"
             and item.relation_b.predicate == "owns"
             and item.shared_role_mapping == (
-                ("OWNER", "RESIDENT"), ("PET", "COMPANION")
+                ("COMPANION", "PET"), ("RESIDENT", "OWNER")
             )
         )
 
