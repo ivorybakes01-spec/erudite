@@ -116,6 +116,10 @@ class BinaryToBinaryRelationshipValidator:
         )
         if len(requested) != len(set(requested)):
             raise ValueError("validation binding pairs must be unique")
+        if len({item[0] for item in requested}) != len(requested):
+            raise ValueError("a first-relation binding cannot be reused across validation examples")
+        if len({item[1] for item in requested}) != len(requested):
+            raise ValueError("a second-relation binding cannot be reused across validation examples")
 
         for first, second in requested:
             self._validate_roles(first, pattern.relation_a.roles)
