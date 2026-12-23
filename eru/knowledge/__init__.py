@@ -47,6 +47,11 @@ from eru.knowledge.core.relationship_pattern_discoverer import (
     RelationshipPatternDiscovery,
     RelationshipPatternDiscoverer,
 )
+from eru.knowledge.core.binary_to_binary_relationship_discoverer import (
+    BinaryToBinaryDiscovery,
+    BinaryToBinaryPattern,
+    BinaryToBinaryRelationshipDiscoverer,
+)
 from eru.knowledge.core.binary_to_unary_relationship_discoverer import (
     BinaryRelationObservation,
     BinaryRelationSignature,
@@ -55,6 +60,13 @@ from eru.knowledge.core.binary_to_unary_relationship_discoverer import (
     BinaryToUnaryRelationshipDiscoverer,
     ExcludedBinaryRelationProposition,
     ExcludedEndpointPropertyProposition,
+)
+from eru.knowledge.core.binary_to_binary_relationship_validator import (
+    BinaryToBinaryRelationshipValidator,
+    BinaryToBinaryValidation,
+    BinaryToBinaryValidationCase,
+    BinaryToBinaryValidationStatus,
+    ExcludedBinaryToBinaryBinding,
 )
 from eru.knowledge.core.binary_to_unary_relationship_validator import (
     BinaryToUnaryRelationshipValidator,
@@ -156,6 +168,14 @@ __all__ = [
     "QuantityPatternValidator",
     "QuantityValidationCase",
     "QuantityValidationStatus",
+    "BinaryToBinaryDiscovery",
+    "BinaryToBinaryPattern",
+    "BinaryToBinaryRelationshipDiscoverer",
+    "BinaryToBinaryRelationshipValidator",
+    "BinaryToBinaryValidation",
+    "BinaryToBinaryValidationCase",
+    "BinaryToBinaryValidationStatus",
+    "ExcludedBinaryToBinaryBinding",
     "BinaryToUnaryRelationshipValidator",
     "BinaryToUnaryValidation",
     "BinaryToUnaryValidationCase",
