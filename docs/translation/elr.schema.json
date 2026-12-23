@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:erudite:elr:schema:0.1.0",
+  "$id": "urn:erudite:elr:schema:0.2.0",
   "title": "Eru Linguistic Representation (ELR) Document",
   "description": "Draft machine-checkable structural schema for parser-independent ELR. This schema validates shape and local types; cross-reference integrity and linguistic constraints require a separate semantic validator.",
   "type": "object",
@@ -17,7 +17,7 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "0.1.0",
+      "const": "0.2.0",
       "description": "ELR schema semantic version. Draft version; update according to the specification's compatibility rules."
     },
     "document_id": {
@@ -69,6 +69,13 @@
       "items": {
         "$ref": "#/$defs/diagnostic"
       }
+    },
+    "document_blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/documentBlock"
+      },
+      "description": "Optional for migration compatibility. When present, ordered hierarchical document blocks organize source material and reference canonical paragraph records without duplicating paragraph or sentence content."
     }
   },
   "$defs": {
@@ -1487,6 +1494,76 @@
         }
       },
       "description": "A document-level organizational group of sentence records. It does not contain or duplicate sentence ELRs."
+    },
+    "documentBlock": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "block_id",
+        "block_type",
+        "parent_block_id",
+        "order",
+        "source_span"
+      ],
+      "properties": {
+        "block_id": {
+          "$ref": "#/$defs/id"
+        },
+        "block_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Core types initially include PARAGRAPH, HEADING, LIST, LIST_ITEM, DIALOGUE, and DIALOGUE_TURN. Unknown type names must be preserved without interpretation."
+        },
+        "parent_block_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/id"
+            }
+          ],
+          "description": "Null for top-level blocks; otherwise references the parent block."
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unique position among blocks sharing the same parent."
+        },
+        "source_span": {
+          "$ref": "#/$defs/span"
+        },
+        "paragraph_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "block_type": {
+                "const": "PARAGRAPH"
+              }
+            },
+            "required": [
+              "block_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "paragraph_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "paragraph_id"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "An organizational block. Parent integrity, sibling order uniqueness, cycle detection, allowed parent-child type combinations, and exactly-one paragraph-block coverage require semantic validation."
     }
   }
 }
