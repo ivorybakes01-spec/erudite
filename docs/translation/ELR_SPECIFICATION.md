@@ -83,6 +83,8 @@ The following decisions were established during Phase 0:
 
 40. Analyzer provenance records the context scope supplied to each analyzer attempt. It distinguishes sentence-only input from document-context input and, when document context is supplied, records the IDs of the other sentence records made available to that analyzer. This is provenance about available input, not a claim that the analyzer relied on every supplied sentence or resolved an ambiguity correctly. It does not authorize the translator to select or discard interpretations. The record belongs to the analyzer attempt, so different analyzers or attempts may have different context scopes.
 
+41. A document preserves paragraph structure separately from sentence records. Paragraphs are ordered document-level groups with stable IDs, source spans, and ordered references to their member sentence IDs. Sentence records remain top-level and independently identifiable; paragraphs do not contain or duplicate sentence ELRs. Each sentence belongs to exactly one paragraph, and paragraph membership preserves source order. If the input has no detectable paragraph breaks, represent it as one paragraph. Paragraph boundaries are organizational metadata and do not imply semantic, causal, or discourse relationships.
+
 ## 3. Top-level structure
 
 The conceptual structure is:
@@ -93,6 +95,10 @@ ELR_DOCUMENT
   source
     original_text
     language
+  paragraphs[]
+    paragraph_id
+    source_span
+    sentence_ids[]
   sentences[]
     sentence_id
     source_span
@@ -132,17 +138,30 @@ This is a conceptual hierarchy, not a finalized serialization schema. **Decision
 
 ### 3.1 Document
 
-The document groups the complete supplied input and its sentence records. It is organizational; it does not perform reasoning.
+The document groups the complete supplied input, its paragraph structure, and its sentence records. It is organizational; it does not perform reasoning.
 
 Required concepts:
 
 - Stable document identifier.
 - Original input text.
 - Language identifier, when known.
+- Ordered paragraph records that group sentence IDs without containing or duplicating sentence ELRs.
 - Ordered sentence records.
 - Document-level relationships connecting supported objects across sentences when supplied by linguistic analysis, using the same relationship types, directionality rules, evidence requirements, and relationship-group mechanism as sentence-level relationships.
 - Analyzer and adapter provenance sufficient to identify how the analysis was produced.
 - For each analyzer attempt, the input context scope (`SENTENCE_ONLY` or `DOCUMENT`) and, when document context was supplied, the IDs of other sentence records made available to that attempt. This records availability, not which context the analyzer actually relied on.
+
+### 3.1.1 Paragraphs
+
+Paragraphs are document-level organizational groups. Each paragraph has a stable ID, a source span into the original input, and an ordered list of the sentence IDs it contains. Paragraph records are ordered by their position in the source.
+
+Sentence records remain in the document's top-level `sentences[]` collection. A paragraph references those records; it does not nest, copy, or own a second version of a sentence ELR. Every sentence belongs to exactly one paragraph, and the order of sentence IDs within each paragraph must agree with source order. Across paragraphs, the combined sentence order must agree with the document's top-level sentence order.
+
+If the supplied input contains no detectable paragraph breaks, represent it as one paragraph containing all sentence records. Empty input may have no paragraph records. Paragraph spans cover the paragraph's source content; paragraph-separating whitespace remains preserved in the original source text and need not be assigned to either neighboring paragraph.
+
+Paragraph boundaries do not, by themselves, establish semantic, causal, temporal, coreference, or other discourse relationships. Such relationships must still be represented explicitly and supported by linguistic analysis. Paragraph grouping must not cause interpretations to be merged or ambiguities to be resolved.
+
+The initial paragraph model groups sentence records only. Other document block types, such as headings, list items, or table cells, are not silently forced into this model; their representation can be specified separately if required.
 
 ### 3.2 Sentence
 
