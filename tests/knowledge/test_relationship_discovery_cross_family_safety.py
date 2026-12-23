@@ -209,5 +209,89 @@ class RelationshipDiscoveryCrossFamilySafetyTests(unittest.TestCase):
                 self.assertEqual(self.hypotheses.all(), ())
 
 
+    def test_validation_does_not_change_hypothesis_registry_for_any_family(self):
+        scenarios = (
+            ("unary-to-unary", RelationshipPatternDiscoverer),
+            ("binary-to-unary", BinaryToUnaryRelationshipDiscoverer),
+            ("binary-to-binary", BinaryToBinaryRelationshipDiscoverer),
+        )
+        for name, discoverer_type in scenarios:
+            with self.subTest(family=name):
+                self.core = SemanticCore()
+                self.hypotheses = HypothesisRegistry()
+                self._source_index = 0
+                if name == "unary-to-unary":
+                    self._populate_unary_pair()
+                elif name == "binary-to-unary":
+                    self._populate_binary_to_unary()
+                else:
+                    self._populate_binary_to_binary()
+
+                discovery = discoverer_type(
+                    self.core, self.hypotheses, minimum_examples=2
+                ).discover()
+                pattern = discovery.patterns[0]
+                heldout_owner = self._concept("carol")
+                heldout_pet = self._concept("bird-3")
+                if name == "unary-to-unary":
+                    self._unary("HAS_WINGS", heldout_owner)
+                    self._unary("CAN_FLY", heldout_owner)
+                    from eru.knowledge.core.relationship_pattern_validator import (
+                        RelationshipPatternValidator,
+                    )
+                    validator = RelationshipPatternValidator(
+                        self.core, self.hypotheses
+                    )
+                    arguments = ([heldout_owner.id],)
+                elif name == "binary-to-unary":
+                    self._binary(
+                        "OWNS", "OWNER", heldout_owner, "PET", heldout_pet
+                    )
+                    self._unary("HAS_WINGS", heldout_pet)
+                    from eru.knowledge.core.binary_to_unary_relationship_validator import (
+                        BinaryToUnaryRelationshipValidator,
+                    )
+                    validator = BinaryToUnaryRelationshipValidator(
+                        self.core, self.hypotheses
+                    )
+                    arguments = ([{
+                        "OWNER": heldout_owner.id, "PET": heldout_pet.id,
+                    }],)
+                else:
+                    self._binary(
+                        "OWNS", "OWNER", heldout_owner, "PET", heldout_pet
+                    )
+                    self._binary(
+                        "LIVES_WITH", "RESIDENT", heldout_owner,
+                        "COMPANION", heldout_pet,
+                    )
+                    from eru.knowledge.core.binary_to_binary_relationship_validator import (
+                        BinaryToBinaryRelationshipValidator,
+                    )
+                    validator = BinaryToBinaryRelationshipValidator(
+                        self.core, self.hypotheses
+                    )
+                    relation_bindings = {
+                        "lives_with": {
+                            "RESIDENT": heldout_owner.id,
+                            "COMPANION": heldout_pet.id,
+                        },
+                        "owns": {
+                            "OWNER": heldout_owner.id,
+                            "PET": heldout_pet.id,
+                        },
+                    }
+                    arguments = ([
+                        (
+                            relation_bindings[pattern.relation_a.predicate],
+                            relation_bindings[pattern.relation_b.predicate],
+                        )
+                    ],)
+
+                before = self.hypotheses.to_dict()
+                validator.validate(pattern, *arguments)
+                self.assertEqual(self.hypotheses.to_dict(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
