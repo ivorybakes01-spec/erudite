@@ -1267,6 +1267,31 @@
               "$ref": "#/$defs/rawAnalysisReference"
             }
           ]
+        },
+        "input_context": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "scope",
+            "available_sentence_ids"
+          ],
+          "properties": {
+            "scope": {
+              "enum": [
+                "SENTENCE_ONLY",
+                "DOCUMENT"
+              ]
+            },
+            "available_sentence_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "description": "IDs of other sentence records made available as context for this analyzer attempt. Empty when no other sentence records were supplied."
+            }
+          },
+          "description": "Records the scope of input made available to this analyzer attempt. This is provenance, not evidence that every available sentence was relied upon or that contextual ambiguity was correctly resolved."
         }
       }
     },
