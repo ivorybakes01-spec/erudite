@@ -81,6 +81,8 @@ The following decisions were established during Phase 0:
 
 39. Translation is **document-aware but not context-resolving**. A language analyzer may receive broader document context when that context helps it identify candidate linguistic structures, including structurally ambiguous readings. The adapter must preserve materially distinct candidate interpretations and record the analyzer/context provenance available for them. The translator must not rank, select, eliminate, or rewrite alternatives merely because one reading seems more plausible in light of another sentence. Cross-sentence evidence may be evaluated by the reasoning system, which may assess competing interpretations without changing the source linguistic analyses. Sentence records remain independently identifiable; context does not merge their structures. This rule applies to attachment and other structural ambiguities as well as reference ambiguity.
 
+40. Analyzer provenance records the context scope supplied to each analyzer attempt. It distinguishes sentence-only input from document-context input and, when document context is supplied, records the IDs of the other sentence records made available to that analyzer. This is provenance about available input, not a claim that the analyzer relied on every supplied sentence or resolved an ambiguity correctly. It does not authorize the translator to select or discard interpretations. The record belongs to the analyzer attempt, so different analyzers or attempts may have different context scopes.
+
 ## 3. Top-level structure
 
 The conceptual structure is:
@@ -119,6 +121,10 @@ ELR_DOCUMENT
       parser_preference
   document_relationships[]
   analyzer_metadata
+    analyzer_attempts[]
+      input_context
+        scope
+        available_sentence_ids
   raw_analysis_reference
 ```
 
@@ -136,6 +142,7 @@ Required concepts:
 - Ordered sentence records.
 - Document-level relationships connecting supported objects across sentences when supplied by linguistic analysis, using the same relationship types, directionality rules, evidence requirements, and relationship-group mechanism as sentence-level relationships.
 - Analyzer and adapter provenance sufficient to identify how the analysis was produced.
+- For each analyzer attempt, the input context scope (`SENTENCE_ONLY` or `DOCUMENT`) and, when document context was supplied, the IDs of other sentence records made available to that attempt. This records availability, not which context the analyzer actually relied on.
 
 ### 3.2 Sentence
 
