@@ -78,12 +78,8 @@ class BinaryToBinaryRelationshipDiscovererTests(unittest.TestCase):
         )
 
     def test_discovers_relations_sharing_one_entity_binding(self):
-        self._paired_sample(
-            "alice", "dog-1", resident_label="alice", animal_label="cat-1"
-        )
-        self._paired_sample(
-            "bob", "dog-2", resident_label="bob", animal_label="cat-2"
-        )
+        self._paired_sample("alice", "dog-1", animal_label="cat-1")
+        self._paired_sample("bob", "dog-2", animal_label="cat-2")
         result = self._discover()
         pattern = self._pattern(result, mapping=(("RESIDENT", "OWNER"),))
         self.assertEqual(pattern.independent_support_count, 2)
