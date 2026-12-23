@@ -117,9 +117,10 @@ class BinaryToBinaryRelationshipDiscoverer:
 
         patterns: list[BinaryToBinaryPattern] = []
         for (relation_a, relation_b, mapping), examples in grouped.items():
-            if len(examples) < self.minimum_examples:
+            ordered_discovery_examples = tuple(sorted(examples, key=self._pair_key))
+            ordered_examples = self._independent_examples(examples)
+            if len(ordered_examples) < self.minimum_examples:
                 continue
-            ordered_examples = tuple(sorted(examples, key=self._pair_key))
             target_id = self._target_id(relation_a, relation_b, mapping)
             context = self._context(relation_a, relation_b, mapping)
             interpretation = self._interpretation(relation_a, relation_b, mapping)
@@ -154,7 +155,7 @@ class BinaryToBinaryRelationshipDiscoverer:
                 mapping,
                 ordered_examples,
                 (self.hypotheses.get(hypothesis.id),),
-                ordered_examples,
+                ordered_discovery_examples,
                 tuple(sorted({
                     evidence_id
                     for evidence_ids in examples.values()
@@ -170,6 +171,43 @@ class BinaryToBinaryRelationshipDiscoverer:
         return BinaryToBinaryDiscovery(
             relations, tuple(patterns), excluded
         )
+
+
+    @classmethod
+    def _independent_examples(cls, examples):
+        """Return a deterministic maximum matching of relation-binding pairs.
+
+        A relation observation may support at most one independent example on
+        either side. This prevents one proposition being reused in several
+        pairings to inflate the apparent sample size.
+        """
+        adjacency = {}
+        for first_binding, second_binding in examples:
+            adjacency.setdefault(first_binding, set()).add(second_binding)
+
+        matched_right = {}
+
+        def assign(first_binding, visited):
+            for second_binding in sorted(
+                adjacency[first_binding], key=cls._binding_key
+            ):
+                if second_binding in visited:
+                    continue
+                visited.add(second_binding)
+                previous = matched_right.get(second_binding)
+                if previous is None or assign(previous, visited):
+                    matched_right[second_binding] = first_binding
+                    return True
+            return False
+
+        for first_binding in sorted(adjacency, key=cls._binding_key):
+            assign(first_binding, set())
+
+        result = tuple(
+            (first_binding, second_binding)
+            for second_binding, first_binding in matched_right.items()
+        )
+        return tuple(sorted(result, key=cls._pair_key))
 
     @staticmethod
     def _comparable(
