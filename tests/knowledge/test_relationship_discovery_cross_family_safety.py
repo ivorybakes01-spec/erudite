@@ -136,8 +136,14 @@ class RelationshipDiscoveryCrossFamilySafetyTests(unittest.TestCase):
                     hypothesis_ids,
                 )
                 self.assertEqual(
-                    {item.target_id for item in first.patterns},
-                    {item.target_id for item in second.patterns},
+                    {
+                        tuple(hypothesis.id for hypothesis in pattern.hypotheses)
+                        for pattern in first.patterns
+                    },
+                    {
+                        tuple(hypothesis.id for hypothesis in pattern.hypotheses)
+                        for pattern in second.patterns
+                    },
                 )
 
     def test_minimum_example_threshold_rejects_boolean_and_values_below_two(self):
