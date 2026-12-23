@@ -320,7 +320,6 @@ class BinaryToUnaryRelationshipDiscoverer:
                 key=lambda item: item[0],
             ))
             key = (signature, bindings)
-            polarities.setdefault(key, set()).add(proposition.polarity)
             evidence = self.core.evidence_for(proposition.id)
             supporting = tuple(
                 item for item in evidence
@@ -345,6 +344,7 @@ class BinaryToUnaryRelationshipDiscoverer:
                     proposition.id, "relation is challenged or not supported", bindings
                 ))
                 continue
+            polarities.setdefault(key, set()).add(proposition.polarity)
             proposition_ids, evidence_ids = grouped.setdefault(key, ([], set()))
             proposition_ids.append(proposition.id)
             evidence_ids.update(str(item.id) for item in supporting)
