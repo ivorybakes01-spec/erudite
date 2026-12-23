@@ -329,9 +329,9 @@ class BinaryToUnaryRelationshipDiscoverer:
                 item for item in evidence
                 if item.stance is EvidenceStance.CHALLENGES
             )
-            if proposition.polarity is not Polarity.POSITIVE:
+            if proposition.polarity not in (Polarity.POSITIVE, Polarity.NEGATIVE):
                 excluded.append(ExcludedBinaryRelationProposition(
-                    proposition.id, "relation is not explicitly positive", bindings
+                    proposition.id, "relation polarity is unresolved", bindings
                 ))
                 continue
             if not supporting:
@@ -345,6 +345,11 @@ class BinaryToUnaryRelationshipDiscoverer:
                 ))
                 continue
             polarities.setdefault(key, set()).add(proposition.polarity)
+            if proposition.polarity is Polarity.NEGATIVE:
+                excluded.append(ExcludedBinaryRelationProposition(
+                    proposition.id, "relation is explicitly negative", bindings
+                ))
+                continue
             proposition_ids, evidence_ids = grouped.setdefault(key, ([], set()))
             proposition_ids.append(proposition.id)
             evidence_ids.update(str(item.id) for item in supporting)
