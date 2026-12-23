@@ -143,6 +143,10 @@ class RelationshipPatternValidator:
             raise ValueError("discovery evidence IDs must be unique")
         discovery_subject_set = set(frozen_subjects)
         discovery_evidence_set = set(frozen_evidence)
+        if not set(pattern.discovery_subject_ids).issubset(discovery_subject_set):
+            raise ValueError("discovery subject overrides cannot remove frozen discovery subjects")
+        if not set(pattern.discovery_evidence_ids).issubset(discovery_evidence_set):
+            raise ValueError("discovery evidence overrides cannot remove frozen discovery evidence")
 
         observations, excluded_propositions = self._discoverer._collect_observations()
         by_subject: dict[ConceptId, dict[object, PropertyObservation]] = {}
