@@ -85,6 +85,40 @@ class KnowledgeAuthorizationTests(unittest.TestCase):
             )
         self.assertEqual(self.core.status_for(self.proposition.id), KnowledgeStatus.UNKNOWN)
 
+    def test_user_actor_cannot_delegate_established_truth_to_non_user_authority(self) -> None:
+        with self.assertRaisesRegex(ValueError, "only the user"):
+            self.core.set_status(
+                self.proposition.id,
+                KnowledgeStatus.ESTABLISHED,
+                actor=ApprovalAuthority.USER,
+                authority=ApprovalAuthority.SYSTEM,
+                reason="User actor label paired with system authority.",
+            )
+
+        eligible, detail = self.core.can_promote(
+            self.proposition.id,
+            actor=ApprovalAuthority.USER,
+            authority=ApprovalAuthority.AUTOMATED,
+            reason="User actor label paired with automated authority.",
+            evidence_count=1,
+            confidence=1.0,
+        )
+        self.assertFalse(eligible)
+        self.assertIn("only user authority", detail)
+
+        with self.assertRaisesRegex(ValueError, "only user authority"):
+            self.core.approve(
+                self.proposition.id,
+                actor=ApprovalAuthority.USER,
+                authority=ApprovalAuthority.EXTERNAL,
+                approved=True,
+                reason="Non-user authority cannot establish truth.",
+            )
+
+        self.assertEqual(self.core.status_for(self.proposition.id), KnowledgeStatus.UNKNOWN)
+        self.assertEqual(self.core.approvals_for(self.proposition.id), ())
+        self.assertEqual(self.core.revisions_for(self.proposition.id), ())
+
     def test_custom_promotion_policy_cannot_override_user_only_boundary(self) -> None:
         self.core.set_promotion_policy(
             PromotionPolicy(
