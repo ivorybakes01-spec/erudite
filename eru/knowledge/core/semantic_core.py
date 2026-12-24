@@ -669,7 +669,7 @@ class PromotionPolicy:
     acted with why the action was legitimate.
     """
 
-    allowed_actors: tuple[str | ApprovalAuthority, ...] = ("user", "system")
+    allowed_actors: tuple[str | ApprovalAuthority, ...] = ("user",)
     allowed_authorities: tuple[str | ApprovalAuthority, ...] = ()
     require_reason: bool = True
     require_evidence: bool = True
@@ -1122,6 +1122,29 @@ class SemanticCore:
         self._require_proposition(proposition_id)
         return self._status_by_proposition.get(proposition_id, KnowledgeStatus.UNKNOWN)
 
+    @staticmethod
+    def _validate_status_authority(
+        previous_status: KnowledgeStatus | None,
+        new_status: KnowledgeStatus,
+        actor_name: str,
+    ) -> None:
+        """Enforce the user-only boundary for established-truth adjudication.
+
+        Non-user actors may record provisional, observed, learned, or inferred
+        states, but they cannot establish a proposition, contradict one, or
+        change an already-established proposition to another status.
+        """
+        if new_status is KnowledgeStatus.ESTABLISHED and actor_name != ApprovalAuthority.USER.value:
+            raise ValueError("only the user may establish a proposition")
+        if new_status is KnowledgeStatus.CONTRADICTED and actor_name != ApprovalAuthority.USER.value:
+            raise ValueError("only the user may adjudicate a proposition as contradicted")
+        if (
+            previous_status is KnowledgeStatus.ESTABLISHED
+            and new_status is not KnowledgeStatus.ESTABLISHED
+            and actor_name != ApprovalAuthority.USER.value
+        ):
+            raise ValueError("only the user may change an established proposition's status")
+
     def set_status(
         self,
         proposition_id: PropositionId,
@@ -1143,6 +1166,7 @@ class SemanticCore:
             raise ValueError("status actor must not be empty")
         authority_name = _normalize_actor_name(authority) or actor_name
         previous = self._status_by_proposition.get(proposition_id)
+        self._validate_status_authority(previous, status, actor_name)
         self._status_by_proposition[proposition_id] = status
         revision = RevisionRecord(
             _new_id(),
@@ -1266,6 +1290,12 @@ class SemanticCore:
         self._require_proposition(proposition_id)
         current_status = self.status_for(proposition_id)
         target_status = status or KnowledgeStatus.ESTABLISHED
+        actor_name = _normalize_actor_name(actor)
+        if (
+            target_status is KnowledgeStatus.ESTABLISHED
+            and actor_name != ApprovalAuthority.USER.value
+        ):
+            raise ValueError("only the user may promote a proposition to ESTABLISHED")
         allowed, detail = self._promotion_policy.can_promote(
             actor=actor,
             current_status=current_status,
@@ -1310,6 +1340,12 @@ class SemanticCore:
         final_status = status or (
             KnowledgeStatus.ESTABLISHED if approved else KnowledgeStatus.PROVISIONAL
         )
+        if approved:
+            self._validate_status_authority(
+                self._status_by_proposition.get(proposition_id),
+                final_status,
+                actor_name,
+            )
         approval = ApprovalRecord(
             _new_id(),
             proposition_id,
