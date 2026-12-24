@@ -1263,6 +1263,8 @@ class SemanticCore:
         authority: str | ApprovalAuthority | None = None,
     ) -> tuple[bool, str | None]:
         self._require_proposition(proposition_id)
+        if _normalize_actor_name(actor) != ApprovalAuthority.USER.value:
+            return False, "only the user may promote a proposition to ESTABLISHED"
         return self._promotion_policy.can_promote(
             actor=actor,
             current_status=self.status_for(proposition_id),
