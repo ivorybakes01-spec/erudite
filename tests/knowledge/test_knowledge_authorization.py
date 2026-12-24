@@ -102,6 +102,16 @@ class KnowledgeAuthorizationTests(unittest.TestCase):
             1.0,
         )
 
+        eligible, detail = self.core.can_promote(
+            self.proposition.id,
+            actor="system",
+            reason="Custom policy permits system, but established truth is user-controlled.",
+            evidence_count=1,
+            confidence=1.0,
+        )
+        self.assertFalse(eligible)
+        self.assertIn("only the user", detail)
+
         with self.assertRaisesRegex(ValueError, "only the user"):
             self.core.promote(
                 self.proposition.id,
