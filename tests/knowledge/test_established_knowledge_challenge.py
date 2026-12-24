@@ -163,7 +163,7 @@ class EstablishedKnowledgeChallengeTests(unittest.TestCase):
         )
         revisions = self.core.revisions_for(proposition.id)
         self.assertEqual(len(revisions), 2)
-        self.assertEqual(revisions[-1].previous, KnowledgeStatus.ESTABLISHED)
+        self.assertEqual(revisions[-1].previous_status, KnowledgeStatus.ESTABLISHED)
         self.assertEqual(revisions[-1].new_status, KnowledgeStatus.CONTRADICTED)
         self.assertEqual(revisions[-1].actor, ApprovalAuthority.USER.value)
 
