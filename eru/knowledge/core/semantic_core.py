@@ -2945,10 +2945,16 @@ class SemanticCore:
         # the established-knowledge rule that substantial counterevidence
         # changes the assessment while leaving adjudication to the user.
         challenge_pressure = raw_balance.challenging_weight
+        raw_support_volume = raw_balance.direct_support_weight
         has_derivation = balance.derivation_weight > 0
+
+        # Equal raw volumes on both sides are explicitly conflicting even
+        # when provenance is unresolved. This is a balanced-dispute signal,
+        # not a claim that either side is independently corroborated.
+        if raw_support_volume > 0 and raw_support_volume == challenge_pressure:
+            return PropositionAssessment.CONFLICTING
+
         if balance.supporting_weight > 0 and challenge_pressure > 0:
-            if balance.supporting_weight == challenge_pressure:
-                return PropositionAssessment.CONFLICTING
             if balance.supporting_weight > challenge_pressure:
                 return (
                     PropositionAssessment.SUPPORTED
