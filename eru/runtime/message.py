@@ -42,7 +42,7 @@ class ConversationMessage:
             raise ValueError("message content must not be empty")
 
 
-_SIMPLE_HEADER = re.compile(r"^([A-Z][A-Z_]*)\s*:\s*(.*)$", re.DOTALL)
+_SIMPLE_HEADER = re.compile(r"^([A-Z][A-Z_]*)\s*:\s*(.*)$", re.IGNORECASE | re.DOTALL)
 _FIELD_HEADER = re.compile(r"^(SPEAKER|ACT|CONTENT)\s*:\s*(.*)$", re.IGNORECASE)
 
 
@@ -73,7 +73,7 @@ def parse_message(text: str, *, default_speaker: str = "USER") -> ConversationMe
     return ConversationMessage(
         act=_parse_act(act_text),
         content=content.strip(),
-        speaker=default_speaker,
+        speaker=default_speaker.strip().upper(),
     )
 
 
