@@ -8,6 +8,7 @@ confirmed lineage.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import Enum
 from itertools import combinations
 
@@ -16,6 +17,7 @@ from eru.knowledge.core.semantic_core import (
     EvidenceId,
     EvidenceOriginId,
     EvidenceSourceId,
+    EvidenceStance,
     ProvenanceEntityType,
     ProvenanceRelation,
     ProvenanceRelationKind,
@@ -54,6 +56,37 @@ class EvidenceSetAssessment:
     unknown_pair_count: int
     independence_supported_pair_count: int
     provenance_conflict_pair_count: int
+
+
+@dataclass(frozen=True)
+class EvidenceStanceProfile:
+    """Raw evidence volume and provenance findings for one stance.
+
+    raw_confidence_sum is submission volume, not an independence-adjusted
+    confidence score. Source labels are reported separately from stable IDs.
+    """
+
+    stance: EvidenceStance
+    evidence_count: int
+    raw_confidence_sum: Decimal
+    distinct_source_labels: tuple[str, ...]
+    stable_source_ids: tuple[EvidenceSourceId, ...]
+    underlying_origin_ids: tuple[EvidenceOriginId, ...]
+    pair_assessments: tuple[EvidencePairAssessment, ...]
+    known_dependent_groups: tuple[tuple[EvidenceId, ...], ...]
+    unknown_pair_count: int
+    independence_supported_pair_count: int
+    provenance_conflict_pair_count: int
+    possible_duplicate_pair_count: int
+
+
+@dataclass(frozen=True)
+class EvidenceSupportProfile:
+    """Separate raw support/challenge volume from provenance conclusions."""
+
+    proposition_id: PropositionId
+    supporting: EvidenceStanceProfile
+    challenging: EvidenceStanceProfile
 
 
 class EvidenceIndependenceAssessor:
@@ -180,6 +213,98 @@ class EvidenceIndependenceAssessor:
                 item.outcome is EvidenceIndependenceOutcome.PROVENANCE_CONFLICT
                 for item in pairs
             ),
+        )
+
+
+    def assess_support_profile(
+        self, proposition_id: PropositionId
+    ) -> EvidenceSupportProfile:
+        """Summarize raw evidence volume separately for support and challenge.
+
+        This is deliberately descriptive: it does not convert unknown
+        provenance into independence, dependence, or a truth decision.
+        """
+        records = self._core.evidence_for(proposition_id)
+
+        def build_stance_profile(stance: EvidenceStance) -> EvidenceStanceProfile:
+            selected = tuple(item for item in records if item.stance is stance)
+            pairs = tuple(
+                self.assess_pair(first, second)
+                for first, second in combinations(selected, 2)
+            )
+
+            parent: dict[EvidenceId, EvidenceId] = {
+                item.id: item.id for item in selected
+            }
+
+            def find(item_id: EvidenceId) -> EvidenceId:
+                while parent[item_id] != item_id:
+                    parent[item_id] = parent[parent[item_id]]
+                    item_id = parent[item_id]
+                return item_id
+
+            for pair in pairs:
+                if pair.outcome is EvidenceIndependenceOutcome.KNOWN_DEPENDENT:
+                    left, right = pair.evidence_ids
+                    left_root, right_root = find(left), find(right)
+                    if left_root != right_root:
+                        parent[right_root] = left_root
+
+            groups: dict[EvidenceId, list[EvidenceId]] = {}
+            for item in selected:
+                groups.setdefault(find(item.id), []).append(item.id)
+
+            return EvidenceStanceProfile(
+                stance=stance,
+                evidence_count=len(selected),
+                raw_confidence_sum=sum(
+                    (Decimal(str(item.confidence)) for item in selected),
+                    Decimal(0),
+                ),
+                distinct_source_labels=tuple(
+                    dict.fromkeys(item.source for item in selected)
+                ),
+                stable_source_ids=tuple(
+                    dict.fromkeys(
+                        item.source_id
+                        for item in selected
+                        if item.source_id is not None
+                    )
+                ),
+                underlying_origin_ids=tuple(
+                    dict.fromkeys(
+                        item.underlying_origin_id
+                        for item in selected
+                        if item.underlying_origin_id is not None
+                    )
+                ),
+                pair_assessments=pairs,
+                known_dependent_groups=tuple(
+                    tuple(group)
+                    for group in groups.values()
+                    if len(group) > 1
+                ),
+                unknown_pair_count=sum(
+                    item.outcome is EvidenceIndependenceOutcome.UNKNOWN
+                    for item in pairs
+                ),
+                independence_supported_pair_count=sum(
+                    item.outcome is EvidenceIndependenceOutcome.INDEPENDENCE_SUPPORTED
+                    for item in pairs
+                ),
+                provenance_conflict_pair_count=sum(
+                    item.outcome is EvidenceIndependenceOutcome.PROVENANCE_CONFLICT
+                    for item in pairs
+                ),
+                possible_duplicate_pair_count=sum(
+                    item.possible_duplicate for item in pairs
+                ),
+            )
+
+        return EvidenceSupportProfile(
+            proposition_id=proposition_id,
+            supporting=build_stance_profile(EvidenceStance.SUPPORTS),
+            challenging=build_stance_profile(EvidenceStance.CHALLENGES),
         )
 
     @staticmethod
