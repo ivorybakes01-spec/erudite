@@ -1,0 +1,340 @@
+"""ACE/ERG MRS to parser-independent ELR adapter.
+
+This adapter preserves analyzer structure and alternatives. It does not choose a
+winning interpretation, resolve discourse references, infer truth, or format CBits.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Iterable, Mapping
+
+from eru.translation.elr import ELR_SCHEMA_VERSION, SourceSpan
+
+
+ADAPTER_ID = "eru.translation.ace_erg"
+DEFAULT_ANALYZER_ID = "ace_erg"
+
+
+@dataclass(frozen=True)
+class AnalyzerAlternative:
+    """One analyzer-produced MRS and its optional parser preference metadata."""
+
+    mrs: Any
+    rank: int | None = None
+    score: float | None = None
+    score_scale: str | None = None
+    native_reference: str | None = None
+
+
+def _span_dict(span: SourceSpan) -> dict[str, Any]:
+    return span.to_dict()
+
+
+def _typed(name: str, namespace: str = "ACE_ERG", value: Any = None) -> dict[str, Any]:
+    result: dict[str, Any] = {"name": name, "namespace": namespace}
+    if value is not None:
+        result["value"] = value
+    return result
+
+
+def _source_span_for_ep(ep: Any, sentence_span: SourceSpan) -> tuple[dict[str, Any], str]:
+    """Use analyzer token alignment when available; otherwise retain sentence scope."""
+    link = getattr(ep, "lnk", None)
+    start = getattr(link, "cfrom", None)
+    end = getattr(link, "cto", None)
+    if (
+        isinstance(start, int) and not isinstance(start, bool)
+        and isinstance(end, int) and not isinstance(end, bool)
+        and 0 <= start <= end
+        and sentence_span.start <= start <= end <= sentence_span.end
+    ):
+        return _span_dict(SourceSpan(start, end)), "TOKEN_ALIGNED"
+    return _span_dict(sentence_span), "SENTENCE_CONTAINMENT_ONLY"
+
+
+def _json_value(value: Any) -> tuple[str, Any]:
+    if isinstance(value, bool):
+        return "BOOLEAN", value
+    if isinstance(value, int):
+        return "INTEGER", value
+    if isinstance(value, float):
+        return "NUMBER", value
+    if isinstance(value, (dict, list, str)) or value is None:
+        if isinstance(value, dict):
+            return "OBJECT", value
+        if isinstance(value, list):
+            return "ARRAY", value
+        return "STRING", value
+    return "STRING", str(value)
+
+
+def _variable_features(mrs: Any, variable: str, owner: dict[str, str],
+                       span: dict[str, Any], analyzer_id: str) -> list[dict[str, Any]]:
+    variables = getattr(mrs, "variables", {}) or {}
+    properties = variables.get(variable, {}) if isinstance(variables, Mapping) else {}
+    if not isinstance(properties, Mapping):
+        return []
+    features = []
+    for name, value in properties.items():
+        value_type, normalized = _json_value(value)
+        features.append({
+            "name": str(name).upper(),
+            "namespace": "ACE_ERG",
+            "value_type": value_type,
+            "value": normalized,
+            "value_status": "KNOWN",
+            "owner": dict(owner),
+            "source_spans": [dict(span)],
+            "provenance": [{"analyzer_id": analyzer_id, "adapter_id": ADAPTER_ID}],
+        })
+    return features
+
+
+def adapt_mrs_alternatives(
+    *,
+    sentence_id: str,
+    source_text: str,
+    sentence_span: SourceSpan,
+    alternatives: Iterable[AnalyzerAlternative | Any],
+    language: str = "en",
+    analyzer_id: str = DEFAULT_ANALYZER_ID,
+    analyzer_version: str | None = None,
+    configuration_reference: str | None = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Normalize all supplied MRS alternatives into one ELR sentence.
+
+    The caller supplies sentence-relative analyzer results and the sentence's
+    absolute Unicode-code-point span in the original document. If an EP lacks
+    reliable token alignment, its span conservatively covers the sentence and
+    is marked SENTENCE_CONTAINMENT_ONLY.
+    """
+    if not isinstance(sentence_id, str) or not sentence_id.strip():
+        raise ValueError("sentence_id must be non-empty text")
+    if not isinstance(source_text, str):
+        raise TypeError("source_text must be text")
+    if sentence_span.end > len(source_text):
+        raise ValueError("sentence span exceeds the supplied source text")
+    if sentence_span.coordinate_system != "UNICODE_CODE_POINTS":
+        raise ValueError("ACE/ERG adapter requires Unicode code-point offsets")
+
+    normalized_alternatives = [
+        item if isinstance(item, AnalyzerAlternative) else AnalyzerAlternative(item)
+        for item in alternatives
+    ]
+    interpretations: list[dict[str, Any]] = []
+    metadata: list[dict[str, Any]] = []
+
+    for index, alternative in enumerate(normalized_alternatives, start=1):
+        mrs = alternative.mrs
+        rels = list(getattr(mrs, "rels", ()) or ())
+        interpretation_id = f"{sentence_id}.I{index}"
+        clause_id = f"{interpretation_id}.C1"
+        provenance = [{
+            "analyzer_id": analyzer_id,
+            "adapter_id": ADAPTER_ID,
+            "analyzer_version": analyzer_version,
+            "configuration_reference": configuration_reference,
+            "native_reference": alternative.native_reference,
+        }]
+
+        # Build stable IDs for every EP before linking arguments.
+        predicate_ids = {id(ep): f"{interpretation_id}.P{position}"
+                         for position, ep in enumerate(rels, start=1)}
+        variable_predicates: dict[str, list[str]] = {}
+        for ep in rels:
+            args = getattr(ep, "args", {}) or {}
+            arg0 = args.get("ARG0")
+            if isinstance(arg0, str) and arg0.startswith("e"):
+                variable_predicates.setdefault(arg0, []).append(predicate_ids[id(ep)])
+
+        entity_mentions: list[dict[str, Any]] = []
+        mention_by_variable: dict[str, list[str]] = {}
+        lexical_items: list[dict[str, Any]] = []
+        predicates: list[dict[str, Any]] = []
+        clause_features: list[dict[str, Any]] = []
+        diagnostics: list[dict[str, Any]] = []
+
+        # Record lexical material and source-grounded entity mentions without
+        # assigning meanings to unknown words.
+        for position, ep in enumerate(rels, start=1):
+            pred = str(getattr(ep, "predicate", ""))
+            args = getattr(ep, "args", {}) or {}
+            span, span_precision = _source_span_for_ep(ep, sentence_span)
+            lexical_items.append({
+                "lexical_item_id": f"{interpretation_id}.L{position}",
+                "surface_form": pred,
+                "lemma": pred,
+                "source_spans": [dict(span)],
+                "part_of_speech": _typed("ANALYZER_PREDICATE"),
+                "analyzer_lexical_identity": pred,
+                "extraction_status": "IDENTIFIED",
+                "provenance": provenance,
+                "span_precision": span_precision,
+            })
+            arg0 = args.get("ARG0")
+            low = pred.lower()
+            is_entity = isinstance(arg0, str) and arg0.startswith("x") and (
+                "named" in low or "_n_" in low or low.endswith("_n_rel")
+                or "pron" in low or "/nn" in low
+            )
+            if is_entity:
+                mention_id = f"{interpretation_id}.E{position}"
+                mention_by_variable.setdefault(arg0, []).append(mention_id)
+                surface = str(args.get("CARG") or pred)
+                entity_mentions.append({
+                    "mention_id": mention_id,
+                    "surface_form": surface,
+                    "normalized_form": str(args.get("CARG")) if args.get("CARG") is not None else None,
+                    "source_spans": [dict(span)],
+                    "entity_reference_id": f"{interpretation_id}.R.{arg0}",
+                    "reference_status": "RESOLVED",
+                    "mention_type": _typed("PRONOUN" if "pron" in low else "LEXICAL_ENTITY"),
+                    "features": [],
+                    "extraction_status": "IDENTIFIED",
+                    "provenance": provenance,
+                    "span_precision": span_precision,
+                })
+
+        # Preserve every EP and all non-intrinsic arguments. Argument positions
+        # remain analyzer positions, never universal semantic roles.
+        for position, ep in enumerate(rels, start=1):
+            pred_id = predicate_ids[id(ep)]
+            pred = str(getattr(ep, "predicate", ""))
+            args = getattr(ep, "args", {}) or {}
+            span, span_precision = _source_span_for_ep(ep, sentence_span)
+            arg_records = []
+            for arg_name, raw_value in args.items():
+                if arg_name in {"ARG0", "LBL", "CARG"} or raw_value is None:
+                    continue
+                argument_id = f"{pred_id}.A{len(arg_records) + 1}"
+                value: dict[str, Any]
+                resolution_status = "NOT_APPLICABLE"
+                if isinstance(raw_value, str) and raw_value in variable_predicates:
+                    targets = variable_predicates[raw_value]
+                    if len(targets) == 1:
+                        value = {"kind": "PREDICATE", "predicate_id": targets[0]}
+                        resolution_status = "RESOLVED"
+                    else:
+                        value = {"kind": "UNRESOLVED", "surface_form": raw_value,
+                                 "resolution_status": "UNRESOLVED"}
+                        resolution_status = "UNRESOLVED"
+                elif isinstance(raw_value, str) and raw_value in mention_by_variable:
+                    mentions = mention_by_variable[raw_value]
+                    if len(mentions) == 1:
+                        value = {"kind": "ENTITY_MENTION", "mention_id": mentions[0]}
+                        resolution_status = "RESOLVED"
+                    else:
+                        value = {"kind": "UNRESOLVED", "surface_form": raw_value,
+                                 "resolution_status": "UNRESOLVED"}
+                        resolution_status = "UNRESOLVED"
+                elif isinstance(raw_value, str) and raw_value.startswith(("x", "e", "h", "i")):
+                    value = {"kind": "UNRESOLVED", "surface_form": raw_value,
+                             "resolution_status": "UNRESOLVED",
+                             "source_spans": [dict(span)]}
+                    resolution_status = "UNRESOLVED"
+                else:
+                    value = {"kind": "LEXICAL_ITEM", "surface_form": str(raw_value),
+                             "lemma": None, "source_spans": [dict(span)]}
+                arg_records.append({
+                    "argument_id": argument_id,
+                    "predicate_id": pred_id,
+                    "role": _typed(arg_name),
+                    "grammatical_role": _typed("UNSPECIFIED"),
+                    "analyzer_position": arg_name,
+                    "value": value,
+                    "source_spans": [dict(span)],
+                    "features": [],
+                    "extraction_status": "IDENTIFIED",
+                    "resolution_status": resolution_status,
+                    "provenance": provenance,
+                    "span_precision": span_precision,
+                })
+
+            arg0 = args.get("ARG0")
+            features = []
+            if isinstance(arg0, str):
+                features = _variable_features(
+                    mrs, arg0, {"object_type": "PREDICATE", "object_id": pred_id},
+                    span, analyzer_id
+                )
+            predicates.append({
+                "predicate_id": pred_id,
+                "surface_form": pred,
+                "lemma": pred,
+                "source_spans": [dict(span)],
+                "construction_id": f"{interpretation_id}.K{position}",
+                "construction_type": _typed("SINGLE_EP"),
+                "components": [{
+                    "component_id": f"{pred_id}.PART1",
+                    "surface_form": pred,
+                    "source_spans": [dict(span)],
+                    "component_role": _typed("LEXICAL_HEAD"),
+                }],
+                "analyzer_lexical_identity": pred,
+                "arguments": arg_records,
+                "features": features,
+                "extraction_status": "IDENTIFIED",
+                "resolution_status": (
+                    "UNRESOLVED" if any(a["resolution_status"] == "UNRESOLVED" for a in arg_records)
+                    else "NOT_APPLICABLE"
+                ),
+                "provenance": provenance,
+                "span_precision": span_precision,
+            })
+
+        clause_span = _span_dict(sentence_span)
+        clause = {
+            "clause_id": clause_id,
+            "source_span": clause_span,
+            "predicates": predicates,
+            "features": clause_features,
+            "clause_type": _typed("UNCLASSIFIED"),
+            "interrogative_structure": None,
+            "ellipsis": [],
+            "analysis_status": "COMPLETE",
+        }
+        interpretation = {
+            "interpretation_id": interpretation_id,
+            "clauses": [clause] if predicates else [],
+            "lexical_items": lexical_items,
+            "entity_mentions": entity_mentions,
+            "relationships": [],
+            "fragments": [],
+            "features": [],
+            "analysis_status": "COMPLETE",
+            "parser_preference": (
+                {"rank": alternative.rank, "score": alternative.score,
+                 "score_scale": alternative.score_scale, "analyzer_id": analyzer_id}
+                if alternative.rank is not None or alternative.score is not None else None
+            ),
+            "provenance": provenance,
+        }
+        interpretations.append(interpretation)
+        metadata.append({
+            "analyzer_id": analyzer_id,
+            "adapter_id": ADAPTER_ID,
+            "language": language,
+            "version": analyzer_version,
+            "configuration_reference": configuration_reference,
+            "attempt_order": index,
+            "outcome": "SUCCEEDED",
+            "diagnostics": diagnostics,
+            "raw_analysis_reference": alternative.native_reference,
+            "input_context": {"scope": "SENTENCE_ONLY", "available_sentence_ids": []},
+        })
+
+    status = "COMPLETE" if interpretations else "FAILED"
+    sentence = {
+        "sentence_id": sentence_id,
+        "source_span": _span_dict(sentence_span),
+        "interpretations": interpretations,
+        "analysis_status": status,
+        "diagnostics": [] if interpretations else [{
+            "code": "NO_ANALYZER_ALTERNATIVES",
+            "message": "No ACE/ERG analyses were supplied for this sentence.",
+            "severity": "ERROR",
+            "dimension": "ADAPTER",
+            "source_spans": [_span_dict(sentence_span)],
+        }],
+    }
+    return sentence, metadata
