@@ -88,7 +88,7 @@ class CommunicativeReasoner:
                 "ACKNOWLEDGE_INITIATION",
                 "Hello.",
                 MessageAct.GREETING,
-                "ACKNOWLEDGE_INITIATION",
+                "(ERU ACKNOWLEDGE_GREETING USER)",
                 "Directly acknowledges the greeting without assuming a further topic.",
             ),
             ResponseCandidate(
