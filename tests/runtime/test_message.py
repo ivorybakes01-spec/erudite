@@ -40,17 +40,17 @@ class ConversationMessageTests(unittest.TestCase):
 
     def test_expanded_envelope_preserves_multiline_content_and_speaker(self) -> None:
         message = parse_message(
-            "MESSAGE:\\n"
-            "SPEAKER: Eru\\n"
-            "ACT: ANSWER\\n"
-            "CONTENT:\\n"
-            "Yes.\\n"
+            "MESSAGE:\n"
+            "SPEAKER: Eru\n"
+            "ACT: ANSWER\n"
+            "CONTENT:\n"
+            "Yes.\n"
             "(DOG CAN BREATHE)"
         )
 
         self.assertEqual(message.speaker, "ERU")
         self.assertEqual(message.act, MessageAct.ANSWER)
-        self.assertEqual(message.content, "Yes.\\n(DOG CAN BREATHE)")
+        self.assertEqual(message.content, "Yes.\n(DOG CAN BREATHE)")
 
     def test_expanded_envelope_round_trips(self) -> None:
         original = ConversationMessage(
@@ -77,7 +77,7 @@ class ConversationMessageTests(unittest.TestCase):
 
     def test_expanded_content_before_act_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "ACT must appear before CONTENT"):
-            parse_message("MESSAGE:\\nCONTENT:\\nHello\\nACT: GREETING")
+            parse_message("MESSAGE:\nCONTENT:\nHello\nACT: GREETING")
 
 
 if __name__ == "__main__":
