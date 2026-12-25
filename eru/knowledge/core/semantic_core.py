@@ -20,6 +20,9 @@ from eru.knowledge.core.quantity_state import DerivedQuantityState, QuantityChan
 ConceptId = NewType("ConceptId", str)
 PropositionId = NewType("PropositionId", str)
 EvidenceId = NewType("EvidenceId", str)
+EvidenceSourceId = NewType("EvidenceSourceId", str)
+EvidenceOriginId = NewType("EvidenceOriginId", str)
+ProvenanceRelationId = NewType("ProvenanceRelationId", str)
 DerivationId = NewType("DerivationId", str)
 EventId = NewType("EventId", str)
 ReferentId = ConceptId | EventId | PropositionId
@@ -340,9 +343,113 @@ class EvidenceOrigin(str, Enum):
     HUMAN_REVIEW = "HUMAN_REVIEW"
 
 
+class EvidenceSourceKind(str, Enum):
+    PERSON = "PERSON"
+    ORGANIZATION = "ORGANIZATION"
+    INSTRUMENT = "INSTRUMENT"
+    PUBLICATION = "PUBLICATION"
+    DATABASE = "DATABASE"
+    OTHER = "OTHER"
+
+
+class IdentityVerification(str, Enum):
+    UNKNOWN = "UNKNOWN"
+    ASSERTED = "ASSERTED"
+    VERIFIED = "VERIFIED"
+
+
+@dataclass(frozen=True)
+class EvidenceSource:
+    """Stable identity for an entity that supplied an evidence record."""
+
+    id: EvidenceSourceId
+    display_name: str
+    kind: EvidenceSourceKind = EvidenceSourceKind.OTHER
+    verification: IdentityVerification = IdentityVerification.UNKNOWN
+
+    def __post_init__(self) -> None:
+        if not self.display_name.strip():
+            raise ValueError("evidence source display name must not be empty")
+        if not isinstance(self.kind, EvidenceSourceKind):
+            raise TypeError("evidence source kind must be an EvidenceSourceKind")
+        if not isinstance(self.verification, IdentityVerification):
+            raise TypeError("source verification must be an IdentityVerification")
+
+
+class EvidenceOriginKind(str, Enum):
+    OBSERVATION = "OBSERVATION"
+    DOCUMENT = "DOCUMENT"
+    DATASET = "DATASET"
+    MEASUREMENT = "MEASUREMENT"
+    EVENT = "EVENT"
+    OTHER = "OTHER"
+
+
+@dataclass(frozen=True)
+class EvidenceOriginRecord:
+    """Identity for the underlying observation, document, dataset, or event."""
+
+    id: EvidenceOriginId
+    description: str
+    kind: EvidenceOriginKind = EvidenceOriginKind.OTHER
+
+    def __post_init__(self) -> None:
+        if not self.description.strip():
+            raise ValueError("evidence origin description must not be empty")
+        if not isinstance(self.kind, EvidenceOriginKind):
+            raise TypeError("evidence origin kind must be an EvidenceOriginKind")
+
+
+class ProvenanceEntityType(str, Enum):
+    EVIDENCE = "EVIDENCE"
+    SOURCE = "SOURCE"
+    ORIGIN = "ORIGIN"
+
+
+class ProvenanceRelationKind(str, Enum):
+    SAME_ORIGIN = "SAME_ORIGIN"
+    DERIVED_FROM = "DERIVED_FROM"
+    SAME_SOURCE = "SAME_SOURCE"
+    INDEPENDENCE_SUPPORTED = "INDEPENDENCE_SUPPORTED"
+    POSSIBLE_DUPLICATE = "POSSIBLE_DUPLICATE"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(frozen=True)
+class ProvenanceRelation:
+    """An explicitly recorded provenance claim, with its basis and recorder."""
+
+    id: ProvenanceRelationId
+    subject_type: ProvenanceEntityType
+    subject_id: str
+    relation: ProvenanceRelationKind
+    object_type: ProvenanceEntityType
+    object_id: str
+    basis: str
+    recorded_by: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.subject_type, ProvenanceEntityType):
+            raise TypeError("provenance subject type must be a ProvenanceEntityType")
+        if not isinstance(self.object_type, ProvenanceEntityType):
+            raise TypeError("provenance object type must be a ProvenanceEntityType")
+        if not isinstance(self.relation, ProvenanceRelationKind):
+            raise TypeError("provenance relation must be a ProvenanceRelationKind")
+        if not self.subject_id.strip() or not self.object_id.strip():
+            raise ValueError("provenance relation endpoints must not be empty")
+        if not self.basis.strip():
+            raise ValueError("provenance relation basis must not be empty")
+        if not self.recorded_by.strip():
+            raise ValueError("provenance relation recorder must not be empty")
+
+
 @dataclass(frozen=True)
 class Evidence:
-    """One source occurrence bearing on a proposition."""
+    """One source occurrence bearing on a proposition.
+
+    source remains the legacy display label. Stable identity and underlying
+    origin are optional and are never inferred from that label.
+    """
 
     id: EvidenceId
     proposition_id: PropositionId
@@ -351,6 +458,8 @@ class Evidence:
     confidence: float
     content: str | None = None
     origin: EvidenceOrigin = EvidenceOrigin.UNSPECIFIED
+    source_id: EvidenceSourceId | None = None
+    underlying_origin_id: EvidenceOriginId | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.stance, EvidenceStance):
@@ -361,6 +470,10 @@ class Evidence:
             raise ValueError("evidence source must not be empty")
         if not 0.0 <= self.confidence <= 1.0:
             raise ValueError("evidence confidence must be between 0 and 1")
+        if self.source_id is not None and not str(self.source_id).strip():
+            raise ValueError("evidence source ID must not be empty")
+        if self.underlying_origin_id is not None and not str(self.underlying_origin_id).strip():
+            raise ValueError("underlying evidence origin ID must not be empty")
 
 
 def _finite_decimal(value: Decimal | int | float | str, label: str) -> Decimal:
@@ -901,6 +1014,9 @@ class SemanticCore:
         self._propositions: dict[PropositionId, Proposition] = {}
         self._proposition_keys: dict[tuple[object, ...], PropositionId] = {}
         self._evidence: dict[EvidenceId, Evidence] = {}
+        self._evidence_sources: dict[EvidenceSourceId, EvidenceSource] = {}
+        self._evidence_origins: dict[EvidenceOriginId, EvidenceOriginRecord] = {}
+        self._provenance_relations: dict[ProvenanceRelationId, ProvenanceRelation] = {}
         self._quantity_measurements: dict[
             tuple[PropositionId, EvidenceId], QuantityMeasurement
         ] = {}
@@ -1479,6 +1595,36 @@ class SemanticCore:
                 }
                 for item in self._evidence.values()
             ],
+            "evidence_sources": [
+                {
+                    "id": str(item.id),
+                    "display_name": item.display_name,
+                    "kind": item.kind.value,
+                    "verification": item.verification.value,
+                }
+                for item in self._evidence_sources.values()
+            ],
+            "evidence_origins": [
+                {
+                    "id": str(item.id),
+                    "description": item.description,
+                    "kind": item.kind.value,
+                }
+                for item in self._evidence_origins.values()
+            ],
+            "provenance_relations": [
+                {
+                    "id": str(item.id),
+                    "subject_type": item.subject_type.value,
+                    "subject_id": item.subject_id,
+                    "relation": item.relation.value,
+                    "object_type": item.object_type.value,
+                    "object_id": item.object_id,
+                    "basis": item.basis,
+                    "recorded_by": item.recorded_by,
+                }
+                for item in self._provenance_relations.values()
+            ],
             "quantity_measurements": [
                 {
                     "proposition_id": str(item.proposition_id),
@@ -1751,11 +1897,57 @@ class SemanticCore:
                 float(raw["confidence"]),
                 raw.get("content"),
                 EvidenceOrigin(str(raw.get("origin", "UNSPECIFIED"))),
+                EvidenceSourceId(str(raw["source_id"])) if raw.get("source_id") is not None else None,
+                EvidenceOriginId(str(raw["underlying_origin_id"])) if raw.get("underlying_origin_id") is not None else None,
             )
             core._require_proposition(item.proposition_id)
             if item.id in core._evidence:
                 raise ValueError(f"duplicate evidence ID: {item.id}")
             core._evidence[item.id] = item
+
+        for raw in cls._snapshot_dict_list(payload, "evidence_sources"):
+            item = EvidenceSource(
+                EvidenceSourceId(str(raw["id"])),
+                str(raw["display_name"]),
+                EvidenceSourceKind(str(raw.get("kind", "OTHER"))),
+                IdentityVerification(str(raw.get("verification", "UNKNOWN"))),
+            )
+            if item.id in core._evidence_sources:
+                raise ValueError(f"duplicate evidence source ID: {item.id}")
+            core._evidence_sources[item.id] = item
+
+        for raw in cls._snapshot_dict_list(payload, "evidence_origins"):
+            item = EvidenceOriginRecord(
+                EvidenceOriginId(str(raw["id"])),
+                str(raw["description"]),
+                EvidenceOriginKind(str(raw.get("kind", "OTHER"))),
+            )
+            if item.id in core._evidence_origins:
+                raise ValueError(f"duplicate evidence origin ID: {item.id}")
+            core._evidence_origins[item.id] = item
+
+        for raw in cls._snapshot_dict_list(payload, "provenance_relations"):
+            item = ProvenanceRelation(
+                ProvenanceRelationId(str(raw["id"])),
+                ProvenanceEntityType(str(raw["subject_type"])),
+                str(raw["subject_id"]),
+                ProvenanceRelationKind(str(raw["relation"])),
+                ProvenanceEntityType(str(raw["object_type"])),
+                str(raw["object_id"]),
+                str(raw["basis"]),
+                str(raw["recorded_by"]),
+            )
+            if item.id in core._provenance_relations:
+                raise ValueError(f"duplicate provenance relation ID: {item.id}")
+            core._validate_provenance_endpoint(item.subject_type, item.subject_id)
+            core._validate_provenance_endpoint(item.object_type, item.object_id)
+            core._provenance_relations[item.id] = item
+
+        for evidence in core._evidence.values():
+            if evidence.source_id is not None and evidence.source_id not in core._evidence_sources:
+                raise ValueError(f"evidence references missing source ID: {evidence.source_id}")
+            if evidence.underlying_origin_id is not None and evidence.underlying_origin_id not in core._evidence_origins:
+                raise ValueError(f"evidence references missing underlying origin ID: {evidence.underlying_origin_id}")
 
         for raw in cls._snapshot_dict_list(payload, "quantity_measurements"):
             core.record_quantity_measurement(
@@ -2131,6 +2323,65 @@ class SemanticCore:
         self._propositions[proposition.id] = proposition
         self._proposition_keys[key] = proposition.id
 
+    def create_evidence_source(
+        self,
+        display_name: str,
+        *,
+        kind: EvidenceSourceKind = EvidenceSourceKind.OTHER,
+        verification: IdentityVerification = IdentityVerification.UNKNOWN,
+    ) -> EvidenceSource:
+        source = EvidenceSource(EvidenceSourceId(_new_id()), display_name, kind, verification)
+        self._evidence_sources[source.id] = source
+        return source
+
+    def create_evidence_origin(
+        self,
+        description: str,
+        *,
+        kind: EvidenceOriginKind = EvidenceOriginKind.OTHER,
+    ) -> EvidenceOriginRecord:
+        origin = EvidenceOriginRecord(EvidenceOriginId(_new_id()), description, kind)
+        self._evidence_origins[origin.id] = origin
+        return origin
+
+    def _validate_provenance_endpoint(self, entity_type: ProvenanceEntityType, entity_id: str) -> None:
+        registries = {
+            ProvenanceEntityType.EVIDENCE: self._evidence,
+            ProvenanceEntityType.SOURCE: self._evidence_sources,
+            ProvenanceEntityType.ORIGIN: self._evidence_origins,
+        }
+        if entity_id not in registries[entity_type]:
+            raise ValueError(f"provenance relation references missing {entity_type.value.lower()} ID: {entity_id}")
+
+    def create_provenance_relation(
+        self,
+        subject_type: ProvenanceEntityType,
+        subject_id: str,
+        relation: ProvenanceRelationKind,
+        object_type: ProvenanceEntityType,
+        object_id: str,
+        *,
+        basis: str,
+        recorded_by: str,
+    ) -> ProvenanceRelation:
+        self._validate_provenance_endpoint(subject_type, subject_id)
+        self._validate_provenance_endpoint(object_type, object_id)
+        item = ProvenanceRelation(
+            ProvenanceRelationId(_new_id()), subject_type, subject_id, relation,
+            object_type, object_id, basis, recorded_by,
+        )
+        self._provenance_relations[item.id] = item
+        return item
+
+    def evidence_sources(self) -> tuple[EvidenceSource, ...]:
+        return tuple(self._evidence_sources.values())
+
+    def evidence_origins(self) -> tuple[EvidenceOriginRecord, ...]:
+        return tuple(self._evidence_origins.values())
+
+    def provenance_relations(self) -> tuple[ProvenanceRelation, ...]:
+        return tuple(self._provenance_relations.values())
+
     def create_evidence(
         self,
         proposition_id: PropositionId,
@@ -2140,8 +2391,14 @@ class SemanticCore:
         *,
         content: str | None = None,
         origin: EvidenceOrigin = EvidenceOrigin.UNSPECIFIED,
+        source_id: EvidenceSourceId | None = None,
+        underlying_origin_id: EvidenceOriginId | None = None,
     ) -> Evidence:
         self._require_proposition(proposition_id)
+        if source_id is not None and source_id not in self._evidence_sources:
+            raise ValueError(f"unknown evidence source ID: {source_id}")
+        if underlying_origin_id is not None and underlying_origin_id not in self._evidence_origins:
+            raise ValueError(f"unknown underlying evidence origin ID: {underlying_origin_id}")
         evidence = Evidence(
             EvidenceId(_new_id()),
             proposition_id,
@@ -2150,6 +2407,8 @@ class SemanticCore:
             confidence,
             content,
             origin,
+            source_id,
+            underlying_origin_id,
         )
         self._evidence[evidence.id] = evidence
         return evidence
