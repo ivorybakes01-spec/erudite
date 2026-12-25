@@ -1,0 +1,121 @@
+# Reasoning Integration Contract
+
+**Status:** Translator-side integration contract; aligned to the current `reasoning/inference-safety-audit` branch snapshot inspected on 2026-12-24.
+**Scope:** ELR-to-Reasoning boundary and CBit formatting.
+**Authority:** When this document conflicts with newer Reasoning-side implementation or decisions, the Reasoning side takes precedence. This document must then be updated.
+
+## 1. Current Reasoning-side semantic model
+
+The current Reasoning branch defines these distinct structures:
+
+- `Concept`: a persistent referent identity. Its existence in the registry is not evidence that the referent exists in the world.
+- `Proposition`: canonical statement content, with a predicate, named arguments, polarity, scope, quantification, optional context, and optional structured data. It is independent of evidence and knowledge status.
+- `Event`: a particular event frame with an action and named roles. Creating an Event does not assert that the event occurred.
+- `CBit`: a validated three-to-eight-component view over one canonical Proposition. It is not a second proposition or a separate persistent event object.
+- `Evidence`, `Derivation`, `PropositionAssessment`, and `KnowledgeStatus`: separate epistemic/provenance structures. They must not be fabricated by the translator from linguistic analysis alone.
+
+The current `CBit` model requires exactly one `SUBJECT` and one `OBJECT`, unique argument roles, and at most one predicate-dependent argument role. Its named qualifier roles include `MODIFIER`, `FREQUENCY`, `PREVALENCE`, and `MODALITY`. The component view orders the core subject/predicate/object followed by supported optional components.
+
+The current `SemanticCore.create_cbit()` convenience method accepts a predicate-dependent fourth component, modifier, frequency, and prevalence. It does not currently expose a modality parameter, even though the `CBit` view has a modality component. The translator must not assume that every model-level component is constructible through every convenience API. Treat this as an integration gap to resolve with the Reasoning owner, not as permission to bypass validation or mutate Reasoning code from this branch.
+
+## 2. Translator responsibilities
+
+The Translator owns:
+
+1. language-specific analysis and analyzer adapters;
+2. parser-independent ELR construction;
+3. preservation of source spans, alternative interpretations, grammatical features, predicate-specific roles, unresolved references, and provenance;
+4. a formatter that reports which ELR structures can and cannot be represented by the current Reasoning contracts.
+
+The Translator does not own:
+
+- world-knowledge truth decisions;
+- evidence aggregation or independence assessment;
+- inference, derivation creation, or proof validation;
+- proposition assessment or knowledge-status transitions;
+- approval, contradiction adjudication, or promotion.
+
+The source sentence is evidence of what linguistic content was supplied. It is not, by itself, evidence that the described proposition is true in the world. Parsing a sentence must not automatically create supporting `Evidence`, a `Derivation`, or a non-`UNKNOWN` `KnowledgeStatus`.
+
+## 3. ELR-to-Reasoning mapping rules
+
+### 3.1 Concepts and mentions
+
+- Preserve each mention and its source span in ELR.
+- Reuse a Reasoning `ConceptId` only when the linguistic analysis actually resolves the mentions to the same referent under the ELR coreference contract.
+- An unresolved pronoun remains unresolved. Do not select a nearby concept.
+- Unknown lexical items may be represented in ELR without inventing a definition or asserting world existence.
+- A temporary analyzer-assigned identifier is provenance/analysis identity, not automatically a persistent Reasoning `ConceptId`.
+
+### 3.2 Predicates and arguments
+
+- Preserve predicate surface form, normalized lemma, analyzer lexical identity, and each argument's predicate-specific role separately.
+- Analyzer positions such as `ARG1`, `ARG2`, and `ARG3` are not universal semantic roles.
+- Only apply a semantic-role mapping when it is justified for that predicate and construction.
+- Do not force an argument into the fourth CBit component merely because it is the next available slot.
+- If a proposition needs more than one predicate-dependent role, cannot supply exactly one subject/object, or otherwise violates the current CBit validator, preserve it in ELR and report it as unformatted/needs review. Do not silently drop arguments or create a malformed CBit.
+- Do not silently project a richer proposition into a triple. Any explicitly supported reduced view must be identified as lossy and retain a trace to the full ELR structure.
+
+### 3.3 Events and embedded clauses
+
+- ELR clauses and predicates are linguistic structures; they are not automatically Reasoning `Event` records.
+- A Reasoning `Event` may represent a particular event frame, but its creation does not assert occurrence.
+- Embedded clauses, propositions, and event-valued arguments must retain their explicit references and relationships in ELR.
+- Do not invent an event occurrence proposition, evidence record, or causal relation to make a clause fit the Reasoning model.
+- Temporal relations remain distinct from causal relations. Sentence order or event order alone never creates causation.
+
+### 3.4 Grammatical operators and qualifiers
+
+- Preserve tense, aspect, polarity, modality, quantification, scope, and other grammatical features in ELR with their ownership and status.
+- Map a feature to a Reasoning field/component only when the target contract has a semantically matching field and the mapping is unambiguous.
+- Do not convert a grammatical feature into a truth judgment.
+- The current Reasoning CBit model has named qualifier roles, but the convenience constructor does not expose every model-level qualifier. Unsupported mappings remain explicit formatter limitations.
+
+### 3.5 Alternatives and uncertainty
+
+- Keep mutually exclusive analyzer interpretations separate.
+- Parser ranking is not certainty, and extraction certainty is not truth.
+- A preferred parse must not be registered as the only real-world interpretation merely because the analyzer ranked it first.
+- If the available Reasoning interface cannot represent alternatives, preserve them in ELR and return a formatting report rather than choosing one silently.
+
+## 4. Epistemic and authorization boundary
+
+The current Reasoning implementation separates proposition structure, evidence assessment, and knowledge status. In particular:
+
+- Creating a Concept, Proposition, CBit, or Event does not establish a fact.
+- The translator must not create `Evidence` merely because it parsed a source sentence.
+- The translator must not create derivations or claim a proof trace.
+- The translator must not set `OBSERVED`, `LEARNED`, `INFERRED`, `PROVISIONAL`, `ESTABLISHED`, or `CONTRADICTED` as a side effect of translation.
+- Current Reasoning-side authorization code enforces that only the user, acting with user authority, may establish or adjudicate a proposition as contradicted. Translator code must not attempt to bypass that boundary.
+
+A later application layer may decide how a user's explicitly supplied statement is recorded as testimony or other evidence. That decision belongs outside the language adapter and formatter, and must retain the distinction between evidence that someone said something and evidence that the statement is true.
+
+## 5. Current integration gaps
+
+These are findings from comparing the current Reasoning branch with the Translator branch; they are not instructions to alter Reasoning from the Translator branch.
+
+1. **No completed ELR-to-SemanticCore adapter:** the current Translator branch has an ACE/ERG-to-ELR adapter, but no verified adapter that creates Reasoning concepts/propositions/events.
+2. **CBit constructor coverage:** `CBit` exposes modality, while `SemanticCore.create_cbit()` currently lacks a modality parameter.
+3. **CBitInput mismatch:** the current Reasoning `CBitInput` is a narrow application payload, not a general ELR serialization format. Its optional nested proposition shape is not a substitute for arbitrary ELR clause/relationship structure.
+4. **Event mapping is unsettled:** a linguistic predicate frame should not be turned into an occurrence claim. A dedicated mapping contract is needed before creating Reasoning Event records from ELR.
+5. **Source evidence handoff is unsettled:** translation provenance and world-claim evidence are different. The application boundary must explicitly decide whether/how a user's utterance is recorded as testimony; the translator itself must not do so.
+
+Until these gaps are resolved, ELR is the authoritative loss-preserving output of translation. A formatter may produce validated draft structures for supported cases, but it must report unsupported content and must not mutate epistemic state.
+
+## 6. Verification requirements before integration
+
+A future adapter must have tests showing that:
+
+- translating a sentence creates no evidence, derivation, assessment, or knowledge-status promotion;
+- concepts created for linguistic references are not treated as proof of real-world existence;
+- an Event frame does not imply event occurrence;
+- predicate-specific argument roles survive without universal ARG-position assumptions;
+- unsupported or excess arguments remain recoverable from ELR;
+- no lossy triple projection occurs silently;
+- alternatives remain distinct;
+- unresolved pronouns remain unresolved;
+- aspect, modality, quantification, polarity, and scope are either faithfully mapped or explicitly reported as unsupported;
+- no temporal ordering is converted into causation;
+- invalid CBit shapes are rejected by the Reasoning contract rather than repaired by padding.
+
+No Reasoning-side production behavior is changed by this document.
