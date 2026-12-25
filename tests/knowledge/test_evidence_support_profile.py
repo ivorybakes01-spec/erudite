@@ -196,6 +196,51 @@ class EvidenceSupportProfileTests(unittest.TestCase):
         self.assertEqual(support.provenance_adjusted_weight, 1)
         self.assertTrue(support.confidence_aggregation_complete)
 
+    def test_epistemic_assessment_does_not_let_copied_support_outweigh_independent_challenges(self):
+        origin = self.core.create_evidence_origin("One original supporting observation")
+        for index in range(100):
+            self.add("Republishing source", f"Copied supporting report {index}", origin_id=origin.id)
+
+        challenge_a = self.add("Independent reviewer A", "Separate challenge A", EvidenceStance.CHALLENGES)
+        challenge_b = self.add("Independent reviewer B", "Separate challenge B", EvidenceStance.CHALLENGES)
+        self.core.create_provenance_relation(
+            ProvenanceEntityType.EVIDENCE,
+            str(challenge_a.id),
+            ProvenanceRelationKind.INDEPENDENCE_SUPPORTED,
+            ProvenanceEntityType.EVIDENCE,
+            str(challenge_b.id),
+            basis="Separate observations were independently reviewed.",
+            recorded_by="test reviewer",
+        )
+
+        raw = self.core.evidence_balance_for(self.claim.id)
+        epistemic = self.core.epistemic_evidence_balance_for(self.claim.id)
+
+        self.assertEqual(raw.direct_support_weight, 100)
+        self.assertEqual(raw.challenging_weight, 2)
+        self.assertEqual(epistemic.direct_support_weight, 1)
+        self.assertEqual(epistemic.challenging_weight, 2)
+        self.assertEqual(
+            self.core.assessment_for(self.claim.id).value,
+            "CHALLENGED",
+        )
+
+    def test_unresolved_provenance_cannot_create_additive_corroboration(self):
+        for index in range(100):
+            self.add(f"Unknown source {index}", f"Unverified copy {index}")
+        self.add("One challenger", "One challenge", EvidenceStance.CHALLENGES)
+
+        raw = self.core.evidence_balance_for(self.claim.id)
+        epistemic = self.core.epistemic_evidence_balance_for(self.claim.id)
+
+        self.assertEqual(raw.direct_support_weight, 100)
+        self.assertEqual(epistemic.direct_support_weight, 1)
+        self.assertEqual(epistemic.challenging_weight, 1)
+        self.assertEqual(
+            self.core.assessment_for(self.claim.id).value,
+            "CONFLICTING",
+        )
+
     def test_support_and_challenge_profiles_are_separate(self):
         self.add("Support report", "Dax has wings.")
         self.add("Challenge report", "Dax does not have wings.", EvidenceStance.CHALLENGES)
