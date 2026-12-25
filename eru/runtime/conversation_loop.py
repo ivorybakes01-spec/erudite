@@ -8,6 +8,7 @@ from eru.dev.interface import DeveloperInterface
 from eru.runtime.cbit_conversation import format_cbit, parse_cbit_tuple
 from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
 from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
+from eru.runtime.communicative_reasoning import CommunicativeDecision, CommunicativeReasoner
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
 
 
@@ -22,6 +23,7 @@ class ConversationTurn:
     cbit_output: str | None
     status: str
     polarity: str | None = None
+    communicative_decision: CommunicativeDecision | None = None
 
 
 class ConversationLoop:
@@ -29,20 +31,13 @@ class ConversationLoop:
 
     def __init__(self, interface: DeveloperInterface) -> None:
         self.interface = interface
+        self.communicative_reasoner = CommunicativeReasoner()
 
     def handle(self, message: ConversationMessage | str) -> ConversationTurn:
         incoming = parse_message(message) if isinstance(message, str) else message
 
         if incoming.act is MessageAct.GREETING:
-            return self._simple_reply(
-                incoming,
-                MessageAct.GREETING,
-                "HELLO",
-                "Hello.",
-                "The incoming message explicitly identifies a greeting. "
-                "A greeting response is appropriate; no factual claim was evaluated.",
-                "SOCIAL_RESPONSE",
-            )
+            return self._handle_greeting(incoming)
 
         if incoming.act is MessageAct.THANKS:
             return self._simple_reply(
@@ -80,6 +75,48 @@ class ConversationLoop:
             "does not yet have a handler for that act. I did not reinterpret it "
             "as an assertion or question.",
             "UNSUPPORTED_ACT",
+        )
+
+    def _handle_greeting(self, incoming: ConversationMessage) -> ConversationTurn:
+        decision = self.communicative_reasoner.reason(incoming)
+        selected = decision.selected
+        if selected is None:
+            return self._simple_reply(
+                incoming,
+                MessageAct.CLARIFICATION,
+                "NO_RESPONSE_CANDIDATE",
+                "I don't have a justified response available.",
+                decision.reasoning,
+                "NEEDS_REVIEW",
+            )
+
+        # Preserve candidate intent interpretations without promoting any to fact.
+        speaker = self.interface.workspace.reasoner.entity(incoming.speaker)
+        intent_record = self.interface.recognize_intent_candidates(
+            speaker,
+            incoming.content,
+            tuple(item.label for item in decision.intent_candidates),
+            context=None,
+        )
+        reasoning = (
+            decision.reasoning
+            + f"\nIntent alternatives were recorded as social interpretation "
+            f"{intent_record.id}; none was promoted to established truth."
+            + "\nModel limitations: "
+            + " ".join(decision.model_limitations)
+        )
+        return ConversationTurn(
+            incoming=incoming,
+            outgoing=ConversationMessage(
+                act=selected.candidate.message_act,
+                content=selected.candidate.cbit_content,
+                speaker="ERU",
+            ),
+            english=selected.candidate.english,
+            reasoning=reasoning,
+            cbit_output=selected.candidate.cbit_content,
+            status="COMMUNICATIVE_DECISION",
+            communicative_decision=decision,
         )
 
     def _handle_assertion(self, incoming: ConversationMessage) -> ConversationTurn:
