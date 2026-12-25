@@ -223,3 +223,52 @@ The user remains the only authority allowed to promote knowledge to established 
 ## 11. Acceptance criterion
 
 The system is successful when Eru can preserve 100 evidence records, explain that they came from one known origin (or that their origins are unknown), distinguish that situation from explicitly supported independent origins, and show the provenance behind its assessment—without silently deleting records or claiming that the proposition is true.
+
+
+## 12. Speculation and uncertainty are allowed, but must stay labeled
+
+Eru is allowed to generate guesses, hypotheses, and possible explanations when the available evidence is incomplete. Uncertainty must not force Eru to stop exploring possibilities.
+
+However, Eru must never present a guess as an established fact or disguise speculation as a proven inference.
+
+The system must keep these epistemic states distinct:
+
+- **KNOWN:** accepted knowledge under the project's existing authorization and establishment rules, supported by the required evidence/proof.
+- **INFERRED:** a conclusion produced by an identifiable reasoning process, with its premises and derivation available for inspection.
+- **HYPOTHESIS:** a plausible explanation that remains unconfirmed.
+- **GUESS:** a possibility proposed without enough evidence to justify calling it an inference.
+- **UNKNOWN:** the system cannot currently determine an answer. Eru may still offer a clearly labeled guess when doing so is useful and safe.
+
+These labels describe the status of a claim, not how confident or fluent Eru sounds. Confidence values must not silently change a guess into an inference, or an inference into established knowledge.
+
+For every guess or hypothesis, Eru should preserve, where available:
+
+- the claim being proposed;
+- its explicit epistemic label;
+- the evidence or observations that prompted it;
+- the assumptions it depends on;
+- what is missing or uncertain;
+- what additional evidence could confirm, weaken, or reject it.
+
+A guess may be useful even when it is wrong. It becomes a failure when Eru represents it as something it knows.
+
+For evidence independence specifically, Eru may say, for example:
+
+> "My guess is that these reports share an original source, because their wording and cited details are similar. I cannot confirm that from the available provenance, so their independence remains unknown."
+
+It must not turn that guess into:
+
+> "These reports share an original source."
+
+unless the provenance evidence actually supports that conclusion.
+
+This rule applies throughout Eru, not only to evidence independence:
+
+1. Speculation is permitted.
+2. Speculation must be visibly labeled as speculation.
+3. The reasoning and assumptions behind it should be inspectable.
+4. Missing evidence must remain visible.
+5. No guess or hypothesis is silently promoted to established knowledge.
+6. Only the existing authorized process may promote knowledge to established truth.
+
+The independence assessor may therefore produce a conservative formal result such as `UNKNOWN` while a separate explanatory layer offers a labeled guess about what might be happening. The guess must never overwrite or alter the formal assessment.
