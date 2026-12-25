@@ -1,0 +1,96 @@
+"""End-to-end tests for the first explicit CBIT conversation loop."""
+
+from __future__ import annotations
+
+import unittest
+
+from eru.dev.interface import DeveloperInterface
+from eru.runtime.cbit_conversation import parse_cbit_tuple
+from eru.runtime.conversation_loop import ConversationLoop
+from eru.runtime.message import ConversationMessage, MessageAct
+
+
+class ConversationLoopTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.interface = DeveloperInterface()
+        self.loop = ConversationLoop(self.interface)
+
+    def test_greeting_produces_structured_and_english_reply(self) -> None:
+        turn = self.loop.handle("GREETING: HELLO")
+
+        self.assertEqual(turn.outgoing.act, MessageAct.GREETING)
+        self.assertEqual(turn.outgoing.content, "HELLO")
+        self.assertEqual(turn.english, "Hello.")
+        self.assertIn("no factual claim was evaluated", turn.reasoning.lower())
+        self.assertIsNone(turn.cbit_output)
+
+    def test_thanks_and_goodbye_are_not_treated_as_assertions(self) -> None:
+        thanks = self.loop.handle("THANKS: THANK_YOU")
+        goodbye = self.loop.handle("GOODBYE: GOODBYE")
+
+        self.assertEqual(thanks.outgoing.act, MessageAct.ACKNOWLEDGMENT)
+        self.assertEqual(thanks.english, "You're welcome.")
+        self.assertEqual(goodbye.outgoing.act, MessageAct.GOODBYE)
+        self.assertEqual(goodbye.english, "Goodbye.")
+        self.assertEqual(self.interface.workspace.reasoner.core.cbits(), ())
+
+    def test_assertion_records_evidence_without_establishing_truth(self) -> None:
+        turn = self.loop.handle("ASSERTION: (DOG CAN BARK)")
+
+        self.assertEqual(turn.status, "EVIDENCE_RECORDED")
+        self.assertEqual(turn.outgoing.act, MessageAct.ACKNOWLEDGMENT)
+        self.assertEqual(turn.cbit_output, "(DOG CAN BARK)")
+        self.assertIn("not automatically promoted", turn.english)
+        records = self.interface.inspect_all()
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0].assessment.value, "SUPPORTED")
+
+    def test_question_uses_cbit_reasoning_and_returns_both_forms(self) -> None:
+        self.interface.assert_cbit(
+            parse_cbit_tuple("(DOG CAN BARK)"),
+            source="test:user-report",
+            confidence=1.0,
+        )
+
+        turn = self.loop.handle("QUESTION: ASK (DOG CAN BARK)")
+
+        self.assertEqual(turn.status, "ANSWERED")
+        self.assertEqual(turn.outgoing.act, MessageAct.ANSWER)
+        self.assertEqual(turn.cbit_output, "(DOG CAN BARK)")
+        self.assertIn("dog", turn.english.lower())
+        self.assertIn("STATUS: ANSWERED", turn.outgoing.content)
+
+    def test_unknown_question_is_not_reported_as_false(self) -> None:
+        turn = self.loop.handle("QUESTION: ASK (DOG CAN FLY)")
+
+        self.assertEqual(turn.status, "UNKNOWN")
+        self.assertIsNone(turn.cbit_output)
+        self.assertIn("don't know", turn.english.lower())
+        self.assertIn("CBIT: NONE", turn.outgoing.content)
+
+    def test_question_act_does_not_depend_on_question_mark(self) -> None:
+        self.interface.assert_cbit(
+            parse_cbit_tuple("(DOG CAN BARK)"),
+            source="test:user-report",
+            confidence=1.0,
+        )
+
+        turn = self.loop.handle(
+            ConversationMessage(
+                act=MessageAct.QUESTION,
+                content="ASK (DOG CAN BARK)",
+            )
+        )
+
+        self.assertEqual(turn.status, "ANSWERED")
+
+    def test_unsupported_act_is_not_reinterpreted(self) -> None:
+        turn = self.loop.handle("REQUEST: EXPLAIN (DOG CAN FLY)")
+
+        self.assertEqual(turn.status, "UNSUPPORTED_ACT")
+        self.assertEqual(turn.outgoing.act, MessageAct.CLARIFICATION)
+        self.assertIn("did not", turn.reasoning)
+
+
+if __name__ == "__main__":
+    unittest.main()
