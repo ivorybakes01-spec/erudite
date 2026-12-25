@@ -25,7 +25,7 @@ def sample_document():
         }],
         "sentences": [{"sentence_id": "s-1", "source_span": {
             "start": 0, "end": 6, "coordinate_system": "UNICODE_CODE_POINTS"},
-            "interpretations": [], "analysis_status": {"status": "COMPLETE"}}],
+            "interpretations": [], "analysis_status": "COMPLETE"}],
         "document_relationships": [],
         "analyzer_metadata": [],
         "future_extension": {"preserve": True},
