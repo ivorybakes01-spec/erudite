@@ -1592,6 +1592,8 @@ class SemanticCore:
                     "confidence": item.confidence,
                     "content": item.content,
                     "origin": item.origin.value,
+                    "source_id": str(item.source_id) if item.source_id is not None else None,
+                    "underlying_origin_id": str(item.underlying_origin_id) if item.underlying_origin_id is not None else None,
                 }
                 for item in self._evidence.values()
             ],
