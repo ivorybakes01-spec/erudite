@@ -21,8 +21,39 @@ class ConversationLoopTests(unittest.TestCase):
         self.assertEqual(turn.outgoing.act, MessageAct.GREETING)
         self.assertEqual(turn.outgoing.content, "HELLO")
         self.assertEqual(turn.english, "Hello.")
-        self.assertIn("no factual claim was evaluated", turn.reasoning.lower())
+        self.assertEqual(turn.status, "COMMUNICATIVE_DECISION")
+        self.assertIsNotNone(turn.communicative_decision)
+        self.assertIn("highest total", turn.reasoning.lower())
+        self.assertIn("acknowledges the greeting", turn.reasoning.lower())
         self.assertIsNone(turn.cbit_output)
+
+
+    def test_greeting_decision_compares_alternatives_and_records_intent_candidates(self) -> None:
+        turn = self.loop.handle("GREETING: HELLO")
+
+        decision = turn.communicative_decision
+        self.assertIsNotNone(decision)
+        assert decision is not None
+        self.assertGreaterEqual(len(decision.evaluations), 4)
+        self.assertEqual(
+            decision.selected.candidate.label if decision.selected else None,
+            "ACKNOWLEDGE_INITIATION",
+        )
+        scores = {item.candidate.label: item.score for item in decision.evaluations}
+        self.assertGreater(scores["ACKNOWLEDGE_INITIATION"], scores["IGNORE"])
+        self.assertGreater(scores["ACKNOWLEDGE_INITIATION"], scores["CHANGE_TOPIC"])
+        self.assertEqual(len(self.interface.workspace.social.intents), 1)
+        self.assertEqual(
+            self.interface.workspace.social.intents[0].candidate_intents,
+            tuple(item.label for item in decision.intent_candidates),
+        )
+
+    def test_greeting_trace_discloses_that_its_criteria_are_hand_authored(self) -> None:
+        turn = self.loop.handle("GREETING: HELLO")
+
+        self.assertIn("hand-authored symbolic knowledge", turn.reasoning)
+        self.assertIn("not calibrated probabilities", turn.reasoning)
+        self.assertIn("not promoted to established truth", turn.reasoning)
 
     def test_thanks_and_goodbye_are_not_treated_as_assertions(self) -> None:
         thanks = self.loop.handle("THANKS: THANK_YOU")
