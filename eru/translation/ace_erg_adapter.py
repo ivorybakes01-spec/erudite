@@ -46,9 +46,14 @@ def _source_span_for_ep(ep: Any, sentence_span: SourceSpan) -> tuple[dict[str, A
         isinstance(start, int) and not isinstance(start, bool)
         and isinstance(end, int) and not isinstance(end, bool)
         and 0 <= start <= end
-        and sentence_span.start <= start <= end <= sentence_span.end
     ):
-        return _span_dict(SourceSpan(start, end)), "TOKEN_ALIGNED"
+        # ACE/ERG links are commonly sentence-relative. Accept local offsets
+        # or already document-relative offsets within the supplied boundary.
+        if end <= sentence_span.end - sentence_span.start:
+            return _span_dict(SourceSpan(sentence_span.start + start,
+                                         sentence_span.start + end)), "TOKEN_ALIGNED"
+        if sentence_span.start <= start <= end <= sentence_span.end:
+            return _span_dict(SourceSpan(start, end)), "TOKEN_ALIGNED"
     return _span_dict(sentence_span), "SENTENCE_CONTAINMENT_ONLY"
 
 
@@ -220,13 +225,10 @@ def adapt_mrs_alternatives(
                         resolution_status = "UNRESOLVED"
                 elif isinstance(raw_value, str) and raw_value in mention_by_variable:
                     mentions = mention_by_variable[raw_value]
-                    if len(mentions) == 1:
-                        value = {"kind": "ENTITY_MENTION", "mention_id": mentions[0]}
-                        resolution_status = "RESOLVED"
-                    else:
-                        value = {"kind": "UNRESOLVED", "surface_form": raw_value,
-                                 "resolution_status": "UNRESOLVED"}
-                        resolution_status = "UNRESOLVED"
+                    # The MRS variable supplies a local identity link. Multiple
+                    # lexical mentions may share it without choosing a lexical head.
+                    value = {"kind": "ENTITY_MENTION", "mention_id": mentions[0]}
+                    resolution_status = "RESOLVED"
                 elif isinstance(raw_value, str) and raw_value.startswith(("x", "e", "h", "i")):
                     value = {"kind": "UNRESOLVED", "surface_form": raw_value,
                              "resolution_status": "UNRESOLVED",
@@ -291,7 +293,7 @@ def adapt_mrs_alternatives(
             "clause_type": _typed("UNCLASSIFIED"),
             "interrogative_structure": None,
             "ellipsis": [],
-            "analysis_status": "COMPLETE",
+            "analysis_status": "COMPLETE" if predicates else "PARTIAL",
         }
         interpretation = {
             "interpretation_id": interpretation_id,
@@ -301,14 +303,23 @@ def adapt_mrs_alternatives(
             "relationships": [],
             "fragments": [],
             "features": [],
-            "analysis_status": "COMPLETE",
+            "analysis_status": "COMPLETE" if predicates else "PARTIAL",
             "parser_preference": (
-                {"rank": alternative.rank, "score": alternative.score,
+                {"rank": alternative.rank or index, "score": alternative.score,
                  "score_scale": alternative.score_scale, "analyzer_id": analyzer_id}
                 if alternative.rank is not None or alternative.score is not None else None
             ),
             "provenance": provenance,
         }
+        if not predicates:
+            diagnostics.append({
+                "code": "EMPTY_MRS",
+                "message": "The analyzer supplied an MRS with no elementary predications.",
+                "severity": "REVIEW_NEEDED",
+                "dimension": "ADAPTER",
+                "source_spans": [_span_dict(sentence_span)],
+            })
+        interpretation["diagnostics"] = diagnostics
         interpretations.append(interpretation)
         metadata.append({
             "analyzer_id": analyzer_id,
@@ -319,11 +330,18 @@ def adapt_mrs_alternatives(
             "attempt_order": index,
             "outcome": "SUCCEEDED",
             "diagnostics": diagnostics,
-            "raw_analysis_reference": alternative.native_reference,
+            "raw_analysis_reference": (
+                {"storage_kind": "EXTERNAL_ID", "reference": alternative.native_reference}
+                if alternative.native_reference else None
+            ),
             "input_context": {"scope": "SENTENCE_ONLY", "available_sentence_ids": []},
         })
 
-    status = "COMPLETE" if interpretations else "FAILED"
+    status = (
+        "COMPLETE" if interpretations and all(bool(getattr(item.mrs, "rels", ()) or ())
+                                              for item in normalized_alternatives)
+        else "PARTIAL" if interpretations else "FAILED"
+    )
     sentence = {
         "sentence_id": sentence_id,
         "source_span": _span_dict(sentence_span),
