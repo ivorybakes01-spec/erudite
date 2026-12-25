@@ -93,7 +93,7 @@ class ConversationLoop:
         # Preserve candidate intent interpretations without promoting any to fact.
         speaker = self.interface.workspace.reasoner.entity(incoming.speaker)
         intent_record = self.interface.recognize_intent_candidates(
-            speaker,
+            speaker.id,
             incoming.content,
             tuple(item.label for item in decision.intent_candidates),
             context=None,
