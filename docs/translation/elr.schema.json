@@ -102,7 +102,7 @@
           "minimum": 0
         },
         "coordinate_system": {
-          "const": "unicode_codepoint"
+          "const": "UNICODE_CODE_POINTS"
         }
       },
       "description": "Zero-based Unicode code-point offsets into source.original_text; end is exclusive. Validator must enforce end >= start and end <= source length."
