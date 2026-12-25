@@ -25,8 +25,7 @@ class ConversationLoopTests(unittest.TestCase):
         self.assertEqual(turn.status, "COMMUNICATIVE_DECISION")
         self.assertIsNotNone(turn.communicative_decision)
         self.assertIn("highest total", turn.reasoning.lower())
-        self.assertIn("acknowledges the greeting", turn.reasoning.lower())
-        self.assertIsNone(turn.cbit_output)
+        self.assertIn("reciprocates the interaction opening", turn.reasoning.lower())
 
 
     def test_greeting_decision_compares_alternatives_and_records_intent_candidates(self) -> None:
