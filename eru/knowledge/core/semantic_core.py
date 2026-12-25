@@ -2936,11 +2936,20 @@ class SemanticCore:
         """Return a confidence-weighted evidence view without changing the claim."""
         self._require_proposition(proposition_id)
         balance = self.epistemic_evidence_balance_for(proposition_id)
+        raw_balance = self.evidence_balance_for(proposition_id)
+
+        # Supporting evidence needs provenance-backed corroboration before
+        # multiple records add epistemic weight. Challenges are treated
+        # differently: their accumulated volume is a review-pressure signal,
+        # not proof and never an automatic status transition. This preserves
+        # the established-knowledge rule that substantial counterevidence
+        # changes the assessment while leaving adjudication to the user.
+        challenge_pressure = raw_balance.challenging_weight
         has_derivation = balance.derivation_weight > 0
-        if balance.supporting_weight > 0 and balance.challenging_weight > 0:
-            if balance.supporting_weight == balance.challenging_weight:
+        if balance.supporting_weight > 0 and challenge_pressure > 0:
+            if balance.supporting_weight == challenge_pressure:
                 return PropositionAssessment.CONFLICTING
-            if balance.supporting_weight > balance.challenging_weight:
+            if balance.supporting_weight > challenge_pressure:
                 return (
                     PropositionAssessment.SUPPORTED
                     if balance.direct_support_weight > 0
@@ -2949,7 +2958,7 @@ class SemanticCore:
             return PropositionAssessment.CHALLENGED
         if balance.direct_support_weight > 0:
             return PropositionAssessment.SUPPORTED
-        if balance.challenging_weight > 0:
+        if challenge_pressure > 0:
             return PropositionAssessment.CHALLENGED
         if has_derivation:
             return PropositionAssessment.INFERRED
