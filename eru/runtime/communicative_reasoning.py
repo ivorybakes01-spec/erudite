@@ -102,7 +102,7 @@ class CommunicativeReasoner:
                 "IGNORE",
                 "",
                 MessageAct.ACKNOWLEDGMENT,
-                "NO_RESPONSE",
+                "(ERU CHOOSE_NO_RESPONSE USER)",
                 "Leaves the greeting unacknowledged.",
             ),
             ResponseCandidate(
@@ -171,6 +171,7 @@ class CommunicativeReasoner:
             lines.append("Response candidates were evaluated against each possible purpose:")
             for item in ranked:
                 lines.append(f"- {item.candidate.label}: total {item.score}.")
+                lines.append(f"  - Candidate purpose: {item.candidate.rationale}")
                 lines.extend(
                     f"  - {criterion.criterion}: {criterion.explanation}"
                     for criterion in item.criteria
