@@ -257,19 +257,31 @@ class TripleReasonerTests(unittest.TestCase):
         self.assertTrue(allowed)
         self.assertIsNone(message)
 
+        with self.assertRaisesRegex(ValueError, "only the user"):
+            self.reasoner.promote(
+                proposition.id,
+                actor=ApprovalAuthority.SYSTEM,
+                reason="system escalation",
+                evidence_count=1,
+                confidence=0.8,
+            )
+        self.assertEqual(self.reasoner.core.status_for(proposition.id), KnowledgeStatus.UNKNOWN)
+        self.assertEqual(self.reasoner.core.approvals_for(proposition.id), ())
+
         approval = self.reasoner.promote(
             proposition.id,
-            actor=ApprovalAuthority.SYSTEM,
-            reason="system escalation",
+            actor=ApprovalAuthority.USER,
+            reason="approved by human reviewer",
             evidence_count=1,
-            confidence=0.8,
+            confidence=0.9,
+            authority=ApprovalAuthority.USER,
         )
-        self.assertEqual(approval.authority, "system")
-        self.assertEqual(self.reasoner.core.revisions_for(proposition.id)[-1].authority, "system")
+        self.assertEqual(approval.authority, "user")
+        self.assertEqual(self.reasoner.core.revisions_for(proposition.id)[-1].authority, "user")
 
         restored = SemanticCore.from_dict(self.reasoner.core.to_dict())
         self.assertEqual(restored.revisions_for(proposition.id)[-1].new_status, KnowledgeStatus.ESTABLISHED)
-        self.assertEqual(restored.approvals_for(proposition.id)[-1].authority, "system")
+        self.assertEqual(restored.approvals_for(proposition.id)[-1].authority, "user")
 
     def test_approval_and_revision_support_explicit_authority_metadata(self) -> None:
         proposition = self.reasoner.create_triple(self.alice, "OWNS", self.mars)
@@ -287,18 +299,29 @@ class TripleReasonerTests(unittest.TestCase):
             0.9,
         )
 
+        with self.assertRaisesRegex(ValueError, "only user authority"):
+            self.reasoner.promote(
+                proposition.id,
+                actor="user",
+                reason="manual approval",
+                evidence_count=1,
+                confidence=0.9,
+                authority=ApprovalAuthority.SYSTEM,
+            )
+        self.assertEqual(self.reasoner.core.status_for(proposition.id), KnowledgeStatus.UNKNOWN)
+        self.assertEqual(self.reasoner.core.approvals_for(proposition.id), ())
+
         approval = self.reasoner.promote(
             proposition.id,
             actor="user",
             reason="manual approval",
             evidence_count=1,
             confidence=0.9,
-            authority=ApprovalAuthority.SYSTEM,
+            authority=ApprovalAuthority.USER,
         )
-
-        self.assertEqual(approval.authority, "system")
+        self.assertEqual(approval.authority, "user")
         self.assertEqual(self.reasoner.core.status_for(proposition.id), KnowledgeStatus.ESTABLISHED)
-        self.assertEqual(self.reasoner.core.revisions_for(proposition.id)[-1].authority, "system")
+        self.assertEqual(self.reasoner.core.revisions_for(proposition.id)[-1].authority, "user")
 
     def test_compare_separates_identity_structure_and_epistemic_status(self) -> None:
         owns = self.reasoner.create_triple(self.alice, "OWNS", self.mars)
@@ -532,7 +555,7 @@ class TripleReasonerTests(unittest.TestCase):
             confidence=0.9,
         )
         self.assertFalse(rejected)
-        self.assertIn("not authorized", message)
+        self.assertIn("only the user", message)
 
         record = self.reasoner.promote(
             proposition.id,
@@ -591,11 +614,20 @@ class TripleReasonerTests(unittest.TestCase):
         self.assertEqual(record.authority, "user")
         self.assertEqual(self.reasoner.core.status_for(proposition.id), KnowledgeStatus.ESTABLISHED)
 
+        with self.assertRaisesRegex(ValueError, "only the user"):
+            self.reasoner.mark_contradicted(
+                proposition.id,
+                actor="user",
+                reason="conflicting evidence",
+                authority=ApprovalAuthority.SYSTEM,
+            )
+        self.assertEqual(self.reasoner.core.status_for(proposition.id), KnowledgeStatus.ESTABLISHED)
+
         mark = self.reasoner.mark_contradicted(
             proposition.id,
             actor="user",
             reason="conflicting evidence",
-            authority=ApprovalAuthority.SYSTEM,
+            authority=ApprovalAuthority.USER,
         )
         self.assertEqual(mark.new_status, KnowledgeStatus.CONTRADICTED)
         self.assertEqual(self.reasoner.core.status_for(proposition.id), KnowledgeStatus.CONTRADICTED)
