@@ -69,6 +69,9 @@ class EvidenceStanceProfile:
     stance: EvidenceStance
     evidence_count: int
     raw_confidence_sum: Decimal
+    provenance_adjusted_weight: Decimal
+    confidence_aggregation_complete: bool
+    aggregation_explanation: str
     distinct_source_labels: tuple[str, ...]
     stable_source_ids: tuple[EvidenceSourceId, ...]
     underlying_origin_ids: tuple[EvidenceOriginId, ...]
@@ -254,6 +257,46 @@ class EvidenceIndependenceAssessor:
             for item in selected:
                 groups.setdefault(find(item.id), []).append(item.id)
 
+            pairwise_resolved = all(
+                pair.outcome in {
+                    EvidenceIndependenceOutcome.KNOWN_DEPENDENT,
+                    EvidenceIndependenceOutcome.INDEPENDENCE_SUPPORTED,
+                }
+                and not pair.possible_duplicate
+                for pair in pairs
+            )
+            confidence_by_id = {
+                item.id: Decimal(str(item.confidence)) for item in selected
+            }
+            if pairwise_resolved:
+                # A dependence-connected group contributes only its strongest
+                # record. Distinct groups add only because every cross-pair has
+                # explicit independence support (otherwise pairwise_resolved
+                # would be false).
+                adjusted_weight = sum(
+                    (
+                        max(confidence_by_id[item_id] for item_id in group)
+                        for group in groups.values()
+                    ),
+                    Decimal(0),
+                )
+                aggregation_explanation = (
+                    "All evidence pairs have resolved provenance. Each known-dependent "
+                    "group contributes its strongest record; explicitly independent "
+                    "groups may contribute additively."
+                )
+            else:
+                # Unknown, conflicting, or possible-duplicate relationships
+                # block additive corroboration. Keep only the strongest single
+                # record as a conservative lower bound, while preserving raw
+                # submission volume separately.
+                adjusted_weight = max(confidence_by_id.values(), default=Decimal(0))
+                aggregation_explanation = (
+                    "At least one evidence pair has unknown, conflicting, or possible-duplicate "
+                    "provenance. Additive corroboration is withheld; only the strongest "
+                    "single record contributes to this conservative weight."
+                )
+
             return EvidenceStanceProfile(
                 stance=stance,
                 evidence_count=len(selected),
@@ -261,6 +304,9 @@ class EvidenceIndependenceAssessor:
                     (Decimal(str(item.confidence)) for item in selected),
                     Decimal(0),
                 ),
+                provenance_adjusted_weight=adjusted_weight,
+                confidence_aggregation_complete=pairwise_resolved,
+                aggregation_explanation=aggregation_explanation,
                 distinct_source_labels=tuple(
                     dict.fromkeys(item.source for item in selected)
                 ),
