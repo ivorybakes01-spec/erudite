@@ -87,14 +87,15 @@ class EvidenceIndependenceAssessor:
             first, second, relations
         )
 
-        if dependent_ids and independent_ids:
+        has_dependence = bool(dependent_reasons)
+        if has_dependence and independent_ids:
             outcome = EvidenceIndependenceOutcome.PROVENANCE_CONFLICT
             reasons = (
                 "Recorded provenance supports both dependence and independence.",
                 *dependent_reasons,
                 *independent_reasons,
             )
-        elif dependent_ids:
+        elif has_dependence:
             outcome = EvidenceIndependenceOutcome.KNOWN_DEPENDENT
             reasons = tuple(dependent_reasons)
         elif independent_ids:
