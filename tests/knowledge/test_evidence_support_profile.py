@@ -113,6 +113,89 @@ class EvidenceSupportProfileTests(unittest.TestCase):
         self.assertEqual(support.independence_supported_pair_count, 1)
         self.assertEqual(support.unknown_pair_count, 0)
 
+    def test_repeated_records_with_one_shared_origin_contribute_once(self):
+        origin = self.core.create_evidence_origin("One original observation")
+        for index in range(3):
+            self.add("Publisher", f"Copied report {index}", origin_id=origin.id)
+
+        support = self.assessor.assess_support_profile(self.claim.id).supporting
+
+        self.assertEqual(support.raw_confidence_sum, 3)
+        self.assertEqual(support.provenance_adjusted_weight, 1)
+        self.assertTrue(support.confidence_aggregation_complete)
+
+    def test_fully_independent_records_can_contribute_additively(self):
+        records = [
+            self.add(f"Lab {index}", f"Separate observation {index}")
+            for index in range(3)
+        ]
+        for left_index, left in enumerate(records):
+            for right in records[left_index + 1:]:
+                self.core.create_provenance_relation(
+                    ProvenanceEntityType.EVIDENCE,
+                    str(left.id),
+                    ProvenanceRelationKind.INDEPENDENCE_SUPPORTED,
+                    ProvenanceEntityType.EVIDENCE,
+                    str(right.id),
+                    basis="Separate observations independently reviewed.",
+                    recorded_by="test reviewer",
+                )
+
+        support = self.assessor.assess_support_profile(self.claim.id).supporting
+
+        self.assertEqual(support.raw_confidence_sum, 3)
+        self.assertEqual(support.provenance_adjusted_weight, 3)
+        self.assertTrue(support.confidence_aggregation_complete)
+        self.assertEqual(support.independence_supported_pair_count, 3)
+
+    def test_partial_independence_does_not_allow_unresolved_records_to_add_weight(self):
+        first = self.add("Lab A", "Observation A")
+        second = self.add("Lab B", "Observation B")
+        self.add("Lab C", "Observation C")
+        self.core.create_provenance_relation(
+            ProvenanceEntityType.EVIDENCE,
+            str(first.id),
+            ProvenanceRelationKind.INDEPENDENCE_SUPPORTED,
+            ProvenanceEntityType.EVIDENCE,
+            str(second.id),
+            basis="A and B were separately observed.",
+            recorded_by="test reviewer",
+        )
+
+        support = self.assessor.assess_support_profile(self.claim.id).supporting
+
+        self.assertEqual(support.raw_confidence_sum, 3)
+        self.assertEqual(support.provenance_adjusted_weight, 1)
+        self.assertFalse(support.confidence_aggregation_complete)
+        self.assertEqual(support.unknown_pair_count, 2)
+
+    def test_provenance_conflict_blocks_additive_weight(self):
+        origin = self.core.create_evidence_origin("One original observation")
+        first = self.add("Publisher A", "Report A", origin_id=origin.id)
+        second = self.add("Publisher B", "Report B", origin_id=origin.id)
+        self.core.create_provenance_relation(
+            ProvenanceEntityType.EVIDENCE,
+            str(first.id),
+            ProvenanceRelationKind.INDEPENDENCE_SUPPORTED,
+            ProvenanceEntityType.EVIDENCE,
+            str(second.id),
+            basis="A reviewer asserted independence.",
+            recorded_by="test reviewer",
+        )
+
+        support = self.assessor.assess_support_profile(self.claim.id).supporting
+
+        self.assertEqual(support.provenance_conflict_pair_count, 1)
+        self.assertEqual(support.provenance_adjusted_weight, 1)
+        self.assertFalse(support.confidence_aggregation_complete)
+
+    def test_single_record_contributes_its_own_confidence(self):
+        self.add("One source", "One observation")
+        support = self.assessor.assess_support_profile(self.claim.id).supporting
+
+        self.assertEqual(support.provenance_adjusted_weight, 1)
+        self.assertTrue(support.confidence_aggregation_complete)
+
     def test_support_and_challenge_profiles_are_separate(self):
         self.add("Support report", "Dax has wings.")
         self.add("Challenge report", "Dax does not have wings.", EvidenceStance.CHALLENGES)
