@@ -106,7 +106,7 @@ class KnowledgeAuthorizationTests(unittest.TestCase):
         self.assertFalse(eligible)
         self.assertIn("only user authority", detail)
 
-        with self.assertRaisesRegex(ValueError, "only user authority"):
+        with self.assertRaisesRegex(ValueError, "only the user"):
             self.core.approve(
                 self.proposition.id,
                 actor=ApprovalAuthority.USER,
