@@ -19,7 +19,8 @@ class ConversationLoopTests(unittest.TestCase):
         turn = self.loop.handle("GREETING: HELLO")
 
         self.assertEqual(turn.outgoing.act, MessageAct.GREETING)
-        self.assertEqual(turn.outgoing.content, "HELLO")
+        self.assertEqual(turn.outgoing.content, "(ERU ACKNOWLEDGE_GREETING USER)")
+        self.assertEqual(turn.cbit_output, "(ERU ACKNOWLEDGE_GREETING USER)")
         self.assertEqual(turn.english, "Hello.")
         self.assertEqual(turn.status, "COMMUNICATIVE_DECISION")
         self.assertIsNotNone(turn.communicative_decision)
