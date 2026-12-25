@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from eru.contracts.cbit_runtime import CBitQuestionView
 from eru.dev.interface import DeveloperInterface
 from eru.runtime.cbit_conversation import format_cbit, parse_cbit_tuple
 from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
@@ -22,12 +21,13 @@ class ConversationTurn:
     reasoning: str
     cbit_output: str | None
     status: str
+    polarity: str | None = None
 
 
 class ConversationLoop:
     """Dispatch explicit communicative acts without using English punctuation."""
 
-    def __init__(self, interface: CBitQuestionView | DeveloperInterface) -> None:
+    def __init__(self, interface: DeveloperInterface) -> None:
         self.interface = interface
 
     def handle(self, message: ConversationMessage | str) -> ConversationTurn:
@@ -154,6 +154,7 @@ class ConversationLoop:
             interface=self.interface,
         )
         cbit_output = None
+        polarity = None
         if answer.status == "ANSWERED":
             supported = next(
                 (
@@ -168,8 +169,10 @@ class ConversationLoop:
                     self.interface.workspace.reasoner.core,
                     supported.proposition,
                 )
+                polarity = supported.proposition.polarity.value
         response_content = (
             f"STATUS: {answer.status}\n"
+            f"POLARITY: {polarity if polarity is not None else 'NONE'}\n"
             f"CBIT: {cbit_output if cbit_output is not None else 'NONE'}"
         )
         outgoing = ConversationMessage(
@@ -184,6 +187,7 @@ class ConversationLoop:
             reasoning=realized.reasoning,
             cbit_output=cbit_output,
             status=answer.status,
+            polarity=polarity,
         )
 
     @staticmethod
