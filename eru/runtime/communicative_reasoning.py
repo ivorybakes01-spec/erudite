@@ -95,7 +95,7 @@ class CommunicativeReasoner:
                 "ASK_FOR_TOPIC",
                 "What would you like to talk about?",
                 MessageAct.ACKNOWLEDGMENT,
-                "INVITE_TOPIC",
+                "(ERU INVITE_TOPIC USER)",
                 "Acknowledges contact and invites the sender to specify a topic.",
             ),
             ResponseCandidate(
@@ -109,7 +109,7 @@ class CommunicativeReasoner:
                 "CHANGE_TOPIC",
                 "Would you like to discuss something else?",
                 MessageAct.REQUEST,
-                "SUGGEST_TOPIC_CHANGE",
+                "(ERU SUGGEST_TOPIC_CHANGE USER)",
                 "Introduces a topic direction not indicated by the greeting.",
             ),
         )
