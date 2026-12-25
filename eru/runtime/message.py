@@ -49,10 +49,9 @@ _FIELD_HEADER = re.compile(r"^(SPEAKER|ACT|CONTENT)\s*:\s*(.*)$", re.IGNORECASE)
 def parse_message(text: str, *, default_speaker: str = "USER") -> ConversationMessage:
     """Parse an explicit ACT: content envelope; punctuation never selects the act.
 
-    Accepted compact form:
-        QUESTION: (DOG CAN FLY)
+    Compact form: QUESTION: (DOG CAN FLY)
 
-    Accepted expanded form:
+    Expanded form:
         MESSAGE:
         SPEAKER: USER
         ACT: QUESTION
@@ -129,9 +128,9 @@ def format_message(message: ConversationMessage, *, expanded: bool = False) -> s
     if not expanded:
         return f"{message.act.value}: {message.content}"
     return (
-        "MESSAGE:\\n"
-        f"SPEAKER: {message.speaker.upper()}\\n"
-        f"ACT: {message.act.value}\\n"
-        "CONTENT:\\n"
+        "MESSAGE:\n"
+        f"SPEAKER: {message.speaker.upper()}\n"
+        f"ACT: {message.act.value}\n"
+        "CONTENT:\n"
         f"{message.content}"
     )
