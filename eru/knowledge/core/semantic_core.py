@@ -2935,7 +2935,7 @@ class SemanticCore:
     def assessment_for(self, proposition_id: PropositionId) -> PropositionAssessment:
         """Return a confidence-weighted evidence view without changing the claim."""
         self._require_proposition(proposition_id)
-        balance = self.evidence_balance_for(proposition_id)
+        balance = self.epistemic_evidence_balance_for(proposition_id)
         has_derivation = balance.derivation_weight > 0
         if balance.supporting_weight > 0 and balance.challenging_weight > 0:
             if balance.supporting_weight == balance.challenging_weight:
@@ -2954,6 +2954,37 @@ class SemanticCore:
         if has_derivation:
             return PropositionAssessment.INFERRED
         return PropositionAssessment.UNKNOWN
+
+    def epistemic_evidence_balance_for(
+        self, proposition_id: PropositionId
+    ) -> EvidenceBalance:
+        """Return provenance-adjusted evidence weight for epistemic assessment.
+
+        Raw submission totals remain available through evidence_balance_for().
+        Here, records in a known-dependent group contribute only their strongest
+        confidence. Different groups add only when every cross-pair is explicitly
+        supported as independent. Unknown, conflicting, or possible-duplicate
+        provenance blocks additive corroboration and falls back to the strongest
+        single record for that stance.
+        """
+        from eru.knowledge.core.evidence_independence import EvidenceIndependenceAssessor
+
+        profile = EvidenceIndependenceAssessor(self).assess_support_profile(proposition_id)
+        direct_support = profile.supporting.provenance_adjusted_weight
+        challenge = profile.challenging.provenance_adjusted_weight
+        derivation_weights = [
+            Decimal("0.5")
+            if item.confidence is None
+            else Decimal(str(item.confidence))
+            for item in self.derivations_for(proposition_id)
+        ]
+        derivation = max(derivation_weights, default=Decimal(0))
+        return EvidenceBalance(
+            direct_support,
+            direct_support + derivation,
+            challenge,
+            derivation,
+        )
 
     def evidence_balance_for(self, proposition_id: PropositionId) -> EvidenceBalance:
         """Sum source confidence by stance; count the strongest proof once.
