@@ -211,9 +211,10 @@ class EvidenceIndependenceAssessor:
                 continue
             left = (relation.subject_type, relation.subject_id)
             right = (relation.object_type, relation.object_id)
+            # Dependence is symmetric for the pair assessment even though
+            # DERIVED_FROM itself retains a direction in the stored record.
             graph.setdefault(left, []).append((right, str(relation.id)))
-            if relation.relation is ProvenanceRelationKind.SAME_ORIGIN:
-                graph.setdefault(right, []).append((left, str(relation.id)))
+            graph.setdefault(right, []).append((left, str(relation.id)))
             used[str(relation.id)] = relation
 
         queue = [(node, ()) for node in first_entities]
