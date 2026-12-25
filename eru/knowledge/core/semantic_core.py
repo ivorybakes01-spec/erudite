@@ -2955,6 +2955,8 @@ class SemanticCore:
             return PropositionAssessment.CONFLICTING
 
         if balance.supporting_weight > 0 and challenge_pressure > 0:
+            if balance.supporting_weight == challenge_pressure:
+                return PropositionAssessment.CONFLICTING
             if balance.supporting_weight > challenge_pressure:
                 return (
                     PropositionAssessment.SUPPORTED
