@@ -53,7 +53,7 @@ class ConversationLoopTests(unittest.TestCase):
 
         self.assertIn("hand-authored symbolic knowledge", turn.reasoning)
         self.assertIn("not calibrated probabilities", turn.reasoning)
-        self.assertIn("not promoted to established truth", turn.reasoning)
+        self.assertIn("none was promoted to established truth", turn.reasoning)
 
     def test_thanks_and_goodbye_are_not_treated_as_assertions(self) -> None:
         thanks = self.loop.handle("THANKS: THANK_YOU")
