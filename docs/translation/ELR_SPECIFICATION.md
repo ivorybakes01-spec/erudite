@@ -618,3 +618,8 @@ The contract is ready for implementation when:
 - Examples cover simple clauses, multiple clauses, ambiguity, unknown lexical items without translator-assigned semantic judgments, unfinished input, unresolved pronouns across sentences, and unsupported grammatical features.
 - Analysis outcomes and CBit formatting outcomes are independently represented and validated.
 - The adapter and formatter interfaces can be implemented without changing CBits or importing parser-specific structures into the formatter.
+
+
+## 15. Current Reasoning integration boundary
+
+The current Reasoning-side semantic model and its constraints are documented separately in [REASONING_INTEGRATION.md](./REASONING_INTEGRATION.md). That integration contract takes precedence over older assumptions in this draft whenever the current Reasoning implementation differs. In particular, ELR remains the loss-preserving linguistic representation; CBit formatting must follow the current canonical Proposition/CBit model, and translation must not create evidence, derivations, or knowledge-status changes as a side effect.
