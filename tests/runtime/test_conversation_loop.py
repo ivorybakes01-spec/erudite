@@ -41,9 +41,10 @@ class ConversationLoopTests(unittest.TestCase):
         self.assertEqual(turn.outgoing.act, MessageAct.ACKNOWLEDGMENT)
         self.assertEqual(turn.cbit_output, "(DOG CAN BARK)")
         self.assertIn("not automatically promoted", turn.english)
-        records = self.interface.inspect_all()
-        self.assertEqual(len(records), 1)
-        self.assertEqual(records[0].assessment.value, "SUPPORTED")
+        cbits = self.interface.workspace.reasoner.core.cbits()
+        self.assertEqual(len(cbits), 1)
+        record = self.interface.inspect(cbits[0].proposition.id)
+        self.assertEqual(record.assessment.value, "SUPPORTED")
 
     def test_question_uses_cbit_reasoning_and_returns_both_forms(self) -> None:
         self.interface.assert_cbit(
