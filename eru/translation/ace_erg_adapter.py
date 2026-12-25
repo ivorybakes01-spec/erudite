@@ -328,7 +328,7 @@ def adapt_mrs_alternatives(
             "version": analyzer_version,
             "configuration_reference": configuration_reference,
             "attempt_order": index,
-            "outcome": "SUCCEEDED",
+            "outcome": "SUCCEEDED" if rels else "PARTIAL",
             "diagnostics": diagnostics,
             "raw_analysis_reference": (
                 {"storage_kind": "EXTERNAL_ID", "reference": alternative.native_reference}
