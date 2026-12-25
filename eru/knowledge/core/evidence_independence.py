@@ -1,0 +1,285 @@
+"""Read-only assessment of evidence independence from explicit provenance.
+
+This module never changes evidence, evidence weights, propositions, or knowledge
+status. Missing provenance remains UNKNOWN; heuristics are never promoted into
+confirmed lineage.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from itertools import combinations
+
+from eru.knowledge.core.semantic_core import (
+    Evidence,
+    EvidenceId,
+    EvidenceOriginId,
+    EvidenceSourceId,
+    ProvenanceEntityType,
+    ProvenanceRelation,
+    ProvenanceRelationKind,
+    PropositionId,
+    SemanticCore,
+)
+
+
+class EvidenceIndependenceOutcome(str, Enum):
+    KNOWN_DEPENDENT = "KNOWN_DEPENDENT"
+    INDEPENDENCE_SUPPORTED = "INDEPENDENCE_SUPPORTED"
+    UNKNOWN = "UNKNOWN"
+    PROVENANCE_CONFLICT = "PROVENANCE_CONFLICT"
+
+
+@dataclass(frozen=True)
+class EvidencePairAssessment:
+    """Explainable result for one pair of evidence records."""
+
+    evidence_ids: tuple[EvidenceId, EvidenceId]
+    outcome: EvidenceIndependenceOutcome
+    reasons: tuple[str, ...]
+    provenance_relation_ids: tuple[str, ...] = ()
+    possible_duplicate: bool = False
+
+
+@dataclass(frozen=True)
+class EvidenceSetAssessment:
+    """Pairwise results and conservative summary for one proposition's evidence."""
+
+    proposition_id: PropositionId
+    outcome: EvidenceIndependenceOutcome
+    evidence_count: int
+    pair_assessments: tuple[EvidencePairAssessment, ...]
+    known_dependent_groups: tuple[tuple[EvidenceId, ...], ...]
+    unknown_pair_count: int
+    independence_supported_pair_count: int
+    provenance_conflict_pair_count: int
+
+
+class EvidenceIndependenceAssessor:
+    """Assess provenance without mutating the supplied SemanticCore."""
+
+    def __init__(self, core: SemanticCore) -> None:
+        if not isinstance(core, SemanticCore):
+            raise TypeError("core must be a SemanticCore")
+        self._core = core
+
+    def assess_pair(
+        self, first: Evidence, second: Evidence
+    ) -> EvidencePairAssessment:
+        if first.id == second.id:
+            raise ValueError("independence assessment requires two distinct evidence records")
+        if first.proposition_id != second.proposition_id:
+            raise ValueError("evidence records must concern the same proposition")
+        registered = {
+            item.id: item
+            for item in self._core.evidence_for(first.proposition_id)
+        }
+        if registered.get(first.id) != first or registered.get(second.id) != second:
+            raise ValueError("both evidence records must be registered in this SemanticCore")
+
+        relations = self._core.provenance_relations()
+        dependent_ids, dependent_reasons = self._dependency_path(first, second, relations)
+        independent_ids, independent_reasons = self._independence_assertions(
+            first, second, relations
+        )
+        possible_ids, possible_reasons = self._possible_duplicate_assertions(
+            first, second, relations
+        )
+
+        if dependent_ids and independent_ids:
+            outcome = EvidenceIndependenceOutcome.PROVENANCE_CONFLICT
+            reasons = (
+                "Recorded provenance supports both dependence and independence.",
+                *dependent_reasons,
+                *independent_reasons,
+            )
+        elif dependent_ids:
+            outcome = EvidenceIndependenceOutcome.KNOWN_DEPENDENT
+            reasons = tuple(dependent_reasons)
+        elif independent_ids:
+            outcome = EvidenceIndependenceOutcome.INDEPENDENCE_SUPPORTED
+            reasons = tuple(independent_reasons)
+        else:
+            outcome = EvidenceIndependenceOutcome.UNKNOWN
+            reasons = (
+                "No explicit provenance establishes shared origin, derivation, or independence.",
+            )
+
+        if possible_ids:
+            reasons = (*reasons, *possible_reasons)
+
+        relation_ids = tuple(
+            dict.fromkeys((*dependent_ids, *independent_ids, *possible_ids))
+        )
+        return EvidencePairAssessment(
+            (first.id, second.id),
+            outcome,
+            tuple(reasons),
+            relation_ids,
+            bool(possible_ids),
+        )
+
+    def assess_proposition(
+        self, proposition_id: PropositionId
+    ) -> EvidenceSetAssessment:
+        records = self._core.evidence_for(proposition_id)
+        pairs = tuple(
+            self.assess_pair(first, second)
+            for first, second in combinations(records, 2)
+        )
+        outcomes = {item.outcome for item in pairs}
+        if EvidenceIndependenceOutcome.PROVENANCE_CONFLICT in outcomes:
+            overall = EvidenceIndependenceOutcome.PROVENANCE_CONFLICT
+        elif pairs and outcomes == {EvidenceIndependenceOutcome.KNOWN_DEPENDENT}:
+            overall = EvidenceIndependenceOutcome.KNOWN_DEPENDENT
+        elif pairs and outcomes == {EvidenceIndependenceOutcome.INDEPENDENCE_SUPPORTED}:
+            overall = EvidenceIndependenceOutcome.INDEPENDENCE_SUPPORTED
+        else:
+            overall = EvidenceIndependenceOutcome.UNKNOWN
+
+        parent: dict[EvidenceId, EvidenceId] = {item.id: item.id for item in records}
+
+        def find(item_id: EvidenceId) -> EvidenceId:
+            while parent[item_id] != item_id:
+                parent[item_id] = parent[parent[item_id]]
+                item_id = parent[item_id]
+            return item_id
+
+        for pair in pairs:
+            if pair.outcome is EvidenceIndependenceOutcome.KNOWN_DEPENDENT:
+                left, right = pair.evidence_ids
+                left_root, right_root = find(left), find(right)
+                if left_root != right_root:
+                    parent[right_root] = left_root
+
+        groups: dict[EvidenceId, list[EvidenceId]] = {}
+        for item in records:
+            groups.setdefault(find(item.id), []).append(item.id)
+        dependent_groups = tuple(
+            tuple(group)
+            for group in groups.values()
+            if len(group) > 1
+        )
+
+        return EvidenceSetAssessment(
+            proposition_id=proposition_id,
+            outcome=overall,
+            evidence_count=len(records),
+            pair_assessments=pairs,
+            known_dependent_groups=dependent_groups,
+            unknown_pair_count=sum(
+                item.outcome is EvidenceIndependenceOutcome.UNKNOWN for item in pairs
+            ),
+            independence_supported_pair_count=sum(
+                item.outcome is EvidenceIndependenceOutcome.INDEPENDENCE_SUPPORTED
+                for item in pairs
+            ),
+            provenance_conflict_pair_count=sum(
+                item.outcome is EvidenceIndependenceOutcome.PROVENANCE_CONFLICT
+                for item in pairs
+            ),
+        )
+
+    @staticmethod
+    def _record_entities(
+        evidence: Evidence,
+    ) -> set[tuple[ProvenanceEntityType, str]]:
+        entities = {(ProvenanceEntityType.EVIDENCE, str(evidence.id))}
+        if evidence.underlying_origin_id is not None:
+            entities.add(
+                (ProvenanceEntityType.ORIGIN, str(evidence.underlying_origin_id))
+            )
+        return entities
+
+    @classmethod
+    def _dependency_path(
+        cls,
+        first: Evidence,
+        second: Evidence,
+        relations: tuple[ProvenanceRelation, ...],
+    ) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        first_entities = cls._record_entities(first)
+        second_entities = cls._record_entities(second)
+        graph: dict[tuple[ProvenanceEntityType, str], list[tuple[tuple[ProvenanceEntityType, str], str]]] = {}
+        used: dict[str, ProvenanceRelation] = {}
+        for relation in relations:
+            if relation.relation not in {
+                ProvenanceRelationKind.SAME_ORIGIN,
+                ProvenanceRelationKind.DERIVED_FROM,
+            }:
+                continue
+            left = (relation.subject_type, relation.subject_id)
+            right = (relation.object_type, relation.object_id)
+            graph.setdefault(left, []).append((right, str(relation.id)))
+            if relation.relation is ProvenanceRelationKind.SAME_ORIGIN:
+                graph.setdefault(right, []).append((left, str(relation.id)))
+            used[str(relation.id)] = relation
+
+        queue = [(node, ()) for node in first_entities]
+        visited = set(first_entities)
+        while queue:
+            node, path = queue.pop(0)
+            if node in second_entities:
+                reasons = tuple(
+                    f"{used[relation_id].relation.value}: {used[relation_id].basis}"
+                    for relation_id in path
+                )
+                if not reasons:
+                    reasons = ("Both records reference the same underlying origin ID.",)
+                return path, reasons
+            for neighbor, relation_id in graph.get(node, ()):
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append((neighbor, (*path, relation_id)))
+        return (), ()
+
+    @classmethod
+    def _independence_assertions(
+        cls,
+        first: Evidence,
+        second: Evidence,
+        relations: tuple[ProvenanceRelation, ...],
+    ) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        first_entities = cls._record_entities(first)
+        second_entities = cls._record_entities(second)
+        ids: list[str] = []
+        reasons: list[str] = []
+        for relation in relations:
+            if relation.relation is not ProvenanceRelationKind.INDEPENDENCE_SUPPORTED:
+                continue
+            left = (relation.subject_type, relation.subject_id)
+            right = (relation.object_type, relation.object_id)
+            if (left in first_entities and right in second_entities) or (
+                right in first_entities and left in second_entities
+            ):
+                ids.append(str(relation.id))
+                reasons.append(
+                    f"INDEPENDENCE_SUPPORTED: {relation.basis} (recorded by {relation.recorded_by})."
+                )
+        return tuple(ids), tuple(reasons)
+
+    @classmethod
+    def _possible_duplicate_assertions(
+        cls,
+        first: Evidence,
+        second: Evidence,
+        relations: tuple[ProvenanceRelation, ...],
+    ) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        first_entities = cls._record_entities(first)
+        second_entities = cls._record_entities(second)
+        ids: list[str] = []
+        reasons: list[str] = []
+        for relation in relations:
+            if relation.relation is not ProvenanceRelationKind.POSSIBLE_DUPLICATE:
+                continue
+            left = (relation.subject_type, relation.subject_id)
+            right = (relation.object_type, relation.object_id)
+            if (left in first_entities and right in second_entities) or (
+                right in first_entities and left in second_entities
+            ):
+                ids.append(str(relation.id))
+                reasons.append(
+                    f"POSSIBLE_DUPLICATE only: {relation.basis} (recorded by {relation.recorded_by}); this does not establish dependence."
+                )
+        return tuple(ids), tuple(reasons)
