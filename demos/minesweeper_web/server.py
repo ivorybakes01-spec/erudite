@@ -263,6 +263,38 @@ class GameSession:
                         "turn": self.moves + 1, "action": "ABSTAIN",
                         "reason": reason + " Eru did not invent a probability estimate.",
                     })
+                elif any(item.mine_probability == 0.0 for item in risk_analysis.estimates):
+                    estimate = next(
+                        item for item in risk_analysis.estimates
+                        if item.mine_probability == 0.0
+                    )
+                    cell = estimate.cell
+                    self._reveal(cell)
+                    self.moves += 1
+                    self.history.append({
+                        "turn": self.moves, "action": "REVEAL", "cell": list(cell),
+                        "reason": (
+                            "Exhaustive enumeration found this cell safe in every "
+                            f"one of {estimate.total_assignments} satisfying local assignments. "
+                            "This is a constraint deduction, not a guess."
+                        ),
+                    })
+                elif any(item.mine_probability == 1.0 for item in risk_analysis.estimates):
+                    estimate = next(
+                        item for item in risk_analysis.estimates
+                        if item.mine_probability == 1.0
+                    )
+                    cell = estimate.cell
+                    self.visible[cell[0]][cell[1]] = "F"
+                    self.moves += 1
+                    self.history.append({
+                        "turn": self.moves, "action": "FLAG", "cell": list(cell),
+                        "reason": (
+                            "Exhaustive enumeration found this cell mined in every "
+                            f"one of {estimate.total_assignments} satisfying local assignments. "
+                            "This is a constraint deduction, not a guess."
+                        ),
+                    })
                 else:
                     actions = tuple(
                         UncertainAction(
