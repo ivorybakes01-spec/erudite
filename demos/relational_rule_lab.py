@@ -52,7 +52,7 @@ def main():
     }
 
     for report in reports:
-        print("\\n" + "=" * 72)
+        print("\n" + "=" * 72)
         print(f"EXPERIMENT: {report.environment_id}")
         print(f"I examined {report.observations_considered} examples.")
         print("=" * 72)
@@ -64,7 +64,7 @@ def main():
         # available in the report for technical inspection and later testing.
         visible = report.candidates[:2]
         for index, candidate in enumerate(visible, start=1):
-            print(f"\\nPATTERN {index} — {labels[candidate.assessment]}")
+            print(f"\nPATTERN {index} — {labels[candidate.assessment]}")
             print(candidate.plain_language_reasoning)
             print(f"Technical expression: {candidate.expression.text}")
             print("A couple of examples I checked:")
@@ -74,9 +74,9 @@ def main():
                 print(f" - {values}; result: {trace.observed_outcome} ({result})")
         hidden_count = len(report.candidates) - len(visible)
         if hidden_count:
-            print(f"\\nI found {hidden_count} other candidate patterns. "
+            print(f"\nI found {hidden_count} other candidate patterns. "
                   "They are omitted here to keep this explanation readable.")
-        print("\\nImportant: these are patterns in a small set of examples, "
+        print("\nImportant: these are patterns in a small set of examples, "
               "not proven rules.")
 
 
