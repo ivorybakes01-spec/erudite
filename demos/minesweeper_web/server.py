@@ -468,8 +468,8 @@ class GameSession:
         if self.adapter is None or self.interactive_session is None:
             raise RuntimeError("Minesweeper environment session was not initialized")
 
-        decision = self.action_policy.last_decision
         report = self.interactive_session.run(max_actions=1)
+        decision = self.action_policy.last_decision
         visible_state = dict(self.adapter.observe())
         self.visible = [list(row) for row in visible_state["board"].split("|")]
         self.moves += report.actions_executed
