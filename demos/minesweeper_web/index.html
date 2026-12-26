@@ -41,7 +41,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 22px 24px;color:#718496;font-siz
 <div class="field"><label for="seed">Random seed <small>blank = random</small></label><input id="seed" type="number" placeholder="Random"></div>
 <div class="field"><label for="first">First reveal</label><select id="first"><option value="center">Center (empty opening)</option><option value="random">Random location (empty opening)</option><option value="custom">Choose coordinate (empty opening)</option></select><small>The game engine guarantees zero adjacent mines on the first reveal. Coordinates are zero-based.</small></div>
 <div class="two" id="customCoords" hidden><div class="field"><label for="firstRow">Row</label><input id="firstRow" type="number" min="0" value="0"></div><div class="field"><label for="firstCol">Column</label><input id="firstCol" type="number" min="0" value="0"></div></div>
-<div class="field"><label for="decisionMode">When no move is proven</label><select id="decisionMode"><option value="risk" selected>Take a calculated risk</option><option value="deductions">Deductions only (abstain)</option></select><small>Risk mode may reveal a mine. Every such move is labeled uncertain.</small></div>
+<div class="field"><label for="decisionMode">When no move is proven</label><select id="decisionMode"><option value="risk" selected>Take a calculated risk</option><option value="deductions">Deductions only (abstain)</option></select><small>Risk mode may reveal a mine. If no estimate is available, GAME context permits a reproducible uninformed guess; it is never called a deduction.</small></div>
 <div class="field" id="tieControl"><label for="tieBreak">When candidates have equal risk</label><select id="tieBreak"><option value="stable_id" selected>Stable coordinate tie-break</option><option value="abstain">Abstain on a tie</option></select><small>A coordinate tie-break is deterministic, not evidence that one cell is safer.</small></div>
 <div class="field" id="riskControl"><label for="riskTolerance">Maximum estimated mine chance <span id="riskLabel">100%</span></label><input id="riskTolerance" type="range" min="0" max="100" step="1" value="100"><small>Eru will abstain if every candidate exceeds this limit.</small></div>
 <div class="field"><label for="speed">Playback delay <span id="speedLabel">500 ms</span></label><input id="speed" type="range" min="50" max="2000" step="50" value="500"></div>
@@ -62,7 +62,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 22px 24px;color:#718496;font-siz
 <div class="panel"><h2>Decision history</h2><div class="log" id="log"><div class="empty">No moves yet.</div></div></div>
 </section>
 </main>
-<footer>Only the game engine knows mine positions. Eru receives the visible grid and derives forced deductions. In risk mode, it may choose an uncertain move using enumerated assignments of visible local clues; those estimates are not proofs and currently omit the global remaining-mine count.</footer>
+<footer>Only the game engine knows mine positions. Eru receives the visible grid and derives forced deductions. In risk mode, it uses visible-clue estimates when available. If no usable estimate exists, the declared GAME context permits an uninformed exploratory guess. Such a choice has no claimed probability and is never labeled a deduction. Local-clue estimates are not proofs and currently omit the global remaining-mine count.</footer>
 <script>
 let state=null, timer=null, busy=false;
 const $=id=>document.getElementById(id);
