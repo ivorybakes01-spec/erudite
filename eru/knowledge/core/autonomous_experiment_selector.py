@@ -9,12 +9,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from eru.knowledge.core.hypotheses import HypothesisStatus
+from eru.knowledge.core.observation_hypothesis_generator import (
+    ObservationHypothesisGenerator,
+)
 from eru.knowledge.core.scientific_learning import (
     ExperimentDiscrimination,
     ExperimentProposal,
     ScientificLearningSystem,
 )
 from eru.knowledge.core.symbolic_action_outcome_models import (
+    ActionOutcomeModel,
     DiscriminatingExperimentFinder,
     SymbolicActionOutcomeModeler,
 )
@@ -60,6 +64,10 @@ class AutonomousExperimentSelector:
         self.modeler = SymbolicActionOutcomeModeler(
             learning, max_condition_count=max_condition_count
         )
+        self.observation_generator = ObservationHypothesisGenerator(
+            learning, minimum_support=2,
+            max_condition_count=max_condition_count,
+        )
         self.finder = DiscriminatingExperimentFinder()
 
     def select(
@@ -77,10 +85,30 @@ class AutonomousExperimentSelector:
         if max_experiments is not None and max_experiments < 1:
             raise ValueError("max_experiments must be at least one")
 
-        models = tuple(
+        # Combine model abstractions with direct observation-pattern candidates.
+        # The latter retain competing outcomes under the same condition even
+        # when the symbolic modeler's clean-condition/plurality filters omit
+        # them. Candidate conditions are exact recorded property constraints;
+        # they are not promoted to universal or causal rules.
+        models = [
             model for model in self.modeler.generate()
             if model.environment_id == environment_id
-        )
+        ]
+        for action in dict.fromkeys(actions):
+            report = self.observation_generator.generate(
+                environment_id=environment_id, action=action
+            )
+            for candidate in report.candidates:
+                models.append(ActionOutcomeModel(
+                    id=f"OBSERVATION_PATTERN:{candidate.hypothesis.id}",
+                    environment_id=environment_id,
+                    action=action,
+                    required_state=candidate.condition,
+                    outcome=candidate.outcome,
+                    hypothesis_id=candidate.hypothesis.id,
+                    abstraction="OBSERVATION_PATTERN",
+                ))
+        models = tuple(models)
         probes = self.finder.find(
             models, candidate_states, actions, environment_id=environment_id
         )
