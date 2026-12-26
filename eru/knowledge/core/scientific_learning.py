@@ -76,6 +76,10 @@ class ExperimentProposal:
             raise ValueError("an experiment may contain only one prediction per hypothesis")
         if not self.predictions:
             raise ValueError("an experiment requires at least one explicit prediction")
+        if (self.observation_id is None) != (self.observed_outcome is None):
+            raise ValueError("evaluated experiments require both observation ID and observed outcome")
+        if self.observed_outcome is not None and not self.observed_outcome.strip():
+            raise ValueError("observed outcome must not be empty")
         keys = [key for key, _ in self.state_before]
         if len(keys) != len(set(keys)):
             raise ValueError("experiment state keys must be unique")
@@ -220,6 +224,10 @@ class ScientificLearningSystem:
         if state_before is not None and tuple(sorted(state_before.items())) != proposal.state_before:
             raise ValueError("observed experiment state does not match the proposed starting state")
 
+        for prediction in proposal.predictions:
+            hypothesis = self.hypotheses.get(prediction.hypothesis_id)
+            if hypothesis.status in {HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED}:
+                raise ValueError("a predicted hypothesis became terminal before the experiment was evaluated")
         observation = ScientificObservation(
             str(uuid4()), proposal.environment_id, proposal.state_before,
             proposal.action, observed_outcome, source,
@@ -340,9 +348,19 @@ class ScientificLearningSystem:
                 raise ValueError("duplicate scientific observation ID")
             system._observations[item.id] = item
         for proposal_id, proposal in system._proposals.items():
+            for prediction in proposal.predictions:
+                hypothesis = system.hypotheses.get(prediction.hypothesis_id)
+                if hypothesis.target_kind != "ENVIRONMENT_MODEL" or hypothesis.target_id != proposal.environment_id:
+                    raise ValueError("snapshot prediction references a hypothesis from another environment")
             if proposal.is_evaluated:
                 observation = system._observations.get(proposal.observation_id)
-                if observation is None or observation.outcome != proposal.observed_outcome:
+                if (
+                    observation is None
+                    or observation.outcome != proposal.observed_outcome
+                    or observation.environment_id != proposal.environment_id
+                    or observation.action != proposal.action
+                    or observation.state_before != proposal.state_before
+                ):
                     raise ValueError("evaluated proposal is missing its matching observation")
                 comparisons = []
                 for prediction in proposal.predictions:
