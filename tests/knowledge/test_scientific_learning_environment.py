@@ -62,6 +62,24 @@ class VisibleOnlyAdapter:
         outcome = self._environment.execute(action)
         return state_before, outcome
 
+    def execute_experiment(self, proposal):
+        if proposal.environment_id != self.environment_id:
+            raise ValueError("proposal belongs to another environment")
+        if proposal.action not in self.available_actions():
+            raise ValueError("action is not available")
+        requested_state = dict(proposal.state_before)
+        self._environment.reset(requested_state)
+        actual_state = self._environment.observe()
+        if actual_state != requested_state:
+            raise ValueError("proposed state is not reachable")
+        outcome = self._environment.execute(proposal.action)
+        return EnvironmentExperimentResult(
+            environment_id=self.environment_id,
+            state_before=actual_state,
+            outcome=outcome,
+            source=f"opaque-adapter:{proposal.id}",
+        )
+
 
 class ScientificLearningEnvironmentTests(unittest.TestCase):
     def test_discovers_pattern_and_predicts_held_out_visible_state(self):
@@ -199,11 +217,11 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
         self.assertTrue(evaluation.proposal.is_evaluated)
         self.assertEqual(len(cycle.learning.observations()), 1)
         print(
-            "\\nENVIRONMENT ADAPTER EXECUTION REPORT SAE01\\n"
-            "GIVEN: Two provisional predictions and a selected experiment.\\n"
-            "EXPECTED: Adapter validates the proposal, executes it, and returns only visible evidence.\\n"
-            "ACTUAL: The returned outcome was recorded; one prediction was supported and one challenged.\\n"
-            "BOUNDARY: The runner received no environment internals or transition rule.\\n"
+            "\nENVIRONMENT ADAPTER EXECUTION REPORT SAE01\n"
+            "GIVEN: Two provisional predictions and a selected experiment.\n"
+            "EXPECTED: Adapter validates the proposal, executes it, and returns only visible evidence.\n"
+            "ACTUAL: The returned outcome was recorded; one prediction was supported and one challenged.\n"
+            "BOUNDARY: The runner received no environment internals or transition rule.\n"
             "RESULT: PASS"
         )
 
