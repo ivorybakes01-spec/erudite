@@ -106,6 +106,11 @@ class SequenceMemory:
     ) -> str:
         normalized = self._normalize(sequence)
         if memory_id is None:
+            while (
+                f"sequence-{self._next_id}" in self._short_term
+                or f"sequence-{self._next_id}" in self._long_term
+            ):
+                self._next_id += 1
             memory_id = f"sequence-{self._next_id}"
             self._next_id += 1
         memory_id = str(memory_id).strip()
