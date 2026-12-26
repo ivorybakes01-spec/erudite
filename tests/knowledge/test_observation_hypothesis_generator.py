@@ -122,5 +122,90 @@ class ObservationHypothesisGeneratorTests(unittest.TestCase):
                      (3, True, 2), actual)
 
 
+    def test_later_conflict_challenges_existing_candidate(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"mode": "quiet"}, "idle", "first")
+        self._record(learning, {"mode": "quiet"}, "idle", "second")
+        generator = ObservationHypothesisGenerator(learning)
+        initial = generator.generate(environment_id="lab", action="activate")
+        candidate = next(item for item in initial.candidates
+                         if item.outcome == "idle")
+
+        self._record(learning, {"mode": "quiet"}, "active", "later-conflict")
+        revised = generator.generate(environment_id="lab", action="activate")
+        updated = next(item for item in revised.candidates
+                       if item.hypothesis.id == candidate.hypothesis.id)
+        actual = (
+            updated.support_count,
+            updated.challenge_count,
+            updated.hypothesis.status.value,
+        )
+        self._report("a later contradictory observation challenges the old candidate",
+                     (2, 1, "CHALLENGED"), actual)
+
+    def test_two_property_candidate_is_generated_when_needed(self):
+        learning = ScientificLearningSystem()
+        trials = (
+            ({"a": "0", "b": "0"}, "left"),
+            ({"a": "0", "b": "0"}, "left"),
+            ({"a": "0", "b": "1"}, "right"),
+            ({"a": "0", "b": "1"}, "right"),
+            ({"a": "1", "b": "0"}, "right"),
+            ({"a": "1", "b": "0"}, "right"),
+            ({"a": "1", "b": "1"}, "left"),
+            ({"a": "1", "b": "1"}, "left"),
+        )
+        for index, (state, outcome) in enumerate(trials):
+            self._record(learning, state, outcome, f"two-property-{index}")
+
+        report = ObservationHypothesisGenerator(
+            learning, max_condition_count=2
+        ).generate(environment_id="lab", action="activate")
+        two_property = [
+            item for item in report.candidates if len(item.condition) == 2
+        ]
+        actual = sorted(item.outcome for item in two_property)
+        self._report("two-property combinations are searched when single properties do not explain the split",
+                     ["left", "left", "right", "right"], actual)
+
+    def test_configuration_limits_are_validated(self):
+        learning = ScientificLearningSystem()
+        actual = []
+        for kwargs in (
+            {"minimum_support": 1},
+            {"max_condition_count": 0},
+        ):
+            try:
+                ObservationHypothesisGenerator(learning, **kwargs)
+            except ValueError:
+                actual.append("rejected")
+            else:
+                actual.append("accepted")
+        self._report("unsafe search configuration is rejected",
+                     ["rejected", "rejected"], actual)
+
+    def test_adjudicated_hypothesis_is_not_revised_by_automatic_discovery(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"mode": "quiet"}, "idle", "first")
+        self._record(learning, {"mode": "quiet"}, "idle", "second")
+        generator = ObservationHypothesisGenerator(learning)
+        initial = generator.generate(environment_id="lab", action="activate")
+        hypothesis = initial.candidates[0].hypothesis
+        learning.hypotheses.adjudicate(
+            hypothesis.id, HypothesisStatus.CONFIRMED,
+            reason="explicit human review",
+        )
+        self._record(learning, {"mode": "quiet"}, "active", "later-conflict")
+        revised = generator.generate(environment_id="lab", action="activate")
+        preserved = learning.hypothesis(hypothesis.id)
+        actual = (
+            preserved.status.value,
+            len(preserved.evidence),
+            any("adjudicated or terminal" in item.reason for item in revised.excluded),
+        )
+        self._report("automatic discovery preserves an explicit adjudication",
+                     ("CONFIRMED", 2, True), actual)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
