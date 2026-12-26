@@ -44,6 +44,44 @@ class SideViewSandboxTests(unittest.TestCase):
         self.assertEqual(world._tiles[y][x + 1], STONE)
         self.assertEqual(world._inventory["stone"], 0)
 
+    def test_grass_can_be_mined_as_dirt(self):
+        world = SideViewSandbox(seed=17)
+        x, y = world._agent_x, world._agent_y
+        world._tiles[y + 1][x] = "G"
+        world._object_ids[y + 1][x] = world._new_object_id()
+        result = world.execute_action("mine:down")
+        self.assertEqual(result.outcome, "COLLECTED_DIRT")
+        self.assertEqual(world._inventory["dirt"], 1)
+
+    def test_digging_supporting_ground_causes_player_to_fall(self):
+        world = SideViewSandbox(seed=17)
+        x, y = world._agent_x, world._agent_y
+        # Make a two-cell shaft below the player with a solid floor beneath it.
+        world._tiles[y + 1][x] = DIRT
+        world._object_ids[y + 1][x] = world._new_object_id()
+        world._tiles[y + 2][x] = DIRT
+        world._object_ids[y + 2][x] = world._new_object_id()
+        original_y = world._agent_y
+        world.execute_action("mine:down")
+        self.assertEqual(world._agent_y, original_y + 1)
+        self.assertEqual(world._tiles[world._agent_y + 1][x], DIRT)
+
+    def test_experience_records_relative_position_and_object_identity(self):
+        world = SideViewSandbox(seed=17)
+        x, y = world._agent_x, world._agent_y
+        world._tiles[y][x + 1] = STONE
+        object_id = world._new_object_id()
+        world._object_ids[y][x + 1] = object_id
+        result = world.execute_action("mine:right")
+        before = dict(result.state_before)
+        self.assertEqual(before["target_relative_x"], "1")
+        self.assertEqual(before["target_relative_y"], "0")
+        self.assertEqual(before["target_relation"], "RIGHT_OF_PLAYER")
+        self.assertEqual(before["target_object_id"], object_id)
+        self.assertEqual(before["target_tile"], STONE)
+        self.assertEqual(before["agent_x"], str(x))
+        self.assertEqual(before["agent_y"], str(y))
+
     def test_rejects_actions_that_are_not_currently_legal(self):
         world = SideViewSandbox(seed=17)
         with self.assertRaisesRegex(ValueError, "not currently available"):
