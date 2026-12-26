@@ -164,7 +164,8 @@ class SideViewSandbox:
             actions.append("move:left")
         if x < self.width - 1 and self._tiles[y][x + 1] not in SOLID | {WATER}:
             actions.append("move:right")
-        if y > 0 and self._tiles[y - 1][x] not in SOLID | {WATER}:
+        supported = y + 1 < self.height and self._tiles[y + 1][x] in SOLID | {WATER}
+        if supported and y > 0 and self._tiles[y - 1][x] not in SOLID | {WATER}:
             actions.append("jump")
         for direction, (dx, dy) in (("left", (-1, 0)), ("right", (1, 0)), ("up", (0, -1)), ("down", (0, 1))):
             tx, ty = x + dx, y + dy
