@@ -96,7 +96,7 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
         self.assertEqual(game.history[-1]["action"], "ABSTAIN")
 
     def test_deductions_only_web_mode_abstains_without_recording_a_move(self):
-        game = self.make_session(("1??",), {(0, 1)})
+        game = self.make_session(("1??", "???"), {(0, 1)})
 
         state = game.step()
 
