@@ -3,9 +3,8 @@ from __future__ import annotations
 import unittest
 
 from demos.object_world_web.server import SandboxSession
-from eru.knowledge.core.world_task_generation import (
-    WorldTaskKind,
-    WorldTaskStatus,
+from eru.knowledge.core.sideview_sandbox_environment import (
+    SideViewWorldObservationAdapter,
 )
 
 
@@ -18,29 +17,43 @@ class SideViewWorldTaskIntegrationTests(unittest.TestCase):
         self.assertEqual(session.task_observation.cycle.tasks(), ())
         self.assertEqual(session.public_state()["investigations"], [])
 
-    def test_player_control_generates_and_surfaces_an_investigation_request(self):
+    def test_player_movement_does_not_create_camera_or_position_investigations(self):
         session = SandboxSession(seed=17)
+        adapter = SideViewWorldObservationAdapter(session.world)
+        initial = adapter.observe()
+
+        self.assertTrue(initial)
+        self.assertTrue(all(key.startswith("tile:") for key in initial))
         session.set_mode("player")
-        actions = session.world.available_actions()
-        self.assertTrue(actions)
-        action = actions[0]
+        action = session.world.available_actions()[0]
 
         state = session.player_action(action)
 
-        tasks = session.task_observation.cycle.tasks()
-        self.assertTrue(tasks)
-        self.assertTrue(any(
-            task.kind is WorldTaskKind.INVESTIGATE_CHANGE for task in tasks
-        ))
         self.assertEqual(len(session.world.history), 1)
         self.assertEqual(state["decisions"][-1]["actor"], "YOU")
-        self.assertTrue(state["investigations"])
-        self.assertTrue(any(
-            item["status"] == WorldTaskStatus.ACCEPTED.value
-            and item["request"] is not None
-            and item["request"]["question"]
-            for item in state["investigations"]
-        ))
+        self.assertEqual(session.task_observation.cycle.tasks(), ())
+        self.assertEqual(state["investigations"], [])
+
+    def test_terrain_modification_is_exposed_as_coordinate_stable_change(self):
+        session = SandboxSession(seed=17)
+        adapter = SideViewWorldObservationAdapter(session.world)
+        before = adapter.observe()
+
+        # The projection uses world coordinates and omits camera/player metadata.
+        self.assertTrue(before)
+        self.assertTrue(all(key.startswith("tile:") for key in before))
+        self.assertNotIn("viewport", before)
+        self.assertNotIn("camera_origin", before)
+        self.assertNotIn("agent_position", before)
+
+        # A newly exposed cell is new coverage, not a change to an old cell.
+        session.world.execute_action(session.world.available_actions()[0])
+        after = adapter.observe()
+        changed_existing = {
+            key for key, value in after.items()
+            if key in before and before[key] != value
+        }
+        self.assertEqual(changed_existing, set())
 
     def test_eru_curiosity_actions_also_feed_the_same_task_pipeline(self):
         session = SandboxSession(seed=17)
@@ -49,8 +62,9 @@ class SideViewWorldTaskIntegrationTests(unittest.TestCase):
 
         self.assertEqual(len(session.world.history), 1)
         self.assertEqual(len(session.task_world.observations()), 2)
-        self.assertTrue(session.task_observation.cycle.tasks())
-        self.assertTrue(state["investigations"])
+        # Ordinary movement changes the agent marker, not the observed terrain.
+        self.assertEqual(session.task_observation.cycle.tasks(), ())
+        self.assertEqual(state["investigations"], [])
         self.assertEqual(state["decisions"][-1]["actor"], "ERU")
 
 
