@@ -650,6 +650,22 @@ class KnowledgeStatus(str, Enum):
     CONTRADICTED = "CONTRADICTED"
 
 
+
+@dataclass(frozen=True)
+class StatusSupportReview:
+    """Computed view of whether an established status still has active support.
+
+    This is not a status transition or an adjudication. It is recomputed from
+    current evidence whenever requested, so new evidence can clear the review
+    condition without rewriting the historical approval.
+    """
+
+    status: KnowledgeStatus
+    assessment: PropositionAssessment
+    requires_review: bool
+    reason: str | None = None
+
+
 @dataclass(frozen=True)
 class ApprovalAuthority(str, Enum):
     """Authoritative actor labels for knowledge promotion and approval."""
@@ -3136,6 +3152,42 @@ class SemanticCore:
 
     def events(self) -> tuple[Event, ...]:
         return tuple(self._events.values())
+
+    def status_review_for(self, proposition_id: PropositionId) -> StatusSupportReview:
+        """Report support degradation without automatically changing knowledge status.
+
+        Established status remains an explicit user adjudication. If its current
+        evidence assessment is no longer SUPPORTED, this method flags the status
+        for review but does not demote, contradict, or otherwise rewrite it.
+        """
+        status = self.status_for(proposition_id)
+        assessment = self.assessment_for(proposition_id)
+        if status is not KnowledgeStatus.ESTABLISHED:
+            return StatusSupportReview(status, assessment, False, None)
+        if assessment is PropositionAssessment.SUPPORTED:
+            return StatusSupportReview(status, assessment, False, None)
+
+        reasons = {
+            PropositionAssessment.UNKNOWN: (
+                "The established proposition no longer has active supporting evidence."
+            ),
+            PropositionAssessment.CHALLENGED: (
+                "Active evidence challenges the established proposition."
+            ),
+            PropositionAssessment.CONFLICTING: (
+                "Active evidence is conflicting with the established proposition."
+            ),
+            PropositionAssessment.INFERRED: (
+                "Current support is derivational rather than direct; premise support "
+                "has not been reassessed by this review."
+            ),
+        }
+        return StatusSupportReview(
+            status=status,
+            assessment=assessment,
+            requires_review=True,
+            reason=reasons[assessment],
+        )
 
     def assessment_for(self, proposition_id: PropositionId) -> PropositionAssessment:
         """Return a confidence-weighted evidence view without changing the claim."""
