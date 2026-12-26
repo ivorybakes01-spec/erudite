@@ -71,9 +71,12 @@ class ObservationHypothesisGeneratorTests(unittest.TestCase):
             environment_id="lab", action="activate"
         )
         actual = sorted(
-            (dict(item.condition), item.outcome)
-            for item in report.candidates
-            if len(item.condition) == 1
+            (
+                (dict(item.condition), item.outcome)
+                for item in report.candidates
+                if len(item.condition) == 1
+            ),
+            key=lambda candidate: (tuple(sorted(candidate[0].items())), candidate[1]),
         )
         expected = [
             ({"cover": "closed"}, "dark"),
