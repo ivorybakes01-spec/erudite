@@ -34,7 +34,7 @@ class SideViewWorldTaskIntegrationTests(unittest.TestCase):
         self.assertEqual(session.task_observation.cycle.tasks(), ())
         self.assertEqual(state["investigations"], [])
 
-    def test_terrain_modification_is_exposed_as_coordinate_stable_change(self):
+    def test_newly_exposed_cells_are_not_misreported_as_changes(self):
         session = SandboxSession(seed=17)
         adapter = SideViewWorldObservationAdapter(session.world)
         before = adapter.observe()
