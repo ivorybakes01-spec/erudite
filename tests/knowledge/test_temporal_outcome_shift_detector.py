@@ -43,6 +43,22 @@ class TemporalOutcomeShiftDetectorTests(unittest.TestCase):
             "RESULT: PASS"
         )
 
+    def test_shift_remains_detectable_after_new_regime_stabilizes(self):
+        observations = self._observations([
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "silent"),
+            ({"surface": "rough"}, "sample", "silent"),
+            ({"surface": "rough"}, "sample", "silent"),
+            ({"surface": "rough"}, "sample", "silent"),
+        ])
+        report = TemporalOutcomeShiftDetector.analyze(
+            observations, environment_id="drift-lab", action="sample"
+        )
+        self.assertEqual(report.detected_count, 1)
+        self.assertEqual(report.shifts[0].previous_outcome, "resonant")
+        self.assertEqual(report.shifts[0].recent_outcome, "silent")
+
     def test_unstable_windows_do_not_trigger_shift(self):
         observations = self._observations([
             ({"surface": "rough"}, "sample", "resonant"),
