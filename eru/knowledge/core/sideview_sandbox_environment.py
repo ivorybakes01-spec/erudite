@@ -216,44 +216,90 @@ class SideViewSandbox:
         }
 
 
-class CuriousSandboxPolicy:
-    """Transparent baseline: try local interactions, then unexplored moves."""
+class CuriosityPolicy:
+    """Novelty-seeking baseline that explores new cells and interactions.
+
+    This is deliberately inspectable: it remembers visited positions and
+    interaction targets, prefers an untried visible interaction, then moves
+    into an unvisited cell. It does not claim to understand object meanings.
+    """
 
     def __init__(self) -> None:
-        self.counts: dict[str, int] = {}
+        self.visited_positions: set[tuple[int, int]] = set()
+        self.tried_interactions: set[tuple[int, int, str]] = set()
+        self.last_action: str | None = None
         self.last_decision: dict[str, str] = {}
 
     def __call__(self, state: Mapping[str, str], actions: tuple[str, ...]) -> str | None:
         if not actions:
             return None
-        position = state.get("agent_position", "unknown")
-
-        def score(action: str) -> tuple[int, int, str]:
-            # Counts are scoped to the current position, so movement does not
-            # get stuck alternating globally between left and right.
-            key = f"{position}|{action}"
-            count = self.counts.get(key, 0)
-            if action.startswith(("mine:", "chop:")):
-                priority = 0
-            elif action.startswith("place:"):
-                priority = 1
-            elif action.startswith("move:"):
-                priority = 2
+        try:
+            x_text, y_text = state["agent_position"].split(",", 1)
+            x, y = int(x_text), int(y_text)
+        except (KeyError, ValueError):
+            x, y = -1, -1
+        self.visited_positions.add((x, y))
+        directions = {
+            "left": (-1, 0), "right": (1, 0),
+            "up": (0, -1), "down": (0, 1),
+        }
+        scored: list[tuple[tuple[int, int, str], str, str]] = []
+        for action in actions:
+            parts = action.split(":")
+            if len(parts) == 2 and parts[0] in {"mine", "chop", "place"}:
+                dx, dy = directions[parts[1]]
+                target = (x + dx, y + dy)
+                interaction_key = (target[0], target[1], action.split(":")[0])
+                already_tried = interaction_key in self.tried_interactions
+                # A new interaction is more informative than revisiting a cell.
+                priority = 0 if not already_tried else 3
+                score = (priority, 0, action)
+                explanation = (
+                    f"Investigate a currently reachable object at {target}; "
+                    "this interaction has not been tried before."
+                    if not already_tried else
+                    f"This interaction at {target} has already been tried; prefer a new observation."
+                )
+            elif action in {"move:left", "move:right"}:
+                direction = action.split(":")[1]
+                dx, dy = directions[direction]
+                target = (x + dx, y + dy)
+                visited = target in self.visited_positions
+                reversing = (
+                    (self.last_action == "move:left" and direction == "right")
+                    or (self.last_action == "move:right" and direction == "left")
+                )
+                priority = 1 if not visited else 4
+                score = (priority, 1 if reversing else 0, action)
+                explanation = (
+                    f"Explore unvisited position {target}."
+                    if not visited else
+                    f"Position {target} has already been visited."
+                )
+            elif action in {"jump", "drop"}:
+                target = (x, y - 1 if action == "jump" else y + 1)
+                visited = target in self.visited_positions
+                score = (1 if not visited else 4, 0, action)
+                explanation = (
+                    f"Explore unvisited vertical position {target}."
+                    if not visited else f"Vertical position {target} has already been visited."
+                )
             else:
-                priority = 3
-            return priority, count, action
+                score = (5, 0, action)
+                explanation = "This action is legal but offers no currently identified novelty."
+            scored.append((score, action, explanation))
 
-        selected = min(actions, key=score)
-        key = f"{position}|{selected}"
-        previous = self.counts.get(key, 0)
-        self.counts[key] = previous + 1
+        _, selected, explanation = min(scored, key=lambda item: item[0])
+        if selected.startswith(("mine:", "chop:", "place:")):
+            direction = selected.split(":")[1]
+            dx, dy = directions[direction]
+            self.tried_interactions.add((x + dx, y + dy, selected.split(":")[0]))
         self.last_decision = {
             "action": selected,
             "reason": (
-                f"Selected {selected}: it is currently legal and has the highest "
-                f"priority in the transparent exploration baseline at position "
-                f"{position}; this action has been tried here {previous} time(s). "
-                "This is a heuristic, not a learned rule."
+                f"Curiosity heuristic selected {selected}. {explanation} "
+                "This is a novelty-seeking strategy, not proof of learned understanding."
             ),
         }
+        self.last_action = selected
         return selected
