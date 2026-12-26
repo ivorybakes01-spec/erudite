@@ -62,10 +62,11 @@ class InteractiveScientificExplorationSession:
     """Explore a stateful environment using only its current visible interface.
 
     A discriminating proposal is executed only if its exact visible starting
-    state and action are still current/legal. Otherwise, the session falls back
-    to the caller's legal-action policy. The default policy chooses the first
-    legal action; it is deliberately not a game solver or information-gain
-    strategy.
+    state and action are still current/legal. Otherwise, the session delegates
+    to the caller's action policy. A policy may return None to abstain. Domain
+    agents can disable discriminating experiments when exploratory actions
+    could conflict with their strategy or safety constraints. The default
+    policy chooses the first legal action and is not a game solver.
     """
 
     def __init__(
