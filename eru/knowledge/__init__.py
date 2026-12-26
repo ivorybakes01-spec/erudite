@@ -19,6 +19,7 @@ from eru.knowledge.core.scientific_environment import (
 )
 
 from eru.knowledge.core.interactive_scientific_exploration import (
+    ActionPolicy,
     InteractiveScientificEnvironmentAdapter,
     InteractiveScientificExplorationReport,
     InteractiveScientificExplorationSession,
@@ -304,6 +305,7 @@ __all__ = [
     "TemporalOutcomeShiftReport",
     "ScientificLearningCycle",
     "ScientificCycleReport",
+    "ActionPolicy",
     "AutonomousExperimentSelector",
     "ExperimentSelectionReport",
     "SelectedExperiment",
