@@ -101,8 +101,8 @@ function render(){
     d.innerHTML=`<h3>Cell (${item.cell.join(", ")}) · ${(item.mine_probability*100).toFixed(1)}% estimated mine risk</h3><p>Expected follow-up deductions: <b>${item.expected_followup_deductions.toFixed(2)}</b></p><p class="mono">${outcomes}</p><small>${item.scenario_count} scenario nodes explored</small>`;
     reason.appendChild(d);
    });
-  } else if(state.decision_mode==="lookahead"&&a.lookahead_unsupported?.length){
-   const d=document.createElement("div");d.className="reason-card";d.innerHTML=`<h3>Lookahead unavailable</h3><p>${esc(a.lookahead_unsupported[0].reason)}</p>`;reason.appendChild(d);
+  } else if(state.decision_mode==="lookahead"&&a.lookahead_unavailable_reason){
+   const d=document.createElement("div");d.className="reason-card";d.innerHTML=`<h3>Lookahead unavailable</h3><p>${esc(a.lookahead_unavailable_reason)}</p>`;reason.appendChild(d);
   }
   if(!a.safe.length&&!a.mines.length&&a.risk_estimates?.length){
    const riskCard=document.createElement("div");riskCard.className="reason-card";
