@@ -217,16 +217,20 @@ class SideViewSandbox:
 
 
 class CuriosityPolicy:
-    """Novelty-seeking baseline that explores new cells and interactions.
+    """Inspectable novelty baseline with visit and transition memory.
 
-    This is deliberately inspectable: it remembers visited positions and
-    interaction targets, prefers an untried visible interaction, then moves
-    into an unvisited cell. It does not claim to understand object meanings.
+    It prefers new interactions, then positions with fewer previous visits.
+    It also remembers movement transitions, so a recently reversed move does
+    not automatically win a tie. This is a search heuristic, not learned
+    understanding or a general planning system.
     """
 
     def __init__(self) -> None:
         self.visited_positions: set[tuple[int, int]] = set()
+        self.position_visits: dict[tuple[int, int], int] = {}
         self.tried_interactions: set[tuple[int, int, str]] = set()
+        self.tried_transitions: set[tuple[tuple[int, int], tuple[int, int], str]] = set()
+        self.previous_position: tuple[int, int] | None = None
         self.last_action: str | None = None
         self.last_decision: dict[str, str] = {}
 
@@ -238,62 +242,67 @@ class CuriosityPolicy:
             x, y = int(x_text), int(y_text)
         except (KeyError, ValueError):
             x, y = -1, -1
-        self.visited_positions.add((x, y))
+        current = (x, y)
+        self.visited_positions.add(current)
+        self.position_visits[current] = self.position_visits.get(current, 0) + 1
         directions = {
             "left": (-1, 0), "right": (1, 0),
             "up": (0, -1), "down": (0, 1),
         }
-        scored: list[tuple[tuple[int, int, str], str, str]] = []
+        scored: list[tuple[tuple[int, int, int, str], str, str, tuple[int, int] | None]] = []
         for action in actions:
             parts = action.split(":")
             if len(parts) == 2 and parts[0] in {"mine", "chop", "place"}:
                 dx, dy = directions[parts[1]]
                 target = (x + dx, y + dy)
-                interaction_key = (target[0], target[1], action.split(":")[0])
+                interaction_key = (target[0], target[1], parts[0])
                 already_tried = interaction_key in self.tried_interactions
-                # A new interaction is more informative than revisiting a cell.
-                priority = 0 if not already_tried else 3
-                score = (priority, 0, action)
+                score = (0 if not already_tried else 3, 0, 0, action)
                 explanation = (
-                    f"Investigate a currently reachable object at {target}; "
-                    "this interaction has not been tried before."
+                    f"Investigate the untried interaction with the object at {target}."
                     if not already_tried else
-                    f"This interaction at {target} has already been tried; prefer a new observation."
+                    f"The interaction at {target} was already tried."
                 )
-            elif action in {"move:left", "move:right"}:
-                direction = action.split(":")[1]
-                dx, dy = directions[direction]
+                destination = None
+            elif action in {"move:left", "move:right", "jump", "drop"}:
+                if action.startswith("move:"):
+                    dx, dy = directions[parts[1]]
+                else:
+                    dx, dy = (0, -1) if action == "jump" else (0, 1)
                 target = (x + dx, y + dy)
-                visited = target in self.visited_positions
-                reversing = (
-                    (self.last_action == "move:left" and direction == "right")
-                    or (self.last_action == "move:right" and direction == "left")
+                visits = self.position_visits.get(target, 0)
+                transition = (current, target, action)
+                transition_seen = transition in self.tried_transitions
+                immediate_backtrack = target == self.previous_position
+                score = (
+                    1,
+                    visits,
+                    1 if immediate_backtrack else 0,
+                    action,
                 )
-                priority = 1 if not visited else 4
-                score = (priority, 1 if reversing else 0, action)
-                explanation = (
-                    f"Explore unvisited position {target}."
-                    if not visited else
-                    f"Position {target} has already been visited."
-                )
-            elif action in {"jump", "drop"}:
-                target = (x, y - 1 if action == "jump" else y + 1)
-                visited = target in self.visited_positions
-                score = (2 if not visited else 4, 0, action)
-                explanation = (
-                    f"Explore unvisited vertical position {target}."
-                    if not visited else f"Vertical position {target} has already been visited."
-                )
+                if visits == 0:
+                    explanation = f"Explore new position {target}; it has not been visited."
+                else:
+                    explanation = (
+                        f"Position {target} has been visited {visits} time(s); "
+                        "compare it with less-visited reachable positions."
+                    )
+                if transition_seen:
+                    explanation += " This exact movement transition has been used before."
+                destination = target
             else:
-                score = (5, 0, action)
-                explanation = "This action is legal but offers no currently identified novelty."
-            scored.append((score, action, explanation))
+                score = (4, 0, 0, action)
+                explanation = "This legal action has no currently identified novelty."
+                destination = None
+            scored.append((score, action, explanation, destination))
 
-        _, selected, explanation = min(scored, key=lambda item: item[0])
+        _, selected, explanation, destination = min(scored, key=lambda item: item[0])
         if selected.startswith(("mine:", "chop:", "place:")):
             direction = selected.split(":")[1]
             dx, dy = directions[direction]
             self.tried_interactions.add((x + dx, y + dy, selected.split(":")[0]))
+        if destination is not None:
+            self.tried_transitions.add((current, destination, selected))
         self.last_decision = {
             "action": selected,
             "reason": (
@@ -301,5 +310,6 @@ class CuriosityPolicy:
                 "This is a novelty-seeking strategy, not proof of learned understanding."
             ),
         }
+        self.previous_position = current
         self.last_action = selected
         return selected
