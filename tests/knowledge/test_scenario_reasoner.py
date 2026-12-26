@@ -286,6 +286,72 @@ class ScenarioReasonerTests(unittest.TestCase):
         self.assertTrue(all(node.outcome_basis for node in run.leaves))
         self.assertFalse(hasattr(model.outcomes[0], "probability"))
 
+    def test_registered_scenario_action_branches_and_survives_snapshot(self) -> None:
+        dev = DeveloperInterface()
+        dev.assert_cbit(
+            CBitInput("MIRA", "AT", "BANK"),
+            source="map:current-position",
+        )
+        dev.register_action(
+            ActionSchema(
+                "cross_river",
+                (p("AT", "?PERSON", "BANK"),),
+                (p("AT", "?PERSON", "OTHER_BANK"),),
+            )
+        )
+        explicit_model = ScenarioAction(
+            "cross_river",
+            (p("AT", "?PERSON", "BANK"),),
+            (
+                ScenarioOutcome(
+                    "reaches_other_bank",
+                    "explicitly authored environment alternative",
+                    (p("AT", "?PERSON", "OTHER_BANK"),),
+                ),
+                ScenarioOutcome(
+                    "blocked",
+                    "explicitly authored environment alternative",
+                    (p("BLOCKED", "?PERSON", "RIVER"),),
+                ),
+            ),
+        )
+        dev.register_scenario_action(explicit_model)
+
+        restored = DeveloperInterface.restore(dev.snapshot())
+        run = restored.simulate_scenarios(max_depth=1)
+
+        self.assertEqual(
+            {node.outcome for node in run.leaves},
+            {"reaches_other_bank", "blocked"},
+        )
+        self.assertEqual(restored.scenario_actions(), (explicit_model,))
+        self.assertFalse(
+            any(
+                item.predicate == "BLOCKED"
+                for item in restored.workspace.reasoner.triples()
+            )
+        )
+
+    def test_scenario_action_snapshot_rejects_unbound_outcome_variables(self) -> None:
+        malformed = {
+            "name": "bad",
+            "preconditions": [
+                {"predicate": "AT", "arguments": [["SUBJECT", "?PERSON"], ["OBJECT", "BANK"]]}
+            ],
+            "outcomes": [
+                {
+                    "label": "bad",
+                    "basis": "test",
+                    "add_effects": [
+                        {"predicate": "AT", "arguments": [["SUBJECT", "?PERSON"], ["OBJECT", "?PLACE"]]}
+                    ],
+                    "delete_effects": [],
+                }
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "not bound"):
+            ScenarioAction.from_dict(malformed)
+
     def test_action_schema_adapter_does_not_invent_failure_outcomes(self) -> None:
         action = ActionSchema(
             "open_gate",
