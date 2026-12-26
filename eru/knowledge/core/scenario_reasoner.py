@@ -310,6 +310,15 @@ class ScenarioReasoner:
                 break
             _replace_node_status(nodes, parent_id, ScenarioStatus.EXPANDED)
 
+        if truncated:
+            for index, node in enumerate(nodes):
+                if node.status is ScenarioStatus.EXPANDED:
+                    nodes[index] = ScenarioNode(
+                        node.id, node.parent_id, node.depth, node.state,
+                        node.action, node.bindings, node.outcome, node.outcome_basis,
+                        ScenarioStatus.SCENARIO_LIMIT, node.goal_satisfied,
+                    )
+
         return ScenarioRun(
             kind, initial_state, start, changes, tuple(nodes), max_depth,
             max_scenarios, truncated, stop_reason,
