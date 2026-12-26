@@ -15,6 +15,11 @@ from eru.knowledge.core.minesweeper_reasoner import (
     MinesweeperDeduction,
     MinesweeperReasoner,
 )
+from eru.knowledge.core.minesweeper_uncertainty import (
+    MineRiskEstimate,
+    MinesweeperRiskAnalysis,
+    MinesweeperRiskEstimator,
+)
 
 from eru.knowledge.core.reference_recognition import (
     ReferenceCandidate,
@@ -175,6 +180,9 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "MineRiskEstimate",
+    "MinesweeperRiskAnalysis",
+    "MinesweeperRiskEstimator",
     "DecisionOutcome",
     "UncertainAction",
     "UncertainActionAssessment",
