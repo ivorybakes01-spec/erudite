@@ -10,6 +10,7 @@ import unittest
 
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.uncertain_decisions import (
+    DecisionContext,
     DecisionOutcome,
     UncertainAction,
     UncertainDecisionPolicy,
@@ -182,6 +183,17 @@ class UncertainDecisionTests(unittest.TestCase):
         print("GIVEN: two actions with explicit estimated outcomes.", flush=True)
         print(f"EXPECTED: take-chance; ACTUAL: {result.selected_action}.", flush=True)
         print("KNOWLEDGE STATE: unchanged; choice was not asserted as fact.", flush=True)
+
+    def test_uninformed_choice_permission_is_declared_by_context(self):
+        self.assertTrue(DecisionContext.GAME.permits_uninformed_choice)
+        self.assertFalse(DecisionContext.REAL_WORLD.permits_uninformed_choice)
+        self.assertFalse(DecisionContext.UNKNOWN.permits_uninformed_choice)
+        print("\\nU10 — Context controls uninformed exploration", flush=True)
+        print("EXPECTED: GAME permits an uninformed exploratory choice; other contexts do not.", flush=True)
+        print("ACTUAL: " + ", ".join(
+            f"{context.value}={context.permits_uninformed_choice}"
+            for context in DecisionContext
+        ), flush=True)
 
     def test_rejects_duplicate_action_ids(self):
         actions = (
