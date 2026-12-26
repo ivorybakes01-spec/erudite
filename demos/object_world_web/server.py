@@ -71,9 +71,6 @@ class SandboxSession:
         if action not in self.world.available_actions():
             raise ValueError("that action is not currently available")
         result = self.world.execute_action(action)
-        discovery = self.cycle.generator.generate(
-            environment_id=self.world.environment_id, action=action,
-        )
         self.cycle.learning.record_observation(
             self.world.environment_id, dict(result.state_before), action,
             result.outcome, source=f"human-player:step:{len(self.world.history)}",
@@ -84,15 +81,16 @@ class SandboxSession:
             "reason": "You performed this action. Eru recorded the visible starting state and its consequence.",
             "outcome": result.outcome,
             "actor": "YOU",
-            "new_hypotheses": discovery.generated_count,
+            "actor": "YOU",
         })
-        # Generate again after recording so the current action is included.
         self.cycle.generator.generate(
             environment_id=self.world.environment_id, action=action,
         )
         return self.public_state()
 
     def step(self) -> dict[str, Any]:
+        if self.mode != "curiosity":
+            raise ValueError("switch to Eru curiosity mode before asking Eru to act")
         before_count = len(self.world.history)
         report = self.session.run(max_actions=1)
         if len(self.world.history) > before_count:
