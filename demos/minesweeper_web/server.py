@@ -488,11 +488,24 @@ class GameSession:
             ):
                 if key in decision:
                     entry[key] = decision[key]
+            history_action = decision.get("history_action", "REVEAL")
             if outcome == "MINE_HIT":
                 if cell is not None:
                     self.visible[cell[0]][cell[1]] = "*"
-                entry["action"] = decision.get("history_action", "REVEAL_HIT")
+                hit_actions = {
+                    "UNINFORMED_GUESS": "UNINFORMED_GUESS_HIT",
+                    "LOOKAHEAD_GUESS": "LOOKAHEAD_GUESS_HIT",
+                    "GUESS": "GUESS_HIT",
+                }
+                entry["action"] = hit_actions.get(history_action, "REVEAL_HIT")
                 entry["reason"] = entry["reason"] + " The reveal hit a mine."
+            else:
+                reveal_actions = {
+                    "UNINFORMED_GUESS": "UNINFORMED_GUESS_REVEAL",
+                    "LOOKAHEAD_GUESS": "LOOKAHEAD_GUESS_REVEAL",
+                    "GUESS": "GUESS_REVEAL",
+                }
+                entry["action"] = reveal_actions.get(history_action, history_action)
             self.history.append(entry)
 
         if visible_state["status"] == "LOST":
