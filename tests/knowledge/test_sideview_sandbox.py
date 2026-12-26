@@ -109,7 +109,7 @@ class SideViewSandboxTests(unittest.TestCase):
 
     def test_policy_only_selects_currently_available_actions(self):
         world = SideViewSandbox(seed=41)
-        policy = CuriousSandboxPolicy()
+        policy = CuriosityPolicy()
         for _ in range(12):
             actions = world.available_actions()
             selected = policy(world.observe(), actions)
