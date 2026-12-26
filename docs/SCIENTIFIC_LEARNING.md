@@ -696,7 +696,7 @@ win, loss, or terminal state.
 
 The current `CuriousSandboxPolicy` is an explicit bootstrap heuristic. It
 prioritizes currently legal gathering interactions, then placement, then
-movement, with per-action repetition counts. It is not a learned Minecraft
+movement, with position-and-action repetition counts so it does not simply alternate between two directions. It is not a learned Minecraft
 strategy, a planner, or evidence that Eru understands the world. The generic
 interactive scientific session records each visible before-state, action,
 and outcome. All generated hypotheses remain provisional.
