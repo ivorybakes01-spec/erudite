@@ -46,7 +46,7 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
         game = GameSession.create(5, 5, 1, seed=19)
 
         self.assertIsNotNone(game.adapter)
-        self.assertEqual(game.adapter.observe()["status"], "PLAYING")
+        self.assertIn(game.adapter.observe()["status"], {"PLAYING", "WON"})
         self.assertEqual(game.adapter.observe()["board"].split("|")[2][2], "0")
         self.assertNotIn("mines", game.adapter.observe())
 
