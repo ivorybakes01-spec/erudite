@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eru · Minesweeper Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1118;--panel:#151e29;--panel2:#1b2836;--line:#2b3a4b;--text:#e8f0f7;--muted:#9aabba;--accent:#69d3bd;--gold:#f2c879;--red:#f07878;--blue:#7eb7f5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 0%,#17283a 0,transparent 44%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,sans-serif}
+header{padding:22px 28px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border:1px solid #4e8e89;border-radius:13px;display:grid;place-items:center;color:var(--accent);font-size:22px;background:#17302f}
+h1{font-size:20px;margin:0;letter-spacing:.02em}header p{margin:3px 0 0;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+main{max-width:1500px;margin:auto;padding:22px;display:grid;grid-template-columns:270px minmax(420px,1fr) 330px;gap:16px;align-items:start}
+.panel{background:linear-gradient(180deg,#182330,#131c27);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 12px 35px #0002}.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#b8c9d8;margin:0 0 14px}
+.field{margin:12px 0}.field label{display:flex;justify-content:space-between;gap:8px;color:#cbd8e3;font-size:12px;margin-bottom:6px}.field small{color:var(--muted);font-size:11px}
+input,select{width:100%;background:#0d151e;color:var(--text);border:1px solid #34485c;border-radius:8px;padding:9px 10px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{cursor:pointer;border:1px solid #3a5064;border-radius:9px;padding:9px 12px;background:#233345;color:var(--text);font:600 12px inherit;transition:.15s}button:hover{border-color:var(--accent);background:#294354}button.primary{background:#23665e;border-color:#398e80;color:#f1fffc}button:disabled{opacity:.4;cursor:not-allowed}
+.board-panel{min-width:0}.board-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.board-head h2{margin:0}.stats{display:flex;gap:7px;flex-wrap:wrap}.stat{background:#0d151e;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:11px;color:var(--muted)}.stat b{color:var(--text);margin-left:5px}
+.board-wrap{overflow:auto;max-height:72vh;background:#0b121a;border:1px solid #304254;border-radius:11px;padding:12px}.board{display:grid;gap:3px;width:max-content;margin:auto}.cell{width:29px;height:29px;padding:0;border-radius:5px;border:1px solid #3b5064;background:linear-gradient(145deg,#293c50,#1c2b3b);display:grid;place-items:center;font-size:13px;font-weight:800;color:#dce9f4;box-shadow:inset 0 1px #ffffff12}.cell.open{background:#101a24;border-color:#243647;box-shadow:none}.cell.flag{color:var(--red);background:#39252b;border-color:#74434b}.cell.focus{outline:2px solid var(--gold);outline-offset:1px}.cell.safe-hint{border-color:var(--accent);box-shadow:inset 0 0 0 1px #69d3bd66}.cell.mine-hint{border-color:var(--red);box-shadow:inset 0 0 0 1px #f0787866}
+.n1{color:#77b7ff}.n2{color:#7dd6a5}.n3{color:#f28e8e}.n4{color:#b7a2ff}.n5{color:#e9b16c}.n6{color:#71d7d4}.n7{color:#e1e6ee}.n8{color:#9ba8b6}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:12px}.lamp{width:8px;height:8px;border-radius:50%;background:var(--gold)}.lamp.live{background:var(--accent);box-shadow:0 0 12px #69d3bd77}
+.reason-card{background:#0d151e;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.reason-card h3{font-size:12px;margin:0 0 7px;color:var(--accent)}.reason-card p{font-size:12px;color:#c5d2dd;margin:0}.mono{font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;color:#a9bfd0;overflow-wrap:anywhere}
+.log{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:8px}.event{border-left:2px solid #476078;padding:5px 0 5px 10px}.event strong{font-size:11px;color:var(--gold)}.event p{font-size:11px;color:var(--muted);margin:3px 0 0}.empty{color:var(--muted);font-size:12px;text-align:center;padding:25px 10px}
+footer{max-width:1500px;margin:0 auto;padding:0 22px 24px;color:#718496;font-size:11px}
+@media(max-width:1100px){main{grid-template-columns:250px minmax(360px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}.right .panel{min-width:0}}
+@media(max-width:720px){header{padding:16px}main{padding:12px;grid-template-columns:1fr}.right{grid-column:auto;display:flex;flex-direction:column}.board-wrap{max-height:60vh}.cell{width:25px;height:25px;font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">∴</div><div><h1>ERU / MINESWEEPER LAB</h1><p>Constraint reasoning · live game spectator</p></div></div><div class="pill">Local session · hidden board isolated</div></header>
+<main>
+<section class="panel">
+<h2>Game configuration</h2>
+<div class="two">
+ <div class="field"><label for="width">Width</label><input id="width" type="number" min="5" max="30" value="16"></div>
+ <div class="field"><label for="height">Height</label><input id="height" type="number" min="5" max="24" value="16"></div>
+</div>
+<div class="field"><label for="mines">Mines <span id="density">15.6% density</span></label><input id="mines" type="number" min="1" max="247" value="40"></div>
+<div class="field"><label for="seed">Random seed <small>blank = random</small></label><input id="seed" type="number" placeholder="Random"></div>
+<div class="field"><label for="first">First reveal</label><select id="first"><option value="center">Center (safe)</option><option value="random">Random location (safe)</option><option value="custom">Choose coordinate (safe)</option></select></div>
+<div class="two" id="customCoords" hidden><div class="field"><label for="firstRow">Row</label><input id="firstRow" type="number" min="0" value="0"></div><div class="field"><label for="firstCol">Column</label><input id="firstCol" type="number" min="0" value="0"></div></div>
+<div class="field"><label for="speed">Playback delay <span id="speedLabel">500 ms</span></label><input id="speed" type="range" min="50" max="2000" step="50" value="500"></div>
+<div class="field"><label for="mode">Playback mode</label><select id="mode"><option value="auto">Automatic</option><option value="step">Manual step</option><option value="explain">Pause after every deduction</option></select></div>
+<div class="field"><label><span>Reasoning overlays</span></label><label><input id="showSafe" type="checkbox" checked style="width:auto"> Safe deductions</label><label><input id="showMines" type="checkbox" checked style="width:auto"> Mine deductions</label><label><input id="showConstraints" type="checkbox" checked style="width:auto"> Constraint details</label></div>
+<div class="actions"><button class="primary" id="newGame">Generate board</button><button id="reset">Reset same board</button></div>
+<p class="status"><span class="lamp" id="lamp"></span><span id="status">Configure a board, then generate it.</span></p>
+</section>
+<section class="panel board-panel">
+<div class="board-head"><h2>Live board</h2><div class="stats"><span class="stat">Moves<b id="moves">0</b></span><span class="stat">Revealed<b id="revealed">0</b></span><span class="stat">Flags<b id="flags">0</b></span></div></div>
+<div class="board-wrap"><div class="board" id="board"><div class="empty">Generate a board to begin.</div></div></div>
+<div class="legend"><span><i class="dot" style="background:#69d3bd"></i>Guaranteed safe</span><span><i class="dot" style="background:#f07878"></i>Guaranteed mine</span><span><i class="dot" style="background:#f2c879"></i>Last move</span></div>
+<div class="actions"><button class="primary" id="play">▶ Play</button><button id="step">Step</button><button id="pause" disabled>Pause</button></div>
+<div class="status"><span class="lamp" id="reasonLamp"></span><span id="reasonStatus">Eru is waiting for a board.</span></div>
+</section>
+<section class="right">
+<div class="panel"><h2>Current reasoning</h2><div id="reasoning"><div class="empty">Eru's constraints and deductions will appear here.</div></div></div>
+<div class="panel"><h2>Decision history</h2><div class="log" id="log"><div class="empty">No moves yet.</div></div></div>
+</section>
+</main>
+<footer>Only the game engine knows mine positions. Eru receives the visible grid, derives constraints, and acts only on forced deductions. If no move is logically forced, it abstains instead of guessing.</footer>
+<script>
+let state=null, timer=null, busy=false;
+const $=id=>document.getElementById(id);
+const post=async(path,data={})=>{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d};
+function config(){return {width:+$("width").value,height:+$("height").value,mines:+$("mines").value,seed:$("seed").value,first_mode:$("first").value,first_row:+$("firstRow").value,first_col:+$("firstCol").value}}
+function updateDensity(){const area=(+$("width").value)*(+$("height").value);$("density").textContent=area?((+$("mines").value/area)*100).toFixed(1)+"% density":"—";$("mines").max=Math.max(1,area-9)}
+["width","height","mines"].forEach(id=>$(id).addEventListener("input",updateDensity));
+$("speed").addEventListener("input",()=>$("speedLabel").textContent=$("speed").value+" ms");
+$("first").addEventListener("change",()=>$("customCoords").hidden=$("first").value!=="custom");
+function setStatus(s,live=false){$("status").textContent=s;$("lamp").className="lamp"+(live?" live":"")}
+function cellText(v){return v==="?"?"":v==="F"?"⚑":v==="0"?"":v}
+function render(){
+ if(!state)return;
+ const a=state.analysis||{safe:[],mines:[],deductions:[],constraints:[]},safe=new Set(a.safe.map(x=>x.join(","))),mines=new Set(a.mines.map(x=>x.join(",")));
+ const last=state.history.filter(x=>x.cell).slice(-1)[0],lastKey=last?.cell.join(",");
+ const board=$("board");board.style.gridTemplateColumns=`repeat(${state.width},29px)`;board.innerHTML="";
+ let revealed=0,flags=0;
+ state.visible.forEach((row,r)=>[...row].forEach((v,c)=>{const key=r+","+c,b=document.createElement("div");b.className="cell"+(v==="?"?"":" open")+(v==="F"?" flag":"")+(lastKey===key?" focus":"")+(v==="?"&&$("showSafe").checked&&safe.has(key)?" safe-hint":"")+(v==="?"&&$("showMines").checked&&mines.has(key)?" mine-hint":"")+(v!=="?"&&v!=="F"&&v!=="0"?" n"+v:"");b.textContent=cellText(v);b.title=`Row ${r}, column ${c}: ${v==="?"?"hidden":v==="F"?"flagged":v==="0"?"zero":v}`;board.appendChild(b);if(v==="F")flags++;if(v!=="?"&&v!=="F")revealed++}));
+ $("moves").textContent=state.moves;$("revealed").textContent=revealed;$("flags").textContent=flags;
+ const reason=$("reasoning");reason.innerHTML="";
+ if(state.status==="stalled"){reason.innerHTML='<div class="reason-card"><h3>ABSTAIN — no forced move</h3><p>Eru cannot prove a safe square or mine from the visible information. It stopped rather than guessing.</p></div>'}
+ else if(a.contradiction){reason.innerHTML='<div class="reason-card"><h3>Contradiction detected</h3><p>'+esc(a.contradiction)+'</p></div>'}
+ else{
+  const summary=document.createElement("div");summary.className="reason-card";summary.innerHTML=`<h3>Current deduction state</h3><p><b>${a.safe.length}</b> guaranteed safe · <b>${a.mines.length}</b> guaranteed mines · <b>${a.constraints.length}</b> active constraints</p>`;reason.appendChild(summary);
+  if($("showConstraints").checked){a.constraints.slice(0,18).forEach(c=>{const d=document.createElement("div");d.className="reason-card";d.innerHTML=`<h3>${c.count} mine(s) among ${c.cells.length} hidden cell(s)</h3><p class="mono">Cells: ${c.cells.map(x=>"("+x.join(",")+")").join(" ")}<br>Clue source(s): ${c.sources.map(x=>"("+x.join(",")+")").join(" ")}</p>`;reason.appendChild(d)})}
+  if(a.deductions.length){a.deductions.slice(0,12).forEach(d=>{const el=document.createElement("div");el.className="reason-card";el.innerHTML=`<h3>${d.kind}: cell (${d.cell.join(", ")})</h3><p>${esc(d.explanation)}<br><span class="mono">Evidence clues: ${d.sources.map(x=>"("+x.join(",")+")").join(", ")}</span></p>`;reason.appendChild(el)})}
+  if(!a.safe.length&&!a.mines.length&&state.status==="playing"){const d=document.createElement("div");d.className="reason-card";d.innerHTML="<h3>Analyzing</h3><p>No forced move has been found yet. Press Step to let Eru evaluate and abstain if necessary.</p>";reason.appendChild(d)}
+ }
+ const log=$("log");log.innerHTML="";if(!state.history.length)log.innerHTML='<div class="empty">No moves yet.</div>';state.history.slice().reverse().forEach(e=>{const item=document.createElement("div");item.className="event";item.innerHTML=`<strong>#${e.turn} · ${esc(e.action)} ${e.cell?"("+e.cell.join(", ")+")":""}</strong><p>${esc(e.reason||"")}</p>`;log.appendChild(item)});
+ const terminal=state.status!=="playing";$("play").disabled=terminal;$("step").disabled=terminal;$("pause").disabled=!timer;
+ $("reasonStatus").textContent=state.status==="playing"?"Eru is evaluating visible constraints.":state.status==="won"?"Board cleared — Eru wins.":state.status==="stalled"?"Eru abstained: no forced move.":state.status;
+ $("reasonLamp").className="lamp"+(state.status==="playing"?" live":"");
+}
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+async function refresh(){state=await (await fetch("/api/state")).json();render()}
+async function newGame(){stop();try{state=await post("/api/new",config());render();setStatus("New board generated. Eru sees only the revealed start square.",true)}catch(e){setStatus(e.message)}}
+async function oneStep(){if(busy||!state||state.status!=="playing")return;busy=true;try{state=await post("/api/step");render();if(state.status!=="playing")stop()}catch(e){setStatus(e.message)}finally{busy=false}}
+function stop(){if(timer){clearInterval(timer);timer=null}if($("pause"))$("pause").disabled=true}
+function play(){if(!state||state.status!=="playing")return;stop();const delay=+$("speed").value;timer=setInterval(async()=>{if(busy)return;await oneStep();if($("mode").value==="explain")stop()},delay);$("pause").disabled=false}
+$("newGame").onclick=newGame;$("reset").onclick=async()=>{stop();try{state=await post("/api/reset");render();setStatus("Same board regenerated with the same settings.",true)}catch(e){setStatus(e.message)}};
+$("step").onclick=oneStep;$("play").onclick=play;$("pause").onclick=stop;
+["showSafe","showMines","showConstraints"].forEach(id=>$(id).addEventListener("change",render));
+refresh().catch(()=>{});
+</script>
+</body></html>
