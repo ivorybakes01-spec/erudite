@@ -293,22 +293,27 @@ class SideViewSandbox:
 
 
 class CuriosityPolicy:
-    """Inspectable novelty baseline with visit and transition memory.
+    """Inspectable frontier-seeking baseline with movement and interaction memory.
 
-    It prefers new interactions, then positions with fewer previous visits.
-    It also remembers movement transitions, so a recently reversed move does
-    not automatically win a tie. This is a search heuristic, not learned
-    understanding or a general planning system.
+    Horizontal exploration is tracked by world column, not a guessed post-move
+    coordinate: gravity can change the player's y-coordinate after a move.
+    The policy keeps moving in its current direction through explored terrain,
+    reverses only when that direction is unavailable, and treats digging below
+    the player as a last resort so curiosity does not create needless pits.
+    This remains a heuristic, not learned understanding or general planning.
     """
 
     def __init__(self) -> None:
         self.visited_positions: set[tuple[int, int]] = set()
         self.position_visits: dict[tuple[int, int], int] = {}
-        # Interaction classes generalize across absolute coordinates.
+        self.visited_columns: set[int] = set()
+        self.column_visits: dict[int, int] = {}
         self.tried_interactions: set[tuple[str, str, str]] = set()
-        self.tried_transitions: set[tuple[tuple[int, int], tuple[int, int], str]] = set()
+        self.tried_transitions: set[tuple[int, int, str]] = set()
         self.previous_position: tuple[int, int] | None = None
+        self.last_position: tuple[int, int] | None = None
         self.last_action: str | None = None
+        self.preferred_direction = "right"
         self.last_decision: dict[str, str] = {}
 
     def __call__(self, state: Mapping[str, str], actions: tuple[str, ...]) -> str | None:
@@ -320,79 +325,102 @@ class CuriosityPolicy:
         except (KeyError, ValueError):
             x, y = -1, -1
         current = (x, y)
+
+        # Reconcile the previous action with the actual position after gravity.
+        # This records where movement really ended, rather than assuming y stayed
+        # constant when the player crossed uneven ground.
+        if self.last_position is not None and self.last_action in {"move:left", "move:right"}:
+            old_x = self.last_position[0]
+            if x != old_x:
+                self.tried_transitions.add((old_x, x, self.last_action))
+                self.preferred_direction = "right" if x > old_x else "left"
+
         self.visited_positions.add(current)
         self.position_visits[current] = self.position_visits.get(current, 0) + 1
+        self.visited_columns.add(x)
+        self.column_visits[x] = self.column_visits.get(x, 0) + 1
+
         directions = {
             "left": (-1, 0), "right": (1, 0),
             "up": (0, -1), "down": (0, 1),
         }
-        scored: list[tuple[tuple[int, int, int, str], str, str, tuple[int, int] | None]] = []
+        scored: list[tuple[tuple[int, int, int, int, str], str, str, tuple[int, int] | None]] = []
         for action in actions:
             parts = action.split(":")
             if len(parts) == 2 and parts[0] in {"mine", "chop", "place"}:
-                direction = parts[1]
+                kind, direction = parts
                 dx, dy = directions[direction]
                 target = (x + dx, y + dy)
                 tile_type = state.get(f"adjacent_{direction}_type", "UNKNOWN")
-                interaction_key = (parts[0], direction, tile_type)
+                interaction_key = (kind, direction, tile_type)
                 already_tried = interaction_key in self.tried_interactions
-                if parts[0] == "place":
-                    # Repeating placement at another coordinate is usually the
-                    # same experiment, not a new discovery. Do not fill the map
-                    # merely because a different empty cell is available.
-                    priority = 4
-                    explanation = (
-                        f"Placing another block {direction} would repeat a broad "
-                        "action class; prioritize learning about existing objects."
-                    )
+
+                if kind == "place":
+                    priority = 5
+                    explanation = "Placing a block does not reveal a new area, so it is low priority."
+                elif direction == "down":
+                    # Mining below the player changes the terrain underfoot and
+                    # can create a pit. Do not do this merely to collect novelty.
+                    priority = 5 if not already_tried else 6
+                    explanation = "Mining below the player can create a pit; defer it unless there is a specific reason."
+                elif direction in {"left", "right"} and kind in {"mine", "chop"}:
+                    blocked_direction = f"move:{direction}" not in actions
+                    if blocked_direction and not already_tried:
+                        priority = 1
+                        explanation = f"Clear the {tile_type} obstacle {direction} to open an unexplored route."
+                    elif already_tried:
+                        priority = 4
+                        explanation = f"This {kind} interaction with {tile_type} {direction} has already been tried."
+                    else:
+                        priority = 3
+                        explanation = f"Investigate the {tile_type} {direction} only after available routes."
                 else:
-                    priority = 1 if not already_tried else 3
+                    priority = 3 if not already_tried else 4
                     explanation = (
-                        f"Investigate {parts[0]} on {tile_type} {direction} of the player."
+                        f"Investigate {kind} on {tile_type} {direction} of the player."
                         if not already_tried else
-                        f"This {parts[0]} interaction with {tile_type} {direction} "
-                        "of the player has already been tried elsewhere."
+                        f"This {kind} interaction with {tile_type} {direction} has already been tried."
                     )
-                score = (priority, 0, 0, action)
+                score = (priority, 0, 0, 0, action)
                 destination = None
+
             elif action in {"move:left", "move:right", "jump", "drop"}:
                 if action.startswith("move:"):
-                    dx, dy = directions[parts[1]]
-                else:
-                    dx, dy = (0, -1) if action == "jump" else (0, 1)
-                target = (x + dx, y + dy)
-                visits = self.position_visits.get(target, 0)
-                transition = (current, target, action)
-                transition_seen = transition in self.tried_transitions
-                immediate_backtrack = target == self.previous_position
-                # Prefer horizontal exploration over vertical movement.
-                # Jumping and dropping can be useful, but should not dominate
-                # the simple novelty baseline when an unexplored horizontal
-                # position is available.
-                movement_priority = (
-                    0 if action.startswith("move:") and visits == 0
-                    else 2 if action.startswith("move:")
-                    else 4
-                )
-                score = (
-                    movement_priority,
-                    visits,
-                    1 if immediate_backtrack else 0,
-                    action,
-                )
-                if visits == 0:
-                    explanation = f"Explore new position {target}; it has not been visited."
-                else:
-                    explanation = (
-                        f"Position {target} has been visited {visits} time(s); "
-                        "compare it with less-visited reachable positions."
+                    direction = parts[1]
+                    dx, dy = directions[direction]
+                    target_column = x + dx
+                    visits = self.column_visits.get(target_column, 0)
+                    column_is_new = target_column not in self.visited_columns
+                    direction_penalty = 0 if direction == self.preferred_direction else 1
+                    movement_priority = 0 if column_is_new else 2
+                    transition_seen = (x, target_column, action) in self.tried_transitions
+                    reverse_penalty = (
+                        1 if direction != self.preferred_direction else 0
                     )
-                if transition_seen:
-                    explanation += " This exact movement transition has been used before."
-                destination = target
+                    score = (
+                        movement_priority,
+                        visits,
+                        reverse_penalty + (2 if transition_seen else 0),
+                        direction_penalty,
+                        action,
+                    )
+                    explanation = (
+                        f"Explore unvisited world column {target_column}."
+                        if column_is_new else
+                        f"Continue the {direction}ward sweep through an already visited column."
+                    )
+                    if transition_seen:
+                        explanation += " This horizontal transition has occurred before."
+                    destination = (target_column, y)
+                else:
+                    target = (x, y + (-1 if action == "jump" else 1))
+                    visits = self.position_visits.get(target, 0)
+                    score = (4, visits, 0, 0, action)
+                    explanation = "Vertical movement is secondary to exploring the horizontal world."
+                    destination = target
             else:
-                score = (4, 0, 0, action)
-                explanation = "This legal action has no currently identified novelty."
+                score = (6, 0, 0, 0, action)
+                explanation = "No exploration value has been identified for this action."
                 destination = None
             scored.append((score, action, explanation, destination))
 
@@ -401,15 +429,15 @@ class CuriosityPolicy:
             kind, direction = selected.split(":")
             tile_type = state.get(f"adjacent_{direction}_type", "UNKNOWN")
             self.tried_interactions.add((kind, direction, tile_type))
-        if destination is not None:
-            self.tried_transitions.add((current, destination, selected))
+
         self.last_decision = {
             "action": selected,
             "reason": (
-                f"Curiosity heuristic selected {selected}. {explanation} "
-                "This is a novelty-seeking strategy, not proof of learned understanding."
+                f"Frontier policy selected {selected}. {explanation} "
+                "This is a novelty-seeking heuristic, not proof of learned understanding."
             ),
         }
         self.previous_position = current
+        self.last_position = current
         self.last_action = selected
         return selected
