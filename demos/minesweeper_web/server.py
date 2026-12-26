@@ -320,7 +320,7 @@ class GameSession:
                     "reason": "No safe square or mine is logically forced by the visible board. "
                               "Deductions-only mode is enabled, so Eru stopped rather than guessing.",
                 })
-        if self.status != "lost" and self._won():
+        if self.status == "playing" and self._won():
             self.status = "won"
             self.history.append({"turn": self.moves + 1, "action": "WIN",
                                  "reason": "Every non-mine square has been revealed."})
