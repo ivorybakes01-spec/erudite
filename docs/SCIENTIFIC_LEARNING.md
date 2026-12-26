@@ -278,10 +278,22 @@ that an unmatched condition returns `UNKNOWN`.
 This is a controlled interface and generalization test, not evidence of
 general-purpose scientific intelligence. The fixture has a deliberately
 simple deterministic mechanism and a small, known set of visible properties.
-A stronger evaluation must add noisy outcomes, irrelevant and missing
-properties, changing environments, larger action spaces, and a genuinely
-interactive adapter whose legal actions and reachable states are not
-pre-scripted for the learner. The adapter execution tests also verify that a
-selected proposal is executed and recorded through the runner, and that a
-result reporting the wrong starting state is rejected without evaluating the
-proposal.
+Additional robustness cases now cover:
+
+- **Noisy outcomes:** a repeated pattern remains available, but contrary
+  observations are retained as challenge evidence. The current system does
+  not estimate a noise distribution or calculate calibrated probabilities.
+- **Missing and irrelevant properties:** compact candidates can use the
+  consistently observed relevant field without requiring a sometimes-missing
+  field or adding a constant field. This is evidence about the sampled cases,
+  not proof that omitted properties are causally irrelevant.
+- **Multiple actions:** discovery is scoped independently by environment and
+  action, preventing observations from different actions from being merged.
+- **Behavior changes:** contradictory outcomes under the same visible
+  condition preserve competing candidates and challenge both explanations.
+  The current learner detects inconsistency but does not yet infer the timing,
+  cause, or dynamics of environment drift.
+
+The adapter execution tests also verify that a selected proposal is executed
+and recorded through the runner, and that a result reporting the wrong
+starting state is rejected without evaluating the proposal.
