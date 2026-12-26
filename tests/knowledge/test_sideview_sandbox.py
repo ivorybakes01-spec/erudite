@@ -82,6 +82,21 @@ class SideViewSandboxTests(unittest.TestCase):
         self.assertEqual(before["agent_x"], str(x))
         self.assertEqual(before["agent_y"], str(y))
 
+    def test_same_relative_relation_is_recorded_at_different_world_coordinates(self):
+        world = SideViewSandbox(seed=17)
+        experiences = []
+        for x, y in ((12, 8), (31, 10)):
+            world._agent_x, world._agent_y = x, y
+            world._tiles[y][x + 1] = STONE
+            world._object_ids[y][x + 1] = world._new_object_id()
+            experiences.append(dict(world.execute_action("mine:right").state_before))
+        first, second = experiences
+        self.assertEqual(first["target_relation"], second["target_relation"])
+        self.assertEqual(first["target_relative_x"], second["target_relative_x"])
+        self.assertEqual(first["target_relative_y"], second["target_relative_y"])
+        self.assertNotEqual(first["target_x"], second["target_x"])
+        self.assertNotEqual(first["target_object_id"], second["target_object_id"])
+
     def test_rejects_actions_that_are_not_currently_legal(self):
         world = SideViewSandbox(seed=17)
         with self.assertRaisesRegex(ValueError, "not currently available"):
