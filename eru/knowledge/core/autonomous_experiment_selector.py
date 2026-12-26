@@ -98,7 +98,7 @@ class AutonomousExperimentSelector:
             for proposal in self.learning.proposals()
             if not proposal.is_evaluated
         }
-        proposals: list[ExperimentProposal] = []
+        prepared = []
         for probe in probes:
             # Multiple model abstractions may refer to the same hypothesis.
             # Collapse identical predictions, but reject a probe if one
@@ -129,6 +129,21 @@ class AutonomousExperimentSelector:
             )
             if signature in pending:
                 continue
+            prepared.append((probe, predictions, signature))
+
+        prepared.sort(
+            key=lambda item: (
+                -len(set(item[1].values())),
+                -len(item[1]),
+                item[0].action,
+                item[0].state_before,
+            )
+        )
+        if max_experiments is not None:
+            prepared = prepared[:max_experiments]
+
+        proposals: list[ExperimentProposal] = []
+        for probe, predictions, signature in prepared:
             purpose = (
                 "Distinguish competing provisional explanations. "
                 "A result matching one prediction will challenge alternatives."
