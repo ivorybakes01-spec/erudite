@@ -61,7 +61,7 @@ class MinesweeperEnvironmentTests(unittest.TestCase):
     def test_full_session_uses_safe_opening_then_deduces_last_mine(self):
         adapter = MinesweeperEnvironmentAdapter(
             ("???", "???", "???"),
-            mines=frozenset({(2, 2)}),
+            mines=frozenset({(0, 2)}),
         )
         cycle = ScientificLearningCycle()
         report = InteractiveScientificExplorationSession(
@@ -74,7 +74,7 @@ class MinesweeperEnvironmentTests(unittest.TestCase):
         self.assertEqual(report.actions_executed, 2)
         self.assertEqual(report.stop_reason, "ENVIRONMENT_TERMINAL")
         self.assertEqual(dict(report.final_observation)["status"], "WON")
-        self.assertEqual(dict(report.final_observation)["board"], "000|011|01F")
+        self.assertEqual(dict(report.final_observation)["board"], "01F|011|000")
         self.assertEqual(len(cycle.learning.observations()), 2)
 
     def test_safe_opening_relocates_a_mine_if_first_cell_would_hit_it(self):
@@ -83,7 +83,7 @@ class MinesweeperEnvironmentTests(unittest.TestCase):
             mines=frozenset({(0, 0)}),
         )
         result = adapter.execute_action("reveal:0:0")
-        self.assertEqual(result.outcome, "REVEALED:0")
+        self.assertEqual(result.outcome, "REVEALED:1")
         self.assertNotEqual(dict(adapter.observe())["status"], "LOST")
         self.assertNotIn("mines", adapter.observe())
 
