@@ -210,12 +210,15 @@ class MinesweeperExperienceLearner:
             ),
         }
 
+    def record_game_started(self) -> None:
+        """Count a newly generated learning-mode board as a game played."""
+        self.games_played += 1
+
     def record_game_result(self, status: str) -> None:
-        """Count each completed game once; stalled/error sessions are not games played."""
+        """Count terminal outcomes; stalled/error sessions are neither wins nor losses."""
         normalized = status.lower()
         if normalized not in {"won", "lost"}:
             return
-        self.games_played += 1
         if normalized == "won":
             self.games_won += 1
         else:
