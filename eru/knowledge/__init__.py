@@ -1,5 +1,14 @@
 """Canonical and graph-based knowledge representations."""
 
+from eru.knowledge.core.uncertain_decisions import (
+    DecisionOutcome,
+    UncertainAction,
+    UncertainActionAssessment,
+    UncertainDecision,
+    UncertainDecisionPolicy,
+    evaluate_uncertain_actions,
+)
+
 from eru.knowledge.core.minesweeper_reasoner import (
     MinesweeperAnalysis,
     MinesweeperConstraint,
@@ -166,6 +175,12 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "DecisionOutcome",
+    "UncertainAction",
+    "UncertainActionAssessment",
+    "UncertainDecision",
+    "UncertainDecisionPolicy",
+    "evaluate_uncertain_actions",
     "MinesweeperAnalysis",
     "MinesweeperConstraint",
     "MinesweeperDeduction",
