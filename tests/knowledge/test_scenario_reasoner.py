@@ -331,6 +331,23 @@ class ScenarioReasonerTests(unittest.TestCase):
                 for item in restored.workspace.reasoner.triples()
             )
         )
+        self.report(
+            "SR09 — Registered multi-outcome model",
+            (
+                "Mira is at the river bank.",
+                "A deterministic planning action exists for crossing.",
+                "A separately registered scenario model declares success and blocked outcomes.",
+            ),
+            "Restore Eru from a snapshot and explore the registered crossing model.",
+            "Both explicit branches are explored; the blocked result remains hypothetical.",
+            "branches="
+            + ", ".join(sorted(node.outcome or "root" for node in run.leaves))
+            + "; persisted="
+            + str(restored.scenario_actions() == (explicit_model,))
+            + "; real_BLOCKED_fact="
+            + str(any(item.predicate == "BLOCKED" for item in restored.workspace.reasoner.triples())),
+            "Explicit qualitative models override the one-outcome planning adapter without changing real knowledge.",
+        )
 
     def test_scenario_action_snapshot_rejects_unbound_outcome_variables(self) -> None:
         malformed = {
