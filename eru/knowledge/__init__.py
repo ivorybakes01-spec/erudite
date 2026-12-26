@@ -1,3 +1,9 @@
+from eru.knowledge.core.autonomous_experiment_selector import (
+    AutonomousExperimentSelector,
+    ExperimentSelectionReport,
+    SelectedExperiment,
+)
+
 from eru.knowledge.core.observation_hypothesis_generator import (
     ExcludedObservationPattern,
     ObservationHypothesisCandidate,
@@ -242,6 +248,9 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "AutonomousExperimentSelector",
+    "ExperimentSelectionReport",
+    "SelectedExperiment",
     "ExcludedObservationPattern",
     "ObservationHypothesisCandidate",
     "ObservationHypothesisGenerationReport",
