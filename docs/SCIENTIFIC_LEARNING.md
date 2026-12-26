@@ -361,3 +361,38 @@ experiments and states why the run stopped. The session does not invent
 candidate states/actions, inspect hidden environment state, estimate
 probabilities, or promote hypotheses. Its total number of executions cannot
 exceed `max_trials`.
+
+
+## Sequential interactive exploration
+
+Stateful environments need a different driver from the resettable
+`ScientificExplorationSession`. `InteractiveScientificExplorationSession`
+uses a live adapter with four operations: observe the current visible state,
+list currently legal actions, execute one action, and report whether the
+episode is terminal. It never asks the adapter to recreate an arbitrary past
+state or repeats an action against a stale observation.
+
+The session first asks the existing selector whether competing provisional
+models distinguish any currently legal action from the exact current visible
+state. If so, it executes that proposal and records its result against the
+explicit predictions. Otherwise, it uses a caller-supplied legal-action policy
+(the default is simply the first legal action), records the unpredicted
+observation, and continues from the newly observed state. The default policy
+is a transparent fallback, not an information-gain strategy or a domain
+solver. The action budget is enforced across both kinds of execution.
+
+The adapter is the trust boundary: it must not include hidden environment
+state in `observe()`, action results, or source metadata. The session checks
+that every returned transition began at the exact state it just observed and
+that any selected proposal's action is currently legal. These checks catch
+stale or inconsistent adapter responses; they cannot prove that an adapter
+has not leaked hidden information through its visible fields.
+
+This interface is suitable for an interactive Minesweeper harness, but it
+does not make the current learner a Minesweeper solver. In particular, the
+existing state-property abstractions may not generalize across boards whose
+visible cell layouts differ. The first integration should measure that
+limitation honestly, with separate training and held-out boards, before
+adding any more expressive generic abstraction. Minesweeper-specific rules
+must remain in the environment fixture or a separately evaluated solver,
+not be smuggled into this general learning driver.
