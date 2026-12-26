@@ -651,3 +651,29 @@ ordering, counterexamples, missing/non-numeric fields, plain-language
 explanations, comparison against examples where a relationship is absent, and
 environment/action isolation. A candidate association is not a causal
 explanation or proof of a universal rule.
+
+
+## Open-ended 2D object-world lab
+
+Run `python -m demos.object_world_lab` to watch a small 4x4 world with an
+agent, a movable crate, a lever, and a lamp. The world exposes its current map,
+object positions/states, and currently available actions. The adapter owns the
+transition mechanics and rejects actions that are not currently available.
+
+There is deliberately no objective, reward, score, win, loss, or terminal
+state. The demo stops only after a fixed action budget. The baseline action
+policy chooses the currently available action it has tried the fewest times;
+this is an explicit exploration baseline, not a claim that Eru has developed
+general autonomous goals or a complete action-planning capability.
+
+Every step records the visible state before the action, the selected action,
+the observed effect, and the visible state afterward. The interactive
+scientific-learning session also records the before-state/action/outcome in
+the append-only learning ledger and runs the existing observation-based
+hypothesis generator. The full transition history is retained by the adapter
+for inspection. No hidden map or hidden object state is exposed.
+
+The environment is intentionally small and deterministic so that action
+selection and state changes can be inspected. It is a first open-ended
+interaction testbed, not yet a general-purpose 2D simulator or evidence that
+the learner understands object affordances.
