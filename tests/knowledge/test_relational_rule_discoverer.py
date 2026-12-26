@@ -107,5 +107,17 @@ class RelationalRuleDiscovererTests(unittest.TestCase):
         self.assertNotIn("note", candidate.expression.required_properties)
 
 
+    def test_discovers_subtraction_when_operand_order_differs_from_property_sort_order(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"larger": "9", "smaller": "4", "difference": "5"}, "MATCH", "one")
+        self._record(learning, {"larger": "15", "smaller": "6", "difference": "9"}, "MATCH", "two")
+        report = RelationalRuleDiscoverer(learning).discover(
+            environment_id="lab", action="inspect"
+        )
+        self.assertTrue(any(
+            item.expression.text == "larger - smaller == difference"
+            and item.outcome == "MATCH" for item in report.candidates
+        ))
+
 if __name__ == "__main__":
     unittest.main()
