@@ -610,3 +610,23 @@ associations; those are candidates to test, not conclusions to trust. The next
 integration step is to expose useful numeric measurements through environment
 adapters and use the relational candidates to propose discriminating
 experiments.
+
+## Inspectable relational discovery lab
+
+Run `python -m demos.relational_rule_lab` to exercise the generic discoverer
+against two synthetic environments. The first varies numeric values and
+irrelevant noise, then includes a same-expression counterexample. The second
+contains three-property arithmetic cases. The data labels are intentionally
+generic; no Minesweeper relationship is supplied.
+
+Each candidate exposes its mathematical expression, support/challenge counts,
+and per-observation English traces showing the substituted values, whether
+the expression held, the observed outcome, and whether that observation
+supports or challenges the candidate. This is an explanation of the explicit
+evaluation trace, not hidden chain-of-thought. It is designed to let a human
+inspect exactly why a candidate was proposed.
+
+Additional automated tests cover equality generalization, arithmetic,
+ordering, counterexamples, missing/non-numeric fields, and environment/action
+isolation. A candidate association is not a causal explanation or proof of a
+universal rule.
