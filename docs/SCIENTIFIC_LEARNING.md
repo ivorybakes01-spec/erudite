@@ -701,11 +701,27 @@ strategy, a planner, or evidence that Eru understands the world. The generic
 interactive scientific session records each visible before-state, action,
 and outcome. All generated hypotheses remain provisional.
 
+The adapter now gives every generated or placed block a stable object ID
+within the current world session. Each action experience retains the acting
+player's absolute coordinates plus the target object's absolute coordinates,
+relative x/y offsets, tile type, object ID, and a named spatial relation such
+as `LEFT_OF_PLAYER` or `BELOW_PLAYER`. This makes it possible to compare the
+same relationship at different world coordinates instead of treating each
+viewport arrangement as an unrelated possibility. These fields are ordinary
+observations; they do not encode a learned rule.
+
+Grass can be mined for dirt. Digging away the block supporting the player
+causes the player to fall until supported again, and the world exposes
+individual blocks above, below, left, and right as interaction targets. The
+current physics remain deliberately simple: jumping is a one-cell upward
+impulse, and this is not yet a complete platform-physics simulation.
+
 This is an initial interaction sandbox, not a full Minecraft clone. It does
-not yet include crafting recipes, enemies, health, day/night, liquids with
-flow, equipment, or a complete platform-physics model. Those should be added
-as separate environment mechanics and tested without placing game-specific
-rules inside the generic learning/session layer.
+not yet include crafting recipes, enemies, health, day/night, flowing liquids,
+or equipment. Spatial observations and transition effects are evidence for
+the generic learning system; the environment adapter alone defines physical
+mechanics. No game-specific rule is added to the generic learning/session
+layer.
 
 
 ### Curiosity and human-play modes
