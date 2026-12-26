@@ -59,14 +59,16 @@ class MinesweeperLearningModeTests(unittest.TestCase):
         self.assertTrue(summary["hypotheses"])
 
     def test_repeated_mine_hit_pattern_is_avoided_without_flagging(self):
-        self.learner.record_transition(self.state, self.action, "MINE_HIT")
-        self.learner.record_transition(self.state, self.action, "MINE_HIT")
+        state = {"board": "?????|?????|??1??|?????|?????"}
+        risky = "reveal:1:1"
+        self.learner.record_transition(state, risky, "MINE_HIT")
+        self.learner.record_transition(state, risky, "MINE_HIT")
 
         action, decision = self.learner.choose_action(
-            self.state, (self.action, "reveal:0:1"), random.Random(1)
+            state, (risky, "reveal:0:0"), random.Random(1)
         )
 
-        self.assertEqual(action, "reveal:0:1")
+        self.assertEqual(action, "reveal:0:0")
         self.assertEqual(decision["history_action"], "LEARNING_EXPLORATION")
         self.assertNotEqual(action.split(":")[0], "flag")
 
