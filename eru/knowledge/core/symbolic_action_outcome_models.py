@@ -142,10 +142,40 @@ class SymbolicActionOutcomeModeler:
                         if len(matched) < 2:
                             continue
                         outcomes = {item.outcome for item in matched}
+                        candidate_values = dict(zip(keys, values))
+                        condition = tuple(zip(keys, values))
+                        context = self._context(action, condition)
+
+                        # A previously proposed conditional model must receive
+                        # challenge evidence when later matching trials disagree.
+                        # Keep the outcome in the interpretation so alternatives
+                        # remain distinct hypotheses within the same condition.
+                        for observed_outcome in sorted(outcomes):
+                            statement_prefix = (
+                                f"When action {action!r} is performed with state "
+                                f"conditions {dict(condition)!r}, the observed outcome "
+                                f"is {observed_outcome!r}"
+                            )
+                            existing = next((
+                                h for h in self.learning.hypotheses.all()
+                                if h.target_kind == "ENVIRONMENT_MODEL"
+                                and h.target_id == environment
+                                and h.context == context
+                                and h.interpretation.startswith(statement_prefix)
+                            ), None)
+                            if existing is not None and existing.status not in {
+                                HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
+                            }:
+                                for item in matched:
+                                    self.learning.hypotheses.attach_evidence(
+                                        existing.id,
+                                        f"observation:{item.id}",
+                                        supports=item.outcome == observed_outcome,
+                                    )
+
                         if len(outcomes) != 1:
                             continue
                         outcome = next(iter(outcomes))
-                        candidate_values = dict(zip(keys, values))
                         if any(
                             len(old_keys) < len(keys)
                             and old_outcome == outcome
@@ -159,21 +189,22 @@ class SymbolicActionOutcomeModeler:
                         if all(len(dict(item.state_before)) == size for item in matched):
                             continue
                         accepted.append((keys, values, outcome))
-                        condition = tuple(zip(keys, values))
-                        context = self._context(action, condition)
-                        statement = (
+                        statement_prefix = (
                             f"When action {action!r} is performed with state "
                             f"conditions {dict(condition)!r}, the observed outcome "
-                            f"is {outcome!r} across {len(matched)} matching trials."
+                            f"is {outcome!r}"
                         )
                         hypothesis = next((
                             h for h in self.learning.hypotheses.all()
                             if h.target_kind == "ENVIRONMENT_MODEL"
                             and h.target_id == environment
                             and h.context == context
-                            and h.interpretation == statement
+                            and h.interpretation.startswith(statement_prefix)
                         ), None)
                         if hypothesis is None:
+                            statement = statement_prefix + (
+                                f" across {len(matched)} matching trials."
+                            )
                             hypothesis = self.learning.propose_hypothesis(
                                 environment, statement, context=context
                             )
@@ -181,7 +212,7 @@ class SymbolicActionOutcomeModeler:
                                 self.learning.hypotheses.attach_evidence(
                                     hypothesis.id,
                                     f"observation:{item.id}",
-                                    supports=True,
+                                    supports=item.outcome == outcome,
                                 )
                             hypothesis = self.learning.hypothesis(hypothesis.id)
                         if hypothesis.status not in {
