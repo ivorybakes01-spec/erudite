@@ -713,11 +713,14 @@ rules inside the generic learning/session layer.
 The browser lab has two ways to interact with the same world and learning
 ledger:
 
-- **Curiosity mode:** Eru uses an inspectable novelty-seeking baseline. It
-  prefers a visible interaction it has not tried, then an unvisited position,
-  and avoids immediately reversing direction. The generic interactive session
-  still records the before-state, action, and observed outcome. This policy is
-  a bounded exploration heuristic, not an intrinsic drive or evidence of
+- **Curiosity mode:** the generic interactive session first checks
+  whether its provisional explanations disagree about the result of any
+  currently legal action. If so, it can choose that action as a
+  discriminating experiment. Otherwise, Eru uses an inspectable novelty
+  heuristic: prefer a visible interaction it has not tried, then an unvisited
+  position, and avoid immediately reversing direction. Both paths record the
+  before-state, action, and observed outcome. This is bounded, explicit
+  information-seeking behavior, not an intrinsic drive or evidence of
   understanding.
 - **You play · Eru watches:** the human selects legal actions through the
   browser. The server executes them through the same environment adapter and
