@@ -24,7 +24,7 @@ from eru.knowledge.core.semantic_core import (
     Scope,
     SemanticCore,
 )
-from eru.knowledge.core.planning import PlanOption, PlannedStep, PlanningPattern
+from eru.knowledge.core.planning import PlanOption, PlanResult, PlannedStep, PlanningPattern
 from eru.runtime.cbit_abduction import parse_abduction_rule
 from eru.runtime.cbit_conversation import parse_cbit_tuple
 from eru.runtime.cbit_planning import parse_action_schema, parse_goal
@@ -214,9 +214,20 @@ class ReasoningScenarioTests(unittest.TestCase):
             ),
             total_cost=2.0,
         )
-        supplied_options = (fast, safe)
+        # The public interface accepts a PlanResult: one primary plan plus
+        # explicitly supplied alternatives. This bypasses search while keeping
+        # the evaluator's real input contract intact.
+        supplied_result = PlanResult(
+            goal="(MIRA AT DESTINATION)",
+            context=None,
+            found=True,
+            steps=fast.steps,
+            explored_states=0,
+            total_cost=fast.total_cost,
+            alternatives=(safe,),
+        )
         decision = DeveloperInterface().evaluate_decisions(
-            supplied_options,
+            supplied_result,
             action_risks={
                 "fast-route": 0.9,
                 "prepare-route": 0.0,
