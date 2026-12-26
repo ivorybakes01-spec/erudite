@@ -20,6 +20,7 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         game = GameSession.create(16, 16, 40, seed=123)
         state = game.public_state()
         self.assertNotIn("mines", state)
+        self.assertNotIn("seed", state)
         self.assertNotIn("mines", state["history"][0])
         start = tuple(state["history"][0]["cell"])
         self.assertEqual(game._count(start), 0)
