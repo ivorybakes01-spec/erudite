@@ -59,20 +59,42 @@ class MinesweeperExperienceLearner:
         if rows[row][col] != "?":
             raise ValueError("reveal target must currently be hidden")
 
+        height, width = len(rows), len(rows[0])
         features: dict[str, str] = {
+            "board_height": str(height),
+            "board_width": str(width),
+            "board_hidden_count": str(sum(cell == "?" for line in rows for cell in line)),
+            "board_flag_count": str(sum(cell == "F" for line in rows for cell in line)),
+            "board_revealed_count": str(sum(cell.isdigit() for line in rows for cell in line)),
             "target_edge_count": str(
                 8 - sum(1 for _ in cls._neighbors(rows, row, col))
             ),
+            "target_position": (
+                "corner" if row in {0, height - 1} and col in {0, width - 1}
+                else "edge" if row in {0, height - 1} or col in {0, width - 1}
+                else "interior"
+            ),
         }
-        symbol_counts = {"hidden": 0, "flag": 0, "clue": 0, "edge": 0}
-        clue_context_counts: dict[str, int] = {}
-        for nr, nc in cls._neighbors(rows, row, col):
+        symbol_counts = {"hidden": 0, "flag": 0, "clue": 0}
+        directions = (
+            ("NW", -1, -1), ("N", -1, 0), ("NE", -1, 1),
+            ("W", 0, -1),                    ("E", 0, 1),
+            ("SW", 1, -1),  ("S", 1, 0), ("SE", 1, 1),
+        )
+        for direction, row_delta, col_delta in directions:
+            nr, nc = row + row_delta, col + col_delta
+            if not (0 <= nr < height and 0 <= nc < width):
+                features[f"neighbor_{direction}"] = "EDGE"
+                continue
             value = rows[nr][nc]
             if value == "?":
+                features[f"neighbor_{direction}"] = "HIDDEN"
                 symbol_counts["hidden"] += 1
             elif value == "F":
+                features[f"neighbor_{direction}"] = "FLAG"
                 symbol_counts["flag"] += 1
             else:
+                features[f"neighbor_{direction}"] = f"CLUE_{value}"
                 symbol_counts["clue"] += 1
                 hidden_around_clue = sum(
                     rows[ar][ac] == "?"
@@ -82,16 +104,18 @@ class MinesweeperExperienceLearner:
                     rows[ar][ac] == "F"
                     for ar, ac in cls._neighbors(rows, nr, nc)
                 )
-                token = f"clue_{value}_hidden_{hidden_around_clue}_flags_{flags_around_clue}"
-                clue_context_counts[token] = clue_context_counts.get(token, 0) + 1
+                revealed_around_clue = sum(
+                    rows[ar][ac].isdigit()
+                    for ar, ac in cls._neighbors(rows, nr, nc)
+                )
+                # Keep the clue's position as well as its visible local context.
+                features[f"nearby_clue_{direction}_value"] = value
+                features[f"nearby_clue_{direction}_hidden"] = str(hidden_around_clue)
+                features[f"nearby_clue_{direction}_flags"] = str(flags_around_clue)
+                features[f"nearby_clue_{direction}_revealed"] = str(revealed_around_clue)
 
         for key, value in symbol_counts.items():
-            if value > 0:
-                features[f"adjacent_{key}_count"] = str(value)
-        if features.get("target_edge_count") == "0":
-            features.pop("target_edge_count")
-        for token, count in clue_context_counts.items():
-            features[f"nearby_{token}"] = str(count)
+            features[f"adjacent_{key}_count"] = str(value)
         return features
 
     def record_transition(
