@@ -8,6 +8,7 @@ never treated as proofs or used to flag cells.
 """
 from __future__ import annotations
 
+import json
 import random
 from typing import Mapping
 
@@ -76,6 +77,7 @@ class MinesweeperExperienceLearner:
             ),
         }
         symbol_counts = {"hidden": 0, "flag": 0, "clue": 0}
+        clue_context: dict[str, dict[str, str]] = {}
         directions = (
             ("NW", -1, -1), ("N", -1, 0), ("NE", -1, 1),
             ("W", 0, -1),                    ("E", 0, 1),
@@ -108,14 +110,20 @@ class MinesweeperExperienceLearner:
                     rows[ar][ac].isdigit()
                     for ar, ac in cls._neighbors(rows, nr, nc)
                 )
-                # Keep the clue's position as well as its visible local context.
-                features[f"nearby_clue_{direction}_value"] = value
-                features[f"nearby_clue_{direction}_hidden"] = str(hidden_around_clue)
-                features[f"nearby_clue_{direction}_flags"] = str(flags_around_clue)
-                features[f"nearby_clue_{direction}_revealed"] = str(revealed_around_clue)
+                # Keep directional clue context together as one bounded feature.
+                clue_context[direction] = {
+                    "value": value,
+                    "hidden": str(hidden_around_clue),
+                    "flags": str(flags_around_clue),
+                    "revealed": str(revealed_around_clue),
+                }
 
         for key, value in symbol_counts.items():
             features[f"adjacent_{key}_count"] = str(value)
+        if clue_context:
+            features["nearby_clue_context"] = json.dumps(
+                clue_context, sort_keys=True, separators=(",", ":")
+            )
         return features
 
     def record_transition(
