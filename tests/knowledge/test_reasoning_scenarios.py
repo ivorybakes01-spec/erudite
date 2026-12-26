@@ -24,7 +24,7 @@ from eru.knowledge.core.semantic_core import (
     Scope,
     SemanticCore,
 )
-from eru.knowledge.core.planning import PlanningPattern
+from eru.knowledge.core.planning import PlanOption, PlannedStep, PlanningPattern
 from eru.runtime.cbit_abduction import parse_abduction_rule
 from eru.runtime.cbit_conversation import parse_cbit_tuple
 from eru.runtime.cbit_planning import parse_action_schema, parse_goal
@@ -185,31 +185,38 @@ class ReasoningScenarioTests(unittest.TestCase):
         self.assertEqual(result.stop_reason, "no_plan")
 
     def test_decision_reasoning_can_prefer_a_safer_longer_plan(self) -> None:
-        """Compare two plans using explicitly supplied costs and risk assessments."""
-        api = DeveloperInterface()
-        api.assert_cbit(
-            parse_cbit_tuple("(MIRA HAS_KEY IRON_KEY)"),
-            source="scenario:inventory",
+        """Give the evaluator two valid plans directly; isolate decision scoring from search."""
+        fast = PlanOption(
+            (
+                PlannedStep(
+                    "fast-route",
+                    (),
+                    ("(MIRA AT DESTINATION)",),
+                    cost=1.0,
+                ),
+            ),
+            total_cost=1.0,
         )
-        api.register_action(parse_action_schema(
-            "fast-route COST=1 (?PERSON HAS_KEY IRON_KEY) => "
-            "(?PERSON AT DESTINATION)"
-        ))
-        api.register_action(parse_action_schema(
-            "prepare-route COST=1 (?PERSON HAS_KEY IRON_KEY) => "
-            "(?PERSON ROUTE_READY TRUE)"
-        ))
-        api.register_action(parse_action_schema(
-            "finish-safe-route COST=1 (?PERSON ROUTE_READY TRUE) => "
-            "(?PERSON AT DESTINATION)"
-        ))
-        goal = PlanningPattern(
-            "AT",
-            (("SUBJECT", "MIRA"), ("OBJECT", "DESTINATION")),
+        safe = PlanOption(
+            (
+                PlannedStep(
+                    "prepare-route",
+                    (),
+                    ("(MIRA ROUTE_READY TRUE)",),
+                    cost=1.0,
+                ),
+                PlannedStep(
+                    "finish-safe-route",
+                    (),
+                    ("(MIRA AT DESTINATION)",),
+                    cost=1.0,
+                ),
+            ),
+            total_cost=2.0,
         )
-        plans = api.plan(goal, max_plans=2)
-        decision = api.evaluate_decisions(
-            plans,
+        supplied_options = (fast, safe)
+        decision = DeveloperInterface().evaluate_decisions(
+            supplied_options,
             action_risks={
                 "fast-route": 0.9,
                 "prepare-route": 0.0,
@@ -224,19 +231,36 @@ class ReasoningScenarioTests(unittest.TestCase):
             if decision.selected is None
             else " -> ".join(step.action for step in decision.selected.plan.steps)
         )
+        score_report = "; ".join(
+            f"{' -> '.join(step.action for step in item.plan.steps)} "
+            f"(cost={item.plan.total_cost}, risk={item.risk_score}, "
+            f"weighted score={item.weighted_score})"
+            for item in decision.options
+        )
         self.report(
             "P04 — Cost versus risk",
             (
-                "Mira has the iron key.",
-                "Fast route: one action, cost 1, explicitly assessed risk 0.9.",
-                "Safe route: two actions, total cost 2, each explicitly assessed risk 0.0.",
+                "The evaluator is directly given TWO already-valid plans; planner search is not involved.",
+                "Fast route: one action, total cost 1, explicitly assessed risk 0.9.",
+                "Safe route: two actions, total cost 2, explicitly assessed risk 0.0.",
                 "Decision weights: cost 1, risk 2.",
+                "Expected scores: fast=1+(2*0.9)=2.8; safe=2+(2*0)=2.0.",
             ),
-            "Select a plan using the supplied cost and risk assessments.",
+            "Select the plan with the lower weighted score.",
             "prepare-route -> finish-safe-route",
-            actual,
-            "If the fast route is selected despite the declared weights and risks, "
-            "that is a decision-evaluation failure, not missing information.",
+            f"Selected: {actual}. All scores: {score_report}.",
+            "Both alternatives are explicitly supplied, so a wrong selection or "
+            "incorrect score is a decision-evaluation failure, not missing information "
+            "or planner pruning.",
+        )
+        self.assertEqual(len(decision.options), 2, "Both alternatives must reach the evaluator.")
+        self.assertAlmostEqual(
+            next(item.weighted_score for item in decision.options if item.plan == fast),
+            2.8,
+        )
+        self.assertAlmostEqual(
+            next(item.weighted_score for item in decision.options if item.plan == safe),
+            2.0,
         )
         self.assertIsNotNone(decision.selected)
         self.assertEqual(
