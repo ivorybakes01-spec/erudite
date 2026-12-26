@@ -109,9 +109,11 @@ class SymbolicActionOutcomeModeler:
                     and h.interpretation.startswith(statement_prefix)
                 ), None)
                 matching = [item for item in state_items if item.outcome == observed_outcome]
-                if hypothesis is not None and hypothesis.status not in {
-                    HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
-                }:
+                if hypothesis is not None:
+                    if hypothesis.status in {
+                        HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
+                    }:
+                        continue
                     for item in state_items:
                         self.learning.hypotheses.attach_evidence(
                             hypothesis.id,
