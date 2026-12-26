@@ -63,6 +63,23 @@ class VisibleOnlyAdapter:
         outcome = self._environment.execute(action)
         return state_before, outcome
 
+    def execute_trial(
+        self, state_before: dict[str, str], action: str
+    ) -> EnvironmentExperimentResult:
+        if action not in self.available_actions():
+            raise ValueError("action is not available")
+        self._environment.reset(state_before)
+        actual_state = self._environment.observe()
+        if actual_state != state_before:
+            raise ValueError("requested state is not reachable")
+        outcome = self._environment.execute(action)
+        return EnvironmentExperimentResult(
+            environment_id=self.environment_id,
+            state_before=actual_state,
+            outcome=outcome,
+            source="opaque-adapter:initial-trial",
+        )
+
     def execute_experiment(
         self, proposal: ExperimentProposal
     ) -> EnvironmentExperimentResult:
