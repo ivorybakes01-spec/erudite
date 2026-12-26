@@ -47,6 +47,12 @@ from eru.knowledge.core.planning_decisions import (
     evaluate_plan_risk,
     plan_agenda,
 )
+from eru.knowledge.core.uncertain_decisions import (
+    UncertainAction,
+    UncertainDecision,
+    UncertainDecisionPolicy,
+    evaluate_uncertain_actions as compare_uncertain_actions,
+)
 from eru.knowledge.core.quantity_units import unit_definition
 from eru.knowledge.core.quantitative_reasoning import (
     QuantityComparison,
@@ -943,6 +949,15 @@ class DeveloperInterface:
             evaluate_plan_risk(plan, action_risks=action_risks)
             for plan in plans
         )
+
+    def decide_under_uncertainty(
+        self,
+        actions: tuple[UncertainAction, ...],
+        *,
+        policy: UncertainDecisionPolicy = UncertainDecisionPolicy(),
+    ) -> UncertainDecision:
+        """Choose among uncertain actions without changing knowledge state."""
+        return compare_uncertain_actions(actions, policy=policy)
 
     def evaluate_decisions(
         self,
