@@ -89,6 +89,17 @@ class EvidenceLifecycleTests(unittest.TestCase):
         self.assertEqual(self.core.evidences(), before)
         self.assertEqual(len(self.core.evidence_lifecycle_events()), 1)
 
+    def test_invalid_correction_does_not_create_replacement_or_lifecycle_event(self):
+        original = self.add_support()
+        with self.assertRaises(ValueError):
+            self.core.correct_evidence(
+                original.id, stance=EvidenceStance.SUPPORTS, source="Source",
+                confidence=0.5, actor="Source", reason="",
+            )
+        self.assertEqual(self.core.evidences(), (original,))
+        self.assertTrue(self.core.is_evidence_active(original.id))
+        self.assertEqual(self.core.evidence_lifecycle_events(), ())
+
     def test_retracted_evidence_invalidates_dependent_typed_records(self):
         evidence = self.add_support()
         self.core.record_quantity_measurement(self.claim.id, evidence.id, 4, "items")
@@ -110,6 +121,11 @@ class EvidenceLifecycleTests(unittest.TestCase):
 
     def test_snapshot_round_trip_preserves_lifecycle_and_active_assessment(self):
         evidence = self.add_support()
+        self.core.record_quantity_measurement(self.claim.id, evidence.id, 4, "items")
+        self.core.record_spatial_position(
+            self.claim.id, evidence.id, frame="world",
+            coordinates=(1, 2), unit="m",
+        )
         self.core.retract_evidence(evidence.id, actor="Source", reason="Withdrawn.")
         snapshot = self.core.to_dict()
         restored = SemanticCore.from_dict(snapshot)
@@ -118,6 +134,8 @@ class EvidenceLifecycleTests(unittest.TestCase):
         self.assertEqual(restored.evidence_lifecycle_events(), self.core.evidence_lifecycle_events())
         self.assertFalse(restored.is_evidence_active(evidence.id))
         self.assertEqual(restored.assessment_for(self.claim.id), self.core.assessment_for(self.claim.id))
+        self.assertEqual(restored.quantity_measurements_for(self.claim.id), ())
+        self.assertEqual(restored.spatial_positions_for(self.claim.id), ())
         self.assertEqual(snapshot["format_version"], 10)
 
     def test_correction_history_survives_snapshot_round_trip(self):
