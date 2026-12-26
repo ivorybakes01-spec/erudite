@@ -24,6 +24,18 @@ class MinesweeperLearningModeTests(unittest.TestCase):
         }
         self.action = "reveal:0:0"
 
+    def test_completed_game_counters_count_wins_and_losses_but_not_abstentions(self):
+        self.learner.record_game_result("won")
+        self.learner.record_game_result("lost")
+        self.learner.record_game_result("stalled")
+        self.learner.record_game_result("error")
+
+        summary = self.learner.public_summary()
+
+        self.assertEqual(summary["games_played"], 2)
+        self.assertEqual(summary["games_won"], 1)
+        self.assertEqual(summary["games_lost"], 1)
+
     def test_learning_policy_explores_without_calling_domain_solver(self):
         policy = MinesweeperLabActionPolicy(
             decision_mode="learn",
