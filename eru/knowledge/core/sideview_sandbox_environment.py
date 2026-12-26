@@ -279,7 +279,7 @@ class CuriosityPolicy:
             elif action in {"jump", "drop"}:
                 target = (x, y - 1 if action == "jump" else y + 1)
                 visited = target in self.visited_positions
-                score = (1 if not visited else 4, 0, action)
+                score = (2 if not visited else 4, 0, action)
                 explanation = (
                     f"Explore unvisited vertical position {target}."
                     if not visited else f"Vertical position {target} has already been visited."
