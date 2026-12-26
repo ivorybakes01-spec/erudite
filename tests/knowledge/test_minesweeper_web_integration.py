@@ -1,0 +1,63 @@
+import unittest
+
+from demos.minesweeper_web.server import (
+    GameSession,
+    MinesweeperLabActionPolicy,
+)
+from eru.knowledge.core.interactive_scientific_exploration import (
+    InteractiveScientificExplorationSession,
+)
+from eru.knowledge.core.minesweeper_environment import MinesweeperEnvironmentAdapter
+
+
+class MinesweeperWebIntegrationTests(unittest.TestCase):
+    @staticmethod
+    def make_session(rows, mines, *, decision_mode="deductions"):
+        game = GameSession(
+            width=len(rows[0]),
+            height=len(rows),
+            mine_count=len(mines),
+            seed=7,
+            decision_mode=decision_mode,
+            visible=[list(row) for row in rows],
+            mines=set(mines),
+            status="playing",
+        )
+        game.adapter = MinesweeperEnvironmentAdapter(
+            game.view(), game.mines, first_reveal_safe=False
+        )
+        game.action_policy = MinesweeperLabActionPolicy(game)
+        game.interactive_session = InteractiveScientificExplorationSession(
+            game.learning_cycle,
+            game.adapter,
+            action_policy=game.action_policy,
+            use_discriminating_experiments=False,
+        )
+        return game
+
+    def test_web_step_runs_through_generic_session_and_records_observation(self):
+        game = self.make_session(
+            ("1?1", "111", "00?"),
+            {(0, 1)},
+        )
+
+        state = game.step()
+
+        self.assertEqual(state["status"], "won")
+        self.assertEqual(state["visible"], ("1?1", "111", "000"))
+        self.assertEqual(len(game.learning_cycle.learning.observations()), 1)
+        self.assertEqual(game.history[0]["action"], "REVEAL")
+        self.assertEqual(game.history[0]["outcome"], "REVEALED:0")
+
+    def test_deductions_only_web_mode_abstains_without_recording_a_move(self):
+        game = self.make_session(("1??",), {(0, 1)})
+
+        state = game.step()
+
+        self.assertEqual(state["status"], "stalled")
+        self.assertEqual(len(game.learning_cycle.learning.observations()), 0)
+        self.assertEqual(game.history[-1]["action"], "ABSTAIN")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
