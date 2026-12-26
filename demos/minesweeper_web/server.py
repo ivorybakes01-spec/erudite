@@ -70,7 +70,7 @@ class GameSession:
         game.history.append({
             "turn": 0, "action": "INITIAL REVEAL",
             "cell": list(safe_start),
-            "reason": "The game engine opened the configured first square safely. "
+            "reason": "The game engine opened the configured first square with zero adjacent mines. "
                       "Eru receives only the resulting visible clue.",
         })
         return game
