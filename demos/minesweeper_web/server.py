@@ -21,6 +21,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eru.knowledge.core.minesweeper_reasoner import MinesweeperReasoner
+from demos.minesweeper_web.learning import (
+    MinesweeperExperienceLearner,
+    SHARED_MINESWEEPER_LEARNER,
+)
 from eru.knowledge.core.minesweeper_environment import MinesweeperEnvironmentAdapter
 from eru.knowledge.core.interactive_scientific_exploration import InteractiveScientificExplorationSession
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
@@ -52,6 +56,7 @@ class MinesweeperLabActionPolicy:
         risk_estimator: MinesweeperRiskEstimator,
         lookahead_analyzer: MinesweeperLookahead,
         guess_rng: random.Random,
+        learning_memory: MinesweeperExperienceLearner | None = None,
     ) -> None:
         self.decision_mode = decision_mode
         self.max_risk = max_risk
@@ -60,12 +65,20 @@ class MinesweeperLabActionPolicy:
         self.risk_estimator = risk_estimator
         self.lookahead_analyzer = lookahead_analyzer
         self.guess_rng = guess_rng
+        self.learning_memory = learning_memory or SHARED_MINESWEEPER_LEARNER
         self.last_decision: dict[str, Any] = {}
 
     def __call__(self, state: dict[str, str], legal_actions: tuple[str, ...]) -> str | None:
+        self.last_decision = {}
+        if self.decision_mode == "learn":
+            action, decision = self.learning_memory.choose_action(
+                state, legal_actions, self.guess_rng
+            )
+            self.last_decision = decision
+            return action
+
         rows = tuple(state["board"].split("|"))
         analysis = self.reasoner.analyze(rows)
-        self.last_decision = {}
 
         if analysis.contradiction:
             self.last_decision = {
@@ -276,7 +289,7 @@ class GameSession:
             raise ValueError("Board width must be 5–30 and height 5–24.")
         if not (1 <= mine_count <= width * height - 9):
             raise ValueError("Mine count must leave at least nine safe cells.")
-        if decision_mode not in {"deductions", "risk", "lookahead"}:
+        if decision_mode not in {"deductions", "risk", "lookahead", "learn"}:
             raise ValueError("Decision mode must be deductions, risk, or lookahead.")
         if tie_breaker not in {"abstain", "stable_id"}:
             raise ValueError("Tie-breaker must be abstain or stable_id.")
@@ -346,6 +359,7 @@ class GameSession:
             risk_estimator=game.risk_estimator,
             lookahead_analyzer=game.lookahead_analyzer,
             guess_rng=game.guess_rng,
+            learning_memory=SHARED_MINESWEEPER_LEARNER,
         )
         game.interactive_session = InteractiveScientificExplorationSession(
             game.learning_cycle,
@@ -367,7 +381,11 @@ class GameSession:
         return tuple("".join(row) for row in self.visible)
 
     def public_state(self) -> dict[str, Any]:
-        analysis = self.reasoner.analyze(self.view()) if self.status == "playing" else None
+        analysis = (
+            self.reasoner.analyze(self.view())
+            if self.status == "playing" and self.decision_mode != "learn"
+            else None
+        )
         risk_analysis = None
         lookahead_analysis = None
         if (
@@ -390,6 +408,8 @@ class GameSession:
             "tie_breaker": self.tie_breaker,
             "visible": self.view(),
             "history": self.history[-100:],
+            "learning": SHARED_MINESWEEPER_LEARNER.public_summary()
+            if self.decision_mode == "learn" else None,
             "analysis": None if analysis is None else {
                 "safe": [list(cell) for cell in analysis.safe_cells],
                 "mines": [list(cell) for cell in analysis.mine_cells],
@@ -473,6 +493,10 @@ class GameSession:
         if report.actions_executed:
             observation = report.cycle_reports[-1].observation
             action = decision.get("action", "ACTION")
+            if self.decision_mode == "learn":
+                SHARED_MINESWEEPER_LEARNER.record_transition(
+                    dict(observation.state_before), action, observation.outcome
+                )
             cell = decision.get("cell")
             outcome = observation.outcome
             entry = {
@@ -490,6 +514,10 @@ class GameSession:
                 "scenario_branch_count",
                 "choice_basis",
                 "evidence",
+                "learning_basis",
+                "learned_hypothesis",
+                "learned_support",
+                "learned_condition",
             ):
                 if key in decision:
                     entry[key] = decision[key]
@@ -499,6 +527,8 @@ class GameSession:
                     self.visible[cell[0]][cell[1]] = "*"
                 hit_actions = {
                     "UNINFORMED_GUESS": "UNINFORMED_GUESS_HIT",
+                    "LEARNED_PREDICTION": "LEARNED_PREDICTION_HIT",
+                    "LEARNING_EXPLORATION": "LEARNING_EXPLORATION_HIT",
                     "LOOKAHEAD_GUESS": "LOOKAHEAD_GUESS_HIT",
                     "GUESS": "GUESS_HIT",
                 }
@@ -507,6 +537,8 @@ class GameSession:
             else:
                 reveal_actions = {
                     "UNINFORMED_GUESS": "UNINFORMED_GUESS_REVEAL",
+                    "LEARNED_PREDICTION": "LEARNED_PREDICTION_REVEAL",
+                    "LEARNING_EXPLORATION": "LEARNING_EXPLORATION_REVEAL",
                     "LOOKAHEAD_GUESS": "LOOKAHEAD_GUESS_REVEAL",
                     "GUESS": "GUESS_REVEAL",
                 }
