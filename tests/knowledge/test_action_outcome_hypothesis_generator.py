@@ -51,6 +51,18 @@ class ActionOutcomeHypothesisGeneratorTests(unittest.TestCase):
         self.assertEqual(light_pattern.hypothesis.status, HypothesisStatus.CHALLENGED)
         self.assertTrue(any(item.observed_outcome == "no_change" for item in report.excluded_groups))
 
+        print("\\nACTION OUTCOME HYPOTHESIS REPORT AH01")
+        print("GIVEN: The same starting state (switch=off) and action (press) were")
+        print("       recorded three times: light_on, light_on, then no_change.")
+        print("EXPECTED: Two matching outcomes create a provisional pattern; the")
+        print("          contrary outcome challenges it rather than being ignored.")
+        print(f"ACTUAL: {len(light_pattern.supporting_observation_ids)} supporting")
+        print(f"        observation(s), {len(light_pattern.challenging_observation_ids)}")
+        print(f"        challenging observation(s); status={light_pattern.hypothesis.status.value}.")
+        print("ALSO: The one-off no_change outcome is reported as insufficiently")
+        print("      repeated to create its own hypothesis.")
+        print("RESULT: PASS\\n")
+
     def test_different_starting_states_are_not_merged(self):
         learning = ScientificLearningSystem()
         self._record(learning, {"switch": "off"}, "press", "light_on", "trial-1")
