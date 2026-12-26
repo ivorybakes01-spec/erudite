@@ -23,6 +23,7 @@ if str(ROOT) not in sys.path:
 from eru.knowledge.core.minesweeper_reasoner import MinesweeperReasoner
 from eru.knowledge.core.minesweeper_uncertainty import MinesweeperRiskEstimator
 from eru.knowledge.core.uncertain_decisions import (
+    DecisionContext,
     DecisionOutcome,
     UncertainAction,
     UncertainDecisionPolicy,
@@ -42,6 +43,7 @@ class GameSession:
     first_mode: str = "center"
     first_cell: tuple[int, int] | None = None
     decision_mode: str = "deductions"
+    decision_context: DecisionContext = DecisionContext.GAME
     max_risk: float = 1.0
     tie_breaker: str = "stable_id"
     risk_estimator: MinesweeperRiskEstimator = field(default_factory=MinesweeperRiskEstimator)
@@ -51,6 +53,7 @@ class GameSession:
     moves: int = 0
     reasoner: MinesweeperReasoner = field(default_factory=MinesweeperReasoner)
     history: list[dict[str, Any]] = field(default_factory=list)
+    guess_rng: random.Random = field(default_factory=random.Random, repr=False)
 
     @classmethod
     def create(cls, width: int, height: int, mine_count: int,
@@ -85,7 +88,8 @@ class GameSession:
             width=width, height=height, mine_count=mine_count, seed=seed,
             first_mode=first_mode, first_cell=first_cell,
             decision_mode=decision_mode, max_risk=float(max_risk),
-            tie_breaker=tie_breaker,
+            tie_breaker=tie_breaker, decision_context=DecisionContext.GAME,
+            guess_rng=random.Random(seed ^ 0x455255),
         )
         game.visible = [["?" for _ in range(width)] for _ in range(height)]
         rng = random.Random(seed)
@@ -173,7 +177,8 @@ class GameSession:
             "width": self.width, "height": self.height,
             "mine_count": self.mine_count,
             "status": self.status, "moves": self.moves,
-            "decision_mode": self.decision_mode, "max_risk": self.max_risk,
+            "decision_mode": self.decision_mode, "decision_context": self.decision_context.value,
+            "max_risk": self.max_risk,
             "tie_breaker": self.tie_breaker,
             "visible": self.view(),
             "history": self.history[-100:],
@@ -257,12 +262,46 @@ class GameSession:
                                   + risk_analysis.contradiction,
                     })
                 elif risk_analysis.unsupported_reason or not risk_analysis.estimates:
-                    self.status = "stalled"
                     reason = risk_analysis.unsupported_reason or "No risk estimates are available."
-                    self.history.append({
-                        "turn": self.moves + 1, "action": "ABSTAIN",
-                        "reason": reason + " Eru did not invent a probability estimate.",
-                    })
+                    hidden_cells = [
+                        (r, c)
+                        for r in range(self.height)
+                        for c in range(self.width)
+                        if self.visible[r][c] == "?"
+                    ]
+                    if self.decision_context.permits_uninformed_choice and hidden_cells:
+                        # The game context explicitly permits exploration even
+                        # when no defensible probability model is available.
+                        # Selection is reproducible from the game seed, but is
+                        # not represented as a risk estimate or deduction.
+                        cell = self.guess_rng.choice(hidden_cells)
+                        row, col = cell
+                        self.moves += 1
+                        if cell in self.mines:
+                            self.visible[row][col] = "*"
+                            self.status = "lost"
+                            action = "UNINFORMED_GUESS_HIT"
+                            result_text = "The uninformed game guess hit a mine."
+                        else:
+                            self._reveal(cell)
+                            action = "UNINFORMED_GUESS_REVEAL"
+                            result_text = "The uninformed game guess revealed a safe square."
+                        self.history.append({
+                            "turn": self.moves, "action": action, "cell": [row, col],
+                            "choice_basis": (
+                                "No usable risk estimate was available. The GAME context "
+                                "permits exploration, so Eru selected uniformly from the "
+                                "currently hidden cells. No probability estimate or safety "
+                                "claim is asserted."
+                            ),
+                            "reason": reason + " " + result_text,
+                        })
+                    else:
+                        self.status = "stalled"
+                        self.history.append({
+                            "turn": self.moves + 1, "action": "ABSTAIN",
+                            "reason": reason + " The current decision context does not permit an uninformed choice.",
+                        })
                 elif any(item.mine_probability == 0.0 for item in risk_analysis.estimates):
                     estimate = next(
                         item for item in risk_analysis.estimates
