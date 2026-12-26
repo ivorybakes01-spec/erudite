@@ -261,6 +261,149 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
         self.assertFalse(cycle.learning.proposals()[0].is_evaluated)
         self.assertEqual(cycle.learning.observations(), ())
 
+
+    def _record_trials(self, cycle, environment_id, trials):
+        for index, (state, action, outcome) in enumerate(trials):
+            cycle.learning.record_observation(
+                environment_id,
+                state,
+                action,
+                outcome,
+                source=f"robustness-trial-{index}",
+            )
+
+    def test_noise_is_retained_as_challenge_not_silently_discarded(self):
+        cycle = ScientificLearningCycle(minimum_support=2)
+        trials = [
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "silent"),
+        ]
+        self._record_trials(cycle, "noise-lab", trials)
+
+        report = cycle.generator.generate(
+            environment_id="noise-lab", action="sample"
+        )
+        candidate = next(
+            item for item in report.candidates
+            if item.condition == (("surface", "rough"),)
+            and item.outcome == "resonant"
+        )
+
+        self.assertEqual(
+            (candidate.support_count, candidate.challenge_count,
+             candidate.hypothesis.status.value),
+            (3, 1, "CHALLENGED"),
+        )
+        print(
+            "\\nROBUST LEARNING REPORT RBL01\\n"
+            "GIVEN: Three matching outcomes and one noisy contrary outcome.\\n"
+            "EXPECTED: Preserve the repeated pattern and explicitly retain the exception.\\n"
+            "ACTUAL: 3 supporting trials, 1 challenging trial; status=CHALLENGED.\\n"
+            "BOUNDARY: The system records an inconsistency; it does not estimate noise probabilities.\\n"
+            "RESULT: PASS"
+        )
+
+    def test_missing_and_irrelevant_properties_do_not_pollute_compact_pattern(self):
+        cycle = ScientificLearningCycle(max_condition_count=2)
+        trials = [
+            ({"surface": "rough", "irrelevant": "fixed", "sensor": "high"}, "sample", "resonant"),
+            ({"surface": "rough", "irrelevant": "fixed"}, "sample", "resonant"),
+            ({"surface": "rough", "irrelevant": "fixed", "sensor": "low"}, "sample", "resonant"),
+            ({"surface": "smooth", "irrelevant": "fixed", "sensor": "high"}, "sample", "silent"),
+            ({"surface": "smooth", "irrelevant": "fixed"}, "sample", "silent"),
+            ({"surface": "smooth", "irrelevant": "fixed", "sensor": "low"}, "sample", "silent"),
+        ]
+        self._record_trials(cycle, "partial-state-lab", trials)
+
+        report = cycle.generator.generate(
+            environment_id="partial-state-lab", action="sample"
+        )
+        rough = next(
+            item for item in report.candidates
+            if item.condition == (("surface", "rough"),)
+            and item.outcome == "resonant"
+        )
+        smooth = next(
+            item for item in report.candidates
+            if item.condition == (("surface", "smooth"),)
+            and item.outcome == "silent"
+        )
+
+        self.assertEqual(rough.support_count, 3)
+        self.assertEqual(smooth.support_count, 3)
+        self.assertNotIn("irrelevant", dict(rough.condition))
+        self.assertNotIn("sensor", dict(rough.condition))
+        self.assertNotIn("irrelevant", dict(smooth.condition))
+        self.assertNotIn("sensor", dict(smooth.condition))
+        print(
+            "\\nPARTIAL STATE LEARNING REPORT RBL02\\n"
+            "GIVEN: A stable relevant property, a constant irrelevant property, and a sometimes-missing sensor field.\\n"
+            "EXPECTED: Learn the surface pattern without requiring absent fields or adding irrelevant ones.\\n"
+            "ACTUAL: Both surface candidates used only surface and included all three matching trials.\\n"
+            "BOUNDARY: Missing fields are unknown; omission from a candidate is not proof of irrelevance.\\n"
+            "RESULT: PASS"
+        )
+
+    def test_patterns_are_scoped_to_each_action(self):
+        cycle = ScientificLearningCycle()
+        trials = [
+            ({"control": "left"}, "press", "door_open"),
+            ({"control": "left"}, "press", "door_open"),
+            ({"control": "left"}, "pull", "alarm"),
+            ({"control": "left"}, "pull", "alarm"),
+        ]
+        self._record_trials(cycle, "multi-action-lab", trials)
+
+        press = cycle.generator.generate(
+            environment_id="multi-action-lab", action="press"
+        )
+        pull = cycle.generator.generate(
+            environment_id="multi-action-lab", action="pull"
+        )
+
+        self.assertEqual(
+            {item.outcome for item in press.candidates}, {"door_open"}
+        )
+        self.assertEqual(
+            {item.outcome for item in pull.candidates}, {"alarm"}
+        )
+        self.assertEqual(press.observations_considered, 2)
+        self.assertEqual(pull.observations_considered, 2)
+
+    def test_behavior_change_challenges_old_pattern_and_preserves_new_candidate(self):
+        cycle = ScientificLearningCycle()
+        trials = [
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "silent"),
+            ({"surface": "rough"}, "sample", "silent"),
+        ]
+        self._record_trials(cycle, "drifting-lab", trials)
+
+        report = cycle.generator.generate(
+            environment_id="drifting-lab", action="sample"
+        )
+        candidates = {
+            item.outcome: item for item in report.candidates
+            if item.condition == (("surface", "rough"),)
+        }
+
+        self.assertEqual(set(candidates), {"resonant", "silent"})
+        self.assertEqual(candidates["resonant"].challenge_count, 2)
+        self.assertEqual(candidates["silent"].challenge_count, 2)
+        self.assertEqual(candidates["resonant"].hypothesis.status.value, "CHALLENGED")
+        self.assertEqual(candidates["silent"].hypothesis.status.value, "CHALLENGED")
+        print(
+            "\\nENVIRONMENT CHANGE REPORT RBL03\\n"
+            "GIVEN: The same visible condition first yields resonant, then silent.\\n"
+            "EXPECTED: Preserve both patterns and challenge the earlier explanation.\\n"
+            "ACTUAL: Both candidates remain visible with 2 supporting and 2 challenging trials.\\n"
+            "BOUNDARY: The learner detects inconsistency; it does not yet infer when or why drift occurred.\\n"
+            "RESULT: PASS"
+        )
+
     def test_unmatched_visible_conditions_remain_unknown(self):
         adapter = VisibleOnlyAdapter(OpaqueControlEnvironment())
         cycle = ScientificLearningCycle()
