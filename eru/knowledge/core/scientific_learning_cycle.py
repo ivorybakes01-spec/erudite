@@ -77,6 +77,13 @@ class ScientificLearningCycle:
         max_experiments: int | None = 1,
     ) -> ScientificCycleReport:
         """Record a visible trial, discover patterns, and select next tests."""
+        # Validate selector inputs before mutating the append-only ledger.
+        if not environment_id.strip() or not action.strip() or not source.strip():
+            raise ValueError("environment, action, and source must not be empty")
+        if not candidate_actions or any(not item.strip() for item in candidate_actions):
+            raise ValueError("at least one non-empty candidate action is required")
+        if max_experiments is not None and max_experiments < 1:
+            raise ValueError("max_experiments must be at least one")
         observation = self.learning.record_observation(
             environment_id,
             state_before,
