@@ -41,6 +41,8 @@ footer{max-width:1500px;margin:0 auto;padding:0 22px 24px;color:#718496;font-siz
 <div class="field"><label for="seed">Random seed <small>blank = random</small></label><input id="seed" type="number" placeholder="Random"></div>
 <div class="field"><label for="first">First reveal</label><select id="first"><option value="center">Center (empty opening)</option><option value="random">Random location (empty opening)</option><option value="custom">Choose coordinate (empty opening)</option></select><small>The game engine guarantees zero adjacent mines on the first reveal. Coordinates are zero-based.</small></div>
 <div class="two" id="customCoords" hidden><div class="field"><label for="firstRow">Row</label><input id="firstRow" type="number" min="0" value="0"></div><div class="field"><label for="firstCol">Column</label><input id="firstCol" type="number" min="0" value="0"></div></div>
+<div class="field"><label for="decisionMode">When no move is proven</label><select id="decisionMode"><option value="risk" selected>Take a calculated risk</option><option value="deductions">Deductions only (abstain)</option></select><small>Risk mode may reveal a mine. Every such move is labeled uncertain.</small></div>
+<div class="field" id="riskControl"><label for="riskTolerance">Maximum estimated mine chance <span id="riskLabel">100%</span></label><input id="riskTolerance" type="range" min="0" max="100" step="1" value="100"><small>Eru will abstain if every candidate exceeds this limit.</small></div>
 <div class="field"><label for="speed">Playback delay <span id="speedLabel">500 ms</span></label><input id="speed" type="range" min="50" max="2000" step="50" value="500"></div>
 <div class="field"><label for="mode">Playback mode</label><select id="mode"><option value="auto">Automatic</option><option value="step">Manual step</option><option value="explain">Pause after every deduction</option></select></div>
 <div class="field"><label><span>Reasoning overlays</span></label><label><input id="showSafe" type="checkbox" checked style="width:auto"> Safe deductions</label><label><input id="showMines" type="checkbox" checked style="width:auto"> Mine deductions</label><label><input id="showConstraints" type="checkbox" checked style="width:auto"> Constraint details</label></div>
@@ -59,15 +61,17 @@ footer{max-width:1500px;margin:0 auto;padding:0 22px 24px;color:#718496;font-siz
 <div class="panel"><h2>Decision history</h2><div class="log" id="log"><div class="empty">No moves yet.</div></div></div>
 </section>
 </main>
-<footer>Only the game engine knows mine positions. Eru receives the visible grid, derives constraints, and acts only on forced deductions. If no move is logically forced, it abstains instead of guessing.</footer>
+<footer>Only the game engine knows mine positions. Eru receives the visible grid and derives forced deductions. In risk mode, it may choose an uncertain move using enumerated assignments of visible local clues; those estimates are not proofs and currently omit the global remaining-mine count.</footer>
 <script>
 let state=null, timer=null, busy=false;
 const $=id=>document.getElementById(id);
 const post=async(path,data={})=>{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d};
-function config(){return {width:+$("width").value,height:+$("height").value,mines:+$("mines").value,seed:$("seed").value,first_mode:$("first").value,first_row:+$("firstRow").value,first_col:+$("firstCol").value}}
+function config(){return {width:+$("width").value,height:+$("height").value,mines:+$("mines").value,seed:$("seed").value,first_mode:$("first").value,first_row:+$("firstRow").value,first_col:+$("firstCol").value,decision_mode:$("decisionMode").value,max_risk:+$("riskTolerance").value/100}}
 function updateDensity(){const area=(+$("width").value)*(+$("height").value);$("density").textContent=area?((+$("mines").value/area)*100).toFixed(1)+"% density":"—";$("mines").max=Math.max(1,area-9)}
 ["width","height","mines"].forEach(id=>$(id).addEventListener("input",updateDensity));
 $("speed").addEventListener("input",()=>$("speedLabel").textContent=$("speed").value+" ms");
+$("riskTolerance").addEventListener("input",()=> $("riskLabel").textContent=$("riskTolerance").value+"%");
+$("decisionMode").addEventListener("change",()=> $("riskControl").hidden=$("decisionMode").value!=="risk");
 $("first").addEventListener("change",()=>$("customCoords").hidden=$("first").value!=="custom");
 function setStatus(s,live=false){$("status").textContent=s;$("lamp").className="lamp"+(live?" live":"")}
 function cellText(v){return v==="?"?"":v==="F"?"⚑":v==="0"?"":v}
@@ -85,12 +89,26 @@ function render(){
  else{
   const summary=document.createElement("div");summary.className="reason-card";summary.innerHTML=`<h3>Current deduction state</h3><p><b>${a.safe.length}</b> guaranteed safe · <b>${a.mines.length}</b> guaranteed mines · <b>${a.constraints.length}</b> active constraints</p>`;reason.appendChild(summary);
   if($("showConstraints").checked){a.constraints.slice(0,18).forEach(c=>{const d=document.createElement("div");d.className="reason-card";d.innerHTML=`<h3>${c.count} mine(s) among ${c.cells.length} hidden cell(s)</h3><p class="mono">Cells: ${c.cells.map(x=>"("+x.join(",")+")").join(" ")}<br>Clue source(s): ${c.sources.map(x=>"("+x.join(",")+")").join(" ")}</p>`;reason.appendChild(d)})}
+  if(!a.safe.length&&!a.mines.length&&a.risk_estimates?.length){
+   const riskCard=document.createElement("div");riskCard.className="reason-card";
+   riskCard.innerHTML="<h3>Uncertain choices — not deductions</h3><p>Each estimate is the fraction of satisfying assignments in its visible local clue component. The global remaining-mine count is not included.</p>";
+   reason.appendChild(riskCard);
+   [...a.risk_estimates].sort((x,y)=>x.mine_probability-y.mine_probability).slice(0,18).forEach(item=>{
+    const d=document.createElement("div");d.className="reason-card";
+    d.innerHTML=`<h3>Cell (${item.cell.join(", ")}) · ${(item.mine_probability*100).toFixed(1)}% estimated mine risk</h3><p class="mono">${item.mine_assignments} mine assignments / ${item.total_assignments} satisfying assignments · component size ${item.component_size}</p>`;
+    reason.appendChild(d);
+   });
+  } else if(a.risk_unsupported){
+   const d=document.createElement("div");d.className="reason-card";d.innerHTML=`<h3>Risk estimate unavailable</h3><p>${esc(a.risk_unsupported)}</p>`;reason.appendChild(d);
+  } else if(a.risk_contradiction){
+   const d=document.createElement("div");d.className="reason-card";d.innerHTML=`<h3>Risk model contradiction</h3><p>${esc(a.risk_contradiction)}</p>`;reason.appendChild(d);
+  }
   if(a.deductions.length){a.deductions.slice(0,12).forEach(d=>{const el=document.createElement("div");el.className="reason-card";el.innerHTML=`<h3>${d.kind}: cell (${d.cell.join(", ")})</h3><p>${esc(d.explanation)}<br><span class="mono">Evidence clues: ${d.sources.map(x=>"("+x.join(",")+")").join(", ")}</span></p>`;reason.appendChild(el)})}
-  if(!a.safe.length&&!a.mines.length&&state.status==="playing"){const d=document.createElement("div");d.className="reason-card";d.innerHTML="<h3>Analyzing</h3><p>No forced move has been found yet. Press Step to let Eru evaluate and abstain if necessary.</p>";reason.appendChild(d)}
+  if(!a.safe.length&&!a.mines.length&&!a.risk_estimates?.length&&!a.risk_unsupported&&!a.risk_contradiction&&state.status==="playing"){const d=document.createElement("div");d.className="reason-card";d.innerHTML="<h3>Analyzing</h3><p>No forced move has been found yet. Press Step to let Eru evaluate and abstain if necessary.</p>";reason.appendChild(d)}
  }
  const log=$("log");log.innerHTML="";if(!state.history.length)log.innerHTML='<div class="empty">No moves yet.</div>';state.history.slice().reverse().forEach(e=>{const item=document.createElement("div");item.className="event";item.innerHTML=`<strong>#${e.turn} · ${esc(e.action)} ${e.cell?"("+e.cell.join(", ")+")":""}</strong><p>${esc(e.reason||"")}</p>`;log.appendChild(item)});
  const terminal=state.status!=="playing";$("play").disabled=terminal;$("step").disabled=terminal;$("pause").disabled=!timer;
- $("reasonStatus").textContent=state.status==="playing"?"Eru is evaluating visible constraints.":state.status==="won"?"Board cleared — Eru wins.":state.status==="stalled"?"Eru abstained: no forced move.":state.status;
+ $("reasonStatus").textContent=state.status==="playing"?"Eru is evaluating visible constraints.":state.status==="won"?"Board cleared — Eru wins.":state.status==="lost"?"Eru hit a mine after an uncertain choice.":state.status==="stalled"?"Eru abstained: no acceptable move.":state.status;
  $("reasonLamp").className="lamp"+(state.status==="playing"?" live":"");
 }
 function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
