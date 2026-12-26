@@ -227,7 +227,7 @@ class EvidenceIndependenceAssessor:
         This is deliberately descriptive: it does not convert unknown
         provenance into independence, dependence, or a truth decision.
         """
-        records = self._core.evidence_for(proposition_id)
+        records = self._core.active_evidence_for(proposition_id)
 
         def build_stance_profile(stance: EvidenceStance) -> EvidenceStanceProfile:
             selected = tuple(item for item in records if item.stance is stance)
