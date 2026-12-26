@@ -1,5 +1,12 @@
 """Canonical and graph-based knowledge representations."""
 
+from eru.knowledge.core.minesweeper_reasoner import (
+    MinesweeperAnalysis,
+    MinesweeperConstraint,
+    MinesweeperDeduction,
+    MinesweeperReasoner,
+)
+
 from eru.knowledge.core.reference_recognition import (
     ReferenceCandidate,
     ReferenceCatalog,
@@ -159,6 +166,10 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "MinesweeperAnalysis",
+    "MinesweeperConstraint",
+    "MinesweeperDeduction",
+    "MinesweeperReasoner",
     "ReferenceCandidate",
     "ReferenceCatalog",
     "ReferenceEntry",
