@@ -15,7 +15,7 @@ _ENVIRONMENT_ID = "eru.object-world.sideview-sandbox.v1"
 EMPTY = " "
 GRASS, DIRT, STONE, WOOD, LEAVES, WATER = "G", "D", "S", "T", "L", "W"
 SOLID = {GRASS, DIRT, STONE, WOOD, LEAVES}
-RESOURCE_FOR = {DIRT: "dirt", STONE: "stone", WOOD: "wood", LEAVES: "leaves"}
+RESOURCE_FOR = {GRASS: "dirt", DIRT: "dirt", STONE: "stone", WOOD: "wood", LEAVES: "leaves"}
 
 
 @dataclass(frozen=True)
@@ -40,6 +40,14 @@ class SideViewSandbox:
         self._rng = random.Random(self.seed)
         self._tiles = [[EMPTY for _ in range(self.width)] for _ in range(self.height)]
         self._generate_world()
+        self._object_ids: list[list[str | None]] = [
+            [None for _ in range(self.width)] for _ in range(self.height)
+        ]
+        self._next_object_id = 1
+        for object_y in range(self.height):
+            for object_x in range(self.width):
+                if self._tiles[object_y][object_x] != EMPTY:
+                    self._object_ids[object_y][object_x] = self._new_object_id()
         self._agent_x = 8
         self._agent_y = self._surface_y(8) - 1
         # Clear a vertical spawn gap if a generated tree overlaps the starting column.
@@ -54,6 +62,19 @@ class SideViewSandbox:
     @property
     def is_terminal(self) -> bool:
         return False
+
+    def _new_object_id(self) -> str:
+        object_id = f"block-{self._next_object_id}"
+        self._next_object_id += 1
+        return object_id
+
+    def _apply_gravity(self) -> None:
+        # The player falls through empty cells until supported by terrain or water.
+        while (
+            self._agent_y + 1 < self.height
+            and self._tiles[self._agent_y + 1][self._agent_x] == EMPTY
+        ):
+            self._agent_y += 1
 
     def _surface_y(self, x: int) -> int:
         return next((y for y in range(self.height) if self._tiles[y][x] in {GRASS, WATER}), self.height - 1)
@@ -124,6 +145,8 @@ class SideViewSandbox:
             "viewport": "/".join(rows),
             "camera_origin": f"{left},{top}",
             "agent_position": f"{self._agent_x},{self._agent_y}",
+            "agent_x": str(self._agent_x),
+            "agent_y": str(self._agent_y),
             "inventory": inv,
             "discovered_cells": str(len(self._discovered)),
         }
@@ -157,6 +180,23 @@ class SideViewSandbox:
         legal = self.available_actions()
         if action not in legal:
             raise ValueError(f"action is not currently available: {action}")
+        # Retain both absolute coordinates and the target's player-relative
+        # position so repeated relations can be compared across locations.
+        direction = action.split(":", 1)[1] if ":" in action else None
+        offsets = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
+        if direction in offsets:
+            dx, dy = offsets[direction]
+            target_x, target_y = self._agent_x + dx, self._agent_y + dy
+            before.update({
+                "target_x": str(target_x), "target_y": str(target_y),
+                "target_relative_x": str(dx), "target_relative_y": str(dy),
+                "target_tile": self._tiles[target_y][target_x],
+                "target_object_id": self._object_ids[target_y][target_x] or "EMPTY",
+                "target_relation": {
+                    "left": "LEFT_OF_PLAYER", "right": "RIGHT_OF_PLAYER",
+                    "up": "ABOVE_PLAYER", "down": "BELOW_PLAYER",
+                }[direction],
+            })
         outcome = "NO_CHANGE"
         x, y = self._agent_x, self._agent_y
         if action == "move:left":
@@ -178,8 +218,10 @@ class SideViewSandbox:
             tile = self._tiles[ty][tx]
             resource = "wood" if tile == WOOD else RESOURCE_FOR[tile]
             self._inventory[resource] += 1
+            removed_id = self._object_ids[ty][tx]
             self._tiles[ty][tx] = EMPTY
-            outcome = f"COLLECTED_{resource.upper()}"
+            self._object_ids[ty][tx] = None
+            outcome = f"COLLECTED_{resource.upper()}:{removed_id or 'UNKNOWN_ID'}"
         elif action.startswith("place:"):
             direction = action.split(":", 1)[1]
             dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}[direction]
@@ -189,7 +231,11 @@ class SideViewSandbox:
                 raise ValueError("no placeable blocks in inventory")
             self._inventory[resource] -= 1
             self._tiles[ty][tx] = {"dirt": DIRT, "stone": STONE, "wood": WOOD}[resource]
-            outcome = f"PLACED_{resource.upper()}"
+            placed_id = self._new_object_id()
+            self._object_ids[ty][tx] = placed_id
+            outcome = f"PLACED_{resource.upper()}:{placed_id}"
+        # Resolve unsupported positions after terrain changes and movement.
+        self._apply_gravity()
         self._steps += 1
         self._mark_visible()
         after = dict(self.observe())
@@ -205,6 +251,13 @@ class SideViewSandbox:
         return {
             "rows": rows, "left": left, "top": top,
             "agent": {"x": self._agent_x, "y": self._agent_y},
+            "objects": [
+                {"id": self._object_ids[y][x], "type": self._tiles[y][x],
+                 "x": x, "y": y}
+                for y in range(top, top + self.VIEW_HEIGHT)
+                for x in range(left, left + self.VIEW_WIDTH)
+                if self._tiles[y][x] != EMPTY and self._object_ids[y][x] is not None
+            ],
             "inventory": dict(self._inventory),
             "step": self._steps,
             "discovered_cells": len(self._discovered),
