@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 
 from eru.knowledge.core.interactive_scientific_exploration import InteractiveScientificExplorationSession
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
-from eru.knowledge.core.sideview_sandbox_environment import SideViewSandbox, CuriousSandboxPolicy
+from eru.knowledge.core.sideview_sandbox_environment import SideViewSandbox, CuriosityPolicy
 
 HOST, PORT = "127.0.0.1", 8766
 HTML_PATH = Path(__file__).with_name("index.html")
@@ -29,17 +29,19 @@ class SandboxSession:
         self.seed = int(seed)
         self.world = SideViewSandbox(self.seed)
         self.cycle = ScientificLearningCycle()
-        self.policy = CuriousSandboxPolicy()
+        self.policy = CuriosityPolicy()
         self.session = InteractiveScientificExplorationSession(
             self.cycle, self.world, action_policy=self.policy,
             use_discriminating_experiments=False,
         )
         self.history: list[dict[str, Any]] = []
+        self.mode = "curiosity"
 
     def public_state(self) -> dict[str, Any]:
         data = self.world.render_data()
         data.update({
             "seed": self.seed,
+            "mode": self.mode,
             "observations": len(self.cycle.learning.observations()),
             "hypotheses": [
                 {
@@ -56,6 +58,39 @@ class SandboxSession:
             "is_terminal": self.world.is_terminal,
         })
         return data
+
+    def set_mode(self, mode: str) -> dict[str, Any]:
+        if mode not in {"curiosity", "player"}:
+            raise ValueError("mode must be curiosity or player")
+        self.mode = mode
+        return self.public_state()
+
+    def player_action(self, action: str) -> dict[str, Any]:
+        if self.mode != "player":
+            raise ValueError("switch to You play mode before sending player actions")
+        if action not in self.world.available_actions():
+            raise ValueError("that action is not currently available")
+        result = self.world.execute_action(action)
+        discovery = self.cycle.generator.generate(
+            environment_id=self.world.environment_id, action=action,
+        )
+        self.cycle.learning.record_observation(
+            self.world.environment_id, dict(result.state_before), action,
+            result.outcome, source=f"human-player:step:{len(self.world.history)}",
+        )
+        self.history.append({
+            "step": len(self.world.history),
+            "action": action,
+            "reason": "You performed this action. Eru recorded the visible starting state and its consequence.",
+            "outcome": result.outcome,
+            "actor": "YOU",
+            "new_hypotheses": discovery.generated_count,
+        })
+        # Generate again after recording so the current action is included.
+        self.cycle.generator.generate(
+            environment_id=self.world.environment_id, action=action,
+        )
+        return self.public_state()
 
     def step(self) -> dict[str, Any]:
         before_count = len(self.world.history)
@@ -112,6 +147,14 @@ class Handler(BaseHTTPRequestHandler):
                 seed = data.get("seed")
                 SESSION = SandboxSession(random.SystemRandom().randrange(0, 2**31) if seed in (None, "") else int(seed))
                 self._send(200, SESSION.public_state())
+            elif self.path == "/api/mode":
+                if SESSION is None:
+                    raise ValueError("Generate a world first.")
+                self._send(200, SESSION.set_mode(str(data.get("mode", ""))))
+            elif self.path == "/api/action":
+                if SESSION is None:
+                    raise ValueError("Generate a world first.")
+                self._send(200, SESSION.player_action(str(data.get("action", ""))))
             elif self.path == "/api/step":
                 if SESSION is None:
                     raise ValueError("Generate a world first.")
