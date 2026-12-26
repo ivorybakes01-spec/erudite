@@ -340,3 +340,24 @@ complete, inspect hidden environment state, or execute trials. The caller
 must validate each scheduled pair and obtain its observation through the
 environment adapter. Repetitions are explicit because repeated observations
 are needed before the existing discovery components can propose patterns.
+
+## Bounded scientific exploration session
+
+`ScientificExplorationSession` connects the bootstrap policy, observation
+cycle, experiment selector, and adapter runner. It first executes the bounded
+initial coverage schedule, recording every returned visible observation.
+It then repeatedly selects and executes a discriminating proposal until the
+total trial budget is exhausted or no such proposal is available.
+
+The adapter must implement `execute_trial(state, action)` for unpredicted
+bootstrap observations as well as `execute_experiment(proposal)` for
+prediction-testing experiments. Both methods return the same validated
+visible-result structure. The session checks environment identity and exact
+starting-state agreement before recording bootstrap evidence; the experiment
+runner performs the corresponding checks for selected proposals.
+
+The report distinguishes initial coverage trials from discriminating
+experiments and states why the run stopped. The session does not invent
+candidate states/actions, inspect hidden environment state, estimate
+probabilities, or promote hypotheses. Its total number of executions cannot
+exceed `max_trials`.
