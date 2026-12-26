@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
 
 from eru.knowledge.core.minesweeper_reasoner import MinesweeperReasoner
 from eru.knowledge.core.minesweeper_uncertainty import MinesweeperRiskEstimator
+from eru.knowledge.core.minesweeper_lookahead import MinesweeperLookahead
 from eru.knowledge.core.uncertain_decisions import (
     DecisionContext,
     DecisionOutcome,
@@ -47,6 +48,7 @@ class GameSession:
     max_risk: float = 1.0
     tie_breaker: str = "stable_id"
     risk_estimator: MinesweeperRiskEstimator = field(default_factory=MinesweeperRiskEstimator)
+    lookahead_analyzer: MinesweeperLookahead = field(default_factory=MinesweeperLookahead)
     mines: set[tuple[int, int]] = field(default_factory=set, repr=False)
     visible: list[list[str]] = field(default_factory=list)
     status: str = "ready"
@@ -65,7 +67,7 @@ class GameSession:
             raise ValueError("Board width must be 5–30 and height 5–24.")
         if not (1 <= mine_count <= width * height - 9):
             raise ValueError("Mine count must leave at least nine safe cells.")
-        if decision_mode not in {"deductions", "risk"}:
+        if decision_mode not in {"deductions", "risk", "lookahead"}:
             raise ValueError("Decision mode must be deductions or risk.")
         if tie_breaker not in {"abstain", "stable_id"}:
             raise ValueError("Tie-breaker must be abstain or stable_id.")
@@ -170,7 +172,7 @@ class GameSession:
             analysis is not None
             and not analysis.contradiction
             and not analysis.has_forced_move
-            and self.decision_mode == "risk"
+            and self.decision_mode in {"risk", "lookahead"}
         ):
             risk_analysis = self.risk_estimator.estimate(self.view(), analysis.constraints)
         return {
@@ -210,6 +212,33 @@ class GameSession:
                 ],
                 "risk_contradiction": None if risk_analysis is None else risk_analysis.contradiction,
                 "risk_unsupported": None if risk_analysis is None else risk_analysis.unsupported_reason,
+                "lookahead_candidates": [] if (
+                    analysis is None or analysis.contradiction or analysis.has_forced_move
+                    or self.decision_mode != "lookahead" or risk_analysis is None
+                    or not risk_analysis.estimates
+                ) else [
+                    {
+                        "cell": list(item.cell),
+                        "mine_probability": item.mine_probability,
+                        "expected_followup_deductions": item.expected_followup_deductions,
+                        "outcomes": [
+                            {
+                                "label": outcome.label,
+                                "assignments": outcome.assignments,
+                                "total_assignments": outcome.total_assignments,
+                                "probability": outcome.probability,
+                                "followup_safe": outcome.followup_safe,
+                                "followup_mines": outcome.followup_mines,
+                            }
+                            for outcome in item.outcomes
+                        ],
+                        "scenario_count": len(item.scenario_run.nodes),
+                        "scenario_truncated": item.scenario_run.truncated,
+                    }
+                    for item in self.lookahead_analyzer.analyze(
+                        self.view(), analysis.constraints
+                    ).candidates
+                ],
             },
         }
 
@@ -252,7 +281,7 @@ class GameSession:
                     for c in analysis.constraints for s in c.sources if cell in c.cells],
             })
         else:
-            if self.decision_mode == "risk":
+            if self.decision_mode in {"risk", "lookahead"}:
                 risk_analysis = self.risk_estimator.estimate(self.view(), analysis.constraints)
                 if risk_analysis.contradiction:
                     self.status = "error"
@@ -269,7 +298,16 @@ class GameSession:
                         for c in range(self.width)
                         if self.visible[r][c] == "?"
                     ]
-                    if self.decision_context.permits_uninformed_choice and hidden_cells:
+                    if self.decision_mode == "lookahead":
+                        self.status = "stalled"
+                        self.history.append({
+                            "turn": self.moves + 1, "action": "ABSTAIN",
+                            "reason": (
+                                "Lookahead requires a supported visible-constraint model. "
+                                + reason + " No uninformed fallback is used in lookahead mode."
+                            ),
+                        })
+                    elif self.decision_context.permits_uninformed_choice and hidden_cells:
                         # The game context explicitly permits exploration even
                         # when no defensible probability model is available.
                         # Selection is reproducible from the game seed, but is
@@ -334,6 +372,89 @@ class GameSession:
                             "This is a constraint deduction, not a guess."
                         ),
                     })
+                elif self.decision_mode == "lookahead":
+                    lookahead = self.lookahead_analyzer.analyze(
+                        self.view(), analysis.constraints
+                    )
+                    if lookahead.contradiction or not lookahead.candidates:
+                        self.status = "stalled"
+                        detail = lookahead.contradiction or (
+                            lookahead.unsupported[0][1] if lookahead.unsupported
+                            else "No candidate has a supported lookahead model."
+                        )
+                        self.history.append({
+                            "turn": self.moves + 1, "action": "ABSTAIN",
+                            "reason": "Eru could not complete a supported scenario analysis: " + detail,
+                        })
+                    else:
+                        eligible = [
+                            item for item in lookahead.candidates
+                            if item.mine_probability <= self.max_risk
+                        ]
+                        if not eligible:
+                            self.status = "stalled"
+                            self.history.append({
+                                "turn": self.moves + 1, "action": "ABSTAIN",
+                                "reason": (
+                                    "Every lookahead candidate exceeds the configured "
+                                    f"{self.max_risk:.0%} maximum mine-risk threshold."
+                                ),
+                            })
+                        else:
+                            best_value = max(item.expected_followup_deductions for item in eligible)
+                            best = [
+                                item for item in eligible
+                                if abs(item.expected_followup_deductions - best_value) < 1e-12
+                            ]
+                            lowest_risk = min(item.mine_probability for item in best)
+                            best = [
+                                item for item in best
+                                if abs(item.mine_probability - lowest_risk) < 1e-12
+                            ]
+                            if len(best) > 1 and self.tie_breaker == "abstain":
+                                self.status = "stalled"
+                                self.history.append({
+                                    "turn": self.moves + 1, "action": "ABSTAIN",
+                                    "reason": (
+                                        "Lookahead found tied candidates with equal expected "
+                                        "follow-up deductions and equal mine risk; tie policy is abstain."
+                                    ),
+                                })
+                            else:
+                                chosen = min(best, key=lambda item: item.cell)
+                                row, col = chosen.cell
+                                self.moves += 1
+                                if chosen.mine_probability >= 1.0:
+                                    self.visible[row][col] = "*"
+                                    self.status = "lost"
+                                    action = "LOOKAHEAD_GUESS_HIT"
+                                    result_text = "The scenario-selected uncertain reveal hit a mine."
+                                else:
+                                    self._reveal(chosen.cell)
+                                    action = "LOOKAHEAD_GUESS_REVEAL"
+                                    result_text = "The scenario-selected uncertain reveal was safe."
+                                self.history.append({
+                                    "turn": self.moves, "action": action, "cell": [row, col],
+                                    "estimated_mine_probability": chosen.mine_probability,
+                                    "expected_followup_deductions": chosen.expected_followup_deductions,
+                                    "scenario_outcomes": [
+                                        {
+                                            "label": item.label,
+                                            "probability": item.probability,
+                                            "followup_safe": item.followup_safe,
+                                            "followup_mines": item.followup_mines,
+                                        }
+                                        for item in chosen.outcomes
+                                    ],
+                                    "scenario_branch_count": len(chosen.scenario_run.nodes),
+                                    "reason": (
+                                        "Eru compared hypothetical clue outcomes using only visible "
+                                        "constraints, preferred the candidate with the greatest "
+                                        "expected number of follow-up deductions among candidates "
+                                        "within the risk limit, and used lower risk as the tie-break. "
+                                        + result_text
+                                    ),
+                                })
                 else:
                     actions = tuple(
                         UncertainAction(
