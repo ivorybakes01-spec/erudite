@@ -56,6 +56,41 @@ class MinesweeperLearningModeTests(unittest.TestCase):
         self.assertEqual(features["board_revealed_count"], "1")
         self.assertNotIn("mine_count", features)
 
+    def test_teacher_guidance_is_recorded_as_investigation_not_truth(self):
+        guidance = self.learner.submit_guidance(
+            "QUESTION", "Are diagonal neighbors informative?",
+            "directional_neighborhood",
+        )
+
+        self.assertEqual(guidance["review"], "INVESTIGATING")
+        self.assertEqual(guidance["scope"], "directional_neighborhood")
+        self.assertEqual(len(self.learner.guidance_summary()), 1)
+        self.assertIn("does not select an action", guidance["review_rationale"].lower())
+        self.assertNotIn("truth", guidance)
+
+    def test_teacher_scope_changes_visible_investigation_priority(self):
+        features = self.learner.features_for_target(self.state, self.action)
+        before = self.learner._guidance_focus_score(features)
+        self.learner.submit_guidance(
+            "REDIRECT", "Inspect directional relationships.",
+            "directional_neighborhood",
+        )
+        after = self.learner._guidance_focus_score(features)
+
+        self.assertGreater(after, before)
+        self.assertTrue(self.learner._condition_matches_focus(
+            (("neighbor_SE", "CLUE_1"),)
+        ))
+        self.assertFalse(self.learner._condition_matches_focus(
+            (("board_width", "3"),)
+        ))
+
+    def test_teacher_guidance_rejects_unknown_investigation_scope(self):
+        with self.assertRaises(ValueError):
+            self.learner.submit_guidance(
+                "TEACH", "Try this rule.", "hidden_mine_map"
+            )
+
     def test_learning_policy_explores_without_calling_domain_solver(self):
         policy = MinesweeperLabActionPolicy(
             decision_mode="learn",
