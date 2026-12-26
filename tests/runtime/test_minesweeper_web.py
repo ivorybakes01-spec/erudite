@@ -150,12 +150,15 @@ class MinesweeperWebSessionTests(unittest.TestCase):
 
         state = game.step()
 
-        self.assertEqual(state["history"][-1]["action"], "REVEAL")
-        self.assertIn("not a guess", state["history"][-1]["reason"])
+        reveal = next(
+            item for item in state["history"] if item["action"] == "REVEAL"
+        )
+        self.assertEqual(reveal["cell"], [0, 0])
+        self.assertIn("not a guess", reveal["reason"])
         self.assertNotEqual(state["visible"][0][0], "?")
         print("\\nMW12 — Exhaustive 0% mine risk is a deduction", flush=True)
         print("EXPECTED: reveal a cell safe in every satisfying assignment.", flush=True)
-        print(f"ACTUAL: {state['history'][-1]['action']} {state['history'][-1]['cell']}.", flush=True)
+        print(f"ACTUAL: {reveal['action']} {reveal['cell']}.", flush=True)
 
     def test_exhaustive_100_percent_mine_risk_is_recorded_as_a_deduction(self):
         constraints = (
