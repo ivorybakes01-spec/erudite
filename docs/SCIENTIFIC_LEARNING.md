@@ -52,20 +52,19 @@ a hypothesis.
 
 ## Deliberate boundaries of this first slice
 
-The current slice now includes a bounded observation-driven hypothesis
-generator, explicit symbolic prediction models, and an experiment selector.
+The current slice includes a bounded observation-driven hypothesis
+generator, explicit symbolic prediction models, an experiment selector, and a
+reusable adapter/runner boundary for executing selected experiments.
 It still does **not** infer arbitrary causal structures, discover hidden
-variables, guarantee generalization to unseen states, or execute environment
-actions. Remaining work includes:
+variables, or guarantee generalization to unseen states. Remaining work
+includes:
 
-1. An observation adapter that exposes only what the environment legitimately
-   reveals.
-2. Better, testable symbolic abstractions for patterns that are not captured
-   by bounded state-property conjunctions.
-3. More expressive, testable symbolic abstractions beyond bounded state
+1. An observation adapter for genuinely interactive environments that
+   exposes only what the environment legitimately reveals.
+2. More expressive, testable symbolic abstractions beyond bounded state
    property conjunctions.
-4. A reusable adapter contract for validating and executing selected
-   experiments while exposing only visible evidence.
+3. Robust evaluation under noise, missing/irrelevant properties, environment
+   drift, and larger action spaces.
 
 Keeping those boundaries explicit prevents an experiment manager from
 pretending it has discovered a rule when a developer supplied that rule.
@@ -235,7 +234,7 @@ the runner cannot independently verify that an adapter is honest or safe.
 This is the intended boundary for a later Minesweeper adapter: expose only
 the visible board and legal player actions, not the hidden mine layout.
 
-The end-to-end test uses a mock unfamiliar environment to exercise four
+The earlier cycle-level end-to-end test uses a mock unfamiliar environment to exercise four
 unpredicted observations, competing candidate explanations, selection of a
 discriminating experiment, and evaluation of the returned result. It tests
 orchestration and interface boundaries, not the quality of discovery in a
