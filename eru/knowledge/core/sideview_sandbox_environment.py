@@ -292,6 +292,40 @@ class SideViewSandbox:
         }
 
 
+class SideViewWorldObservationAdapter:
+    """Expose stable, coordinate-addressed terrain observations to WorldModel.
+
+    The raw viewport, camera origin, and agent coordinates are interface state:
+    they change during ordinary movement and should not become world-change
+    investigations. This projection reports only discovered terrain cells.
+    A newly visible cell is a first observation; only a later change to that
+    same world coordinate is an INVESTIGATE_CHANGE opportunity.
+    """
+
+    def __init__(self, environment: SideViewSandbox) -> None:
+        if not isinstance(environment, SideViewSandbox):
+            raise TypeError("environment must be a SideViewSandbox")
+        self.environment = environment
+        self.environment_id = environment.environment_id
+
+    def observe(self) -> Mapping[str, str]:
+        rendered = self.environment.render_data()
+        left = int(rendered["left"])
+        top = int(rendered["top"])
+        values: dict[str, str] = {}
+        for row_index, row in enumerate(rendered["rows"]):
+            for column_index, tile in enumerate(row):
+                # Unknown cells and the moving agent marker are not terrain facts.
+                if tile in {"?", "@"}:
+                    continue
+                x = left + column_index
+                y = top + row_index
+                values[f"tile:{x}:{y}"] = (
+                    "EMPTY" if tile == EMPTY else tile
+                )
+        return values
+
+
 class CuriosityPolicy:
     """Inspectable frontier-seeking baseline with movement and interaction memory.
 
