@@ -68,27 +68,26 @@ class TemporalOutcomeShiftDetector:
         shifts: list[TemporalOutcomeShift] = []
         for state, trials in sorted(grouped.items()):
             required = window_size * 2
-            if len(trials) < required:
-                continue
-            previous = trials[-required:-window_size]
-            recent = trials[-window_size:]
-            previous_outcomes = {item.outcome for item in previous}
-            recent_outcomes = {item.outcome for item in recent}
-            if len(previous_outcomes) != 1 or len(recent_outcomes) != 1:
-                continue
-            previous_outcome = next(iter(previous_outcomes))
-            recent_outcome = next(iter(recent_outcomes))
-            if previous_outcome == recent_outcome:
-                continue
-            shifts.append(TemporalOutcomeShift(
-                environment_id=environment_id,
-                action=action,
-                state_before=state,
-                previous_outcome=previous_outcome,
-                recent_outcome=recent_outcome,
-                previous_observation_ids=tuple(item.id for item in previous),
-                recent_observation_ids=tuple(item.id for item in recent),
-            ))
+            for end in range(required, len(trials) + 1, window_size):
+                previous = trials[end - required:end - window_size]
+                recent = trials[end - window_size:end]
+                previous_outcomes = {item.outcome for item in previous}
+                recent_outcomes = {item.outcome for item in recent}
+                if len(previous_outcomes) != 1 or len(recent_outcomes) != 1:
+                    continue
+                previous_outcome = next(iter(previous_outcomes))
+                recent_outcome = next(iter(recent_outcomes))
+                if previous_outcome == recent_outcome:
+                    continue
+                shifts.append(TemporalOutcomeShift(
+                    environment_id=environment_id,
+                    action=action,
+                    state_before=state,
+                    previous_outcome=previous_outcome,
+                    recent_outcome=recent_outcome,
+                    previous_observation_ids=tuple(item.id for item in previous),
+                    recent_observation_ids=tuple(item.id for item in recent),
+                ))
 
         shifts.sort(key=lambda item: (item.state_before, item.previous_outcome, item.recent_outcome))
         return TemporalOutcomeShiftReport(
