@@ -1,4 +1,4 @@
-"""Local browser spectator for Eru's Minesweeper reasoner.
+"""Local browser interface for Eru's interactive Minesweeper session.
 
 Run from the repository root:
     python demos/minesweeper_web/server.py
@@ -255,7 +255,6 @@ class GameSession:
     tie_breaker: str = "stable_id"
     risk_estimator: MinesweeperRiskEstimator = field(default_factory=MinesweeperRiskEstimator)
     lookahead_analyzer: MinesweeperLookahead = field(default_factory=MinesweeperLookahead)
-    mines: set[tuple[int, int]] = field(default_factory=set, repr=False)
     visible: list[list[str]] = field(default_factory=list)
     status: str = "ready"
     moves: int = 0
@@ -317,8 +316,16 @@ class GameSession:
             (r, c) for r in range(height) for c in range(width)
             if (r, c) not in opening_area
         ]
-        game.mines = set(rng.sample(candidates, mine_count))
-        game._reveal(safe_start)
+        mines = set(rng.sample(candidates, mine_count))
+        # The environment adapter is the sole owner of game transitions,
+        # including the engine-provided empty opening.
+        game.adapter = MinesweeperEnvironmentAdapter(
+            game.view(), mines, first_reveal_safe=False
+        )
+        game.adapter.execute_action(f"reveal:{sr}:{sc}")
+        game.visible = [
+            list(row) for row in game.adapter.observe()["board"].split("|")
+        ]
         game.status = "playing"
         game.history.append({
             "turn": 0, "action": "INITIAL REVEAL",
@@ -326,9 +333,6 @@ class GameSession:
             "reason": "The game engine opened the configured first square with zero adjacent mines. "
                       "Eru receives only the resulting visible clue.",
         })
-        game.adapter = MinesweeperEnvironmentAdapter(
-            game.view(), game.mines, first_reveal_safe=False
-        )
         game.action_policy = MinesweeperLabActionPolicy(
             decision_mode=game.decision_mode,
             max_risk=game.max_risk,
@@ -353,42 +357,6 @@ class GameSession:
             assert self.first_cell is not None
             return self.first_cell
         return self.height // 2, self.width // 2
-
-    def _neighbors(self, row: int, col: int):
-        for nr in range(max(0, row - 1), min(self.height, row + 2)):
-            for nc in range(max(0, col - 1), min(self.width, col + 2)):
-                if (nr, nc) != (row, col):
-                    yield nr, nc
-
-    def _count(self, cell: tuple[int, int]) -> int:
-        return sum(neighbor in self.mines for neighbor in self._neighbors(*cell))
-
-    def _reveal(self, cell: tuple[int, int]) -> None:
-        r, c = cell
-        if self.visible[r][c] != "?":
-            return
-        self.visible[r][c] = str(self._count(cell))
-        # Standard zero expansion is performed by the game engine, not Eru.
-        queue = [cell]
-        seen = {cell}
-        while queue:
-            current = queue.pop()
-            if self.visible[current[0]][current[1]] != "0":
-                continue
-            for neighbor in self._neighbors(*current):
-                nr, nc = neighbor
-                if neighbor in seen or neighbor in self.mines or self.visible[nr][nc] != "?":
-                    continue
-                seen.add(neighbor)
-                self.visible[nr][nc] = str(self._count(neighbor))
-                if self.visible[nr][nc] == "0":
-                    queue.append(neighbor)
-
-    def _won(self) -> bool:
-        return all(
-            (r, c) in self.mines or self.visible[r][c] != "?"
-            for r in range(self.height) for c in range(self.width)
-        )
 
     def view(self) -> tuple[str, ...]:
         return tuple("".join(row) for row in self.visible)
