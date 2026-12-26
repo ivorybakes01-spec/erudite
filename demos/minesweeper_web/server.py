@@ -567,6 +567,9 @@ class GameSession:
         elif report.stop_reason == "NO_LEGAL_ACTIONS":
             self.status = "stalled"
 
+        if self.decision_mode == "learn" and self.status in {"won", "lost"}:
+            self.action_policy.learning_memory.record_game_result(self.status)
+
         return self.public_state()
 
 SESSION: GameSession | None = None
