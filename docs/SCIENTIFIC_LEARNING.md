@@ -196,6 +196,35 @@ through `ScientificLearningSystem`, it supports matching predictions and
 challenges alternatives. No experiment is executed automatically, and no
 hypothesis is promoted to truth.
 
+## Orchestrated scientific-learning cycle
+
+`ScientificLearningCycle` coordinates observation recording, direct
+observation-driven hypothesis generation, symbolic model generation,
+discriminating experiment selection, and result evaluation. Its
+`process_observation` method accepts a visible transition from an environment
+adapter, records it even when no hypothesis predicted it, generates candidate
+patterns for that action, and returns the next selected experiment proposals.
+
+Recording unpredicted observations is essential during initial exploration:
+Eru cannot require a hypothesis before it has any evidence from which to form
+one. These raw observations are stored in the same append-only observation
+ledger and survive snapshots, but they do not automatically support any
+hypothesis. Candidate generators attach evidence only when they explicitly
+compare a pattern with those records.
+
+The cycle does not execute actions. The environment adapter must supply
+feasible candidate states and actions, enforce action legality and safety,
+execute a selected proposal, and return the visible outcome through
+`record_experiment_result`. The cycle never receives hidden environment
+state. This is the intended boundary for a later Minesweeper adapter: expose
+only the visible board and legal player actions, not the hidden mine layout.
+
+The end-to-end test uses a mock unfamiliar environment to exercise four
+unpredicted observations, competing candidate explanations, selection of a
+discriminating experiment, and evaluation of the returned result. It tests
+orchestration and interface boundaries, not the quality of discovery in a
+real environment.
+
 ## Evidence and status
 
 Hypotheses remain provisional. Supporting observations can make a hypothesis
