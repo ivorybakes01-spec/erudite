@@ -82,6 +82,31 @@ class WorldTaskGenerationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.generator.transition(task.id, WorldTaskStatus.ACTIVE)
 
+    def test_known_property_creates_observation_opportunity_for_other_entity(self):
+        first_entity = self.world.register_entity(self.first.id, label="first object")
+        property_observation, _ = self.world.observe({"object": "visible"}, source="sensor")
+        second_entity = self.world.register_entity(property_observation.id, label="second object")
+        self.world.record_property(
+            first_entity.id, "color", "blue", property_observation.id
+        )
+        tasks = self.generator.generate(self.world)
+        task = next(item for item in tasks if item.kind is WorldTaskKind.OBSERVE_PROPERTY)
+        self.assertEqual(task.target_entity_id, second_entity.id)
+        self.assertEqual(task.reference_entity_id, first_entity.id)
+        self.assertEqual(task.property_name, "color")
+        self.assertIn(property_observation.id, task.evidence_observation_ids)
+        self.assertIn(second_entity.first_observation_id, task.evidence_observation_ids)
+        self.assertEqual(task.required_output, ("PROPERTY_VALUE_OR_UNOBSERVED",))
+
+    def test_property_observation_opportunity_is_not_generated_when_already_covered(self):
+        first_entity = self.world.register_entity(self.first.id, label="first object")
+        second_observation, _ = self.world.observe({"object": "visible"}, source="sensor")
+        second_entity = self.world.register_entity(second_observation.id, label="second object")
+        self.world.record_property(first_entity.id, "color", "blue", self.first.id)
+        self.world.record_property(second_entity.id, "color", "red", second_observation.id)
+        tasks = self.generator.generate(self.world)
+        self.assertFalse(any(item.kind is WorldTaskKind.OBSERVE_PROPERTY for item in tasks))
+
     def test_unknown_is_not_silently_promoted_or_explained(self):
         self.world.observe({"door": "open"}, source="sensor")
         tasks = self.generator.generate(self.world)
