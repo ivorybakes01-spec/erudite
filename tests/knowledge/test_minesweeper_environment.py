@@ -38,6 +38,20 @@ class MinesweeperEnvironmentTests(unittest.TestCase):
         self.assertEqual(dict(adapter.observe())["board"], "1F?")
         self.assertNotIn("mine", result.outcome.lower())
 
+    def test_flag_can_be_reversed_without_revealing_hidden_layout(self):
+        adapter = MinesweeperEnvironmentAdapter(
+            ("1??",),
+            mines=frozenset({(0, 1)}),
+        )
+        adapter.execute_action("flag:0:1")
+        self.assertIn("unflag:0:1", adapter.available_actions())
+
+        result = adapter.execute_action("unflag:0:1")
+
+        self.assertEqual(result.outcome, "UNFLAGGED")
+        self.assertEqual(dict(adapter.observe())["board"], "1??")
+        self.assertNotIn("mines", result.state_before)
+
     def test_generic_interactive_session_runs_minesweeper_policy(self):
         adapter = MinesweeperEnvironmentAdapter(
             ("000", "0?0", "000"),
