@@ -68,6 +68,33 @@ separate, inspectable components:
 Keeping those boundaries explicit prevents an experiment manager from
 pretending it has discovered a rule when a developer supplied that rule.
 
+## Symbolic candidate models and discriminating probes
+
+The next layer adds `SymbolicActionOutcomeModeler`, which builds two
+inspectable candidate abstractions from repeated recorded trials:
+
+- `EXACT_STATE`: predicts an outcome only when the recorded action and all
+  recorded state conditions match.
+- `ACTION_ONLY_PLURALITY`: proposes the uniquely most frequent outcome for
+  an action across multiple recorded starting states. Contrary observations
+  remain attached as challenging evidence; ties produce no broad model.
+
+`SymbolicPredictionEngine` applies these explicit conditions. A condition
+mismatch returns `UNKNOWN`, never a negative outcome. Models are scoped to
+one environment.
+
+`DiscriminatingExperimentFinder` examines caller-supplied candidate states
+and actions, returning only probes where at least two applicable models make
+different concrete predictions. It does not execute actions or inspect hidden
+environment state. The returned probes can be passed to the existing
+scientific experiment ledger with their model hypothesis IDs and predicted
+outcomes.
+
+This is deliberately a small first model language. It does not yet infer
+arbitrary causal structures, discover hidden variables, or generalize safely
+to unseen state dimensions. The action-only plurality model is a competing
+candidate abstraction, not proof that state is irrelevant.
+ 
 ## Evidence and status
 
 Hypotheses remain provisional. Supporting observations can make a hypothesis
