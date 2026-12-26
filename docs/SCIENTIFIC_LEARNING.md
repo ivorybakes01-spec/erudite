@@ -149,6 +149,31 @@ establish causation, prove irrelevance, or guarantee predictions for unseen
 states. In particular, `NOT_DISCRIMINATING` means only that the current trials
 do not separate outcomes by that property.
 
+## Observation-driven hypothesis generation
+
+The `ObservationHypothesisGenerator` searches recorded observations directly
+for repeated state-property/value and outcome patterns. Unlike the compact
+modeler, it does not require all matching trials to agree before proposing a
+candidate. For each condition and outcome with at least the configured
+minimum number of supporting trials (default two), it creates or reuses a
+separate provisional hypothesis. Other outcomes observed under the same
+condition are attached as challenging evidence. This allows Eru to preserve
+competing explanations instead of discarding a mixed pattern.
+
+The generator reports each candidate's condition, outcome, support count,
+challenge count, and total matching trials. It also reports patterns excluded
+for insufficient support, redundant clean supersets, or terminal hypotheses.
+Repeated generation reuses matching hypotheses and evidence IDs, avoiding
+duplicate evidence. Search is bounded by a configurable maximum condition
+size and is scoped to one environment and action.
+
+These are observational candidate explanations only. A generated candidate
+does not assert that a condition causes an outcome, does not guarantee
+prediction in unseen states, and is never automatically confirmed. Candidate
+conditions and outcomes can be used to formulate explicit predictions and
+design experiments that distinguish competing explanations.
+
+
 ## Evidence and status
 
 Hypotheses remain provisional. Supporting observations can make a hypothesis
