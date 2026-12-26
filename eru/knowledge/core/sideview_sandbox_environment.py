@@ -148,6 +148,10 @@ class SideViewSandbox:
             "agent_position": f"{self._agent_x},{self._agent_y}",
             "agent_x": str(self._agent_x),
             "agent_y": str(self._agent_y),
+            "adjacent_left_type": self._tiles[self._agent_y][self._agent_x - 1] if self._agent_x > 0 else "EDGE",
+            "adjacent_right_type": self._tiles[self._agent_y][self._agent_x + 1] if self._agent_x + 1 < self.width else "EDGE",
+            "adjacent_up_type": self._tiles[self._agent_y - 1][self._agent_x] if self._agent_y > 0 else "EDGE",
+            "adjacent_down_type": self._tiles[self._agent_y + 1][self._agent_x] if self._agent_y + 1 < self.height else "EDGE",
             "inventory": inv,
             "discovered_cells": str(len(self._discovered)),
         }
@@ -284,7 +288,8 @@ class CuriosityPolicy:
     def __init__(self) -> None:
         self.visited_positions: set[tuple[int, int]] = set()
         self.position_visits: dict[tuple[int, int], int] = {}
-        self.tried_interactions: set[tuple[int, int, str]] = set()
+        # Interaction classes generalize across absolute coordinates.
+        self.tried_interactions: set[tuple[str, str, str]] = set()
         self.tried_transitions: set[tuple[tuple[int, int], tuple[int, int], str]] = set()
         self.previous_position: tuple[int, int] | None = None
         self.last_action: str | None = None
@@ -309,16 +314,30 @@ class CuriosityPolicy:
         for action in actions:
             parts = action.split(":")
             if len(parts) == 2 and parts[0] in {"mine", "chop", "place"}:
-                dx, dy = directions[parts[1]]
+                direction = parts[1]
+                dx, dy = directions[direction]
                 target = (x + dx, y + dy)
-                interaction_key = (target[0], target[1], parts[0])
+                tile_type = state.get(f"adjacent_{direction}_type", "UNKNOWN")
+                interaction_key = (parts[0], direction, tile_type)
                 already_tried = interaction_key in self.tried_interactions
-                score = (0 if not already_tried else 3, 0, 0, action)
-                explanation = (
-                    f"Investigate the untried interaction with the object at {target}."
-                    if not already_tried else
-                    f"The interaction at {target} was already tried."
-                )
+                if parts[0] == "place":
+                    # Repeating placement at another coordinate is usually the
+                    # same experiment, not a new discovery. Do not fill the map
+                    # merely because a different empty cell is available.
+                    priority = 4
+                    explanation = (
+                        f"Placing another block {direction} would repeat a broad "
+                        "action class; prioritize learning about existing objects."
+                    )
+                else:
+                    priority = 0 if not already_tried else 3
+                    explanation = (
+                        f"Investigate {parts[0]} on {tile_type} {direction} of the player."
+                        if not already_tried else
+                        f"This {parts[0]} interaction with {tile_type} {direction} "
+                        "of the player has already been tried elsewhere."
+                    )
+                score = (priority, 0, 0, action)
                 destination = None
             elif action in {"move:left", "move:right", "jump", "drop"}:
                 if action.startswith("move:"):
@@ -354,9 +373,9 @@ class CuriosityPolicy:
 
         _, selected, explanation, destination = min(scored, key=lambda item: item[0])
         if selected.startswith(("mine:", "chop:", "place:")):
-            direction = selected.split(":")[1]
-            dx, dy = directions[direction]
-            self.tried_interactions.add((x + dx, y + dy, selected.split(":")[0]))
+            kind, direction = selected.split(":")
+            tile_type = state.get(f"adjacent_{direction}_type", "UNKNOWN")
+            self.tried_interactions.add((kind, direction, tile_type))
         if destination is not None:
             self.tried_transitions.add((current, destination, selected))
         self.last_decision = {
