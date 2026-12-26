@@ -584,3 +584,29 @@ supply hidden mine locations, dictate an action, or directly change a
 hypothesis outcome. Eru still chooses among legal reveal actions using its
 own learner, and all learned patterns remain provisional. The same
 `TeachingInterface.submit` boundary is available to future automated teachers.
+
+## Relational numeric rule discovery
+
+`RelationalRuleDiscoverer` adds a generic first step beyond exact feature-value
+patterns. It searches recorded numeric properties for reusable relationships:
+pairwise equality/ordering and small three-property addition/subtraction
+expressions. Property names act as variables and observed numbers are values,
+so records such as `clue=1, hidden_sources=1` and
+`clue=3, hidden_sources=3` can support the same candidate
+`clue == hidden_sources`, even when unrelated fields differ.
+
+This component does not know what a clue, source, mine, or safe outcome means.
+An environment adapter may expose named numeric observations, but it does not
+supply the relationship being sought. The discoverer compares candidate
+expressions against the append-only observation ledger, attaches both
+supporting and challenging observations, and leaves every generated rule
+provisional. A later counterexample challenges the existing candidate without
+rewriting earlier observations.
+
+The initial expression grammar is deliberately bounded and transparent. It
+does not yet discover arbitrary formulas, nested relations, quantifiers,
+causal structure, or variable-role equivalence. It may generate spurious
+associations; those are candidates to test, not conclusions to trust. The next
+integration step is to expose useful numeric measurements through environment
+adapters and use the relational candidates to propose discriminating
+experiments.
