@@ -165,6 +165,7 @@ class UncertainDecisionTests(unittest.TestCase):
         print("GIVEN: two actions with explicit estimated outcomes.", flush=True)
         print(f"EXPECTED: take-chance; ACTUAL: {result.selected_action}.", flush=True)
         print("KNOWLEDGE STATE: unchanged; choice was not asserted as fact.", flush=True)
+
     def test_rejects_duplicate_action_ids(self):
         actions = (
             self.action("same", [("ok", 1, 1)]),
