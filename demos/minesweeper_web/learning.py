@@ -179,10 +179,15 @@ class MinesweeperExperienceLearner:
             return sum(key.startswith("neighbor_") and value != "EDGE"
                        for key, value in features.items())
         if scope == "nearby_clue_context":
-            return int("nearby_clue_context" in features)
+            context = features.get("nearby_clue_context")
+            return len(json.loads(context)) if context else 0
         if scope == "board_context":
-            return sum(key.startswith(("board_", "target_", "adjacent_"))
-                       for key in features)
+            # Prioritize targets whose visible aggregate context is more informative.
+            return (
+                int(features.get("target_position") == "corner")
+                + 2 * int(features.get("adjacent_clue_count", "0") != "0")
+                + int(features.get("adjacent_flag_count", "0") != "0")
+            )
         return 0
 
     def guidance_summary(self) -> list[dict[str, object]]:
