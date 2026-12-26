@@ -5,6 +5,7 @@ and currently legal actions. It has no score, reward, goal, or win/loss state.
 """
 from __future__ import annotations
 
+import json
 import random
 from dataclasses import dataclass
 from typing import Mapping
@@ -202,6 +203,15 @@ class SideViewSandbox:
                     "up": "ABOVE_PLAYER", "down": "BELOW_PLAYER",
                 }[direction],
             })
+            # This projection intentionally excludes absolute coordinates and
+            # unique object IDs. Those remain in the raw observation above, but
+            # reusable learning compares the material and spatial relation.
+            before["learning_features"] = json.dumps({
+                "target_relative_x": str(dx),
+                "target_relative_y": str(dy),
+                "target_tile": self._tiles[target_y][target_x],
+                "target_relation": before["target_relation"],
+            }, sort_keys=True, separators=(",", ":"))
         outcome = "NO_CHANGE"
         x, y = self._agent_x, self._agent_y
         if action == "move:left":
