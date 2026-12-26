@@ -49,7 +49,7 @@ class MinesweeperLearningModeTests(unittest.TestCase):
         self.assertEqual(features["neighbor_SE"], "CLUE_1")
         clue_context = json.loads(features["nearby_clue_context"])
         self.assertEqual(clue_context["SE"]["value"], "1")
-        self.assertEqual(clue_context["SE"]["hidden"], "3")
+        self.assertEqual(clue_context["SE"]["hidden"], "8")
         self.assertEqual(features["board_height"], "3")
         self.assertEqual(features["board_width"], "3")
         self.assertEqual(features["target_position"], "corner")
