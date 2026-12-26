@@ -904,6 +904,7 @@ class DeveloperInterface:
         *,
         context: str | None = None,
         goal: PlanningPattern | None = None,
+        action_models: tuple[ScenarioAction, ...] | None = None,
         max_depth: int = 4,
         max_scenarios: int = 256,
     ) -> ScenarioRun:
@@ -917,9 +918,13 @@ class DeveloperInterface:
             self.workspace.reasoner,
             context=context,
         )
-        actions = tuple(
-            ScenarioAction.from_action_schema(action)
-            for action in self.actions()
+        actions = (
+            tuple(action_models)
+            if action_models is not None
+            else tuple(
+                ScenarioAction.from_action_schema(action)
+                for action in self.actions()
+            )
         )
         return ScenarioReasoner().simulate(
             initial,
@@ -935,6 +940,7 @@ class DeveloperInterface:
         *,
         context: str | None = None,
         goal: PlanningPattern | None = None,
+        action_models: tuple[ScenarioAction, ...] | None = None,
         max_depth: int = 4,
         max_scenarios: int = 256,
     ) -> ScenarioRun:
@@ -943,9 +949,13 @@ class DeveloperInterface:
             self.workspace.reasoner,
             context=context,
         )
-        actions = tuple(
-            ScenarioAction.from_action_schema(action)
-            for action in self.actions()
+        actions = (
+            tuple(action_models)
+            if action_models is not None
+            else tuple(
+                ScenarioAction.from_action_schema(action)
+                for action in self.actions()
+            )
         )
         return ScenarioReasoner().simulate_counterfactual(
             initial,
