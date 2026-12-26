@@ -44,6 +44,7 @@ class ScenarioFact:
             raise ValueError("scenario facts require SUBJECT and OBJECT roles")
         if any(not role.strip() or not value.strip() for role, value in self.arguments):
             raise ValueError("scenario fact roles and values must not be empty")
+        object.__setattr__(self, "arguments", tuple(sorted(self.arguments)))
 
     @classmethod
     def from_pattern(cls, pattern: PlanningPattern) -> "ScenarioFact":
@@ -305,6 +306,7 @@ class ScenarioReasoner:
                 if truncated:
                     break
             if truncated:
+                _replace_node_status(nodes, parent_id, ScenarioStatus.SCENARIO_LIMIT)
                 break
             _replace_node_status(nodes, parent_id, ScenarioStatus.EXPANDED)
 
