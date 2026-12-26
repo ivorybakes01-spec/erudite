@@ -26,6 +26,16 @@ class RelationalExpression:
 
 
 @dataclass(frozen=True)
+class RelationalObservationTrace:
+    """Human-readable evaluation of one matching observation."""
+    observation_id: str
+    property_values: tuple[tuple[str, str], ...]
+    observed_outcome: str
+    supports_candidate: bool
+    explanation: str
+
+
+@dataclass(frozen=True)
 class RelationalRuleCandidate:
     hypothesis: SemanticHypothesis
     expression: RelationalExpression
@@ -33,6 +43,14 @@ class RelationalRuleCandidate:
     support_count: int
     challenge_count: int
     matching_observation_count: int
+    traces: tuple[RelationalObservationTrace, ...]
+
+    @property
+    def english_reasoning(self) -> str:
+        stance = "supported" if self.challenge_count == 0 else "challenged"
+        return (f"I found {self.expression.text}. It matched {self.matching_observation_count} observations; "
+                f"{self.support_count} support the association with {self.outcome}, "
+                f"while {self.challenge_count} challenge it. This is not proof of a universal rule.")
 
 
 @dataclass(frozen=True)
@@ -186,9 +204,27 @@ class RelationalRuleDiscoverer:
                         supports=item.outcome == outcome,
                     )
                 hypothesis = self.learning.hypothesis(hypothesis.id)
+                traces = []
+                for item in matched:
+                    values = numeric_states[item.id]
+                    rendered = ", ".join(
+                        f"{name} = {values[name]}" for name in expression.required_properties
+                    )
+                    supports = item.outcome == outcome
+                    stance_text = "supports" if supports else "challenges"
+                    explanation = (
+                        f"Observation {item.id}: {rendered}; {expression.text} holds. "
+                        f"The observed outcome was {item.outcome!r}, which {stance_text} "
+                        f"the candidate association with {outcome!r}."
+                    )
+                    traces.append(RelationalObservationTrace(
+                        item.id,
+                        tuple((name, str(values[name])) for name in expression.required_properties),
+                        item.outcome, supports, explanation,
+                    ))
                 candidates.append(RelationalRuleCandidate(
                     hypothesis, expression, outcome, support_count,
-                    len(matched) - support_count, len(matched),
+                    len(matched) - support_count, len(matched), tuple(traces),
                 ))
 
         candidates.sort(key=lambda item: (
