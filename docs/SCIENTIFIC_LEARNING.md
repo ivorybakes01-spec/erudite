@@ -162,7 +162,8 @@ competing explanations instead of discarding a mixed pattern.
 
 The generator reports each candidate's condition, outcome, support count,
 challenge count, and total matching trials. It also reports patterns excluded
-for insufficient support, redundant clean supersets, or terminal hypotheses.
+for insufficient support, redundant clean supersets, or adjudicated/terminal hypotheses.
+Explicitly confirmed hypotheses are not silently revised by automatic discovery.
 Repeated generation reuses matching hypotheses and evidence IDs, avoiding
 duplicate evidence. Search is bounded by a configurable maximum condition
 size and is scoped to one environment and action.
