@@ -52,6 +52,94 @@ class AutonomousExperimentSelectorTests(unittest.TestCase):
             "RESULT: PASS"
         )
 
+
+    def test_uses_competing_observation_candidates_missing_from_symbolic_models(self):
+        learning = ScientificLearningSystem()
+        trials = (
+            ({"mode": "x", "noise": "a"}, "warm"),
+            ({"mode": "x", "noise": "b"}, "warm"),
+            ({"mode": "x", "noise": "c"}, "cold"),
+            ({"mode": "x", "noise": "d"}, "cold"),
+        )
+        for index, (state, outcome) in enumerate(trials):
+            self._record(learning, outcome, f"observation-pattern-{index}", state)
+
+        # The symbolic modeler has no clean conditional winner, no repeated
+        # exact state, and no action-only plurality (the outcomes are tied).
+        from eru.knowledge.core.symbolic_action_outcome_models import (
+            SymbolicActionOutcomeModeler,
+        )
+        self.assertEqual(SymbolicActionOutcomeModeler(learning).generate(), ())
+
+        report = AutonomousExperimentSelector(learning).select(
+            environment_id="lab",
+            candidate_states=({"mode": "x", "noise": "unseen"},),
+            actions=("activate",),
+        )
+        self.assertEqual(report.selected_count, 1)
+        proposal = report.selected[0].proposal
+        actual = sorted(item.expected_outcome for item in proposal.predictions)
+        self.assertEqual(actual, ["cold", "warm"])
+        self.assertTrue(all(
+            learning.hypothesis(item.hypothesis_id).status
+            in {HypothesisStatus.SUPPORTED, HypothesisStatus.CHALLENGED}
+            for item in proposal.predictions
+        ))
+        print(
+            "\\nOBSERVATION-DRIVEN EXPERIMENT SELECTION AE02\\n"
+            "GIVEN: Four distinct starting states share mode=x; two yield "
+            "warm and two yield cold.\\n"
+            "EXPECTED: Use both observation-derived candidates to propose a "
+            "probe, even though the symbolic modeler emits no models.\\n"
+            f"ACTUAL: {len(proposal.predictions)} provisional hypotheses "
+            f"predict {actual}; selected state={dict(proposal.state_before)!r}.\\n"
+            "BOUNDARY: Predictions apply only to the recorded condition "
+            "and action; no truth promotion or execution occurs.\\n"
+            "RESULT: PASS"
+        )
+
+    def test_observation_candidates_do_not_predict_for_unmatched_conditions(self):
+        learning = ScientificLearningSystem()
+        for index, noise in enumerate(("a", "b", "c", "d")):
+            outcome = "warm" if index < 2 else "cold"
+            self._record(
+                learning, outcome, f"unmatched-{index}",
+                {"mode": "x", "noise": noise},
+            )
+        report = AutonomousExperimentSelector(learning).select(
+            environment_id="lab",
+            candidate_states=({"mode": "other", "noise": "unseen"},),
+            actions=("activate",),
+        )
+        self.assertEqual(report.selected, ())
+
+    def test_adjudicated_observation_candidate_is_not_used_for_selection(self):
+        learning = ScientificLearningSystem()
+        for index, noise in enumerate(("a", "b", "c", "d")):
+            outcome = "warm" if index < 2 else "cold"
+            self._record(
+                learning, outcome, f"terminal-{index}",
+                {"mode": "x", "noise": noise},
+            )
+        from eru.knowledge.core.observation_hypothesis_generator import (
+            ObservationHypothesisGenerator,
+        )
+        generated = ObservationHypothesisGenerator(learning).generate(
+            environment_id="lab", action="activate"
+        )
+        target = next(item.hypothesis for item in generated.candidates
+                      if item.condition == (("mode", "x"),))
+        learning.hypotheses.adjudicate(
+            target.id, HypothesisStatus.REJECTED,
+            reason="explicit human review",
+        )
+        report = AutonomousExperimentSelector(learning).select(
+            environment_id="lab",
+            candidate_states=({"mode": "x", "noise": "unseen"},),
+            actions=("activate",),
+        )
+        self.assertEqual(report.selected, ())
+
     def test_no_probe_when_models_do_not_disagree(self):
         learning = ScientificLearningSystem()
         self._record(learning, "warm", "a")
