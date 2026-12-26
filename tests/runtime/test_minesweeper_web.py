@@ -257,6 +257,50 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         self.assertEqual(state["history"][-1]["action"], "ABSTAIN")
         self.assertEqual(game.moves, 0)
 
+    def test_lookahead_mode_uses_scenario_branches_for_uncertain_choice(self):
+        constraints = (
+            MinesweeperConstraint(
+                frozenset({(0, 0), (0, 1)}), 1, ((4, 0),)
+            ),
+            MinesweeperConstraint(
+                frozenset({(0, 0), (1, 0), (1, 1)}), 2, ((4, 1),)
+            ),
+        )
+        game = GameSession.create(
+            5, 5, 2, seed=37, decision_mode="lookahead",
+            max_risk=1.0, tie_breaker="stable_id",
+        )
+        game.visible = [["?" for _ in range(5)] for _ in range(5)]
+        game.mines = {(0, 0), (1, 1)}
+        game.reasoner = FixedConstraintReasoner(constraints)
+
+        before = game.view()
+        public = game.public_state()
+        self.assertTrue(public["analysis"]["lookahead_candidates"])
+        self.assertNotIn("mines", public)
+        self.assertEqual(game.view(), before)
+
+        state = game.step()
+        event = state["history"][-1]
+        self.assertIn(
+            event["action"],
+            {"LOOKAHEAD_GUESS_REVEAL", "LOOKAHEAD_GUESS_HIT"},
+        )
+        self.assertGreaterEqual(event["scenario_branch_count"], 2)
+        self.assertIn("scenario_outcomes", event)
+        self.assertIn("expected_followup_deductions", event)
+        self.assertIn("visible constraints", event["reason"].lower())
+        print("\\nMW15 — Minesweeper uses scenario lookahead", flush=True)
+        print("GIVEN: a board with no forced move and locally enumerable clue constraints.", flush=True)
+        print("EXPECTED: Eru simulates possible clue outcomes before selecting a reveal.", flush=True)
+        print(
+            f"ACTUAL: {event['action']} at {event['cell']}; "
+            f"{event['scenario_branch_count']} scenario nodes; "
+            f"expected follow-up deductions={event['expected_followup_deductions']:.3f}.",
+            flush=True,
+        )
+        print("HIDDEN LAYOUT: absent from public state and not passed to the lookahead analyzer.", flush=True)
+
     def test_blank_seed_is_generated_and_retained_for_reset(self):
         game = GameSession.create(8, 8, 8, seed=None)
         self.assertIsInstance(game.seed, int)
