@@ -27,6 +27,9 @@ class MinesweeperExperienceLearner:
         self.generator = ObservationHypothesisGenerator(
             self.cycle.learning, minimum_support=2, max_condition_count=2
         )
+        self.games_played = 0
+        self.games_won = 0
+        self.games_lost = 0
 
     @staticmethod
     def _neighbors(rows: tuple[str, ...], row: int, col: int):
@@ -207,12 +210,26 @@ class MinesweeperExperienceLearner:
             ),
         }
 
+    def record_game_result(self, status: str) -> None:
+        """Count each completed game once; stalled/error sessions are not games played."""
+        normalized = status.lower()
+        if normalized not in {"won", "lost"}:
+            return
+        self.games_played += 1
+        if normalized == "won":
+            self.games_won += 1
+        else:
+            self.games_lost += 1
+
     def public_summary(self) -> dict[str, object]:
         report = self.generator.generate(
             environment_id=self.ENVIRONMENT_ID, action="reveal"
         )
         return {
             "observations": len(self.cycle.learning.observations()),
+            "games_played": self.games_played,
+            "games_won": self.games_won,
+            "games_lost": self.games_lost,
             "hypotheses": [
                 {
                     "statement": item.hypothesis.interpretation,
