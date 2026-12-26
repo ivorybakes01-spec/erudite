@@ -524,9 +524,10 @@ environment representation. The generic learning ledger and hypothesis
 generator remain reusable by other environment plugins.
 
 
-The learning panel also reports cumulative completed games, wins, and losses
-for the lifetime of the running lab server. Stalled and error sessions are not
-counted as completed games. The browser's **Loop games** control can
+The learning panel also reports cumulative games started, wins, and losses
+for the lifetime of the running lab server. A game is counted when its board
+is generated; stalled and error sessions count as games played but not as wins
+or losses. The browser's **Loop games** control can
 automatically start a fresh randomly seeded board after each win or loss.
 Pausing the loop stops future games without clearing the learner's evidence
 or counters. These in-memory counters and learning observations reset when
