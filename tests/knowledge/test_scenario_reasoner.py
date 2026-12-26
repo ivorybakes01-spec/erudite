@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import unittest
 
-from eru.knowledge.core.planning import PlanningPattern
+from eru.contracts.cbit import CBitInput
+from eru.dev.interface import DeveloperInterface
+from eru.knowledge.core.planning import ActionSchema, PlanningPattern
 from eru.knowledge.core.scenario_reasoner import (
     ScenarioAction,
     ScenarioChange,
@@ -175,6 +177,96 @@ class ScenarioReasonerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "absent"):
             ScenarioReasoner().simulate_counterfactual(initial, (change,), ())
 
+
+    def test_developer_interface_simulates_only_supported_facts_in_exact_context(self) -> None:
+        dev = DeveloperInterface()
+        dev.assert_cbit(
+            CBitInput("MIRA", "HAS_TOOL", "HAMMER", context="quest"),
+            source="inventory:quest",
+        )
+        dev.assert_cbit(
+            CBitInput("MIRA", "HAS_TOOL", "SAW", context="other-quest"),
+            source="inventory:other",
+        )
+        dev.observe(
+            CBitInput("MIRA", "HAS_KEY", "KEY", context="quest")
+        )
+        action = ActionSchema(
+            "build_bridge",
+            (p("HAS_TOOL", "?PERSON", "HAMMER"),),
+            (p("BRIDGE_READY", "?PERSON", "RIVER"),),
+        )
+        dev.register_action(action)
+
+        run = dev.simulate_scenarios(
+            context="quest",
+            goal=p("BRIDGE_READY", "MIRA", "RIVER"),
+            max_depth=1,
+        )
+
+        self.assertTrue(run.initial_state.contains(p("HAS_TOOL", "MIRA", "HAMMER")))
+        self.assertFalse(run.initial_state.contains(p("HAS_TOOL", "MIRA", "SAW")))
+        self.assertFalse(run.initial_state.contains(p("HAS_KEY", "MIRA", "KEY")))
+        self.assertEqual(len(run.successful_nodes), 1)
+        self.assertEqual(run.successful_nodes[0].action, "build_bridge")
+        self.assertFalse(
+            any(
+                item.predicate == "BRIDGE_READY"
+                for item in dev.workspace.reasoner.triples()
+            )
+        )
+
+    def test_developer_interface_counterfactual_keeps_real_knowledge_unchanged(self) -> None:
+        dev = DeveloperInterface()
+        dev.assert_cbit(
+            CBitInput("MIRA", "HAS_TOOL", "HAMMER", context="quest"),
+            source="inventory:quest",
+        )
+        dev.register_action(
+            ActionSchema(
+                "build_bridge",
+                (p("HAS_TOOL", "?PERSON", "HAMMER"),),
+                (p("BRIDGE_READY", "?PERSON", "RIVER"),),
+            )
+        )
+        change = ScenarioChange(
+            ScenarioChangeKind.REMOVE,
+            p("HAS_TOOL", "MIRA", "HAMMER"),
+            "Assume Mira did not bring the hammer.",
+        )
+
+        run = dev.simulate_counterfactual_scenarios(
+            (change,),
+            context="quest",
+            goal=p("BRIDGE_READY", "MIRA", "RIVER"),
+        )
+
+        self.assertTrue(run.initial_state.contains(p("HAS_TOOL", "MIRA", "HAMMER")))
+        self.assertFalse(run.starting_state.contains(p("HAS_TOOL", "MIRA", "HAMMER")))
+        self.assertEqual(run.leaves[0].status, ScenarioStatus.DEAD_END)
+        record = dev.workspace.reasoner.query(
+            predicate="HAS_TOOL",
+            supported_only=True,
+        )
+        self.assertEqual(len(record), 1)
+
+    def test_action_schema_adapter_does_not_invent_failure_outcomes(self) -> None:
+        action = ActionSchema(
+            "open_gate",
+            (p("HAS_KEY", "?PERSON", "KEY"),),
+            (p("GATE_OPEN", "?PERSON", "GATE"),),
+            (p("HAS_KEY", "?PERSON", "KEY"),),
+        )
+
+        scenario_action = ScenarioAction.from_action_schema(action)
+
+        self.assertEqual(len(scenario_action.outcomes), 1)
+        self.assertEqual(scenario_action.outcomes[0].label, "declared_effects")
+        self.assertEqual(
+            scenario_action.outcomes[0].basis,
+            "registered deterministic action schema: open_gate",
+        )
+        self.assertFalse(hasattr(scenario_action.outcomes[0], "probability"))
 
 if __name__ == "__main__":
     unittest.main()
