@@ -404,6 +404,55 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
             "RESULT: PASS"
         )
 
+    def test_noisy_observations_preserve_dominant_patterns_and_challenges(self):
+        cycle = ScientificLearningCycle(max_condition_count=2)
+        trials = (
+            ({"surface": "rough", "irrelevant": "a"}, "sample", "resonant"),
+            ({"surface": "rough", "irrelevant": "b"}, "sample", "resonant"),
+            ({"surface": "rough", "irrelevant": "a"}, "sample", "resonant"),
+            ({"surface": "rough", "irrelevant": "b"}, "sample", "silent"),
+            ({"surface": "smooth", "irrelevant": "a"}, "sample", "silent"),
+            ({"surface": "smooth", "irrelevant": "b"}, "sample", "silent"),
+            ({"surface": "smooth", "irrelevant": "a"}, "sample", "silent"),
+            ({"surface": "smooth", "irrelevant": "b"}, "sample", "resonant"),
+        )
+        for index, (state, action, outcome) in enumerate(trials):
+            cycle.process_observation(
+                environment_id="noisy-observation-lab",
+                state_before=state,
+                action=action,
+                outcome=outcome,
+                source=f"noisy-trial-{index}",
+                candidate_states=(),
+                candidate_actions=("sample", "tap"),
+            )
+
+        report = cycle.generator.generate(
+            environment_id="noisy-observation-lab", action="sample"
+        )
+        rough = next(
+            item for item in report.candidates
+            if item.condition == (("surface", "rough"),)
+            and item.outcome == "resonant"
+        )
+        smooth = next(
+            item for item in report.candidates
+            if item.condition == (("surface", "smooth"),)
+            and item.outcome == "silent"
+        )
+        self.assertEqual((rough.support_count, rough.challenge_count), (3, 1))
+        self.assertEqual((smooth.support_count, smooth.challenge_count), (3, 1))
+        self.assertNotIn("irrelevant", dict(rough.condition))
+        self.assertNotIn("irrelevant", dict(smooth.condition))
+        print(
+            "\nNOISY OBSERVATION REPORT NOL01\n"
+            "GIVEN: Two visible patterns each have three dominant outcomes and one contradiction.\n"
+            "EXPECTED: Preserve both dominant candidates and retain contradictory evidence.\n"
+            "ACTUAL: rough->resonant 3/1; smooth->silent 3/1; irrelevant field omitted.\n"
+            "BOUNDARY: Deterministic robustness test; no probability or noise-rate inference.\n"
+            "RESULT: PASS"
+        )
+
     def test_unmatched_visible_conditions_remain_unknown(self):
         adapter = VisibleOnlyAdapter(OpaqueControlEnvironment())
         cycle = ScientificLearningCycle()
