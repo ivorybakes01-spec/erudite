@@ -25,6 +25,9 @@ class MinesweeperLearningModeTests(unittest.TestCase):
         self.action = "reveal:0:0"
 
     def test_completed_game_counters_count_wins_and_losses_but_not_abstentions(self):
+        self.learner.record_game_started()
+        self.learner.record_game_started()
+        self.learner.record_game_started()
         self.learner.record_game_result("won")
         self.learner.record_game_result("lost")
         self.learner.record_game_result("stalled")
@@ -32,7 +35,7 @@ class MinesweeperLearningModeTests(unittest.TestCase):
 
         summary = self.learner.public_summary()
 
-        self.assertEqual(summary["games_played"], 2)
+        self.assertEqual(summary["games_played"], 3)
         self.assertEqual(summary["games_won"], 1)
         self.assertEqual(summary["games_lost"], 1)
 
