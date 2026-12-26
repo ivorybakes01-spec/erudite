@@ -3,6 +3,10 @@ from __future__ import annotations
 import unittest
 
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
+from eru.knowledge.core.scientific_environment import (
+    EnvironmentExperimentResult,
+    ScientificExperimentRunner,
+)
 from eru.knowledge.core.symbolic_action_outcome_models import (
     ActionOutcomeModel,
     SymbolicPredictionEngine,
@@ -165,6 +169,74 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
             "established causal rules.\n"
             "RESULT: PASS"
         )
+
+
+    def test_adapter_executes_selected_proposal_and_records_visible_result(self):
+        adapter = VisibleOnlyAdapter(OpaqueControlEnvironment())
+        cycle = ScientificLearningCycle()
+        resonant = cycle.learning.propose_hypothesis(
+            adapter.environment_id, "The sample action returns resonant."
+        )
+        silent = cycle.learning.propose_hypothesis(
+            adapter.environment_id, "The sample action returns silent."
+        )
+        proposal = cycle.learning.propose_experiment(
+            adapter.environment_id,
+            {"surface": "rough", "switch": "on"},
+            "sample",
+            "Distinguish two competing outcome explanations.",
+            {resonant.id: "resonant", silent.id: "silent"},
+        )
+
+        evaluation = ScientificExperimentRunner(cycle, adapter).execute(proposal)
+
+        self.assertEqual(evaluation.observation.outcome, "resonant")
+        self.assertEqual(evaluation.observation.state_before, proposal.state_before)
+        self.assertEqual(
+            {item.hypothesis_id: item.stance.value for item in evaluation.predictions},
+            {resonant.id: "SUPPORTS", silent.id: "CHALLENGES"},
+        )
+        self.assertTrue(evaluation.proposal.is_evaluated)
+        self.assertEqual(len(cycle.learning.observations()), 1)
+        print(
+            "\\nENVIRONMENT ADAPTER EXECUTION REPORT SAE01\\n"
+            "GIVEN: Two provisional predictions and a selected experiment.\\n"
+            "EXPECTED: Adapter validates the proposal, executes it, and returns only visible evidence.\\n"
+            "ACTUAL: The returned outcome was recorded; one prediction was supported and one challenged.\\n"
+            "BOUNDARY: The runner received no environment internals or transition rule.\\n"
+            "RESULT: PASS"
+        )
+
+    def test_runner_rejects_result_from_mismatched_starting_state(self):
+        cycle = ScientificLearningCycle()
+        adapter = VisibleOnlyAdapter(OpaqueControlEnvironment())
+        hypothesis = cycle.learning.propose_hypothesis(
+            adapter.environment_id, "The action returns resonant."
+        )
+        proposal = cycle.learning.propose_experiment(
+            adapter.environment_id,
+            {"surface": "rough"},
+            "sample",
+            "Check a known candidate.",
+            {hypothesis.id: "resonant"},
+        )
+
+        class MismatchedAdapter:
+            environment_id = adapter.environment_id
+
+            def execute_experiment(self, requested):
+                return EnvironmentExperimentResult(
+                    environment_id=self.environment_id,
+                    state_before={"surface": "smooth"},
+                    outcome="silent",
+                    source="mismatched-test-adapter",
+                )
+
+        runner = ScientificExperimentRunner(cycle, MismatchedAdapter())
+        with self.assertRaisesRegex(ValueError, "different from the proposed"):
+            runner.execute(proposal)
+        self.assertFalse(cycle.learning.proposals()[0].is_evaluated)
+        self.assertEqual(cycle.learning.observations(), ())
 
     def test_unmatched_visible_conditions_remain_unknown(self):
         adapter = VisibleOnlyAdapter(OpaqueControlEnvironment())
