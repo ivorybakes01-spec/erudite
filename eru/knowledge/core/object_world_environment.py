@@ -73,7 +73,9 @@ class ObjectWorldAdapter:
         row, col = self._agent
         for direction, (dr, dc) in _DELTAS.items():
             target = (row + dr, col + dc)
-            if self._inside(target) and target != self._crate:
+            if self._inside(target) and target not in {
+                self._crate, self._lever, (2, 2)
+            }:
                 actions.append(f"move:{direction}")
             if target == self._crate:
                 destination = (target[0] + dr, target[1] + dc)
