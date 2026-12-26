@@ -83,7 +83,10 @@ class MinesweeperExperienceLearner:
                 clue_context_counts[token] = clue_context_counts.get(token, 0) + 1
 
         for key, value in symbol_counts.items():
-            features[f"adjacent_{key}_count"] = str(value)
+            if value > 0:
+                features[f"adjacent_{key}_count"] = str(value)
+        if features.get("target_edge_count") == "0":
+            features.pop("target_edge_count")
         for token, count in clue_context_counts.items():
             features[f"nearby_{token}"] = str(count)
         return features
