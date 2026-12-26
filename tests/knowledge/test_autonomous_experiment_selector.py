@@ -86,15 +86,15 @@ class AutonomousExperimentSelectorTests(unittest.TestCase):
             for item in proposal.predictions
         ))
         print(
-            "\\nOBSERVATION-DRIVEN EXPERIMENT SELECTION AE02\\n"
+            "\nOBSERVATION-DRIVEN EXPERIMENT SELECTION AE02\n"
             "GIVEN: Four distinct starting states share mode=x; two yield "
-            "warm and two yield cold.\\n"
+            "warm and two yield cold.\n"
             "EXPECTED: Use both observation-derived candidates to propose a "
-            "probe, even though the symbolic modeler emits no models.\\n"
+            "probe, even though the symbolic modeler emits no models.\n"
             f"ACTUAL: {len(proposal.predictions)} provisional hypotheses "
-            f"predict {actual}; selected state={dict(proposal.state_before)!r}.\\n"
+            f"predict {actual}; selected state={dict(proposal.state_before)!r}.\n"
             "BOUNDARY: Predictions apply only to the recorded condition "
-            "and action; no truth promotion or execution occurs.\\n"
+            "and action; no truth promotion or execution occurs.\n"
             "RESULT: PASS"
         )
 
