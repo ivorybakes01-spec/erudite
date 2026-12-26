@@ -496,12 +496,22 @@ The browser lab includes a separate `learn` decision mode backed by
 `MinesweeperLookahead` when selecting an action. It receives only the adapter's
 visible board and legal actions.
 
-The game plugin describes each candidate reveal using local, visible
-neighborhood features: nearby revealed symbols, hidden/flagged neighbor counts,
-and the visible clue/neighbor-count combinations around the target. It records
-the observed result as either `SAFE_REVEAL` or `MINE_HIT`, then delegates
-candidate generation and evidence tracking to the existing generic
-`ScientificLearningCycle` and `ObservationHypothesisGenerator`.
+The game plugin describes each candidate reveal using a richer, visible
+context. It records the symbol in each of the eight directional neighboring
+positions (including board edges), the value and local visible context of each
+neighboring clue, aggregate hidden/flagged/revealed counts, board dimensions,
+and whether the target is a corner, edge, or interior cell. It does not receive
+or record hidden mine coordinates or the hidden total mine count as an
+observation feature. It records the observed result as either `SAFE_REVEAL`
+or `MINE_HIT`, then delegates candidate generation and evidence tracking to
+the existing generic `ScientificLearningCycle` and
+`ObservationHypothesisGenerator`.
+
+The observation-hypothesis search remains bounded to conditions containing at
+most two features. The richer vocabulary therefore allows directional and
+contextual feature pairs to be considered without an uncontrolled explosion
+of large feature combinations. It is still a limited empirical pattern learner,
+not a complete spatial model or Minesweeper solver.
 
 The learner is shared across games while the local lab server process remains
 running. It proposes patterns only after repeated support (minimum two
