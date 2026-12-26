@@ -1,0 +1,195 @@
+"""Sequential, observation-only exploration for stateful environments.
+
+Unlike ScientificExplorationSession, this driver never resets or replays a
+starting state. It observes the live environment, chooses one currently legal
+action, executes it, and then observes the resulting live state.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, Mapping, Protocol, runtime_checkable
+
+from eru.knowledge.core.scientific_environment import EnvironmentExperimentResult
+from eru.knowledge.core.scientific_learning import ExperimentEvaluation
+from eru.knowledge.core.scientific_learning_cycle import ScientificCycleReport, ScientificLearningCycle
+
+
+@runtime_checkable
+class InteractiveScientificEnvironmentAdapter(Protocol):
+    """Minimal interface to a live environment; hidden state stays adapter-side."""
+
+    @property
+    def environment_id(self) -> str:
+        """Stable environment scope."""
+
+    @property
+    def is_terminal(self) -> bool:
+        """Whether the live episode has ended."""
+
+    def observe(self) -> Mapping[str, str]:
+        """Return only the currently visible, learner-authorized state."""
+
+    def available_actions(self) -> tuple[str, ...]:
+        """Return the actions currently legal in the live state."""
+
+    def execute_action(self, action: str) -> EnvironmentExperimentResult:
+        """Execute one currently legal action and return its visible transition."""
+
+
+ActionPolicy = Callable[[Mapping[str, str], tuple[str, ...]], str]
+
+
+@dataclass(frozen=True)
+class InteractiveScientificExplorationReport:
+    """Auditable summary of one sequential exploration episode."""
+
+    environment_id: str
+    bootstrap_actions: int
+    discriminating_experiments: int
+    observations_recorded: int
+    cycle_reports: tuple[ScientificCycleReport, ...]
+    experiment_evaluations: tuple[ExperimentEvaluation, ...]
+    final_observation: tuple[tuple[str, str], ...]
+    stop_reason: str
+
+    @property
+    def actions_executed(self) -> int:
+        return self.bootstrap_actions + self.discriminating_experiments
+
+
+class InteractiveScientificExplorationSession:
+    """Explore a stateful environment using only its current visible interface.
+
+    A discriminating proposal is executed only if its exact visible starting
+    state and action are still current/legal. Otherwise, the session falls back
+    to the caller's legal-action policy. The default policy chooses the first
+    legal action; it is deliberately not a game solver or information-gain
+    strategy.
+    """
+
+    def __init__(
+        self,
+        cycle: ScientificLearningCycle,
+        adapter: InteractiveScientificEnvironmentAdapter,
+        *,
+        action_policy: ActionPolicy | None = None,
+    ) -> None:
+        if not adapter.environment_id.strip():
+            raise ValueError("adapter environment_id must not be empty")
+        for name in ("observe", "available_actions", "execute_action"):
+            if not callable(getattr(adapter, name, None)):
+                raise TypeError(f"adapter must implement {name}")
+        self.cycle = cycle
+        self.adapter = adapter
+        self.action_policy = action_policy or self._first_legal_action
+
+    def run(self, *, max_actions: int) -> InteractiveScientificExplorationReport:
+        if isinstance(max_actions, bool) or not isinstance(max_actions, int) or max_actions < 1:
+            raise ValueError("max_actions must be a positive integer")
+
+        bootstrap_count = 0
+        experiment_count = 0
+        cycle_reports: list[ScientificCycleReport] = []
+        evaluations: list[ExperimentEvaluation] = []
+        stop_reason = "ACTION_BUDGET_REACHED"
+        final_observation: dict[str, str] = {}
+
+        while bootstrap_count + experiment_count < max_actions:
+            state = self._visible_state(self.adapter.observe())
+            final_observation = state
+            if self.adapter.is_terminal:
+                stop_reason = "ENVIRONMENT_TERMINAL"
+                break
+
+            actions = tuple(self.adapter.available_actions())
+            if not actions:
+                stop_reason = "NO_LEGAL_ACTIONS"
+                break
+            if any(not isinstance(action, str) or not action.strip() for action in actions):
+                raise ValueError("adapter returned an invalid legal action")
+
+            selection = self.cycle.selector.select(
+                environment_id=self.adapter.environment_id,
+                candidate_states=(dict(state),),
+                actions=actions,
+                max_experiments=1,
+            )
+            proposal = selection.selected[0].proposal if selection.selected else None
+
+            if proposal is not None:
+                if dict(proposal.state_before) != state or proposal.action not in actions:
+                    raise ValueError("selector proposed an action outside the current live state")
+                result = self._execute_and_validate(state, proposal.action)
+                evaluations.append(self.cycle.record_experiment_result(
+                    proposal.id,
+                    result.outcome,
+                    source=result.source,
+                    state_before=dict(result.state_before),
+                ))
+                experiment_count += 1
+            else:
+                action = self.action_policy(dict(state), actions)
+                if action not in actions:
+                    raise ValueError("action_policy must choose one of the currently legal actions")
+                result = self._execute_and_validate(state, action)
+                observation = self.cycle.learning.record_observation(
+                    self.adapter.environment_id,
+                    dict(result.state_before),
+                    action,
+                    result.outcome,
+                    source=result.source,
+                )
+                discovery = self.cycle.generator.generate(
+                    environment_id=self.adapter.environment_id,
+                    action=action,
+                )
+                # No proposal is executed on this turn. The next loop selects
+                # against the newly observed live state.
+                cycle_reports.append(ScientificCycleReport(
+                    observation, discovery, selection
+                ))
+                bootstrap_count += 1
+
+        final_observation = self._visible_state(self.adapter.observe())
+        if self.adapter.is_terminal:
+            stop_reason = "ENVIRONMENT_TERMINAL"
+
+        return InteractiveScientificExplorationReport(
+            environment_id=self.adapter.environment_id,
+            bootstrap_actions=bootstrap_count,
+            discriminating_experiments=experiment_count,
+            observations_recorded=bootstrap_count + experiment_count,
+            cycle_reports=tuple(cycle_reports),
+            experiment_evaluations=tuple(evaluations),
+            final_observation=tuple(sorted(final_observation.items())),
+            stop_reason=stop_reason,
+        )
+
+    def _execute_and_validate(
+        self, expected_state: dict[str, str], action: str
+    ) -> EnvironmentExperimentResult:
+        result = self.adapter.execute_action(action)
+        if not isinstance(result, EnvironmentExperimentResult):
+            raise TypeError("adapter must return EnvironmentExperimentResult")
+        if result.environment_id != self.adapter.environment_id:
+            raise ValueError("adapter result belongs to a different environment")
+        if dict(result.state_before) != expected_state:
+            raise ValueError("adapter executed from a state different from the current observation")
+        return result
+
+    @staticmethod
+    def _visible_state(state: Mapping[str, str]) -> dict[str, str]:
+        visible = dict(state)
+        if any(
+            not isinstance(key, str) or not isinstance(value, str)
+            or not key.strip() or not value.strip()
+            for key, value in visible.items()
+        ):
+            raise ValueError("visible state keys and values must be non-empty strings")
+        return visible
+
+    @staticmethod
+    def _first_legal_action(
+        state: Mapping[str, str], actions: tuple[str, ...]
+    ) -> str:
+        return actions[0]
