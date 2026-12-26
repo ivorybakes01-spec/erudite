@@ -2493,12 +2493,12 @@ class SemanticCore:
         self._require_proposition(proposition_id)
         return tuple(
             item
-            for (recorded_id, _), item in self._quantity_measurements.items()
-            if recorded_id == proposition_id
+            for (recorded_id, evidence_id), item in self._quantity_measurements.items()
+            if recorded_id == proposition_id and self.is_evidence_active(evidence_id)
         )
 
     def quantity_measurements(self) -> tuple[QuantityMeasurement, ...]:
-        return tuple(self._quantity_measurements.values())
+        return tuple(item for item in self._quantity_measurements.values() if self.is_evidence_active(item.evidence_id))
 
     def record_quantity_state(
         self,
@@ -2543,10 +2543,11 @@ class SemanticCore:
         return tuple(
             item for item in self._quantity_states.values()
             if item.owner_id == owner_id and item.item_kind_id == item_kind_id
+            and self.is_evidence_active(item.evidence_id)
         )
 
     def quantity_states(self) -> tuple[QuantityState, ...]:
-        return tuple(self._quantity_states.values())
+        return tuple(item for item in self._quantity_states.values() if self.is_evidence_active(item.evidence_id))
 
     def record_quantity_change_observation(
         self,
@@ -2596,7 +2597,10 @@ class SemanticCore:
         return observation
 
     def quantity_change_observations(self) -> tuple[QuantityChangeObservation, ...]:
-        return tuple(self._quantity_change_observations.values())
+        return tuple(item for item in self._quantity_change_observations.values()
+                     if self.is_evidence_active(item.before_evidence_id)
+                     and self.is_evidence_active(item.after_evidence_id)
+                     and self.is_evidence_active(item.occurrence_evidence_id))
 
     def record_acquisition_transition(
         self,
@@ -2703,7 +2707,11 @@ class SemanticCore:
         return transition
 
     def quantity_transitions(self) -> tuple[QuantityTransition, ...]:
-        return tuple(self._quantity_transitions.values())
+        return tuple(item for item in self._quantity_transitions.values()
+                     if (item.starting_evidence_id is None or self.is_evidence_active(item.starting_evidence_id))
+                     and self.is_evidence_active(item.occurrence_evidence_id)
+                     and self.is_evidence_active(item.success_evidence_id)
+                     and self.is_evidence_active(item.amount_evidence_id))
 
     @staticmethod
     def _quantity_transition_key(transition: QuantityTransition) -> tuple[object, ...]:
@@ -2789,10 +2797,12 @@ class SemanticCore:
         return tuple(
             item for item in self._derived_quantity_states.values()
             if item.owner_id == owner_id and item.item_kind_id == item_kind_id
+            and self._quantity_transition_is_active(item.transition)
         )
 
     def derived_quantity_states(self) -> tuple[DerivedQuantityState, ...]:
-        return tuple(self._derived_quantity_states.values())
+        return tuple(item for item in self._derived_quantity_states.values()
+                     if self._quantity_transition_is_active(item.transition))
 
     def record_spatial_position(
         self,
@@ -2824,12 +2834,12 @@ class SemanticCore:
         self._require_proposition(proposition_id)
         return tuple(
             item
-            for (recorded_id, _), item in self._spatial_positions.items()
-            if recorded_id == proposition_id
+            for (recorded_id, evidence_id), item in self._spatial_positions.items()
+            if recorded_id == proposition_id and self.is_evidence_active(evidence_id)
         )
 
     def spatial_positions(self) -> tuple[SpatialPosition, ...]:
-        return tuple(self._spatial_positions.values())
+        return tuple(item for item in self._spatial_positions.values() if self.is_evidence_active(item.evidence_id))
 
     def record_spatial_region(
         self,
@@ -2863,12 +2873,20 @@ class SemanticCore:
         self._require_proposition(proposition_id)
         return tuple(
             item
-            for (recorded_id, _), item in self._spatial_regions.items()
-            if recorded_id == proposition_id
+            for (recorded_id, evidence_id), item in self._spatial_regions.items()
+            if recorded_id == proposition_id and self.is_evidence_active(evidence_id)
         )
 
     def spatial_regions(self) -> tuple[SpatialRegion, ...]:
-        return tuple(self._spatial_regions.values())
+        return tuple(item for item in self._spatial_regions.values() if self.is_evidence_active(item.evidence_id))
+
+    def _quantity_transition_is_active(self, transition: QuantityTransition) -> bool:
+        return (
+            (transition.starting_evidence_id is None or self.is_evidence_active(transition.starting_evidence_id))
+            and self.is_evidence_active(transition.occurrence_evidence_id)
+            and self.is_evidence_active(transition.success_evidence_id)
+            and self.is_evidence_active(transition.amount_evidence_id)
+        )
 
     def _require_supporting_evidence(
         self,
@@ -3193,7 +3211,7 @@ class SemanticCore:
             if subject is None or obj is None:
                 continue
             direct_evidence = tuple(
-                item for item in self.evidence_for(proposition.id)
+                item for item in self.active_evidence_for(proposition.id)
                 if item.stance is EvidenceStance.SUPPORTS
             )
             if direct_evidence:
