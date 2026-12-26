@@ -67,7 +67,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 22px 24px;color:#718496;font-siz
 let state=null, timer=null, busy=false;
 const $=id=>document.getElementById(id);
 const post=async(path,data={})=>{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d};
-function config(){return {width:+$("width").value,height:+$("height").value,mines:+$("mines").value,seed:$("seed").value,first_mode:$("first").value,first_row:+$("firstRow").value,first_col:+$("firstCol").value,decision_mode:$("decisionMode").value,max_risk:+$("riskTolerance").value/100}}
+function config(){return {width:+$("width").value,height:+$("height").value,mines:+$("mines").value,seed:$("seed").value,first_mode:$("first").value,first_row:+$("firstRow").value,first_col:+$("firstCol").value,decision_mode:$("decisionMode").value,max_risk:+$("riskTolerance").value/100,tie_breaker:$("tieBreak").value}}
 function updateDensity(){const area=(+$("width").value)*(+$("height").value);$("density").textContent=area?((+$("mines").value/area)*100).toFixed(1)+"% density":"—";$("mines").max=Math.max(1,area-9)}
 ["width","height","mines"].forEach(id=>$(id).addEventListener("input",updateDensity));
 $("speed").addEventListener("input",()=>$("speedLabel").textContent=$("speed").value+" ms");
