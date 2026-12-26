@@ -15,6 +15,7 @@ class WorldTaskKind(str, Enum):
     IDENTIFY_ENTITY = "IDENTIFY_ENTITY"
     CLASSIFY_ENTITY = "CLASSIFY_ENTITY"
     INVESTIGATE_CHANGE = "INVESTIGATE_CHANGE"
+    OBSERVE_PROPERTY = "OBSERVE_PROPERTY"
 
 
 class WorldTaskStatus(str, Enum):
@@ -74,6 +75,8 @@ class WorldTask:
     state_key: str | None = None
     previous_value: str | None = None
     current_value: str | None = None
+    property_name: str | None = None
+    reference_entity_id: str | None = None
     required_output: tuple[str, ...] = ()
     step_budget: int = 5
 
@@ -94,6 +97,9 @@ class WorldTask:
                 or len(self.evidence_observation_ids) != 2
             ):
                 raise ValueError("change investigation needs a key, two values, and two observations")
+        elif self.kind is WorldTaskKind.OBSERVE_PROPERTY:
+            if not self.target_entity_id or not self.property_name or not self.reference_entity_id:
+                raise ValueError("property observation needs target, property, and reference entity")
         elif self.target_entity_id is None:
             raise ValueError("entity investigation needs a target entity")
 
@@ -161,6 +167,56 @@ class WorldTaskGenerator:
                         "required_output": ("CHANGE_EXPLANATION_OR_UNRESOLVED",),
                     }))
                 last[key] = (value, observation.id)
+
+        # Reuse a property that has already been observed on one entity as a
+        # reason to inspect whether it is observable on another entity. This
+        # proposes a measurement, not a shared-property assumption.
+        known_properties: dict[str, list[tuple[str, str]]] = {}
+        covered: set[tuple[str, str]] = set()
+        for proposition in world.core.propositions():
+            if proposition.predicate != "HAS_PROPERTY" or proposition.context != world.environment_id:
+                continue
+            args = {item.role: item.referent for item in proposition.arguments}
+            subject = next((item for item in world.entities() if item.concept_id == args.get("SUBJECT")), None)
+            prop_concept = world.core.resolve_referent(args.get("PROPERTY")) if args.get("PROPERTY") is not None else None
+            property_name = getattr(prop_concept, "label", None)
+            if subject is None or not property_name:
+                continue
+            evidence = world.core.evidence_for(proposition.id)
+            observation_ids = tuple(dict.fromkeys(
+                item.source_id for item in evidence
+                if item.stance.value == "SUPPORTS" and item.source_id in {
+                    observation.id for observation in world.observations()
+                }
+            ))
+            if not observation_ids:
+                continue
+            covered.add((subject.id, property_name))
+            known_properties.setdefault(property_name, []).append((subject.id, observation_ids[-1]))
+
+        entities_by_id = {item.id: item for item in world.entities()}
+        for property_name, exemplars in sorted(known_properties.items()):
+            for target in world.entities():
+                if target.label is None or (target.id, property_name) in covered:
+                    continue
+                for reference_id, property_observation_id in exemplars:
+                    if reference_id == target.id:
+                        continue
+                    provenance = tuple(dict.fromkeys((
+                        property_observation_id, target.first_observation_id
+                    )))
+                    signature = (
+                        WorldTaskKind.OBSERVE_PROPERTY, target.id, property_name,
+                        reference_id, provenance,
+                    )
+                    candidates.append((signature, WorldTaskKind.OBSERVE_PROPERTY, {
+                        "evidence_observation_ids": provenance,
+                        "target_entity_id": target.id,
+                        "property_name": property_name,
+                        "reference_entity_id": reference_id,
+                        "required_output": ("PROPERTY_VALUE_OR_UNOBSERVED",),
+                    }))
+                    break
 
         generated: list[WorldTask] = []
         for signature, kind, fields in candidates:
