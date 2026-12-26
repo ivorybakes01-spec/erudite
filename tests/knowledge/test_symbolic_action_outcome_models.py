@@ -23,6 +23,7 @@ class SymbolicActionOutcomeModelTests(unittest.TestCase):
         learning = ScientificLearningSystem()
         self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "a")
         self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "b")
+        self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "b2")
         self._record(learning, {"switch": "off", "cover": "closed"}, "no_change", "c")
         self._record(learning, {"switch": "off", "cover": "closed"}, "no_change", "d")
 
