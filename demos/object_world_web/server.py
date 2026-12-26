@@ -32,7 +32,7 @@ class SandboxSession:
         self.policy = CuriosityPolicy()
         self.session = InteractiveScientificExplorationSession(
             self.cycle, self.world, action_policy=self.policy,
-            use_discriminating_experiments=False,
+            use_discriminating_experiments=True,
         )
         self.history: list[dict[str, Any]] = []
         self.mode = "curiosity"
@@ -107,12 +107,20 @@ class SandboxSession:
         report = self.session.run(max_actions=1)
         if len(self.world.history) > before_count:
             transition = self.world.history[-1]
-            decision = dict(self.policy.last_decision)
+            if report.discriminating_experiments:
+                reason = (
+                    "Eru selected this legal action to test competing provisional "
+                    "explanations; the observed result will support or challenge them."
+                )
+            else:
+                decision = dict(self.policy.last_decision)
+                reason = decision.get("reason", "Curiosity policy selected a legal action.")
             self.history.append({
                 "step": transition.step,
                 "action": transition.action,
-                "reason": decision.get("reason", "Exploration policy selected a legal action."),
+                "reason": reason,
                 "outcome": transition.outcome,
+                "actor": "ERU",
             })
         elif report.stop_reason != "ACTION_BUDGET_REACHED":
             self.history.append({
