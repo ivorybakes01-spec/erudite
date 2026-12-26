@@ -542,3 +542,32 @@ automatically start a fresh randomly seeded board after each win or loss.
 Pausing the loop stops future games without clearing the learner's evidence
 or counters. These in-memory counters and learning observations reset when
 the server process restarts.
+
+
+## Generic teacher guidance interface
+
+`TeachingInterface` in `eru/knowledge/core/teaching_interface.py` records
+teacher interventions independently from observations, hypotheses, and
+reasoning conclusions. It supports four domain-neutral guidance kinds:
+
+- `REDIRECT`: point Eru toward relevant visible evidence or a relationship.
+- `QUESTION`: ask Eru to inspect a possibility or compare explanations.
+- `TEACH`: introduce a candidate concept or rule for Eru to evaluate.
+- `CORRECT`: identify a suspected error or overlooked piece of evidence.
+
+Every guidance record retains its environment, teacher identity, source,
+optional scope, and optional visible context. Reviews are separate,
+append-only records with a rationale and optional evidence/hypothesis
+references. A later review does not erase an earlier one.
+
+Review statuses describe Eru's current handling of the guidance. In
+particular, `SUPPORTED_AS_HYPOTHESIS` means only that evidence currently
+supports a provisional hypothesis; it is not truth confirmation and does not
+modify the hypothesis registry or proposition truth state. Automated teachers
+use the same interface and provenance fields as human teachers.
+
+The initial implementation is a generic recording and review boundary. It
+does not yet automatically translate natural-language guidance into
+experiments, change action selection, or provide a browser teaching panel.
+Those are integration steps; keeping them separate prevents teacher input from
+silently becoming a belief or a forced action.
