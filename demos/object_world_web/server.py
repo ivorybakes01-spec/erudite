@@ -64,7 +64,7 @@ class SandboxSession:
             self.task_environment,
             source=source,
             max_proposals=20,
-            max_ranked=20,
+            max_ranked=None,
         )
         pursuit = self.task_pursuit.decide(
             observed.cycle,
