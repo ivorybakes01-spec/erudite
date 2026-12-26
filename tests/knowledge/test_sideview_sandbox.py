@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+import unittest
+
+from eru.knowledge.core.interactive_scientific_exploration import InteractiveScientificExplorationSession
+from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
+from eru.knowledge.core.sideview_sandbox_environment import (
+    CuriousSandboxPolicy, SideViewSandbox, STONE, EMPTY,
+)
+
+
+class SideViewSandboxTests(unittest.TestCase):
+    def test_world_exposes_viewport_inventory_and_no_terminal_goal(self):
+        world = SideViewSandbox(seed=17)
+        state = world.observe()
+        self.assertEqual(len(state["viewport"].split("/")), world.VIEW_HEIGHT)
+        self.assertEqual(len(state["viewport"].split("/")[0]), world.VIEW_WIDTH)
+        self.assertIn("@", state["viewport"])
+        self.assertIn("dirt:0", state["inventory"])
+        self.assertFalse(world.is_terminal)
+        self.assertNotIn("hidden_map", state)
+        self.assertNotIn("goal", state)
+
+    def test_mining_changes_terrain_and_adds_inventory(self):
+        world = SideViewSandbox(seed=17)
+        x, y = world._agent_x, world._agent_y
+        world._tiles[y][x + 1] = STONE
+        self.assertIn("mine:right", world.available_actions())
+        result = world.execute_action("mine:right")
+        self.assertEqual(result.outcome, "COLLECTED_STONE")
+        self.assertEqual(world._inventory["stone"], 1)
+        self.assertEqual(world._tiles[y][x + 1], EMPTY)
+        self.assertEqual(dict(world.history[-1].after), dict(world.observe()))
+
+    def test_placing_a_collected_block_changes_the_world(self):
+        world = SideViewSandbox(seed=17)
+        x, y = world._agent_x, world._agent_y
+        world._tiles[y][x + 1] = STONE
+        world.execute_action("mine:right")
+        self.assertIn("place:right", world.available_actions())
+        result = world.execute_action("place:right")
+        self.assertEqual(result.outcome, "PLACED_STONE")
+        self.assertEqual(world._tiles[y][x + 1], STONE)
+        self.assertEqual(world._inventory["stone"], 0)
+
+    def test_rejects_actions_that_are_not_currently_legal(self):
+        world = SideViewSandbox(seed=17)
+        with self.assertRaisesRegex(ValueError, "not currently available"):
+            world.execute_action("mine:right")
+
+    def test_generic_session_records_each_action_and_keeps_world_open(self):
+        world = SideViewSandbox(seed=23)
+        cycle = ScientificLearningCycle()
+        policy = CuriousSandboxPolicy()
+        report = InteractiveScientificExplorationSession(
+            cycle, world, action_policy=policy,
+            use_discriminating_experiments=False,
+        ).run(max_actions=8)
+        self.assertEqual(report.actions_executed, 8)
+        self.assertEqual(report.observations_recorded, 8)
+        self.assertEqual(len(cycle.learning.observations()), 8)
+        self.assertEqual(len(world.history), 8)
+        self.assertFalse(world.is_terminal)
+        self.assertEqual(report.stop_reason, "ACTION_BUDGET_REACHED")
+        self.assertTrue(all(
+            dict(observation.state_before) == dict(transition.before)
+            for observation, transition in zip(cycle.learning.observations(), world.history)
+        ))
+
+    def test_policy_only_selects_currently_available_actions(self):
+        world = SideViewSandbox(seed=41)
+        policy = CuriousSandboxPolicy()
+        for _ in range(12):
+            actions = world.available_actions()
+            selected = policy(world.observe(), actions)
+            self.assertIn(selected, actions)
+            world.execute_action(selected)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
