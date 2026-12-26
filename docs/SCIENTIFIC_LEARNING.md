@@ -297,3 +297,20 @@ Additional robustness cases now cover:
 The adapter execution tests also verify that a selected proposal is executed
 and recorded through the runner, and that a result reporting the wrong
 starting state is rejected without evaluating the proposal.
+
+
+## Temporal outcome-shift detection
+
+`TemporalOutcomeShiftDetector` compares adjacent fixed-size windows of
+observations for the same exact visible state and action. It reports a
+suspected shift only when the earlier window is internally consistent, the
+recent window is internally consistent, and their outcomes differ. Each
+reported shift retains the observation IDs in both windows so the evidence
+can be inspected.
+
+This is a conservative sample-level detector, not a statistical change-point
+model. It does not infer when within the interval the environment changed,
+why it changed, whether a hidden variable changed, or whether the new outcome
+will persist. Unstable windows are not labeled as a shift. The detector uses
+the append order of the observation ledger and analyzes each exact
+state/action pair independently.
