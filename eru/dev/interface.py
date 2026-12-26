@@ -32,6 +32,13 @@ from eru.knowledge.core.planning import (
     plan_to_goal,
     plan_to_goals,
 )
+from eru.knowledge.core.scenario_reasoner import (
+    ScenarioAction,
+    ScenarioChange,
+    ScenarioReasoner,
+    ScenarioRun,
+    ScenarioState,
+)
 from eru.knowledge.core.planning_decisions import (
     DecisionEvaluation,
     GoalAgenda,
@@ -890,6 +897,63 @@ class DeveloperInterface:
             max_states=max_states,
             max_cost=max_cost,
             max_plans=max_plans,
+        )
+
+    def simulate_scenarios(
+        self,
+        *,
+        context: str | None = None,
+        goal: PlanningPattern | None = None,
+        max_depth: int = 4,
+        max_scenarios: int = 256,
+    ) -> ScenarioRun:
+        """Explore registered actions from a snapshot of supported knowledge.
+
+        Only directly supported positive individual facts in the exact requested
+        context enter the scenario. Registered ActionSchemas are deterministic
+        transition models; this adapter does not invent alternative outcomes.
+        """
+        initial = ScenarioState.from_reasoner(
+            self.workspace.reasoner,
+            context=context,
+        )
+        actions = tuple(
+            ScenarioAction.from_action_schema(action)
+            for action in self.actions()
+        )
+        return ScenarioReasoner().simulate(
+            initial,
+            actions,
+            goal=goal,
+            max_depth=max_depth,
+            max_scenarios=max_scenarios,
+        )
+
+    def simulate_counterfactual_scenarios(
+        self,
+        changes: tuple[ScenarioChange, ...],
+        *,
+        context: str | None = None,
+        goal: PlanningPattern | None = None,
+        max_depth: int = 4,
+        max_scenarios: int = 256,
+    ) -> ScenarioRun:
+        """Explore registered actions from an isolated alteration of supported facts."""
+        initial = ScenarioState.from_reasoner(
+            self.workspace.reasoner,
+            context=context,
+        )
+        actions = tuple(
+            ScenarioAction.from_action_schema(action)
+            for action in self.actions()
+        )
+        return ScenarioReasoner().simulate_counterfactual(
+            initial,
+            changes,
+            actions,
+            goal=goal,
+            max_depth=max_depth,
+            max_scenarios=max_scenarios,
         )
 
     def create_goal(
