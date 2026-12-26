@@ -1,5 +1,12 @@
 """Canonical and graph-based knowledge representations."""
 
+from eru.knowledge.core.background_knowledge import (
+    BackgroundKnowledge,
+    BackgroundKnowledgeEntry,
+    BackgroundKnowledgeRole,
+    general_reasoning_foundations,
+)
+
 from eru.knowledge.core.scientific_learning import (
     ExperimentDiscrimination,
     ExperimentEvaluation,
@@ -204,6 +211,10 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "BackgroundKnowledge",
+    "BackgroundKnowledgeEntry",
+    "BackgroundKnowledgeRole",
+    "general_reasoning_foundations",
     "ExperimentDiscrimination",
     "ExperimentEvaluation",
     "ExperimentProposal",
