@@ -2916,45 +2916,136 @@ class SemanticCore:
         return tuple(item for item in self._evidence.values() if item.proposition_id == proposition_id)
 
     def is_evidence_active(self, evidence_id: EvidenceId) -> bool:
-        return evidence_id in self._evidence and evidence_id not in self._lifecycle_by_evidence
+        """Whether a registered evidence record remains active."""
+        return (
+            evidence_id in self._evidence
+            and evidence_id not in self._lifecycle_by_evidence
+        )
 
-    def active_evidence_for(self, proposition_id: PropositionId) -> tuple[Evidence, ...]:
-        return tuple(item for item in self.evidence_for(proposition_id) if self.is_evidence_active(item.id))
+    def active_evidence_for(
+        self, proposition_id: PropositionId
+    ) -> tuple[Evidence, ...]:
+        """Return evidence not retracted or superseded."""
+        return tuple(
+            item for item in self.evidence_for(proposition_id)
+            if self.is_evidence_active(item.id)
+        )
 
     def evidence_lifecycle_events(self) -> tuple[EvidenceLifecycleEvent, ...]:
         return tuple(self._evidence_lifecycle.values())
 
-    def evidence_lifecycle_for(self, evidence_id: EvidenceId) -> tuple[EvidenceLifecycleEvent, ...]:
+    def evidence_lifecycle_for(
+        self, evidence_id: EvidenceId
+    ) -> tuple[EvidenceLifecycleEvent, ...]:
         if evidence_id not in self._evidence:
             raise KeyError(f"unknown evidence ID: {evidence_id}")
         event_id = self._lifecycle_by_evidence.get(evidence_id)
         return () if event_id is None else (self._evidence_lifecycle[event_id],)
 
-    def retract_evidence(self, evidence_id: EvidenceId, *, actor: str, reason: str) -> EvidenceLifecycleEvent:
-        return self._record_evidence_lifecycle(evidence_id, EvidenceLifecycleAction.RETRACTED, actor=actor, reason=reason)
+    def retract_evidence(
+        self,
+        evidence_id: EvidenceId,
+        *,
+        actor: str,
+        reason: str,
+    ) -> EvidenceLifecycleEvent:
+        """Record a retraction without deleting or editing the evidence."""
+        return self._record_evidence_lifecycle(
+            evidence_id,
+            EvidenceLifecycleAction.RETRACTED,
+            actor=actor,
+            reason=reason,
+        )
 
-    def _record_evidence_lifecycle(self, evidence_id: EvidenceId, action: EvidenceLifecycleAction, *, actor: str, reason: str, replacement_evidence_id: EvidenceId | None = None) -> EvidenceLifecycleEvent:
+    def _record_evidence_lifecycle(
+        self,
+        evidence_id: EvidenceId,
+        action: EvidenceLifecycleAction,
+        *,
+        actor: str,
+        reason: str,
+        replacement_evidence_id: EvidenceId | None = None,
+    ) -> EvidenceLifecycleEvent:
         if evidence_id not in self._evidence:
             raise KeyError(f"unknown evidence ID: {evidence_id}")
         if evidence_id in self._lifecycle_by_evidence:
             raise ValueError("evidence already has a terminal lifecycle event")
-        event = EvidenceLifecycleEvent(_new_id(), evidence_id, action, actor, reason, replacement_evidence_id)
+        event = EvidenceLifecycleEvent(
+            _new_id(),
+            evidence_id,
+            action,
+            actor,
+            reason,
+            replacement_evidence_id,
+        )
         self._evidence_lifecycle[event.id] = event
         self._lifecycle_by_evidence[evidence_id] = event.id
         return event
 
-    def correct_evidence(self, evidence_id: EvidenceId, *, stance: EvidenceStance, source: str, confidence: float, actor: str, reason: str, content: str | None = None, origin: EvidenceOrigin = EvidenceOrigin.UNSPECIFIED, source_id: EvidenceSourceId | None = None, underlying_origin_id: EvidenceOriginId | None = None) -> Evidence:
+    def correct_evidence(
+        self,
+        evidence_id: EvidenceId,
+        *,
+        stance: EvidenceStance,
+        source: str,
+        confidence: float,
+        actor: str,
+        reason: str,
+        content: str | None = None,
+        origin: EvidenceOrigin | None = None,
+        source_id: EvidenceSourceId | None = None,
+        underlying_origin_id: EvidenceOriginId | None = None,
+    ) -> Evidence:
+        """Create a replacement and supersede the original as one operation.
+
+        Provenance identity is carried forward by default. Callers may provide
+        replacement source/origin identities when the correction changes them.
+        """
         original = self._evidence.get(evidence_id)
         if original is None:
             raise KeyError(f"unknown evidence ID: {evidence_id}")
         if evidence_id in self._lifecycle_by_evidence:
             raise ValueError("only active evidence can be corrected")
-        if source_id is not None and source_id not in self._evidence_sources:
-            raise ValueError(f"unknown evidence source ID: {source_id}")
-        if underlying_origin_id is not None and underlying_origin_id not in self._evidence_origins:
-            raise ValueError(f"unknown underlying evidence origin ID: {underlying_origin_id}")
-        replacement = Evidence(EvidenceId(_new_id()), original.proposition_id, stance, source, confidence, content, origin, source_id, underlying_origin_id)
-        event = EvidenceLifecycleEvent(_new_id(), evidence_id, EvidenceLifecycleAction.SUPERSEDED, actor, reason, replacement.id)
+        replacement_source_id = (
+            original.source_id if source_id is None else source_id
+        )
+        replacement_origin_id = (
+            original.underlying_origin_id
+            if underlying_origin_id is None
+            else underlying_origin_id
+        )
+        if (
+            replacement_source_id is not None
+            and replacement_source_id not in self._evidence_sources
+        ):
+            raise ValueError(f"unknown evidence source ID: {replacement_source_id}")
+        if (
+            replacement_origin_id is not None
+            and replacement_origin_id not in self._evidence_origins
+        ):
+            raise ValueError(
+                f"unknown underlying evidence origin ID: {replacement_origin_id}"
+            )
+        replacement = Evidence(
+            EvidenceId(_new_id()),
+            original.proposition_id,
+            stance,
+            source,
+            confidence,
+            content,
+            original.origin if origin is None else origin,
+            replacement_source_id,
+            replacement_origin_id,
+        )
+        event = EvidenceLifecycleEvent(
+            _new_id(),
+            evidence_id,
+            EvidenceLifecycleAction.SUPERSEDED,
+            actor,
+            reason,
+            replacement.id,
+        )
+        # No registry changes occur until both immutable records validate.
         self._evidence[replacement.id] = replacement
         self._evidence_lifecycle[event.id] = event
         self._lifecycle_by_evidence[evidence_id] = event.id
