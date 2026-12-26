@@ -140,6 +140,11 @@ class SideViewSandbox:
             rows.append("".join(row))
         return left, top, rows
 
+    @staticmethod
+    def _visible_tile(tile: str) -> str:
+        # The generic observation contract requires non-empty values.
+        return "EMPTY" if tile == EMPTY else tile
+
     def observe(self) -> Mapping[str, str]:
         left, top, rows = self._viewport()
         inv = ",".join(f"{key}:{self._inventory[key]}" for key in sorted(self._inventory))
@@ -149,10 +154,10 @@ class SideViewSandbox:
             "agent_position": f"{self._agent_x},{self._agent_y}",
             "agent_x": str(self._agent_x),
             "agent_y": str(self._agent_y),
-            "adjacent_left_type": self._tiles[self._agent_y][self._agent_x - 1] if self._agent_x > 0 else "EDGE",
-            "adjacent_right_type": self._tiles[self._agent_y][self._agent_x + 1] if self._agent_x + 1 < self.width else "EDGE",
-            "adjacent_up_type": self._tiles[self._agent_y - 1][self._agent_x] if self._agent_y > 0 else "EDGE",
-            "adjacent_down_type": self._tiles[self._agent_y + 1][self._agent_x] if self._agent_y + 1 < self.height else "EDGE",
+            "adjacent_left_type": self._visible_tile(self._tiles[self._agent_y][self._agent_x - 1]) if self._agent_x > 0 else "EDGE",
+            "adjacent_right_type": self._visible_tile(self._tiles[self._agent_y][self._agent_x + 1]) if self._agent_x + 1 < self.width else "EDGE",
+            "adjacent_up_type": self._visible_tile(self._tiles[self._agent_y - 1][self._agent_x]) if self._agent_y > 0 else "EDGE",
+            "adjacent_down_type": self._visible_tile(self._tiles[self._agent_y + 1][self._agent_x]) if self._agent_y + 1 < self.height else "EDGE",
             "inventory": inv,
             "discovered_cells": str(len(self._discovered)),
         }
@@ -197,7 +202,7 @@ class SideViewSandbox:
             before.update({
                 "target_x": str(target_x), "target_y": str(target_y),
                 "target_relative_x": str(dx), "target_relative_y": str(dy),
-                "target_tile": self._tiles[target_y][target_x],
+                "target_tile": self._visible_tile(self._tiles[target_y][target_x]),
                 "target_object_id": self._object_ids[target_y][target_x] or "EMPTY",
                 "target_relation": {
                     "left": "LEFT_OF_PLAYER", "right": "RIGHT_OF_PLAYER",
