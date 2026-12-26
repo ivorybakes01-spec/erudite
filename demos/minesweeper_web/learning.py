@@ -243,6 +243,7 @@ class MinesweeperExperienceLearner:
             environment_id=self.ENVIRONMENT_ID, action="reveal"
         )
         candidates_by_action = []
+        mine_flags = []
         learned_mine_actions: set[str] = set()
         for action in reveal_actions:
             features = self.features_for_target(state, action)
@@ -262,8 +263,20 @@ class MinesweeperExperienceLearner:
                 if candidate.outcome == "MINE_HIT"
             ]
             if mine:
-                # A matching mine pattern, including a conflict, is not safe to explore blindly.
+                # A repeated mine-hit pattern is a reason not to reveal this
+                # cell. Flagging is a distinct, reversible action, not proof.
                 learned_mine_actions.add(action)
+                best_mine = max(
+                    mine,
+                    key=lambda item: (
+                        item.support_count, -len(item.condition),
+                        tuple(item.condition),
+                    ),
+                )
+                _, row_text, col_text = action.split(":")
+                flag_action = f"flag:{row_text}:{col_text}"
+                if flag_action in legal_actions:
+                    mine_flags.append((flag_action, best_mine))
             if safe and not mine:
                 best = max(
                     safe,
@@ -273,6 +286,33 @@ class MinesweeperExperienceLearner:
                     ),
                 )
                 candidates_by_action.append((action, best))
+
+        # A learned mine pattern should trigger a flag before Eru explores
+        # another cell. This is explicitly an empirical warning, not a proof.
+        if mine_flags:
+            action, candidate = max(
+                mine_flags,
+                key=lambda pair: (
+                    pair[1].support_count,
+                    -len(pair[1].condition),
+                    pair[0],
+                ),
+            )
+            _, row_text, col_text = action.split(":")
+            return action, {
+                "action": action,
+                "cell": (int(row_text), int(col_text)),
+                "history_action": "LEARNED_MINE_FLAG",
+                "learning_basis": "A repeated provisional pattern matches prior mine-hit outcomes.",
+                "learned_hypothesis": candidate.hypothesis.interpretation,
+                "learned_support": candidate.support_count,
+                "learned_condition": dict(candidate.condition),
+                "reason": (
+                    "Eru flagged this cell because its visible context matches "
+                    f"{candidate.support_count} prior mine-hit observations. This is "
+                    "an empirical prediction, not a proof; a flag does not verify the cell."
+                ),
+            }
 
         if candidates_by_action:
             action, candidate = max(
