@@ -149,6 +149,59 @@ class SymbolicActionOutcomeModelTests(unittest.TestCase):
              if item.stance == "CHALLENGES"},
         )
 
+    def test_new_conflicting_trial_challenges_existing_exact_state_hypothesis(self):
+        learning = ScientificLearningSystem()
+        state = {"switch": "off", "cover": "open"}
+        self._record(learning, state, "light_on", "exact-a")
+        self._record(learning, state, "light_on", "exact-b")
+
+        initial_models = SymbolicActionOutcomeModeler(learning).generate()
+        exact = next(
+            model for model in initial_models
+            if model.abstraction == "EXACT_STATE"
+            and model.outcome == "light_on"
+        )
+
+        placeholder = learning.propose_hypothesis("toy", "record exact conflict")
+        proposal = learning.propose_experiment(
+            "toy", state, "press", "exact-state conflicting trial",
+            {placeholder.id: "no_change"},
+        )
+        evaluation = learning.record_result(
+            proposal.id, "no_change", source="exact-conflict", state_before=state,
+        )
+        SymbolicActionOutcomeModeler(learning).generate()
+
+        hypothesis = learning.hypothesis(exact.hypothesis_id)
+        self.assertEqual(hypothesis.status.value, "CHALLENGED")
+        self.assertIn(
+            f"observation:{evaluation.observation.id}",
+            {item.evidence_id for item in hypothesis.evidence
+             if item.stance == "CHALLENGES"},
+        )
+
+    def test_new_conflicting_trial_challenges_existing_action_only_hypothesis(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"room": "a"}, "light_on", "broad-a")
+        self._record(learning, {"room": "b"}, "light_on", "broad-b")
+        self._record(learning, {"room": "c"}, "light_on", "broad-c")
+        self._record(learning, {"room": "d"}, "no_change", "broad-d")
+
+        initial_models = SymbolicActionOutcomeModeler(learning).generate()
+        broad = next(
+            model for model in initial_models
+            if model.abstraction == "ACTION_ONLY_PLURALITY"
+        )
+
+        self._record(learning, {"room": "e"}, "no_change", "broad-conflict")
+        SymbolicActionOutcomeModeler(learning).generate()
+
+        hypothesis = learning.hypothesis(broad.hypothesis_id)
+        self.assertEqual(hypothesis.status.value, "CHALLENGED")
+        self.assertTrue(any(
+            item.stance == "CHALLENGES" for item in hypothesis.evidence
+        ))
+
     def test_tied_action_outcomes_do_not_create_plurality_model(self):
         learning = ScientificLearningSystem()
         self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "a")
