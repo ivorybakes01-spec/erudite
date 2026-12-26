@@ -566,8 +566,21 @@ supports a provisional hypothesis; it is not truth confirmation and does not
 modify the hypothesis registry or proposition truth state. Automated teachers
 use the same interface and provenance fields as human teachers.
 
-The initial implementation is a generic recording and review boundary. It
-does not yet automatically translate natural-language guidance into
-experiments, change action selection, or provide a browser teaching panel.
-Those are integration steps; keeping them separate prevents teacher input from
-silently becoming a belief or a forced action.
+The generic interface is integrated with the Minesweeper learning
+demonstration. Its browser panel accepts a guidance kind, a short text prompt,
+and a structured investigation scope. The supported Minesweeper scopes are
+directional neighbors, nearby clue context, board position/count context, and
+general exploration. The structured scope—not an assumed interpretation of
+arbitrary prose—changes which visible contexts or learned candidates receive
+priority. For example, directional guidance prioritizes targets with more
+visible neighboring positions and evaluates hypotheses conditioned on
+directional features.
+
+Guidance is recorded with its source and a separate
+`INVESTIGATING` review. The prompt text remains available for audit; the
+current Minesweeper adapter does not claim to semantically understand arbitrary
+natural-language instructions. The teacher cannot specify a target cell,
+supply hidden mine locations, dictate an action, or directly change a
+hypothesis outcome. Eru still chooses among legal reveal actions using its
+own learner, and all learned patterns remain provisional. The same
+`TeachingInterface.submit` boundary is available to future automated teachers.
