@@ -218,7 +218,7 @@ class SideViewSandbox:
 
 
 class CuriousSandboxPolicy:
-    """Transparent exploration baseline: prefer new interactions, then new terrain."""
+    """Transparent baseline: try local interactions, then unexplored moves."""
 
     def __init__(self) -> None:
         self.counts: dict[str, int] = {}
@@ -227,29 +227,34 @@ class CuriousSandboxPolicy:
     def __call__(self, state: Mapping[str, str], actions: tuple[str, ...]) -> str | None:
         if not actions:
             return None
-        viewport = state.get("viewport", "")
-        # Prefer gathering a visible material, then changing the local terrain,
-        # then exploring movement. Counts prevent a single action from dominating.
+        position = state.get("agent_position", "unknown")
+
         def score(action: str) -> tuple[int, int, str]:
-            count = self.counts.get(action, 0)
+            # Counts are scoped to the current position, so movement does not
+            # get stuck alternating globally between left and right.
+            key = f"{position}|{action}"
+            count = self.counts.get(key, 0)
             if action.startswith(("mine:", "chop:")):
                 priority = 0
             elif action.startswith("place:"):
                 priority = 1
-            elif action in {"move:left", "move:right", "jump", "drop"}:
+            elif action.startswith("move:"):
                 priority = 2
             else:
                 priority = 3
             return priority, count, action
+
         selected = min(actions, key=score)
-        previous = self.counts.get(selected, 0)
-        self.counts[selected] = previous + 1
+        key = f"{position}|{selected}"
+        previous = self.counts.get(key, 0)
+        self.counts[key] = previous + 1
         self.last_decision = {
             "action": selected,
             "reason": (
                 f"Selected {selected}: it is currently legal and has the highest "
-                f"priority in the transparent exploration baseline; it has been tried "
-                f"{previous} time(s). This is a heuristic, not a learned rule."
+                f"priority in the transparent exploration baseline at position "
+                f"{position}; this action has been tried here {previous} time(s). "
+                "This is a heuristic, not a learned rule."
             ),
         }
         return selected
