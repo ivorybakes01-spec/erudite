@@ -21,6 +21,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eru.knowledge.core.minesweeper_reasoner import MinesweeperReasoner
+from eru.knowledge.core.minesweeper_environment import MinesweeperEnvironmentAdapter
+from eru.knowledge.core.interactive_scientific_exploration import InteractiveScientificExplorationSession
+from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
 from eru.knowledge.core.minesweeper_uncertainty import MinesweeperRiskEstimator
 from eru.knowledge.core.minesweeper_lookahead import MinesweeperLookahead
 from eru.knowledge.core.uncertain_decisions import (
@@ -34,6 +37,194 @@ from eru.knowledge.core.uncertain_decisions import (
 HOST, PORT = "127.0.0.1", 8765
 HTML_PATH = Path(__file__).with_name("index.html")
 
+
+
+class MinesweeperLabActionPolicy:
+    """Select a Minesweeper action; execution and observation stay in the generic session."""
+
+    def __init__(self, game: GameSession) -> None:
+        self.game = game
+        self.last_decision: dict[str, Any] = {}
+
+    def __call__(self, state: dict[str, str], legal_actions: tuple[str, ...]) -> str | None:
+        game = self.game
+        rows = tuple(state["board"].split("|"))
+        analysis = game.reasoner.analyze(rows)
+        self.last_decision = {}
+
+        if analysis.contradiction:
+            self.last_decision = {
+                "terminal_status": "error",
+                "reason": "Eru detected inconsistent visible constraints: " + analysis.contradiction,
+            }
+            return None
+
+        def choose(cell: tuple[int, int], operation: str, reason: str, **details: Any) -> str | None:
+            action = f"{operation}:{cell[0]}:{cell[1]}"
+            if action not in legal_actions:
+                return None
+            self.last_decision = {
+                "action": action,
+                "cell": cell,
+                "history_action": "REVEAL" if operation == "reveal" else "FLAG",
+                "reason": reason,
+                **details,
+            }
+            return action
+
+        if analysis.safe_cells:
+            cell = analysis.safe_cells[0]
+            deduction = next((item for item in analysis.deductions if item.cell == cell), None)
+            return choose(
+                cell, "reveal",
+                deduction.explanation if deduction else "The visible constraints force this square safe.",
+                evidence=[{"clue": list(source), "constraint_cells": [list(x) for x in sorted(item.cells)],
+                           "mine_count": item.mine_count}
+                          for item in analysis.constraints for source in item.sources if cell in item.cells],
+            )
+
+        if analysis.mine_cells:
+            cell = analysis.mine_cells[0]
+            deduction = next((item for item in analysis.deductions if item.cell == cell), None)
+            return choose(
+                cell, "flag",
+                deduction.explanation if deduction else "The visible constraints force this square to contain a mine.",
+                evidence=[{"clue": list(source), "constraint_cells": [list(x) for x in sorted(item.cells)],
+                           "mine_count": item.mine_count}
+                          for item in analysis.constraints for source in item.sources if cell in item.cells],
+            )
+
+        if game.decision_mode == "deductions":
+            self.last_decision = {
+                "reason": "No safe square or mine is logically forced by the visible board. "
+                          "Deductions-only mode is enabled, so Eru abstained rather than guessing."
+            }
+            return None
+
+        risk = game.risk_estimator.estimate(rows, analysis.constraints)
+        if risk.contradiction:
+            self.last_decision = {
+                "terminal_status": "error",
+                "reason": "Risk estimation found inconsistent constraints: " + risk.contradiction,
+            }
+            return None
+
+        if risk.unsupported_reason or not risk.estimates:
+            if game.decision_mode == "lookahead":
+                self.last_decision = {
+                    "reason": "Lookahead requires a supported visible-constraint model. "
+                              + (risk.unsupported_reason or "No risk estimates are available.")
+                              + " No uninformed fallback is used in lookahead mode."
+                }
+                return None
+            hidden = [
+                (r, c) for r in range(game.height) for c in range(game.width)
+                if rows[r][c] == "?"
+            ]
+            if not hidden:
+                self.last_decision = {"reason": "No hidden cells remain."}
+                return None
+            cell = game.guess_rng.choice(hidden)
+            return choose(
+                cell, "reveal",
+                "No usable risk estimate was available. The GAME context permits an exploratory "
+                "choice; this is not a probability estimate or safety claim.",
+                history_action="UNINFORMED_GUESS",
+                choice_basis="Uniform choice among hidden cells because no supported estimate was available.",
+            )
+
+        certain_safe = next((item for item in risk.estimates if item.mine_probability == 0.0), None)
+        if certain_safe is not None:
+            return choose(
+                certain_safe.cell, "reveal",
+                f"Exact enumeration found this cell safe in all {certain_safe.total_assignments} "
+                "satisfying assignments of its local clue component.",
+            )
+        certain_mine = next((item for item in risk.estimates if item.mine_probability == 1.0), None)
+        if certain_mine is not None:
+            return choose(
+                certain_mine.cell, "flag",
+                f"Exact enumeration found this cell mined in all {certain_mine.total_assignments} "
+                "satisfying assignments of its local clue component.",
+            )
+
+        if game.decision_mode == "lookahead":
+            lookahead = game.lookahead_analyzer.analyze(rows, analysis.constraints)
+            if lookahead.contradiction or not lookahead.candidates:
+                detail = lookahead.contradiction or (
+                    lookahead.unsupported[0][1] if lookahead.unsupported
+                    else "No candidate has a supported lookahead model."
+                )
+                self.last_decision = {
+                    "reason": "Eru could not complete a supported scenario analysis: " + detail
+                }
+                return None
+            eligible = [item for item in lookahead.candidates if item.mine_probability <= game.max_risk]
+            if not eligible:
+                self.last_decision = {
+                    "reason": f"Every lookahead candidate exceeds the configured {game.max_risk:.0%} maximum mine-risk threshold."
+                }
+                return None
+            best_score = max(item.expected_followup_deductions for item in eligible)
+            best = [item for item in eligible if abs(item.expected_followup_deductions - best_score) < 1e-12]
+            lowest_risk = min(item.mine_probability for item in best)
+            best = [item for item in best if abs(item.mine_probability - lowest_risk) < 1e-12]
+            if len(best) > 1 and game.tie_breaker == "abstain":
+                self.last_decision = {
+                    "reason": "Lookahead found tied candidates with equal expected follow-up deductions "
+                              "and equal mine risk; tie policy is abstain."
+                }
+                return None
+            chosen = min(best, key=lambda item: item.cell)
+            return choose(
+                chosen.cell, "reveal",
+                "Eru compared hypothetical clue outcomes using visible constraints, preferred the "
+                "candidate with the greatest expected follow-up deductions within the risk limit, "
+                "and used lower estimated risk as the tie-break.",
+                estimated_mine_probability=chosen.mine_probability,
+                expected_followup_deductions=chosen.expected_followup_deductions,
+                scenario_outcomes=[
+                    {"label": item.label, "probability": item.probability,
+                     "followup_safe": item.followup_safe, "followup_mines": item.followup_mines}
+                    for item in chosen.outcomes
+                ],
+                scenario_branch_count=len(chosen.scenario_run.nodes),
+                history_action="LOOKAHEAD_GUESS",
+            )
+
+        actions = tuple(
+            UncertainAction(
+                f"{item.cell[0]:03d},{item.cell[1]:03d}",
+                (
+                    DecisionOutcome("safe reveal", 1.0 - item.mine_probability, 1.0),
+                    DecisionOutcome("mine hit", item.mine_probability, -1.0),
+                ),
+                "Uniformly weighted satisfying assignments of visible local clue constraints; "
+                "global remaining-mine count omitted.",
+            )
+            for item in risk.estimates
+        )
+        decision = evaluate_uncertain_actions(
+            actions,
+            policy=UncertainDecisionPolicy(
+                maximum_loss_probability=game.max_risk,
+                tie_breaker=game.tie_breaker,
+            ),
+        )
+        if decision.selected is None:
+            self.last_decision = {
+                "reason": decision.explanation + f" Stop reason: {decision.stop_reason}."
+            }
+            return None
+        row, col = (int(value) for value in decision.selected.action.action_id.split(","))
+        estimate = next(item for item in risk.estimates if item.cell == (row, col))
+        return choose(
+            (row, col), "reveal",
+            decision.explanation + " This remains an uncertain choice, not a deduction.",
+            estimated_mine_probability=estimate.mine_probability,
+            estimate_basis=decision.selected.action.estimate_basis,
+            history_action="GUESS",
+        )
 
 @dataclass
 class GameSession:
@@ -56,6 +247,10 @@ class GameSession:
     reasoner: MinesweeperReasoner = field(default_factory=MinesweeperReasoner)
     history: list[dict[str, Any]] = field(default_factory=list)
     guess_rng: random.Random = field(default_factory=random.Random, repr=False)
+    adapter: MinesweeperEnvironmentAdapter | None = field(default=None, init=False, repr=False)
+    learning_cycle: ScientificLearningCycle = field(default_factory=ScientificLearningCycle, init=False, repr=False)
+    interactive_session: InteractiveScientificExplorationSession | None = field(default=None, init=False, repr=False)
+    action_policy: Any = field(default=None, init=False, repr=False)
 
     @classmethod
     def create(cls, width: int, height: int, mine_count: int,
@@ -116,6 +311,16 @@ class GameSession:
             "reason": "The game engine opened the configured first square with zero adjacent mines. "
                       "Eru receives only the resulting visible clue.",
         })
+        game.adapter = MinesweeperEnvironmentAdapter(
+            game.view(), game.mines, first_reveal_safe=False
+        )
+        game.action_policy = MinesweeperLabActionPolicy(game)
+        game.interactive_session = InteractiveScientificExplorationSession(
+            game.learning_cycle,
+            game.adapter,
+            action_policy=game.action_policy,
+            use_discriminating_experiments=False,
+        )
         return game
 
     def _choose_start(self, rng: random.Random) -> tuple[int, int]:
@@ -257,288 +462,71 @@ class GameSession:
         }
 
     def step(self) -> dict[str, Any]:
+        """Execute exactly one policy-selected move through the generic session."""
         if self.status != "playing":
             return self.public_state()
-        analysis = self.reasoner.analyze(self.view())
-        if analysis.contradiction:
-            self.status = "error"
-            self.history.append({"turn": self.moves + 1, "action": "STOP",
-                                 "reason": "Eru detected inconsistent visible constraints: "
-                                           + analysis.contradiction})
-            return self.public_state()
+        if self.adapter is None or self.interactive_session is None:
+            raise RuntimeError("Minesweeper environment session was not initialized")
 
-        # Reveal a forced safe cell before placing any flags.
-        if analysis.safe_cells:
-            cell = analysis.safe_cells[0]
-            self._reveal(cell)
-            self.moves += 1
-            self.history.append({
-                "turn": self.moves, "action": "REVEAL", "cell": list(cell),
-                "reason": next((d.explanation for d in analysis.deductions
-                                if d.cell == cell), "The visible constraints force this square safe."),
-                "evidence": [{"clue": list(s), "constraint_cells": [
-                    list(x) for x in sorted(c.cells)
-                ], "mine_count": c.mine_count}
-                    for c in analysis.constraints for s in c.sources if cell in c.cells],
-            })
-        elif analysis.mine_cells:
-            cell = analysis.mine_cells[0]
-            self.visible[cell[0]][cell[1]] = "F"
-            self.moves += 1
-            self.history.append({
-                "turn": self.moves, "action": "FLAG", "cell": list(cell),
-                "reason": next((d.explanation for d in analysis.deductions
-                                if d.cell == cell), "The visible constraints force this square to contain a mine."),
-                "evidence": [{"clue": list(s), "constraint_cells": [
-                    list(x) for x in sorted(c.cells)
-                ], "mine_count": c.mine_count}
-                    for c in analysis.constraints for s in c.sources if cell in c.cells],
-            })
-        else:
-            if self.decision_mode in {"risk", "lookahead"}:
-                risk_analysis = self.risk_estimator.estimate(self.view(), analysis.constraints)
-                if risk_analysis.contradiction:
-                    self.status = "error"
-                    self.history.append({
-                        "turn": self.moves + 1, "action": "STOP",
-                        "reason": "Risk estimation found inconsistent constraints: "
-                                  + risk_analysis.contradiction,
-                    })
-                elif risk_analysis.unsupported_reason or not risk_analysis.estimates:
-                    reason = risk_analysis.unsupported_reason or "No risk estimates are available."
-                    hidden_cells = [
-                        (r, c)
-                        for r in range(self.height)
-                        for c in range(self.width)
-                        if self.visible[r][c] == "?"
-                    ]
-                    if self.decision_mode == "lookahead":
-                        self.status = "stalled"
-                        self.history.append({
-                            "turn": self.moves + 1, "action": "ABSTAIN",
-                            "reason": (
-                                "Lookahead requires a supported visible-constraint model. "
-                                + reason + " No uninformed fallback is used in lookahead mode."
-                            ),
-                        })
-                    elif self.decision_context.permits_uninformed_choice and hidden_cells:
-                        # The game context explicitly permits exploration even
-                        # when no defensible probability model is available.
-                        # Selection is reproducible from the game seed, but is
-                        # not represented as a risk estimate or deduction.
-                        cell = self.guess_rng.choice(hidden_cells)
-                        row, col = cell
-                        self.moves += 1
-                        if cell in self.mines:
-                            self.visible[row][col] = "*"
-                            self.status = "lost"
-                            action = "UNINFORMED_GUESS_HIT"
-                            result_text = "The uninformed game guess hit a mine."
-                        else:
-                            self._reveal(cell)
-                            action = "UNINFORMED_GUESS_REVEAL"
-                            result_text = "The uninformed game guess revealed a safe square."
-                        self.history.append({
-                            "turn": self.moves, "action": action, "cell": [row, col],
-                            "choice_basis": (
-                                "No usable risk estimate was available. The GAME context "
-                                "permits exploration, so Eru selected uniformly from the "
-                                "currently hidden cells. No probability estimate or safety "
-                                "claim is asserted."
-                            ),
-                            "reason": reason + " " + result_text,
-                        })
-                    else:
-                        self.status = "stalled"
-                        self.history.append({
-                            "turn": self.moves + 1, "action": "ABSTAIN",
-                            "reason": reason + " The current decision context does not permit an uninformed choice.",
-                        })
-                elif any(item.mine_probability == 0.0 for item in risk_analysis.estimates):
-                    estimate = next(
-                        item for item in risk_analysis.estimates
-                        if item.mine_probability == 0.0
-                    )
-                    cell = estimate.cell
-                    self._reveal(cell)
-                    self.moves += 1
-                    self.history.append({
-                        "turn": self.moves, "action": "REVEAL", "cell": list(cell),
-                        "reason": (
-                            "Exhaustive enumeration found this cell safe in every "
-                            f"one of {estimate.total_assignments} satisfying local assignments. "
-                            "This is a constraint deduction, not a guess."
-                        ),
-                    })
-                elif any(item.mine_probability == 1.0 for item in risk_analysis.estimates):
-                    estimate = next(
-                        item for item in risk_analysis.estimates
-                        if item.mine_probability == 1.0
-                    )
-                    cell = estimate.cell
-                    self.visible[cell[0]][cell[1]] = "F"
-                    self.moves += 1
-                    self.history.append({
-                        "turn": self.moves, "action": "FLAG", "cell": list(cell),
-                        "reason": (
-                            "Exhaustive enumeration found this cell mined in every "
-                            f"one of {estimate.total_assignments} satisfying local assignments. "
-                            "This is a constraint deduction, not a guess."
-                        ),
-                    })
-                elif self.decision_mode == "lookahead":
-                    lookahead = self.lookahead_analyzer.analyze(
-                        self.view(), analysis.constraints
-                    )
-                    if lookahead.contradiction or not lookahead.candidates:
-                        self.status = "stalled"
-                        detail = lookahead.contradiction or (
-                            lookahead.unsupported[0][1] if lookahead.unsupported
-                            else "No candidate has a supported lookahead model."
-                        )
-                        self.history.append({
-                            "turn": self.moves + 1, "action": "ABSTAIN",
-                            "reason": "Eru could not complete a supported scenario analysis: " + detail,
-                        })
-                    else:
-                        eligible = [
-                            item for item in lookahead.candidates
-                            if item.mine_probability <= self.max_risk
-                        ]
-                        if not eligible:
-                            self.status = "stalled"
-                            self.history.append({
-                                "turn": self.moves + 1, "action": "ABSTAIN",
-                                "reason": (
-                                    "Every lookahead candidate exceeds the configured "
-                                    f"{self.max_risk:.0%} maximum mine-risk threshold."
-                                ),
-                            })
-                        else:
-                            best_value = max(item.expected_followup_deductions for item in eligible)
-                            best = [
-                                item for item in eligible
-                                if abs(item.expected_followup_deductions - best_value) < 1e-12
-                            ]
-                            lowest_risk = min(item.mine_probability for item in best)
-                            best = [
-                                item for item in best
-                                if abs(item.mine_probability - lowest_risk) < 1e-12
-                            ]
-                            if len(best) > 1 and self.tie_breaker == "abstain":
-                                self.status = "stalled"
-                                self.history.append({
-                                    "turn": self.moves + 1, "action": "ABSTAIN",
-                                    "reason": (
-                                        "Lookahead found tied candidates with equal expected "
-                                        "follow-up deductions and equal mine risk; tie policy is abstain."
-                                    ),
-                                })
-                            else:
-                                chosen = min(best, key=lambda item: item.cell)
-                                row, col = chosen.cell
-                                self.moves += 1
-                                if chosen.mine_probability >= 1.0:
-                                    self.visible[row][col] = "*"
-                                    self.status = "lost"
-                                    action = "LOOKAHEAD_GUESS_HIT"
-                                    result_text = "The scenario-selected uncertain reveal hit a mine."
-                                else:
-                                    self._reveal(chosen.cell)
-                                    action = "LOOKAHEAD_GUESS_REVEAL"
-                                    result_text = "The scenario-selected uncertain reveal was safe."
-                                self.history.append({
-                                    "turn": self.moves, "action": action, "cell": [row, col],
-                                    "estimated_mine_probability": chosen.mine_probability,
-                                    "expected_followup_deductions": chosen.expected_followup_deductions,
-                                    "scenario_outcomes": [
-                                        {
-                                            "label": item.label,
-                                            "probability": item.probability,
-                                            "followup_safe": item.followup_safe,
-                                            "followup_mines": item.followup_mines,
-                                        }
-                                        for item in chosen.outcomes
-                                    ],
-                                    "scenario_branch_count": len(chosen.scenario_run.nodes),
-                                    "reason": (
-                                        "Eru compared hypothetical clue outcomes using only visible "
-                                        "constraints, preferred the candidate with the greatest "
-                                        "expected number of follow-up deductions among candidates "
-                                        "within the risk limit, and used lower risk as the tie-break. "
-                                        + result_text
-                                    ),
-                                })
-                else:
-                    actions = tuple(
-                        UncertainAction(
-                            f"{item.cell[0]:03d},{item.cell[1]:03d}",
-                            (
-                                DecisionOutcome("safe reveal", 1.0 - item.mine_probability, 1.0),
-                                DecisionOutcome("mine hit", item.mine_probability, -1.0),
-                            ),
-                            (
-                                "Uniformly weighted satisfying assignments of the visible "
-                                "local clue constraints; global remaining-mine count omitted."
-                            ),
-                        )
-                        for item in risk_analysis.estimates
-                    )
-                    decision = evaluate_uncertain_actions(
-                        actions,
-                        policy=UncertainDecisionPolicy(
-                            maximum_loss_probability=self.max_risk,
-                            tie_breaker=self.tie_breaker,
-                        ),
-                    )
-                    if decision.selected is None:
-                        self.status = "stalled"
-                        self.history.append({
-                            "turn": self.moves + 1, "action": "ABSTAIN",
-                            "reason": decision.explanation
-                                      + f" Stop reason: {decision.stop_reason}.",
-                        })
-                    else:
-                        row, col = (
-                            int(value)
-                            for value in decision.selected.action.action_id.split(",")
-                        )
-                        cell = (row, col)
-                        estimate = next(
-                            item for item in risk_analysis.estimates
-                            if item.cell == cell
-                        )
-                        self.moves += 1
-                        if cell in self.mines:
-                            self.visible[row][col] = "*"
-                            self.status = "lost"
-                            action = "GUESS_HIT"
-                            result_text = "The uncertain choice hit a mine."
-                        else:
-                            self._reveal(cell)
-                            action = "GUESS_REVEAL"
-                            result_text = "The uncertain choice revealed a safe square."
-                        self.history.append({
-                            "turn": self.moves, "action": action, "cell": [row, col],
-                            "estimated_mine_probability": estimate.mine_probability,
-                            "estimate_basis": actions[0].estimate_basis,
-                            "reason": (
-                                decision.explanation + " " + result_text
-                            ),
-                        })
-            else:
-                self.status = "stalled"
-                self.history.append({
-                    "turn": self.moves + 1, "action": "ABSTAIN",
-                    "reason": "No safe square or mine is logically forced by the visible board. "
-                              "Deductions-only mode is enabled, so Eru stopped rather than guessing.",
-                })
-        if self.status == "playing" and self._won():
+        decision = self.action_policy.last_decision
+        report = self.interactive_session.run(max_actions=1)
+        visible_state = dict(self.adapter.observe())
+        self.visible = [list(row) for row in visible_state["board"].split("|")]
+        self.moves += report.actions_executed
+
+        if report.actions_executed:
+            observation = report.cycle_reports[-1].observation
+            action = decision.get("action", "ACTION")
+            cell = decision.get("cell")
+            outcome = observation.outcome
+            entry = {
+                "turn": self.moves,
+                "action": decision.get("history_action", action.upper()),
+                "cell": list(cell) if cell is not None else None,
+                "reason": decision.get("reason", "The configured Minesweeper policy selected this action."),
+                "outcome": outcome,
+            }
+            for key in (
+                "estimated_mine_probability",
+                "estimate_basis",
+                "expected_followup_deductions",
+                "scenario_outcomes",
+                "scenario_branch_count",
+                "choice_basis",
+                "evidence",
+            ):
+                if key in decision:
+                    entry[key] = decision[key]
+            if outcome == "MINE_HIT":
+                if cell is not None:
+                    self.visible[cell[0]][cell[1]] = "*"
+                entry["action"] = decision.get("history_action", "REVEAL_HIT")
+                entry["reason"] = entry["reason"] + " The reveal hit a mine."
+            self.history.append(entry)
+
+        if visible_state["status"] == "LOST":
+            self.status = "lost"
+        elif visible_state["status"] == "WON":
             self.status = "won"
-            self.history.append({"turn": self.moves + 1, "action": "WIN",
-                                 "reason": "Every non-mine square has been revealed."})
-        return self.public_state()
+            self.history.append({
+                "turn": self.moves + 1,
+                "action": "WIN",
+                "reason": "Every non-mine square has been revealed.",
+            })
+        elif report.stop_reason == "ACTION_POLICY_ABSTAINED":
+            self.status = "error" if decision.get("terminal_status") == "error" else "stalled"
+            self.history.append({
+                "turn": self.moves + 1,
+                "action": "STOP" if self.status == "error" else "ABSTAIN",
+                "reason": decision.get(
+                    "reason",
+                    "No action met the configured policy; Eru abstained.",
+                ),
+            })
+        elif report.stop_reason == "NO_LEGAL_ACTIONS":
+            self.status = "stalled"
 
+        return self.public_state()
 
 SESSION: GameSession | None = None
 
