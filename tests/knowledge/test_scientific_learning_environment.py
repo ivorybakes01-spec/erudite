@@ -63,7 +63,9 @@ class VisibleOnlyAdapter:
         outcome = self._environment.execute(action)
         return state_before, outcome
 
-    def execute_experiment(\n        self, proposal: ExperimentProposal\n    ) -> EnvironmentExperimentResult:
+    def execute_experiment(
+        self, proposal: ExperimentProposal
+    ) -> EnvironmentExperimentResult:
         if proposal.environment_id != self.environment_id:
             raise ValueError("proposal belongs to another environment")
         if proposal.action not in self.available_actions():
@@ -243,7 +245,9 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
         class MismatchedAdapter:
             environment_id = adapter.environment_id
 
-            def execute_experiment(\n                self, requested: ExperimentProposal\n            ) -> EnvironmentExperimentResult:
+            def execute_experiment(
+                self, requested: ExperimentProposal
+            ) -> EnvironmentExperimentResult:
                 return EnvironmentExperimentResult(
                     environment_id=self.environment_id,
                     state_before={"surface": "smooth"},
