@@ -19,6 +19,9 @@ if str(ROOT) not in sys.path:
 from eru.knowledge.core.interactive_scientific_exploration import InteractiveScientificExplorationSession
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
 from eru.knowledge.core.sideview_sandbox_environment import SideViewSandbox, CuriosityPolicy
+from eru.knowledge.core.world_model import WorldModel
+from eru.knowledge.core.world_task_observation_session import WorldTaskObservationSession
+from eru.knowledge.core.world_task_pursuit import WorldTaskPursuitPolicy
 
 HOST, PORT = "127.0.0.1", 8766
 HTML_PATH = Path(__file__).with_name("index.html")
@@ -40,6 +43,47 @@ class SandboxSession:
         self.history: list[dict[str, Any]] = []
         self.mode = "curiosity"
 
+        # The general world-task system observes the same public adapter surface
+        # as the scientific learner. It does not select or execute sandbox actions.
+        self.task_world = WorldModel(
+            self.world.environment_id,
+            environment_label="Side-view sandbox",
+        )
+        self.task_observation = WorldTaskObservationSession(self.task_world)
+        self.task_pursuit = WorldTaskPursuitPolicy(
+            minimum_utility=0.0,
+            max_acceptances=1,
+        )
+        self.task_decisions: dict[str, dict[str, Any]] = {}
+        self._record_task_observation("initial-world-snapshot")
+
+    def _record_task_observation(self, source: str) -> None:
+        """Feed one visible snapshot into Eru's general investigation pipeline."""
+        observed = self.task_observation.observe_environment(
+            self.world,
+            source=source,
+            max_proposals=20,
+            max_ranked=20,
+        )
+        pursuit = self.task_pursuit.decide(
+            observed.cycle,
+            self.task_observation.cycle,
+        )
+        for decision in pursuit.decisions:
+            request = decision.request
+            self.task_decisions[decision.task_id] = {
+                "utility": decision.utility,
+                "accepted": decision.accepted,
+                "reason": decision.reason,
+                "request": None if request is None else {
+                    "target_kind": request.target_kind,
+                    "target_id": request.target_id,
+                    "question": request.question,
+                    "required_output": list(request.required_output),
+                    "evidence_observation_ids": list(request.evidence_observation_ids),
+                },
+            }
+
     def public_state(self) -> dict[str, Any]:
         data = self.world.render_data()
         data.update({
@@ -58,6 +102,21 @@ class SandboxSession:
                 for item in self.cycle.learning.hypotheses.all()
             ],
             "decisions": self.history[-80:],
+            "investigations": [
+                {
+                    "id": task.id,
+                    "kind": task.kind.value,
+                    "status": task.status.value,
+                    "utility": self.task_decisions.get(task.id, {}).get("utility"),
+                    "decision": self.task_decisions.get(task.id, {}).get("reason", "AWAITING_EVALUATION"),
+                    "request": self.task_decisions.get(task.id, {}).get("request"),
+                    "evidence_observation_ids": list(task.evidence_observation_ids),
+                    "state_key": task.state_key,
+                    "previous_value": task.previous_value,
+                    "current_value": task.current_value,
+                }
+                for task in self.task_observation.cycle.tasks()[-20:]
+            ],
             "is_terminal": self.world.is_terminal,
         })
         return data
@@ -137,6 +196,9 @@ class SandboxSession:
         self.cycle.generator.generate(
             environment_id=self.world.environment_id, action=action,
         )
+        self._record_task_observation(
+            source=f"human-player:step:{len(self.world.history)}"
+        )
         return self.public_state()
 
     def step(self) -> dict[str, Any]:
@@ -168,6 +230,9 @@ class SandboxSession:
                     }
                 },
             })
+            self._record_task_observation(
+                source=f"eru-curiosity:step:{transition.step}"
+            )
         elif report.stop_reason != "ACTION_BUDGET_REACHED":
             self.history.append({
                 "step": len(self.world.history) + 1,
