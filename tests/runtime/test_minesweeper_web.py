@@ -55,17 +55,22 @@ class MinesweeperWebSessionTests(unittest.TestCase):
                 break
 
     def test_abstention_is_a_terminal_non_guessing_state(self):
-        # A one-clue opening may not always occur, but this test uses a board
-        # state where Eru has no forced move after the initial expansion.
         game = GameSession.create(5, 5, 1, seed=3)
-        # The reasoner is allowed to stop; it must never invent a move.
-        for _ in range(100):
-            if game.status != "playing":
-                break
-            game.step()
-        if game.status == "stalled":
-            self.assertEqual(game.history[-1]["action"], "ABSTAIN")
-            self.assertIn("rather than guessing", game.history[-1]["reason"])
+        # Give Eru a visible corner clue with one mine among three hidden
+        # neighbors. This is deliberately underdetermined.
+        game.visible = [list("1????")] + [list("?????") for _ in range(4)]
+        state = game.step()
+        self.assertEqual(state["status"], "stalled")
+        self.assertEqual(state["history"][-1]["action"], "ABSTAIN")
+        self.assertIn("rather than guessing", state["history"][-1]["reason"])
+        self.assertEqual(game.moves, 0)
+
+    def test_blank_seed_is_generated_and_retained_for_reset(self):
+        game = GameSession.create(8, 8, 8, seed=None)
+        self.assertIsInstance(game.seed, int)
+        same = GameSession.create(8, 8, 8, seed=game.seed)
+        self.assertEqual(game.mines, same.mines)
+        self.assertEqual(game.view(), same.view())
 
 
 if __name__ == "__main__":
