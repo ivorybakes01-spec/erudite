@@ -21,6 +21,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eru.knowledge.core.minesweeper_reasoner import MinesweeperReasoner
+from eru.knowledge.core.minesweeper_uncertainty import MinesweeperRiskEstimator
+from eru.knowledge.core.uncertain_decisions import (
+    DecisionOutcome,
+    UncertainAction,
+    UncertainDecisionPolicy,
+    evaluate_uncertain_actions,
+)
 
 HOST, PORT = "127.0.0.1", 8765
 HTML_PATH = Path(__file__).with_name("index.html")
@@ -34,6 +41,9 @@ class GameSession:
     seed: int | None
     first_mode: str = "center"
     first_cell: tuple[int, int] | None = None
+    decision_mode: str = "deductions"
+    max_risk: float = 1.0
+    risk_estimator: MinesweeperRiskEstimator = field(default_factory=MinesweeperRiskEstimator)
     mines: set[tuple[int, int]] = field(default_factory=set, repr=False)
     visible: list[list[str]] = field(default_factory=list)
     status: str = "ready"
@@ -44,11 +54,20 @@ class GameSession:
     @classmethod
     def create(cls, width: int, height: int, mine_count: int,
                seed: int | None, first_mode: str = "center",
-               first_cell: tuple[int, int] | None = None) -> "GameSession":
+               first_cell: tuple[int, int] | None = None,
+               decision_mode: str = "deductions", max_risk: float = 1.0) -> "GameSession":
         if not (5 <= width <= 30 and 5 <= height <= 24):
             raise ValueError("Board width must be 5–30 and height 5–24.")
         if not (1 <= mine_count <= width * height - 9):
             raise ValueError("Mine count must leave at least nine safe cells.")
+        if decision_mode not in {"deductions", "risk"}:
+            raise ValueError("Decision mode must be deductions or risk.")
+        if (
+            isinstance(max_risk, bool)
+            or not isinstance(max_risk, (int, float))
+            or not 0.0 <= max_risk <= 1.0
+        ):
+            raise ValueError("Maximum estimated mine risk must be between 0 and 1.")
         if first_mode not in {"center", "random", "custom"}:
             raise ValueError("First move must be center, random, or custom.")
         if first_mode == "custom":
@@ -58,7 +77,11 @@ class GameSession:
                 raise ValueError("Custom first cell is outside the board.")
         if seed is None:
             seed = random.SystemRandom().randrange(0, 2**32)
-        game = cls(width, height, mine_count, seed, first_mode, first_cell)
+        game = cls(
+            width=width, height=height, mine_count=mine_count, seed=seed,
+            first_mode=first_mode, first_cell=first_cell,
+            decision_mode=decision_mode, max_risk=float(max_risk),
+        )
         game.visible = [["?" for _ in range(width)] for _ in range(height)]
         rng = random.Random(seed)
         safe_start = game._choose_start(rng)
@@ -133,10 +156,19 @@ class GameSession:
 
     def public_state(self) -> dict[str, Any]:
         analysis = self.reasoner.analyze(self.view()) if self.status == "playing" else None
+        risk_analysis = None
+        if (
+            analysis is not None
+            and not analysis.contradiction
+            and not analysis.has_forced_move
+            and self.decision_mode == "risk"
+        ):
+            risk_analysis = self.risk_estimator.estimate(self.view(), analysis.constraints)
         return {
             "width": self.width, "height": self.height,
             "mine_count": self.mine_count,
             "status": self.status, "moves": self.moves,
+            "decision_mode": self.decision_mode, "max_risk": self.max_risk,
             "visible": self.view(),
             "history": self.history[-100:],
             "analysis": None if analysis is None else {
@@ -155,6 +187,18 @@ class GameSession:
                      "sources": [list(cell) for cell in item.sources]}
                     for item in analysis.deductions
                 ],
+                "risk_estimates": [] if risk_analysis is None else [
+                    {
+                        "cell": list(item.cell),
+                        "mine_probability": item.mine_probability,
+                        "mine_assignments": item.mine_assignments,
+                        "total_assignments": item.total_assignments,
+                        "component_size": item.component_size,
+                    }
+                    for item in risk_analysis.estimates
+                ],
+                "risk_contradiction": None if risk_analysis is None else risk_analysis.contradiction,
+                "risk_unsupported": None if risk_analysis is None else risk_analysis.unsupported_reason,
             },
         }
 
@@ -197,12 +241,85 @@ class GameSession:
                     for c in analysis.constraints for s in c.sources if cell in c.cells],
             })
         else:
-            self.status = "stalled"
-            self.history.append({
-                "turn": self.moves + 1, "action": "ABSTAIN",
-                "reason": "No safe square or mine is logically forced by the visible board. "
-                          "Eru stopped rather than guessing.",
-            })
+            if self.decision_mode == "risk":
+                risk_analysis = self.risk_estimator.estimate(self.view(), analysis.constraints)
+                if risk_analysis.contradiction:
+                    self.status = "error"
+                    self.history.append({
+                        "turn": self.moves + 1, "action": "STOP",
+                        "reason": "Risk estimation found inconsistent constraints: "
+                                  + risk_analysis.contradiction,
+                    })
+                elif risk_analysis.unsupported_reason or not risk_analysis.estimates:
+                    self.status = "stalled"
+                    reason = risk_analysis.unsupported_reason or "No risk estimates are available."
+                    self.history.append({
+                        "turn": self.moves + 1, "action": "ABSTAIN",
+                        "reason": reason + " Eru did not invent a probability estimate.",
+                    })
+                else:
+                    actions = tuple(
+                        UncertainAction(
+                            f"{item.cell[0]},{item.cell[1]}",
+                            (
+                                DecisionOutcome("safe reveal", 1.0 - item.mine_probability, 1.0),
+                                DecisionOutcome("mine hit", item.mine_probability, -1.0),
+                            ),
+                            (
+                                "Uniformly weighted satisfying assignments of the visible "
+                                "local clue constraints; global remaining-mine count omitted."
+                            ),
+                        )
+                        for item in risk_analysis.estimates
+                    )
+                    decision = evaluate_uncertain_actions(
+                        actions,
+                        policy=UncertainDecisionPolicy(
+                            maximum_loss_probability=self.max_risk
+                        ),
+                    )
+                    if decision.selected is None:
+                        self.status = "stalled"
+                        self.history.append({
+                            "turn": self.moves + 1, "action": "ABSTAIN",
+                            "reason": decision.explanation
+                                      + f" Stop reason: {decision.stop_reason}.",
+                        })
+                    else:
+                        row, col = (
+                            int(value)
+                            for value in decision.selected.action.action_id.split(",")
+                        )
+                        cell = (row, col)
+                        estimate = next(
+                            item for item in risk_analysis.estimates
+                            if item.cell == cell
+                        )
+                        self.moves += 1
+                        if cell in self.mines:
+                            self.visible[row][col] = "*"
+                            self.status = "lost"
+                            action = "GUESS_HIT"
+                            result_text = "The uncertain choice hit a mine."
+                        else:
+                            self._reveal(cell)
+                            action = "GUESS_REVEAL"
+                            result_text = "The uncertain choice revealed a safe square."
+                        self.history.append({
+                            "turn": self.moves, "action": action, "cell": [row, col],
+                            "estimated_mine_probability": estimate.mine_probability,
+                            "estimate_basis": actions[0].estimate_basis,
+                            "reason": (
+                                decision.explanation + " " + result_text
+                            ),
+                        })
+            else:
+                self.status = "stalled"
+                self.history.append({
+                    "turn": self.moves + 1, "action": "ABSTAIN",
+                    "reason": "No safe square or mine is logically forced by the visible board. "
+                              "Deductions-only mode is enabled, so Eru stopped rather than guessing.",
+                })
         if self._won():
             self.status = "won"
             self.history.append({"turn": self.moves + 1, "action": "WIN",
@@ -249,6 +366,8 @@ class Handler(BaseHTTPRequestHandler):
                 SESSION = GameSession.create(
                     int(data["width"]), int(data["height"]), int(data["mines"]),
                     seed, data.get("first_mode", "center"), first_cell,
+                    data.get("decision_mode", "deductions"),
+                    float(data.get("max_risk", 1.0)),
                 )
                 self._send(200, SESSION.public_state())
             elif self.path == "/api/step":
@@ -261,6 +380,7 @@ class Handler(BaseHTTPRequestHandler):
                 SESSION = GameSession.create(
                     SESSION.width, SESSION.height, SESSION.mine_count,
                     SESSION.seed, SESSION.first_mode, SESSION.first_cell,
+                    SESSION.decision_mode, SESSION.max_risk,
                 )
                 self._send(200, SESSION.public_state())
             else:
