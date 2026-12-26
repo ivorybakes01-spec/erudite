@@ -186,7 +186,7 @@ class DeveloperInterface:
     """
 
     FORMAT = "eru.developer-interface"
-    VERSION = 9
+    VERSION = 10
 
     def __init__(
         self,
@@ -204,6 +204,7 @@ class DeveloperInterface:
         self._rules: dict[str, TripleRule] = {};
         self._candidate_rules: dict[str, TripleRule] = {}
         self._actions: dict[str, ActionSchema] = {}
+        self._scenario_actions: dict[str, ScenarioAction] = {}
         self._goals = GoalAgenda()
         self._reasoning_tasks: dict[str, dict[str, object]] = {}
         self._checkpoint_callback: Callable[[], None] | None = None
@@ -855,6 +856,32 @@ class DeveloperInterface:
     def actions(self) -> tuple[ActionSchema, ...]:
         return tuple(self._actions.values())
 
+    def register_scenario_action(self, action: ScenarioAction) -> None:
+        """Register an explicit qualitative transition model for scenario exploration."""
+        existing = self._scenario_actions.get(action.name)
+        if existing is not None and existing != action:
+            raise ValueError(
+                f"scenario action name already registered with different content: {action.name}"
+            )
+        self._scenario_actions[action.name] = action
+
+    def scenario_actions(self) -> tuple[ScenarioAction, ...]:
+        return tuple(self._scenario_actions.values())
+
+    def _scenario_models(
+        self,
+        overrides: tuple[ScenarioAction, ...] | None,
+    ) -> tuple[ScenarioAction, ...]:
+        if overrides is not None:
+            return tuple(overrides)
+        models = {
+            action.name: ScenarioAction.from_action_schema(action)
+            for action in self.actions()
+        }
+        # Explicit multi-outcome models take precedence over deterministic planning adapters.
+        models.update(self._scenario_actions)
+        return tuple(models.values())
+
     def plan(
         self,
         goal: PlanningPattern,
@@ -919,14 +946,7 @@ class DeveloperInterface:
             self.workspace.reasoner,
             context=context,
         )
-        actions = (
-            tuple(action_models)
-            if action_models is not None
-            else tuple(
-                ScenarioAction.from_action_schema(action)
-                for action in self.actions()
-            )
-        )
+        actions = self._scenario_models(action_models)
         return ScenarioReasoner().simulate(
             initial,
             actions,
@@ -954,14 +974,7 @@ class DeveloperInterface:
             self.workspace.reasoner,
             context=context,
         )
-        actions = (
-            tuple(action_models)
-            if action_models is not None
-            else tuple(
-                ScenarioAction.from_action_schema(action)
-                for action in self.actions()
-            )
-        )
+        actions = self._scenario_models(action_models)
         return ScenarioReasoner().simulate_counterfactual(
             initial,
             changes,
@@ -2458,6 +2471,7 @@ class DeveloperInterface:
                 for hypothesis_id, rule in self._candidate_rules.items()
             ],
             "actions": [action.to_dict() for action in self._actions.values()],
+            "scenario_actions": [action.to_dict() for action in self._scenario_actions.values()],
             "goals": self._goals.to_dict(),
             "reasoning_tasks": [
                 {"task_id": task_id, **deepcopy(record)}
@@ -2488,7 +2502,7 @@ class DeveloperInterface:
         lexical_base: OpenEnglishWordNet | None = None,
     ) -> "DeveloperInterface":
         version = payload.get("version")
-        if payload.get("format") != cls.FORMAT or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9):
+        if payload.get("format") != cls.FORMAT or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
             raise ValueError("unsupported developer-interface snapshot")
         raw_workspace = payload.get("workspace")
         if not isinstance(raw_workspace, dict):
@@ -2500,10 +2514,15 @@ class DeveloperInterface:
         if not isinstance(raw_candidate_rules, list):
             raise TypeError("candidate_rules snapshot must be a list")
         raw_actions = payload.get("actions", [])
+        raw_scenario_actions = payload.get("scenario_actions", [])
         raw_goals = payload.get("goals")
         raw_reasoning_tasks = payload.get("reasoning_tasks", [])
-        if not isinstance(raw_actions, list) or not isinstance(raw_reasoning_tasks, list):
-            raise TypeError("actions and reasoning_tasks snapshots must be lists")
+        if (
+            not isinstance(raw_actions, list)
+            or not isinstance(raw_scenario_actions, list)
+            or not isinstance(raw_reasoning_tasks, list)
+        ):
+            raise TypeError("actions, scenario_actions, and reasoning_tasks snapshots must be lists")
         if version == 1:
             goals = GoalAgenda()
         else:
@@ -2539,6 +2558,10 @@ class DeveloperInterface:
             if not isinstance(raw_action, dict):
                 raise TypeError("action snapshot must be an object")
             result.register_action(ActionSchema.from_dict(raw_action))
+        for raw_scenario_action in raw_scenario_actions:
+            if not isinstance(raw_scenario_action, dict):
+                raise TypeError("scenario action snapshot entries must be objects")
+            result.register_scenario_action(ScenarioAction.from_dict(raw_scenario_action))
         for raw_task in raw_reasoning_tasks:
             if not isinstance(raw_task, dict):
                 raise TypeError("reasoning task snapshot entries must be objects")
