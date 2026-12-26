@@ -20,11 +20,10 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
             seed=7,
             decision_mode=decision_mode,
             visible=[list(row) for row in rows],
-            mines=set(mines),
             status="playing",
         )
         game.adapter = MinesweeperEnvironmentAdapter(
-            game.view(), game.mines, first_reveal_safe=False
+            game.view(), set(mines), first_reveal_safe=False
         )
         game.action_policy = MinesweeperLabActionPolicy(
             decision_mode=game.decision_mode,
