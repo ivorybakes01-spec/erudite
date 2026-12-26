@@ -1,0 +1,269 @@
+"""Local browser spectator for Eru's Minesweeper reasoner.
+
+Run from the repository root:
+    python demos/minesweeper_web/server.py
+
+Then open http://127.0.0.1:8765 in a browser.
+The browser never receives the hidden mine layout.
+"""
+from __future__ import annotations
+
+import json
+import random
+import sys
+from dataclasses import dataclass, field
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from eru.knowledge.core.minesweeper_reasoner import MinesweeperReasoner
+
+HOST, PORT = "127.0.0.1", 8765
+HTML_PATH = Path(__file__).with_name("index.html")
+
+
+@dataclass
+class GameSession:
+    width: int
+    height: int
+    mine_count: int
+    seed: int | None
+    first_mode: str = "center"
+    first_cell: tuple[int, int] | None = None
+    mines: set[tuple[int, int]] = field(default_factory=set, repr=False)
+    visible: list[list[str]] = field(default_factory=list)
+    status: str = "ready"
+    moves: int = 0
+    reasoner: MinesweeperReasoner = field(default_factory=MinesweeperReasoner)
+    history: list[dict[str, Any]] = field(default_factory=list)
+
+    @classmethod
+    def create(cls, width: int, height: int, mine_count: int,
+               seed: int | None, first_mode: str = "center",
+               first_cell: tuple[int, int] | None = None) -> "GameSession":
+        if not (5 <= width <= 30 and 5 <= height <= 24):
+            raise ValueError("Board width must be 5–30 and height 5–24.")
+        if not (1 <= mine_count <= width * height - 9):
+            raise ValueError("Mine count must leave at least nine safe cells.")
+        if first_mode not in {"center", "random", "custom"}:
+            raise ValueError("First move must be center, random, or custom.")
+        if first_mode == "custom":
+            if first_cell is None:
+                raise ValueError("Choose a valid first cell for custom mode.")
+            if not (0 <= first_cell[0] < height and 0 <= first_cell[1] < width):
+                raise ValueError("Custom first cell is outside the board.")
+        game = cls(width, height, mine_count, seed, first_mode, first_cell)
+        game.visible = [["?" for _ in range(width)] for _ in range(height)]
+        rng = random.Random(seed)
+        safe_start = game._choose_start(rng)
+        candidates = [
+            (r, c) for r in range(height) for c in range(width)
+            if (r, c) != safe_start
+        ]
+        game.mines = set(rng.sample(candidates, mine_count))
+        game._reveal(safe_start)
+        game.status = "playing"
+        game.history.append({
+            "turn": 0, "action": "INITIAL REVEAL",
+            "cell": list(safe_start),
+            "reason": "The game engine opened the configured first square safely. "
+                      "Eru receives only the resulting visible clue.",
+        })
+        return game
+
+    def _choose_start(self, rng: random.Random) -> tuple[int, int]:
+        if self.first_mode == "random":
+            return rng.randrange(self.height), rng.randrange(self.width)
+        if self.first_mode == "custom":
+            assert self.first_cell is not None
+            return self.first_cell
+        return self.height // 2, self.width // 2
+
+    def _neighbors(self, row: int, col: int):
+        for nr in range(max(0, row - 1), min(self.height, row + 2)):
+            for nc in range(max(0, col - 1), min(self.width, col + 2)):
+                if (nr, nc) != (row, col):
+                    yield nr, nc
+
+    def _count(self, cell: tuple[int, int]) -> int:
+        return sum(neighbor in self.mines for neighbor in self._neighbors(*cell))
+
+    def _reveal(self, cell: tuple[int, int]) -> None:
+        r, c = cell
+        if self.visible[r][c] != "?":
+            return
+        self.visible[r][c] = str(self._count(cell))
+        # Standard zero expansion is performed by the game engine, not Eru.
+        queue = [cell]
+        seen = {cell}
+        while queue:
+            current = queue.pop()
+            if self.visible[current[0]][current[1]] != "0":
+                continue
+            for neighbor in self._neighbors(*current):
+                nr, nc = neighbor
+                if neighbor in seen or neighbor in self.mines or self.visible[nr][nc] != "?":
+                    continue
+                seen.add(neighbor)
+                self.visible[nr][nc] = str(self._count(neighbor))
+                if self.visible[nr][nc] == "0":
+                    queue.append(neighbor)
+
+    def _won(self) -> bool:
+        return all(
+            (r, c) in self.mines or self.visible[r][c] != "?"
+            for r in range(self.height) for c in range(self.width)
+        )
+
+    def view(self) -> tuple[str, ...]:
+        return tuple("".join(row) for row in self.visible)
+
+    def public_state(self) -> dict[str, Any]:
+        analysis = self.reasoner.analyze(self.view()) if self.status == "playing" else None
+        return {
+            "width": self.width, "height": self.height,
+            "mine_count": self.mine_count, "seed": self.seed,
+            "status": self.status, "moves": self.moves,
+            "visible": self.view(),
+            "history": self.history[-100:],
+            "analysis": None if analysis is None else {
+                "safe": [list(cell) for cell in analysis.safe_cells],
+                "mines": [list(cell) for cell in analysis.mine_cells],
+                "contradiction": analysis.contradiction,
+                "constraints": [
+                    {"cells": [list(cell) for cell in sorted(item.cells)],
+                     "count": item.mine_count,
+                     "sources": [list(cell) for cell in item.sources]}
+                    for item in analysis.constraints
+                ],
+                "deductions": [
+                    {"cell": list(item.cell), "kind": item.kind,
+                     "explanation": item.explanation,
+                     "sources": [list(cell) for cell in item.sources]}
+                    for item in analysis.deductions
+                ],
+            },
+        }
+
+    def step(self) -> dict[str, Any]:
+        if self.status != "playing":
+            return self.public_state()
+        analysis = self.reasoner.analyze(self.view())
+        if analysis.contradiction:
+            self.status = "error"
+            self.history.append({"turn": self.moves + 1, "action": "STOP",
+                                 "reason": "Eru detected inconsistent visible constraints: "
+                                           + analysis.contradiction})
+            return self.public_state()
+
+        # Reveal a forced safe cell before placing any flags.
+        if analysis.safe_cells:
+            cell = analysis.safe_cells[0]
+            self._reveal(cell)
+            self.moves += 1
+            self.history.append({
+                "turn": self.moves, "action": "REVEAL", "cell": list(cell),
+                "reason": next((d.explanation for d in analysis.deductions
+                                if d.cell == cell), "The visible constraints force this square safe."),
+                "evidence": [{"clue": list(s), "constraint_cells": [
+                    list(x) for x in sorted(c.cells)
+                ], "mine_count": c.mine_count}
+                    for c in analysis.constraints for s in c.sources if cell in c.cells],
+            })
+        elif analysis.mine_cells:
+            cell = analysis.mine_cells[0]
+            self.visible[cell[0]][cell[1]] = "F"
+            self.moves += 1
+            self.history.append({
+                "turn": self.moves, "action": "FLAG", "cell": list(cell),
+                "reason": next((d.explanation for d in analysis.deductions
+                                if d.cell == cell), "The visible constraints force this square to contain a mine."),
+                "evidence": [{"clue": list(s), "constraint_cells": [
+                    list(x) for x in sorted(c.cells)
+                ], "mine_count": c.mine_count}
+                    for c in analysis.constraints for s in c.sources if cell in c.cells],
+            })
+        else:
+            self.status = "stalled"
+            self.history.append({
+                "turn": self.moves + 1, "action": "ABSTAIN",
+                "reason": "No safe square or mine is logically forced by the visible board. "
+                          "Eru stopped rather than guessing.",
+            })
+        if self._won():
+            self.status = "won"
+            self.history.append({"turn": self.moves + 1, "action": "WIN",
+                                 "reason": "Every non-mine square has been revealed."})
+        return self.public_state()
+
+
+SESSION: GameSession | None = None
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, status: int, payload: Any, content_type: str = "application/json") -> None:
+        body = payload if isinstance(payload, bytes) else (
+            json.dumps(payload).encode("utf-8") if content_type == "application/json"
+            else str(payload).encode("utf-8")
+        )
+        self.send_response(status)
+        self.send_header("Content-Type", content_type + ("; charset=utf-8" if "charset" not in content_type else ""))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        global SESSION
+        if self.path == "/" or self.path.startswith("/?"):
+            self._send(200, HTML_PATH.read_bytes(), "text/html")
+        elif self.path == "/api/state":
+            self._send(200, SESSION.public_state() if SESSION else {"status": "not_started"})
+        else:
+            self._send(404, {"error": "Not found"})
+
+    def do_POST(self):
+        global SESSION
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            data = json.loads(self.rfile.read(length) or b"{}")
+            if self.path == "/api/new":
+                first_cell = None
+                if data.get("first_mode") == "custom":
+                    first_cell = (int(data["first_row"]), int(data["first_col"]))
+                seed_value = data.get("seed")
+                seed = None if seed_value in (None, "") else int(seed_value)
+                SESSION = GameSession.create(
+                    int(data["width"]), int(data["height"]), int(data["mines"]),
+                    seed, data.get("first_mode", "center"), first_cell,
+                )
+                self._send(200, SESSION.public_state())
+            elif self.path == "/api/step":
+                if SESSION is None:
+                    raise ValueError("Start a game first.")
+                self._send(200, SESSION.step())
+            elif self.path == "/api/reset":
+                if SESSION is None:
+                    raise ValueError("Start a game first.")
+                SESSION = GameSession.create(
+                    SESSION.width, SESSION.height, SESSION.mine_count,
+                    SESSION.seed, SESSION.first_mode, SESSION.first_cell,
+                )
+                self._send(200, SESSION.public_state())
+            else:
+                self._send(404, {"error": "Not found"})
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
+            self._send(400, {"error": str(exc)})
+
+    def log_message(self, fmt, *args):
+        print("[Minesweeper Web] " + fmt % args)
+
+
+if __name__ == "__main__":
+    print(f"Eru Minesweeper spectator: http://{HOST}:{PORT}")
+    print("Local only: the hidden mine layout stays on this Python process.")
+    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
