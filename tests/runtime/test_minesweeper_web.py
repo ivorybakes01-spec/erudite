@@ -147,7 +147,7 @@ class MinesweeperWebSessionTests(unittest.TestCase):
             ),
         )
         game = GameSession.create(
-            5, 5, 2, seed=19, decision_mode="risk", max_risk=1.0
+            5, 5, 3, seed=19, decision_mode="risk", max_risk=1.0
         )
         rows = ("?????", "?????", "?????", "?????", "?????")
         # This is a satisfying assignment in which the selected low-risk
