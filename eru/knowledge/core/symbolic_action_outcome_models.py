@@ -85,36 +85,65 @@ class SymbolicActionOutcomeModeler:
             action_groups.setdefault((item.environment_id, item.action), []).append(item)
 
         models: list[ActionOutcomeModel] = []
-        for (environment, action, state, outcome), items in sorted(groups.items()):
-            if len(items) < 2:
-                continue
-            hypothesis = next((
-                h for h in self.learning.hypotheses.all()
-                if h.target_kind == "ENVIRONMENT_MODEL" and h.target_id == environment
-                and h.context == self._context(action, state)
-                and outcome in h.interpretation
-            ), None)
-            if hypothesis is None:
-                hypothesis = self.learning.propose_hypothesis(
-                    environment,
-                    f"Under action {action!r} and exact starting state {dict(state)!r}, the observed outcome is {outcome!r}.",
-                    context=self._context(action, state),
+        exact_state_groups: dict[
+            tuple[str, str, tuple[tuple[str, str], ...]], list[object]
+        ] = {}
+        for item in observations:
+            exact_state_groups.setdefault(
+                (item.environment_id, item.action, item.state_before), []
+            ).append(item)
+
+        for (environment, action, state), state_items in sorted(exact_state_groups.items()):
+            outcomes = {item.outcome for item in state_items}
+            context = self._context(action, state)
+            for observed_outcome in sorted(outcomes):
+                statement_prefix = (
+                    f"Under action {action!r} and exact starting state "
+                    f"{dict(state)!r}, the observed outcome is {observed_outcome!r}"
                 )
-                for item in items:
-                    self.learning.hypotheses.attach_evidence(
-                        hypothesis.id, f"observation:{item.id}", supports=True
-                    )
-                for item in action_groups[(environment, action)]:
-                    if item.outcome != outcome:
+                hypothesis = next((
+                    h for h in self.learning.hypotheses.all()
+                    if h.target_kind == "ENVIRONMENT_MODEL"
+                    and h.target_id == environment
+                    and h.context == context
+                    and h.interpretation.startswith(statement_prefix)
+                ), None)
+                matching = [item for item in state_items if item.outcome == observed_outcome]
+                if hypothesis is not None and hypothesis.status not in {
+                    HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
+                }:
+                    for item in state_items:
                         self.learning.hypotheses.attach_evidence(
-                            hypothesis.id, f"observation:{item.id}", supports=False
+                            hypothesis.id,
+                            f"observation:{item.id}",
+                            supports=item.outcome == observed_outcome,
                         )
-                hypothesis = self.learning.hypothesis(hypothesis.id)
-            if hypothesis.status not in {HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED}:
-                models.append(ActionOutcomeModel(
-                    str(uuid4()), environment, action, state, outcome,
-                    hypothesis.id, "EXACT_STATE",
-                ))
+                    hypothesis = self.learning.hypothesis(hypothesis.id)
+                elif len(matching) >= 2:
+                    statement = statement_prefix + "."
+                    hypothesis = self.learning.propose_hypothesis(
+                        environment, statement, context=context
+                    )
+                    for item in state_items:
+                        self.learning.hypotheses.attach_evidence(
+                            hypothesis.id,
+                            f"observation:{item.id}",
+                            supports=item.outcome == observed_outcome,
+                        )
+                    hypothesis = self.learning.hypothesis(hypothesis.id)
+                else:
+                    continue
+
+                if (
+                    len(matching) >= 2
+                    and hypothesis.status not in {
+                        HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
+                    }
+                ):
+                    models.append(ActionOutcomeModel(
+                        str(uuid4()), environment, action, state,
+                        observed_outcome, hypothesis.id, "EXACT_STATE",
+                    ))
 
         # Discover compact conjunctions that explain repeated outcomes.
         # Smaller conditions are considered first; a larger condition is
