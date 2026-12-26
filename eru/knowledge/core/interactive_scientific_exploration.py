@@ -186,7 +186,11 @@ class InteractiveScientificExplorationSession:
             raise TypeError("adapter must return EnvironmentExperimentResult")
         if result.environment_id != self.adapter.environment_id:
             raise ValueError("adapter result belongs to a different environment")
-        if dict(result.state_before) != expected_state:
+        actual_before = dict(result.state_before)
+        # Adapters may add grounded transition context (for example, the
+        # target object's identity and player-relative position). The live
+        # observation must still match exactly on every field it exposed.
+        if any(actual_before.get(key) != value for key, value in expected_state.items()):
             raise ValueError("adapter executed from a state different from the current observation")
         return result
 
