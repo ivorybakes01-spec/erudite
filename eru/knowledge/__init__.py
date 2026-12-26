@@ -10,6 +10,11 @@ from eru.knowledge.core.scientific_environment import (
     ScientificExperimentRunner,
 )
 
+from eru.knowledge.core.scientific_exploration_session import (
+    ScientificExplorationReport,
+    ScientificExplorationSession,
+)
+
 from eru.knowledge.core.initial_exploration_policy import (
     InitialExplorationPolicy,
     InitialExplorationTrial,
