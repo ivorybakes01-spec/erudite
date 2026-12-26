@@ -204,6 +204,14 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "ExperimentDiscrimination",
+    "ExperimentEvaluation",
+    "ExperimentProposal",
+    "HypothesisPrediction",
+    "PredictionEvaluation",
+    "PredictionStance",
+    "ScientificLearningSystem",
+    "ScientificObservation",
     "ScenarioAction",
     "ScenarioChange",
     "ScenarioChangeKind",
