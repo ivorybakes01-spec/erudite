@@ -69,6 +69,31 @@ class ObservationHypothesisGenerator:
         self.minimum_support = minimum_support
         self.max_condition_count = max_condition_count
 
+    @staticmethod
+    def _learning_features(state_before) -> dict[str, str]:
+        """Use an explicit compact feature view when an environment supplies one.
+
+        Raw state remains in the evidence ledger. The optional projection lets
+        an adapter distinguish reusable features from incidental details such
+        as absolute coordinates, unique object IDs, or a full rendered map.
+        Environments without a projection retain the historical behavior.
+        """
+        state = dict(state_before)
+        raw_projection = state.get("learning_features")
+        if raw_projection is None:
+            return state
+        try:
+            projection = json.loads(raw_projection)
+        except (TypeError, json.JSONDecodeError):
+            return {key: value for key, value in state.items() if key != "learning_features"}
+        if not isinstance(projection, dict):
+            return {key: value for key, value in state.items() if key != "learning_features"}
+        return {
+            str(key): str(value)
+            for key, value in projection.items()
+            if isinstance(key, str) and isinstance(value, (str, int, float, bool))
+        }
+
     def generate(
         self, *, environment_id: str, action: str
     ) -> ObservationHypothesisGenerationReport:
@@ -78,8 +103,12 @@ class ObservationHypothesisGenerator:
             item for item in self.learning.observations()
             if item.environment_id == environment_id and item.action == action
         )
+        feature_states = {
+            item.id: self._learning_features(item.state_before)
+            for item in observations
+        }
         property_names = sorted({
-            key for item in observations for key, _ in item.state_before
+            key for values in feature_states.values() for key in values
         })
         candidates: list[ObservationHypothesisCandidate] = []
         excluded: list[ExcludedObservationPattern] = []
@@ -88,16 +117,16 @@ class ObservationHypothesisGenerator:
         for size in range(1, min(self.max_condition_count, len(property_names)) + 1):
             for keys in combinations(property_names, size):
                 signatures = {
-                    tuple(dict(item.state_before)[key] for key in keys)
+                    tuple(feature_states[item.id][key] for key in keys)
                     for item in observations
-                    if all(key in dict(item.state_before) for key in keys)
+                    if all(key in feature_states[item.id] for key in keys)
                 }
                 for values in sorted(signatures):
                     condition = tuple(zip(keys, values))
                     condition_values = dict(condition)
                     matched = [
                         item for item in observations
-                        if all(dict(item.state_before).get(key) == value
+                        if all(feature_states[item.id].get(key) == value
                                for key, value in condition)
                     ]
                     outcome_counts: dict[str, int] = {}
