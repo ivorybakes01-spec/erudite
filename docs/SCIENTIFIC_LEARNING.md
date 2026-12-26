@@ -456,3 +456,22 @@ A Chess policy/search module would choose among those legal moves. The
 interactive session, observation ledger, hypothesis lifecycle, and evidence
 handling would not need to be rewritten. Only the adapter and optional
 domain-specific policy/rule module would be added.
+
+
+### Running a first complete Minesweeper episode
+
+The adapter supports a safe first-reveal rule by default. If the opening
+reveal would hit a mine, the adapter relocates that mine to the first eligible
+hidden safe cell before revealing the opening cell. This is an explicit
+environment rule, not a deduction by Eru. The policy uses the first hidden
+cell as its opening move only while the board has no revealed clues; after
+that, it chooses only deductions supported by visible constraints and
+abstains when none are available.
+
+A complete episode can use the generic interactive session with
+`MinesweeperReasoningPolicy` and
+`use_discriminating_experiments=False`. The session ends when the game is
+won/lost, the action budget is exhausted, or the policy abstains. The initial
+implementation is deterministic and intended for controlled tests; it is not
+yet a randomized user-facing game runner. The policy does not use the risk
+estimator to guess.
