@@ -11,6 +11,7 @@ from typing import Callable, Mapping, Protocol, runtime_checkable
 
 from eru.knowledge.core.scientific_environment import EnvironmentExperimentResult
 from eru.knowledge.core.scientific_learning import ExperimentEvaluation
+from eru.knowledge.core.autonomous_experiment_selector import ExperimentSelectionReport
 from eru.knowledge.core.scientific_learning_cycle import ScientificCycleReport, ScientificLearningCycle
 
 
@@ -36,7 +37,7 @@ class InteractiveScientificEnvironmentAdapter(Protocol):
         """Execute one currently legal action and return its visible transition."""
 
 
-ActionPolicy = Callable[[Mapping[str, str], tuple[str, ...]], str]
+ActionPolicy = Callable[[Mapping[str, str], tuple[str, ...]], str | None]
 
 
 @dataclass(frozen=True)
@@ -73,6 +74,7 @@ class InteractiveScientificExplorationSession:
         adapter: InteractiveScientificEnvironmentAdapter,
         *,
         action_policy: ActionPolicy | None = None,
+        use_discriminating_experiments: bool = True,
     ) -> None:
         if not adapter.environment_id.strip():
             raise ValueError("adapter environment_id must not be empty")
@@ -82,6 +84,7 @@ class InteractiveScientificExplorationSession:
         self.cycle = cycle
         self.adapter = adapter
         self.action_policy = action_policy or self._first_legal_action
+        self.use_discriminating_experiments = use_discriminating_experiments
 
     def run(self, *, max_actions: int) -> InteractiveScientificExplorationReport:
         if isinstance(max_actions, bool) or not isinstance(max_actions, int) or max_actions < 1:
@@ -108,11 +111,17 @@ class InteractiveScientificExplorationSession:
             if any(not isinstance(action, str) or not action.strip() for action in actions):
                 raise ValueError("adapter returned an invalid legal action")
 
-            selection = self.cycle.selector.select(
-                environment_id=self.adapter.environment_id,
-                candidate_states=(dict(state),),
-                actions=actions,
-                max_experiments=1,
+            selection = (
+                self.cycle.selector.select(
+                    environment_id=self.adapter.environment_id,
+                    candidate_states=(dict(state),),
+                    actions=actions,
+                    max_experiments=1,
+                )
+                if self.use_discriminating_experiments
+                else ExperimentSelectionReport(
+                    self.adapter.environment_id, 0, 0, ()
+                )
             )
             proposal = selection.selected[0].proposal if selection.selected else None
 
@@ -129,8 +138,11 @@ class InteractiveScientificExplorationSession:
                 experiment_count += 1
             else:
                 action = self.action_policy(dict(state), actions)
+                if action is None:
+                    stop_reason = "ACTION_POLICY_ABSTAINED"
+                    break
                 if action not in actions:
-                    raise ValueError("action_policy must choose one of the currently legal actions")
+                    raise ValueError("action_policy must choose one of the currently legal actions or abstain with None")
                 result = self._execute_and_validate(state, action)
                 observation = self.cycle.learning.record_observation(
                     self.adapter.environment_id,
