@@ -191,6 +191,31 @@ class SideViewSandboxTests(unittest.TestCase):
         selected = policy(state, ("place:right", "move:left"))
         self.assertEqual(selected, "move:left")
 
+    def test_curiosity_does_not_dig_below_player_when_a_route_is_open(self):
+        policy = CuriosityPolicy()
+        state = {
+            "agent_position": "8,10",
+            "adjacent_down_type": "G",
+        }
+        self.assertEqual(
+            policy(state, ("mine:down", "move:right")),
+            "move:right",
+        )
+
+    def test_curiosity_tracks_actual_column_after_gravity_changes_y(self):
+        policy = CuriosityPolicy()
+        first = {"agent_position": "8,10"}
+        self.assertEqual(policy(first, ("move:right",)), "move:right")
+
+        # The player lands at a different height after moving right.
+        second = {"agent_position": "9,12"}
+        self.assertEqual(
+            policy(second, ("move:left", "move:right")),
+            "move:right",
+        )
+        self.assertIn(9, policy.visited_columns)
+        self.assertIn((8, 9, "move:right"), policy.tried_transitions)
+
     def test_policy_only_selects_currently_available_actions(self):
         world = SideViewSandbox(seed=41)
         policy = CuriosityPolicy()
