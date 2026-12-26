@@ -1,5 +1,12 @@
 """Canonical and graph-based knowledge representations."""
 
+from eru.knowledge.core.action_outcome_hypothesis_generator import (
+    ActionOutcomeHypothesisGenerator,
+    ActionOutcomePattern,
+    ExcludedActionOutcomeGroup,
+    HypothesisGenerationReport,
+)
+
 from eru.knowledge.core.background_knowledge import (
     BackgroundKnowledge,
     BackgroundKnowledgeEntry,
@@ -211,6 +218,10 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "ActionOutcomeHypothesisGenerator",
+    "ActionOutcomePattern",
+    "ExcludedActionOutcomeGroup",
+    "HypothesisGenerationReport",
     "BackgroundKnowledge",
     "BackgroundKnowledgeEntry",
     "BackgroundKnowledgeRole",
