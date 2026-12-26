@@ -12,13 +12,14 @@ from eru.knowledge.core.minesweeper_environment import MinesweeperEnvironmentAda
 
 class MinesweeperWebIntegrationTests(unittest.TestCase):
     @staticmethod
-    def make_session(rows, mines, *, decision_mode="deductions"):
+    def make_session(rows, mines, *, decision_mode="deductions", max_risk=1.0):
         game = GameSession(
             width=len(rows[0]),
             height=len(rows),
             mine_count=len(mines),
             seed=7,
             decision_mode=decision_mode,
+            max_risk=max_risk,
             visible=[list(row) for row in rows],
             status="playing",
         )
@@ -66,6 +67,33 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
         self.assertEqual(len(game.learning_cycle.learning.observations()), 1)
         self.assertEqual(game.history[0]["action"], "REVEAL")
         self.assertEqual(game.history[0]["outcome"], "REVEALED:0")
+
+    def test_risk_mode_executes_uncertain_choice_through_generic_session(self):
+        game = self.make_session(
+            ("1??",),
+            {(0, 1)},
+            decision_mode="risk",
+        )
+
+        state = game.step()
+
+        self.assertEqual(len(game.learning_cycle.learning.observations()), 1)
+        self.assertIn(game.history[-1]["action"], {"GUESS_HIT", "GUESS_REVEAL"})
+        self.assertIn(state["status"], {"playing", "lost", "won"})
+
+    def test_risk_mode_abstains_when_all_estimates_exceed_limit(self):
+        game = self.make_session(
+            ("1??",),
+            {(0, 1)},
+            decision_mode="risk",
+            max_risk=0.25,
+        )
+
+        state = game.step()
+
+        self.assertEqual(state["status"], "stalled")
+        self.assertEqual(len(game.learning_cycle.learning.observations()), 0)
+        self.assertEqual(game.history[-1]["action"], "ABSTAIN")
 
     def test_deductions_only_web_mode_abstains_without_recording_a_move(self):
         game = self.make_session(("1??",), {(0, 1)})
