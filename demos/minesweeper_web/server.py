@@ -60,9 +60,16 @@ class GameSession:
         game.visible = [["?" for _ in range(width)] for _ in range(height)]
         rng = random.Random(seed)
         safe_start = game._choose_start(rng)
+        # Guarantee an empty opening (zero adjacent mines), as in common
+        # Minesweeper rules. This is game setup, not information exposed to Eru.
+        sr, sc = safe_start
+        opening_area = {
+            (r, c) for r in range(max(0, sr - 1), min(height, sr + 2))
+            for c in range(max(0, sc - 1), min(width, sc + 2))
+        }
         candidates = [
             (r, c) for r in range(height) for c in range(width)
-            if (r, c) != safe_start
+            if (r, c) not in opening_area
         ]
         game.mines = set(rng.sample(candidates, mine_count))
         game._reveal(safe_start)
