@@ -91,6 +91,19 @@ function render(){
  else{
   const summary=document.createElement("div");summary.className="reason-card";summary.innerHTML=`<h3>Current deduction state</h3><p><b>${a.safe.length}</b> guaranteed safe · <b>${a.mines.length}</b> guaranteed mines · <b>${a.constraints.length}</b> active constraints</p>`;reason.appendChild(summary);
   if($("showConstraints").checked){a.constraints.slice(0,18).forEach(c=>{const d=document.createElement("div");d.className="reason-card";d.innerHTML=`<h3>${c.count} mine(s) among ${c.cells.length} hidden cell(s)</h3><p class="mono">Cells: ${c.cells.map(x=>"("+x.join(",")+")").join(" ")}<br>Clue source(s): ${c.sources.map(x=>"("+x.join(",")+")").join(" ")}</p>`;reason.appendChild(d)})}
+  if(state.decision_mode==="lookahead"&&a.lookahead_candidates?.length){
+   const card=document.createElement("div");card.className="reason-card";
+   card.innerHTML="<h3>Scenario lookahead — hypothetical branches</h3><p>Eru considers possible clue values consistent with visible constraints. Each branch is simulated separately; hypothetical outcomes do not change the real board. Candidates are ranked by expected follow-up deductions, then lower estimated mine risk.</p>";
+   reason.appendChild(card);
+   [...a.lookahead_candidates].sort((x,y)=>y.expected_followup_deductions-x.expected_followup_deductions||x.mine_probability-y.mine_probability).slice(0,10).forEach(item=>{
+    const d=document.createElement("div");d.className="reason-card";
+    const outcomes=item.outcomes.map(o=>esc(o.label)+": "+(o.probability*100).toFixed(1)+"%"+(o.followup_safe||o.followup_mines?" → "+o.followup_safe+" safe, "+o.followup_mines+" mine deductions":"")).join("<br>");
+    d.innerHTML=`<h3>Cell (${item.cell.join(", ")}) · ${(item.mine_probability*100).toFixed(1)}% estimated mine risk</h3><p>Expected follow-up deductions: <b>${item.expected_followup_deductions.toFixed(2)}</b></p><p class="mono">${outcomes}</p><small>${item.scenario_count} scenario nodes explored</small>`;
+    reason.appendChild(d);
+   });
+  } else if(state.decision_mode==="lookahead"&&a.lookahead_unsupported?.length){
+   const d=document.createElement("div");d.className="reason-card";d.innerHTML=`<h3>Lookahead unavailable</h3><p>${esc(a.lookahead_unsupported[0].reason)}</p>`;reason.appendChild(d);
+  }
   if(!a.safe.length&&!a.mines.length&&a.risk_estimates?.length){
    const riskCard=document.createElement("div");riskCard.className="reason-card";
    riskCard.innerHTML="<h3>Uncertain choices — not deductions</h3><p>Each estimate is the fraction of satisfying assignments in its visible local clue component. Exact 0% and 100% results are treated as deductions; intermediate values are uncertain choices. The global remaining-mine count is not included. Equal scores use the configured tie policy.</p>";
