@@ -89,14 +89,14 @@ class SymbolicActionOutcomeModelTests(unittest.TestCase):
     def test_two_property_condition_is_retained_when_no_single_property_separates(self):
         learning = ScientificLearningSystem()
         trials = (
-            ({"switch": "off", "cover": "open"}, "red"),
-            ({"switch": "off", "cover": "open"}, "red"),
-            ({"switch": "off", "cover": "closed"}, "blue"),
-            ({"switch": "off", "cover": "closed"}, "blue"),
-            ({"switch": "on", "cover": "open"}, "blue"),
-            ({"switch": "on", "cover": "open"}, "blue"),
-            ({"switch": "on", "cover": "closed"}, "red"),
-            ({"switch": "on", "cover": "closed"}, "red"),
+            ({"switch": "off", "cover": "open", "temperature": "mild"}, "red"),
+            ({"switch": "off", "cover": "open", "temperature": "mild"}, "red"),
+            ({"switch": "off", "cover": "closed", "temperature": "mild"}, "blue"),
+            ({"switch": "off", "cover": "closed", "temperature": "mild"}, "blue"),
+            ({"switch": "on", "cover": "open", "temperature": "mild"}, "blue"),
+            ({"switch": "on", "cover": "open", "temperature": "mild"}, "blue"),
+            ({"switch": "on", "cover": "closed", "temperature": "mild"}, "red"),
+            ({"switch": "on", "cover": "closed", "temperature": "mild"}, "red"),
         )
         for index, (state, outcome) in enumerate(trials):
             self._record(learning, state, outcome, f"pair-{index}")
