@@ -83,7 +83,7 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
 
     def test_risk_mode_abstains_when_all_estimates_exceed_limit(self):
         game = self.make_session(
-            ("1??",),
+            ("1??", "???"),
             {(0, 1)},
             decision_mode="risk",
             max_risk=0.25,
