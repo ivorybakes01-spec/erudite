@@ -52,18 +52,18 @@ a hypothesis.
 
 ## Deliberate boundaries of this first slice
 
-This is the scientific experiment ledger and falsification/selection core. It
-does **not yet** automatically invent hypotheses from arbitrary raw observations,
-derive prediction functions, or execute environment actions. Those need
-separate, inspectable components:
+The current slice now includes a bounded observation-driven hypothesis
+generator, explicit symbolic prediction models, and an experiment selector.
+It still does **not** infer arbitrary causal structures, discover hidden
+variables, guarantee generalization to unseen states, or execute environment
+actions. Remaining work includes:
 
 1. An observation adapter that exposes only what the environment legitimately
    reveals.
-2. A more capable symbolic hypothesis generator that combines background foundations with observed state/action/outcome patterns to propose competing explanations and useful state abstractions.
-3. A prediction engine that applies a candidate model to a proposed experiment.
-4. An experiment selector that uses disagreement to seek discriminating tests.
-5. An environment adapter that executes the chosen action and returns the
-   resulting observation.
+2. Better, testable symbolic abstractions for patterns that are not captured
+   by bounded state-property conjunctions.
+3. An environment adapter that validates and executes a selected action and
+   returns only the resulting visible observation.
 
 Keeping those boundaries explicit prevents an experiment manager from
 pretending it has discovered a rule when a developer supplied that rule.
@@ -177,12 +177,16 @@ design experiments that distinguish competing explanations.
 
 ## Autonomous experiment selection
 
-`AutonomousExperimentSelector` connects the symbolic modeler and
-discriminating-probe finder to the scientific experiment ledger. Given
-candidate starting states and actions supplied by the caller, it generates
-current provisional models, finds only probes where at least two applicable
-models make different concrete predictions, and creates ranked experiment
-proposals. It prefers greater prediction disagreement and then more hypotheses
+`AutonomousExperimentSelector` combines the symbolic modeler with
+`ObservationHypothesisGenerator` candidates and passes them to the
+discriminating-probe finder. This matters when multiple outcomes each have
+repeated support under the same condition: the clean-condition symbolic
+modeler may omit that mixed pattern, while the observation generator retains
+each competing outcome as a separate provisional hypothesis. The selector
+uses caller-supplied candidate states/actions, applies each candidate only
+when its recorded condition matches, and proposes probes only when at least
+two applicable hypotheses make different concrete predictions. Equivalent
+patterns already represented by a symbolic model are not added twice. It prefers greater prediction disagreement and then more hypotheses
 tested; this is an ordinal heuristic, not a probability or a guarantee of
 information gain.
 
