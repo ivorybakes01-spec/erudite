@@ -1,0 +1,217 @@
+"""Experience-driven Minesweeper learner built on the generic scientific-learning system.
+
+This plugin does not contain Minesweeper deduction rules. It converts a target
+cell's visible local neighborhood into neutral symbolic features, records the
+observed result of revealing that target, and proposes provisional patterns
+from repeated experience. Learned patterns guide exploration only; they are
+never treated as proofs or used to flag cells.
+"""
+from __future__ import annotations
+
+import random
+from typing import Mapping
+
+from eru.knowledge.core.observation_hypothesis_generator import (
+    ObservationHypothesisGenerator,
+)
+from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
+
+
+class MinesweeperExperienceLearner:
+    """Persistent, evidence-backed pattern learner for Minesweeper reveal actions."""
+
+    ENVIRONMENT_ID = "eru.minesweeper.v1"
+
+    def __init__(self, cycle: ScientificLearningCycle | None = None) -> None:
+        self.cycle = cycle or ScientificLearningCycle()
+        self.generator = ObservationHypothesisGenerator(
+            self.cycle.learning, minimum_support=2, max_condition_count=2
+        )
+
+    @staticmethod
+    def _neighbors(rows: tuple[str, ...], row: int, col: int):
+        height, width = len(rows), len(rows[0])
+        for nr in range(max(0, row - 1), min(height, row + 2)):
+            for nc in range(max(0, col - 1), min(width, col + 2)):
+                if (nr, nc) != (row, col):
+                    yield nr, nc
+
+    @classmethod
+    def features_for_target(
+        cls, state: Mapping[str, str], action: str
+    ) -> dict[str, str]:
+        """Describe visible neighborhood structure without solving its meaning."""
+        if not action.startswith("reveal:"):
+            raise ValueError("the learner only models reveal actions")
+        try:
+            _, row_text, col_text = action.split(":")
+            row, col = int(row_text), int(col_text)
+            rows = tuple(state["board"].split("|"))
+        except (KeyError, ValueError) as exc:
+            raise ValueError("invalid visible board or reveal action") from exc
+        if not rows or not rows[0] or any(len(item) != len(rows[0]) for item in rows):
+            raise ValueError("visible board must be a non-empty rectangle")
+        if not (0 <= row < len(rows) and 0 <= col < len(rows[0])):
+            raise ValueError("reveal target is outside the visible board")
+        if rows[row][col] != "?":
+            raise ValueError("reveal target must currently be hidden")
+
+        features: dict[str, str] = {
+            "board_shape": f"{len(rows)}x{len(rows[0])}",
+            "target_edge_count": str(
+                8 - sum(1 for _ in cls._neighbors(rows, row, col))
+            ),
+        }
+        symbol_counts = {"hidden": 0, "flag": 0, "clue": 0, "edge": 0}
+        clue_context_counts: dict[str, int] = {}
+        for nr, nc in cls._neighbors(rows, row, col):
+            value = rows[nr][nc]
+            if value == "?":
+                symbol_counts["hidden"] += 1
+            elif value == "F":
+                symbol_counts["flag"] += 1
+            else:
+                symbol_counts["clue"] += 1
+                hidden_around_clue = sum(
+                    rows[ar][ac] == "?"
+                    for ar, ac in cls._neighbors(rows, nr, nc)
+                )
+                flags_around_clue = sum(
+                    rows[ar][ac] == "F"
+                    for ar, ac in cls._neighbors(rows, nr, nc)
+                )
+                token = f"clue_{value}_hidden_{hidden_around_clue}_flags_{flags_around_clue}"
+                clue_context_counts[token] = clue_context_counts.get(token, 0) + 1
+
+        for key, value in symbol_counts.items():
+            features[f"adjacent_{key}_count"] = str(value)
+        for token, count in clue_context_counts.items():
+            features[f"nearby_{token}"] = str(count)
+        return features
+
+    def record_transition(
+        self,
+        state_before: Mapping[str, str],
+        action: str,
+        observed_outcome: str,
+    ) -> None:
+        """Record a normalized outcome while retaining the source observation."""
+        if not action.startswith("reveal:"):
+            return
+        features = self.features_for_target(state_before, action)
+        outcome = "MINE_HIT" if observed_outcome == "MINE_HIT" else "SAFE_REVEAL"
+        self.cycle.learning.record_observation(
+            self.ENVIRONMENT_ID,
+            features,
+            "reveal",
+            outcome,
+            source="minesweeper-visible-action-result",
+        )
+        self.generator.generate(
+            environment_id=self.ENVIRONMENT_ID, action="reveal"
+        )
+
+    def choose_action(
+        self,
+        state: Mapping[str, str],
+        legal_actions: tuple[str, ...],
+        rng: random.Random,
+    ) -> tuple[str | None, dict[str, object]]:
+        """Prefer repeatedly observed safe contexts; otherwise explore uniformly."""
+        reveal_actions = tuple(
+            action for action in legal_actions if action.startswith("reveal:")
+        )
+        if not reveal_actions:
+            return None, {
+                "reason": "Learning mode only explores reveal actions; no reveal is available."
+            }
+
+        report = self.generator.generate(
+            environment_id=self.ENVIRONMENT_ID, action="reveal"
+        )
+        candidates_by_action = []
+        for action in reveal_actions:
+            features = self.features_for_target(state, action)
+            matching = [
+                candidate for candidate in report.candidates
+                if candidate.support_count >= 2
+                and candidate.challenge_count == 0
+                and all(features.get(key) == value for key, value in candidate.condition)
+            ]
+            safe = [
+                candidate for candidate in matching
+                if candidate.outcome == "SAFE_REVEAL"
+            ]
+            mine = [
+                candidate for candidate in matching
+                if candidate.outcome == "MINE_HIT"
+            ]
+            if safe and not mine:
+                best = max(
+                    safe,
+                    key=lambda item: (
+                        item.support_count, -len(item.condition),
+                        tuple(item.condition),
+                    ),
+                )
+                candidates_by_action.append((action, best))
+
+        if candidates_by_action:
+            action, candidate = max(
+                candidates_by_action,
+                key=lambda pair: (
+                    pair[1].support_count,
+                    -len(pair[1].condition),
+                    pair[0],
+                ),
+            )
+            _, row_text, col_text = action.split(":")
+            return action, {
+                "action": action,
+                "cell": (int(row_text), int(col_text)),
+                "history_action": "LEARNED_PREDICTION",
+                "learning_basis": "A matching provisional pattern has repeated safe-reveal outcomes.",
+                "learned_hypothesis": candidate.hypothesis.interpretation,
+                "learned_support": candidate.support_count,
+                "learned_condition": dict(candidate.condition),
+                "reason": (
+                    "Eru selected this cell using a provisional pattern learned from "
+                    f"{candidate.support_count} matching observations. This is an empirical "
+                    "prediction, not a proof of safety."
+                ),
+            }
+
+        action = rng.choice(reveal_actions)
+        _, row_text, col_text = action.split(":")
+        return action, {
+            "action": action,
+            "cell": (int(row_text), int(col_text)),
+            "history_action": "LEARNING_EXPLORATION",
+            "learning_basis": "No sufficiently supported matching pattern was available; exploratory reveal.",
+            "reason": (
+                "No learned pattern currently supports this target. Eru selected an "
+                "exploratory reveal to collect another observation; no safety claim is made."
+            ),
+        }
+
+    def public_summary(self) -> dict[str, object]:
+        report = self.generator.generate(
+            environment_id=self.ENVIRONMENT_ID, action="reveal"
+        )
+        return {
+            "observations": len(self.cycle.learning.observations()),
+            "hypotheses": [
+                {
+                    "statement": item.hypothesis.interpretation,
+                    "condition": dict(item.condition),
+                    "outcome": item.outcome,
+                    "support": item.support_count,
+                    "challenges": item.challenge_count,
+                    "status": item.hypothesis.status.value,
+                }
+                for item in report.candidates
+            ],
+        }
+
+
+SHARED_MINESWEEPER_LEARNER = MinesweeperExperienceLearner()
