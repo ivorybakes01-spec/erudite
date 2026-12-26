@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from decimal import Decimal
 
 from eru.knowledge.core.semantic_core import (
     EvidenceLifecycleAction,
@@ -49,7 +50,7 @@ class EvidenceLifecycleTests(unittest.TestCase):
 
         self.assertFalse(self.core.is_evidence_active(first.id))
         self.assertTrue(self.core.is_evidence_active(second.id))
-        self.assertEqual(self.core.evidence_balance_for(self.claim.id).direct_support_weight, 0.9)
+        self.assertEqual(self.core.evidence_balance_for(self.claim.id).direct_support_weight, Decimal("0.9"))
 
     def test_correction_supersedes_old_record_and_adds_replacement(self):
         original = self.add_support(confidence=0.9)
@@ -69,7 +70,7 @@ class EvidenceLifecycleTests(unittest.TestCase):
         self.assertEqual(corrected.stance, EvidenceStance.CHALLENGES)
         self.assertEqual(self.core.active_evidence_for(self.claim.id), (corrected,))
         self.assertEqual(self.core.evidence_balance_for(self.claim.id).direct_support_weight, 0)
-        self.assertEqual(self.core.evidence_balance_for(self.claim.id).challenging_weight, 0.7)
+        self.assertEqual(self.core.evidence_balance_for(self.claim.id).challenging_weight, Decimal("0.7"))
         events = self.core.evidence_lifecycle_for(original.id)
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0].action, EvidenceLifecycleAction.SUPERSEDED)
