@@ -1,4 +1,4 @@
-from eru.knowledge.core.scientific_environment import (
+from eru.knowledge.core.temporal_outcome_shift_detector import (\n    TemporalOutcomeShift,\n    TemporalOutcomeShiftDetector,\n    TemporalOutcomeShiftReport,\n)\n\nfrom eru.knowledge.core.scientific_environment import (
     EnvironmentExperimentResult,
     ScientificEnvironmentAdapter,
     ScientificExperimentRunner,
@@ -259,7 +259,7 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
-    "ScientificLearningCycle",
+    "TemporalOutcomeShift",\n    "TemporalOutcomeShiftDetector",\n    "TemporalOutcomeShiftReport",\n    "ScientificLearningCycle",
     "ScientificCycleReport",
     "AutonomousExperimentSelector",
     "ExperimentSelectionReport",
