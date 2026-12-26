@@ -290,7 +290,7 @@ class GameSession:
         if not (1 <= mine_count <= width * height - 9):
             raise ValueError("Mine count must leave at least nine safe cells.")
         if decision_mode not in {"deductions", "risk", "lookahead", "learn"}:
-            raise ValueError("Decision mode must be deductions, risk, or lookahead.")
+            raise ValueError("Decision mode must be deductions, risk, lookahead, or learn.")
         if tie_breaker not in {"abstain", "stable_id"}:
             raise ValueError("Tie-breaker must be abstain or stable_id.")
         if (
