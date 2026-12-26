@@ -90,6 +90,8 @@ class MinesweeperEnvironmentAdapter:
                 if self._visible[row][col] == "?":
                     actions.append(f"reveal:{row}:{col}")
                     actions.append(f"flag:{row}:{col}")
+                elif self._visible[row][col] == "F":
+                    actions.append(f"unflag:{row}:{col}")
         return tuple(actions)
 
     def execute_action(self, action: str) -> EnvironmentExperimentResult:
@@ -101,6 +103,9 @@ class MinesweeperEnvironmentAdapter:
         if operation == "flag":
             self._visible[row][col] = "F"
             outcome = "FLAGGED"
+        elif operation == "unflag":
+            self._visible[row][col] = "?"
+            outcome = "UNFLAGGED"
         else:
             if not self._first_reveal_done and self._first_reveal_safe and (row, col) in self._mines:
                 replacement = next(
