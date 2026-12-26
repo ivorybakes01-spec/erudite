@@ -326,13 +326,18 @@ class GameSession:
         game.visible = [
             list(row) for row in game.adapter.observe()["board"].split("|")
         ]
-        game.status = "playing"
+        game.status = game.adapter.observe()["status"].lower()
         game.history.append({
             "turn": 0, "action": "INITIAL REVEAL",
             "cell": list(safe_start),
             "reason": "The game engine opened the configured first square with zero adjacent mines. "
                       "Eru receives only the resulting visible clue.",
         })
+        if game.status == "won":
+            game.history.append({
+                "turn": 0, "action": "WIN",
+                "reason": "The engine-provided opening revealed every non-mine square.",
+            })
         game.action_policy = MinesweeperLabActionPolicy(
             decision_mode=game.decision_mode,
             max_risk=game.max_risk,
