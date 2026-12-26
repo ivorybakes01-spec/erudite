@@ -62,8 +62,7 @@ class RelationalRuleDiscovererTests(unittest.TestCase):
         report = RelationalRuleDiscoverer(learning).discover(environment_id="lab", action="inspect")
         self.assertEqual(report.observations_considered, 2)
 
- 
-    def test_candidate_exposes_math_substitution_and_english_evidence(self):
+    def test_candidate_exposes_plain_language_explanation_and_math_detail(self):
         learning = ScientificLearningSystem()
         self._record(learning, {"signal": "1", "sources": "1"}, "A", "one")
         self._record(learning, {"signal": "4", "sources": "4"}, "A", "two")
@@ -74,11 +73,45 @@ class RelationalRuleDiscovererTests(unittest.TestCase):
             item for item in report.candidates
             if item.expression.text == "signal == sources" and item.outcome == "A"
         )
-        self.assertIn("signal == sources", candidate.english_reasoning)
-        self.assertIn("2 support", candidate.english_reasoning)
+        self.assertIn("signal and sources had the same value", candidate.plain_language_reasoning)
+        self.assertIn("every example", candidate.plain_language_reasoning.lower())
+        self.assertEqual(candidate.expression.text, "signal == sources")
         self.assertEqual(len(candidate.traces), 2)
         self.assertIn("signal = 1", candidate.traces[0].explanation)
         self.assertTrue(candidate.traces[0].supports_candidate)
+
+    def test_candidate_explains_mixed_evidence_and_nonmatching_examples(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"left": "1", "right": "1"}, "RED", "one")
+        self._record(learning, {"left": "2", "right": "2"}, "RED", "two")
+        self._record(learning, {"left": "3", "right": "3"}, "BLUE", "three")
+        self._record(learning, {"left": "4", "right": "5"}, "RED", "four")
+        report = RelationalRuleDiscoverer(learning).discover(
+            environment_id="lab", action="inspect"
+        )
+        candidate = next(
+            item for item in report.candidates
+            if item.expression.text == "left == right" and item.outcome == "RED"
+        )
+        self.assertEqual(candidate.assessment, "MIXED_EVIDENCE")
+        self.assertEqual(candidate.nonmatching_observation_count, 1)
+        self.assertIn("not reliable yet", candidate.plain_language_reasoning)
+        self.assertIn("When this did not happen", candidate.plain_language_reasoning)
+
+    def test_promising_candidate_compares_matching_and_nonmatching_examples(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"a": "1", "b": "2", "total": "3"}, "MATCH", "one")
+        self._record(learning, {"a": "4", "b": "5", "total": "9"}, "MATCH", "two")
+        self._record(learning, {"a": "2", "b": "4", "total": "9"}, "NO_MATCH", "three")
+        report = RelationalRuleDiscoverer(learning).discover(
+            environment_id="lab", action="inspect"
+        )
+        candidate = next(
+            item for item in report.candidates
+            if item.expression.text == "a + b == total" and item.outcome == "MATCH"
+        )
+        self.assertEqual(candidate.assessment, "PROMISING_IN_THIS_SAMPLE")
+        self.assertIn("promising pattern", candidate.plain_language_reasoning)
 
     def test_discovers_ordering_relationship_with_different_values(self):
         learning = ScientificLearningSystem()
@@ -105,7 +138,7 @@ class RelationalRuleDiscovererTests(unittest.TestCase):
         )
         self.assertEqual(candidate.support_count, 2)
         self.assertNotIn("note", candidate.expression.required_properties)
-
+        self.assertEqual(candidate.evaluated_observation_count, 2)
 
     def test_discovers_subtraction_when_operand_order_differs_from_property_sort_order(self):
         learning = ScientificLearningSystem()
@@ -118,6 +151,7 @@ class RelationalRuleDiscovererTests(unittest.TestCase):
             item.expression.text == "larger - smaller == difference"
             and item.outcome == "MATCH" for item in report.candidates
         ))
+
 
 if __name__ == "__main__":
     unittest.main()
