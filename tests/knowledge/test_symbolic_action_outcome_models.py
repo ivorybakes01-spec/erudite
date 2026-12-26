@@ -116,6 +116,39 @@ class SymbolicActionOutcomeModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SymbolicActionOutcomeModeler(learning, max_condition_count=0)
 
+    def test_new_conflicting_trial_challenges_existing_conditional_hypothesis(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "a")
+        self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "b")
+
+        initial_models = SymbolicActionOutcomeModeler(learning).generate()
+        conditional = next(
+            model for model in initial_models
+            if model.abstraction == "MINIMAL_CONDITION"
+            and dict(model.required_state) == {"cover": "open"}
+        )
+        original_hypothesis = learning.hypothesis(conditional.hypothesis_id)
+        self.assertEqual(original_hypothesis.status.value, "SUPPORTED")
+
+        placeholder = learning.propose_hypothesis("toy", "record conflicting trial")
+        proposal = learning.propose_experiment(
+            "toy", {"switch": "off", "cover": "open"}, "press",
+            "conflicting trial", {placeholder.id: "no_change"},
+        )
+        observation = learning.record_result(
+            proposal.id, "no_change", source="conflict",
+            state_before={"switch": "off", "cover": "open"},
+        )
+
+        SymbolicActionOutcomeModeler(learning).generate()
+        revised_hypothesis = learning.hypothesis(conditional.hypothesis_id)
+        self.assertEqual(revised_hypothesis.status.value, "CHALLENGED")
+        self.assertIn(
+            f"observation:{observation.id}",
+            {item.evidence_id for item in revised_hypothesis.evidence
+             if item.stance == "CHALLENGES"},
+        )
+
     def test_tied_action_outcomes_do_not_create_plurality_model(self):
         learning = ScientificLearningSystem()
         self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "a")
