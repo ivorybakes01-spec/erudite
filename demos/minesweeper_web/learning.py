@@ -57,7 +57,6 @@ class MinesweeperExperienceLearner:
             raise ValueError("reveal target must currently be hidden")
 
         features: dict[str, str] = {
-            "board_shape": f"{len(rows)}x{len(rows[0])}",
             "target_edge_count": str(
                 8 - sum(1 for _ in cls._neighbors(rows, row, col))
             ),
@@ -130,6 +129,7 @@ class MinesweeperExperienceLearner:
             environment_id=self.ENVIRONMENT_ID, action="reveal"
         )
         candidates_by_action = []
+        learned_mine_actions: set[str] = set()
         for action in reveal_actions:
             features = self.features_for_target(state, action)
             matching = [
@@ -146,6 +146,8 @@ class MinesweeperExperienceLearner:
                 candidate for candidate in matching
                 if candidate.outcome == "MINE_HIT"
             ]
+            if mine and not safe:
+                learned_mine_actions.add(action)
             if safe and not mine:
                 best = max(
                     safe,
@@ -181,7 +183,13 @@ class MinesweeperExperienceLearner:
                 ),
             }
 
-        action = rng.choice(reveal_actions)
+        unexplored = tuple(action for action in reveal_actions if action not in learned_mine_actions)
+        if not unexplored:
+            return None, {
+                "reason": "Every available reveal matches a repeated provisional mine-hit pattern. "
+                          "Learning mode abstained rather than treating an empirical prediction as certainty."
+            }
+        action = rng.choice(unexplored)
         _, row_text, col_text = action.split(":")
         return action, {
             "action": action,
