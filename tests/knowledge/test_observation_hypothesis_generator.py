@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 
+from eru.knowledge.core.hypotheses import HypothesisStatus
 from eru.knowledge.core.scientific_learning import ScientificLearningSystem
 from eru.knowledge.core.observation_hypothesis_generator import (
     ObservationHypothesisGenerator,
