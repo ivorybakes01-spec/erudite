@@ -396,3 +396,26 @@ limitation honestly, with separate training and held-out boards, before
 adding any more expressive generic abstraction. Minesweeper-specific rules
 must remain in the environment fixture or a separately evaluated solver,
 not be smuggled into this general learning driver.
+
+
+## Grid-world interactive benchmark
+
+`GridWorldBenchmark` is the first concrete adapter for the sequential
+interactive exploration interface. Its environment exposes only the current
+cell category and the four neighboring cell categories. It does not expose
+coordinates, the complete layout, or the transition implementation. Movement
+attempts into walls are legal observations with a `BLOCKED` outcome, so the
+learner can test competing action/outcome explanations.
+
+Training can use multiple layouts under one environment-family identifier.
+The benchmark then builds symbolic candidate models from the accumulated
+training ledger. Held-out evaluation runs on a separate adapter and reports
+correct, incorrect, unknown, and ambiguous predictions independently. Held-out
+transitions are deliberately not written into the training ledger.
+
+This benchmark is a narrow integration test, not a claim of general
+intelligence. The current learner's bounded state-condition search may only
+generalize where local visible features repeat. Accuracy is reported only
+alongside coverage; UNKNOWN and AMBIGUOUS predictions are not silently counted
+as correct. The direction-sweep policy is a deterministic exploration policy,
+not a shortest-path planner.
