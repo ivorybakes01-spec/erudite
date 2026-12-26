@@ -1,3 +1,11 @@
+from eru.knowledge.core.grid_world_benchmark import (
+    GridWorldAdapter,
+    GridWorldBenchmark,
+    GridWorldEvaluationReport,
+    GridWorldPredictionCase,
+    GridWorldTrainingReport,
+)
+
 from eru.knowledge.core.temporal_outcome_shift_detector import (
     TemporalOutcomeShift,
     TemporalOutcomeShiftDetector,
@@ -281,6 +289,11 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "GridWorldAdapter",
+    "GridWorldBenchmark",
+    "GridWorldEvaluationReport",
+    "GridWorldPredictionCase",
+    "GridWorldTrainingReport",
     "TemporalOutcomeShift",
     "TemporalOutcomeShiftDetector",
     "TemporalOutcomeShiftReport",
