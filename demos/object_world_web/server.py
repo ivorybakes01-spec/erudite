@@ -81,7 +81,6 @@ class SandboxSession:
             "reason": "You performed this action. Eru recorded the visible starting state and its consequence.",
             "outcome": result.outcome,
             "actor": "YOU",
-            "actor": "YOU",
         })
         self.cycle.generator.generate(
             environment_id=self.world.environment_id, action=action,
