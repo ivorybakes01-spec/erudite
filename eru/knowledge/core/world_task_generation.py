@@ -173,6 +173,11 @@ class WorldTaskGenerator:
         # proposes a measurement, not a shared-property assumption.
         known_properties: dict[str, list[tuple[str, str]]] = {}
         covered: set[tuple[str, str]] = set()
+        origin_to_observation = {
+            str(origin.id): origin.description.removeprefix("World observation ID: ")
+            for origin in world.core.evidence_origins()
+            if origin.description.startswith("World observation ID: ")
+        }
         for proposition in world.core.propositions():
             if proposition.predicate != "HAS_PROPERTY" or proposition.context != world.environment_id:
                 continue
@@ -184,10 +189,10 @@ class WorldTaskGenerator:
                 continue
             evidence = world.core.evidence_for(proposition.id)
             observation_ids = tuple(dict.fromkeys(
-                item.source_id for item in evidence
-                if item.stance.value == "SUPPORTS" and item.source_id in {
-                    observation.id for observation in world.observations()
-                }
+                origin_to_observation[str(item.underlying_origin_id)]
+                for item in evidence
+                if item.stance.value == "SUPPORTS"
+                and str(item.underlying_origin_id) in origin_to_observation
             ))
             if not observation_ids:
                 continue
