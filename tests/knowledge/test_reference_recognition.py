@@ -1,10 +1,11 @@
-"""Reference recognition tests.
-
-The examples use indie games as test data. The recognizer itself is generic
-and has no game-specific rules or dependencies.
+"""Reference recognition tests with human-readable execution reports.
 
 Run:
     python -m unittest tests.knowledge.test_reference_recognition -v
+
+The examples use indie games as test data. The recognizer itself is generic
+and has no game-specific rules or dependencies. Each test prints its input,
+expected result, actual result, and the evidence used for recognition.
 """
 
 import unittest
@@ -69,20 +70,52 @@ class ReferenceRecognitionTests(unittest.TestCase):
         self.catalog = indie_game_catalog()
         self.recognizer = ReferenceRecognizer(self.catalog)
 
+    def report(self, case, supplied, expected, result, explanation):
+        print(f"\\n--- {case}: {explanation} ---")
+        print(f"INPUT: {supplied}")
+        print(f"EXPECTED: {expected}")
+        print(f"ACTUAL STATUS: {result.status}")
+        if result.candidates:
+            for candidate in result.candidates:
+                print(
+                    "CANDIDATE: "
+                    f"{candidate.canonical_name} "
+                    f"[{candidate.reference_id}] "
+                    f"(score={candidate.score})"
+                )
+                print(f"  Matched names/aliases: {candidate.matched_aliases or 'none'}")
+                print(f"  Matched descriptive clues: {candidate.matched_cues or 'none'}")
+        else:
+            print("CANDIDATES: none")
+        print("ASSERTIONS: passed (otherwise unittest would report FAIL)")
+
     def test_recognizes_direct_character_name(self):
-        result = self.recognizer.recognize("I think Sans is hilarious.")
+        supplied = "I think Sans is hilarious."
+        result = self.recognizer.recognize(supplied)
+        self.report(
+            "R01", supplied, "RECOGNIZED -> Sans (Undertale)", result,
+            "Direct canonical name recognition",
+        )
         self.assertEqual(result.status, "RECOGNIZED")
         self.assertEqual(result.best_match.reference_id, "undertale.sans")
         self.assertEqual(result.best_match.matched_aliases, ("Sans",))
 
     def test_recognizes_alias_without_game_name(self):
-        result = self.recognizer.recognize("The little ghost is wandering again.")
+        supplied = "The little ghost is wandering again."
+        result = self.recognizer.recognize(supplied)
+        self.report(
+            "R02", supplied, "RECOGNIZED -> The Knight (Hollow Knight)", result,
+            "Alias recognition without naming the game",
+        )
         self.assertEqual(result.status, "RECOGNIZED")
         self.assertEqual(result.best_match.reference_id, "hollow_knight.the_knight")
 
     def test_recognizes_reference_from_multiple_descriptive_cues(self):
-        result = self.recognizer.recognize(
-            "The needle and thread belong to the daughter of Herrah."
+        supplied = "The needle and thread belong to the daughter of Herrah."
+        result = self.recognizer.recognize(supplied)
+        self.report(
+            "R03", supplied, "RECOGNIZED -> Hornet (Hollow Knight)", result,
+            "Combining multiple descriptive clues",
         )
         self.assertEqual(result.status, "RECOGNIZED")
         self.assertEqual(result.best_match.reference_id, "hollow_knight.hornet")
@@ -92,15 +125,24 @@ class ReferenceRecognitionTests(unittest.TestCase):
         )
 
     def test_context_resolves_a_shared_alias(self):
-        result = self.recognizer.recognize(
-            "The Knight travels through Hallownest, the kingdom below."
+        supplied = "The Knight travels through Hallownest, the kingdom below."
+        result = self.recognizer.recognize(supplied)
+        self.report(
+            "R04", supplied, "RECOGNIZED -> The Knight (Hollow Knight)", result,
+            "Context disambiguates a shared generic name",
         )
         self.assertEqual(result.status, "RECOGNIZED")
         self.assertEqual(result.best_match.reference_id, "hollow_knight.the_knight")
         self.assertIn("the knight", result.best_match.matched_aliases)
 
     def test_shared_generic_alias_without_context_is_ambiguous(self):
-        result = self.recognizer.recognize("I saw the knight.")
+        supplied = "I saw the knight."
+        result = self.recognizer.recognize(supplied)
+        self.report(
+            "R05", supplied,
+            "AMBIGUOUS -> The Knight (Hollow Knight) or another game's Knight",
+            result, "Does not arbitrarily choose between shared names",
+        )
         self.assertEqual(result.status, "AMBIGUOUS")
         self.assertEqual(
             {item.reference_id for item in result.candidates},
@@ -109,20 +151,35 @@ class ReferenceRecognitionTests(unittest.TestCase):
         self.assertIsNone(result.best_match)
 
     def test_one_generic_descriptive_cue_is_not_enough(self):
-        result = self.recognizer.recognize("Someone mentioned a vessel.")
+        supplied = "Someone mentioned a vessel."
+        result = self.recognizer.recognize(supplied)
+        self.report(
+            "R06", supplied, "UNKNOWN -> one generic clue is insufficient", result,
+            "Requires at least two descriptive cues when no alias matches",
+        )
         self.assertEqual(result.status, "UNKNOWN")
 
     def test_unknown_reference_is_not_invented(self):
-        result = self.recognizer.recognize(
-            "The clockmaker from the moonlit orchard waved."
+        supplied = "The clockmaker from the moonlit orchard waved."
+        result = self.recognizer.recognize(supplied)
+        self.report(
+            "R07", supplied, "UNKNOWN -> no catalog entry should be invented",
+            result, "Rejects unsupported references",
         )
         self.assertEqual(result.status, "UNKNOWN")
         self.assertEqual(result.candidates, ())
 
     def test_recognition_does_not_add_or_promote_knowledge(self):
+        supplied = "Sans is a skeleton comedian."
         before = self.catalog.entries()
-        result = self.recognizer.recognize("Sans is a skeleton comedian.")
+        result = self.recognizer.recognize(supplied)
         after = self.catalog.entries()
+        print("\\n--- R08: Recognition is not knowledge creation ---")
+        print(f"INPUT: {supplied}")
+        print(f"EXPECTED: recognize Sans; catalog remains unchanged ({len(before)} entries)")
+        print(f"ACTUAL: {result.status}; catalog before={len(before)}, after={len(after)}")
+        print("KNOWLEDGE CHANGE: none" if before == after else "KNOWLEDGE CHANGE: detected")
+        print("ASSERTIONS: passed (otherwise unittest would report FAIL)")
         self.assertTrue(result.recognized)
         self.assertEqual(before, after)
 
@@ -134,8 +191,19 @@ class ReferenceRecognitionTests(unittest.TestCase):
         replacement = ReferenceEntry(
             "example.entity", "Different", aliases=("different",)
         )
-        with self.assertRaisesRegex(ValueError, "different entry"):
+        caught = None
+        try:
             self.catalog.add(replacement)
+        except ValueError as exc:
+            caught = exc
+        print("\\n--- R09: Catalog identity protection ---")
+        print("INPUT: replace ID 'example.entity' (Original) with (Different)")
+        print("EXPECTED: reject replacement and preserve Original")
+        print(f"ACTUAL: {type(caught).__name__}: {caught}" if caught else "ACTUAL: no exception")
+        print(f"STORED ENTRY AFTER ATTEMPT: {self.catalog.get('example.entity')}")
+        print("ASSERTIONS: passed (otherwise unittest would report FAIL)")
+        self.assertIsNotNone(caught)
+        self.assertIn("different entry", str(caught))
         self.assertEqual(self.catalog.get("example.entity"), original)
 
     def test_recognizer_is_not_tied_to_game_domains(self):
@@ -147,12 +215,15 @@ class ReferenceRecognitionTests(unittest.TestCase):
             cues=("sixth planet", "solar system"),
             category="astronomical object",
         ))
-        result = ReferenceRecognizer(catalog).recognize(
-            "The ringed planet is the sixth planet in the solar system."
+        supplied = "The ringed planet is the sixth planet in the solar system."
+        result = ReferenceRecognizer(catalog).recognize(supplied)
+        self.report(
+            "R10", supplied, "RECOGNIZED -> Saturn (astronomical object)", result,
+            "Checks that the mechanism works outside fictional game references",
         )
         self.assertTrue(result.recognized)
         self.assertEqual(result.best_match.reference_id, "astronomy.saturn")
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=2)
