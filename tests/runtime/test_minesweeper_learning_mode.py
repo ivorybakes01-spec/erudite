@@ -58,6 +58,29 @@ class MinesweeperLearningModeTests(unittest.TestCase):
         self.assertEqual(summary["observations"], 2)
         self.assertTrue(summary["hypotheses"])
 
+    def test_repeated_mine_hit_pattern_is_avoided_without_flagging(self):
+        self.learner.record_transition(self.state, self.action, "MINE_HIT")
+        self.learner.record_transition(self.state, self.action, "MINE_HIT")
+
+        action, decision = self.learner.choose_action(
+            self.state, (self.action, "reveal:0:1"), random.Random(1)
+        )
+
+        self.assertEqual(action, "reveal:0:1")
+        self.assertEqual(decision["history_action"], "LEARNING_EXPLORATION")
+        self.assertNotEqual(action.split(":")[0], "flag")
+
+    def test_abstains_when_every_available_cell_matches_a_mine_pattern(self):
+        self.learner.record_transition(self.state, self.action, "MINE_HIT")
+        self.learner.record_transition(self.state, self.action, "MINE_HIT")
+
+        action, decision = self.learner.choose_action(
+            self.state, (self.action,), random.Random(1)
+        )
+
+        self.assertIsNone(action)
+        self.assertIn("abstained", decision["reason"])
+
     def test_conflicting_experience_prevents_learned_safe_recommendation(self):
         for outcome in ("REVEALED:1", "REVEALED:2", "MINE_HIT", "MINE_HIT"):
             self.learner.record_transition(self.state, self.action, outcome)
