@@ -30,12 +30,12 @@ class MinesweeperEnvironmentTests(unittest.TestCase):
 
     def test_flag_result_does_not_reveal_whether_the_flag_is_correct(self):
         adapter = MinesweeperEnvironmentAdapter(
-            ("1?",),
+            ("1??",),
             mines=frozenset({(0, 1)}),
         )
         result = adapter.execute_action("flag:0:1")
         self.assertEqual(result.outcome, "FLAGGED")
-        self.assertEqual(dict(adapter.observe())["board"], "1F")
+        self.assertEqual(dict(adapter.observe())["board"], "1F?")
         self.assertNotIn("mine", result.outcome.lower())
 
     def test_generic_interactive_session_runs_minesweeper_policy(self):
