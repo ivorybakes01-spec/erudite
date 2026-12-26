@@ -53,6 +53,7 @@ class SideViewSandbox:
         # Clear a vertical spawn gap if a generated tree overlaps the starting column.
         for spawn_y in range(self._agent_y + 1):
             self._tiles[spawn_y][self._agent_x] = EMPTY
+            self._object_ids[spawn_y][self._agent_x] = None
         self._inventory = {"dirt": 0, "stone": 0, "wood": 0, "leaves": 0}
         self._discovered: set[tuple[int, int]] = set()
         self._steps = 0
