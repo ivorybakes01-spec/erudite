@@ -75,6 +75,15 @@ class WorldTaskPursuitTests(unittest.TestCase):
         self.assertTrue(first.accepted_task_ids)
         self.assertEqual(second.decisions, ())
 
+    def test_stale_review_cannot_drive_pursuit_decisions(self):
+        cycle, old_report, _, _ = self.make_cycle_report()
+        world = WorldModel("pursuit-test")
+        world.observe({"window": "open"}, source="test")
+        cycle.review(world)
+
+        with self.assertRaises(ValueError):
+            WorldTaskPursuitPolicy().decide(old_report, cycle)
+
     def test_invalid_policy_configuration_is_rejected(self):
         with self.assertRaises(ValueError):
             WorldTaskPursuitPolicy(minimum_utility=1.1)
