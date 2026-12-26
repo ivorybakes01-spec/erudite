@@ -154,6 +154,103 @@ class EvidenceLifecycleTests(unittest.TestCase):
         self.assertTrue(restored.is_evidence_active(corrected.id))
         self.assertEqual(restored.evidence_lifecycle_for(original.id)[0].replacement_evidence_id, corrected.id)
 
+    def test_retracting_last_support_flags_established_status_without_changing_it(self):
+        from eru.knowledge.core.semantic_core import KnowledgeStatus
+
+        evidence = self.add_support(confidence=0.9)
+        self.core.set_status(
+            self.claim.id, KnowledgeStatus.ESTABLISHED,
+            actor="user", reason="Reviewed and established.",
+        )
+        revisions_before = self.core.revisions_for(self.claim.id)
+
+        self.core.retract_evidence(
+            evidence.id, actor="Field Report A", reason="The observation was withdrawn."
+        )
+
+        review = self.core.status_review_for(self.claim.id)
+        self.assertEqual(self.core.status_for(self.claim.id), KnowledgeStatus.ESTABLISHED)
+        self.assertEqual(review.status, KnowledgeStatus.ESTABLISHED)
+        self.assertEqual(review.assessment, PropositionAssessment.UNKNOWN)
+        self.assertTrue(review.requires_review)
+        self.assertIn("no longer has active supporting evidence", review.reason)
+        self.assertEqual(self.core.revisions_for(self.claim.id), revisions_before)
+
+    def test_retracting_one_of_multiple_supports_does_not_flag_review(self):
+        from eru.knowledge.core.semantic_core import KnowledgeStatus
+
+        first = self.add_support("Source A", 0.8)
+        self.add_support("Source B", 0.9)
+        self.core.set_status(
+            self.claim.id, KnowledgeStatus.ESTABLISHED,
+            actor="user", reason="Reviewed and established.",
+        )
+
+        self.core.retract_evidence(
+            first.id, actor="Source A", reason="One observation was withdrawn."
+        )
+
+        review = self.core.status_review_for(self.claim.id)
+        self.assertEqual(review.assessment, PropositionAssessment.SUPPORTED)
+        self.assertFalse(review.requires_review)
+
+    def test_retracted_support_can_be_replaced_and_clear_computed_review(self):
+        from eru.knowledge.core.semantic_core import KnowledgeStatus
+
+        evidence = self.add_support(confidence=0.9)
+        self.core.set_status(
+            self.claim.id, KnowledgeStatus.ESTABLISHED,
+            actor="user", reason="Reviewed and established.",
+        )
+        self.core.retract_evidence(
+            evidence.id, actor="Source", reason="Original observation withdrawn."
+        )
+        self.assertTrue(self.core.status_review_for(self.claim.id).requires_review)
+
+        self.add_support("Replacement Source", 0.85)
+
+        review = self.core.status_review_for(self.claim.id)
+        self.assertEqual(self.core.status_for(self.claim.id), KnowledgeStatus.ESTABLISHED)
+        self.assertEqual(review.assessment, PropositionAssessment.SUPPORTED)
+        self.assertFalse(review.requires_review)
+
+    def test_challenges_flag_established_status_for_review_without_adjudicating_it(self):
+        from eru.knowledge.core.semantic_core import KnowledgeStatus
+
+        self.add_support(confidence=0.9)
+        self.core.set_status(
+            self.claim.id, KnowledgeStatus.ESTABLISHED,
+            actor="user", reason="Reviewed and established.",
+        )
+        self.core.create_evidence(
+            self.claim.id, EvidenceStance.CHALLENGES, "Counter-source", 0.95,
+            content="Counterevidence.",
+        )
+        revisions_before = self.core.revisions_for(self.claim.id)
+
+        review = self.core.status_review_for(self.claim.id)
+        self.assertEqual(self.core.status_for(self.claim.id), KnowledgeStatus.ESTABLISHED)
+        self.assertEqual(review.assessment, PropositionAssessment.CHALLENGED)
+        self.assertTrue(review.requires_review)
+        self.assertEqual(self.core.revisions_for(self.claim.id), revisions_before)
+
+    def test_non_established_status_does_not_create_established_truth_review(self):
+        from eru.knowledge.core.semantic_core import KnowledgeStatus
+
+        evidence = self.add_support()
+        self.core.set_status(
+            self.claim.id, KnowledgeStatus.PROVISIONAL,
+            actor="system", reason="Pending user review.",
+        )
+        self.core.retract_evidence(
+            evidence.id, actor="Source", reason="Observation withdrawn."
+        )
+
+        review = self.core.status_review_for(self.claim.id)
+        self.assertEqual(review.status, KnowledgeStatus.PROVISIONAL)
+        self.assertEqual(review.assessment, PropositionAssessment.UNKNOWN)
+        self.assertFalse(review.requires_review)
+
 
 if __name__ == "__main__":
     unittest.main()
