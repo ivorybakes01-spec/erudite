@@ -71,11 +71,14 @@ class MinesweeperEnvironmentTests(unittest.TestCase):
             use_discriminating_experiments=False,
         ).run(max_actions=5)
 
-        self.assertEqual(report.actions_executed, 2)
+        # The opening zero flood-reveals every safe cell. Standard Minesweeper
+        # considers the game won at that point; flagging the final mine is not
+        # required and the terminal adapter correctly stops the episode.
+        self.assertEqual(report.actions_executed, 1)
         self.assertEqual(report.stop_reason, "ENVIRONMENT_TERMINAL")
         self.assertEqual(dict(report.final_observation)["status"], "WON")
-        self.assertEqual(dict(report.final_observation)["board"], "01F|011|000")
-        self.assertEqual(len(cycle.learning.observations()), 2)
+        self.assertEqual(dict(report.final_observation)["board"], "01?|011|000")
+        self.assertEqual(len(cycle.learning.observations()), 1)
 
     def test_safe_opening_relocates_a_mine_if_first_cell_would_hit_it(self):
         adapter = MinesweeperEnvironmentAdapter(
