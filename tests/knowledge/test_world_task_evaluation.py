@@ -36,6 +36,7 @@ def make_task(
         })
     elif kind is WorldTaskKind.OBSERVE_PROPERTY:
         common.update({
+            "evidence_observation_ids": ("observation-1", "observation-2"),
             "target_entity_id": "entity-2",
             "property_name": "color",
             "reference_entity_id": "entity-1",
@@ -72,7 +73,7 @@ class WorldTaskEvaluationTests(unittest.TestCase):
         self.assertEqual(proposal.expected_progress, 0.60)
         self.assertEqual(proposal.relevance, 0.80)
         self.assertEqual(proposal.risk, 0.10)
-        self.assertAlmostEqual(proposal.cost, 0.40)
+        self.assertAlmostEqual(proposal.cost, 0.425)
         self.assertIn("without transferring", proposal.rationale)
         self.assertIn("Evidence observations: 2", proposal.rationale)
 
