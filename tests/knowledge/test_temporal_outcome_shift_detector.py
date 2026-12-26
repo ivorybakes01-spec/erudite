@@ -35,11 +35,11 @@ class TemporalOutcomeShiftDetectorTests(unittest.TestCase):
         self.assertEqual(len(shift.previous_observation_ids), 2)
         self.assertEqual(len(shift.recent_observation_ids), 2)
         print(
-            "\\nTEMPORAL CHANGE REPORT TOS01\\n"
-            "GIVEN: The same visible state/action yields two stable outcomes in sequence.\\n"
-            "EXPECTED: Flag a suspected temporal shift and preserve both evidence windows.\\n"
-            "ACTUAL: resonant -> silent; 2 prior and 2 recent observations identified.\\n"
-            "BOUNDARY: This detects a sample-level shift, not its cause or exact change time.\\n"
+            "\nTEMPORAL CHANGE REPORT TOS01\n"
+            "GIVEN: The same visible state/action yields two stable outcomes in sequence.\n"
+            "EXPECTED: Flag a suspected temporal shift and preserve both evidence windows.\n"
+            "ACTUAL: resonant -> silent; 2 prior and 2 recent observations identified.\n"
+            "BOUNDARY: This detects a sample-level shift, not its cause or exact change time.\n"
             "RESULT: PASS"
         )
 
