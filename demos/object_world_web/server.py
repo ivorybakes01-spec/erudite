@@ -76,14 +76,37 @@ class SandboxSession:
         result = self.world.execute_action(action)
         # Keep the autonomous novelty memory aligned with what Eru observed
         # while the human was controlling the same world.
-        for observed_state in (dict(result.state_before), dict(self.world.observe())):
+        before_state = dict(result.state_before)
+        after_state = dict(self.world.observe())
+        for observed_state in (before_state, after_state):
             try:
                 px, py = (int(value) for value in observed_state["agent_position"].split(",", 1))
-                self.policy.visited_positions.add((px, py))
+                position = (px, py)
+                self.policy.visited_positions.add(position)
+                self.policy.position_visits[position] = max(
+                    1, self.policy.position_visits.get(position, 0)
+                )
+                self.policy.visited_columns.add(px)
+                self.policy.column_visits[px] = max(
+                    1, self.policy.column_visits.get(px, 0)
+                )
             except (KeyError, ValueError):
                 pass
         if action in {"move:left", "move:right"}:
-            self.policy.last_action = action
+            try:
+                before_x = int(before_state["agent_x"])
+                after_x = int(after_state["agent_x"])
+                if before_x != after_x:
+                    self.policy.tried_transitions.add((before_x, after_x, action))
+                    self.policy.preferred_direction = "right" if after_x > before_x else "left"
+                self.policy.last_position = (
+                    int(after_state["agent_x"]), int(after_state["agent_y"])
+                )
+            except (KeyError, ValueError):
+                pass
+            # Human actions are already reconciled; do not replay them as Eru's
+            # previous action on the next policy call.
+            self.policy.last_action = None
         if action.startswith(("mine:", "chop:", "place:")):
             direction = action.split(":", 1)[1]
             dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}[direction]
