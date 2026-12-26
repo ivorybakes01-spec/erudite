@@ -43,6 +43,7 @@ class GameSession:
     first_cell: tuple[int, int] | None = None
     decision_mode: str = "deductions"
     max_risk: float = 1.0
+    tie_breaker: str = "stable_id"
     risk_estimator: MinesweeperRiskEstimator = field(default_factory=MinesweeperRiskEstimator)
     mines: set[tuple[int, int]] = field(default_factory=set, repr=False)
     visible: list[list[str]] = field(default_factory=list)
@@ -55,13 +56,16 @@ class GameSession:
     def create(cls, width: int, height: int, mine_count: int,
                seed: int | None, first_mode: str = "center",
                first_cell: tuple[int, int] | None = None,
-               decision_mode: str = "deductions", max_risk: float = 1.0) -> "GameSession":
+               decision_mode: str = "deductions", max_risk: float = 1.0,
+               tie_breaker: str = "stable_id") -> "GameSession":
         if not (5 <= width <= 30 and 5 <= height <= 24):
             raise ValueError("Board width must be 5–30 and height 5–24.")
         if not (1 <= mine_count <= width * height - 9):
             raise ValueError("Mine count must leave at least nine safe cells.")
         if decision_mode not in {"deductions", "risk"}:
             raise ValueError("Decision mode must be deductions or risk.")
+        if tie_breaker not in {"abstain", "stable_id"}:
+            raise ValueError("Tie-breaker must be abstain or stable_id.")
         if (
             isinstance(max_risk, bool)
             or not isinstance(max_risk, (int, float))
@@ -81,6 +85,7 @@ class GameSession:
             width=width, height=height, mine_count=mine_count, seed=seed,
             first_mode=first_mode, first_cell=first_cell,
             decision_mode=decision_mode, max_risk=float(max_risk),
+            tie_breaker=tie_breaker,
         )
         game.visible = [["?" for _ in range(width)] for _ in range(height)]
         rng = random.Random(seed)
@@ -169,6 +174,7 @@ class GameSession:
             "mine_count": self.mine_count,
             "status": self.status, "moves": self.moves,
             "decision_mode": self.decision_mode, "max_risk": self.max_risk,
+            "tie_breaker": self.tie_breaker,
             "visible": self.view(),
             "history": self.history[-100:],
             "analysis": None if analysis is None else {
@@ -260,7 +266,7 @@ class GameSession:
                 else:
                     actions = tuple(
                         UncertainAction(
-                            f"{item.cell[0]},{item.cell[1]}",
+                            f"{item.cell[0]:03d},{item.cell[1]:03d}",
                             (
                                 DecisionOutcome("safe reveal", 1.0 - item.mine_probability, 1.0),
                                 DecisionOutcome("mine hit", item.mine_probability, -1.0),
@@ -275,7 +281,8 @@ class GameSession:
                     decision = evaluate_uncertain_actions(
                         actions,
                         policy=UncertainDecisionPolicy(
-                            maximum_loss_probability=self.max_risk
+                            maximum_loss_probability=self.max_risk,
+                            tie_breaker=self.tie_breaker,
                         ),
                     )
                     if decision.selected is None:
@@ -368,6 +375,7 @@ class Handler(BaseHTTPRequestHandler):
                     seed, data.get("first_mode", "center"), first_cell,
                     data.get("decision_mode", "deductions"),
                     float(data.get("max_risk", 1.0)),
+                    data.get("tie_breaker", "stable_id"),
                 )
                 self._send(200, SESSION.public_state())
             elif self.path == "/api/step":
@@ -380,7 +388,7 @@ class Handler(BaseHTTPRequestHandler):
                 SESSION = GameSession.create(
                     SESSION.width, SESSION.height, SESSION.mine_count,
                     SESSION.seed, SESSION.first_mode, SESSION.first_cell,
-                    SESSION.decision_mode, SESSION.max_risk,
+                    SESSION.decision_mode, SESSION.max_risk, SESSION.tie_breaker,
                 )
                 self._send(200, SESSION.public_state())
             else:
