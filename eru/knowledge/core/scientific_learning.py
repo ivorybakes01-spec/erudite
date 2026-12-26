@@ -208,6 +208,34 @@ class ScientificLearningSystem:
             ),
         ))
 
+    def record_observation(
+        self,
+        environment_id: str,
+        state_before: dict[str, str],
+        action: str,
+        outcome: str,
+        *,
+        source: str,
+    ) -> ScientificObservation:
+        """Record an observed trial even when no hypothesis predicted it.
+
+        This supports initial exploration: Eru must be able to accumulate
+        observations before it has generated its first candidate hypotheses.
+        The record is still scoped to an environment and action and is not
+        treated as support for any hypothesis until a candidate is compared
+        against it by a discovery component.
+        """
+        observation = ScientificObservation(
+            str(uuid4()),
+            environment_id,
+            tuple(state_before.items()),
+            action,
+            outcome,
+            source,
+        )
+        self._observations[observation.id] = observation
+        return observation
+
     def record_result(
         self,
         proposal_id: str,
