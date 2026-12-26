@@ -367,6 +367,10 @@ class GameSession:
             action_policy=game.action_policy,
             use_discriminating_experiments=False,
         )
+        if game.decision_mode == "learn":
+            game.action_policy.learning_memory.record_game_started()
+            if game.status == "won":
+                game.action_policy.learning_memory.record_game_result("won")
         return game
 
     def _choose_start(self, rng: random.Random) -> tuple[int, int]:
