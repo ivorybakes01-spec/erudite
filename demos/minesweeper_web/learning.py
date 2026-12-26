@@ -49,8 +49,8 @@ class MinesweeperExperienceLearner:
         cls, state: Mapping[str, str], action: str
     ) -> dict[str, str]:
         """Describe visible neighborhood structure without solving its meaning."""
-        if not action.startswith("reveal:"):
-            raise ValueError("the learner only models reveal actions")
+        if not action.startswith(("reveal:", "unflag:")):
+            raise ValueError("the learner only models reveal targets and flagged-target review")
         try:
             _, row_text, col_text = action.split(":")
             row, col = int(row_text), int(col_text)
@@ -61,8 +61,9 @@ class MinesweeperExperienceLearner:
             raise ValueError("visible board must be a non-empty rectangle")
         if not (0 <= row < len(rows) and 0 <= col < len(rows[0])):
             raise ValueError("reveal target is outside the visible board")
-        if rows[row][col] != "?":
-            raise ValueError("reveal target must currently be hidden")
+        expected = "F" if action.startswith("unflag:") else "?"
+        if rows[row][col] != expected:
+            raise ValueError("target visibility does not match the requested action")
 
         height, width = len(rows), len(rows[0])
         features: dict[str, str] = {
@@ -313,6 +314,34 @@ class MinesweeperExperienceLearner:
                     "an empirical prediction, not a proof; a flag does not verify the cell."
                 ),
             }
+
+        # Reconsider existing flags after the visible context changes. A flag
+        # is only an empirical warning; if its mine-hit pattern no longer matches,
+        # make the cell available again rather than permanently blocking a safe cell.
+        for action in legal_actions:
+            if not action.startswith("unflag:"):
+                continue
+            features = self.features_for_target(state, action)
+            matching_mine = any(
+                candidate.outcome == "MINE_HIT"
+                and candidate.support_count >= 2
+                and candidate.challenge_count == 0
+                and all(features.get(key) == value for key, value in candidate.condition)
+                and self._condition_matches_focus(candidate.condition)
+                for candidate in report.candidates
+            )
+            if not matching_mine:
+                _, row_text, col_text = action.split(":")
+                return action, {
+                    "action": action,
+                    "cell": (int(row_text), int(col_text)),
+                    "history_action": "LEARNED_FLAG_REVIEW",
+                    "reason": (
+                        "Eru removed an earlier empirical flag because the current visible "
+                        "context no longer matches a repeated mine-hit pattern. The cell is "
+                        "available for fresh investigation; this does not establish safety."
+                    ),
+                }
 
         if candidates_by_action:
             action, candidate = max(
