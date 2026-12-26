@@ -171,6 +171,40 @@ class ObservationHypothesisGeneratorTests(unittest.TestCase):
         self._report("two-property combinations are searched when single properties do not explain the split",
                      ["left", "left", "right", "right"], actual)
 
+    def test_explicit_learning_features_ignore_incidental_world_differences(self):
+        import json
+
+        learning = ScientificLearningSystem()
+        for index, (player_x, target_x, object_id) in enumerate(
+            ((8, 7, "block-10"), (31, 30, "block-99"))
+        ):
+            state = {
+                "agent_x": str(player_x),
+                "target_x": str(target_x),
+                "target_object_id": object_id,
+                "viewport": "different full map " + ("A" * (100 + index)),
+                "learning_features": json.dumps({
+                    "target_relation": "LEFT_OF_PLAYER",
+                    "target_relative_x": "-1",
+                    "target_relative_y": "0",
+                    "target_tile": "T",
+                }),
+            }
+            self._record(learning, state, "PLACED_WOOD", f"spatial-{index}")
+
+        report = ObservationHypothesisGenerator(learning).generate(
+            environment_id="lab", action="activate"
+        )
+        relation_candidate = next(
+            item for item in report.candidates
+            if dict(item.condition) == {"target_relation": "LEFT_OF_PLAYER"}
+            and item.outcome == "PLACED_WOOD"
+        )
+        self.assertEqual(relation_candidate.support_count, 2)
+        self.assertEqual(relation_candidate.challenge_count, 0)
+        self.assertNotIn("agent_x", dict(relation_candidate.condition))
+        self.assertNotIn("target_object_id", dict(relation_candidate.condition))
+
     def test_configuration_limits_are_validated(self):
         learning = ScientificLearningSystem()
         actual = []
