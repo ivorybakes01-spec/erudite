@@ -1,6 +1,6 @@
 """Canonical and graph-based knowledge representations."""
 
-from eru.knowledge.core.hypotheses import (
+from eru.knowledge.core.reference_recognition import (\n    ReferenceCandidate,\n    ReferenceCatalog,\n    ReferenceEntry,\n    ReferenceRecognition,\n    ReferenceRecognizer,\n)\nfrom eru.knowledge.core.hypotheses import (
     HypothesisRegistry,
     HypothesisStatus,
     SemanticHypothesis,
