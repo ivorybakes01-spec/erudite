@@ -6,6 +6,7 @@ They are candidate explanations, not causal laws or established facts.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import combinations
 from uuid import uuid4
 
 from eru.knowledge.core.hypotheses import HypothesisStatus
@@ -63,8 +64,16 @@ class SymbolicActionOutcomeModeler:
     as deterministic truth. Exact-context models retain their own scope.
     """
 
-    def __init__(self, learning: ScientificLearningSystem) -> None:
+    def __init__(
+        self,
+        learning: ScientificLearningSystem,
+        *,
+        max_condition_count: int = 2,
+    ) -> None:
+        if max_condition_count < 1:
+            raise ValueError("max_condition_count must be at least one")
         self.learning = learning
+        self.max_condition_count = max_condition_count
 
     def generate(self) -> tuple[ActionOutcomeModel, ...]:
         observations = self.learning.observations()
@@ -105,6 +114,83 @@ class SymbolicActionOutcomeModeler:
                     str(uuid4()), environment, action, state, outcome,
                     hypothesis.id, "EXACT_STATE",
                 ))
+
+        # Discover compact conjunctions that explain repeated outcomes.
+        # Smaller conditions are considered first; a larger condition is
+        # suppressed when an already accepted smaller condition explains the
+        # same outcome for the same observed values.
+        for (environment, action), items in sorted(action_groups.items()):
+            property_names = sorted({
+                key for item in items for key, _ in item.state_before
+            })
+            accepted: list[tuple[tuple[str, ...], tuple[str, ...], str]] = []
+            for size in range(1, min(self.max_condition_count, len(property_names)) + 1):
+                for keys in combinations(property_names, size):
+                    signatures = {
+                        tuple(dict(item.state_before)[key] for key in keys)
+                        for item in items
+                        if all(key in dict(item.state_before) for key in keys)
+                    }
+                    for values in sorted(signatures):
+                        matched = [
+                            item for item in items
+                            if all(dict(item.state_before).get(key) == value
+                                   for key, value in zip(keys, values))
+                            and all(key in dict(item.state_before) for key in keys)
+                        ]
+                        if len(matched) < 2:
+                            continue
+                        outcomes = {item.outcome for item in matched}
+                        if len(outcomes) != 1:
+                            continue
+                        outcome = next(iter(outcomes))
+                        if any(
+                            len(old_keys) < len(keys)
+                            and old_outcome == outcome
+                            and all(
+                                (key, value) in zip(keys, values)
+                                for key, value in zip(old_keys, old_values)
+                            )
+                            for old_keys, old_values, old_outcome in accepted
+                        ):
+                            continue
+                        # This layer is for simplifications, not a duplicate
+                        # of an exact-state model.
+                        if all(len(dict(item.state_before)) == size for item in matched):
+                            continue
+                        accepted.append((keys, values, outcome))
+                        condition = tuple(zip(keys, values))
+                        context = self._context(action, condition)
+                        statement = (
+                            f"When action {action!r} is performed with state "
+                            f"conditions {dict(condition)!r}, the observed outcome "
+                            f"is {outcome!r} across {len(matched)} matching trials."
+                        )
+                        hypothesis = next((
+                            h for h in self.learning.hypotheses.all()
+                            if h.target_kind == "ENVIRONMENT_MODEL"
+                            and h.target_id == environment
+                            and h.context == context
+                            and h.interpretation == statement
+                        ), None)
+                        if hypothesis is None:
+                            hypothesis = self.learning.propose_hypothesis(
+                                environment, statement, context=context
+                            )
+                            for item in matched:
+                                self.learning.hypotheses.attach_evidence(
+                                    hypothesis.id,
+                                    f"observation:{item.id}",
+                                    supports=True,
+                                )
+                            hypothesis = self.learning.hypothesis(hypothesis.id)
+                        if hypothesis.status not in {
+                            HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
+                        }:
+                            models.append(ActionOutcomeModel(
+                                str(uuid4()), environment, action, condition,
+                                outcome, hypothesis.id, "MINIMAL_CONDITION",
+                            ))
 
         for (environment, action), items in sorted(action_groups.items()):
             counts: dict[str, int] = {}
