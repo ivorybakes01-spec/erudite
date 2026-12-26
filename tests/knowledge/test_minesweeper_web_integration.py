@@ -42,11 +42,22 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
         )
         return game
 
+    def test_created_web_game_uses_adapter_for_empty_opening(self):
+        game = GameSession.create(5, 5, 1, seed=19)
+
+        self.assertIsNotNone(game.adapter)
+        self.assertEqual(game.adapter.observe()["status"], "PLAYING")
+        self.assertEqual(game.adapter.observe()["board"].split("|")[2][2], "0")
+        self.assertNotIn("mines", game.adapter.observe())
+
     def test_web_step_runs_through_generic_session_and_records_observation(self):
         game = self.make_session(
             ("1?1", "111", "00?"),
             {(0, 1)},
         )
+
+        self.assertNotIn("mines", game.adapter.observe())
+        self.assertFalse(hasattr(game.action_policy, "game"))
 
         state = game.step()
 
