@@ -82,7 +82,7 @@ function render(){
  const last=state.history.filter(x=>x.cell).slice(-1)[0],lastKey=last?.cell.join(",");
  const board=$("board");board.style.gridTemplateColumns=`repeat(${state.width},29px)`;board.innerHTML="";
  let revealed=0,flags=0;
- state.visible.forEach((row,r)=>[...row].forEach((v,c)=>{const key=r+","+c,b=document.createElement("div");b.className="cell"+(v==="?"?"":" open")+(v==="F"?" flag":"")+(lastKey===key?" focus":"")+(v==="?"&&$("showSafe").checked&&safe.has(key)?" safe-hint":"")+(v==="?"&&$("showMines").checked&&mines.has(key)?" mine-hint":"")+(v==="?"&&risk.has(key)?" risk-hint":"")+(v==="*"?" mine-hit":"")+(v!=="?"&&v!=="F"&&v!=="0"&&v!=="*"?" n"+v:"");b.textContent=cellText(v);b.title=`Row ${r}, column ${c}: ${v==="?"?"hidden":v==="F"?"flagged":v==="0"?"zero":v}`+(risk.has(key)?`; estimated mine risk ${(risk.get(key)*100).toFixed(1)}%`:"");board.appendChild(b);if(v==="F")flags++;if(v!=="?"&&v!=="F")revealed++}));
+ state.visible.forEach((row,r)=>[...row].forEach((v,c)=>{const key=r+","+c,b=document.createElement("div");b.className="cell"+(v==="?"?"":" open")+(v==="F"?" flag":"")+(lastKey===key?" focus":"")+(v==="?"&&$("showSafe").checked&&safe.has(key)?" safe-hint":"")+(v==="?"&&$("showMines").checked&&mines.has(key)?" mine-hint":"")+(v==="?"&&risk.has(key)&&risk.get(key)>0&&risk.get(key)<1?" risk-hint":"")+(v==="?"&&risk.get(key)===0?" safe-hint":"")+(v==="?"&&risk.get(key)===1?" mine-hint":"")+(v==="*"?" mine-hit":"")+(v!=="?"&&v!=="F"&&v!=="0"&&v!=="*"?" n"+v:"");b.textContent=cellText(v);b.title=`Row ${r}, column ${c}: ${v==="?"?"hidden":v==="F"?"flagged":v==="0"?"zero":v}`+(risk.has(key)?`; estimated mine risk ${(risk.get(key)*100).toFixed(1)}%`:"");board.appendChild(b);if(v==="F")flags++;if(v!=="?"&&v!=="F")revealed++}));
  $("moves").textContent=state.moves;$("revealed").textContent=revealed;$("flags").textContent=flags;
  const reason=$("reasoning");reason.innerHTML="";
  if(state.status==="lost"){reason.innerHTML='<div class="reason-card"><h3>UNCERTAIN CHOICE — unsuccessful</h3><p>Eru selected a cell using its estimated risk, but the cell contained a mine. The choice remains recorded as uncertain, not as a deduction.</p></div>'}
@@ -93,11 +93,12 @@ function render(){
   if($("showConstraints").checked){a.constraints.slice(0,18).forEach(c=>{const d=document.createElement("div");d.className="reason-card";d.innerHTML=`<h3>${c.count} mine(s) among ${c.cells.length} hidden cell(s)</h3><p class="mono">Cells: ${c.cells.map(x=>"("+x.join(",")+")").join(" ")}<br>Clue source(s): ${c.sources.map(x=>"("+x.join(",")+")").join(" ")}</p>`;reason.appendChild(d)})}
   if(!a.safe.length&&!a.mines.length&&a.risk_estimates?.length){
    const riskCard=document.createElement("div");riskCard.className="reason-card";
-   riskCard.innerHTML="<h3>Uncertain choices — not deductions</h3><p>Each estimate is the fraction of satisfying assignments in its visible local clue component. The global remaining-mine count is not included. Equal scores use the configured tie policy.</p>";
+   riskCard.innerHTML="<h3>Uncertain choices — not deductions</h3><p>Each estimate is the fraction of satisfying assignments in its visible local clue component. Exact 0% and 100% results are treated as deductions; intermediate values are uncertain choices. The global remaining-mine count is not included. Equal scores use the configured tie policy.</p>";
    reason.appendChild(riskCard);
    [...a.risk_estimates].sort((x,y)=>x.mine_probability-y.mine_probability).slice(0,18).forEach(item=>{
     const d=document.createElement("div");d.className="reason-card";
-    d.innerHTML=`<h3>Cell (${item.cell.join(", ")}) · ${(item.mine_probability*100).toFixed(1)}% estimated mine risk</h3><p class="mono">${item.mine_assignments} mine assignments / ${item.total_assignments} satisfying assignments · component size ${item.component_size}</p>`;
+    const certainty=item.mine_probability===0?"PROVEN SAFE":item.mine_probability===1?"PROVEN MINE":"UNCERTAIN CHOICE";
+    d.innerHTML=`<h3>${certainty} · Cell (${item.cell.join(", ")}) · ${(item.mine_probability*100).toFixed(1)}% mine risk</h3><p class="mono">${item.mine_assignments} mine assignments / ${item.total_assignments} satisfying assignments · component size ${item.component_size}</p>`;
     reason.appendChild(d);
    });
   } else if(a.risk_unsupported){
