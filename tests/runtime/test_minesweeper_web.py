@@ -299,9 +299,8 @@ class MinesweeperWebSessionTests(unittest.TestCase):
             5, 5, 2, seed=37, decision_mode="lookahead",
             max_risk=1.0, tie_breaker="stable_id",
         )
-        game.visible = [["?" for _ in range(5)] for _ in range(5)]
-        game.mines = {(0, 0), (1, 1)}
-        game.reasoner = FixedConstraintReasoner(constraints)
+        rows = ("?????", "?????", "?????", "?????", "?????")
+        self.configure_board(game, rows, {(0, 0), (1, 1)}, FixedConstraintReasoner(constraints))
 
         before = game.view()
         public = game.public_state()
