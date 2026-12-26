@@ -79,6 +79,8 @@ class SandboxSession:
                 self.policy.visited_positions.add((px, py))
             except (KeyError, ValueError):
                 pass
+        if action in {"move:left", "move:right"}:
+            self.policy.last_action = action
         if action.startswith(("mine:", "chop:", "place:")):
             direction = action.split(":", 1)[1]
             dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}[direction]
