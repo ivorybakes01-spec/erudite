@@ -10,6 +10,22 @@ It is environment-agnostic. The first demonstration environment can be
 Minesweeper, but this module contains no Minesweeper rules or game-specific
 assumptions.
 
+## General background knowledge
+
+Eru now has a separate, explicit `BackgroundKnowledge` catalog containing
+conservative, environment-independent reasoning foundations. Its entries are
+labeled as structural assumptions, methodological principles, or definitions.
+The initial set covers observation versus truth, missing information as
+unknown, association versus causation, temporal sequence versus causation,
+testable predictions, tracking relevant experimental conditions, competing
+explanations, and the possibility that actions may change an interactive
+environment.
+
+These entries are not inserted into `SemanticCore`, are not observations, and
+do not become discoveries through repeated use. The initial catalog contains no
+Minesweeper rules or other environment-specific answers. It is versioned and
+serializable independently.
+
 ## Current capabilities
 
 - Store provisional environment-model hypotheses in the existing
@@ -37,7 +53,7 @@ separate, inspectable components:
 
 1. An observation adapter that exposes only what the environment legitimately
    reveals.
-2. A symbolic hypothesis generator that proposes candidate explanations.
+2. A symbolic hypothesis generator that combines background reasoning foundations with observed state/action/outcome patterns to propose competing candidate explanations.
 3. A prediction engine that applies a candidate model to a proposed experiment.
 4. An experiment selector that uses disagreement to seek discriminating tests.
 5. An environment adapter that executes the chosen action and returns the
