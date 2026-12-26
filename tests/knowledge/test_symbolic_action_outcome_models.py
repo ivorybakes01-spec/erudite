@@ -68,6 +68,54 @@ class SymbolicActionOutcomeModelTests(unittest.TestCase):
         self.assertEqual(len(probes), 1)
         self.assertEqual(set(probes[0].distinct_outcomes), {"light_on", "no_change"})
 
+    def test_minimal_condition_model_omits_irrelevant_state_properties(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "a")
+        self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "b")
+        self._record(learning, {"switch": "off", "cover": "closed"}, "no_change", "c")
+        self._record(learning, {"switch": "off", "cover": "closed"}, "no_change", "d")
+
+        models = SymbolicActionOutcomeModeler(learning).generate()
+        compact = [m for m in models if m.abstraction == "MINIMAL_CONDITION"]
+        open_model = next(
+            m for m in compact if dict(m.required_state).get("cover") == "open"
+        )
+        self.assertEqual(dict(open_model.required_state), {"cover": "open"})
+        prediction = SymbolicPredictionEngine.predict(
+            open_model, "toy", {"switch": "on", "cover": "open"}, "press"
+        )
+        self.assertEqual(prediction.outcome, "light_on")
+
+    def test_two_property_condition_is_retained_when_no_single_property_separates(self):
+        learning = ScientificLearningSystem()
+        trials = (
+            ({"switch": "off", "cover": "open"}, "red"),
+            ({"switch": "off", "cover": "open"}, "red"),
+            ({"switch": "off", "cover": "closed"}, "blue"),
+            ({"switch": "off", "cover": "closed"}, "blue"),
+            ({"switch": "on", "cover": "open"}, "blue"),
+            ({"switch": "on", "cover": "open"}, "blue"),
+            ({"switch": "on", "cover": "closed"}, "red"),
+            ({"switch": "on", "cover": "closed"}, "red"),
+        )
+        for index, (state, outcome) in enumerate(trials):
+            self._record(learning, state, outcome, f"pair-{index}")
+
+        models = SymbolicActionOutcomeModeler(
+            learning, max_condition_count=2
+        ).generate()
+        compact = [m for m in models if m.abstraction == "MINIMAL_CONDITION"]
+        self.assertTrue(compact)
+        self.assertTrue(all(len(m.required_state) == 2 for m in compact))
+        self.assertEqual(
+            {m.outcome for m in compact}, {"red", "blue"}
+        )
+
+    def test_condition_complexity_limit_is_validated(self):
+        learning = ScientificLearningSystem()
+        with self.assertRaises(ValueError):
+            SymbolicActionOutcomeModeler(learning, max_condition_count=0)
+
     def test_tied_action_outcomes_do_not_create_plurality_model(self):
         learning = ScientificLearningSystem()
         self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "a")
