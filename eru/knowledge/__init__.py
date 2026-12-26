@@ -1,5 +1,17 @@
 """Canonical and graph-based knowledge representations."""
 
+from eru.knowledge.core.scenario_reasoner import (
+    ScenarioAction,
+    ScenarioChange,
+    ScenarioChangeKind,
+    ScenarioFact,
+    ScenarioNode,
+    ScenarioOutcome,
+    ScenarioReasoner,
+    ScenarioRun,
+    ScenarioState,
+    ScenarioStatus,
+)
 from eru.knowledge.core.uncertain_decisions import (
     DecisionContext,
     DecisionOutcome,
@@ -181,6 +193,16 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "ScenarioAction",
+    "ScenarioChange",
+    "ScenarioChangeKind",
+    "ScenarioFact",
+    "ScenarioNode",
+    "ScenarioOutcome",
+    "ScenarioReasoner",
+    "ScenarioRun",
+    "ScenarioState",
+    "ScenarioStatus",
     "MineRiskEstimate",
     "MinesweeperRiskAnalysis",
     "MinesweeperRiskEstimator",
