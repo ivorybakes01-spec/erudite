@@ -419,3 +419,32 @@ generalize where local visible features repeat. Accuracy is reported only
 alongside coverage; UNKNOWN and AMBIGUOUS predictions are not silently counted
 as correct. The direction-sweep policy is a deterministic exploration policy,
 not a shortest-path planner.
+
+
+## First game plugin: Minesweeper
+
+`MinesweeperEnvironmentAdapter` now implements the same live-environment
+contract used by the grid-world benchmark. It owns the hidden mine coordinates
+and exposes only the visible board, dimensions, status, legal actions, and
+visible action results. Hidden coordinates are not included in observations
+or result metadata.
+
+`MinesweeperReasoningPolicy` is an optional domain plugin. It delegates
+visible-board constraint analysis to the existing `MinesweeperReasoner`,
+chooses a logically forced safe reveal or mine flag, and returns `None`
+when the visible board does not force a move or contains a contradiction.
+The generic interactive session now treats `None` as an explicit
+`ACTION_POLICY_ABSTAINED` stop rather than inventing a move.
+
+Domain-controlled games can set
+`use_discriminating_experiments=False`. This prevents the generic
+scientific-experiment selector from overriding the game's own policy with a
+merely informative but strategically unsafe legal action. The observation
+ledger and generic session remain reusable; only the adapter and action
+policy are Minesweeper-specific.
+
+This first integration validates the plugin boundary and safe abstention. It
+does **not** demonstrate that the generic symbolic learner has independently
+discovered Minesweeper's rules: the optional Minesweeper policy uses a
+separately implemented constraint reasoner. That distinction is intentional
+and must remain visible in evaluation reports.
