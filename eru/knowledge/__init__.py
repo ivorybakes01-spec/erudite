@@ -1,3 +1,10 @@
+from eru.knowledge.core.observation_hypothesis_generator import (
+    ExcludedObservationPattern,
+    ObservationHypothesisCandidate,
+    ObservationHypothesisGenerationReport,
+    ObservationHypothesisGenerator,
+)
+
 from eru.knowledge.core.symbolic_action_outcome_models import (
     ActionOutcomeModel,
     DiscriminatingExperimentFinder,
@@ -235,6 +242,10 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "ExcludedObservationPattern",
+    "ObservationHypothesisCandidate",
+    "ObservationHypothesisGenerationReport",
+    "ObservationHypothesisGenerator",
     "ActionOutcomeModel",
     "DiscriminatingExperimentFinder",
     "DiscriminatingProbe",
