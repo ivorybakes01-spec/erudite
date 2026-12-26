@@ -82,6 +82,11 @@ class WorldTaskCycle:
             raise ValueError("task must appear in the latest ranked review")
         return self.generator.transition(task_id, WorldTaskStatus.ACCEPTED)
 
+    @property
+    def latest_report(self) -> WorldTaskCycleReport | None:
+        """Return the latest review, if one has been performed."""
+        return self._last_report
+
     def tasks(self) -> tuple[WorldTask, ...]:
         """Return the generator's current task ledger."""
         return self.generator.tasks()
