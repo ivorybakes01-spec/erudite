@@ -265,7 +265,10 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
-    "TemporalOutcomeShift",\n    "TemporalOutcomeShiftDetector",\n    "TemporalOutcomeShiftReport",\n    "ScientificLearningCycle",
+    "TemporalOutcomeShift",
+    "TemporalOutcomeShiftDetector",
+    "TemporalOutcomeShiftReport",
+    "ScientificLearningCycle",
     "ScientificCycleReport",
     "AutonomousExperimentSelector",
     "ExperimentSelectionReport",
