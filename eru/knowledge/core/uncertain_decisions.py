@@ -7,6 +7,7 @@ A selected action is always marked as an uncertain choice.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 import math
 
 
@@ -23,6 +24,22 @@ def _finite_probability(value: float, name: str) -> None:
     _finite_number(value, name)
     if not 0.0 <= value <= 1.0:
         raise ValueError(f"{name} must be between 0 and 1")
+
+
+class DecisionContext(str, Enum):
+    """Declared environment in which an action is being considered.
+
+    Context is supplied by the environment/runtime, not guessed from the
+    action name. Only GAME currently permits an uninformed exploratory choice.
+    """
+
+    GAME = "GAME"
+    REAL_WORLD = "REAL_WORLD"
+    UNKNOWN = "UNKNOWN"
+
+    @property
+    def permits_uninformed_choice(self) -> bool:
+        return self is DecisionContext.GAME
 
 
 @dataclass(frozen=True)
