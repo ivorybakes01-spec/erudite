@@ -408,8 +408,8 @@ class GameSession:
             "tie_breaker": self.tie_breaker,
             "visible": self.view(),
             "history": self.history[-100:],
-            "learning": SHARED_MINESWEEPER_LEARNER.public_summary()
-            if self.decision_mode == "learn" else None,
+            "learning": self.action_policy.learning_memory.public_summary()
+            if self.decision_mode == "learn" and self.action_policy is not None else None,
             "analysis": None if analysis is None else {
                 "safe": [list(cell) for cell in analysis.safe_cells],
                 "mines": [list(cell) for cell in analysis.mine_cells],
@@ -494,7 +494,7 @@ class GameSession:
             observation = report.cycle_reports[-1].observation
             action = decision.get("action", "ACTION")
             if self.decision_mode == "learn":
-                SHARED_MINESWEEPER_LEARNER.record_transition(
+                self.action_policy.learning_memory.record_transition(
                     dict(observation.state_before), action, observation.outcome
                 )
             cell = decision.get("cell")
