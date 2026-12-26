@@ -127,9 +127,16 @@ class CBitTranslationTests(unittest.TestCase):
             "(ALICE PAINT CANVAS_SPECIFIC MODIFIER=PAST "
             "FOURTH=RESULT_COLOR:BLUE)",
         )
+        modality_before_modifier = parse_translator_output(
+            "Alice paints the canvas blue.",
+            "ACT:\nASSERTION\n\nCBITS:\n"
+            "(ALICE PAINT CANVAS_SPECIFIC FOURTH=RESULT_COLOR:BLUE "
+            "MODALITY=POSSIBLE MODIFIER=PAST)",
+        )
 
         self.assertFalse(malformed.accepted)
         self.assertFalse(reversed_order.accepted)
+        self.assertFalse(modality_before_modifier.accepted)
 
     def test_english_translation_produces_each_shape_without_fragmenting_events(self) -> None:
         cases = (
