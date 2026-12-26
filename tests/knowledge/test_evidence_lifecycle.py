@@ -89,9 +89,17 @@ class EvidenceLifecycleTests(unittest.TestCase):
         self.assertEqual(self.core.evidences(), before)
         self.assertEqual(len(self.core.evidence_lifecycle_events()), 1)
 
-    def test_retracted_evidence_cannot_back_new_typed_records(self):
+    def test_retracted_evidence_invalidates_dependent_typed_records(self):
         evidence = self.add_support()
+        self.core.record_quantity_measurement(self.claim.id, evidence.id, 4, "items")
+        self.core.record_spatial_position(
+            self.claim.id, evidence.id, frame="world",
+            coordinates=(1, 2), unit="m",
+        )
         self.core.retract_evidence(evidence.id, actor="Source", reason="Withdrawn.")
+
+        self.assertEqual(self.core.quantity_measurements_for(self.claim.id), ())
+        self.assertEqual(self.core.spatial_positions_for(self.claim.id), ())
         with self.assertRaises(ValueError):
             self.core.record_quantity_measurement(self.claim.id, evidence.id, 4, "items")
         with self.assertRaises(ValueError):
