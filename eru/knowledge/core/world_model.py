@@ -394,6 +394,9 @@ class WorldModel:
     def _attach_evidence(
         self, proposition: Proposition, observation: WorldObservation, content: str
     ) -> None:
+        origin_record = self.core.create_evidence_origin(
+            f"World observation ID: {observation.id}"
+        )
         self.core.create_evidence(
             proposition.id,
             EvidenceStance.SUPPORTS,
@@ -401,7 +404,7 @@ class WorldModel:
             1.0,
             content=content,
             origin=EvidenceOrigin.OBSERVATION,
-            source_id=observation.id,
+            underlying_origin_id=origin_record.id,
         )
 
     def _require_observation(self, observation_id: str) -> WorldObservation:
