@@ -26,6 +26,8 @@ class MinesweeperEnvironmentAdapter:
         self,
         visible_board: tuple[str, ...],
         mines: frozenset[tuple[int, int]] | set[tuple[int, int]],
+        *,
+        first_reveal_safe: bool = True,
     ) -> None:
         if (
             not visible_board
@@ -38,8 +40,12 @@ class MinesweeperEnvironmentAdapter:
         self._height = len(visible_board)
         self._width = len(visible_board[0])
         self._visible = [list(row) for row in visible_board]
-        self._mines = frozenset(mines)
+        self._mines = set(mines)
         self._lost = False
+        self._first_reveal_safe = first_reveal_safe
+        self._first_reveal_done = any(
+            value.isdigit() for row in self._visible for value in row
+        )
         if any(
             not self._inside(row, col)
             for row, col in self._mines
@@ -95,12 +101,30 @@ class MinesweeperEnvironmentAdapter:
         if operation == "flag":
             self._visible[row][col] = "F"
             outcome = "FLAGGED"
-        elif (row, col) in self._mines:
-            self._lost = True
-            outcome = "MINE_HIT"
         else:
-            self._reveal_region(row, col)
-            outcome = f"REVEALED:{self._visible[row][col]}"
+            if not self._first_reveal_done and self._first_reveal_safe and (row, col) in self._mines:
+                replacement = next(
+                    (
+                        (candidate_row, candidate_col)
+                        for candidate_row in range(self._height)
+                        for candidate_col in range(self._width)
+                        if (candidate_row, candidate_col) != (row, col)
+                        and (candidate_row, candidate_col) not in self._mines
+                        and self._visible[candidate_row][candidate_col] == "?"
+                    ),
+                    None,
+                )
+                if replacement is None:
+                    raise ValueError("cannot guarantee a safe opening on this board")
+                self._mines.remove((row, col))
+                self._mines.add(replacement)
+            self._first_reveal_done = True
+            if (row, col) in self._mines:
+                self._lost = True
+                outcome = "MINE_HIT"
+            else:
+                self._reveal_region(row, col)
+                outcome = f"REVEALED:{self._visible[row][col]}"
         return EnvironmentExperimentResult(
             self.environment_id,
             before,
@@ -156,6 +180,13 @@ class MinesweeperReasoningPolicy:
         legal_actions: tuple[str, ...],
     ) -> str | None:
         rows = tuple(state["board"].split("|"))
+        if not any(value.isdigit() or value == "F" for row in rows for value in row):
+            # The first click is an explicit opening move. The adapter's
+            # first_reveal_safe rule guarantees it cannot hit a mine.
+            return next(
+                (action for action in legal_actions if action.startswith("reveal:")),
+                None,
+            )
         analysis = self.reasoner.analyze(rows)
         if analysis.contradiction:
             return None
