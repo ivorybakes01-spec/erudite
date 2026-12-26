@@ -108,12 +108,20 @@ class MinesweeperReasoner:
         known: dict[Cell, str] = {cell: "MINE" for cell in known_mines}
         reasons: dict[Cell, MinesweeperDeduction] = {}
         constraints: dict[frozenset[Cell], tuple[int, set[Cell]]] = {}
+        history: dict[frozenset[Cell], tuple[int, set[Cell]]] = {}
 
         def add_constraint(cells: frozenset[Cell], count: int, sources: tuple[Cell, ...]) -> bool:
             if not cells:
                 if count != 0:
                     raise ArithmeticError("empty constraint requires a mine")
                 return False
+            historical = history.get(cells)
+            if historical is not None and historical[0] != count:
+                raise ArithmeticError("same cells have conflicting historical mine counts")
+            if historical is None:
+                history[cells] = (count, set(sources))
+            else:
+                historical[1].update(sources)
             existing = constraints.get(cells)
             if existing is not None:
                 if existing[0] != count:
@@ -198,7 +206,7 @@ class MinesweeperReasoner:
         except ArithmeticError as error:
             return MinesweeperAnalysis(
                 (), (), tuple(reasons.values()),
-                self._render_constraints(constraints), str(error),
+                self._render_constraints(history), str(error),
             )
 
         safe = tuple(sorted(cell for cell, kind in known.items() if kind == "SAFE"))
@@ -207,7 +215,7 @@ class MinesweeperReasoner:
             safe,
             mines,
             tuple(reasons[cell] for cell in sorted(reasons)),
-            self._render_constraints(constraints),
+            self._render_constraints(history),
         )
 
     @staticmethod
