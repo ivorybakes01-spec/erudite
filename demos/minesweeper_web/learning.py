@@ -241,9 +241,12 @@ class MinesweeperExperienceLearner:
         reveal_actions = tuple(
             action for action in legal_actions if action.startswith("reveal:")
         )
-        if not reveal_actions:
+        unflag_actions = tuple(
+            action for action in legal_actions if action.startswith("unflag:")
+        )
+        if not reveal_actions and not unflag_actions:
             return None, {
-                "reason": "Learning mode only explores reveal actions; no reveal is available."
+                "reason": "No hidden cells or existing flags are available for investigation."
             }
 
         report = self.generator.generate(
