@@ -139,6 +139,7 @@ class MinesweeperExperienceLearner:
                 candidate for candidate in report.candidates
                 if candidate.support_count >= 2
                 and candidate.challenge_count == 0
+                and any(key.startswith("nearby_clue_") for key, _ in candidate.condition)
                 and all(features.get(key) == value for key, value in candidate.condition)
             ]
             safe = [
