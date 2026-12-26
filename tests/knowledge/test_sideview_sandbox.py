@@ -160,6 +160,31 @@ class SideViewSandboxTests(unittest.TestCase):
                 or (first == "move:right" and second == "move:left")
             )
 
+    def test_curiosity_generalizes_interaction_classes_across_coordinates(self):
+        policy = CuriosityPolicy()
+        first_state = {
+            "agent_position": "8,10",
+            "adjacent_right_type": STONE,
+        }
+        self.assertEqual(policy(first_state, ("mine:right",)), "mine:right")
+        second_state = {
+            "agent_position": "31,10",
+            "adjacent_right_type": STONE,
+        }
+        self.assertEqual(
+            policy(second_state, ("mine:right", "move:left")),
+            "move:left",
+        )
+
+    def test_curiosity_does_not_prioritize_repeated_block_placement(self):
+        policy = CuriosityPolicy()
+        state = {
+            "agent_position": "8,10",
+            "adjacent_right_type": EMPTY,
+        }
+        selected = policy(state, ("place:right", "move:left"))
+        self.assertEqual(selected, "move:left")
+
     def test_policy_only_selects_currently_available_actions(self):
         world = SideViewSandbox(seed=41)
         policy = CuriosityPolicy()
