@@ -66,6 +66,12 @@ class SideViewSandboxTests(unittest.TestCase):
         self.assertEqual(world._agent_y, original_y + 1)
         self.assertEqual(world._tiles[world._agent_y + 1][x], DIRT)
 
+    def test_jump_requires_ground_support_and_cannot_be_repeated_in_midair(self):
+        world = SideViewSandbox(seed=17)
+        self.assertIn("jump", world.available_actions())
+        world.execute_action("jump")
+        self.assertNotIn("jump", world.available_actions())
+
     def test_experience_records_relative_position_and_object_identity(self):
         world = SideViewSandbox(seed=17)
         x, y = world._agent_x, world._agent_y
