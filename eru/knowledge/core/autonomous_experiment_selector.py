@@ -94,11 +94,19 @@ class AutonomousExperimentSelector:
             model for model in self.modeler.generate()
             if model.environment_id == environment_id
         ]
+        represented_patterns = {
+            (model.action, model.required_state, model.outcome)
+            for model in models
+        }
         for action in dict.fromkeys(actions):
             report = self.observation_generator.generate(
                 environment_id=environment_id, action=action
             )
             for candidate in report.candidates:
+                pattern = (action, candidate.condition, candidate.outcome)
+                if pattern in represented_patterns:
+                    continue
+                represented_patterns.add(pattern)
                 models.append(ActionOutcomeModel(
                     id=f"OBSERVATION_PATTERN:{candidate.hypothesis.id}",
                     environment_id=environment_id,
