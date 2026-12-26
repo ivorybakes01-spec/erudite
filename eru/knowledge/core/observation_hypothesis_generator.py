@@ -149,11 +149,13 @@ class ObservationHypothesisGenerator:
                             )
 
                         if hypothesis.status in {
-                            HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
+                            HypothesisStatus.CONFIRMED,
+                            HypothesisStatus.REJECTED,
+                            HypothesisStatus.SUPERSEDED,
                         }:
                             excluded.append(ExcludedObservationPattern(
                                 condition, outcome, support_count,
-                                f"matching hypothesis is terminal ({hypothesis.status.value})",
+                                f"matching hypothesis is adjudicated or terminal ({hypothesis.status.value})",
                             ))
                             continue
 
