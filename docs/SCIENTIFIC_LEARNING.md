@@ -112,7 +112,9 @@ For example, if `cover=open` repeatedly produces `light_on` while
 `switch=off`. This is a candidate generalization, not proof that the omitted
 property is irrelevant. Prediction outside the observed combinations remains
 a hypothesis to test, and unmatched required conditions still return
-`UNKNOWN`.
+`UNKNOWN`. If later matching trials disagree with an existing conditional
+candidate, the new observations are attached as challenging evidence to that
+hypothesis; the model is no longer silently treated as consistently supported.
 
 The modeler can search larger conjunctions by setting
 `max_condition_count`. The default stays small to keep the search inspectable
