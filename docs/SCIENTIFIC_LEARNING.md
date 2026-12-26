@@ -95,6 +95,29 @@ arbitrary causal structures, discover hidden variables, or generalize safely
 to unseen state dimensions. The action-only plurality model is a competing
 candidate abstraction, not proof that state is irrelevant.
  
+## Minimal conditional candidate models
+
+`SymbolicActionOutcomeModeler` also searches for compact conjunctions of
+state-property values. It considers conditions from one property upward
+(default maximum: two properties), groups trials matching each condition, and
+proposes a `MINIMAL_CONDITION` model only when at least two matching trials
+share one observed outcome. A larger condition is skipped when an already
+found smaller condition explains that same outcome for the corresponding
+values. Conditions that are equivalent to the full recorded state are left
+to the `EXACT_STATE` model.
+
+For example, if `cover=open` repeatedly produces `light_on` while
+`switch=off` is constant in those trials, the compact candidate can be
+`cover=open -> light_on`; it does not unnecessarily include
+`switch=off`. This is a candidate generalization, not proof that the omitted
+property is irrelevant. Prediction outside the observed combinations remains
+a hypothesis to test, and unmatched required conditions still return
+`UNKNOWN`.
+
+The modeler can search larger conjunctions by setting
+`max_condition_count`. The default stays small to keep the search inspectable
+and computationally bounded by the chosen condition size.
+
 ## Observational state-property analysis
 
 `StatePropertyAnalyzer` compares the outcomes recorded for each value of
