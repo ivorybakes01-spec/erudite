@@ -22,7 +22,7 @@ def p(predicate: str, subject: str, obj: str) -> PlanningPattern:
 
 class ScenarioReasonerTests(unittest.TestCase):
     def report(self, name, given, task, expected, actual, diagnosis):
-        print("\\n" + "=" * 72)
+        print("\n" + "=" * 72)
         print(f"SCENARIO: {name}")
         print("GIVEN:")
         for item in given:
@@ -39,8 +39,16 @@ class ScenarioReasonerTests(unittest.TestCase):
             "build_bridge",
             (p("HAS_TOOL", "?PERSON", "HAMMER"),),
             (
-                ScenarioOutcome("bridge_holds", "declared stable construction model", (p("BRIDGE_READY", "?PERSON", "RIVER"),)),
-                ScenarioOutcome("bridge_collapses", "declared unstable construction model", (p("BRIDGE_FAILED", "?PERSON", "RIVER"),)),
+                ScenarioOutcome(
+                    "bridge_holds", "declared stable construction model",
+                    (p("BRIDGE_READY", "?PERSON", "RIVER"),),
+                    (p("HAS_TOOL", "?PERSON", "HAMMER"),),
+                ),
+                ScenarioOutcome(
+                    "bridge_collapses", "declared unstable construction model",
+                    (p("BRIDGE_FAILED", "?PERSON", "RIVER"),),
+                    (p("HAS_TOOL", "?PERSON", "HAMMER"),),
+                ),
             ),
         )
         run = ScenarioReasoner().simulate(
