@@ -619,14 +619,35 @@ irrelevant noise, then includes a same-expression counterexample. The second
 contains three-property arithmetic cases. The data labels are intentionally
 generic; no Minesweeper relationship is supplied.
 
-Each candidate exposes its mathematical expression, support/challenge counts,
-and per-observation English traces showing the substituted values, whether
-the expression held, the observed outcome, and whether that observation
-supports or challenges the candidate. This is an explanation of the explicit
-evaluation trace, not hidden chain-of-thought. It is designed to let a human
-inspect exactly why a candidate was proposed.
+Each candidate now has a plain-language explanation before its technical
+expression. It describes the relationship in ordinary words, how many
+examples were checked, what outcomes occurred when the relationship was
+present, and what happened when it was absent. It then gives a cautious
+assessment:
+
+- **Promising in this sample:** the target outcome appeared whenever the
+  relationship held, and did not appear in the checked examples where it was
+  absent.
+- **Mixed evidence:** at least one example had the relationship but a
+  different outcome.
+- **Does not distinguish the outcome:** the target outcome also appeared
+  when the relationship was absent.
+- **Not tested against counterexamples:** no checked example lacked the
+  relationship.
+
+These labels compare only the recorded examples. They are not probabilities,
+confidence scores, causal explanations, or proof of a universal rule. Missing
+numeric fields are excluded from the comparison rather than treated as
+examples where a relationship was false.
+
+The demo prints only the two highest-ranked candidate explanations per
+environment to keep the output readable; the full candidate list remains
+available in the discovery report. Technical expressions and individual
+evidence traces remain available for audit. This is an explanation of the
+explicit evaluation trace, not hidden chain-of-thought.
 
 Additional automated tests cover equality generalization, arithmetic,
-ordering, counterexamples, missing/non-numeric fields, and environment/action
-isolation. A candidate association is not a causal explanation or proof of a
-universal rule.
+ordering, counterexamples, missing/non-numeric fields, plain-language
+explanations, comparison against examples where a relationship is absent, and
+environment/action isolation. A candidate association is not a causal
+explanation or proof of a universal rule.
