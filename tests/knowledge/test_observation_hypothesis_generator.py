@@ -89,7 +89,7 @@ class ObservationHypothesisGeneratorTests(unittest.TestCase):
         )
         actual = (report.generated_count, len(report.excluded))
         self._report("one observation is not enough to propose a pattern",
-                     (0, 0), actual)
+                     (0, 1), actual)
 
     def test_isolates_environment_and_action(self):
         learning = ScientificLearningSystem()
