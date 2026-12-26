@@ -168,6 +168,7 @@ class GameSession:
     def public_state(self) -> dict[str, Any]:
         analysis = self.reasoner.analyze(self.view()) if self.status == "playing" else None
         risk_analysis = None
+        lookahead_analysis = None
         if (
             analysis is not None
             and not analysis.contradiction
@@ -175,6 +176,15 @@ class GameSession:
             and self.decision_mode in {"risk", "lookahead"}
         ):
             risk_analysis = self.risk_estimator.estimate(self.view(), analysis.constraints)
+            if (
+                self.decision_mode == "lookahead"
+                and not risk_analysis.contradiction
+                and not risk_analysis.unsupported_reason
+                and risk_analysis.estimates
+            ):
+                lookahead_analysis = self.lookahead_analyzer.analyze(
+                    self.view(), analysis.constraints
+                )
         return {
             "width": self.width, "height": self.height,
             "mine_count": self.mine_count,
@@ -212,11 +222,7 @@ class GameSession:
                 ],
                 "risk_contradiction": None if risk_analysis is None else risk_analysis.contradiction,
                 "risk_unsupported": None if risk_analysis is None else risk_analysis.unsupported_reason,
-                "lookahead_candidates": [] if (
-                    analysis is None or analysis.contradiction or analysis.has_forced_move
-                    or self.decision_mode != "lookahead" or risk_analysis is None
-                    or not risk_analysis.estimates
-                ) else [
+                "lookahead_candidates": [] if lookahead_analysis is None else [
                     {
                         "cell": list(item.cell),
                         "mine_probability": item.mine_probability,
@@ -235,10 +241,13 @@ class GameSession:
                         "scenario_count": len(item.scenario_run.nodes),
                         "scenario_truncated": item.scenario_run.truncated,
                     }
-                    for item in self.lookahead_analyzer.analyze(
-                        self.view(), analysis.constraints
-                    ).candidates
+                    for item in lookahead_analysis.candidates
                 ],
+                "lookahead_unsupported": [] if lookahead_analysis is None else [
+                    {"cell": list(cell), "reason": reason}
+                    for cell, reason in lookahead_analysis.unsupported
+                ],
+                "lookahead_contradiction": None if lookahead_analysis is None else lookahead_analysis.contradiction,
             },
         }
 
