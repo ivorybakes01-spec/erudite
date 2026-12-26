@@ -19,12 +19,7 @@ from eru.knowledge.core.object_world_environment import (
 def main():
     world = ObjectWorldAdapter()
     policy = LeastTriedActionPolicy()
-    session = InteractiveScientificExplorationSession(
-        ScientificLearningCycle(),
-        world,
-        action_policy=policy,
-        use_discriminating_experiments=False,
-    )
+    cycle = ScientificLearningCycle()
 
     print("OPEN-ENDED OBJECT WORLD")
     print("There is no goal, score, win, or loss. Watching the world is the point.")
@@ -44,7 +39,7 @@ def main():
         # The session performs one action at a time, preserving the live world.
         # Use a one-action session call so the changing state is visible.
         one_step = InteractiveScientificExplorationSession(
-            session.cycle,
+            cycle,
             world,
             action_policy=lambda _state, _actions, selected=action: selected,
             use_discriminating_experiments=False,
@@ -56,7 +51,7 @@ def main():
 
     print("\nRUN SUMMARY")
     print(f"Actions performed: {len(world.history)}")
-    print(f"Observations recorded by Eru: {len(session.cycle.learning.observations())}")
+    print(f"Observations recorded by Eru: {len(cycle.learning.observations())}")
     print("Stop reason: ACTION_BUDGET_REACHED (the world itself did not end)")
     print("\nRecorded discoveries remain provisional; no rule was promoted to truth.")
 
