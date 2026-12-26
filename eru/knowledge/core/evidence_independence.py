@@ -160,7 +160,7 @@ class EvidenceIndependenceAssessor:
     def assess_proposition(
         self, proposition_id: PropositionId
     ) -> EvidenceSetAssessment:
-        records = self._core.evidence_for(proposition_id)
+        records = self._core.active_evidence_for(proposition_id)
         pairs = tuple(
             self.assess_pair(first, second)
             for first, second in combinations(records, 2)
