@@ -677,3 +677,32 @@ The environment is intentionally small and deterministic so that action
 selection and state changes can be inspected. It is a first open-ended
 interaction testbed, not yet a general-purpose 2D simulator or evidence that
 the learner understands object affordances.
+
+
+## Side-view block sandbox browser lab
+
+Run `python -m demos.object_world_web.server` and open
+`http://127.0.0.1:8766` to explore a small side-view block world. The
+procedurally varied world contains a surface, dirt and stone layers, trees,
+leaves, a water feature, and open underground pockets. The browser renders
+only the currently explored viewport; the environment retains the complete
+world and sends Eru the visible viewport, inventory, and legal action list.
+
+Eru can move horizontally, jump, drop, mine adjacent materials, chop wood,
+and place collected blocks. Mining changes the tile and inventory; placing a
+block changes the terrain again. The camera follows the agent and newly
+visited cells become visible. The environment has no goal, score, reward,
+win, loss, or terminal state.
+
+The current `CuriousSandboxPolicy` is an explicit bootstrap heuristic. It
+prioritizes currently legal gathering interactions, then placement, then
+movement, with per-action repetition counts. It is not a learned Minecraft
+strategy, a planner, or evidence that Eru understands the world. The generic
+interactive scientific session records each visible before-state, action,
+and outcome. All generated hypotheses remain provisional.
+
+This is an initial interaction sandbox, not a full Minecraft clone. It does
+not yet include crafting recipes, enemies, health, day/night, liquids with
+flow, equipment, or a complete platform-physics model. Those should be added
+as separate environment mechanics and tested without placing game-specific
+rules inside the generic learning/session layer.
