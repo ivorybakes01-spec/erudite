@@ -203,6 +203,38 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         print("EXPECTED: select (0, 0) by stable coordinate ID, not by claimed safety.", flush=True)
         print(f"ACTUAL: {state['history'][-1]['action']} {state['history'][-1]['cell']}.", flush=True)
 
+    def test_game_context_guesses_even_when_no_risk_information_exists(self):
+        def make_game():
+            game = GameSession.create(
+                5, 5, 3, seed=71, decision_mode="risk"
+            )
+            game.visible = [["?" for _ in range(5)] for _ in range(5)]
+            game.mines = {(0, 0), (2, 2), (4, 4)}
+            game.reasoner = FixedConstraintReasoner(())
+            return game
+
+        first = make_game()
+        second = make_game()
+        state = first.step()
+        second_state = second.step()
+
+        event = state["history"][-1]
+        self.assertIn(
+            event["action"],
+            {"UNINFORMED_GUESS_HIT", "UNINFORMED_GUESS_REVEAL"},
+        )
+        self.assertEqual(event["cell"], second_state["history"][-1]["cell"])
+        self.assertEqual(state["decision_context"], "GAME")
+        self.assertIn("No probability estimate", event["choice_basis"])
+        self.assertNotIn("estimated_mine_probability", event)
+        self.assertEqual(first.moves, 1)
+        print("\\nMW14 — No clue information: game context still permits a guess", flush=True)
+        print("GIVEN: a fully hidden board and no usable clue constraints.", flush=True)
+        print("EXPECTED: choose one hidden cell, without inventing a probability.", flush=True)
+        print(f"ACTUAL: {event['action']} at {event['cell']}.", flush=True)
+        print("REPRODUCIBILITY: same seed selects the same cell.", flush=True)
+        print("CLASSIFICATION: uninformed game choice, not a deduction.", flush=True)
+
     def test_risk_tolerance_can_make_eru_abstain(self):
         constraints = (
             MinesweeperConstraint(
