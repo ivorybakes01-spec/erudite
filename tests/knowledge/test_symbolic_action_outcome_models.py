@@ -57,6 +57,7 @@ class SymbolicActionOutcomeModelTests(unittest.TestCase):
         learning = ScientificLearningSystem()
         self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "a")
         self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "b")
+        self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "b2")
         self._record(learning, {"switch": "off", "cover": "closed"}, "no_change", "c")
         self._record(learning, {"switch": "off", "cover": "closed"}, "no_change", "d")
         models = SymbolicActionOutcomeModeler(learning).generate()
@@ -66,6 +67,16 @@ class SymbolicActionOutcomeModelTests(unittest.TestCase):
         )
         self.assertEqual(len(probes), 1)
         self.assertEqual(set(probes[0].distinct_outcomes), {"light_on", "no_change"})
+
+    def test_tied_action_outcomes_do_not_create_plurality_model(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "a")
+        self._record(learning, {"switch": "off", "cover": "open"}, "light_on", "b")
+        self._record(learning, {"switch": "off", "cover": "closed"}, "no_change", "c")
+        self._record(learning, {"switch": "off", "cover": "closed"}, "no_change", "d")
+
+        models = SymbolicActionOutcomeModeler(learning).generate()
+        self.assertFalse(any(m.abstraction == "ACTION_ONLY_PLURALITY" for m in models))
 
     def test_cross_environment_prediction_is_rejected(self):
         learning = ScientificLearningSystem()
