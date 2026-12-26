@@ -325,3 +325,18 @@ supporting and challenging evidence, that irrelevant fields can be omitted
 from the minimal condition, and that discovery remains scoped to the requested
 action. This is a deterministic robustness test, not a statistical estimate
 of noise rates or a claim of probabilistic learning.
+
+## Bounded initial exploration policy
+
+`InitialExplorationPolicy` supplies a deterministic bootstrap schedule for
+the period before Eru has competing hypotheses to distinguish. It takes
+explicit candidate visible states and candidate legal actions from the
+caller, then schedules each unique state/action pair once per repetition
+round. The schedule is round-robin and can be capped with `max_trials`.
+
+This is intentionally a coverage policy, not an information-gain optimizer.
+It does not invent states or actions, establish that the candidate set is
+complete, inspect hidden environment state, or execute trials. The caller
+must validate each scheduled pair and obtain its observation through the
+environment adapter. Repetitions are explicit because repeated observations
+are needed before the existing discovery components can propose patterns.
