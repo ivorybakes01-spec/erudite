@@ -10,6 +10,21 @@ from dataclasses import dataclass
 import math
 
 
+def _finite_number(value: float, name: str) -> None:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+    ):
+        raise ValueError(f"{name} must be a finite number")
+
+
+def _finite_probability(value: float, name: str) -> None:
+    _finite_number(value, name)
+    if not 0.0 <= value <= 1.0:
+        raise ValueError(f"{name} must be between 0 and 1")
+
+
 @dataclass(frozen=True)
 class DecisionOutcome:
     """One possible outcome of an action and its estimated utility."""
@@ -176,18 +191,3 @@ def evaluate_uncertain_actions(
             + tie_note
         ),
     )
-
-
-def _finite_number(value: float, name: str) -> None:
-    if (
-        isinstance(value, bool)
-        or not isinstance(value, (int, float))
-        or not math.isfinite(value)
-    ):
-        raise ValueError(f"{name} must be a finite number")
-
-
-def _finite_probability(value: float, name: str) -> None:
-    _finite_number(value, name)
-    if not 0.0 <= value <= 1.0:
-        raise ValueError(f"{name} must be between 0 and 1")
