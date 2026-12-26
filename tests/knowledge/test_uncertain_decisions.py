@@ -147,7 +147,7 @@ class UncertainDecisionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "estimate basis"):
             UncertainAction("no-basis", (DecisionOutcome("ok", 1, 1),), "")
         print("EXPECTED: invalid estimates are rejected, never silently normalized.")
-        print("RESULT: invalid models rejected as expected.\\n", flush=True)
+        print("RESULT: invalid models rejected as expected.\n", flush=True)
 
     def test_developer_interface_exposes_decision_without_mutating_knowledge(self):
         interface = DeveloperInterface()
@@ -161,7 +161,7 @@ class UncertainDecisionTests(unittest.TestCase):
 
         self.assertEqual(result.selected_action, "take-chance")
         self.assertEqual(interface.workspace.reasoner.core.propositions(), before)
-        print("\\nU08 — Developer interface exposes uncertain choice", flush=True)
+        print("\nU08 — Developer interface exposes uncertain choice", flush=True)
         print("GIVEN: two actions with explicit estimated outcomes.", flush=True)
         print(f"EXPECTED: take-chance; ACTUAL: {result.selected_action}.", flush=True)
         print("KNOWLEDGE STATE: unchanged; choice was not asserted as fact.", flush=True)
