@@ -138,6 +138,23 @@ class UncertainDecisionTests(unittest.TestCase):
         self.assertAlmostEqual(risky.loss_probability, 0.2)
         self.assertAlmostEqual(risky.score, 2.6)
 
+    def test_configured_stable_tie_breaker_allows_an_explicit_leap(self):
+        actions = (
+            self.action("cell-002", [("safe", 2 / 3, 1), ("mine", 1 / 3, -1)]),
+            self.action("cell-001", [("safe", 2 / 3, 1), ("mine", 1 / 3, -1)]),
+        )
+        result = evaluate_uncertain_actions(
+            actions,
+            policy=UncertainDecisionPolicy(tie_breaker="stable_id"),
+        )
+        self.report(
+            "U09 — Use an explicitly configured tie-breaker",
+            actions, result,
+            "Select cell-001 by stable ID; disclose that the tie-break is not evidence.",
+        )
+        self.assertEqual(result.selected_action, "cell-001")
+        self.assertIn("not evidence", result.explanation)
+
     def test_rejects_missing_or_invalid_probability_models(self):
         print("\nU07 — Reject incomplete probability models", flush=True)
         with self.assertRaisesRegex(ValueError, "sum to 1.0"):
