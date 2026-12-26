@@ -314,3 +314,14 @@ why it changed, whether a hidden variable changed, or whether the new outcome
 will persist. Unstable windows are not labeled as a shift. The detector uses
 the append order of the observation ledger and analyzes each exact
 state/action pair independently.
+
+
+### Noisy and multi-action observation test
+
+The environment test suite includes a scripted noisy observation stream with
+two visible surface patterns, varying irrelevant fields, and occasional
+contradictory outcomes. It verifies that dominant patterns retain both
+supporting and challenging evidence, that irrelevant fields can be omitted
+from the minimal condition, and that discovery remains scoped to the requested
+action. This is a deterministic robustness test, not a statistical estimate
+of noise rates or a claim of probabilistic learning.
