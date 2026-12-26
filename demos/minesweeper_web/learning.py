@@ -16,6 +16,9 @@ from eru.knowledge.core.observation_hypothesis_generator import (
     ObservationHypothesisGenerator,
 )
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
+from eru.knowledge.core.teaching_interface import (
+    GuidanceKind, GuidanceReviewStatus, TeachingInterface,
+)
 
 
 class MinesweeperExperienceLearner:
@@ -31,6 +34,7 @@ class MinesweeperExperienceLearner:
         self.games_played = 0
         self.games_won = 0
         self.games_lost = 0
+        self.teaching = TeachingInterface()
 
     @staticmethod
     def _neighbors(rows: tuple[str, ...], row: int, col: int):
@@ -126,6 +130,73 @@ class MinesweeperExperienceLearner:
             )
         return features
 
+    GUIDANCE_SCOPES = {
+        "general", "directional_neighborhood", "nearby_clue_context", "board_context"
+    }
+
+    def submit_guidance(
+        self, kind: str, content: str, scope: str = "general",
+        *, source: str = "human_teacher", teacher_id: str = "human",
+    ) -> dict[str, object]:
+        """Record teacher input and queue its structured focus for independent investigation."""
+        if scope not in self.GUIDANCE_SCOPES:
+            raise ValueError("unsupported Minesweeper investigation scope")
+        item = self.teaching.submit(
+            self.ENVIRONMENT_ID, GuidanceKind(kind), content,
+            source=source, teacher_id=teacher_id, scope=scope,
+        )
+        review = self.teaching.record_review(
+            item.id, GuidanceReviewStatus.INVESTIGATING,
+            "Queued as an investigation priority. The learner will test relevant visible "
+            "observations; this guidance does not select an action or establish a rule.",
+        )
+        return {
+            "id": item.id, "kind": item.kind.value, "content": item.content,
+            "scope": item.scope, "source": item.source, "teacher_id": item.teacher_id,
+            "review": review.status.value, "review_rationale": review.rationale,
+        }
+
+    def _condition_matches_focus(self, condition: tuple[tuple[str, str], ...]) -> bool:
+        guidance = self.teaching.all_guidance(environment_id=self.ENVIRONMENT_ID)
+        if not guidance:
+            return any(key.startswith("nearby_clue_") for key, _ in condition)
+        scope = guidance[-1].scope or "general"
+        keys = tuple(key for key, _ in condition)
+        if scope == "directional_neighborhood":
+            return any(key.startswith("neighbor_") for key in keys)
+        if scope == "nearby_clue_context":
+            return any(key.startswith("nearby_clue_") for key in keys)
+        if scope == "board_context":
+            return any(key.startswith(("board_", "target_", "adjacent_")) for key in keys)
+        return True
+
+    def _guidance_focus_score(self, features: Mapping[str, str]) -> int:
+        guidance = self.teaching.all_guidance(environment_id=self.ENVIRONMENT_ID)
+        if not guidance:
+            return 0
+        scope = guidance[-1].scope or "general"
+        if scope == "directional_neighborhood":
+            return sum(key.startswith("neighbor_") and value != "EDGE"
+                       for key, value in features.items())
+        if scope == "nearby_clue_context":
+            return int("nearby_clue_context" in features)
+        if scope == "board_context":
+            return sum(key.startswith(("board_", "target_", "adjacent_"))
+                       for key in features)
+        return 0
+
+    def guidance_summary(self) -> list[dict[str, object]]:
+        result = []
+        for item in self.teaching.all_guidance(environment_id=self.ENVIRONMENT_ID):
+            review = self.teaching.latest_review(item.id)
+            result.append({
+                "id": item.id, "kind": item.kind.value, "content": item.content,
+                "scope": item.scope, "source": item.source, "teacher_id": item.teacher_id,
+                "review": review.status.value if review else "UNREVIEWED",
+                "review_rationale": review.rationale if review else "",
+            })
+        return result
+
     def record_transition(
         self,
         state_before: Mapping[str, str],
@@ -174,8 +245,8 @@ class MinesweeperExperienceLearner:
                 candidate for candidate in report.candidates
                 if candidate.support_count >= 2
                 and candidate.challenge_count == 0
-                and any(key.startswith("nearby_clue_") for key, _ in candidate.condition)
                 and all(features.get(key) == value for key, value in candidate.condition)
+                and self._condition_matches_focus(candidate.condition)
             ]
             safe = [
                 candidate for candidate in matching
@@ -229,6 +300,15 @@ class MinesweeperExperienceLearner:
                 "reason": "Every available reveal matches a repeated provisional mine-hit pattern. "
                           "Learning mode abstained rather than treating an empirical prediction as certainty."
             }
+        # Teacher focus changes which visible contexts are investigated first, never
+        # the legal action itself or the expected outcome.
+        if self.teaching.all_guidance(environment_id=self.ENVIRONMENT_ID):
+            scores = {
+                action: self._guidance_focus_score(self.features_for_target(state, action))
+                for action in unexplored
+            }
+            best_score = max(scores.values())
+            unexplored = tuple(action for action in unexplored if scores[action] == best_score)
         action = rng.choice(unexplored)
         _, row_text, col_text = action.split(":")
         return action, {
@@ -265,6 +345,7 @@ class MinesweeperExperienceLearner:
             "games_played": self.games_played,
             "games_won": self.games_won,
             "games_lost": self.games_lost,
+            "teacher_guidance": self.guidance_summary(),
             "hypotheses": [
                 {
                     "statement": item.hypothesis.interpretation,
