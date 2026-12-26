@@ -71,6 +71,19 @@ class SandboxSession:
         if action not in self.world.available_actions():
             raise ValueError("that action is not currently available")
         result = self.world.execute_action(action)
+        # Keep the autonomous novelty memory aligned with what Eru observed
+        # while the human was controlling the same world.
+        for observed_state in (dict(result.state_before), dict(self.world.observe())):
+            try:
+                px, py = (int(value) for value in observed_state["agent_position"].split(",", 1))
+                self.policy.visited_positions.add((px, py))
+            except (KeyError, ValueError):
+                pass
+        if action.startswith(("mine:", "chop:", "place:")):
+            direction = action.split(":", 1)[1]
+            dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}[direction]
+            px, py = (int(value) for value in dict(result.state_before)["agent_position"].split(",", 1))
+            self.policy.tried_interactions.add((px + dx, py + dy, action.split(":", 1)[0]))
         self.cycle.learning.record_observation(
             self.world.environment_id, dict(result.state_before), action,
             result.outcome, source=f"human-player:step:{len(self.world.history)}",
