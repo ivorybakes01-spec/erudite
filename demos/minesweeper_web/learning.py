@@ -69,8 +69,14 @@ class MinesweeperExperienceLearner:
         features: dict[str, str] = {
             "board_height": str(height),
             "board_width": str(width),
-            "board_hidden_count": str(sum(cell == "?" for line in rows for cell in line)),
-            "board_flag_count": str(sum(cell == "F" for line in rows for cell in line)),
+            "board_hidden_count": str(
+                sum(cell == "?" for line in rows for cell in line)
+                + int(action.startswith("unflag:"))
+            ),
+            "board_flag_count": str(
+                sum(cell == "F" for line in rows for cell in line)
+                - int(action.startswith("unflag:"))
+            ),
             "board_revealed_count": str(sum(cell.isdigit() for line in rows for cell in line)),
             "target_edge_count": str(
                 8 - sum(1 for _ in cls._neighbors(rows, row, col))
