@@ -1,6 +1,7 @@
 """Canonical and graph-based knowledge representations."""
 
 from eru.knowledge.core.uncertain_decisions import (
+    DecisionContext,
     DecisionOutcome,
     UncertainAction,
     UncertainActionAssessment,
@@ -183,6 +184,7 @@ __all__ = [
     "MineRiskEstimate",
     "MinesweeperRiskAnalysis",
     "MinesweeperRiskEstimator",
+    "DecisionContext",
     "DecisionOutcome",
     "UncertainAction",
     "UncertainActionAssessment",
