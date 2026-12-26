@@ -108,6 +108,35 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         print("ACTUAL: " + state["history"][-1]["action"] + " " + str(state["history"][-1]["cell"]), flush=True)
         print("HIDDEN LAYOUT: not included in the public state.", flush=True)
 
+    def test_bad_uncertain_choice_is_reported_as_a_loss_not_a_deduction(self):
+        constraints = (
+            MinesweeperConstraint(
+                frozenset({(0, 0), (0, 1)}), 1, ((4, 0),)
+            ),
+            MinesweeperConstraint(
+                frozenset({(0, 0), (1, 0), (1, 1)}), 2, ((4, 1),)
+            ),
+        )
+        game = GameSession.create(
+            5, 5, 2, seed=19, decision_mode="risk", max_risk=1.0
+        )
+        game.visible = [["?" for _ in range(5)] for _ in range(5)]
+        # The visible constraints imply these cells form a valid assignment,
+        # but the lowest-risk choice (0, 1) is deliberately made a mine here.
+        game.mines = {(0, 1), (1, 0)}
+        game.reasoner = FixedConstraintReasoner(constraints)
+
+        state = game.step()
+
+        self.assertEqual(state["status"], "lost")
+        self.assertEqual(state["history"][-1]["action"], "GUESS_HIT")
+        self.assertEqual(state["visible"][0][1], "*")
+        self.assertIn("uncertain decision", state["history"][-1]["reason"].lower())
+        print("\\nMW10 — An uncertain decision can be wrong", flush=True)
+        print("EXPECTED: Eru records a guess hit and the game ends in loss.", flush=True)
+        print(f"ACTUAL: {state['status']} / {state['history'][-1]['action']}.", flush=True)
+        print("The failed guess is not rewritten as a deduction.", flush=True)
+
     def test_risk_tolerance_can_make_eru_abstain(self):
         constraints = (
             MinesweeperConstraint(
