@@ -8,7 +8,7 @@ from eru.knowledge.core.semantic_core import (
     Polarity,
     SemanticCore,
 )
-from eru.knowledge.core.world_model import ObservationCoverage, WorldModel
+from eru.knowledge.core.world_model import ObservationCoverage, WorldChange, WorldModel
 
 
 class WorldModelTests(unittest.TestCase):
@@ -110,10 +110,13 @@ class WorldModelTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             self.model.record_property(entity.id, "x", "1", other_observation.id)
 
-    def test_snapshot_changes_only_report_keys_present_in_new_view(self):
+    def test_snapshot_changes_report_present_keys_but_ignore_missing_keys(self):
         first, _ = self.model.observe({"left": "wall", "right": "empty"}, source="sensor")
         second, changes = self.model.observe({"left": "empty"}, source="sensor")
-        self.assertEqual(changes, ())
+        self.assertEqual(
+            changes,
+            (WorldChange("left", "wall", "empty"),),
+        )
         self.assertEqual(dict(second.values), {"left": "empty"})
         self.assertEqual(dict(first.values)["right"], "empty")
 
