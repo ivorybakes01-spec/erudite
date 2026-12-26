@@ -137,6 +137,29 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         print(f"ACTUAL: {state['status']} / {state['history'][-1]['action']}.", flush=True)
         print("The failed guess is not rewritten as a deduction.", flush=True)
 
+    def test_equal_risk_cells_use_the_configured_coordinate_tie_break(self):
+        constraints = (
+            MinesweeperConstraint(
+                frozenset({(0, 0), (0, 1), (1, 0)}), 1, ((4, 0),)
+            ),
+        )
+        game = GameSession.create(
+            5, 5, 1, seed=23, decision_mode="risk",
+            tie_breaker="stable_id",
+        )
+        game.visible = [["?" for _ in range(5)] for _ in range(5)]
+        game.mines = {(0, 1)}
+        game.reasoner = FixedConstraintReasoner(constraints)
+
+        state = game.step()
+
+        self.assertEqual(state["history"][-1]["action"], "GUESS_REVEAL")
+        self.assertEqual(state["history"][-1]["cell"], [0, 0])
+        self.assertIn("stable-ID tie-breaker", state["history"][-1]["reason"])
+        print("\\nMW11 — Equal-risk choices use an explicit tie policy", flush=True)
+        print("EXPECTED: select (0, 0) by stable coordinate ID, not by claimed safety.", flush=True)
+        print(f"ACTUAL: {state['history'][-1]['action']} {state['history'][-1]['cell']}.", flush=True)
+
     def test_risk_tolerance_can_make_eru_abstain(self):
         constraints = (
             MinesweeperConstraint(
