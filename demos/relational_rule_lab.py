@@ -44,23 +44,40 @@ def main():
         discoverer.discover(environment_id="arithmetic-lab", action="observe"),
     )
 
+    labels = {
+        "PROMISING_IN_THIS_SAMPLE": "Promising in these examples",
+        "MIXED_EVIDENCE": "Mixed evidence",
+        "DOES_NOT_DISTINGUISH_OUTCOME": "Does not distinguish the outcome",
+        "NOT_TESTED_AGAINST_COUNTEREXAMPLES": "Not tested against counterexamples",
+    }
+
     for report in reports:
-        print("\n" + "=" * 72)
-        print(f"TEST ENVIRONMENT: {report.environment_id}")
-        print(f"Observations examined: {report.observations_considered}")
+        print("\\n" + "=" * 72)
+        print(f"EXPERIMENT: {report.environment_id}")
+        print(f"I examined {report.observations_considered} examples.")
         print("=" * 72)
         if not report.candidates:
-            print("No candidate reached the minimum support threshold.")
+            print("I have not found a pattern repeated enough to investigate yet.")
             continue
-        for candidate in report.candidates:
-            print(f"\nCandidate: {candidate.expression.text} -> {candidate.outcome}")
-            print(f"Evidence: {candidate.support_count} supporting; "
-                  f"{candidate.challenge_count} challenging")
-            print("Eru's explanation:")
-            print(candidate.english_reasoning)
-            print("Evidence trace:")
-            for trace in candidate.traces:
-                print(" - " + trace.explanation)
+
+        # Keep the first explanation readable. The full candidate list remains
+        # available in the report for technical inspection and later testing.
+        visible = report.candidates[:2]
+        for index, candidate in enumerate(visible, start=1):
+            print(f"\\nPATTERN {index} — {labels[candidate.assessment]}")
+            print(candidate.plain_language_reasoning)
+            print(f"Technical expression: {candidate.expression.text}")
+            print("A couple of examples I checked:")
+            for trace in candidate.traces[:2]:
+                values = ", ".join(f"{name} was {value}" for name, value in trace.property_values)
+                result = "supports this pattern" if trace.supports_candidate else "is an exception"
+                print(f" - {values}; result: {trace.observed_outcome} ({result})")
+        hidden_count = len(report.candidates) - len(visible)
+        if hidden_count:
+            print(f"\\nI found {hidden_count} other candidate patterns. "
+                  "They are omitted here to keep this explanation readable.")
+        print("\\nImportant: these are patterns in a small set of examples, "
+              "not proven rules.")
 
 
 if __name__ == "__main__":
