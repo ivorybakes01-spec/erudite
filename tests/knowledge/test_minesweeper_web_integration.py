@@ -26,7 +26,15 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
         game.adapter = MinesweeperEnvironmentAdapter(
             game.view(), game.mines, first_reveal_safe=False
         )
-        game.action_policy = MinesweeperLabActionPolicy(game)
+        game.action_policy = MinesweeperLabActionPolicy(
+            decision_mode=game.decision_mode,
+            max_risk=game.max_risk,
+            tie_breaker=game.tie_breaker,
+            reasoner=game.reasoner,
+            risk_estimator=game.risk_estimator,
+            lookahead_analyzer=game.lookahead_analyzer,
+            guess_rng=game.guess_rng,
+        )
         game.interactive_session = InteractiveScientificExplorationSession(
             game.learning_cycle,
             game.adapter,
