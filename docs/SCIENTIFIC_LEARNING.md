@@ -245,3 +245,28 @@ Use a small unfamiliar interactive environment (eventually Minesweeper) with
 the game-specific rule solver disabled. Keep the environment's hidden state
 inaccessible to the observation adapter. Compare Eru's predictions with the
 actual observations and print the full evidence trail.
+
+
+## Opaque environment benchmark
+
+`tests.knowledge.test_scientific_learning_environment` adds a small black-box
+benchmark with a visible-only adapter. The environment accepts a visible
+state and action, then returns an outcome. Its transition implementation is
+kept inside the environment fixture; the learning cycle receives only the
+state/action/outcome records and is never passed the environment object or a
+rule description.
+
+The training set varies two visible properties and repeats each condition.
+The benchmark then tests predictions on held-out states containing a switch
+value absent from training. It checks that the observation-driven generator
+retains the simpler repeated surface/outcome patterns, that the symbolic
+prediction engine applies those conditions to the held-out observations, and
+that an unmatched condition returns `UNKNOWN`.
+
+This is a controlled interface and generalization test, not evidence of
+general-purpose scientific intelligence. The fixture has a deliberately
+simple deterministic mechanism and a small, known set of visible properties.
+A stronger evaluation must add noisy outcomes, irrelevant and missing
+properties, changing environments, larger action spaces, and a genuinely
+interactive adapter whose legal actions and reachable states are not
+pre-scripted for the learner.
