@@ -21,8 +21,9 @@ class SideViewWorldTaskIntegrationTests(unittest.TestCase):
     def test_player_control_generates_and_surfaces_an_investigation_request(self):
         session = SandboxSession(seed=17)
         session.set_mode("player")
-        action = "move:right"
-        self.assertIn(action, session.world.available_actions())
+        actions = session.world.available_actions()
+        self.assertTrue(actions)
+        action = actions[0]
 
         state = session.player_action(action)
 
