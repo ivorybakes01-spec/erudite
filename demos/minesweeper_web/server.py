@@ -68,7 +68,7 @@ class GameSession:
         if not (1 <= mine_count <= width * height - 9):
             raise ValueError("Mine count must leave at least nine safe cells.")
         if decision_mode not in {"deductions", "risk", "lookahead"}:
-            raise ValueError("Decision mode must be deductions or risk.")
+            raise ValueError("Decision mode must be deductions, risk, or lookahead.")
         if tie_breaker not in {"abstain", "stable_id"}:
             raise ValueError("Tie-breaker must be abstain or stable_id.")
         if (
@@ -176,12 +176,7 @@ class GameSession:
             and self.decision_mode in {"risk", "lookahead"}
         ):
             risk_analysis = self.risk_estimator.estimate(self.view(), analysis.constraints)
-            if (
-                self.decision_mode == "lookahead"
-                and not risk_analysis.contradiction
-                and not risk_analysis.unsupported_reason
-                and risk_analysis.estimates
-            ):
+            if self.decision_mode == "lookahead":
                 lookahead_analysis = self.lookahead_analyzer.analyze(
                     self.view(), analysis.constraints
                 )
@@ -248,6 +243,16 @@ class GameSession:
                     for cell, reason in lookahead_analysis.unsupported
                 ],
                 "lookahead_contradiction": None if lookahead_analysis is None else lookahead_analysis.contradiction,
+                "lookahead_unavailable_reason": (
+                    None if self.decision_mode != "lookahead" else
+                    (
+                        risk_analysis.unsupported_reason
+                        if risk_analysis is not None and risk_analysis.unsupported_reason
+                        else "No candidate lookahead branches are supported."
+                        if lookahead_analysis is not None and not lookahead_analysis.candidates
+                        else None
+                    )
+                ),
             },
         }
 
