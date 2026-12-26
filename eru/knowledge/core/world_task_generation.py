@@ -28,11 +28,6 @@ class WorldTaskStatus(str, Enum):
     NEEDS_REVIEW = "NEEDS_REVIEW"
 
 
-_TERMINAL = {
-    WorldTaskStatus.COMPLETED,
-    WorldTaskStatus.ABANDONED,
-    WorldTaskStatus.NEEDS_REVIEW,
-}
 _TRANSITIONS = {
     WorldTaskStatus.PROPOSED: {
         WorldTaskStatus.ACCEPTED,
@@ -199,7 +194,6 @@ class WorldTaskGenerator:
             covered.add((subject.id, property_name))
             known_properties.setdefault(property_name, []).append((subject.id, observation_ids[-1]))
 
-        entities_by_id = {item.id: item for item in world.entities()}
         for property_name, exemplars in sorted(known_properties.items()):
             for target in world.entities():
                 if target.label is None or (target.id, property_name) in covered:
