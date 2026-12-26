@@ -5,7 +5,7 @@ import unittest
 from eru.knowledge.core.interactive_scientific_exploration import InteractiveScientificExplorationSession
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
 from eru.knowledge.core.sideview_sandbox_environment import (
-    CuriousSandboxPolicy, SideViewSandbox, STONE, EMPTY,
+    CuriosityPolicy, SideViewSandbox, STONE, EMPTY,
 )
 
 
@@ -51,7 +51,7 @@ class SideViewSandboxTests(unittest.TestCase):
     def test_generic_session_records_each_action_and_keeps_world_open(self):
         world = SideViewSandbox(seed=23)
         cycle = ScientificLearningCycle()
-        policy = CuriousSandboxPolicy()
+        policy = CuriosityPolicy()
         report = InteractiveScientificExplorationSession(
             cycle, world, action_policy=policy,
             use_discriminating_experiments=False,
@@ -66,6 +66,24 @@ class SideViewSandboxTests(unittest.TestCase):
             dict(observation.state_before) == dict(transition.before)
             for observation, transition in zip(cycle.learning.observations(), world.history)
         ))
+
+
+    def test_curiosity_policy_visits_new_positions_instead_of_bouncing(self):
+        world = SideViewSandbox(seed=41)
+        policy = CuriosityPolicy()
+        actions_taken = []
+        for _ in range(10):
+            actions = world.available_actions()
+            selected = policy(world.observe(), actions)
+            self.assertIn(selected, actions)
+            actions_taken.append(selected)
+            world.execute_action(selected)
+        self.assertGreaterEqual(len(policy.visited_positions), 6)
+        for first, second in zip(actions_taken, actions_taken[1:]):
+            self.assertFalse(
+                (first == "move:left" and second == "move:right")
+                or (first == "move:right" and second == "move:left")
+            )
 
     def test_policy_only_selects_currently_available_actions(self):
         world = SideViewSandbox(seed=41)
