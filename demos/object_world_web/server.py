@@ -44,13 +44,13 @@ class SandboxSession:
             "hypotheses": [
                 {
                     "outcome": item.outcome,
-                    "statement": item.statement,
-                    "support": item.support_count,
-                    "challenges": item.challenge_count,
+                    "statement": item.interpretation,
+                    "support": sum(1 for evidence in item.evidence if evidence.stance == "SUPPORTS"),
+                    "challenges": sum(1 for evidence in item.evidence if evidence.stance == "CHALLENGES"),
                     "status": item.status.value if hasattr(item.status, "value") else str(item.status),
                     "condition": dict(item.condition),
                 }
-                for item in self.cycle.learning.hypotheses.hypotheses()
+                for item in self.cycle.learning.hypotheses.all()
             ],
             "decisions": self.history[-80:],
             "is_terminal": self.world.is_terminal,
