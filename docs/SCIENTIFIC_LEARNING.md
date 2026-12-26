@@ -231,8 +231,8 @@ cycle. The runner never receives the environment object, hidden state, or
 transition rules. The adapter remains responsible for safety and feasibility;
 the runner cannot independently verify that an adapter is honest or safe.
 
-This is the intended boundary for a later Minesweeper adapter: expose only
-the visible board and legal player actions, not the hidden mine layout.
+This is the boundary implemented by `MinesweeperEnvironmentAdapter`: expose
+only the visible board and legal player actions, not the hidden mine layout.
 
 The earlier cycle-level end-to-end test uses a mock unfamiliar environment to exercise four
 unpredicted observations, competing candidate explanations, selection of a
@@ -388,14 +388,12 @@ that any selected proposal's action is currently legal. These checks catch
 stale or inconsistent adapter responses; they cannot prove that an adapter
 has not leaked hidden information through its visible fields.
 
-This interface is suitable for an interactive Minesweeper harness, but it
-does not make the current learner a Minesweeper solver. In particular, the
-existing state-property abstractions may not generalize across boards whose
-visible cell layouts differ. The first integration should measure that
-limitation honestly, with separate training and held-out boards, before
-adding any more expressive generic abstraction. Minesweeper-specific rules
-must remain in the environment fixture or a separately evaluated solver,
-not be smuggled into this general learning driver.
+The generic session remains game-agnostic; its observation-driven hypotheses
+do not independently encode Minesweeper rules, and its state-property
+abstractions are not a Minesweeper solver. Domain-specific rules belong in a
+separate adapter or policy plugin and must be evaluated separately. This keeps
+the generic interaction layer reusable without pretending that its general
+learning capabilities solve every game.
 
 
 ## Grid-world interactive benchmark
@@ -443,11 +441,21 @@ merely informative but strategically unsafe legal action. The observation
 ledger and generic session remain reusable; only the adapter and action
 policy are Minesweeper-specific.
 
-This first integration validates the plugin boundary and safe abstention. It
-does **not** demonstrate that the generic symbolic learner has independently
-discovered Minesweeper's rules: the optional Minesweeper policy uses a
-separately implemented constraint reasoner. That distinction is intentional
-and must remain visible in evaluation reports.
+This integration validates the plugin boundary and safe abstention. It does
+**not** demonstrate that the generic symbolic learner has independently
+discovered Minesweeper's rules: the Minesweeper policy uses a separately
+implemented constraint reasoner. That distinction is intentional and must
+remain visible in evaluation reports.
+
+The existing browser lab at `demos/minesweeper_web/` now routes each Eru move
+through `InteractiveScientificExplorationSession`. The browser interface and
+its board-generation engine remain in place; the Python game adapter owns the
+hidden layout, while the action policy receives only the visible observation
+and legal actions. Each executed move is recorded in the generic scientific
+learning observation ledger. Discriminating experiments are disabled for this
+game so generic probes cannot override the Minesweeper policy. Deductions,
+risk, and lookahead remain selectable policy modes; uncertain choices remain
+clearly distinct from logical deductions.
 
 The same contract is intended for Chess and other turn-based environments.
 A Chess adapter would expose the current visible position, legal moves (for
@@ -470,8 +478,11 @@ abstains when none are available.
 
 A complete episode can use the generic interactive session with
 `MinesweeperReasoningPolicy` and
-`use_discriminating_experiments=False`. The session ends when the game is
-won/lost, the action budget is exhausted, or the policy abstains. The initial
-implementation is deterministic and intended for controlled tests; it is not
-yet a randomized user-facing game runner. The policy does not use the risk
-estimator to guess.
+`use_discriminating_experiments=False`. The browser lab uses the same session
+with a richer lab policy that preserves its deductions, risk, and lookahead
+modes. It calls the session with a one-action budget for each browser Step,
+allowing the existing playback controls to remain responsive. The lab's board
+generator creates the configured empty opening before the adapter is
+initialized; that setup is performed by the game engine, not inferred by Eru.
+The episode ends when the game is won/lost, the action budget is exhausted,
+or the policy abstains.
