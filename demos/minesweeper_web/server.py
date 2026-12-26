@@ -57,7 +57,8 @@ class GameSession:
             if not (0 <= first_cell[0] < height and 0 <= first_cell[1] < width):
                 raise ValueError("Custom first cell is outside the board.")
         if seed is None:
-            seed = random.SystemRandom().randrange(0, 2**32)\n        game = cls(width, height, mine_count, seed, first_mode, first_cell)
+            seed = random.SystemRandom().randrange(0, 2**32)
+        game = cls(width, height, mine_count, seed, first_mode, first_cell)
         game.visible = [["?" for _ in range(width)] for _ in range(height)]
         rng = random.Random(seed)
         safe_start = game._choose_start(rng)
