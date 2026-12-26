@@ -184,7 +184,7 @@ class MinesweeperWebSessionTests(unittest.TestCase):
             item for item in state["history"] if item["action"] == "REVEAL"
         )
         self.assertEqual(reveal["cell"], [0, 0])
-        self.assertIn("not a guess", reveal["reason"])
+        self.assertIn("safe in all", reveal["reason"])
         self.assertNotEqual(state["visible"][0][0], "?")
         print("\\nMW12 — Exhaustive 0% mine risk is a deduction", flush=True)
         print("EXPECTED: reveal a cell safe in every satisfying assignment.", flush=True)
@@ -203,7 +203,7 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         state = game.step()
 
         self.assertEqual(state["history"][-1]["action"], "FLAG")
-        self.assertIn("not a guess", state["history"][-1]["reason"])
+        self.assertIn("mined in all", state["history"][-1]["reason"])
         self.assertEqual(state["visible"][0][0], "F")
         print("\\nMW13 — Exhaustive 100% mine risk is a deduction", flush=True)
         print("EXPECTED: flag a cell mined in every satisfying assignment.", flush=True)
@@ -255,7 +255,7 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         )
         self.assertEqual(event["cell"], second_state["history"][-1]["cell"])
         self.assertEqual(state["decision_context"], "GAME")
-        self.assertIn("No probability estimate", event["choice_basis"])
+        self.assertIn("no supported estimate", event["choice_basis"])
         self.assertNotIn("estimated_mine_probability", event)
         self.assertEqual(first.moves, 1)
         print("\\nMW14 — No clue information: game context still permits a guess", flush=True)
