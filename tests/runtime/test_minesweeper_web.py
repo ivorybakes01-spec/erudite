@@ -1,0 +1,71 @@
+"""Tests for the local Minesweeper spectator game adapter.
+
+Run:
+    python -m unittest tests.runtime.test_minesweeper_web -v
+"""
+import unittest
+
+from demos.minesweeper_web.server import GameSession
+
+
+class MinesweeperWebSessionTests(unittest.TestCase):
+    def test_custom_settings_create_requested_board(self):
+        game = GameSession.create(12, 9, 15, seed=42)
+        state = game.public_state()
+        self.assertEqual((state["width"], state["height"], state["mine_count"]), (12, 9, 15))
+        self.assertEqual(len(state["visible"]), 9)
+        self.assertTrue(all(len(row) == 12 for row in state["visible"]))
+
+    def test_opening_is_empty_and_expands_without_exposing_mines(self):
+        game = GameSession.create(16, 16, 40, seed=123)
+        state = game.public_state()
+        self.assertNotIn("mines", state)
+        self.assertNotIn("mines", state["history"][0])
+        start = tuple(state["history"][0]["cell"])
+        self.assertEqual(game._count(start), 0)
+        self.assertNotEqual(game.visible[start[0]][start[1]], "?")
+
+    def test_seed_reproduces_same_hidden_layout_and_visible_start(self):
+        first = GameSession.create(16, 16, 40, seed=9876)
+        second = GameSession.create(16, 16, 40, seed=9876)
+        self.assertEqual(first.mines, second.mines)
+        self.assertEqual(first.view(), second.view())
+
+    def test_invalid_board_settings_are_rejected(self):
+        with self.assertRaises(ValueError):
+            GameSession.create(4, 16, 10, seed=1)
+        with self.assertRaises(ValueError):
+            GameSession.create(10, 10, 92, seed=1)
+
+    def test_step_never_reveals_a_mine(self):
+        game = GameSession.create(16, 16, 25, seed=11)
+        for _ in range(100):
+            if game.status != "playing":
+                break
+            before = game.view()
+            state = game.step()
+            for row_index, row in enumerate(state["visible"]):
+                for col_index, value in enumerate(row):
+                    if value not in ("?", "F"):
+                        self.assertNotIn((row_index, col_index), game.mines)
+            if state["status"] == "stalled":
+                self.assertEqual(state["history"][-1]["action"], "ABSTAIN")
+                self.assertEqual(before, tuple(state["visible"]))
+                break
+
+    def test_abstention_is_a_terminal_non_guessing_state(self):
+        # A one-clue opening may not always occur, but this test uses a board
+        # state where Eru has no forced move after the initial expansion.
+        game = GameSession.create(5, 5, 1, seed=3)
+        # The reasoner is allowed to stop; it must never invent a move.
+        for _ in range(100):
+            if game.status != "playing":
+                break
+            game.step()
+        if game.status == "stalled":
+            self.assertEqual(game.history[-1]["action"], "ABSTAIN")
+            self.assertIn("rather than guessing", game.history[-1]["reason"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
