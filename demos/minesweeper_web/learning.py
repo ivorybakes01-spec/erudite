@@ -22,7 +22,7 @@ from eru.knowledge.core.teaching_interface import (
 
 
 class MinesweeperExperienceLearner:
-    """Persistent, evidence-backed pattern learner for Minesweeper reveal actions."""
+    """Learn reveal outcomes and use repeated patterns to guide reveal/flag actions."""
 
     ENVIRONMENT_ID = "eru.minesweeper.v1"
 
