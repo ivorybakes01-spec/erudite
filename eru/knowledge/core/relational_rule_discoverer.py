@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-from itertools import combinations
+from itertools import combinations, permutations
 import json
 
 from eru.knowledge.core.hypotheses import HypothesisStatus, SemanticHypothesis
@@ -119,10 +119,11 @@ class RelationalRuleDiscoverer:
                     f"{first} + {second} == {result}",
                     (first, second, result), "SUM_EQUALS"
                 )
-                yield RelationalExpression(
-                    f"{first} - {second} == {result}",
-                    (first, second, result), "DIFFERENCE_EQUALS"
-                )
+                for minuend, subtrahend in permutations((first, second)):
+                    yield RelationalExpression(
+                        f"{minuend} - {subtrahend} == {result}",
+                        (minuend, subtrahend, result), "DIFFERENCE_EQUALS"
+                    )
 
     @staticmethod
     def _holds(expression: RelationalExpression, values) -> bool:
