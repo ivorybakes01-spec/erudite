@@ -57,11 +57,12 @@ class DiscriminatingProbe:
 
 
 class SymbolicActionOutcomeModeler:
-    """Build exact-context and broader action-only candidate models from trials.
+    """Build exact, compact conditional, and action-only candidate models.
 
-    The broader model uses a strict unique plurality over all recorded outcomes
-    for an action. Its evidence includes contrary trials; it is not presented
-    as deterministic truth. Exact-context models retain their own scope.
+    Compact conditions are searched from one property up to the configured
+    maximum condition count. The action-only model uses a strict unique
+    plurality over all recorded outcomes. All outputs remain provisional
+    candidate explanations, not deterministic truth.
     """
 
     def __init__(
@@ -144,13 +145,12 @@ class SymbolicActionOutcomeModeler:
                         if len(outcomes) != 1:
                             continue
                         outcome = next(iter(outcomes))
+                        candidate_values = dict(zip(keys, values))
                         if any(
                             len(old_keys) < len(keys)
                             and old_outcome == outcome
-                            and all(
-                                (key, value) in zip(keys, values)
-                                for key, value in zip(old_keys, old_values)
-                            )
+                            and all(candidate_values.get(key) == value
+                                    for key, value in zip(old_keys, old_values))
                             for old_keys, old_values, old_outcome in accepted
                         ):
                             continue
