@@ -1,3 +1,9 @@
+from eru.knowledge.core.scientific_environment import (
+    EnvironmentExperimentResult,
+    ScientificEnvironmentAdapter,
+    ScientificExperimentRunner,
+)
+
 from eru.knowledge.core.scientific_learning_cycle import (
     ScientificLearningCycle,
     ScientificCycleReport,
