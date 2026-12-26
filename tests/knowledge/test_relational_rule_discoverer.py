@@ -62,6 +62,50 @@ class RelationalRuleDiscovererTests(unittest.TestCase):
         report = RelationalRuleDiscoverer(learning).discover(environment_id="lab", action="inspect")
         self.assertEqual(report.observations_considered, 2)
 
+ 
+    def test_candidate_exposes_math_substitution_and_english_evidence(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"signal": "1", "sources": "1"}, "A", "one")
+        self._record(learning, {"signal": "4", "sources": "4"}, "A", "two")
+        report = RelationalRuleDiscoverer(learning).discover(
+            environment_id="lab", action="inspect"
+        )
+        candidate = next(
+            item for item in report.candidates
+            if item.expression.text == "signal == sources" and item.outcome == "A"
+        )
+        self.assertIn("signal == sources", candidate.english_reasoning)
+        self.assertIn("2 support", candidate.english_reasoning)
+        self.assertEqual(len(candidate.traces), 2)
+        self.assertIn("signal = 1", candidate.traces[0].explanation)
+        self.assertTrue(candidate.traces[0].supports_candidate)
+
+    def test_discovers_ordering_relationship_with_different_values(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"left": "1", "right": "3"}, "LOW", "one")
+        self._record(learning, {"left": "2", "right": "8"}, "LOW", "two")
+        report = RelationalRuleDiscoverer(learning).discover(
+            environment_id="lab", action="inspect"
+        )
+        self.assertTrue(any(
+            item.expression.text == "left < right" and item.outcome == "LOW"
+            for item in report.candidates
+        ))
+
+    def test_ignores_missing_and_non_numeric_properties_without_treating_them_as_zero(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"left": "1", "right": "1", "note": "unknown"}, "A", "one")
+        self._record(learning, {"left": "2", "right": "2"}, "A", "two")
+        report = RelationalRuleDiscoverer(learning).discover(
+            environment_id="lab", action="inspect"
+        )
+        candidate = next(
+            item for item in report.candidates
+            if item.expression.text == "left == right" and item.outcome == "A"
+        )
+        self.assertEqual(candidate.support_count, 2)
+        self.assertNotIn("note", candidate.expression.required_properties)
+
 
 if __name__ == "__main__":
     unittest.main()
