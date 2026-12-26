@@ -42,6 +42,10 @@ class SideViewSandbox:
         self._generate_world()
         self._agent_x = 8
         self._agent_y = self._surface_y(8) - 1
+        # Keep the spawn cell clear even if procedural tree foliage overlaps it.
+        self._tiles[self._agent_y][self._agent_x] = EMPTY
+        if self._agent_y > 0:
+            self._tiles[self._agent_y - 1][self._agent_x] = EMPTY
         self._inventory = {"dirt": 0, "stone": 0, "wood": 0, "leaves": 0}
         self._discovered: set[tuple[int, int]] = set()
         self._steps = 0
