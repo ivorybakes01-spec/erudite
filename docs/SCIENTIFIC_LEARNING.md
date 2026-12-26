@@ -486,3 +486,39 @@ generator creates the configured empty opening before the adapter is
 initialized; that setup is performed by the game engine, not inferred by Eru.
 The episode ends when the game is won/lost, the action budget is exhausted,
 or the policy abstains.
+
+
+## Minesweeper experience-learning mode
+
+The browser lab includes a separate `learn` decision mode backed by
+`demos/minesweeper_web/learning.py`. It does not call
+`MinesweeperReasoner`, `MinesweeperRiskEstimator`, or
+`MinesweeperLookahead` when selecting an action. It receives only the adapter's
+visible board and legal actions.
+
+The game plugin describes each candidate reveal using local, visible
+neighborhood features: nearby revealed symbols, hidden/flagged neighbor counts,
+and the visible clue/neighbor-count combinations around the target. It records
+the observed result as either `SAFE_REVEAL` or `MINE_HIT`, then delegates
+candidate generation and evidence tracking to the existing generic
+`ScientificLearningCycle` and `ObservationHypothesisGenerator`.
+
+The learner is shared across games while the local lab server process remains
+running. It proposes patterns only after repeated support (minimum two
+observations). A matching, unchallenged safe-reveal pattern may guide a later
+exploratory choice. Conflicting patterns are not used for a learned-safe
+recommendation. When no sufficiently supported pattern matches, the learner
+chooses a hidden cell for further exploration. It never flags a cell based on
+learned experience.
+
+These recommendations are empirical predictions, not logical deductions or
+proofs. A learned-safe recommendation can still hit a mine. All hypotheses
+remain provisional; this mode does not promote anything to established truth.
+The game adapter continues to own and conceal the actual mine layout.
+
+This first version is deliberately bounded: it learns local reveal-outcome
+regularities, not a complete formal Minesweeper rule system. It does not yet
+persist its learning snapshot across server restarts, and its neighborhood
+feature vocabulary is a game-plugin abstraction rather than a universal
+environment representation. The generic learning ledger and hypothesis
+generator remain reusable by other environment plugins.
