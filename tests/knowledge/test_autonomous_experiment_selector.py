@@ -96,13 +96,31 @@ class AutonomousExperimentSelectorTests(unittest.TestCase):
         stances = {item.expected_outcome: item.stance.value
                    for item in evaluation.predictions}
         self.assertEqual(stances, {"warm": "SUPPORTS", "cold": "CHALLENGES"})
-        statuses = {
-            learning.hypothesis(item.hypothesis_id).interpretation.split("'")[-2]:
-            learning.hypothesis(item.hypothesis_id).status
-            for item in evaluation.predictions
-        }
-        self.assertEqual(statuses["warm"], HypothesisStatus.SUPPORTED)
-        self.assertEqual(statuses["cold"], HypothesisStatus.CHALLENGED)
+        # Both candidates already had contrary historical observations, so
+        # the new result must not erase that challenge history.
+        for item in evaluation.predictions:
+            hypothesis = learning.hypothesis(item.hypothesis_id)
+            self.assertEqual(hypothesis.status, HypothesisStatus.CHALLENGED)
+            self.assertEqual(len(hypothesis.evidence), 5)
+
+    def test_max_experiments_limits_created_proposals(self):
+        learning = ScientificLearningSystem()
+        for index, (state, outcome) in enumerate((
+            ({"mode": "a"}, "warm"), ({"mode": "a"}, "warm"),
+            ({"mode": "a"}, "cold"), ({"mode": "a"}, "cold"),
+            ({"mode": "b"}, "bright"), ({"mode": "b"}, "bright"),
+            ({"mode": "b"}, "dark"), ({"mode": "b"}, "dark"),
+        )):
+            self._record(learning, outcome, f"limited-{index}", state)
+        before = len(learning.proposals())
+        report = AutonomousExperimentSelector(learning).select(
+            environment_id="lab",
+            candidate_states=({"mode": "a"}, {"mode": "b"}),
+            actions=("activate",),
+            max_experiments=1,
+        )
+        self.assertEqual(report.selected_count, 1)
+        self.assertEqual(len(learning.proposals()) - before, 1)
 
     def test_rejects_invalid_limits_and_empty_actions(self):
         learning = ScientificLearningSystem()
