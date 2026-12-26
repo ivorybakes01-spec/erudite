@@ -48,7 +48,7 @@ class SandboxSession:
                     "support": sum(1 for evidence in item.evidence if evidence.stance == "SUPPORTS"),
                     "challenges": sum(1 for evidence in item.evidence if evidence.stance == "CHALLENGES"),
                     "status": item.status.value if hasattr(item.status, "value") else str(item.status),
-                    "condition": dict(item.condition),
+                    "context": item.context,
                 }
                 for item in self.cycle.learning.hypotheses.all()
             ],
