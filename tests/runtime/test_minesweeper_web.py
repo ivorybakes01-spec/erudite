@@ -6,6 +6,18 @@ Run:
 import unittest
 
 from demos.minesweeper_web.server import GameSession
+from eru.knowledge.core.minesweeper_reasoner import (
+    MinesweeperAnalysis,
+    MinesweeperConstraint,
+)
+
+
+class FixedConstraintReasoner:
+    def __init__(self, constraints):
+        self.constraints = constraints
+
+    def analyze(self, board):
+        return MinesweeperAnalysis((), (), (), self.constraints)
 
 
 class MinesweeperWebSessionTests(unittest.TestCase):
@@ -63,6 +75,59 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         self.assertEqual(state["status"], "stalled")
         self.assertEqual(state["history"][-1]["action"], "ABSTAIN")
         self.assertIn("rather than guessing", state["history"][-1]["reason"])
+        self.assertEqual(game.moves, 0)
+
+    def test_risk_mode_takes_the_unique_lowest_risk_guess(self):
+        constraints = (
+            MinesweeperConstraint(
+                frozenset({(0, 0), (0, 1)}), 1, ((4, 0),)
+            ),
+            MinesweeperConstraint(
+                frozenset({(0, 0), (1, 0), (1, 1)}), 2, ((4, 1),)
+            ),
+        )
+        game = GameSession.create(
+            5, 5, 2, seed=19, decision_mode="risk", max_risk=1.0
+        )
+        game.visible = [["?" for _ in range(5)] for _ in range(5)]
+        game.mines = {(0, 0), (1, 1)}
+        game.reasoner = FixedConstraintReasoner(constraints)
+
+        state = game.step()
+
+        self.assertEqual(state["history"][-1]["action"], "GUESS_REVEAL")
+        self.assertEqual(state["history"][-1]["cell"], [0, 1])
+        self.assertAlmostEqual(
+            state["history"][-1]["estimated_mine_probability"], 1 / 3
+        )
+        self.assertNotIn("mines", state)
+        self.assertEqual(state["status"], "playing")
+        print("\nMW08 — Eru takes an explicitly uncertain move", flush=True)
+        print("GIVEN: two visible constraints with six satisfying assignments.", flush=True)
+        print("EXPECTED: choose (0, 1), estimated mine risk 1/3.", flush=True)
+        print("ACTUAL: " + state["history"][-1]["action"] + " " + str(state["history"][-1]["cell"]), flush=True)
+        print("HIDDEN LAYOUT: not included in the public state.", flush=True)
+
+    def test_risk_tolerance_can_make_eru_abstain(self):
+        constraints = (
+            MinesweeperConstraint(
+                frozenset({(0, 0), (0, 1)}), 1, ((4, 0),)
+            ),
+            MinesweeperConstraint(
+                frozenset({(0, 0), (1, 0), (1, 1)}), 2, ((4, 1),)
+            ),
+        )
+        game = GameSession.create(
+            5, 5, 2, seed=19, decision_mode="risk", max_risk=0.2
+        )
+        game.visible = [["?" for _ in range(5)] for _ in range(5)]
+        game.mines = {(0, 0), (1, 1)}
+        game.reasoner = FixedConstraintReasoner(constraints)
+
+        state = game.step()
+
+        self.assertEqual(state["status"], "stalled")
+        self.assertEqual(state["history"][-1]["action"], "ABSTAIN")
         self.assertEqual(game.moves, 0)
 
     def test_blank_seed_is_generated_and_retained_for_reset(self):
