@@ -110,6 +110,7 @@ from eru.knowledge.core.semantic_core import (
     PropositionAssessment,
     RevisionRecord,
     SemanticCore,
+    StatusSupportReview,
 )
 from eru.knowledge.core.triple_reasoner import (
     ConceptDiscovery,
@@ -253,6 +254,7 @@ __all__ = [
     "SelfEvaluation",
     "RevisionRecord",
     "SemanticCore",
+    "StatusSupportReview",
     "TripleInspection",
     "TriplePattern",
     "TripleReasoner",
