@@ -1,6 +1,6 @@
 """Canonical and graph-based knowledge representations."""
 
-from eru.knowledge.core.scenario_reasoner import (
+from eru.knowledge.core.scientific_learning import (\n    ExperimentDiscrimination,\n    ExperimentEvaluation,\n    ExperimentProposal,\n    HypothesisPrediction,\n    PredictionEvaluation,\n    PredictionStance,\n    ScientificLearningSystem,\n    ScientificObservation,\n)\n\nfrom eru.knowledge.core.scenario_reasoner import (
     ScenarioAction,
     ScenarioChange,
     ScenarioChangeKind,
