@@ -401,6 +401,7 @@ class WorldModel:
             1.0,
             content=content,
             origin=EvidenceOrigin.OBSERVATION,
+            source_id=observation.id,
         )
 
     def _require_observation(self, observation_id: str) -> WorldObservation:
