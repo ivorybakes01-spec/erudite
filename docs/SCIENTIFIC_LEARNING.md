@@ -706,3 +706,26 @@ not yet include crafting recipes, enemies, health, day/night, liquids with
 flow, equipment, or a complete platform-physics model. Those should be added
 as separate environment mechanics and tested without placing game-specific
 rules inside the generic learning/session layer.
+
+
+### Curiosity and human-play modes
+
+The browser lab has two ways to interact with the same world and learning
+ledger:
+
+- **Curiosity mode:** Eru uses an inspectable novelty-seeking baseline. It
+  prefers a visible interaction it has not tried, then an unvisited position,
+  and avoids immediately reversing direction. The generic interactive session
+  still records the before-state, action, and observed outcome. This policy is
+  a bounded exploration heuristic, not an intrinsic drive or evidence of
+  understanding.
+- **You play · Eru watches:** the human selects legal actions through the
+  browser. The server executes them through the same environment adapter and
+  records each visible transition in the same scientific-learning ledger,
+  with a `human-player` source. Hypothesis discovery runs on those observations.
+  Human actions do not get mistaken for Eru-selected actions.
+
+The two modes share the world and evidence model, but only one controls actions
+at a time. Switching modes does not erase observations. Resetting the world
+starts a fresh session and learning ledger. In player mode, Eru observes the
+visible state and consequences; it is not given hidden terrain information.
