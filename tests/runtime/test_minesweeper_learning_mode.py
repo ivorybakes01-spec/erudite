@@ -1,0 +1,75 @@
+"""Tests for the experience-driven Minesweeper learning policy."""
+import random
+import unittest
+
+from demos.minesweeper_web.learning import MinesweeperExperienceLearner
+from demos.minesweeper_web.server import MinesweeperLabActionPolicy
+from eru.knowledge.core.minesweeper_lookahead import MinesweeperLookahead
+from eru.knowledge.core.minesweeper_uncertainty import MinesweeperRiskEstimator
+
+
+class ForbiddenReasoner:
+    def analyze(self, board):
+        raise AssertionError("learning mode must not call the supplied Minesweeper solver")
+
+
+class MinesweeperLearningModeTests(unittest.TestCase):
+    def setUp(self):
+        self.learner = MinesweeperExperienceLearner()
+        self.state = {
+            "board": "???|?1?|???",
+            "height": "3",
+            "width": "3",
+            "status": "PLAYING",
+        }
+        self.action = "reveal:0:0"
+
+    def test_learning_policy_explores_without_calling_domain_solver(self):
+        policy = MinesweeperLabActionPolicy(
+            decision_mode="learn",
+            max_risk=1.0,
+            tie_breaker="stable_id",
+            reasoner=ForbiddenReasoner(),
+            risk_estimator=MinesweeperRiskEstimator(),
+            lookahead_analyzer=MinesweeperLookahead(),
+            guess_rng=random.Random(7),
+            learning_memory=self.learner,
+        )
+
+        action = policy(self.state, ("reveal:0:0", "flag:0:0", "reveal:0:1"))
+
+        self.assertIn(action, {"reveal:0:0", "reveal:0:1"})
+        self.assertTrue(action.startswith("reveal:"))
+        self.assertEqual(policy.last_decision["history_action"], "LEARNING_EXPLORATION")
+
+    def test_repeated_visible_experience_generates_and_uses_a_provisional_pattern(self):
+        self.learner.record_transition(self.state, self.action, "REVEALED:1")
+        self.learner.record_transition(self.state, self.action, "REVEALED:2")
+
+        action, decision = self.learner.choose_action(
+            self.state, (self.action, "flag:0:0"), random.Random(1)
+        )
+
+        self.assertEqual(action, self.action)
+        self.assertEqual(decision["history_action"], "LEARNED_PREDICTION")
+        self.assertEqual(decision["learned_support"], 2)
+        self.assertIn("not a proof", decision["reason"])
+        summary = self.learner.public_summary()
+        self.assertEqual(summary["observations"], 2)
+        self.assertTrue(summary["hypotheses"])
+
+    def test_conflicting_experience_prevents_learned_safe_recommendation(self):
+        for outcome in ("REVEALED:1", "REVEALED:2", "MINE_HIT", "MINE_HIT"):
+            self.learner.record_transition(self.state, self.action, outcome)
+
+        action, decision = self.learner.choose_action(
+            self.state, (self.action, "flag:0:0"), random.Random(1)
+        )
+
+        self.assertEqual(action, self.action)
+        self.assertEqual(decision["history_action"], "LEARNING_EXPLORATION")
+        self.assertNotIn("learned_support", decision)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
