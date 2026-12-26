@@ -100,9 +100,6 @@ class ObservationHypothesisGenerator:
                         if all(dict(item.state_before).get(key) == value
                                for key, value in condition)
                     ]
-                    if len(matched) < self.minimum_support:
-                        continue
-
                     outcome_counts: dict[str, int] = {}
                     for item in matched:
                         outcome_counts[item.outcome] = outcome_counts.get(item.outcome, 0) + 1
