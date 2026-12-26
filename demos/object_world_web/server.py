@@ -99,6 +99,14 @@ class SandboxSession:
             "reason": "You performed this action. Eru recorded the visible starting state and its consequence.",
             "outcome": result.outcome,
             "actor": "YOU",
+            "spatial": {
+                key: result.state_before[key]
+                for key in (
+                    "target_relation", "target_relative_x", "target_relative_y",
+                    "target_tile", "target_object_id", "target_x", "target_y",
+                )
+                if key in result.state_before
+            },
         })
         self.cycle.generator.generate(
             environment_id=self.world.environment_id, action=action,
@@ -126,6 +134,13 @@ class SandboxSession:
                 "reason": reason,
                 "outcome": transition.outcome,
                 "actor": "ERU",
+                "spatial": {
+                    key: value for key, value in dict(transition.before).items()
+                    if key in {
+                        "target_relation", "target_relative_x", "target_relative_y",
+                        "target_tile", "target_object_id", "target_x", "target_y",
+                    }
+                },
             })
         elif report.stop_reason != "ACTION_BUDGET_REACHED":
             self.history.append({
