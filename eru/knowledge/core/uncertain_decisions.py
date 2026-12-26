@@ -54,6 +54,7 @@ class UncertainDecisionPolicy:
     maximum_loss_probability: float = 1.0
     loss_probability_penalty: float = 0.0
     minimum_score: float | None = None
+    tie_breaker: str = "abstain"
 
     def __post_init__(self) -> None:
         _finite_probability(
@@ -64,6 +65,8 @@ class UncertainDecisionPolicy:
             raise ValueError("loss probability penalty must be non-negative")
         if self.minimum_score is not None:
             _finite_number(self.minimum_score, "minimum score")
+        if self.tie_breaker not in {"abstain", "stable_id"}:
+            raise ValueError("tie_breaker must be abstain or stable_id")
 
 
 @dataclass(frozen=True)
@@ -149,13 +152,20 @@ def evaluate_uncertain_actions(
     tied = tuple(item for item in eligible if math.isclose(
         item.score, best_score, rel_tol=0.0, abs_tol=1e-12
     ))
+    tie_note = ""
     if len(tied) > 1:
-        return UncertainDecision(
-            ranked, None, "ABSTAIN", "tied_best_options", policy,
-            "The best eligible actions have equal scores. Eru abstains "
-            "because the supplied criteria do not distinguish them.",
+        if policy.tie_breaker == "abstain":
+            return UncertainDecision(
+                ranked, None, "ABSTAIN", "tied_best_options", policy,
+                "The best eligible actions have equal scores. Eru abstains "
+                "because the supplied criteria do not distinguish them.",
+            )
+        tie_note = (
+            " Several actions tied; the configured stable-ID tie-breaker "
+            "selected the first action ID. This tie-breaker is not evidence "
+            "that the selected action is safer."
         )
-    selected = eligible[0]
+    selected = tied[0]
     return UncertainDecision(
         ranked, selected, "UNCERTAIN_CHOICE", None, policy,
         (
@@ -163,6 +173,7 @@ def evaluate_uncertain_actions(
             f"Estimated loss probability: {selected.loss_probability:.3f}. "
             "This is an uncertain decision based on supplied estimates, "
             "not a proven-safe action or a factual conclusion."
+            + tie_note
         ),
     )
 
