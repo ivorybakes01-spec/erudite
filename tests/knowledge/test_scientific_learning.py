@@ -29,7 +29,9 @@ class ScientificLearningTests(unittest.TestCase):
             proposal.id, "lid-opens", source="controlled observation"
         )
 
-        self.assertEqual(result.predictions[0].stance, PredictionStance.SUPPORTS)
+        by_hypothesis = {item.hypothesis_id: item for item in result.predictions}
+        self.assertEqual(by_hypothesis[self.h1.id].stance, PredictionStance.SUPPORTS)
+        self.assertEqual(by_hypothesis[self.h2.id].stance, PredictionStance.CHALLENGES)
         self.assertEqual(self.learning.hypothesis(self.h1.id).status, HypothesisStatus.SUPPORTED)
         self.assertEqual(self.learning.hypothesis(self.h2.id).status, HypothesisStatus.CHALLENGED)
         self.assertNotIn(
