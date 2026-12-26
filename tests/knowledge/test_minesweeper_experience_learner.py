@@ -42,6 +42,22 @@ class MinesweeperExperienceLearnerTests(unittest.TestCase):
         self.assertNotEqual(action, "unflag:0:1")
         self.assertNotEqual(decision.get("history_action"), "LEARNED_FLAG_REVIEW")
 
+    def test_flag_review_still_runs_when_no_hidden_reveal_actions_remain(self):
+        learner = MinesweeperExperienceLearner()
+        state = {"board": "1??|???"}
+        learner.record_transition(state, "reveal:0:1", "MINE_HIT")
+        learner.record_transition(state, "reveal:0:1", "MINE_HIT")
+
+        changed_state = {"board": "1F1|?2?"}
+        action, decision = learner.choose_action(
+            changed_state,
+            ("unflag:0:1",),
+            random.Random(4),
+        )
+
+        self.assertEqual(action, "unflag:0:1")
+        self.assertEqual(decision["history_action"], "LEARNED_FLAG_REVIEW")
+
     def test_flag_is_reconsidered_when_visible_context_changes(self):
         learner = MinesweeperExperienceLearner()
         state = {"board": "1??|???"}
