@@ -175,6 +175,27 @@ conditions and outcomes can be used to formulate explicit predictions and
 design experiments that distinguish competing explanations.
 
 
+## Autonomous experiment selection
+
+`AutonomousExperimentSelector` connects the symbolic modeler and
+discriminating-probe finder to the scientific experiment ledger. Given
+candidate starting states and actions supplied by the caller, it generates
+current provisional models, finds only probes where at least two applicable
+models make different concrete predictions, and creates ranked experiment
+proposals. It prefers greater prediction disagreement and then more hypotheses
+tested; this is an ordinal heuristic, not a probability or a guarantee of
+information gain.
+
+The selector reuses pending equivalent proposals rather than duplicating them.
+If one hypothesis is represented by multiple model abstractions that predict
+different outcomes for the same probe, that probe is excluded as internally
+ambiguous. Rejected and superseded hypotheses are not used. The caller or
+environment adapter remains responsible for supplying safe, feasible candidate
+states/actions and executing a selected proposal. When a result is recorded
+through `ScientificLearningSystem`, it supports matching predictions and
+challenges alternatives. No experiment is executed automatically, and no
+hypothesis is promoted to truth.
+
 ## Evidence and status
 
 Hypotheses remain provisional. Supporting observations can make a hypothesis
