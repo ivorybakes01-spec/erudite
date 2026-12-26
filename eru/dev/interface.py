@@ -911,8 +911,9 @@ class DeveloperInterface:
         """Explore registered actions from a snapshot of supported knowledge.
 
         Only directly supported positive individual facts in the exact requested
-        context enter the scenario. Registered ActionSchemas are deterministic
-        transition models; this adapter does not invent alternative outcomes.
+        context enter the scenario. By default, registered ActionSchemas become
+        deterministic one-outcome models. Supplying action_models replaces those
+        defaults and permits explicitly declared multiple outcomes.
         """
         initial = ScenarioState.from_reasoner(
             self.workspace.reasoner,
@@ -944,7 +945,11 @@ class DeveloperInterface:
         max_depth: int = 4,
         max_scenarios: int = 256,
     ) -> ScenarioRun:
-        """Explore registered actions from an isolated alteration of supported facts."""
+        """Explore registered or explicitly modeled actions from altered supported facts.
+
+        Supplying action_models replaces the registered deterministic defaults and
+        permits explicitly declared multiple outcomes.
+        """
         initial = ScenarioState.from_reasoner(
             self.workspace.reasoner,
             context=context,
