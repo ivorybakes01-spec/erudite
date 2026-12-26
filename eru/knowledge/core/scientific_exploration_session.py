@@ -91,6 +91,10 @@ class ScientificExplorationSession:
         )
         cycle_reports: list[ScientificCycleReport] = []
         evaluations: list[ExperimentEvaluation] = []
+        # process_observation may already select a proposal as soon as the
+        # bootstrap evidence becomes discriminating. Preserve that handoff;
+        # otherwise a second selector call would see it as pending and skip it.
+        queued_proposals = []
         initial_count = 0
         experiment_count = 0
 
@@ -98,7 +102,7 @@ class ScientificExplorationSession:
             requested_state = dict(trial.state_before)
             result = self.adapter.execute_trial(requested_state, trial.action)
             self._validate_result(result, requested_state)
-            cycle_reports.append(self.cycle.process_observation(
+            cycle_report = self.cycle.process_observation(
                 environment_id=self.adapter.environment_id,
                 state_before=dict(result.state_before),
                 action=trial.action,
@@ -107,22 +111,31 @@ class ScientificExplorationSession:
                 candidate_states=candidate_states,
                 candidate_actions=candidate_actions,
                 max_experiments=1,
-            ))
+            )
+            cycle_reports.append(cycle_report)
+            queued_proposals.extend(
+                item.proposal for item in cycle_report.experiment_selection.selected
+            )
             initial_count += 1
 
         stop_reason = "TRIAL_BUDGET_REACHED"
         while initial_count + experiment_count < max_trials:
             selected = None
-            for action in dict.fromkeys(candidate_actions):
-                report = self.cycle.selector.select(
-                    environment_id=self.adapter.environment_id,
-                    candidate_states=candidate_states,
-                    actions=(action,),
-                    max_experiments=1,
-                )
-                if report.selected:
-                    selected = report.selected[0].proposal
-                    break
+            while queued_proposals and selected is None:
+                candidate = queued_proposals.pop(0)
+                if not candidate.is_evaluated:
+                    selected = candidate
+            if selected is None:
+                for action in dict.fromkeys(candidate_actions):
+                    report = self.cycle.selector.select(
+                        environment_id=self.adapter.environment_id,
+                        candidate_states=candidate_states,
+                        actions=(action,),
+                        max_experiments=1,
+                    )
+                    if report.selected:
+                        selected = report.selected[0].proposal
+                        break
             if selected is None:
                 stop_reason = "NO_DISCRIMINATING_EXPERIMENT_AVAILABLE"
                 break
