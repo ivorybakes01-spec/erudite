@@ -1,0 +1,96 @@
+from __future__ import annotations
+
+import unittest
+
+from eru.knowledge.core.scientific_environment import EnvironmentExperimentResult
+from eru.knowledge.core.interactive_scientific_exploration import (
+    InteractiveScientificExplorationSession,
+)
+from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
+
+
+class SequentialBoardAdapter:
+    environment_id = "sequential-board-test"
+
+    def __init__(self):
+        self.position = 0
+        self.hidden_layout = ("mine", "safe")
+        self.executed = []
+
+    @property
+    def is_terminal(self):
+        return self.position >= 2
+
+    def observe(self):
+        # The hidden layout is intentionally absent from this interface.
+        return {"revealed": str(self.position), "status": "done" if self.is_terminal else "playing"}
+
+    def available_actions(self):
+        if self.is_terminal:
+            return ()
+        return (f"reveal:{self.position}",)
+
+    def execute_action(self, action):
+        before = dict(self.observe())
+        if action not in self.available_actions():
+            raise ValueError("illegal action")
+        self.executed.append((before, action))
+        self.position += 1
+        outcome = "safe_reveal" if self.hidden_layout[self.position - 1] == "safe" else "mine_reveal"
+        return EnvironmentExperimentResult(
+            self.environment_id, before, outcome, f"board-step:{self.position}"
+        )
+
+
+class InteractiveScientificExplorationTests(unittest.TestCase):
+    def test_advances_live_state_without_replaying_or_exposing_hidden_layout(self):
+        adapter = SequentialBoardAdapter()
+        cycle = ScientificLearningCycle()
+        report = InteractiveScientificExplorationSession(cycle, adapter).run(
+            max_actions=5
+        )
+
+        self.assertEqual(report.bootstrap_actions, 2)
+        self.assertEqual(report.discriminating_experiments, 0)
+        self.assertEqual(report.actions_executed, 2)
+        self.assertEqual(report.observations_recorded, 2)
+        self.assertEqual(report.stop_reason, "ENVIRONMENT_TERMINAL")
+        self.assertEqual(
+            [state["revealed"] for state, _ in adapter.executed],
+            ["0", "1"],
+        )
+        self.assertEqual(
+            [action for _, action in adapter.executed],
+            ["reveal:0", "reveal:1"],
+        )
+        self.assertTrue(all(
+            "hidden_layout" not in dict(item.state_before)
+            for item in cycle.learning.observations()
+        ))
+
+    def test_rejects_action_policy_choice_outside_current_legal_actions(self):
+        adapter = SequentialBoardAdapter()
+        session = InteractiveScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            action_policy=lambda state, actions: "reveal:999",
+        )
+        with self.assertRaisesRegex(ValueError, "currently legal"):
+            session.run(max_actions=1)
+
+    def test_rejects_adapter_result_from_stale_state(self):
+        class StaleAdapter(SequentialBoardAdapter):
+            def execute_action(self, action):
+                return EnvironmentExperimentResult(
+                    self.environment_id, {"revealed": "99", "status": "playing"},
+                    "anything", "stale",
+                )
+
+        with self.assertRaisesRegex(ValueError, "different from the current observation"):
+            InteractiveScientificExplorationSession(
+                ScientificLearningCycle(), StaleAdapter()
+            ).run(max_actions=1)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
