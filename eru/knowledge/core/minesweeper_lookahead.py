@@ -104,6 +104,15 @@ class MinesweeperLookahead:
                 if (nr, nc) != candidate and rows[nr][nc] == "?"
             }
             domain.update(neighbors)
+            # Neighbor cells may themselves participate in another visible clue.
+            # Close over every such constraint before enumerating assignments.
+            changed = True
+            while changed:
+                changed = False
+                for cells, _ in normalized:
+                    if domain.intersection(cells) and not cells.issubset(domain):
+                        domain.update(cells)
+                        changed = True
             if len(domain) > self.max_component_cells:
                 unsupported.append((candidate, f"Lookahead domain has {len(domain)} cells; limit is {self.max_component_cells}."))
                 continue
