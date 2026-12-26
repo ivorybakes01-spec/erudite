@@ -365,8 +365,13 @@ class CuriosityPolicy:
                 transition = (current, target, action)
                 transition_seen = transition in self.tried_transitions
                 immediate_backtrack = target == self.previous_position
+                # Prefer horizontal exploration over vertical movement.
+                # Jumping and dropping can be useful, but should not dominate
+                # the simple novelty baseline when an unexplored horizontal
+                # position is available.
+                movement_priority = 1 if action.startswith("move:") else 2
                 score = (
-                    1,
+                    movement_priority,
                     visits,
                     1 if immediate_backtrack else 0,
                     action,
