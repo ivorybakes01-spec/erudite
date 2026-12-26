@@ -1,4 +1,5 @@
 """Tests for the experience-driven Minesweeper learning policy."""
+import json
 import random
 import unittest
 
@@ -46,7 +47,9 @@ class MinesweeperLearningModeTests(unittest.TestCase):
         self.assertEqual(features["neighbor_NE"], "EDGE")
         self.assertEqual(features["neighbor_E"], "HIDDEN")
         self.assertEqual(features["neighbor_SE"], "CLUE_1")
-        self.assertEqual(features["nearby_clue_SE_value"], "1")
+        clue_context = json.loads(features["nearby_clue_context"])
+        self.assertEqual(clue_context["SE"]["value"], "1")
+        self.assertEqual(clue_context["SE"]["hidden"], "3")
         self.assertEqual(features["board_height"], "3")
         self.assertEqual(features["board_width"], "3")
         self.assertEqual(features["target_position"], "corner")
