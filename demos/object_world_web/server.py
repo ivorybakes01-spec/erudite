@@ -88,7 +88,10 @@ class SandboxSession:
             direction = action.split(":", 1)[1]
             dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}[direction]
             px, py = (int(value) for value in dict(result.state_before)["agent_position"].split(",", 1))
-            self.policy.tried_interactions.add((px + dx, py + dy, action.split(":", 1)[0]))
+            self.policy.tried_interactions.add((
+                action.split(":", 1)[0], direction,
+                dict(result.state_before).get("target_tile", "UNKNOWN"),
+            ))
         self.cycle.learning.record_observation(
             self.world.environment_id, dict(result.state_before), action,
             result.outcome, source=f"human-player:step:{len(self.world.history)}",
