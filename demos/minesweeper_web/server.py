@@ -620,6 +620,17 @@ class Handler(BaseHTTPRequestHandler):
                     data.get("tie_breaker", "stable_id"),
                 )
                 self._send(200, SESSION.public_state())
+            elif self.path == "/api/teacher-guidance":
+                if SESSION is None:
+                    raise ValueError("Start a game first.")
+                if SESSION.decision_mode != "learn":
+                    raise ValueError("Teacher guidance is available only in Learn from experience mode.")
+                guidance = SESSION.action_policy.learning_memory.submit_guidance(
+                    str(data.get("kind", "QUESTION")),
+                    str(data.get("content", "")),
+                    str(data.get("scope", "general")),
+                )
+                self._send(200, {"guidance": guidance, "state": SESSION.public_state()})
             elif self.path == "/api/step":
                 if SESSION is None:
                     raise ValueError("Start a game first.")
