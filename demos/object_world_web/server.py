@@ -43,7 +43,7 @@ class SandboxSession:
             "observations": len(self.cycle.learning.observations()),
             "hypotheses": [
                 {
-                    "outcome": item.outcome,
+                    "outcome": item.target_kind,
                     "statement": item.interpretation,
                     "support": sum(1 for evidence in item.evidence if evidence.stance == "SUPPORTS"),
                     "challenges": sum(1 for evidence in item.evidence if evidence.stance == "CHALLENGES"),
