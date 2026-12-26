@@ -152,6 +152,29 @@ class ScenarioOutcome:
         if set(self.add_effects) & set(self.delete_effects):
             raise ValueError("an outcome cannot add and delete the same effect")
 
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "label": self.label,
+            "basis": self.basis,
+            "add_effects": [_encode_pattern(item) for item in self.add_effects],
+            "delete_effects": [_encode_pattern(item) for item in self.delete_effects],
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, object]) -> "ScenarioOutcome":
+        if not isinstance(payload, dict):
+            raise TypeError("scenario outcome snapshot must be an object")
+        raw_add = payload.get("add_effects", [])
+        raw_delete = payload.get("delete_effects", [])
+        if not isinstance(raw_add, list) or not isinstance(raw_delete, list):
+            raise TypeError("scenario outcome effects must be lists")
+        return cls(
+            str(payload.get("label", "")),
+            str(payload.get("basis", "")),
+            tuple(_decode_pattern(item) for item in raw_add),
+            tuple(_decode_pattern(item) for item in raw_delete),
+        )
+
 
 @dataclass(frozen=True)
 class ScenarioAction:
@@ -160,6 +183,27 @@ class ScenarioAction:
     name: str
     preconditions: tuple[PlanningPattern, ...]
     outcomes: tuple[ScenarioOutcome, ...]
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "name": self.name,
+            "preconditions": [_encode_pattern(item) for item in self.preconditions],
+            "outcomes": [item.to_dict() for item in self.outcomes],
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, object]) -> "ScenarioAction":
+        if not isinstance(payload, dict):
+            raise TypeError("scenario action snapshot must be an object")
+        raw_preconditions = payload.get("preconditions")
+        raw_outcomes = payload.get("outcomes")
+        if not isinstance(raw_preconditions, list) or not isinstance(raw_outcomes, list):
+            raise TypeError("scenario action preconditions and outcomes must be lists")
+        return cls(
+            str(payload.get("name", "")),
+            tuple(_decode_pattern(item) for item in raw_preconditions),
+            tuple(ScenarioOutcome.from_dict(item) for item in raw_outcomes),
+        )
 
     @classmethod
     def from_action_schema(cls, action: ActionSchema) -> "ScenarioAction":
@@ -498,3 +542,23 @@ def _replace_node_status(
                 node.goal_satisfied,
             )
             return
+
+
+def _encode_pattern(pattern: PlanningPattern) -> dict[str, object]:
+    return {
+        "predicate": pattern.predicate,
+        "arguments": [list(argument) for argument in pattern.arguments],
+    }
+
+
+def _decode_pattern(raw: object) -> PlanningPattern:
+    if not isinstance(raw, dict):
+        raise TypeError("scenario pattern snapshot must be an object")
+    arguments = raw.get("arguments")
+    if not isinstance(arguments, list):
+        raise TypeError("scenario pattern arguments must be a list")
+    try:
+        decoded = tuple((str(item[0]), str(item[1])) for item in arguments)
+    except (IndexError, TypeError) as error:
+        raise TypeError("scenario pattern arguments must contain role/value pairs") from error
+    return PlanningPattern(str(raw.get("predicate", "")), decoded)
