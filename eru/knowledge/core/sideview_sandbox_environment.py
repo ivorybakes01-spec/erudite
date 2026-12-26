@@ -346,7 +346,7 @@ class CuriosityPolicy:
                         "action class; prioritize learning about existing objects."
                     )
                 else:
-                    priority = 0 if not already_tried else 3
+                    priority = 1 if not already_tried else 3
                     explanation = (
                         f"Investigate {parts[0]} on {tile_type} {direction} of the player."
                         if not already_tried else
@@ -369,7 +369,11 @@ class CuriosityPolicy:
                 # Jumping and dropping can be useful, but should not dominate
                 # the simple novelty baseline when an unexplored horizontal
                 # position is available.
-                movement_priority = 1 if action.startswith("move:") else 2
+                movement_priority = (
+                    0 if action.startswith("move:") and visits == 0
+                    else 2 if action.startswith("move:")
+                    else 4
+                )
                 score = (
                     movement_priority,
                     visits,
