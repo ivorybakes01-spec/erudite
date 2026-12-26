@@ -39,6 +39,20 @@ class MinesweeperLearningModeTests(unittest.TestCase):
         self.assertEqual(summary["games_won"], 1)
         self.assertEqual(summary["games_lost"], 1)
 
+    def test_features_preserve_directional_neighborhood_and_visible_board_context(self):
+        features = self.learner.features_for_target(self.state, self.action)
+
+        self.assertEqual(features["neighbor_N"], "EDGE")
+        self.assertEqual(features["neighbor_NE"], "EDGE")
+        self.assertEqual(features["neighbor_E"], "HIDDEN")
+        self.assertEqual(features["neighbor_SE"], "CLUE_1")
+        self.assertEqual(features["nearby_clue_SE_value"], "1")
+        self.assertEqual(features["board_height"], "3")
+        self.assertEqual(features["board_width"], "3")
+        self.assertEqual(features["target_position"], "corner")
+        self.assertEqual(features["board_revealed_count"], "1")
+        self.assertNotIn("mine_count", features)
+
     def test_learning_policy_explores_without_calling_domain_solver(self):
         policy = MinesweeperLabActionPolicy(
             decision_mode="learn",
