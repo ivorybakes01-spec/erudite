@@ -135,7 +135,7 @@ class GameSession:
         analysis = self.reasoner.analyze(self.view()) if self.status == "playing" else None
         return {
             "width": self.width, "height": self.height,
-            "mine_count": self.mine_count, "seed": self.seed,
+            "mine_count": self.mine_count,
             "status": self.status, "moves": self.moves,
             "visible": self.view(),
             "history": self.history[-100:],
