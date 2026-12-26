@@ -70,7 +70,7 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
 
     def test_risk_mode_executes_uncertain_choice_through_generic_session(self):
         game = self.make_session(
-            ("1??",),
+            ("1??", "???"),
             {(0, 1)},
             decision_mode="risk",
         )
