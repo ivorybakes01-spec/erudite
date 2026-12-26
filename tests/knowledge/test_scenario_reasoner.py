@@ -9,7 +9,6 @@ from eru.knowledge.core.scenario_reasoner import (
     ScenarioAction,
     ScenarioChange,
     ScenarioChangeKind,
-    ScenarioFact,
     ScenarioOutcome,
     ScenarioReasoner,
     ScenarioState,
@@ -22,6 +21,18 @@ def p(predicate: str, subject: str, obj: str) -> PlanningPattern:
 
 
 class ScenarioReasonerTests(unittest.TestCase):
+    def report(self, name, given, task, expected, actual, diagnosis):
+        print("\\n" + "=" * 72)
+        print(f"SCENARIO: {name}")
+        print("GIVEN:")
+        for item in given:
+            print(f"  - {item}")
+        print(f"TASK: {task}")
+        print(f"EXPECTED: {expected}")
+        print(f"ACTUAL: {actual}")
+        print(f"DIAGNOSIS: {diagnosis}")
+        print("=" * 72, flush=True)
+
     def test_forward_simulation_branches_into_success_and_failure(self) -> None:
         initial = ScenarioState.from_patterns((p("HAS_TOOL", "MIRA", "HAMMER"),))
         action = ScenarioAction(
@@ -44,6 +55,15 @@ class ScenarioReasonerTests(unittest.TestCase):
         )
         self.assertTrue(all(node.status in {ScenarioStatus.GOAL_REACHED, ScenarioStatus.DEAD_END} for node in run.leaves))
         self.assertFalse(run.truncated)
+        self.report(
+            "SR01 — Forward branching",
+            ("Mira has a hammer.", "Building a bridge has two declared outcomes: it holds or collapses."),
+            "Explore the possible results of building the bridge.",
+            "Two branches; only the bridge-holds branch reaches the goal.",
+            f"{len(run.nodes) - 1} branches; {len(run.successful_nodes)} goal-reaching branch; "
+            + ", ".join(sorted(node.outcome or "root" for node in run.leaves)),
+            "The engine explores declared alternatives without assigning probabilities.",
+        )
 
     def test_counterfactual_modifies_a_copy_and_keeps_original_unchanged(self) -> None:
         initial = ScenarioState.from_patterns((p("HAS_TOOL", "MIRA", "HAMMER"),))
@@ -63,6 +83,16 @@ class ScenarioReasonerTests(unittest.TestCase):
         self.assertFalse(run.starting_state.contains(p("HAS_TOOL", "MIRA", "HAMMER")))
         self.assertEqual(run.leaves[0].status, ScenarioStatus.DEAD_END)
         self.assertEqual(run.changes, (change,))
+        self.report(
+            "SR02 — Counterfactual missing tool",
+            ("Actual starting state: Mira has a hammer.", "Counterfactual: remove the hammer."),
+            "What if Mira had not brought the hammer?",
+            "The original state stays unchanged; the counterfactual route cannot build.",
+            f"Original has hammer={initial.contains(p('HAS_TOOL', 'MIRA', 'HAMMER'))}; "
+            f"counterfactual has hammer={run.starting_state.contains(p('HAS_TOOL', 'MIRA', 'HAMMER'))}; "
+            f"leaf={run.leaves[0].status.value}",
+            "The altered starting state is isolated from the original state.",
+        )
 
     def test_scenario_effects_never_mutate_semantic_input_state(self) -> None:
         initial = ScenarioState.from_patterns((p("AT", "MIRA", "GATE"),))
@@ -108,6 +138,16 @@ class ScenarioReasonerTests(unittest.TestCase):
         self.assertTrue(run.truncated)
         self.assertEqual(run.stop_reason, "max_scenarios")
         self.assertEqual(len(run.nodes), 3)
+        self.assertTrue(all(node.status is ScenarioStatus.SCENARIO_LIMIT for node in run.leaves))
+        self.report(
+            "SR06 — Branch budget",
+            ("One action declares five distinct outcomes.", "The scenario budget is three nodes including the root."),
+            "Explore every declared outcome within the budget.",
+            "Exploration stops at three nodes and clearly marks unexplored branches as truncated.",
+            f"nodes={len(run.nodes)}; truncated={run.truncated}; stop={run.stop_reason}; "
+            + f"leaf statuses={[node.status.value for node in run.leaves]}",
+            "The engine must not imply it explored branches that the budget prevented it from reaching.",
+        )
 
     def test_unmodeled_probability_is_not_fabricated(self) -> None:
         action = ScenarioAction(
