@@ -282,7 +282,7 @@ class GeneralReasoningArchitectureTests(unittest.TestCase):
 
         restored = ReasoningWorkspace.from_dict(workspace.to_dict())
 
-        self.assertEqual(restored.hypotheses.get(candidate.id).status, HypothesisStatus.CANDIDATE)
+        self.assertEqual(restored.hypotheses.get(candidate.id).status, HypothesisStatus.CHALLENGED)
         self.assertEqual(restored.hypotheses.get(candidate.id).evidence[0].stance, "CHALLENGES")
         restored_contextual = next(
             item for item in restored.reasoner.core.propositions()
