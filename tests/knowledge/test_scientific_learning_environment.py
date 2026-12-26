@@ -141,9 +141,13 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
         self.assertEqual(smooth_prediction.outcome, actual_smooth)
         self.assertEqual(actual_rough, "resonant")
         self.assertEqual(actual_smooth, "silent")
-        self.assertTrue(
-            cycle.learning.hypothesis(rough_candidate.hypothesis.id).status.value
-            != "CONFIRMED"
+        self.assertEqual(
+            cycle.learning.hypothesis(rough_candidate.hypothesis.id).status.value,
+            "SUPPORTED",
+        )
+        self.assertEqual(
+            cycle.learning.hypothesis(smooth_candidate.hypothesis.id).status.value,
+            "SUPPORTED",
         )
 
         print(
