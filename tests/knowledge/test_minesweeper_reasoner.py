@@ -149,7 +149,7 @@ class MinesweeperReasonerTests(unittest.TestCase):
         self.assertIn((1, 2), analysis.mine_cells)
         self.assertTrue({(0, 3), (1, 1), (1, 3)}.issubset(set(analysis.safe_cells)))
         mine_deduction = next(item for item in analysis.deductions if item.cell == (1, 2))
-        self.assertIn("Source clue(s)", mine_deduction.explanation)
+        self.assertEqual(set(mine_deduction.sources), {(0, 0), (0, 1)})
 
     def test_abstains_when_the_visible_board_does_not_force_a_move(self):
         board = ("1?", "??")
