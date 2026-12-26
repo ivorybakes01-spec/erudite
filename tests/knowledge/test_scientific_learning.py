@@ -38,7 +38,8 @@ class ScientificLearningTests(unittest.TestCase):
             self.learning.hypothesis(self.h1.id).status,
             {HypothesisStatus.CONFIRMED, HypothesisStatus.REJECTED},
         )
-        print("\\nSCIENTIFIC LEARNING REPORT SL01")
+        print()
+        print("SCIENTIFIC LEARNING REPORT SL01")
         print("Environment: unfamiliar box; starting observation: lid closed, light off.")
         print("Experiment: press the left control.")
         print("Hypothesis 1 predicted: lid opens. Actual: lid opens. SUPPORTS.")
