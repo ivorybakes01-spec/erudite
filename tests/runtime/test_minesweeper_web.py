@@ -5,7 +5,10 @@ Run:
 """
 import unittest
 
-from demos.minesweeper_web.server import GameSession
+from demos.minesweeper_web.server import GameSession, MinesweeperLabActionPolicy
+from eru.knowledge.core.interactive_scientific_exploration import InteractiveScientificExplorationSession
+from eru.knowledge.core.minesweeper_environment import MinesweeperEnvironmentAdapter
+from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
 from eru.knowledge.core.minesweeper_reasoner import (
     MinesweeperAnalysis,
     MinesweeperConstraint,
@@ -21,6 +24,32 @@ class FixedConstraintReasoner:
 
 
 class MinesweeperWebSessionTests(unittest.TestCase):
+    @staticmethod
+    def configure_board(game, rows, mines, reasoner=None):
+        """Replace a fixture board through the adapter, not detached UI state."""
+        game.visible = [list(row) for row in rows]
+        game.adapter = MinesweeperEnvironmentAdapter(
+            tuple(rows), set(mines), first_reveal_safe=False
+        )
+        game.learning_cycle = ScientificLearningCycle()
+        game.reasoner = reasoner or game.reasoner
+        game.action_policy = MinesweeperLabActionPolicy(
+            decision_mode=game.decision_mode,
+            max_risk=game.max_risk,
+            tie_breaker=game.tie_breaker,
+            reasoner=game.reasoner,
+            risk_estimator=game.risk_estimator,
+            lookahead_analyzer=game.lookahead_analyzer,
+            guess_rng=game.guess_rng,
+        )
+        game.interactive_session = InteractiveScientificExplorationSession(
+            game.learning_cycle, game.adapter, action_policy=game.action_policy,
+            use_discriminating_experiments=False,
+        )
+        game.status = "playing"
+        game.moves = 0
+        game.history = []
+
     def test_custom_settings_create_requested_board(self):
         game = GameSession.create(12, 9, 15, seed=42)
         state = game.public_state()
@@ -35,13 +64,13 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         self.assertNotIn("seed", state)
         self.assertNotIn("mines", state["history"][0])
         start = tuple(state["history"][0]["cell"])
-        self.assertEqual(game._count(start), 0)
+        self.assertEqual(state["visible"][start[0]][start[1]], "0")
         self.assertNotEqual(game.visible[start[0]][start[1]], "?")
 
     def test_seed_reproduces_same_hidden_layout_and_visible_start(self):
         first = GameSession.create(16, 16, 40, seed=9876)
         second = GameSession.create(16, 16, 40, seed=9876)
-        self.assertEqual(first.mines, second.mines)
+        self.assertEqual(first.adapter._mines, second.adapter._mines)
         self.assertEqual(first.view(), second.view())
 
     def test_invalid_board_settings_are_rejected(self):
@@ -60,7 +89,7 @@ class MinesweeperWebSessionTests(unittest.TestCase):
             for row_index, row in enumerate(state["visible"]):
                 for col_index, value in enumerate(row):
                     if value not in ("?", "F"):
-                        self.assertNotIn((row_index, col_index), game.mines)
+                        self.assertNotIn((row_index, col_index), game.adapter._mines)
             if state["status"] == "stalled":
                 self.assertEqual(state["history"][-1]["action"], "ABSTAIN")
                 self.assertEqual(before, tuple(state["visible"]))
@@ -70,7 +99,8 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         game = GameSession.create(5, 5, 1, seed=3)
         # Give Eru a visible corner clue with one mine among three hidden
         # neighbors. This is deliberately underdetermined.
-        game.visible = [list("1????")] + [list("?????") for _ in range(4)]
+        rows = ("1????", "?????", "?????", "?????", "?????")
+        self.configure_board(game, rows, {(0, 1)})
         state = game.step()
         self.assertEqual(state["status"], "stalled")
         self.assertEqual(state["history"][-1]["action"], "ABSTAIN")
@@ -89,9 +119,8 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         game = GameSession.create(
             5, 5, 2, seed=19, decision_mode="risk", max_risk=1.0
         )
-        game.visible = [["?" for _ in range(5)] for _ in range(5)]
-        game.mines = {(0, 0), (1, 1)}
-        game.reasoner = FixedConstraintReasoner(constraints)
+        rows = ("?????", "?????", "?????", "?????", "?????")
+        self.configure_board(game, rows, {(0, 0), (1, 1)}, FixedConstraintReasoner(constraints))
 
         state = game.step()
 
@@ -120,11 +149,13 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         game = GameSession.create(
             5, 5, 2, seed=19, decision_mode="risk", max_risk=1.0
         )
-        game.visible = [["?" for _ in range(5)] for _ in range(5)]
-        # The visible constraints imply these cells form a valid assignment,
-        # but the lowest-risk choice (0, 1) is deliberately made a mine here.
-        game.mines = {(0, 1), (1, 0)}
-        game.reasoner = FixedConstraintReasoner(constraints)
+        rows = ("?????", "?????", "?????", "?????", "?????")
+        # This is a satisfying assignment in which the selected low-risk
+        # square is actually mined.
+        self.configure_board(
+            game, rows, {(0, 1), (1, 0), (1, 1)},
+            FixedConstraintReasoner(constraints),
+        )
 
         state = game.step()
 
@@ -144,9 +175,8 @@ class MinesweeperWebSessionTests(unittest.TestCase):
             ),
         )
         game = GameSession.create(5, 5, 1, seed=29, decision_mode="risk")
-        game.visible = [["?" for _ in range(5)] for _ in range(5)]
-        game.mines = {(4, 4)}
-        game.reasoner = FixedConstraintReasoner(constraints)
+        rows = ("?????", "?????", "?????", "?????", "?????")
+        self.configure_board(game, rows, {(4, 4)}, FixedConstraintReasoner(constraints))
 
         state = game.step()
 
@@ -167,9 +197,8 @@ class MinesweeperWebSessionTests(unittest.TestCase):
             ),
         )
         game = GameSession.create(5, 5, 2, seed=31, decision_mode="risk")
-        game.visible = [["?" for _ in range(5)] for _ in range(5)]
-        game.mines = {(0, 0), (0, 1)}
-        game.reasoner = FixedConstraintReasoner(constraints)
+        rows = ("?????", "?????", "?????", "?????", "?????")
+        self.configure_board(game, rows, {(0, 0), (0, 1)}, FixedConstraintReasoner(constraints))
 
         state = game.step()
 
@@ -190,9 +219,8 @@ class MinesweeperWebSessionTests(unittest.TestCase):
             5, 5, 1, seed=23, decision_mode="risk",
             tie_breaker="stable_id",
         )
-        game.visible = [["?" for _ in range(5)] for _ in range(5)]
-        game.mines = {(0, 1)}
-        game.reasoner = FixedConstraintReasoner(constraints)
+        rows = ("?????", "?????", "?????", "?????", "?????")
+        self.configure_board(game, rows, {(0, 1)}, FixedConstraintReasoner(constraints))
 
         state = game.step()
 
@@ -208,9 +236,11 @@ class MinesweeperWebSessionTests(unittest.TestCase):
             game = GameSession.create(
                 5, 5, 3, seed=71, decision_mode="risk"
             )
-            game.visible = [["?" for _ in range(5)] for _ in range(5)]
-            game.mines = {(0, 0), (2, 2), (4, 4)}
-            game.reasoner = FixedConstraintReasoner(())
+            rows = ("?????", "?????", "?????", "?????", "?????")
+            self.configure_board(
+                game, rows, {(0, 0), (2, 2), (4, 4)},
+                FixedConstraintReasoner(()),
+            )
             return game
 
         first = make_game()
@@ -247,9 +277,8 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         game = GameSession.create(
             5, 5, 2, seed=19, decision_mode="risk", max_risk=0.2
         )
-        game.visible = [["?" for _ in range(5)] for _ in range(5)]
-        game.mines = {(0, 0), (1, 1)}
-        game.reasoner = FixedConstraintReasoner(constraints)
+        rows = ("?????", "?????", "?????", "?????", "?????")
+        self.configure_board(game, rows, {(0, 0), (1, 1)}, FixedConstraintReasoner(constraints))
 
         state = game.step()
 
@@ -305,7 +334,7 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         game = GameSession.create(8, 8, 8, seed=None)
         self.assertIsInstance(game.seed, int)
         same = GameSession.create(8, 8, 8, seed=game.seed)
-        self.assertEqual(game.mines, same.mines)
+        self.assertEqual(game.adapter._mines, same.adapter._mines)
         self.assertEqual(game.view(), same.view())
 
 
