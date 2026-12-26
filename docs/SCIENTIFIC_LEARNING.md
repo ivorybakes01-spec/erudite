@@ -705,10 +705,14 @@ The adapter now gives every generated or placed block a stable object ID
 within the current world session. Each action experience retains the acting
 player's absolute coordinates plus the target object's absolute coordinates,
 relative x/y offsets, tile type, object ID, and a named spatial relation such
-as `LEFT_OF_PLAYER` or `BELOW_PLAYER`. This makes it possible to compare the
-same relationship at different world coordinates instead of treating each
-viewport arrangement as an unrelated possibility. These fields are ordinary
-observations; they do not encode a learned rule.
+as `LEFT_OF_PLAYER` or `BELOW_PLAYER`. The observation ledger retains all of
+that raw context. For hypothesis discovery, the adapter also supplies a
+compact `learning_features` projection containing only relative offsets,
+target material, and spatial relation. The generic hypothesis generator uses
+that projection when present and otherwise preserves its existing behavior.
+This prevents different absolute coordinates, unique IDs, or rendered maps
+from being treated as different learning problems when the interaction is
+otherwise the same. These features are observations, not pre-supplied rules.
 
 Grass can be mined for dirt. Digging away the block supporting the player
 causes the player to fall until supported again, and the world exposes
