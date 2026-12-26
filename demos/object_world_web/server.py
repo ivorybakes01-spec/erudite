@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 
 from eru.knowledge.core.interactive_scientific_exploration import InteractiveScientificExplorationSession
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
-from eru.knowledge.core.sideview_sandbox_environment import SideViewSandbox, CuriosityPolicy
+from eru.knowledge.core.sideview_sandbox_environment import (\n    SideViewSandbox, CuriosityPolicy, SideViewWorldObservationAdapter,\n)
 from eru.knowledge.core.world_model import WorldModel
 from eru.knowledge.core.world_task_observation_session import WorldTaskObservationSession
 from eru.knowledge.core.world_task_pursuit import WorldTaskPursuitPolicy
@@ -49,6 +49,7 @@ class SandboxSession:
             self.world.environment_id,
             environment_label="Side-view sandbox",
         )
+        self.task_environment = SideViewWorldObservationAdapter(self.world)
         self.task_observation = WorldTaskObservationSession(self.task_world)
         self.task_pursuit = WorldTaskPursuitPolicy(
             minimum_utility=0.0,
@@ -60,7 +61,7 @@ class SandboxSession:
     def _record_task_observation(self, source: str) -> None:
         """Feed one visible snapshot into Eru's general investigation pipeline."""
         observed = self.task_observation.observe_environment(
-            self.world,
+            self.task_environment,
             source=source,
             max_proposals=20,
             max_ranked=20,
