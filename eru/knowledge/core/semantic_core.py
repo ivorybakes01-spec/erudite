@@ -443,6 +443,33 @@ class ProvenanceRelation:
             raise ValueError("provenance relation recorder must not be empty")
 
 
+class EvidenceLifecycleAction(str, Enum):
+    RETRACTED = "RETRACTED"
+    SUPERSEDED = "SUPERSEDED"
+
+
+@dataclass(frozen=True)
+class EvidenceLifecycleEvent:
+    """Append-only event changing whether one evidence record is active."""
+
+    id: str
+    evidence_id: EvidenceId
+    action: EvidenceLifecycleAction
+    actor: str
+    reason: str
+    replacement_evidence_id: EvidenceId | None = None
+
+    def __post_init__(self) -> None:
+        if not self.actor.strip():
+            raise ValueError("evidence lifecycle actor must not be empty")
+        if not self.reason.strip():
+            raise ValueError("evidence lifecycle reason must not be empty")
+        if self.action is EvidenceLifecycleAction.RETRACTED and self.replacement_evidence_id is not None:
+            raise ValueError("retraction cannot reference replacement evidence")
+        if self.action is EvidenceLifecycleAction.SUPERSEDED and self.replacement_evidence_id is None:
+            raise ValueError("supersession requires replacement evidence")
+
+
 @dataclass(frozen=True)
 class Evidence:
     """One source occurrence bearing on a proposition.
@@ -1014,6 +1041,8 @@ class SemanticCore:
         self._propositions: dict[PropositionId, Proposition] = {}
         self._proposition_keys: dict[tuple[object, ...], PropositionId] = {}
         self._evidence: dict[EvidenceId, Evidence] = {}
+        self._evidence_lifecycle: dict[str, EvidenceLifecycleEvent] = {}
+        self._lifecycle_by_evidence: dict[EvidenceId, str] = {}
         self._evidence_sources: dict[EvidenceSourceId, EvidenceSource] = {}
         self._evidence_origins: dict[EvidenceOriginId, EvidenceOriginRecord] = {}
         self._provenance_relations: dict[ProvenanceRelationId, ProvenanceRelation] = {}
@@ -1541,7 +1570,7 @@ class SemanticCore:
     def to_dict(self) -> dict[str, object]:
         """Serialize this core as a typed, reference-preserving snapshot."""
         return {
-            "format_version": 9,
+            "format_version": 10,
             "promotion_policy": {
                 "allowed_actors": list(self._promotion_policy.allowed_actors),
                 "allowed_authorities": list(self._promotion_policy.allowed_authorities),
@@ -1582,6 +1611,12 @@ class SemanticCore:
                     ),
                 }
                 for item in self._propositions.values()
+            ],
+            "evidence_lifecycle": [
+                {"id": item.id, "evidence_id": str(item.evidence_id), "action": item.action.value,
+                 "actor": item.actor, "reason": item.reason,
+                 "replacement_evidence_id": str(item.replacement_evidence_id) if item.replacement_evidence_id is not None else None}
+                for item in self._evidence_lifecycle.values()
             ],
             "evidence": [
                 {
@@ -1794,7 +1829,7 @@ class SemanticCore:
     def from_dict(cls, payload: dict[str, object]) -> SemanticCore:
         """Restore a semantic-core snapshot, including nested proposition refs."""
         version = payload.get("format_version")
-        if version not in (1, 2, 3, 4, 5, 6, 7, 8, 9):
+        if version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
             raise ValueError("unsupported SemanticCore snapshot format")
         core = cls()
 
@@ -2254,6 +2289,22 @@ class SemanticCore:
             )
             core._require_proposition(item.proposition_id)
             core._revisions.append(item)
+        for raw in cls._snapshot_dict_list(payload, "evidence_lifecycle"):
+            evidence_id = EvidenceId(str(raw["evidence_id"]))
+            original = core._evidence.get(evidence_id)
+            if original is None:
+                raise ValueError("snapshot lifecycle event references missing evidence")
+            replacement_raw = raw.get("replacement_evidence_id")
+            replacement_id = EvidenceId(str(replacement_raw)) if replacement_raw is not None else None
+            if replacement_id is not None:
+                replacement = core._evidence.get(replacement_id)
+                if replacement is None or replacement.proposition_id != original.proposition_id:
+                    raise ValueError("snapshot lifecycle replacement evidence is invalid")
+            event = EvidenceLifecycleEvent(str(raw["id"]), evidence_id, EvidenceLifecycleAction(str(raw["action"])), str(raw["actor"]), str(raw["reason"]), replacement_id)
+            if event.id in core._evidence_lifecycle or evidence_id in core._lifecycle_by_evidence:
+                raise ValueError("snapshot contains duplicate evidence lifecycle events")
+            core._evidence_lifecycle[event.id] = event
+            core._lifecycle_by_evidence[evidence_id] = event.id
         return core
 
     @staticmethod
@@ -2830,6 +2881,8 @@ class SemanticCore:
             raise ValueError("typed data must link to evidence for its proposition")
         if evidence.stance is not EvidenceStance.SUPPORTS:
             raise ValueError("typed data requires supporting evidence")
+        if not self.is_evidence_active(evidence_id):
+            raise ValueError("typed data requires active supporting evidence")
         return evidence
 
     def get_evidence(self, evidence_id: EvidenceId) -> Evidence | None:
@@ -2840,11 +2893,54 @@ class SemanticCore:
         return tuple(self._evidence.values())
 
     def evidence_for(self, proposition_id: PropositionId) -> tuple[Evidence, ...]:
+        """Return all historical evidence records, including inactive records."""
         self._require_proposition(proposition_id)
-        return tuple(
-            item for item in self._evidence.values()
-            if item.proposition_id == proposition_id
-        )
+        return tuple(item for item in self._evidence.values() if item.proposition_id == proposition_id)
+
+    def is_evidence_active(self, evidence_id: EvidenceId) -> bool:
+        return evidence_id in self._evidence and evidence_id not in self._lifecycle_by_evidence
+
+    def active_evidence_for(self, proposition_id: PropositionId) -> tuple[Evidence, ...]:
+        return tuple(item for item in self.evidence_for(proposition_id) if self.is_evidence_active(item.id))
+
+    def evidence_lifecycle_events(self) -> tuple[EvidenceLifecycleEvent, ...]:
+        return tuple(self._evidence_lifecycle.values())
+
+    def evidence_lifecycle_for(self, evidence_id: EvidenceId) -> tuple[EvidenceLifecycleEvent, ...]:
+        if evidence_id not in self._evidence:
+            raise KeyError(f"unknown evidence ID: {evidence_id}")
+        event_id = self._lifecycle_by_evidence.get(evidence_id)
+        return () if event_id is None else (self._evidence_lifecycle[event_id],)
+
+    def retract_evidence(self, evidence_id: EvidenceId, *, actor: str, reason: str) -> EvidenceLifecycleEvent:
+        return self._record_evidence_lifecycle(evidence_id, EvidenceLifecycleAction.RETRACTED, actor=actor, reason=reason)
+
+    def _record_evidence_lifecycle(self, evidence_id: EvidenceId, action: EvidenceLifecycleAction, *, actor: str, reason: str, replacement_evidence_id: EvidenceId | None = None) -> EvidenceLifecycleEvent:
+        if evidence_id not in self._evidence:
+            raise KeyError(f"unknown evidence ID: {evidence_id}")
+        if evidence_id in self._lifecycle_by_evidence:
+            raise ValueError("evidence already has a terminal lifecycle event")
+        event = EvidenceLifecycleEvent(_new_id(), evidence_id, action, actor, reason, replacement_evidence_id)
+        self._evidence_lifecycle[event.id] = event
+        self._lifecycle_by_evidence[evidence_id] = event.id
+        return event
+
+    def correct_evidence(self, evidence_id: EvidenceId, *, stance: EvidenceStance, source: str, confidence: float, actor: str, reason: str, content: str | None = None, origin: EvidenceOrigin = EvidenceOrigin.UNSPECIFIED, source_id: EvidenceSourceId | None = None, underlying_origin_id: EvidenceOriginId | None = None) -> Evidence:
+        original = self._evidence.get(evidence_id)
+        if original is None:
+            raise KeyError(f"unknown evidence ID: {evidence_id}")
+        if evidence_id in self._lifecycle_by_evidence:
+            raise ValueError("only active evidence can be corrected")
+        if source_id is not None and source_id not in self._evidence_sources:
+            raise ValueError(f"unknown evidence source ID: {source_id}")
+        if underlying_origin_id is not None and underlying_origin_id not in self._evidence_origins:
+            raise ValueError(f"unknown underlying evidence origin ID: {underlying_origin_id}")
+        replacement = Evidence(EvidenceId(_new_id()), original.proposition_id, stance, source, confidence, content, origin, source_id, underlying_origin_id)
+        event = EvidenceLifecycleEvent(_new_id(), evidence_id, EvidenceLifecycleAction.SUPERSEDED, actor, reason, replacement.id)
+        self._evidence[replacement.id] = replacement
+        self._evidence_lifecycle[event.id] = event
+        self._lifecycle_by_evidence[evidence_id] = event.id
+        return replacement
 
     def create_derivation(
         self,
@@ -3010,7 +3106,7 @@ class SemanticCore:
         derivation without a confidence declaration contributes a neutral 0.5.
         """
         self._require_proposition(proposition_id)
-        evidence = self.evidence_for(proposition_id)
+        evidence = self.active_evidence_for(proposition_id)
         direct_support = sum(
             (
                 Decimal(str(item.confidence))
