@@ -163,22 +163,35 @@ def _parse_cbit(line: str) -> TranslatorCBit | None:
     fourth_role: str | None = None
     modifier: str | None = None
     modality: str | None = None
+    last_optional_rank = 0
     for field in fields[3:]:
         fourth_match = _FOURTH_ROLE.fullmatch(field)
         unknown_match = _FOURTH_UNKNOWN.fullmatch(field)
         modifier_match = _MODIFIER.fullmatch(field)
         modality_match = _MODALITY.fullmatch(field)
         if fourth_match is not None and fourth_component is None:
+            if last_optional_rank >= 1:
+                return None
             fourth_role, fourth_component = fourth_match.groups()
             if fourth_role in {"SUBJECT", "OBJECT", "MODIFIER", "PREDICATE"}:
                 return None
+            last_optional_rank = 1
         elif unknown_match is not None and fourth_component is None:
+            if last_optional_rank >= 1:
+                return None
             fourth_role = "PREDICATE_DEPENDENT"
             fourth_component = unknown_match.group(1)
+            last_optional_rank = 1
         elif modifier_match is not None and modifier is None:
+            if last_optional_rank >= 2:
+                return None
             modifier = modifier_match.group(1)
+            last_optional_rank = 2
         elif modality_match is not None and modality is None:
+            if last_optional_rank >= 3:
+                return None
             modality = modality_match.group(1)
+            last_optional_rank = 3
         else:
             return None
 
