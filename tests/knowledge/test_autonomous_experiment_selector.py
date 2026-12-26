@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import unittest
+
+from eru.knowledge.core.hypotheses import HypothesisStatus
+from eru.knowledge.core.scientific_learning import ScientificLearningSystem
+from eru.knowledge.core.autonomous_experiment_selector import (
+    AutonomousExperimentSelector,
+)
+
+
+class AutonomousExperimentSelectorTests(unittest.TestCase):
+    def _record(self, learning, outcome, label, state=None):
+        state = state or {"mode": "same"}
+        placeholder = learning.propose_hypothesis("lab", f"placeholder {label}")
+        proposal = learning.propose_experiment(
+            "lab", state, "activate", f"record {label}",
+            {placeholder.id: outcome},
+        )
+        learning.record_result(
+            proposal.id, outcome, source=label, state_before=state
+        )
+
+    def test_selects_probe_where_competing_models_disagree(self):
+        learning = ScientificLearningSystem()
+        for index, outcome in enumerate(("warm", "warm", "cold", "cold")):
+            self._record(learning, outcome, f"trial-{index}")
+        report = AutonomousExperimentSelector(learning).select(
+            environment_id="lab",
+            candidate_states=({"mode": "same"},),
+            actions=("activate",),
+        )
+        self.assertEqual(report.models_considered, 2)
+        self.assertEqual(report.probes_considered, 1)
+        self.assertEqual(report.selected_count, 1)
+        selected = report.selected[0]
+        self.assertEqual(selected.discrimination.distinct_predicted_outcomes, 2)
+        self.assertEqual(
+            {item.expected_outcome for item in selected.proposal.predictions},
+            {"warm", "cold"},
+        )
+        self.assertIn("challenge alternatives", selected.proposal.purpose)
+        print(
+            "\nAUTONOMOUS EXPERIMENT SELECTION AE01\n"
+            "GIVEN: Four observations under the same state/action: "
+            "warm, warm, cold, cold.\n"
+            "EXPECTED: Preserve both explanations and propose a test where "
+            "their predictions differ.\n"
+            f"ACTUAL: {selected.discrimination.hypotheses_tested} hypotheses "
+            f"predict {selected.discrimination.distinct_predicted_outcomes} "
+            "distinct outcomes.\n"
+            "RESULT: PASS"
+        )
+
+    def test_no_probe_when_models_do_not_disagree(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, "warm", "a")
+        self._record(learning, "warm", "b")
+        report = AutonomousExperimentSelector(learning).select(
+            environment_id="lab",
+            candidate_states=({"mode": "same"},),
+            actions=("activate",),
+        )
+        self.assertEqual(report.selected, ())
+
+    def test_selector_is_idempotent_for_pending_proposals(self):
+        learning = ScientificLearningSystem()
+        for index, outcome in enumerate(("warm", "warm", "cold", "cold")):
+            self._record(learning, outcome, f"trial-{index}")
+        selector = AutonomousExperimentSelector(learning)
+        kwargs = {
+            "environment_id": "lab",
+            "candidate_states": ({"mode": "same"},),
+            "actions": ("activate",),
+        }
+        first = selector.select(**kwargs)
+        second = selector.select(**kwargs)
+        self.assertEqual(first.selected_count, 1)
+        self.assertEqual(second.selected_count, 0)
+        self.assertEqual(len(learning.proposals()), 5)
+
+    def test_result_updates_competing_hypotheses(self):
+        learning = ScientificLearningSystem()
+        for index, outcome in enumerate(("warm", "warm", "cold", "cold")):
+            self._record(learning, outcome, f"trial-{index}")
+        report = AutonomousExperimentSelector(learning).select(
+            environment_id="lab",
+            candidate_states=({"mode": "same"},),
+            actions=("activate",),
+        )
+        proposal = report.selected[0].proposal
+        evaluation = learning.record_result(
+            proposal.id, "warm", source="controlled follow-up",
+            state_before={"mode": "same"},
+        )
+        stances = {item.expected_outcome: item.stance.value
+                   for item in evaluation.predictions}
+        self.assertEqual(stances, {"warm": "SUPPORTS", "cold": "CHALLENGES"})
+        statuses = {
+            learning.hypothesis(item.hypothesis_id).interpretation.split("'")[-2]:
+            learning.hypothesis(item.hypothesis_id).status
+            for item in evaluation.predictions
+        }
+        self.assertEqual(statuses["warm"], HypothesisStatus.SUPPORTED)
+        self.assertEqual(statuses["cold"], HypothesisStatus.CHALLENGED)
+
+    def test_rejects_invalid_limits_and_empty_actions(self):
+        learning = ScientificLearningSystem()
+        with self.assertRaises(ValueError):
+            AutonomousExperimentSelector(learning, max_condition_count=0)
+        selector = AutonomousExperimentSelector(learning)
+        with self.assertRaises(ValueError):
+            selector.select(
+                environment_id="lab", candidate_states=({"x": "y"},),
+                actions=(), 
+            )
+        with self.assertRaises(ValueError):
+            selector.select(
+                environment_id="lab", candidate_states=({"x": "y"},),
+                actions=("activate",), max_experiments=0,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
