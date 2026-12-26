@@ -55,6 +55,11 @@ class ScientificEnvironmentAdapter(Protocol):
     def environment_id(self) -> str:
         """Stable identifier matching the learner's environment scope."""
 
+    def execute_trial(
+        self, state_before: dict[str, str], action: str
+    ) -> EnvironmentExperimentResult:
+        """Validate and execute one unpredicted bootstrap trial."""
+
     def execute_experiment(
         self, proposal: ExperimentProposal
     ) -> EnvironmentExperimentResult:
