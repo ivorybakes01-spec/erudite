@@ -137,6 +137,46 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         print(f"ACTUAL: {state['status']} / {state['history'][-1]['action']}.", flush=True)
         print("The failed guess is not rewritten as a deduction.", flush=True)
 
+    def test_exhaustive_zero_probability_is_recorded_as_a_deduction(self):
+        constraints = (
+            MinesweeperConstraint(
+                frozenset({(0, 0), (0, 1)}), 0, ((4, 0),)
+            ),
+        )
+        game = GameSession.create(5, 5, 1, seed=29, decision_mode="risk")
+        game.visible = [["?" for _ in range(5)] for _ in range(5)]
+        game.mines = {(4, 4)}
+        game.reasoner = FixedConstraintReasoner(constraints)
+
+        state = game.step()
+
+        self.assertEqual(state["history"][-1]["action"], "REVEAL")
+        self.assertIn("not a guess", state["history"][-1]["reason"])
+        self.assertNotEqual(state["visible"][0][0], "?")
+        print("\\nMW12 — Exhaustive 0% mine risk is a deduction", flush=True)
+        print("EXPECTED: reveal a cell safe in every satisfying assignment.", flush=True)
+        print(f"ACTUAL: {state['history'][-1]['action']} {state['history'][-1]['cell']}.", flush=True)
+
+    def test_exhaustive_100_percent_mine_risk_is_recorded_as_a_deduction(self):
+        constraints = (
+            MinesweeperConstraint(
+                frozenset({(0, 0), (0, 1)}), 2, ((4, 0),)
+            ),
+        )
+        game = GameSession.create(5, 5, 2, seed=31, decision_mode="risk")
+        game.visible = [["?" for _ in range(5)] for _ in range(5)]
+        game.mines = {(0, 0), (0, 1)}
+        game.reasoner = FixedConstraintReasoner(constraints)
+
+        state = game.step()
+
+        self.assertEqual(state["history"][-1]["action"], "FLAG")
+        self.assertIn("not a guess", state["history"][-1]["reason"])
+        self.assertEqual(state["visible"][0][0], "F")
+        print("\\nMW13 — Exhaustive 100% mine risk is a deduction", flush=True)
+        print("EXPECTED: flag a cell mined in every satisfying assignment.", flush=True)
+        print(f"ACTUAL: {state['history'][-1]['action']} {state['history'][-1]['cell']}.", flush=True)
+
     def test_equal_risk_cells_use_the_configured_coordinate_tie_break(self):
         constraints = (
             MinesweeperConstraint(
