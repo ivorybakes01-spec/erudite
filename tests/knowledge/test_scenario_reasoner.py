@@ -250,6 +250,42 @@ class ScenarioReasonerTests(unittest.TestCase):
         )
         self.assertEqual(len(record), 1)
 
+    def test_developer_interface_accepts_explicit_multiple_outcomes(self) -> None:
+        dev = DeveloperInterface()
+        dev.assert_cbit(
+            CBitInput("MIRA", "AT", "BANK"),
+            source="map:current-position",
+        )
+        model = ScenarioAction(
+            "cross_river",
+            (p("AT", "?PERSON", "BANK"),),
+            (
+                ScenarioOutcome(
+                    "reaches_other_bank",
+                    "explicit qualitative environment model",
+                    (p("AT", "?PERSON", "OTHER_BANK"),),
+                ),
+                ScenarioOutcome(
+                    "blocked",
+                    "explicit qualitative environment model",
+                    (p("BLOCKED", "?PERSON", "RIVER"),),
+                ),
+            ),
+        )
+
+        run = dev.simulate_scenarios(
+            action_models=(model,),
+            max_depth=1,
+        )
+
+        self.assertEqual(
+            {node.outcome for node in run.leaves},
+            {"reaches_other_bank", "blocked"},
+        )
+        self.assertEqual(len(run.leaves), 2)
+        self.assertTrue(all(node.outcome_basis for node in run.leaves))
+        self.assertFalse(hasattr(model.outcomes[0], "probability"))
+
     def test_action_schema_adapter_does_not_invent_failure_outcomes(self) -> None:
         action = ActionSchema(
             "open_gate",
