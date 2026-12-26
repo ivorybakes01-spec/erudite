@@ -135,7 +135,7 @@ class SymbolicActionOutcomeModelTests(unittest.TestCase):
             "toy", {"switch": "off", "cover": "open"}, "press",
             "conflicting trial", {placeholder.id: "no_change"},
         )
-        observation = learning.record_result(
+        evaluation = learning.record_result(
             proposal.id, "no_change", source="conflict",
             state_before={"switch": "off", "cover": "open"},
         )
@@ -144,7 +144,7 @@ class SymbolicActionOutcomeModelTests(unittest.TestCase):
         revised_hypothesis = learning.hypothesis(conditional.hypothesis_id)
         self.assertEqual(revised_hypothesis.status.value, "CHALLENGED")
         self.assertIn(
-            f"observation:{observation.id}",
+            f"observation:{evaluation.observation.id}",
             {item.evidence_id for item in revised_hypothesis.evidence
              if item.stance == "CHALLENGES"},
         )
