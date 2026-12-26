@@ -365,9 +365,15 @@ class CuriosityPolicy:
                     explanation = "Mining below the player can create a pit; defer it unless there is a specific reason."
                 elif direction in {"left", "right"} and kind in {"mine", "chop"}:
                     blocked_direction = f"move:{direction}" not in actions
-                    if blocked_direction and not already_tried:
-                        priority = 1
-                        explanation = f"Clear the {tile_type} obstacle {direction} to open an unexplored route."
+                    is_preferred_direction = direction == self.preferred_direction
+                    if blocked_direction and is_preferred_direction and not already_tried:
+                        # Preserve the current sweep: clear a mineable obstacle
+                        # ahead before reversing into an already explored column.
+                        priority = 0
+                        explanation = f"Clear the {tile_type} obstacle {direction} to continue the current unexplored frontier."
+                    elif blocked_direction and not already_tried:
+                        priority = 2
+                        explanation = f"Investigate the {tile_type} obstacle {direction} after checking the preferred exploration route."
                     elif already_tried:
                         priority = 4
                         explanation = f"This {kind} interaction with {tile_type} {direction} has already been tried."
