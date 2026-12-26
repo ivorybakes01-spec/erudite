@@ -62,8 +62,10 @@ actions. Remaining work includes:
    reveals.
 2. Better, testable symbolic abstractions for patterns that are not captured
    by bounded state-property conjunctions.
-3. An environment adapter that validates and executes a selected action and
-   returns only the resulting visible observation.
+3. More expressive, testable symbolic abstractions beyond bounded state
+   property conjunctions.
+4. A reusable adapter contract for validating and executing selected
+   experiments while exposing only visible evidence.
 
 Keeping those boundaries explicit prevents an experiment manager from
 pretending it has discovered a rule when a developer supplied that rule.
@@ -216,12 +218,22 @@ ledger and survive snapshots, but they do not automatically support any
 hypothesis. Candidate generators attach evidence only when they explicitly
 compare a pattern with those records.
 
-The cycle does not execute actions. The environment adapter must supply
-feasible candidate states and actions, enforce action legality and safety,
-execute a selected proposal, and return the visible outcome through
-`record_experiment_result`. The cycle never receives hidden environment
-state. This is the intended boundary for a later Minesweeper adapter: expose
-only the visible board and legal player actions, not the hidden mine layout.
+The cycle itself does not execute actions. The separate
+`ScientificEnvironmentAdapter` protocol defines the execution boundary:
+an adapter must validate that a proposal's environment, starting state, and
+action are legal and reachable before changing the environment. It then
+returns an `EnvironmentExperimentResult` containing the actual visible
+pre-action state, outcome, and source label.
+
+`ScientificExperimentRunner` checks that the proposal belongs to its
+learning cycle and adapter environment, verifies that the returned state
+matches the proposed starting state, and records the result through the
+cycle. The runner never receives the environment object, hidden state, or
+transition rules. The adapter remains responsible for safety and feasibility;
+the runner cannot independently verify that an adapter is honest or safe.
+
+This is the intended boundary for a later Minesweeper adapter: expose only
+the visible board and legal player actions, not the hidden mine layout.
 
 The end-to-end test uses a mock unfamiliar environment to exercise four
 unpredicted observations, competing candidate explanations, selection of a
@@ -252,9 +264,10 @@ actual observations and print the full evidence trail.
 `tests.knowledge.test_scientific_learning_environment` adds a small black-box
 benchmark with a visible-only adapter. The environment accepts a visible
 state and action, then returns an outcome. Its transition implementation is
-kept inside the environment fixture; the learning cycle receives only the
-state/action/outcome records and is never passed the environment object or a
-rule description.
+kept inside the environment fixture. The learner receives only visible
+state/action/outcome records; the adapter owns the environment and implements
+the execution protocol without passing the environment object or rule
+description to the learner.
 
 The training set varies two visible properties and repeats each condition.
 The benchmark then tests predictions on held-out states containing a switch
@@ -269,4 +282,7 @@ simple deterministic mechanism and a small, known set of visible properties.
 A stronger evaluation must add noisy outcomes, irrelevant and missing
 properties, changing environments, larger action spaces, and a genuinely
 interactive adapter whose legal actions and reachable states are not
-pre-scripted for the learner.
+pre-scripted for the learner. The adapter execution tests also verify that a
+selected proposal is executed and recorded through the runner, and that a
+result reporting the wrong starting state is rejected without evaluating the
+proposal.
