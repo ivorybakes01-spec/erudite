@@ -1,3 +1,8 @@
+from eru.knowledge.core.scientific_learning_cycle import (
+    ScientificLearningCycle,
+    ScientificCycleReport,
+)
+
 from eru.knowledge.core.autonomous_experiment_selector import (
     AutonomousExperimentSelector,
     ExperimentSelectionReport,
@@ -248,6 +253,8 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "ScientificLearningCycle",
+    "ScientificCycleReport",
     "AutonomousExperimentSelector",
     "ExperimentSelectionReport",
     "SelectedExperiment",
