@@ -8,9 +8,6 @@ from __future__ import annotations
 
 from typing import Mapping
 
-from eru.knowledge.core.interactive_scientific_exploration import (
-    InteractiveScientificEnvironmentAdapter,
-)
 from eru.knowledge.core.minesweeper_reasoner import MinesweeperReasoner
 from eru.knowledge.core.scientific_environment import EnvironmentExperimentResult
 
@@ -49,7 +46,7 @@ class MinesweeperEnvironmentAdapter:
         ):
             raise ValueError("mine coordinates must be inside the board")
         if any(
-            self._visible[row][col] not in "?"
+            self._visible[row][col] != "?"
             for row, col in self._mines
         ):
             raise ValueError("mines must begin hidden")
