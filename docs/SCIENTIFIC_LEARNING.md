@@ -448,3 +448,11 @@ does **not** demonstrate that the generic symbolic learner has independently
 discovered Minesweeper's rules: the optional Minesweeper policy uses a
 separately implemented constraint reasoner. That distinction is intentional
 and must remain visible in evaluation reports.
+
+The same contract is intended for Chess and other turn-based environments.
+A Chess adapter would expose the current visible position, legal moves (for
+example, UCI strings), terminal status, and the result of executing a move.
+A Chess policy/search module would choose among those legal moves. The
+interactive session, observation ledger, hypothesis lifecycle, and evidence
+handling would not need to be rewritten. Only the adapter and optional
+domain-specific policy/rule module would be added.
