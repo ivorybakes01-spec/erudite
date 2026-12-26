@@ -28,6 +28,12 @@ serializable independently.
 
 ## Current capabilities
 
+- Maintain explicit, separately labeled background reasoning foundations.
+- Generate provisional action/outcome hypotheses from repeated experiments
+  with exactly matching recorded starting states and actions.
+- Preserve contrary outcomes as challenging evidence; insufficiently repeated
+  outcomes are reported rather than treated as support.
+
 - Store provisional environment-model hypotheses in the existing
   `HypothesisRegistry`.
 - Propose an experiment with its starting observation, action, purpose, and
@@ -53,7 +59,7 @@ separate, inspectable components:
 
 1. An observation adapter that exposes only what the environment legitimately
    reveals.
-2. A symbolic hypothesis generator that combines background reasoning foundations with observed state/action/outcome patterns to propose competing candidate explanations.
+2. A more capable symbolic hypothesis generator that combines background foundations with observed state/action/outcome patterns to propose competing explanations and useful state abstractions.
 3. A prediction engine that applies a candidate model to a proposed experiment.
 4. An experiment selector that uses disagreement to seek discriminating tests.
 5. An environment adapter that executes the chosen action and returns the
