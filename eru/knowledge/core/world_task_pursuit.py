@@ -9,7 +9,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from eru.knowledge.core.world_task_cycle import WorldTaskCycle, WorldTaskCycleReport
-from eru.knowledge.core.world_task_evaluation import WorldTaskEvaluation
 from eru.knowledge.core.world_task_generation import (
     WorldTask,
     WorldTaskKind,
@@ -139,6 +138,9 @@ class WorldTaskPursuitPolicy:
             raise TypeError("report must be a WorldTaskCycleReport")
         if not isinstance(cycle, WorldTaskCycle):
             raise TypeError("cycle must be a WorldTaskCycle")
+
+        if cycle.latest_report is not report:
+            raise ValueError("pursuit decisions require the cycle's latest review report")
 
         ledger = {task.id: task for task in cycle.tasks()}
         decisions: list[WorldTaskDecision] = []
