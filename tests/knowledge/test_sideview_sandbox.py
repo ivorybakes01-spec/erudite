@@ -191,6 +191,21 @@ class SideViewSandboxTests(unittest.TestCase):
         selected = policy(state, ("place:right", "move:left"))
         self.assertEqual(selected, "move:left")
 
+    def test_curiosity_clears_obstacle_ahead_before_reversing(self):
+        policy = CuriosityPolicy()
+        policy.preferred_direction = "right"
+        policy.visited_columns.add(8)
+        policy.column_visits[8] = 1
+        state = {
+            "agent_position": "8,10",
+            "adjacent_right_type": "T",
+            "adjacent_left_type": EMPTY,
+        }
+        self.assertEqual(
+            policy(state, ("move:left", "mine:right")),
+            "mine:right",
+        )
+
     def test_curiosity_does_not_dig_below_player_when_a_route_is_open(self):
         policy = CuriosityPolicy()
         state = {
