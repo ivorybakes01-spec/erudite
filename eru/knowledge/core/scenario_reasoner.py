@@ -10,7 +10,14 @@ from dataclasses import dataclass
 from enum import Enum
 from itertools import count
 
-from eru.knowledge.core.planning import PlanningPattern
+from eru.knowledge.core.planning import ActionSchema, PlanningPattern
+from eru.knowledge.core.semantic_core import (
+    Polarity,
+    PropositionAssessment,
+    Quantification,
+    Scope,
+)
+from eru.knowledge.core.triple_reasoner import TripleReasoner
 
 
 class ScenarioChangeKind(str, Enum):
@@ -76,6 +83,48 @@ class ScenarioState:
     ) -> "ScenarioState":
         return cls(tuple(ScenarioFact.from_pattern(item) for item in patterns))
 
+    @classmethod
+    def from_reasoner(
+        cls,
+        reasoner: TripleReasoner,
+        *,
+        context: str | None = None,
+    ) -> "ScenarioState":
+        """Snapshot only directly supported, positive individual facts.
+
+        Context matching is exact: None means unscoped facts only. Observations,
+        hypotheses, challenged claims, inferred claims, quantified statements,
+        and non-positive propositions are not silently treated as world state.
+        """
+        core = reasoner.core
+        facts = []
+        for proposition in reasoner.triples():
+            if proposition.context != context:
+                continue
+            if (
+                proposition.polarity is not Polarity.POSITIVE
+                or proposition.scope is not Scope.INDIVIDUAL
+                or proposition.quantification is not Quantification.NONE
+                or core.assessment_for(proposition.id)
+                is not PropositionAssessment.SUPPORTED
+            ):
+                continue
+            arguments = []
+            for argument in proposition.arguments:
+                referent = core.resolve_referent(argument.referent)
+                label = getattr(referent, "label", None)
+                if not isinstance(label, str) or not label.strip():
+                    arguments = []
+                    break
+                arguments.append((argument.role, label))
+            if arguments and {"SUBJECT", "OBJECT"}.issubset(
+                {role for role, _ in arguments}
+            ):
+                facts.append(
+                    ScenarioFact(proposition.predicate, tuple(arguments))
+                )
+        return cls(tuple(facts))
+
     def contains(self, pattern: PlanningPattern) -> bool:
         if pattern.variables:
             raise ValueError("goal patterns must be fully grounded")
@@ -111,6 +160,27 @@ class ScenarioAction:
     name: str
     preconditions: tuple[PlanningPattern, ...]
     outcomes: tuple[ScenarioOutcome, ...]
+
+    @classmethod
+    def from_action_schema(cls, action: ActionSchema) -> "ScenarioAction":
+        """Adapt one registered deterministic planning action into a scenario action.
+
+        Exactly one declared-effects outcome is created. Failure modes and
+        probabilities are not invented; callers needing alternatives must supply
+        an explicit ScenarioAction with multiple ScenarioOutcome records.
+        """
+        return cls(
+            action.name,
+            action.preconditions,
+            (
+                ScenarioOutcome(
+                    "declared_effects",
+                    f"registered deterministic action schema: {action.name}",
+                    action.effects,
+                    action.delete_effects,
+                ),
+            ),
+        )
 
     def __post_init__(self) -> None:
         if not self.name.strip():
