@@ -99,7 +99,7 @@ class MinesweeperEnvironmentAdapter:
             self._lost = True
             outcome = "MINE_HIT"
         else:
-            self._visible[row][col] = str(self._adjacent_mines(row, col))
+            self._reveal_region(row, col)
             outcome = f"REVEALED:{self._visible[row][col]}"
         return EnvironmentExperimentResult(
             self.environment_id,
@@ -107,6 +107,30 @@ class MinesweeperEnvironmentAdapter:
             outcome,
             "minesweeper-visible-action-result",
         )
+
+    def _reveal_region(self, row: int, col: int) -> None:
+        """Reveal a safe cell and expand through connected zero cells."""
+        pending = [(row, col)]
+        visited: set[tuple[int, int]] = set()
+        while pending:
+            current_row, current_col = pending.pop()
+            cell = (current_row, current_col)
+            if cell in visited or not self._inside(*cell):
+                continue
+            visited.add(cell)
+            if self._visible[current_row][current_col] != "?":
+                continue
+            if cell in self._mines:
+                continue
+            clue = self._adjacent_mines(current_row, current_col)
+            self._visible[current_row][current_col] = str(clue)
+            if clue == 0:
+                pending.extend(
+                    (neighbor_row, neighbor_col)
+                    for neighbor_row in range(max(0, current_row - 1), min(self._height, current_row + 2))
+                    for neighbor_col in range(max(0, current_col - 1), min(self._width, current_col + 2))
+                    if (neighbor_row, neighbor_col) != cell
+                )
 
     def _inside(self, row: int, col: int) -> bool:
         return 0 <= row < self._height and 0 <= col < self._width
