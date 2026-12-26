@@ -35,6 +35,13 @@ from eru.knowledge.core.scientific_learning import (
     ScientificObservation,
 )
 
+from eru.knowledge.core.state_property_analyzer import (
+    StatePropertyAnalyzer,
+    StatePropertyAssessment,
+    StatePropertyProfile,
+    StatePropertyStatus,
+)
+
 from eru.knowledge.core.scenario_reasoner import (
     ScenarioAction,
     ScenarioChange,
@@ -251,6 +258,10 @@ __all__ = [
     "PredictionStance",
     "ScientificLearningSystem",
     "ScientificObservation",
+    "StatePropertyAnalyzer",
+    "StatePropertyAssessment",
+    "StatePropertyProfile",
+    "StatePropertyStatus",
     "ScenarioAction",
     "ScenarioChange",
     "ScenarioChangeKind",
