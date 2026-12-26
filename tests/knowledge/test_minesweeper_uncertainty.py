@@ -35,7 +35,7 @@ class MinesweeperRiskEstimatorTests(unittest.TestCase):
         board = ("F??", "???", "???")
         constraints = (
             MinesweeperConstraint(
-                frozenset({(0, 0), (0, 1), (1, 0)}), 2, ((2, 2),)
+                frozenset({(0, 0), (0, 1), (1, 0)}), 3, ((2, 2),)
             ),
         )
         result = MinesweeperRiskEstimator().estimate(board, constraints)
