@@ -53,6 +53,13 @@ class ObjectWorldEnvironmentTests(unittest.TestCase):
         world.execute_action("interact:lever")
         self.assertEqual(world.observe()["lamp_state"], "OFF")
 
+    def test_objects_occupy_their_cells_and_cannot_be_walked_through(self):
+        world = ObjectWorldAdapter()
+        self.assertNotIn("move:east", world.available_actions())
+        world.execute_action("move:south")
+        self.assertNotIn("move:east", world.available_actions())
+        self.assertNotIn("move:south", world.available_actions())
+
     def test_rejects_action_not_in_current_action_list(self):
         world = ObjectWorldAdapter()
         with self.assertRaisesRegex(ValueError, "not currently available"):
