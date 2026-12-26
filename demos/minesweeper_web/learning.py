@@ -150,7 +150,8 @@ class MinesweeperExperienceLearner:
                 candidate for candidate in matching
                 if candidate.outcome == "MINE_HIT"
             ]
-            if mine and not safe:
+            if mine:
+                # A matching mine pattern, including a conflict, is not safe to explore blindly.
                 learned_mine_actions.add(action)
             if safe and not mine:
                 best = max(
