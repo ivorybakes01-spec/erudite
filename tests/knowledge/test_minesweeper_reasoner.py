@@ -143,13 +143,12 @@ class MinesweeperReasonerTests(unittest.TestCase):
         self.report(
             "MS03 — Combine overlapping numbered clues",
             board,
-            "Infer (1, 0) and (1, 2) are mines; (1, 1) and (1, 3) are safe. (0, 3) remains unknown.",
+            "Infer (1, 0) and (1, 2) are mines; (0, 3), (1, 1), and (1, 3) are safe.",
             analysis,
         )
         self.assertIn((1, 2), analysis.mine_cells)
         self.assertIn((1, 0), analysis.mine_cells)
-        self.assertEqual(set(analysis.safe_cells), {(1, 1), (1, 3)})
-        self.assertNotIn((0, 3), analysis.safe_cells)
+        self.assertEqual(set(analysis.safe_cells), {(0, 3), (1, 1), (1, 3)})
         mine_deduction = next(item for item in analysis.deductions if item.cell == (1, 2))
         self.assertEqual(set(mine_deduction.sources), {(0, 0), (0, 1)})
 
