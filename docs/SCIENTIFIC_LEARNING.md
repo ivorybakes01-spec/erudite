@@ -95,6 +95,26 @@ arbitrary causal structures, discover hidden variables, or generalize safely
 to unseen state dimensions. The action-only plurality model is a competing
 candidate abstraction, not proof that state is irrelevant.
  
+## Observational state-property analysis
+
+`StatePropertyAnalyzer` compares the outcomes recorded for each value of
+each state property, scoped to one environment and action. It reports:
+
+- `DISCRIMINATING`: every pair of recorded property values has disjoint
+  observed outcome sets.
+- `PARTIALLY_DISCRIMINATING`: some value pairs have disjoint outcome sets,
+  while other pairs overlap.
+- `NOT_DISCRIMINATING`: all recorded value pairs have overlapping outcome
+  sets.
+- `INSUFFICIENT_VARIATION`: fewer than two distinct values were recorded.
+
+A missing property is represented explicitly as `None` / `<not recorded>`,
+rather than silently discarded. Each profile includes its trial count and
+observed outcomes. These labels describe the recorded sample only: they do not
+establish causation, prove irrelevance, or guarantee predictions for unseen
+states. In particular, `NOT_DISCRIMINATING` means only that the current trials
+do not separate outcomes by that property.
+
 ## Evidence and status
 
 Hypotheses remain provisional. Supporting observations can make a hypothesis
