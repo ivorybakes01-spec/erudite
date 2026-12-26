@@ -40,16 +40,31 @@ HTML_PATH = Path(__file__).with_name("index.html")
 
 
 class MinesweeperLabActionPolicy:
-    """Select a Minesweeper action; execution and observation stay in the generic session."""
+    """Select actions from visible state only; never receive the game or hidden layout."""
 
-    def __init__(self, game: GameSession) -> None:
-        self.game = game
+    def __init__(
+        self,
+        *,
+        decision_mode: str,
+        max_risk: float,
+        tie_breaker: str,
+        reasoner: MinesweeperReasoner,
+        risk_estimator: MinesweeperRiskEstimator,
+        lookahead_analyzer: MinesweeperLookahead,
+        guess_rng: random.Random,
+    ) -> None:
+        self.decision_mode = decision_mode
+        self.max_risk = max_risk
+        self.tie_breaker = tie_breaker
+        self.reasoner = reasoner
+        self.risk_estimator = risk_estimator
+        self.lookahead_analyzer = lookahead_analyzer
+        self.guess_rng = guess_rng
         self.last_decision: dict[str, Any] = {}
 
     def __call__(self, state: dict[str, str], legal_actions: tuple[str, ...]) -> str | None:
-        game = self.game
         rows = tuple(state["board"].split("|"))
-        analysis = game.reasoner.analyze(rows)
+        analysis = self.reasoner.analyze(rows)
         self.last_decision = {}
 
         if analysis.contradiction:
@@ -94,14 +109,14 @@ class MinesweeperLabActionPolicy:
                           for item in analysis.constraints for source in item.sources if cell in item.cells],
             )
 
-        if game.decision_mode == "deductions":
+        if self.decision_mode == "deductions":
             self.last_decision = {
                 "reason": "No safe square or mine is logically forced by the visible board. "
                           "Deductions-only mode is enabled, so Eru abstained rather than guessing."
             }
             return None
 
-        risk = game.risk_estimator.estimate(rows, analysis.constraints)
+        risk = self.risk_estimator.estimate(rows, analysis.constraints)
         if risk.contradiction:
             self.last_decision = {
                 "terminal_status": "error",
@@ -110,7 +125,7 @@ class MinesweeperLabActionPolicy:
             return None
 
         if risk.unsupported_reason or not risk.estimates:
-            if game.decision_mode == "lookahead":
+            if self.decision_mode == "lookahead":
                 self.last_decision = {
                     "reason": "Lookahead requires a supported visible-constraint model. "
                               + (risk.unsupported_reason or "No risk estimates are available.")
@@ -118,13 +133,13 @@ class MinesweeperLabActionPolicy:
                 }
                 return None
             hidden = [
-                (r, c) for r in range(game.height) for c in range(game.width)
+                (r, c) for r in range(len(rows)) for c in range(len(rows[0]))
                 if rows[r][c] == "?"
             ]
             if not hidden:
                 self.last_decision = {"reason": "No hidden cells remain."}
                 return None
-            cell = game.guess_rng.choice(hidden)
+            cell = self.guess_rng.choice(hidden)
             return choose(
                 cell, "reveal",
                 "No usable risk estimate was available. The GAME context permits an exploratory "
@@ -148,8 +163,8 @@ class MinesweeperLabActionPolicy:
                 "satisfying assignments of its local clue component.",
             )
 
-        if game.decision_mode == "lookahead":
-            lookahead = game.lookahead_analyzer.analyze(rows, analysis.constraints)
+        if self.decision_mode == "lookahead":
+            lookahead = self.lookahead_analyzer.analyze(rows, analysis.constraints)
             if lookahead.contradiction or not lookahead.candidates:
                 detail = lookahead.contradiction or (
                     lookahead.unsupported[0][1] if lookahead.unsupported
@@ -159,17 +174,17 @@ class MinesweeperLabActionPolicy:
                     "reason": "Eru could not complete a supported scenario analysis: " + detail
                 }
                 return None
-            eligible = [item for item in lookahead.candidates if item.mine_probability <= game.max_risk]
+            eligible = [item for item in lookahead.candidates if item.mine_probability <= self.max_risk]
             if not eligible:
                 self.last_decision = {
-                    "reason": f"Every lookahead candidate exceeds the configured {game.max_risk:.0%} maximum mine-risk threshold."
+                    "reason": f"Every lookahead candidate exceeds the configured {self.max_risk:.0%} maximum mine-risk threshold."
                 }
                 return None
             best_score = max(item.expected_followup_deductions for item in eligible)
             best = [item for item in eligible if abs(item.expected_followup_deductions - best_score) < 1e-12]
             lowest_risk = min(item.mine_probability for item in best)
             best = [item for item in best if abs(item.mine_probability - lowest_risk) < 1e-12]
-            if len(best) > 1 and game.tie_breaker == "abstain":
+            if len(best) > 1 and self.tie_breaker == "abstain":
                 self.last_decision = {
                     "reason": "Lookahead found tied candidates with equal expected follow-up deductions "
                               "and equal mine risk; tie policy is abstain."
@@ -207,8 +222,8 @@ class MinesweeperLabActionPolicy:
         decision = evaluate_uncertain_actions(
             actions,
             policy=UncertainDecisionPolicy(
-                maximum_loss_probability=game.max_risk,
-                tie_breaker=game.tie_breaker,
+                maximum_loss_probability=self.max_risk,
+                tie_breaker=self.tie_breaker,
             ),
         )
         if decision.selected is None:
@@ -314,7 +329,15 @@ class GameSession:
         game.adapter = MinesweeperEnvironmentAdapter(
             game.view(), game.mines, first_reveal_safe=False
         )
-        game.action_policy = MinesweeperLabActionPolicy(game)
+        game.action_policy = MinesweeperLabActionPolicy(
+            decision_mode=game.decision_mode,
+            max_risk=game.max_risk,
+            tie_breaker=game.tie_breaker,
+            reasoner=game.reasoner,
+            risk_estimator=game.risk_estimator,
+            lookahead_analyzer=game.lookahead_analyzer,
+            guess_rng=game.guess_rng,
+        )
         game.interactive_session = InteractiveScientificExplorationSession(
             game.learning_cycle,
             game.adapter,
