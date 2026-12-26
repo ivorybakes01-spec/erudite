@@ -150,138 +150,70 @@ class SymbolicActionOutcomeModeler:
         # suppressed when an already accepted smaller condition explains the
         # same outcome for the same observed values.
         for (environment, action), items in sorted(action_groups.items()):
-            property_names = sorted({
-                key for item in items for key, _ in item.state_before
-            })
-            accepted: list[tuple[tuple[str, ...], tuple[str, ...], str]] = []
-            for size in range(1, min(self.max_condition_count, len(property_names)) + 1):
-                for keys in combinations(property_names, size):
-                    signatures = {
-                        tuple(dict(item.state_before)[key] for key in keys)
-                        for item in items
-                        if all(key in dict(item.state_before) for key in keys)
-                    }
-                    for values in sorted(signatures):
-                        matched = [
-                            item for item in items
-                            if all(dict(item.state_before).get(key) == value
-                                   for key, value in zip(keys, values))
-                            and all(key in dict(item.state_before) for key in keys)
-                        ]
-                        if len(matched) < 2:
-                            continue
-                        outcomes = {item.outcome for item in matched}
-                        candidate_values = dict(zip(keys, values))
-                        condition = tuple(zip(keys, values))
-                        context = self._context(action, condition)
-
-                        # A previously proposed conditional model must receive
-                        # challenge evidence when later matching trials disagree.
-                        # Keep the outcome in the interpretation so alternatives
-                        # remain distinct hypotheses within the same condition.
-                        for observed_outcome in sorted(outcomes):
-                            statement_prefix = (
-                                f"When action {action!r} is performed with state "
-                                f"conditions {dict(condition)!r}, the observed outcome "
-                                f"is {observed_outcome!r}"
-                            )
-                            existing = next((
-                                h for h in self.learning.hypotheses.all()
-                                if h.target_kind == "ENVIRONMENT_MODEL"
-                                and h.target_id == environment
-                                and h.context == context
-                                and h.interpretation.startswith(statement_prefix)
-                            ), None)
-                            if existing is not None and existing.status not in {
-                                HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
-                            }:
-                                for item in matched:
-                                    self.learning.hypotheses.attach_evidence(
-                                        existing.id,
-                                        f"observation:{item.id}",
-                                        supports=item.outcome == observed_outcome,
-                                    )
-
-                        if len(outcomes) != 1:
-                            continue
-                        outcome = next(iter(outcomes))
-                        if any(
-                            len(old_keys) < len(keys)
-                            and old_outcome == outcome
-                            and all(candidate_values.get(key) == value
-                                    for key, value in zip(old_keys, old_values))
-                            for old_keys, old_values, old_outcome in accepted
-                        ):
-                            continue
-                        # This layer is for simplifications, not a duplicate
-                        # of an exact-state model.
-                        if all(len(dict(item.state_before)) == size for item in matched):
-                            continue
-                        accepted.append((keys, values, outcome))
-                        statement_prefix = (
-                            f"When action {action!r} is performed with state "
-                            f"conditions {dict(condition)!r}, the observed outcome "
-                            f"is {outcome!r}"
-                        )
-                        hypothesis = next((
-                            h for h in self.learning.hypotheses.all()
-                            if h.target_kind == "ENVIRONMENT_MODEL"
-                            and h.target_id == environment
-                            and h.context == context
-                            and h.interpretation.startswith(statement_prefix)
-                        ), None)
-                        if hypothesis is None:
-                            statement = statement_prefix + (
-                                f" across {len(matched)} matching trials."
-                            )
-                            hypothesis = self.learning.propose_hypothesis(
-                                environment, statement, context=context
-                            )
-                            for item in matched:
-                                self.learning.hypotheses.attach_evidence(
-                                    hypothesis.id,
-                                    f"observation:{item.id}",
-                                    supports=item.outcome == outcome,
-                                )
-                            hypothesis = self.learning.hypothesis(hypothesis.id)
-                        if hypothesis.status not in {
-                            HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
-                        }:
-                            models.append(ActionOutcomeModel(
-                                str(uuid4()), environment, action, condition,
-                                outcome, hypothesis.id, "MINIMAL_CONDITION",
-                            ))
-
-        for (environment, action), items in sorted(action_groups.items()):
             counts: dict[str, int] = {}
             for item in items:
                 counts[item.outcome] = counts.get(item.outcome, 0) + 1
             ordered = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
-            if len(ordered) < 2 or ordered[0][1] == ordered[1][1]:
-                continue
             states = {item.state_before for item in items}
-            if len(states) < 2:
-                continue
-            outcome, count = ordered[0]
             context = self._context(action, ())
-            statement = (
+
+            # Keep every previously proposed action-only outcome hypothesis
+            # synchronized with all new observations, even when the current
+            # sample is tied and therefore yields no plurality model.
+            for observed_outcome in sorted(counts):
+                statement_prefix = (
+                    f"Across recorded starting states in environment {environment!r}, "
+                    f"action {action!r} most often has observed outcome {observed_outcome!r}"
+                )
+                existing = next((
+                    h for h in self.learning.hypotheses.all()
+                    if h.target_kind == "ENVIRONMENT_MODEL"
+                    and h.target_id == environment
+                    and h.context == context
+                    and h.interpretation.startswith(statement_prefix)
+                ), None)
+                if existing is not None and existing.status not in {
+                    HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
+                }:
+                    for item in items:
+                        self.learning.hypotheses.attach_evidence(
+                            existing.id,
+                            f"observation:{item.id}",
+                            supports=item.outcome == observed_outcome,
+                        )
+
+            if len(ordered) < 2 or ordered[0][1] == ordered[1][1] or len(states) < 2:
+                continue
+
+            outcome, count = ordered[0]
+            statement_prefix = (
                 f"Across recorded starting states in environment {environment!r}, "
-                f"action {action!r} most often has observed outcome {outcome!r} "
-                f"({count} of {len(items)} trials)."
+                f"action {action!r} most often has observed outcome {outcome!r}"
             )
             hypothesis = next((
                 h for h in self.learning.hypotheses.all()
-                if h.target_kind == "ENVIRONMENT_MODEL" and h.target_id == environment
-                and h.context == context and h.interpretation == statement
+                if h.target_kind == "ENVIRONMENT_MODEL"
+                and h.target_id == environment
+                and h.context == context
+                and h.interpretation.startswith(statement_prefix)
             ), None)
             if hypothesis is None:
-                hypothesis = self.learning.propose_hypothesis(environment, statement, context=context)
+                statement = statement_prefix + (
+                    f" ({count} of {len(items)} trials)."
+                )
+                hypothesis = self.learning.propose_hypothesis(
+                    environment, statement, context=context
+                )
                 for item in items:
                     self.learning.hypotheses.attach_evidence(
-                        hypothesis.id, f"observation:{item.id}", supports=item.outcome == outcome
+                        hypothesis.id,
+                        f"observation:{item.id}",
+                        supports=item.outcome == outcome,
                     )
                 hypothesis = self.learning.hypothesis(hypothesis.id)
-            if hypothesis.status not in {HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED}:
+            if hypothesis.status not in {
+                HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
+            }:
                 models.append(ActionOutcomeModel(
                     str(uuid4()), environment, action, (), outcome,
                     hypothesis.id, "ACTION_ONLY_PLURALITY",
