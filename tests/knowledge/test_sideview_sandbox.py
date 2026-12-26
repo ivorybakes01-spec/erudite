@@ -4,6 +4,7 @@ import unittest
 
 from eru.knowledge.core.interactive_scientific_exploration import InteractiveScientificExplorationSession
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
+from demos.object_world_web.server import SandboxSession
 from eru.knowledge.core.sideview_sandbox_environment import (
     CuriosityPolicy, SideViewSandbox, STONE, EMPTY,
 )
@@ -67,6 +68,27 @@ class SideViewSandboxTests(unittest.TestCase):
             for observation, transition in zip(cycle.learning.observations(), world.history)
         ))
 
+
+
+    def test_player_mode_records_human_actions_for_eru_to_observe(self):
+        session = SandboxSession(seed=17)
+        session.set_mode("player")
+        x, y = session.world._agent_x, session.world._agent_y
+        session.world._tiles[y][x + 1] = STONE
+        state = session.player_action("mine:right")
+        observations = session.cycle.learning.observations()
+        self.assertEqual(len(observations), 1)
+        self.assertEqual(observations[0].action, "mine:right")
+        self.assertEqual(observations[0].outcome, "COLLECTED_STONE")
+        self.assertTrue(observations[0].source.startswith("human-player:"))
+        self.assertEqual(state["decisions"][-1]["actor"], "YOU")
+        self.assertEqual(state["inventory"]["stone"], 1)
+
+    def test_player_mode_cannot_accidentally_run_eru_policy(self):
+        session = SandboxSession(seed=17)
+        session.set_mode("player")
+        with self.assertRaisesRegex(ValueError, "switch to Eru curiosity mode"):
+            session.step()
 
     def test_curiosity_policy_visits_new_positions_instead_of_bouncing(self):
         world = SideViewSandbox(seed=41)
