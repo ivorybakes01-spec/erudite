@@ -1,4 +1,4 @@
-""""Evidence-backed representation of a particular observed world.
+"""Evidence-backed representation of a particular observed world.
 
 WorldModel is an adapter over SemanticCore, not a second truth database. It
 stores stable local entity handles and observation history while canonical
