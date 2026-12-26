@@ -3,7 +3,7 @@ import random
 import unittest
 
 from demos.minesweeper_web.learning import MinesweeperExperienceLearner
-from demos.minesweeper_web.server import MinesweeperLabActionPolicy
+from demos.minesweeper_web.server import GameSession, MinesweeperLabActionPolicy
 from eru.knowledge.core.minesweeper_lookahead import MinesweeperLookahead
 from eru.knowledge.core.minesweeper_uncertainty import MinesweeperRiskEstimator
 
@@ -41,6 +41,22 @@ class MinesweeperLearningModeTests(unittest.TestCase):
         self.assertIn(action, {"reveal:0:0", "reveal:0:1"})
         self.assertTrue(action.startswith("reveal:"))
         self.assertEqual(policy.last_decision["history_action"], "LEARNING_EXPLORATION")
+
+    def test_web_game_learn_mode_skips_solver_and_exposes_learning_summary(self):
+        game = GameSession.create(16, 16, 40, seed=123, decision_mode="learn")
+        game.action_policy.learning_memory = self.learner
+        game.action_policy.reasoner = ForbiddenReasoner()
+
+        state = game.step()
+
+        self.assertIsNone(state["analysis"])
+        self.assertEqual(state["decision_mode"], "learn")
+        self.assertEqual(state["learning"]["observations"], 1)
+        self.assertIn(
+            state["history"][-1]["action"],
+            {"LEARNING_EXPLORATION_REVEAL", "LEARNING_EXPLORATION_HIT",
+             "LEARNED_PREDICTION_REVEAL", "LEARNED_PREDICTION_HIT"},
+        )
 
     def test_repeated_visible_experience_generates_and_uses_a_provisional_pattern(self):
         self.learner.record_transition(self.state, self.action, "REVEALED:1")
