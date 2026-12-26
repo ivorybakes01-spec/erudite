@@ -54,7 +54,7 @@ class MinesweeperReasonerTests(unittest.TestCase):
         self.reasoner = MinesweeperReasoner()
 
     def report(self, name, board, expected, analysis, chosen=None, outcome=None):
-        print("\\n" + "=" * 76)
+        print("\n" + "=" * 76)
         print(f"MINESWEEPER SCENARIO: {name}")
         print("VISIBLE BOARD GIVEN TO ERU:")
         for row in board:
@@ -111,7 +111,7 @@ class MinesweeperReasonerTests(unittest.TestCase):
         print("FINAL BOARD:")
         for row in game.view():
             print(f"  {row}")
-        print("RESULT: WON without guessing.\\n", flush=True)
+        print("RESULT: WON without guessing.\n", flush=True)
 
     def test_plays_a_forced_mine_flag_and_wins(self):
         game = TinyMinesweeperGame(
@@ -135,7 +135,7 @@ class MinesweeperReasonerTests(unittest.TestCase):
         print("FINAL BOARD:")
         for row in game.view():
             print(f"  {row}")
-        print("RESULT: WON without guessing.\\n", flush=True)
+        print("RESULT: WON without guessing.\n", flush=True)
 
     def test_combines_overlapping_clues_using_subset_reasoning(self):
         board = ("121?", "????", "????", "????")
