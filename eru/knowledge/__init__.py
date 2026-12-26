@@ -118,7 +118,7 @@ from eru.knowledge.core.uncertain_decisions import (
     evaluate_uncertain_actions,
 )
 
-from eru.knowledge.core.minesweeper_reasoner import (
+from eru.knowledge.core.minesweeper_environment import (\n    MinesweeperEnvironmentAdapter,\n    MinesweeperReasoningPolicy,\n)\n\nfrom eru.knowledge.core.minesweeper_reasoner import (
     MinesweeperAnalysis,
     MinesweeperConstraint,
     MinesweeperDeduction,
@@ -343,7 +343,7 @@ __all__ = [
     "ScenarioRun",
     "ScenarioState",
     "ScenarioStatus",
-    "MineRiskEstimate",
+    "MinesweeperEnvironmentAdapter",\n    "MinesweeperReasoningPolicy",\n    "MineRiskEstimate",
     "MinesweeperRiskAnalysis",
     "MinesweeperRiskEstimator",
     "DecisionContext",
