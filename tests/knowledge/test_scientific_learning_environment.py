@@ -297,11 +297,11 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
             (3, 1, "CHALLENGED"),
         )
         print(
-            "\\nROBUST LEARNING REPORT RBL01\\n"
-            "GIVEN: Three matching outcomes and one noisy contrary outcome.\\n"
-            "EXPECTED: Preserve the repeated pattern and explicitly retain the exception.\\n"
-            "ACTUAL: 3 supporting trials, 1 challenging trial; status=CHALLENGED.\\n"
-            "BOUNDARY: The system records an inconsistency; it does not estimate noise probabilities.\\n"
+            "\nROBUST LEARNING REPORT RBL01\n"
+            "GIVEN: Three matching outcomes and one noisy contrary outcome.\n"
+            "EXPECTED: Preserve the repeated pattern and explicitly retain the exception.\n"
+            "ACTUAL: 3 supporting trials, 1 challenging trial; status=CHALLENGED.\n"
+            "BOUNDARY: The system records an inconsistency; it does not estimate noise probabilities.\n"
             "RESULT: PASS"
         )
 
@@ -338,11 +338,11 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
         self.assertNotIn("irrelevant", dict(smooth.condition))
         self.assertNotIn("sensor", dict(smooth.condition))
         print(
-            "\\nPARTIAL STATE LEARNING REPORT RBL02\\n"
-            "GIVEN: A stable relevant property, a constant irrelevant property, and a sometimes-missing sensor field.\\n"
-            "EXPECTED: Learn the surface pattern without requiring absent fields or adding irrelevant ones.\\n"
-            "ACTUAL: Both surface candidates used only surface and included all three matching trials.\\n"
-            "BOUNDARY: Missing fields are unknown; omission from a candidate is not proof of irrelevance.\\n"
+            "\nPARTIAL STATE LEARNING REPORT RBL02\n"
+            "GIVEN: A stable relevant property, a constant irrelevant property, and a sometimes-missing sensor field.\n"
+            "EXPECTED: Learn the surface pattern without requiring absent fields or adding irrelevant ones.\n"
+            "ACTUAL: Both surface candidates used only surface and included all three matching trials.\n"
+            "BOUNDARY: Missing fields are unknown; omission from a candidate is not proof of irrelevance.\n"
             "RESULT: PASS"
         )
 
@@ -396,11 +396,11 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
         self.assertEqual(candidates["resonant"].hypothesis.status.value, "CHALLENGED")
         self.assertEqual(candidates["silent"].hypothesis.status.value, "CHALLENGED")
         print(
-            "\\nENVIRONMENT CHANGE REPORT RBL03\\n"
-            "GIVEN: The same visible condition first yields resonant, then silent.\\n"
-            "EXPECTED: Preserve both patterns and challenge the earlier explanation.\\n"
-            "ACTUAL: Both candidates remain visible with 2 supporting and 2 challenging trials.\\n"
-            "BOUNDARY: The learner detects inconsistency; it does not yet infer when or why drift occurred.\\n"
+            "\nENVIRONMENT CHANGE REPORT RBL03\n"
+            "GIVEN: The same visible condition first yields resonant, then silent.\n"
+            "EXPECTED: Preserve both patterns and challenge the earlier explanation.\n"
+            "ACTUAL: Both candidates remain visible with 2 supporting and 2 challenging trials.\n"
+            "BOUNDARY: The learner detects inconsistency; it does not yet infer when or why drift occurred.\n"
             "RESULT: PASS"
         )
 
