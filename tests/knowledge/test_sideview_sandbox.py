@@ -6,7 +6,7 @@ from eru.knowledge.core.interactive_scientific_exploration import InteractiveSci
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
 from demos.object_world_web.server import SandboxSession
 from eru.knowledge.core.sideview_sandbox_environment import (
-    CuriosityPolicy, SideViewSandbox, STONE, EMPTY,
+    CuriosityPolicy, SideViewSandbox, STONE, DIRT, EMPTY,
 )
 
 
