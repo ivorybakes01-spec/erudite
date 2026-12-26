@@ -116,6 +116,15 @@ a hypothesis to test, and unmatched required conditions still return
 candidate, the new observations are attached as challenging evidence to that
 hypothesis; the model is no longer silently treated as consistently supported.
 
+The same ongoing evidence synchronization applies to exact-state and
+action-only plurality candidates. Exact-state hypotheses are challenged only
+by conflicting outcomes under the same recorded starting state and action;
+different starting states do not by themselves falsify an exact-state model.
+Action-only hypotheses receive support or challenge evidence from the complete
+recorded action sample, including new observations that change a plurality or
+turn it into a tie. Challenged models remain provisional candidates and are
+never promoted to established truth by this process.
+
 The modeler can search larger conjunctions by setting
 `max_condition_count`. The default stays small to keep the search inspectable
 and computationally bounded by the chosen condition size.
