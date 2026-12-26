@@ -8,6 +8,7 @@ estimates are calibrated probabilities.
 """
 import unittest
 
+from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.uncertain_decisions import (
     DecisionOutcome,
     UncertainAction,
@@ -146,8 +147,24 @@ class UncertainDecisionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "estimate basis"):
             UncertainAction("no-basis", (DecisionOutcome("ok", 1, 1),), "")
         print("EXPECTED: invalid estimates are rejected, never silently normalized.")
-        print("RESULT: assertions pending test runner.", flush=True)
+        print("RESULT: invalid models rejected as expected.\\n", flush=True)
 
+    def test_developer_interface_exposes_decision_without_mutating_knowledge(self):
+        interface = DeveloperInterface()
+        before = interface.workspace.reasoner.core.propositions()
+        actions = (
+            self.action("take-chance", [("success", 0.8, 2), ("failure", 0.2, -1)]),
+            self.action("wait", [("no-change", 1.0, 0)]),
+        )
+
+        result = interface.decide_under_uncertainty(actions)
+
+        self.assertEqual(result.selected_action, "take-chance")
+        self.assertEqual(interface.workspace.reasoner.core.propositions(), before)
+        print("\\nU08 — Developer interface exposes uncertain choice", flush=True)
+        print("GIVEN: two actions with explicit estimated outcomes.", flush=True)
+        print(f"EXPECTED: take-chance; ACTUAL: {result.selected_action}.", flush=True)
+        print("KNOWLEDGE STATE: unchanged; choice was not asserted as fact.", flush=True)
     def test_rejects_duplicate_action_ids(self):
         actions = (
             self.action("same", [("ok", 1, 1)]),
