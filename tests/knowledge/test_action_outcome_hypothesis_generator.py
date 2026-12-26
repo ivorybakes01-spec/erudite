@@ -49,7 +49,7 @@ class ActionOutcomeHypothesisGeneratorTests(unittest.TestCase):
         light_pattern = next(item for item in report.patterns if item.observed_outcome == "light_on")
         self.assertEqual(len(light_pattern.challenging_observation_ids), 1)
         self.assertEqual(light_pattern.hypothesis.status, HypothesisStatus.CHALLENGED)
-        self.assertTrue(any(item.observed_outcome == "no_change" for item in report.excluded_groups))
+        self.assertTrue(any(item.outcome == "no_change" for item in report.excluded_groups))
 
         print("\nACTION OUTCOME HYPOTHESIS REPORT AH01")
         print("GIVEN: The same starting state (switch=off) and action (press) were")
