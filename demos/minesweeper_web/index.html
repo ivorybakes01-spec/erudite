@@ -96,9 +96,9 @@ function render(){
 function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 async function refresh(){state=await (await fetch("/api/state")).json();render()}
 async function newGame(){stop();try{state=await post("/api/new",config());render();setStatus("New board generated. Eru sees only the revealed start square.",true)}catch(e){setStatus(e.message)}}
-async function oneStep(){if(busy||!state||state.status!=="playing")return;busy=true;try{state=await post("/api/step");render();if(state.status!=="playing")stop()}catch(e){setStatus(e.message)}finally{busy=false}}
+async function oneStep(){if(busy||!state||state.status!=="playing")return;busy=true;try{state=await post("/api/step");render();if(state.status!=="playing"){stop();setStatus(state.status==="won"?"Eru cleared the board.":state.status==="stalled"?"Eru stopped rather than guessing.":"Game stopped: "+state.status)}}catch(e){setStatus(e.message)}finally{busy=false}}
 function stop(){if(timer){clearInterval(timer);timer=null}if($("pause"))$("pause").disabled=true}
-function play(){if(!state||state.status!=="playing")return;stop();const delay=+$("speed").value;timer=setInterval(async()=>{if(busy)return;await oneStep();if($("mode").value==="explain")stop()},delay);$("pause").disabled=false}
+function play(){if(!state||state.status!=="playing")return;stop();if($("mode").value==="step"){oneStep();return}const delay=+$("speed").value;timer=setInterval(async()=>{if(busy)return;await oneStep();if($("mode").value==="explain")stop()},delay);$("pause").disabled=false}
 $("newGame").onclick=newGame;$("reset").onclick=async()=>{stop();try{state=await post("/api/reset");render();setStatus("Same board regenerated with the same settings.",true)}catch(e){setStatus(e.message)}};
 $("step").onclick=oneStep;$("play").onclick=play;$("pause").onclick=stop;
 ["showSafe","showMines","showConstraints"].forEach(id=>$(id).addEventListener("change",render));
