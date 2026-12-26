@@ -221,7 +221,7 @@ class SideViewSandbox:
             removed_id = self._object_ids[ty][tx]
             self._tiles[ty][tx] = EMPTY
             self._object_ids[ty][tx] = None
-            outcome = f"COLLECTED_{resource.upper()}:{removed_id or 'UNKNOWN_ID'}"
+            outcome = f"COLLECTED_{resource.upper()}"
         elif action.startswith("place:"):
             direction = action.split(":", 1)[1]
             dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}[direction]
@@ -233,9 +233,11 @@ class SideViewSandbox:
             self._tiles[ty][tx] = {"dirt": DIRT, "stone": STONE, "wood": WOOD}[resource]
             placed_id = self._new_object_id()
             self._object_ids[ty][tx] = placed_id
-            outcome = f"PLACED_{resource.upper()}:{placed_id}"
-        # Resolve unsupported positions after terrain changes and movement.
-        self._apply_gravity()
+            outcome = f"PLACED_{resource.upper()}"
+        # Resolve falling after digging away support or stepping off a ledge.
+        # A jump is an upward impulse; do not cancel it in the same transition.
+        if action != "jump":
+            self._apply_gravity()
         self._steps += 1
         self._mark_visible()
         after = dict(self.observe())
