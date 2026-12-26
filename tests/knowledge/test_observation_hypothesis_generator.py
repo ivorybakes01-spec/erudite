@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import unittest
+
+from eru.knowledge.core.scientific_learning import ScientificLearningSystem
+from eru.knowledge.core.observation_hypothesis_generator import (
+    ObservationHypothesisGenerator,
+)
+
+
+class ObservationHypothesisGeneratorTests(unittest.TestCase):
+    def _record(self, learning, state, outcome, label, *, environment="lab", action="activate"):
+        placeholder = learning.propose_hypothesis(environment, f"record {label}")
+        proposal = learning.propose_experiment(
+            environment, state, action, f"trial {label}", {placeholder.id: outcome}
+        )
+        learning.record_result(
+            proposal.id, outcome, source=label, state_before=state
+        )
+
+    def _report(self, name, expected, actual):
+        passed = expected == actual
+        print(
+            f"\nSCIENTIFIC HYPOTHESIS TEST: {name}\n"
+            f"  Expected: {expected}\n"
+            f"  Actual:   {actual}\n"
+            f"  Result:   {'PASS' if passed else 'FAIL'}"
+        )
+        self.assertEqual(actual, expected)
+
+    def test_generates_multiple_outcome_candidates_and_challenge_evidence(self):
+        learning = ScientificLearningSystem()
+        for label, outcome in (
+            ("a1", "warm"), ("a2", "warm"), ("a3", "warm"),
+            ("a4", "cold"), ("a5", "cold"),
+        ):
+            self._record(learning, {"dial": "high", "room": "north"}, outcome, label)
+
+        report = ObservationHypothesisGenerator(learning).generate(
+            environment_id="lab", action="activate"
+        )
+        high_dial = [
+            item for item in report.candidates
+            if dict(item.condition) == {"dial": "high"}
+        ]
+        actual = sorted(
+            (item.outcome, item.support_count, item.challenge_count,
+             item.hypothesis.status.value)
+            for item in high_dial
+        )
+        expected = [
+            ("cold", 2, 3, "CHALLENGED"),
+            ("warm", 3, 2, "CHALLENGED"),
+        ]
+        self._report("conflicting observations retain competing explanations",
+                     expected, actual)
+
+    def test_discovers_compact_condition_and_omits_irrelevant_property(self):
+        learning = ScientificLearningSystem()
+        trials = (
+            ({"cover": "open", "lamp": "old"}, "glow"),
+            ({"cover": "open", "lamp": "new"}, "glow"),
+            ({"cover": "closed", "lamp": "old"}, "dark"),
+            ({"cover": "closed", "lamp": "new"}, "dark"),
+        )
+        for index, (state, outcome) in enumerate(trials):
+            self._record(learning, state, outcome, f"compact-{index}")
+
+        report = ObservationHypothesisGenerator(learning).generate(
+            environment_id="lab", action="activate"
+        )
+        actual = sorted(
+            (dict(item.condition), item.outcome)
+            for item in report.candidates
+            if len(item.condition) == 1
+        )
+        expected = [
+            ({"cover": "closed"}, "dark"),
+            ({"cover": "open"}, "glow"),
+        ]
+        self._report("minimal conditions are found from recorded variation",
+                     expected, actual)
+
+    def test_insufficient_repetitions_are_excluded(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"mode": "x"}, "one", "single")
+        report = ObservationHypothesisGenerator(learning).generate(
+            environment_id="lab", action="activate"
+        )
+        actual = (report.generated_count, len(report.excluded))
+        self._report("one observation is not enough to propose a pattern",
+                     (0, 0), actual)
+
+    def test_isolates_environment_and_action(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"mode": "x"}, "red", "a")
+        self._record(learning, {"mode": "x"}, "red", "b")
+        self._record(learning, {"mode": "x"}, "blue", "other-action", action="wait")
+        self._record(learning, {"mode": "x"}, "green", "other-env", environment="elsewhere")
+        report = ObservationHypothesisGenerator(learning).generate(
+            environment_id="lab", action="activate"
+        )
+        actual = (report.observations_considered,
+                  sorted(item.outcome for item in report.candidates))
+        self._report("only requested environment and action are analyzed",
+                     (2, ["red"]), actual)
+
+    def test_repeated_generation_reuses_hypothesis_and_evidence(self):
+        learning = ScientificLearningSystem()
+        self._record(learning, {"mode": "x"}, "red", "a")
+        self._record(learning, {"mode": "x"}, "red", "b")
+        generator = ObservationHypothesisGenerator(learning)
+        first = generator.generate(environment_id="lab", action="activate")
+        second = generator.generate(environment_id="lab", action="activate")
+        actual = (
+            len(learning.hypotheses.all()),
+            first.candidates[0].hypothesis.id == second.candidates[0].hypothesis.id,
+            len(second.candidates[0].hypothesis.evidence),
+        )
+        self._report("generation is idempotent and does not duplicate evidence",
+                     (3, True, 2), actual)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
