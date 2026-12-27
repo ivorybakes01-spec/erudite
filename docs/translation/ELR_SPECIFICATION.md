@@ -658,3 +658,16 @@ An ELR interpretation may include an optional `analysis_coverage[]` inventory. E
 A missing coverage record must never be interpreted as proof that a dimension is absent, unsupported, or available. `NOT_PROVIDED` means the producing analysis path explicitly declares that it did not supply that dimension. `PARTIAL` means only a documented subset is supplied. Raw analyzer material may remain preserved in namespaced extensions even when normalized coverage is partial.
 
 The formatter's accounting report must inventory these declarations and distinguish them from extracted ELR records. This allows Eru to report both what the analyzer found and what its current analysis path could not provide without inventing negative linguistic facts.
+
+
+### Decision 46 — Preserve underspecified operator and quantifier structure
+
+The ACE/ERG adapter preserves grounded MRS qeq constraints beyond the top handle when the high handle is owned by an explicit scopal argument and the low handle identifies exactly one predicate label. The normalized relationship retains the source predicate (or clause top), source argument position, high/low handles, operator classification, and an explicit statement that the relationship is only an underspecified handle constraint.
+
+Quantifier predications with explicit ARG0, RSTR, and BODY arguments also produce `quantifier_bindings[]` records. These identify the quantifier predication, its bound MRS variable, and every non-quantifier predication sharing that variable. This is an analyzer-grounded variable binding, not an interpretation of the quantifier's lexical meaning and not a complete scope reading. The adapter does not choose among scope trees licensed by MRS underspecification.
+
+Recognized negation and a deliberately narrow, reviewed set of modal operators receive typed `NEGATION_SCOPE` and `MODALITY_SCOPE` links when their scopal argument is grounded by one qeq target. Other scopal arguments remain typed as unclassified scope links or solely in the raw MRS extension. Missing or ambiguous targets are not guessed.
+
+When the MRS index variable explicitly supplies `SF=ques`, the clause receives an interrogative structure with `question_type=UNKNOWN`, direct-clause scope, and the observed sentence force. The adapter does not infer YES_NO or WH from surface plausibility. The current CBit formatter continues to reject interrogative, negation, and modality structures rather than turning them into positive declarative CBit drafts.
+
+Tense, progressive aspect, perfect aspect, sentence force, and mood remain attached to their MRS event variable as features. The formatter continues to map only its explicitly supported tense subset; positive progressive/perfect aspect and non-default sentence force or mood remain review conditions. This decision expands linguistic preservation, not Reasoning's CBit input contract.
