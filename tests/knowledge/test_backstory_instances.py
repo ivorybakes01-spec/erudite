@@ -169,11 +169,17 @@ class SharedCurriculumTests(unittest.TestCase):
             [item.proposition.predicate for item in ai_records],
             [item.proposition.predicate for item in human_records],
         )
-        self.assertTrue(
-            all(
-                left.proposition.id != right.proposition.id
-                for left, right in zip(ai_records, human_records)
-            )
+        self.assertIsNot(
+            ai.interface.workspace.reasoner.core,
+            human.interface.workspace.reasoner.core,
+        )
+        self.assertEqual(
+            {item.proposition.context for item in ai_records},
+            {ai.instance_id},
+        )
+        self.assertEqual(
+            {item.proposition.context for item in human_records},
+            {human.instance_id},
         )
         ai.interface.assert_cbit(
             CBitInput("EARTH", "EXPERIMENTAL_ONLY", "TRUE"),
