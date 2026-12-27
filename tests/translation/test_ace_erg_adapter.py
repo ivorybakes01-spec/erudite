@@ -601,7 +601,7 @@ class ACEERGAdapterTests(unittest.TestCase):
         sentence, _ = adapt_mrs_alternatives(
             sentence_id="s-modal",
             source_text="It probably rains.",
-            sentence_span=SourceSpan(0, 19),
+            sentence_span=SourceSpan(0, len("It probably rains.")),
             alternatives=[mrs],
         )
         interpretation = sentence["interpretations"][0]
