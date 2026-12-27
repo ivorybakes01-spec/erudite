@@ -1,3 +1,14 @@
+from eru.knowledge.core.action_evaluation import (
+    ActionEvaluation,
+    ActionEvaluator,
+    AssessmentBasis,
+    AssessmentDirection,
+    AssessmentMagnitude,
+    ConfidenceLevel,
+    DimensionAssessment,
+    EvaluationDimension,
+)
+
 from eru.knowledge.core.world_context import (
     ActionActor,
     AttributionKind,
@@ -305,6 +316,14 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "ActionEvaluation",
+    "ActionEvaluator",
+    "AssessmentBasis",
+    "AssessmentDirection",
+    "AssessmentMagnitude",
+    "ConfidenceLevel",
+    "DimensionAssessment",
+    "EvaluationDimension",
     "ActionActor",
     "AttributionKind",
     "ChangeAttribution",
