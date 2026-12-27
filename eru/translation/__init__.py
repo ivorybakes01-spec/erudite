@@ -6,6 +6,7 @@ from .ace_erg_adapter import (
     adapt_mrs_alternatives,
 )
 from .elr_to_cbit import (
+    FormattedRelationship,
     FormattingIssue,
     InterpretationFormatting,
     format_interpretation,
@@ -17,6 +18,7 @@ from .english_to_cbit import CBit, make_draft_cbit
 __all__ = [
     "AnalyzerAlternative",
     "DEFAULT_ERG_ARGUMENT_ROLE_MAPPINGS",
+    "FormattedRelationship",
     "FormattingIssue",
     "InterpretationFormatting",
     "CBit",
