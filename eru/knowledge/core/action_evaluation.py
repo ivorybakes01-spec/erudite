@@ -184,7 +184,29 @@ class ActionOutcomeComparison:
     predicted_evaluation_id: str
     observed_evaluation_id: str
     dimensions: tuple[DimensionOutcomeComparison, ...]
+    goal_id: str | None = None
 
+    def __post_init__(self) -> None:
+        for name in (
+            "action_id",
+            "environment_id",
+            "predicted_evaluation_id",
+            "observed_evaluation_id",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be non-empty")
+        if self.goal_id is not None and (
+            not isinstance(self.goal_id, str) or not self.goal_id.strip()
+        ):
+            raise ValueError("goal_id must be non-empty when supplied")
+        items = tuple(self.dimensions)
+        if any(not isinstance(item, DimensionOutcomeComparison) for item in items):
+            raise TypeError("dimensions must contain DimensionOutcomeComparison records")
+        dimension_ids = [item.dimension for item in items]
+        if len(dimension_ids) != len(set(dimension_ids)):
+            raise ValueError("each dimension may be compared only once")
+        object.__setattr__(self, "dimensions", items)
 
 
 class ActionEvaluator:
@@ -269,4 +291,5 @@ class ActionEvaluator:
             predicted_evaluation_id=predicted.id,
             observed_evaluation_id=observed.id,
             dimensions=tuple(comparisons),
+            goal_id=predicted.goal_id,
         )
