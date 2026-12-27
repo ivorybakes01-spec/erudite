@@ -129,3 +129,33 @@ For a controlled comparison, create fresh instances, apply the same version
 in the same order, and do not selectively add later information to only one
 instance. Record any later curriculum version as a separate experimental
 condition rather than silently modifying v1.
+
+
+## Context-scoped natural-language questions
+
+Natural-language question evaluation can be explicitly scoped to one instance.
+This is required for curriculum claims because they retain the receiving
+instance's context. Omitting the context preserves the legacy behavior of
+searching only unscoped propositions; it does not silently search every
+instance.
+
+```python
+from eru.runtime.natural_questions import answer_natural_question
+
+answer = answer_natural_question(
+    ai_eru.interface,
+    "What is number?",
+    context=ai_eru.instance_id,
+)
+```
+
+The context is inherited by compound-question subqueries and every underlying
+proposition lookup. A context query returns only propositions whose context
+exactly matches the requested instance ID. Passing `context=None` explicitly
+selects only unscoped propositions.
+
+This enables direct retrieval and joined-question tests without making
+instance-scoped curriculum knowledge global. It does not add inference rules:
+a returned record is evidence for a stored claim, not a newly deduced fact.
+Unknown controls should remain unknown, and any future deductive answer must
+include a separate rule-based derivation trace.
