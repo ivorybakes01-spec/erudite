@@ -25,6 +25,15 @@ from eru.knowledge.core.abduction import (
     abduce_supported_proposition,
 )
 from eru.knowledge.core.induction import InductiveCandidate, induce_supported_patterns
+from eru.knowledge.core.relationship_pattern_discoverer import (
+    RelationshipPattern,
+    RelationshipPatternDiscovery,
+    RelationshipPatternDiscoverer,
+)
+from eru.knowledge.core.relationship_pattern_validator import (
+    RelationshipPatternValidation,
+    RelationshipPatternValidator,
+)
 from eru.knowledge.core.planning import (
     ActionSchema,
     PlanResult,
@@ -882,6 +891,39 @@ class DeveloperInterface:
             predicate=predicate,
             min_examples=min_examples,
         )
+
+    def discover_relationship_patterns(
+        self,
+        *,
+        minimum_examples: int = 2,
+    ) -> RelationshipPatternDiscovery:
+        """Discover evidence-backed property associations as provisional hypotheses."""
+        return RelationshipPatternDiscoverer(
+            self.workspace.reasoner.core,
+            self.workspace.hypotheses,
+            minimum_examples=minimum_examples,
+        ).discover()
+
+    def validate_relationship_pattern(
+        self,
+        pattern: RelationshipPattern,
+        validation_subject_ids: Iterable[ConceptId | str],
+    ) -> RelationshipPatternValidation:
+        """Validate a discovered association on caller-selected held-out concepts."""
+        return RelationshipPatternValidator(
+            self.workspace.reasoner.core,
+            self.workspace.hypotheses,
+        ).validate(pattern, validation_subject_ids)
+
+    def search_relationship_counterexamples(
+        self,
+        pattern: RelationshipPattern,
+    ) -> RelationshipPatternValidation:
+        """Search all currently known non-discovery concepts for counterexamples."""
+        return RelationshipPatternValidator(
+            self.workspace.reasoner.core,
+            self.workspace.hypotheses,
+        ).search_counterexamples(pattern)
 
     def register_action(self, action: ActionSchema) -> None:
         """Register an explicit action schema for hypothetical planning only."""
