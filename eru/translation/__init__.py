@@ -9,6 +9,7 @@ from .elr_to_cbit import (
     FormattingIssue,
     InterpretationFormatting,
     format_interpretation,
+    format_sentence,
 )
 from .elr import ELRDocument, SourceSpan, ValidationIssue, validate_document
 from .english_to_cbit import CBit, make_draft_cbit
@@ -24,6 +25,7 @@ __all__ = [
     "ValidationIssue",
     "adapt_mrs_alternatives",
     "format_interpretation",
+    "format_sentence",
     "make_draft_cbit",
     "validate_document",
 ]
