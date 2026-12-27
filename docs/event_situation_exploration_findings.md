@@ -53,7 +53,10 @@ claim. Evidence attaches to that proposition, not directly to the event.
 The CBit tuple conversation parser currently builds proposition-shaped CBit
 inputs; it does not provide an event-frame construction syntax. Event creation
 is available through the semantic core, rather than the ordinary CBit tuple
-surface or the `DeveloperInterface` CBit methods.
+surface or the `DeveloperInterface` CBit methods. The lower-level
+`TripleReasoner` can accept an Event as a triple endpoint, inspect that typed
+event referent, and retain it in an explanation trace. This is referent
+inspection, not event-specific inference.
 
 ### Event relationships
 
@@ -114,6 +117,7 @@ implementation. It does not prove that the system has general event reasoning.
 | Event time | Can be described by propositions | No intrinsic timestamp, interval, duration, or temporal normalization |
 | Event location | Can be described by propositions; spatial records exist | No unified event-location contract |
 | Event relationships | Can be represented as propositions | No general temporal/causal interpretation established here |
+| Reasoner integration | TripleReasoner can inspect Event referents and retain them in traces | No event-specific inference or event-frame query API established here |
 | Object property change | Proposition/evidence records can describe different states | No generic before/after state-transition model for all properties |
 | Quantity change | Dedicated evidence-linked observation and acquisition path | Specialized to quantity; not a general situation model |
 | Conversation surface | CBit parser and query support propositions | No ordinary tuple syntax or interface method for constructing event frames |
