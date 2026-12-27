@@ -59,7 +59,7 @@ class AdversarialReasoningTests(unittest.TestCase):
         self.assertNotIn("CBIT", turn.english)
         self.assertNotIn("PropositionId", turn.english)
 
-    def test_einstein_false_premise_is_not_confirmed_without_refuting_evidence(self) -> None:
+    def test_einstein_open_slot_returns_recorded_reason_instead_of_assuming_premise(self) -> None:
         self.assert_cbit_evidence_recorded(
             "(EINSTEIN RECEIVED_NOBEL_FOR PHOTOELECTRIC_EFFECT)"
         )
