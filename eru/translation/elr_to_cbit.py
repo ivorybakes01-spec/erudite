@@ -1176,10 +1176,6 @@ def _build_formatting_accounting(
                     feature_issues.append(issue.code)
                 elif issue.code == "UNSUPPORTED_MOOD" and feature_name == "MOOD":
                     feature_issues.append(issue.code)
-                elif issue.code == "UNSUPPORTED_SENTENCE_FORCE" and feature_name == "SF":
-                    feature_issues.append(issue.code)
-                elif issue.code == "UNSUPPORTED_MOOD" and feature_name == "MOOD":
-                    feature_issues.append(issue.code)
             if feature_issues:
                 issue_codes = tuple(dict.fromkeys(feature_issues))
                 issue_disposition = "UNSUPPORTED"
