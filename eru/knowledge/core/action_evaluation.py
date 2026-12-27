@@ -222,10 +222,16 @@ class ActionEvaluator:
             raise ValueError("evaluations must refer to the same environment")
         if predicted.goal_id != observed.goal_id:
             raise ValueError("evaluations must refer to the same goal context")
-        if any(item.basis is not AssessmentBasis.PREDICTED for item in predicted.assessments):
-            raise ValueError("predicted evaluation must contain only PREDICTED assessments")
-        if any(item.basis is not AssessmentBasis.OBSERVED for item in observed.assessments):
-            raise ValueError("observed evaluation must contain only OBSERVED assessments")
+        if any(
+            item.basis not in (AssessmentBasis.PREDICTED, AssessmentBasis.UNKNOWN)
+            for item in predicted.assessments
+        ):
+            raise ValueError("predicted evaluation must contain PREDICTED or UNKNOWN assessments")
+        if any(
+            item.basis not in (AssessmentBasis.OBSERVED, AssessmentBasis.UNKNOWN)
+            for item in observed.assessments
+        ):
+            raise ValueError("observed evaluation must contain OBSERVED or UNKNOWN assessments")
 
         predicted_by_dimension = {item.dimension: item for item in predicted.assessments}
         observed_by_dimension = {item.dimension: item for item in observed.assessments}
@@ -240,7 +246,9 @@ class ActionEvaluator:
             elif actual is None:
                 status = OutcomeComparisonStatus.PREDICTED_ONLY
             elif (
-                expected.direction is AssessmentDirection.UNKNOWN
+                expected.basis is AssessmentBasis.UNKNOWN
+                or actual.basis is AssessmentBasis.UNKNOWN
+                or expected.direction is AssessmentDirection.UNKNOWN
                 or actual.direction is AssessmentDirection.UNKNOWN
             ):
                 status = OutcomeComparisonStatus.UNKNOWN
