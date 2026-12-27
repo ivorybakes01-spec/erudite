@@ -33,7 +33,7 @@ Implemented on this branch:
 
 - ELR 0.2.0 document wrapper, schema, examples, source-span validation, and document-block hierarchy validation.
 - ACE/ERG-to-ELR adapter preserving supplied interpretations, predications, arguments, variable features, source spans, and parser provenance.
-- Raw MRS top/index, handle constraints, labels, and native arguments retained in a namespaced analyzer extension. These constraints are preserved, not yet normalized into parser-independent ELR relationships.
+- Raw MRS top/index, handle constraints, labels, and native arguments remain in a namespaced analyzer extension. Grounded top-level qeq constraints are additionally normalized into explicitly limited ELR_LINGUISTIC:SCOPE_QEQ relationships; ungrounded constraints remain raw-only.
 - Pronoun mentions remain unresolved unless a separate resolution source is supplied. Entity mentions retain their source predicate link and lexical surface/normalized form.
 - Explicit lexical-frame argument-role mappings currently cover `_chase_v_1` and `_give_v_1`. Other ERG argument positions remain analyzer-specific and cannot be treated as universal semantic roles.
 - A parser-independent ELR formatter that returns one `CBitInput` draft for a strict single-clause/single-event subset, or an explicit `NEEDS_REVIEW` report. It preserves competing interpretations independently and creates no evidence or knowledge-status changes.
