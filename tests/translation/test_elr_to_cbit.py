@@ -904,5 +904,28 @@ class ELRDocumentFormatterTests(unittest.TestCase):
                 self.assertIn("UNSUPPORTED_ASPECT", {issue.code for issue in result.issues})
 
 
+    def test_quantifier_binding_is_included_in_information_accounting(self):
+        data = base_interpretation()
+        data["quantifier_bindings"] = [{
+            "binding_id": "c1.QB1",
+            "quantifier_predicate_id": "p-the",
+            "bound_variable": "x1",
+            "bound_predicate_ids": ["p-dog"],
+            "quantifier_lexical_identity": "_the_q",
+            "restriction_handle": "h1",
+            "body_handle": "h2",
+            "binding_status": "IDENTIFIED",
+            "provenance": [],
+        }]
+        result = format_interpretation(data)
+        entry = next(
+            item for item in result.accounting
+            if item.element_type == "QUANTIFIER_BINDING"
+        )
+        self.assertEqual(entry.object_id, "c1.QB1")
+        self.assertEqual(entry.disposition, "PRESERVED_IN_ELR")
+        self.assertIn("complete scope reading", entry.reason)
+
+
 if __name__ == "__main__":
     unittest.main()
