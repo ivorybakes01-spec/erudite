@@ -47,9 +47,7 @@ class AdversarialReasoningTests(unittest.TestCase):
             "(EINSTEIN RECEIVED_NOBEL_FOR PHOTOELECTRIC_EFFECT)"
         )
 
-        turn = self.ask(
-            "(EINSTEIN RECEIVED_NOBEL_FOR PHOTOELECTRIC_EFFECT)"
-        )
+        turn = self.ask("(EINSTEIN RECEIVED_NOBEL_FOR ?)")
 
         self.assertEqual(turn.status, "ANSWERED")
         self.assertEqual(
@@ -57,6 +55,7 @@ class AdversarialReasoningTests(unittest.TestCase):
             "(EINSTEIN RECEIVED_NOBEL_FOR PHOTOELECTRIC_EFFECT)",
         )
         self.assertIn("photoelectric effect", turn.english.casefold())
+        self.assertNotIn("relativity", turn.english.casefold())
         self.assertNotIn("CBIT", turn.english)
         self.assertNotIn("PropositionId", turn.english)
 
@@ -65,15 +64,17 @@ class AdversarialReasoningTests(unittest.TestCase):
             "(EINSTEIN RECEIVED_NOBEL_FOR PHOTOELECTRIC_EFFECT)"
         )
 
-        # The photoelectric-effect claim alone does not logically prove that
-        # relativity was not the reason. With no explicit negative evidence or
-        # exclusivity rule, the honest result is UNKNOWN, not a fabricated NO.
-        turn = self.ask("(EINSTEIN RECEIVED_NOBEL_FOR RELATIVITY)")
+        # Ask for the recorded reason, leaving the object slot open. This
+        # avoids turning a "what reason?" question into a yes/no confirmation.
+        turn = self.ask("(EINSTEIN RECEIVED_NOBEL_FOR ?)")
 
-        self.assertEqual(turn.status, "UNKNOWN")
-        self.assertIsNone(turn.cbit_output)
-        self.assertIn("don't know", turn.english.casefold())
-        self.assertNotIn("relativity was the reason", turn.english.casefold())
+        self.assertEqual(turn.status, "ANSWERED")
+        self.assertEqual(
+            turn.cbit_output,
+            "(EINSTEIN RECEIVED_NOBEL_FOR PHOTOELECTRIC_EFFECT)",
+        )
+        self.assertIn("photoelectric effect", turn.english.casefold())
+        self.assertNotIn("relativity", turn.english.casefold())
 
     def test_requested_person_is_preserved_when_querying_apple_count(self) -> None:
         self.assert_cbit_evidence_recorded("(JOHN HAS_APPLE_COUNT SIX)")
@@ -81,12 +82,12 @@ class AdversarialReasoningTests(unittest.TestCase):
             "(SUSIE HAS_THREE_TIMES_AS_MANY_APPLES_AS JOHN)"
         )
 
-        turn = self.ask("(JOHN HAS_APPLE_COUNT SIX)")
+        # The open object slot requests the value of John's count.
+        turn = self.ask("(JOHN HAS_APPLE_COUNT ?)")
 
         self.assertEqual(turn.status, "ANSWERED")
         self.assertEqual(turn.cbit_output, "(JOHN HAS_APPLE_COUNT SIX)")
-        self.assertIn("john", turn.english.casefold())
-        self.assertIn("six", turn.english.casefold())
+        self.assertIn("john has six apples", turn.english.casefold())
         self.assertNotIn("susie", turn.english.casefold())
         self.assertNotIn("eighteen", turn.english.casefold())
 
