@@ -339,7 +339,16 @@ class ELRToCBitFormatterTests(unittest.TestCase):
             by_path["$.analysis_coverage[1]"].disposition,
             "PARTIALLY_AVAILABLE_FROM_ANALYSIS",
         )
-        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertEqual(result.cbit_inputs, ())
+        self.assertEqual(
+            by_path["$.fragments[0]"].disposition,
+            "UNSUPPORTED",
+        )
+        self.assertEqual(
+            by_path["$.clauses[0].ellipsis[0]"].disposition,
+            "UNSUPPORTED",
+        )
 
     def test_document_accounting_includes_source_blocks_and_raw_analysis_references(self):
         document = {
