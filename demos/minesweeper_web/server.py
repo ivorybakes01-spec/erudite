@@ -74,8 +74,14 @@ class MinesweeperLabActionPolicy:
         self, state: dict[str, str], legal_actions: tuple[str, ...], context
     ) -> str | None:
         """Make the current observation history available to policy evaluation."""
-        action = self(state, legal_actions)
-        if context is not None:
+        if self.decision_mode == "learn":
+            action, decision = self.learning_memory.choose_action(
+                state, legal_actions, self.guess_rng, context=context
+            )
+            self.last_decision = decision
+        else:
+            action = self(state, legal_actions)
+        if context is not None and "world_context_evidence" not in self.last_decision:
             self.last_decision["world_context_evidence"] = {
                 "environment_id": context.environment_id,
                 "recent_observation_ids": [
