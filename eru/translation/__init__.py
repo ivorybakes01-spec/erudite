@@ -1,16 +1,29 @@
 """Translation interfaces, ELR models, and transfer rules for Eru."""
 
-from .ace_erg_adapter import AnalyzerAlternative, adapt_mrs_alternatives
+from .ace_erg_adapter import (
+    DEFAULT_ERG_ARGUMENT_ROLE_MAPPINGS,
+    AnalyzerAlternative,
+    adapt_mrs_alternatives,
+)
+from .elr_to_cbit import (
+    FormattingIssue,
+    InterpretationFormatting,
+    format_interpretation,
+)
 from .elr import ELRDocument, SourceSpan, ValidationIssue, validate_document
 from .english_to_cbit import CBit, make_draft_cbit
 
 __all__ = [
     "AnalyzerAlternative",
+    "DEFAULT_ERG_ARGUMENT_ROLE_MAPPINGS",
+    "FormattingIssue",
+    "InterpretationFormatting",
     "CBit",
     "ELRDocument",
     "SourceSpan",
     "ValidationIssue",
     "adapt_mrs_alternatives",
+    "format_interpretation",
     "make_draft_cbit",
     "validate_document",
 ]
