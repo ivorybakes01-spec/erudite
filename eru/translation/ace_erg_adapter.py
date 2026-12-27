@@ -10,6 +10,7 @@ import re
 from typing import Any, Iterable, Mapping
 
 from eru.translation.elr import SourceSpan
+from eru.translation.scope_resolution import resolve_quantifier_scope_readings
 
 
 ADAPTER_ID = "eru.translation.ace_erg"
