@@ -22,13 +22,24 @@ class AdversarialReasoningTests(unittest.TestCase):
         self.interface = DeveloperInterface()
         self.loop = ConversationLoop(self.interface)
 
+    def send(self, message: str):
+        """Send one structured message and print Eru's complete visible reply."""
+        turn = self.loop.handle(message)
+        print("\\n" + "=" * 72)
+        print(f"INPUT:       {message}")
+        print(f"CBIT OUTPUT: {turn.cbit_output if turn.cbit_output is not None else 'NONE'}")
+        print(f"ENGLISH:     {turn.english}")
+        print(f"STATUS:      {turn.status}")
+        print("=" * 72, flush=True)
+        return turn
+
     def assert_cbit_evidence_recorded(self, statement: str) -> None:
-        turn = self.loop.handle(f"ASSERTION: {statement}")
+        turn = self.send(f"ASSERTION: {statement}")
         self.assertEqual(turn.status, "EVIDENCE_RECORDED", turn.reasoning)
         self.assertIn("not automatically promoted", turn.english.lower())
 
     def ask(self, statement: str):
-        return self.loop.handle(f"QUESTION: ASK {statement}")
+        return self.send(f"QUESTION: ASK {statement}")
 
     def test_einstein_known_award_fact_is_answered_in_english(self) -> None:
         self.assert_cbit_evidence_recorded(
@@ -98,7 +109,7 @@ class AdversarialReasoningTests(unittest.TestCase):
             "(EINSTEIN RECEIVED_NOBEL_FOR PHOTOELECTRIC_EFFECT)"
         )
 
-        disagreement = self.loop.handle(
+        disagreement = self.send(
             "DISAGREEMENT: (EINSTEIN RECEIVED_NOBEL_FOR RELATIVITY)"
         )
         second = self.ask(
@@ -112,7 +123,7 @@ class AdversarialReasoningTests(unittest.TestCase):
         self.assertEqual(first.english, second.english)
 
     def test_conflicting_hypothetical_assumptions_are_reported_as_conflicting(self) -> None:
-        turn = self.loop.handle(
+        turn = self.send(
             "QUESTION: QUESTION["
             "ASSUME TRUE (LIBRARY CLOSES_AT EIGHT_PM), "
             "ASSUME FALSE (LIBRARY CLOSES_AT EIGHT_PM), "
