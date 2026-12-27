@@ -991,7 +991,7 @@ class DeveloperInterface:
             raise ValueError("unary rule candidate has held-out counterexamples")
         if validation.match_count < minimum_validation_examples:
             raise ValueError(
-                f"unary rule candidate requires {minimum_validation_examples} "
+                f"unary rule candidate requires at least {minimum_validation_examples} "
                 "independent held-out matches"
             )
         if len({item.subject_id for item in validation.cases}) != len(validation.cases):
