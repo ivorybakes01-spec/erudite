@@ -96,6 +96,35 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(event["source_spans"][0]["end"], 21)
         self.assertEqual(event["span_precision"], "TOKEN_ALIGNED")
 
+    def test_declares_known_analysis_coverage_limits_explicitly(self):
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s1",
+            source_text="The dog chase cat.",
+            sentence_span=SourceSpan(0, 18),
+            alternatives=[AnalyzerAlternative(FakeMRS())],
+        )
+        coverage = {
+            item["dimension"]: item
+            for item in sentence["interpretations"][0]["analysis_coverage"]
+        }
+
+        self.assertEqual(
+            coverage["DISCOURSE_REFERENCE_RESOLUTION"]["status"],
+            "NOT_PROVIDED",
+        )
+        self.assertEqual(
+            coverage["FULL_QUANTIFIER_SCOPE"]["status"],
+            "PARTIAL",
+        )
+        self.assertEqual(
+            coverage["CROSS_SENTENCE_RELATIONSHIPS"]["status"],
+            "NOT_PROVIDED",
+        )
+        self.assertEqual(
+            coverage["FRAGMENT_AND_ELLIPSIS_ANALYSIS"]["status"],
+            "NOT_PROVIDED",
+        )
+
     def test_missing_analyses_is_explicit_failure(self):
         sentence, metadata = adapt_mrs_alternatives(
             sentence_id="s1",
