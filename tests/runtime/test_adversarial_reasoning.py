@@ -76,19 +76,20 @@ class AdversarialReasoningTests(unittest.TestCase):
         self.assertIn("photoelectric effect", turn.english.casefold())
         self.assertNotIn("relativity", turn.english.casefold())
 
-    def test_requested_person_is_preserved_when_querying_apple_count(self) -> None:
+    def test_susie_apple_count_is_not_invented_from_a_multiplicative_relation(self) -> None:
         self.assert_cbit_evidence_recorded("(JOHN HAS_APPLE_COUNT SIX)")
         self.assert_cbit_evidence_recorded(
             "(SUSIE HAS_THREE_TIMES_AS_MANY_APPLES_AS JOHN)"
         )
 
-        # The open object slot requests the value of John's count.
-        turn = self.ask("(JOHN HAS_APPLE_COUNT ?)")
+        # Susie's count is not explicitly stored. The relationship alone
+        # requires a quantity-operation rule, which this engine does not yet
+        # implement. It must therefore return UNKNOWN, not invent a value.
+        turn = self.ask("(SUSIE HAS_APPLE_COUNT ?)")
 
-        self.assertEqual(turn.status, "ANSWERED")
-        self.assertEqual(turn.cbit_output, "(JOHN HAS_APPLE_COUNT SIX)")
-        self.assertIn("john has six apples", turn.english.casefold())
-        self.assertNotIn("susie", turn.english.casefold())
+        self.assertEqual(turn.status, "UNKNOWN")
+        self.assertIsNone(turn.cbit_output)
+        self.assertIn("don't know", turn.english.casefold())
         self.assertNotIn("eighteen", turn.english.casefold())
 
     def test_unknown_personal_fact_is_not_invented(self) -> None:
