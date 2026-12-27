@@ -262,7 +262,44 @@ class MinesweeperExperienceLearner:
         self._generation_cache_key = None
         self._generation_cache = None
 
+    @staticmethod
+    def _context_evidence(context) -> dict[str, object]:
+        """Summarize supplied provenance; do not infer causes from chronology."""
+        return {
+            "environment_id": context.environment_id,
+            "recent_observation_ids": [
+                item.id for item in context.recent_observations
+            ],
+            "recent_actions": [
+                {
+                    "id": item.id,
+                    "actor": item.actor.value,
+                    "description": item.description,
+                    "before_observation_id": item.before_observation_id,
+                    "after_observation_id": item.after_observation_id,
+                }
+                for item in context.actions
+            ],
+            "changed_keys": [item.key for item in context.changes],
+        }
+
     def choose_action(
+        self,
+        state: Mapping[str, str],
+        legal_actions: tuple[str, ...],
+        rng: random.Random,
+        *,
+        context=None,
+    ) -> tuple[str | None, dict[str, object]]:
+        """Choose from learned experience and retain the supplied context evidence."""
+        action, decision = self._choose_action_from_experience(
+            state, legal_actions, rng
+        )
+        if context is not None:
+            decision["world_context_evidence"] = self._context_evidence(context)
+        return action, decision
+
+    def _choose_action_from_experience(
         self,
         state: Mapping[str, str],
         legal_actions: tuple[str, ...],
