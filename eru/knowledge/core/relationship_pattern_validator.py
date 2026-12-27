@@ -84,6 +84,27 @@ class RelationshipPatternValidator:
         self.hypotheses = hypotheses
         self._discoverer = RelationshipPatternDiscoverer(core, hypotheses)
 
+    def search_counterexamples(
+        self,
+        pattern: RelationshipPattern,
+    ) -> RelationshipPatternValidation:
+        """Audit every currently known non-discovery concept for counterexamples.
+
+        This searches only explicit, evidence-backed observations already stored
+        in the semantic core. Missing properties remain excluded as unknown.
+        The returned report includes both matches and mismatches; callers should
+        inspect mismatch_count and excluded_subjects rather than treating an
+        absence of counterexamples as proof of universality.
+        """
+        if not isinstance(pattern, RelationshipPattern):
+            raise TypeError("pattern must be a RelationshipPattern")
+        validation_subject_ids = tuple(
+            concept.id
+            for concept in self.core.concepts()
+            if concept.id not in set(pattern.discovery_subject_ids)
+        )
+        return self.validate(pattern, validation_subject_ids)
+
     def validate(
         self,
         pattern: RelationshipPattern,
