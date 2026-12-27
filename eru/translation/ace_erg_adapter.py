@@ -326,7 +326,7 @@ def _mrs_semantic_structures(
                     "code": "AMBIGUOUS_SCOPE_TARGET",
                     "message": f"MRS qeq low handle {lo_text!r} matches multiple predicate labels; the constraint remains in the raw analyzer extension.",
                     "severity": "REVIEW_NEEDED",
-                    "dimension": "SCOPE",
+                    "dimension": "ADAPTER",
                 })
             continue
 
