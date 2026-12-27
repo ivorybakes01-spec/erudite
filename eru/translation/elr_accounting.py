@@ -202,6 +202,18 @@ def build_interpretation_accounting(
             elif owner_event_id in formatted_events:
                 disposition = "FORMATTED"
                 reason = "This feature was explicitly considered while formatting its owning event frame."
+        elif element_type == "FRAGMENT":
+            disposition = "UNSUPPORTED"
+            codes = codes or ("UNSUPPORTED_FRAGMENT",)
+            reason = "Fragment content is preserved in ELR but is not emitted as a CBitInput by the current formatter."
+        elif element_type == "ELLIPSIS":
+            disposition = "UNSUPPORTED"
+            codes = codes or ("UNSUPPORTED_ELLIPSIS",)
+            reason = "Ellipsis structure is preserved in ELR but has no current CBitInput representation."
+        elif element_type == "INTERROGATIVE_STRUCTURE":
+            disposition = "UNSUPPORTED"
+            codes = codes or ("UNSUPPORTED_INTERROGATIVE",)
+            reason = "Interrogative structure is preserved in ELR but is not emitted as a declarative CBitInput."
         elif element_type == "ENTITY_MENTION":
             if object_id in used_mentions:
                 disposition = "FORMATTED"
