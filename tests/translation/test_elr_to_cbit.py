@@ -927,5 +927,38 @@ class ELRDocumentFormatterTests(unittest.TestCase):
         self.assertIn("complete scope reading", entry.reason)
 
 
+    def test_quantifier_qeq_constraints_are_preserved_without_resolving_scope(self):
+        data = base_interpretation()
+        data["relationships"] = [{
+            "relationship_id": "c1.QSCOPE1",
+            "type": {"name": "SCOPE_QEQ", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "PREDICATE", "object_id": "p-the"},
+                "target": {"object_type": "PREDICATE", "object_id": "p-dog"},
+            },
+            "evidence": [{"analyzer_reference": "h10 qeq h2"}],
+            "extraction_status": "IDENTIFIED",
+            "scope_constraint": {
+                "relation": "qeq",
+                "high_handle": "h10",
+                "low_handle": "h2",
+                "source_argument_role": "RSTR",
+                "operator_type": "QUANTIFIER",
+                "interpretation": "QUANTIFIER_HANDLE_CONSTRAINT_ONLY",
+            },
+        }]
+
+        result = format_interpretation(data)
+
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(len(result.cbit_inputs), 1)
+        scope_entry = next(
+            entry for entry in result.accounting
+            if entry.object_id == "c1.QSCOPE1"
+        )
+        self.assertEqual(scope_entry.disposition, "PRESERVED_IN_ELR")
+
+
 if __name__ == "__main__":
     unittest.main()
