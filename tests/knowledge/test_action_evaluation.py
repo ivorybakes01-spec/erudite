@@ -10,6 +10,7 @@ from eru.knowledge.core.action_evaluation import (
     ConfidenceLevel,
     DimensionAssessment,
     EvaluationDimension,
+    OutcomeComparisonStatus,
 )
 
 
@@ -151,6 +152,96 @@ class ActionEvaluationTests(unittest.TestCase):
             self.evaluator.evaluate(
                 "action", "test-world", (assessment, assessment)
             )
+
+    def test_prediction_is_compared_with_observation_without_claiming_causation(self):
+        predicted = self.evaluator.evaluate(
+            "inspect", "test-world",
+            (
+                DimensionAssessment(
+                    EvaluationDimension.INFORMATION_GAIN,
+                    AssessmentDirection.INCREASE,
+                    AssessmentMagnitude.HIGH,
+                    AssessmentBasis.PREDICTED,
+                    ConfidenceLevel.MODERATE,
+                    ("hypothesis:1",),
+                    "The inspection is expected to reveal a useful distinction.",
+                ),
+                DimensionAssessment(
+                    EvaluationDimension.RISK,
+                    AssessmentDirection.INCREASE,
+                    AssessmentMagnitude.LOW,
+                    AssessmentBasis.PREDICTED,
+                    ConfidenceLevel.LOW,
+                    ("hypothesis:2",),
+                    "A small risk is anticipated.",
+                ),
+            ),
+            goal_id="learn",
+        )
+        observed = self.evaluator.evaluate(
+            "inspect", "test-world",
+            (
+                DimensionAssessment(
+                    EvaluationDimension.INFORMATION_GAIN,
+                    AssessmentDirection.INCREASE,
+                    AssessmentMagnitude.MODERATE,
+                    AssessmentBasis.OBSERVED,
+                    ConfidenceLevel.HIGH,
+                    ("observation:3",),
+                    "The observation resolved one uncertainty.",
+                ),
+                DimensionAssessment(
+                    EvaluationDimension.COST,
+                    AssessmentDirection.INCREASE,
+                    AssessmentMagnitude.LOW,
+                    AssessmentBasis.OBSERVED,
+                    ConfidenceLevel.HIGH,
+                    ("observation:3",),
+                    "One unit of time was consumed.",
+                ),
+            ),
+            goal_id="learn",
+        )
+
+        comparison = self.evaluator.compare_prediction_to_observation(
+            predicted, observed
+        )
+        by_dimension = {item.dimension: item for item in comparison.dimensions}
+        self.assertEqual(
+            by_dimension[EvaluationDimension.INFORMATION_GAIN].status,
+            OutcomeComparisonStatus.DIFFERENT,
+        )
+        self.assertEqual(
+            by_dimension[EvaluationDimension.RISK].status,
+            OutcomeComparisonStatus.PREDICTED_ONLY,
+        )
+        self.assertEqual(
+            by_dimension[EvaluationDimension.COST].status,
+            OutcomeComparisonStatus.OBSERVED_ONLY,
+        )
+        self.assertEqual(comparison.predicted_evaluation_id, predicted.id)
+        self.assertEqual(comparison.observed_evaluation_id, observed.id)
+        self.assertFalse(hasattr(comparison, "causal_claim"))
+
+    def test_prediction_observation_comparison_rejects_different_actions(self):
+        predicted = self.evaluator.evaluate(
+            "action-a", "test-world",
+            (DimensionAssessment(
+                EvaluationDimension.RISK, AssessmentDirection.UNKNOWN,
+                AssessmentMagnitude.UNKNOWN, AssessmentBasis.UNKNOWN,
+                ConfidenceLevel.UNKNOWN, (), "Risk is not yet assessed.",
+            ),),
+        )
+        observed = self.evaluator.evaluate(
+            "action-b", "test-world",
+            (DimensionAssessment(
+                EvaluationDimension.RISK, AssessmentDirection.UNKNOWN,
+                AssessmentMagnitude.UNKNOWN, AssessmentBasis.UNKNOWN,
+                ConfidenceLevel.UNKNOWN, (), "Risk is not yet assessed.",
+            ),),
+        )
+        with self.assertRaisesRegex(ValueError, "same action"):
+            self.evaluator.compare_prediction_to_observation(predicted, observed)
 
     def test_goal_context_is_optional_but_never_invented(self):
         evaluation = self.evaluator.evaluate(
