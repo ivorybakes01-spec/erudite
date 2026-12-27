@@ -7,7 +7,7 @@ from eru.translation.elr import ELRDocument, SourceSpan, validate_document
 
 def sample_document():
     return {
-        "schema_version": "0.2.0",
+        "schema_version": "0.3.0",
         "document_id": "doc-1",
         "source": {"original_text": "Hello.", "language": "en"},
         "paragraphs": [{
