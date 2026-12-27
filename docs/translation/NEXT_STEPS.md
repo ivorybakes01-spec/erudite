@@ -5,7 +5,7 @@
 
 ## Non-negotiable architectural decisions
 
-1. **The CBit architecture is fixed for this work.** Do not redesign CBits to accommodate English or limitations in the parser.
+1. **The current Reasoning-side CBit and Proposition contracts are authoritative.** The Translator must adapt to the latest Reasoning implementation; do not redesign Reasoning structures to accommodate English or parser limitations. Recheck the Reasoning branch before changing shared interfaces.
 2. Translation and reasoning are separate planes. Translation performs linguistic analysis and structural formatting; it does not decide what is true, learn meanings, evaluate evidence, or form hypotheses.
 3. The intermediate representation must preserve all reliably extracted linguistic information, including information the current CBit formatter cannot yet encode.
 4. Unsupported or ambiguous structure must be reported explicitly. Never silently discard it or pretend a partial translation is complete.
@@ -19,12 +19,32 @@ English
   -> language-specific linguistic analyzer (currently ACE + ERG)
   -> parser-output adapter
   -> Eru Linguistic Representation (ELR)
-  -> CBit formatter
-  -> existing CBits + typed connections
-  -> structural validation and translation report
+  -> parser-independent ELR
+  -> ELR-to-CBitInput formatter
+  -> application-owned Reasoning handoff and evidence policy
+  -> current canonical Propositions/CBit views
 ```
 
-Future language analyzers should feed the same ELR. The CBit formatter and CBit architecture should not need language-specific redesign.
+Future language analyzers should feed the same ELR. The formatter consumes normalized ELR roles/features and emits only the current Reasoning-side CBitInput contract. The Translator never creates evidence or changes proposition status.
+
+## Current implementation status — 2026-12-26
+
+Implemented on this branch:
+
+- ELR 0.2.0 document wrapper, schema, examples, source-span validation, and document-block hierarchy validation.
+- ACE/ERG-to-ELR adapter preserving supplied interpretations, predications, arguments, variable features, source spans, and parser provenance.
+- Raw MRS top/index, handle constraints, labels, and native arguments retained in a namespaced analyzer extension. These constraints are preserved, not yet normalized into parser-independent ELR relationships.
+- Pronoun mentions remain unresolved unless a separate resolution source is supplied. Entity mentions retain their source predicate link and lexical surface/normalized form.
+- Explicit lexical-frame argument-role mappings currently cover `_chase_v_1` and `_give_v_1`. Other ERG argument positions remain analyzer-specific and cannot be treated as universal semantic roles.
+- A parser-independent ELR formatter that returns one `CBitInput` draft for a strict single-clause/single-event subset, or an explicit `NEEDS_REVIEW` report. It preserves competing interpretations independently and creates no evidence or knowledge-status changes.
+
+Still incomplete:
+
+- Normalizing MRS scope constraints and embedded-clause relations into parser-independent ELR relationships.
+- Full support for quantifier scope, negation, questions, aspect, modality, voice, disjunction, and multi-event/typed connections.
+- A document-level ACE/ERG pipeline and integration of the ELR formatter into the legacy command-line translator.
+- Running the full translation test suite against the current local checkout.
+
 
 ## Work plan
 
