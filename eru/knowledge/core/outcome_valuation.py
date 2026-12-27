@@ -343,6 +343,8 @@ class OutcomeValuationEngine:
             overall = ValuationPredictionStatus.POSITIVE_SURPRISE
         elif ValuationPredictionStatus.NEGATIVE_SURPRISE in statuses:
             overall = ValuationPredictionStatus.NEGATIVE_SURPRISE
+        elif ValuationPredictionStatus.UNKNOWN in statuses:
+            overall = ValuationPredictionStatus.UNKNOWN
         elif ValuationPredictionStatus.MATCH in statuses:
             overall = ValuationPredictionStatus.MATCH
         else:
