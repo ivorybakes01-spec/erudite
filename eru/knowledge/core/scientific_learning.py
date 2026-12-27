@@ -57,6 +57,37 @@ class ScientificObservation:
 
 
 @dataclass(frozen=True)
+class ObservedActionPattern:
+    """A repeated state/action/outcome association from recorded trials.
+
+    This is an observational candidate, not a causal law or an executable rule.
+    """
+
+    hypothesis: SemanticHypothesis
+    environment_id: str
+    state_before: tuple[tuple[str, str], ...]
+    action: str
+    observed_outcome: str
+    supporting_observation_ids: tuple[str, ...]
+    challenging_observation_ids: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if not all((self.environment_id.strip(), self.action.strip(), self.observed_outcome.strip())):
+            raise ValueError("observed pattern environment, action, and outcome are required")
+        if self.hypothesis.target_kind != "ENVIRONMENT_MODEL" or self.hypothesis.target_id != self.environment_id:
+            raise ValueError("observed pattern hypothesis must target its environment")
+        if len(self.supporting_observation_ids) < 2:
+            raise ValueError("observed action patterns require at least two supporting trials")
+        if len(set(self.supporting_observation_ids)) != len(self.supporting_observation_ids):
+            raise ValueError("supporting observation IDs must be unique")
+        if len(set(self.challenging_observation_ids)) != len(self.challenging_observation_ids):
+            raise ValueError("challenging observation IDs must be unique")
+        if set(self.supporting_observation_ids) & set(self.challenging_observation_ids):
+            raise ValueError("an observation cannot both support and challenge a pattern")
+        object.__setattr__(self, "state_before", tuple(sorted(self.state_before)))
+
+
+@dataclass(frozen=True)
 class ExperimentProposal:
     id: str
     environment_id: str
@@ -173,6 +204,163 @@ class ScientificLearningSystem:
         )
         self._proposals[proposal.id] = proposal
         return proposal
+
+    def discover_observed_action_patterns(
+        self, *, minimum_examples: int = 2
+    ) -> tuple[ObservedActionPattern, ...]:
+        """Mine repeated exact state/action/outcome patterns from observations.
+
+        Each recorded trial is one example. Only exact matching starting states
+        and actions are compared. Different outcomes challenge one another.
+        Missing state keys are not generalized, and no causal relationship is
+        inferred from the sequence of records.
+        """
+        if (
+            isinstance(minimum_examples, bool)
+            or not isinstance(minimum_examples, int)
+            or minimum_examples < 2
+        ):
+            raise ValueError("minimum_examples must be an integer of at least 2")
+
+        groups: dict[
+            tuple[str, tuple[tuple[str, str], ...], str],
+            list[ScientificObservation],
+        ] = {}
+        for observation in self._observations.values():
+            key = (
+                observation.environment_id,
+                observation.state_before,
+                observation.action,
+            )
+            groups.setdefault(key, []).append(observation)
+
+        discovered: list[ObservedActionPattern] = []
+        for (environment_id, state_before, action), trials in sorted(
+            groups.items(), key=lambda item: repr(item[0])
+        ):
+            outcomes = sorted({item.outcome for item in trials})
+            for outcome in outcomes:
+                supporting = tuple(sorted(
+                    item.id for item in trials if item.outcome == outcome
+                ))
+                if len(supporting) < minimum_examples:
+                    continue
+                challenging = tuple(sorted(
+                    item.id for item in trials if item.outcome != outcome
+                ))
+                interpretation = (
+                    f"In environment {environment_id!r}, the exact observed starting "
+                    f"state {dict(state_before)!r} followed by action {action!r} "
+                    f"was recorded with outcome {outcome!r}."
+                )
+                existing = next(
+                    (
+                        item for item in self.hypotheses.all()
+                        if item.target_kind == "ENVIRONMENT_MODEL"
+                        and item.target_id == environment_id
+                        and item.context is None
+                        and item.interpretation == interpretation
+                    ),
+                    None,
+                )
+                if existing is not None and existing.status in {
+                    HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
+                }:
+                    # A terminal human decision is not silently recreated.
+                    continue
+                hypothesis = existing or self.hypotheses.propose(
+                    "ENVIRONMENT_MODEL", environment_id, interpretation
+                )
+                # Confirmed interpretations are not silently rewritten by
+                # background discovery. New observations remain visible in
+                # this returned pattern and can be explicitly reviewed.
+                if hypothesis.status is not HypothesisStatus.CONFIRMED:
+                    known = {
+                        (item.evidence_id, item.stance)
+                        for item in hypothesis.evidence
+                    }
+                    for observation_id in supporting:
+                        if (observation_id, "SUPPORTS") not in known:
+                            hypothesis = self.hypotheses.attach_evidence(
+                                hypothesis.id, observation_id, supports=True
+                            )
+                    for observation_id in challenging:
+                        if (observation_id, "CHALLENGES") not in known:
+                            hypothesis = self.hypotheses.attach_evidence(
+                                hypothesis.id, observation_id, supports=False
+                            )
+                discovered.append(ObservedActionPattern(
+                    self.hypotheses.get(hypothesis.id),
+                    environment_id,
+                    state_before,
+                    action,
+                    outcome,
+                    supporting,
+                    challenging,
+                ))
+        return tuple(discovered)
+
+    def propose_discriminating_experiments(
+        self, *, minimum_examples: int = 2
+    ) -> tuple[ExperimentProposal, ...]:
+        """Propose repeat trials where observed outcome hypotheses disagree.
+
+        Proposals reuse only actions and exact starting states already observed.
+        They are recommendations for an external environment adapter or human;
+        this method never executes an action.
+        """
+        patterns = self.discover_observed_action_patterns(
+            minimum_examples=minimum_examples
+        )
+        groups: dict[
+            tuple[str, tuple[tuple[str, str], ...], str],
+            list[ObservedActionPattern],
+        ] = {}
+        for pattern in patterns:
+            if pattern.hypothesis.status in {
+                HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED
+            }:
+                continue
+            key = (pattern.environment_id, pattern.state_before, pattern.action)
+            groups.setdefault(key, []).append(pattern)
+
+        purpose = (
+            "Repeat an observed action from the same recorded starting state "
+            "to distinguish competing outcome hypotheses."
+        )
+        proposals: list[ExperimentProposal] = []
+        for (environment_id, state_before, action), candidates in sorted(
+            groups.items(), key=lambda item: repr(item[0])
+        ):
+            if len({item.observed_outcome for item in candidates}) < 2:
+                continue
+            predictions = {
+                item.hypothesis.id: item.observed_outcome
+                for item in candidates
+            }
+            existing = next(
+                (
+                    item for item in self._proposals.values()
+                    if not item.is_evaluated
+                    and item.environment_id == environment_id
+                    and item.state_before == state_before
+                    and item.action == action
+                    and item.purpose == purpose
+                    and {
+                        prediction.hypothesis_id: prediction.expected_outcome
+                        for prediction in item.predictions
+                    } == predictions
+                ),
+                None,
+            )
+            proposals.append(existing or self.propose_experiment(
+                environment_id,
+                dict(state_before),
+                action,
+                purpose,
+                predictions,
+            ))
+        return tuple(proposals)
 
     def rank_experiments(
         self, proposal_ids: tuple[str, ...] | None = None
