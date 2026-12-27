@@ -124,6 +124,50 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         self.assertEqual((value.subject, value.predicate, value.object), ("DOG", "CHASE", "CAT"))
         self.assertEqual(value.modifier, "PAST")
 
+    def test_default_erg_sentence_force_and_mood_are_explicitly_preserved(self):
+        data = base_interpretation()
+        event = data["clauses"][0]["predicates"][0]
+        event["features"].extend([
+            {"name": "SF", "value_type": "STRING", "value": "prop", "value_status": "KNOWN"},
+            {"name": "MOOD", "value_type": "STRING", "value": "indicative", "value_status": "KNOWN"},
+        ])
+
+        result = format_interpretation(data)
+
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(len(result.cbit_inputs), 1)
+        self.assertEqual(result.cbit_inputs[0].modifier, "PAST")
+        default_features = [
+            entry for entry in result.accounting
+            if entry.element_type == "FEATURE"
+            and entry.path.endswith(("features[3]", "features[4]"))
+        ]
+        self.assertEqual(len(default_features), 2)
+        self.assertTrue(all(entry.disposition == "PRESERVED_IN_ELR" for entry in default_features))
+        self.assertTrue(all("not transferred" in entry.reason for entry in default_features))
+
+    def test_nondefault_erg_sentence_force_is_not_collapsed_into_declarative_cbit(self):
+        for value in ("ques", "comm"):
+            with self.subTest(value=value):
+                data = base_interpretation()
+                data["clauses"][0]["predicates"][0]["features"].append({
+                    "name": "SF", "value_type": "STRING", "value": value, "value_status": "KNOWN",
+                })
+                result = format_interpretation(data)
+                self.assertEqual(result.status, "NEEDS_REVIEW")
+                self.assertEqual(result.cbit_inputs, ())
+                self.assertIn("UNSUPPORTED_SENTENCE_FORCE", {issue.code for issue in result.issues})
+
+    def test_nondefault_erg_mood_is_not_silently_discarded(self):
+        data = base_interpretation()
+        data["clauses"][0]["predicates"][0]["features"].append({
+            "name": "MOOD", "value_type": "STRING", "value": "subjunctive", "value_status": "KNOWN",
+        })
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertEqual(result.cbit_inputs, ())
+        self.assertIn("UNSUPPORTED_MOOD", {issue.code for issue in result.issues})
+
     def test_scope_only_qeq_is_preserved_without_blocking_single_event_formatting(self):
         data = base_interpretation()
         data["relationships"] = [{
