@@ -220,6 +220,21 @@ def _record_sentence(
     obj = object_label.replace("_", " ").lower()
     predicate = proposition.predicate.upper()
 
+    count_match = re.fullmatch(r"HAS_(.+)_COUNT", predicate)
+    if count_match is not None:
+        attribute = count_match.group(1).replace("_", " ").lower()
+        value = (
+            proposition.data.value
+            if proposition.data is not None
+            and proposition.data.kind == "NUMBER"
+            else obj
+        )
+        return (
+            f"{_named_subject(subject, question)} has "
+            f"{_humanize_answer(value).rstrip('.')} "
+            f"{_pluralize(attribute)}."
+        )
+
     if predicate == "IS_A":
         universal = re.search(r"\b(?:every|all)\b", question, re.IGNORECASE)
         if universal is not None:
