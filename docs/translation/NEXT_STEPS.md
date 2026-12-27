@@ -147,3 +147,14 @@ These cases are diagnostic inputs, not permission to infer unsupported semantics
 ## Definition of done for this roadmap
 
 The translation path has a documented, testable ELR boundary; parser-specific data is isolated; the formatter consumes ELR and emits only structures supported by the existing CBit architecture; and an information-loss audit makes unsupported or ambiguous material visible. The CBit architecture remains unchanged.
+
+
+## Phase 5A — Bounded MRS quantifier-scope enumeration
+
+- [x] Add scope-resolution metadata and per-reading trees to ELR 0.5.0.
+- [x] Enumerate all quantifier orders for a validated flat MRS fragment with one shared body scope.
+- [x] Abstain on nested, overlapping, or otherwise unsupported scope structures.
+- [x] Bound enumeration and mark truncated output as non-exhaustive.
+- [ ] Extend coverage only with explicit MRS constraints and regression fixtures for each construction.
+
+**Exit condition:** Complete means exhaustive only within the declared fragment; unsupported structures and truncated results remain visibly incomplete.

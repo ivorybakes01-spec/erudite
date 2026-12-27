@@ -65,6 +65,7 @@ def resolve_quantifier_scope_readings(mrs: Any, predicate_ids: Mapping[int,str],
     if any(_is_quantifier(ep) for ep in terminal_eps):
         return _unsupported(max_readings,"The terminal body scope contains a quantifier.")
     records=[]; allowed_labels={top_label}; consumed={top_handle}
+    seen_quantifier_labels=set(); seen_restriction_labels=set()
     for quantifier in quantifiers:
         args=getattr(quantifier,"args",{}) or {}
         variable=args.get("ARG0"); qid=predicate_ids.get(id(quantifier))
@@ -72,6 +73,13 @@ def resolve_quantifier_scope_readings(mrs: Any, predicate_ids: Mapping[int,str],
         rlabel=qeq_target(args.get("RSTR")); blabel=qeq_target(args.get("BODY"))
         if not isinstance(variable,str) or not isinstance(qid,str) or not isinstance(qlabel,str) or rlabel is None or blabel!=top_label:
             return _unsupported(max_readings,"A quantifier lacks a uniquely grounded variable, label, restriction, or common body qeq.")
+        if qlabel == top_label or rlabel == top_label or qlabel == rlabel:
+            return _unsupported(max_readings,"Quantifier, restriction, and terminal labels must be distinct in the supported fragment.")
+        if qlabel in seen_quantifier_labels or rlabel in seen_restriction_labels:
+            return _unsupported(max_readings,"Quantifier or restriction labels are shared; this is outside the supported fragment.")
+        if qlabel in seen_restriction_labels or rlabel in seen_quantifier_labels:
+            return _unsupported(max_readings,"Quantifier and restriction labels overlap; this is outside the supported fragment.")
+        seen_quantifier_labels.add(qlabel); seen_restriction_labels.add(rlabel)
         restriction_eps=labels[rlabel]
         quantifiees=[ep for ep in rels if id(ep) not in q_objects and
             (getattr(ep,"args",{}) or {}).get("ARG0")==variable]
