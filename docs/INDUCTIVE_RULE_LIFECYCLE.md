@@ -83,11 +83,9 @@ evidence to the discovery hypothesis, adjudicate the hypothesis, construct a
 and validation evidence auditable and prevents an observational association from
 being mistaken for a deductive or causal rule.
 
-The current relationship discoverer represents unary properties, while
-`TripleRule` represents three-part propositions. The pipeline deliberately does
-not invent an object argument to force unary properties into a triple. A future
-executable unary-rule mechanism needs its own explicit proposition-pattern and
-derivation semantics before these associations can be activated as inference.
+The relationship discoverer represents unary properties, while `TripleRule`
+represents three-part propositions. The separate unary rule engine below
+preserves the one-subject structure instead of inventing an object argument.
 
 ## Review-gated unary-property rules
 
@@ -105,7 +103,9 @@ The workflow is:
    held-out validation contains any mismatch, or if fewer than two independent
    held-out subjects match.
 5. The resulting hypothesis remains provisional until
-   `approve_unary_property_rule(hypothesis_id)` is explicitly called.
+   `approve_unary_property_rule(hypothesis_id)` is explicitly called. Approval
+   repeats the population audit and checks that the original held-out examples
+   remain matches, so a counterexample added after proposal blocks activation.
 6. Only approved rules are applied by `infer_unary_properties()`.
 
 Proposal creation recomputes the validation report and requires it to cover
@@ -124,7 +124,9 @@ quantification. It creates a unary conclusion with the same subject and records
 a derivation pointing to the antecedent proposition. It adds no direct evidence
 to the conclusion. An explicit supported opposite-polarity consequent blocks
 the inference for that subject and is returned as a skipped counterexample.
-Unknown consequents are not treated as negative observations.
+Each run rebuilds that rule's prior engine-managed derivations, so a newly
+observed exception retracts an earlier inferred conclusion instead of leaving a
+stale inference behind. Unknown consequents are not treated as negative observations.
 
 These rules are defeasible observational generalizations. Two held-out matches
 and no currently observed mismatch are a deliberately conservative activation
