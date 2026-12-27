@@ -129,6 +129,51 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(extension["predications"][0]["label"], "h1")
         self.assertEqual(extension["predications"][0]["native_arguments"]["ARG0"], "e1")
 
+    def test_normalizes_grounded_top_qeq_scope_constraint_into_elr(self):
+        mrs = FakeMRS()
+        mrs.top = "h0"
+        mrs.rels[0].label = "h1"
+        mrs.hcons = [FakeHCons("h0", "qeq", "h1")]
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s1",
+            source_text="The dog chase cat.",
+            sentence_span=SourceSpan(0, 18),
+            alternatives=[mrs],
+        )
+        interpretation = sentence["interpretations"][0]
+        self.assertEqual(len(interpretation["relationships"]), 1)
+        relationship = interpretation["relationships"][0]
+        self.assertEqual(relationship["type"]["name"], "SCOPE_QEQ")
+        self.assertEqual(relationship["type"]["namespace"], "ELR_LINGUISTIC")
+        self.assertEqual(
+            relationship["endpoints"]["source"],
+            {"object_type": "CLAUSE", "object_id": "s1.I1.C1"},
+        )
+        self.assertEqual(
+            relationship["endpoints"]["target"],
+            {"object_type": "PREDICATE", "object_id": "s1.I1.P1"},
+        )
+        self.assertEqual(
+            relationship["scope_constraint"]["interpretation"],
+            "HANDLE_SCOPE_CONSTRAINT_ONLY",
+        )
+
+    def test_unmatched_qeq_handles_remain_only_in_analyzer_extension(self):
+        mrs = FakeMRS()
+        mrs.hcons = [FakeHCons("h9", "qeq", "h8")]
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s1",
+            source_text="The dog chase cat.",
+            sentence_span=SourceSpan(0, 18),
+            alternatives=[mrs],
+        )
+        interpretation = sentence["interpretations"][0]
+        self.assertEqual(interpretation["relationships"], [])
+        self.assertEqual(
+            interpretation["analyzer_extensions"]["ACE_ERG_MRS"]["handle_constraints"],
+            [{"hi": "h9", "relation": "qeq", "lo": "h8"}],
+        )
+
     def test_pronouns_remain_unresolved_and_quantifier_is_not_a_mention(self):
         mrs = FakeMRS()
         mrs.rels = [
