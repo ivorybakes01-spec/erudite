@@ -237,23 +237,17 @@ class OutcomeValuationEngine:
             )
 
         magnitude = _MAGNITUDE_FACTOR[observed.magnitude]
-        if magnitude == 0.0 or observed.direction is AssessmentDirection.NO_CHANGE:
-            if criterion.preferred_direction is AssessmentDirection.NO_CHANGE:
-                judgment = (
-                    ValueJudgment.FAVORABLE
-                    if observed.direction is AssessmentDirection.NO_CHANGE
-                    else ValueJudgment.UNFAVORABLE
-                )
-            else:
-                judgment = (
-                    ValueJudgment.NEUTRAL
-                    if observed.direction is AssessmentDirection.NO_CHANGE
-                    else ValueJudgment.NEUTRAL
-                )
-            return judgment, 0.0, (
-                "No material change was recorded for this dimension."
-                if observed.direction is AssessmentDirection.NO_CHANGE
-                else "The recorded change had no assessed magnitude."
+        if observed.direction is AssessmentDirection.NO_CHANGE:
+            judgment = (
+                ValueJudgment.FAVORABLE
+                if criterion.preferred_direction is AssessmentDirection.NO_CHANGE
+                else ValueJudgment.NEUTRAL
+            )
+            return judgment, 0.0, "No change was recorded for this dimension."
+        if magnitude == 0.0:
+            return (
+                ValueJudgment.NEUTRAL, 0.0,
+                "The recorded change had no assessed magnitude.",
             )
 
         if observed.direction is criterion.preferred_direction:
