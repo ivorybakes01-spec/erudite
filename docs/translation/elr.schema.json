@@ -17,7 +17,7 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "0.4.0",
+      "const": "0.5.0",
       "description": "ELR schema semantic version. Draft version; update according to the specification's compatibility rules."
     },
     "document_id": {
@@ -285,6 +285,16 @@
             "$ref": "#/$defs/quantifierBinding"
           },
           "description": "Analyzer-grounded associations between quantifier predications and their bound MRS variables. These do not resolve a complete quantifier scope reading."
+        },
+        "scope_resolution": {
+          "$ref": "#/$defs/scopeResolution"
+        },
+        "scope_readings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scopeReading"
+          },
+          "description": "All enumerated readings for the supported fragment; serialization order is not preference ranking."
         }
       }
     },
@@ -1719,6 +1729,153 @@
           }
         }
       }
+    },
+    "scopeResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "method",
+        "reading_count",
+        "max_readings",
+        "enumeration_complete",
+        "reason",
+        "provenance_scope"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_APPLICABLE",
+            "COMPLETE",
+            "UNSUPPORTED_STRUCTURE",
+            "LIMIT_REACHED"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reading_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_readings": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "enumeration_complete": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "provenance_scope": {
+          "const": "MRS_ANALYSIS_ONLY"
+        }
+      }
+    },
+    "scopeReading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_reading_id",
+        "quantifier_order",
+        "tree",
+        "completeness"
+      ],
+      "properties": {
+        "scope_reading_id": {
+          "$ref": "#/$defs/id"
+        },
+        "quantifier_order": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "tree": {
+          "$ref": "#/$defs/scopeTreeNode"
+        },
+        "completeness": {
+          "const": "COMPLETE"
+        }
+      }
+    },
+    "scopeTreeNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "node_type",
+            "scope_label",
+            "predicate_ids"
+          ],
+          "properties": {
+            "node_type": {
+              "const": "SCOPE"
+            },
+            "scope_label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "predicate_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "node_type",
+            "predicate_id",
+            "lexical_identity",
+            "bound_variable",
+            "restriction",
+            "body"
+          ],
+          "properties": {
+            "node_type": {
+              "const": "QUANTIFIER"
+            },
+            "predicate_id": {
+              "$ref": "#/$defs/id"
+            },
+            "lexical_identity": {
+              "type": "string"
+            },
+            "bound_variable": {
+              "type": "string"
+            },
+            "restriction": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "scope_label",
+                "predicate_ids"
+              ],
+              "properties": {
+                "scope_label": {
+                  "type": "string"
+                },
+                "predicate_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            },
+            "body": {
+              "$ref": "#/$defs/scopeTreeNode"
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -876,6 +876,8 @@ def adapt_mrs_alternatives(
             mrs, rels, predicate_ids, clause_id=clause_id, provenance=provenance
         )
         diagnostics.extend(scope_diagnostics)
+        scope_resolution_result = resolve_quantifier_scope_readings(mrs, predicate_ids, clause_id)
+        diagnostics.extend(scope_resolution_result["diagnostics"])
         event_relationships, relationship_diagnostics = _mrs_event_relationships(
             mrs, rels, predicate_ids, provenance=provenance,
             sentence_span=sentence_span,
@@ -888,6 +890,8 @@ def adapt_mrs_alternatives(
             "entity_mentions": entity_mentions,
             "relationships": scope_relationships + event_relationships,
             "quantifier_bindings": quantifier_bindings,
+            "scope_resolution": scope_resolution_result["scope_resolution"],
+            "scope_readings": scope_resolution_result["scope_readings"],
             "fragments": [],
             "features": [],
             "analysis_coverage": [
@@ -899,7 +903,7 @@ def adapt_mrs_alternatives(
                 {
                     "dimension": "FULL_QUANTIFIER_SCOPE",
                     "status": "PARTIAL",
-                    "reason": "Grounded qeq constraints are linked to their explicit source argument and target predicate, and quantifier-variable bindings are recorded; no complete quantifier scope tree or reading is selected.",
+                    "reason": "A bounded resolver enumerates all permutations only for a validated flat quantifier-chain fragment; nested or otherwise unsupported scope structures remain explicitly unresolved.",
                 },
                 {
                     "dimension": "QUANTIFIER_VARIABLE_BINDINGS",

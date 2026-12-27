@@ -646,5 +646,41 @@ class ACEERGAdapterTests(unittest.TestCase):
         )
 
 
+
+    def test_flat_quantifier_scope_enumerates_both_readings(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_chase_v_1", {"ARG0":"e1","ARG1":"x1","ARG2":"x2","LBL":"h1"}),
+            FakeEP("_dog_n_1", {"ARG0":"x1","LBL":"h2"}),
+            FakeEP("_cat_n_1", {"ARG0":"x2","LBL":"h3"}),
+            FakeEP("_every_q", {"ARG0":"x1","RSTR":"h10","BODY":"h11","LBL":"h4"}),
+            FakeEP("_a_q", {"ARG0":"x2","RSTR":"h12","BODY":"h13","LBL":"h5"}),
+        ]
+        mrs.hcons = [FakeHCons("h0","qeq","h1"),FakeHCons("h10","qeq","h2"),
+            FakeHCons("h11","qeq","h1"),FakeHCons("h12","qeq","h3"),FakeHCons("h13","qeq","h1")]
+        sentence,_=adapt_mrs_alternatives(sentence_id="s-quant-scope",
+            source_text="Every dog chased a cat.",sentence_span=SourceSpan(0,len("Every dog chased a cat.")),alternatives=[mrs])
+        result=sentence["interpretations"][0]
+        self.assertEqual(result["scope_resolution"]["status"],"COMPLETE")
+        self.assertTrue(result["scope_resolution"]["enumeration_complete"])
+        self.assertEqual(len(result["scope_readings"]),2)
+        self.assertEqual({tuple(x["quantifier_order"]) for x in result["scope_readings"]},
+            {("s-quant-scope.I1.P4","s-quant-scope.I1.P5"),("s-quant-scope.I1.P5","s-quant-scope.I1.P4")})
+
+    def test_unsupported_quantifier_scope_is_not_guessed(self):
+        mrs=FakeMRS()
+        mrs.rels=[FakeEP("_chase_v_1",{"ARG0":"e1","ARG1":"x1","LBL":"h1"}),
+            FakeEP("_dog_n_1",{"ARG0":"x1","LBL":"h2"}),
+            FakeEP("_every_q",{"ARG0":"x1","RSTR":"h10","BODY":"h11","LBL":"h3"}),
+            FakeEP("_neg_a_1",{"ARG0":"e2","ARG1":"h20","LBL":"h4"})]
+        mrs.hcons=[FakeHCons("h0","qeq","h1"),FakeHCons("h10","qeq","h2"),
+            FakeHCons("h11","qeq","h1"),FakeHCons("h20","qeq","h1")]
+        sentence,_=adapt_mrs_alternatives(sentence_id="s-quant-unsupported",
+            source_text="Every dog did not chase.",sentence_span=SourceSpan(0,len("Every dog did not chase.")),alternatives=[mrs])
+        result=sentence["interpretations"][0]
+        self.assertEqual(result["scope_resolution"]["status"],"UNSUPPORTED_STRUCTURE")
+        self.assertEqual(result["scope_readings"],[])
+        self.assertIn("SCOPE_RESOLUTION_UNSUPPORTED",{x["code"] for x in result["diagnostics"]})
+
 if __name__ == "__main__":
     unittest.main()

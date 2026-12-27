@@ -671,3 +671,14 @@ Recognized negation and a deliberately narrow, reviewed set of modal operators r
 When the MRS index variable explicitly supplies `SF=ques`, the clause receives an interrogative structure with `question_type=UNKNOWN`, direct-clause scope, and the observed sentence force. Recognized `which_q` predications are retained as WH-quantifier candidates with unresolved answer slots, but are not linked to a particular question event because MRS may not provide that association. The adapter does not infer YES_NO or WH from surface plausibility. The current CBit formatter continues to reject interrogative, negation, and modality structures rather than turning them into positive declarative CBit drafts.
 
 Tense, progressive aspect, perfect aspect, sentence force, and mood remain attached to their MRS event variable as features. The formatter continues to map only its explicitly supported tense subset; positive progressive/perfect aspect and non-default sentence force or mood remain review conditions. This decision expands linguistic preservation, not Reasoning's CBit input contract.
+
+
+### Decision 47 — Enumerate a validated fragment of quantifier scope
+
+ELR 0.5.0 adds explicit scope-resolution metadata and per-reading trees. The ACE/ERG adapter resolves one deliberately narrow MRS fragment: one top qeq to a terminal body label; quantifiers with uniquely grounded RSTR and BODY qeqs; every BODY targeting that same terminal label; each bound variable identifying exactly one non-quantifier predication in its restriction label and occurring in the terminal body; and no additional or nested scopal structure.
+
+For this fragment, every permutation of the quantifiers is enumerated as a nested quantifier chain. Serialization order is deterministic only, not a parser preference or ranking. Each tree preserves the quantifier predication, lexical identity, bound variable, restriction scope, and body.
+
+Enumeration is bounded at 64 readings by default. If the cap is exceeded, candidates are retained with LIMIT_REACHED and enumeration_complete=false; they must not be treated as exhaustive. Structures outside the supported fragment produce UNSUPPORTED_STRUCTURE, no fabricated readings, and an adapter diagnostic. Analyses without quantifiers produce NOT_APPLICABLE.
+
+This is not a general MRS scope solver. Nested quantifiers in restrictions, embedded scopal operators, multiple body scopes, duplicate or ungrounded handle constraints, extra scope labels, and other constructions remain unresolved. Native MRS data and normalized qeq links remain preserved. COMPLETE means exhaustive only for this declared fragment. These linguistic readings do not assert propositions or alter Reasoning knowledge status.

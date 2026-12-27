@@ -14,7 +14,7 @@ _ID_KEYS = (
     "component_id", "argument_id", "feature_id", "mention_id",
     "relationship_id", "relationship_group_id", "ellipsis_id",
     "lexical_item_id", "block_id", "paragraph_id", "sentence_id",
-    "attempt_id", "analyzer_id", "diagnostic_id", "binding_id",
+    "attempt_id", "analyzer_id", "diagnostic_id", "binding_id", "scope_reading_id",
 )
 
 
@@ -316,6 +316,7 @@ def build_interpretation_accounting(
                 ("provenance", "PROVENANCE"),
                 ("analysis_coverage", "ANALYSIS_COVERAGE"),
                 ("quantifier_bindings", "QUANTIFIER_BINDING"),
+                ("scope_readings", "SCOPE_READING"),
             ):
                 values = record.get(key)
                 if isinstance(values, list):
@@ -324,6 +325,9 @@ def build_interpretation_accounting(
                         if key == "relationships" and isinstance(child, Mapping) and "relationship_group_id" in child:
                             actual_type = "RELATIONSHIP_GROUP"
                         walk(child, f"{path}.{key}[{index}]", actual_type, None)
+            scope_resolution = record.get("scope_resolution")
+            if isinstance(scope_resolution, Mapping):
+                walk(scope_resolution, path + ".scope_resolution", "SCOPE_RESOLUTION")
             preference = record.get("parser_preference")
             if isinstance(preference, Mapping):
                 walk(preference, path + ".parser_preference", "PARSER_PREFERENCE")
