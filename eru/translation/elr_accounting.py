@@ -14,7 +14,7 @@ _ID_KEYS = (
     "component_id", "argument_id", "feature_id", "mention_id",
     "relationship_id", "relationship_group_id", "ellipsis_id",
     "lexical_item_id", "block_id", "paragraph_id", "sentence_id",
-    "attempt_id", "analyzer_id", "diagnostic_id",
+    "attempt_id", "analyzer_id", "diagnostic_id", "binding_id",
 )
 
 
@@ -213,6 +213,14 @@ def build_interpretation_accounting(
             disposition = "UNSUPPORTED"
             codes = codes or ("UNSUPPORTED_RELATIONSHIP_GROUP",)
             reason = "Relationship groups remain in ELR but are not yet represented by the current CBit relationship handoff."
+        elif element_type == "QUANTIFIER_BINDING":
+            if mapping.get("binding_status") != "IDENTIFIED":
+                disposition = "UNRESOLVED"
+                codes = codes or ("UNRESOLVED_QUANTIFIER_BINDING",)
+                reason = "The quantifier's bound variable did not resolve to a predicate record in this MRS."
+            else:
+                disposition = "PRESERVED_IN_ELR"
+                reason = "The MRS variable binding is recorded, but quantifier meaning and a complete scope reading are not inferred."
 
         if codes and element_type != "ANALYSIS_COVERAGE":
             reason = "A formatting issue is attached to this record: " + ", ".join(codes)
@@ -307,6 +315,7 @@ def build_interpretation_accounting(
                 ("diagnostics", "DIAGNOSTIC"),
                 ("provenance", "PROVENANCE"),
                 ("analysis_coverage", "ANALYSIS_COVERAGE"),
+                ("quantifier_bindings", "QUANTIFIER_BINDING"),
             ):
                 values = record.get(key)
                 if isinstance(values, list):
@@ -362,6 +371,11 @@ def build_interpretation_accounting(
                 if isinstance(values, list):
                     for index, child in enumerate(values):
                         walk(child, f"{path}.{key}[{index}]", child_type)
+        elif element_type == "QUANTIFIER_BINDING":
+            provenance = record.get("provenance")
+            if isinstance(provenance, list):
+                for index, child in enumerate(provenance):
+                    walk(child, f"{path}.provenance[{index}]", "PROVENANCE")
         elif element_type == "LEXICAL_ITEM":
             pos = record.get("part_of_speech")
             if isinstance(pos, Mapping):
