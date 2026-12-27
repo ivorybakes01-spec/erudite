@@ -231,6 +231,17 @@ class SideViewSandboxTests(unittest.TestCase):
         self.assertIn(9, policy.visited_columns)
         self.assertIn((8, 9, "move:right"), policy.tried_transitions)
 
+    def test_curiosity_jumps_over_rising_terrain_instead_of_reversing(self):
+        policy = CuriosityPolicy()
+        policy.preferred_direction = "right"
+
+        selected = policy(
+            {"agent_position": "14,13"},
+            ("move:left", "jump"),
+        )
+
+        self.assertEqual(selected, "jump")
+
     def test_curiosity_keeps_sweep_direction_when_forward_transition_was_tried(self):
         policy = CuriosityPolicy()
         policy.preferred_direction = "right"
