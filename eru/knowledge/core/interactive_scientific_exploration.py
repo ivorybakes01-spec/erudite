@@ -13,6 +13,7 @@ from eru.knowledge.core.scientific_environment import EnvironmentExperimentResul
 from eru.knowledge.core.scientific_learning import ExperimentEvaluation
 from eru.knowledge.core.autonomous_experiment_selector import ExperimentSelectionReport
 from eru.knowledge.core.scientific_learning_cycle import ScientificCycleReport, ScientificLearningCycle
+from eru.knowledge.core.world_context import WorldContextEngine, WorldContextSnapshot
 
 
 @runtime_checkable
@@ -52,6 +53,7 @@ class InteractiveScientificExplorationReport:
     experiment_evaluations: tuple[ExperimentEvaluation, ...]
     final_observation: tuple[tuple[str, str], ...]
     stop_reason: str
+    context: WorldContextSnapshot | None = None
 
     @property
     def actions_executed(self) -> int:
@@ -76,6 +78,7 @@ class InteractiveScientificExplorationSession:
         *,
         action_policy: ActionPolicy | None = None,
         use_discriminating_experiments: bool = True,
+        context: WorldContextEngine | None = None,
     ) -> None:
         if not adapter.environment_id.strip():
             raise ValueError("adapter environment_id must not be empty")
@@ -86,6 +89,9 @@ class InteractiveScientificExplorationSession:
         self.adapter = adapter
         self.action_policy = action_policy or self._first_legal_action
         self.use_discriminating_experiments = use_discriminating_experiments
+        if context is not None and context.world.environment_id != adapter.environment_id:
+            raise ValueError("context environment does not match the live adapter")
+        self.context = context
 
     def run(self, *, max_actions: int) -> InteractiveScientificExplorationReport:
         if isinstance(max_actions, bool) or not isinstance(max_actions, int) or max_actions < 1:
@@ -101,6 +107,7 @@ class InteractiveScientificExplorationSession:
         while bootstrap_count + experiment_count < max_actions:
             state = self._visible_state(self.adapter.observe())
             final_observation = state
+            context_observation_id = self._ensure_context_observation(state)
             if self.adapter.is_terminal:
                 stop_reason = "ENVIRONMENT_TERMINAL"
                 break
@@ -129,7 +136,9 @@ class InteractiveScientificExplorationSession:
             if proposal is not None:
                 if dict(proposal.state_before) != state or proposal.action not in actions:
                     raise ValueError("selector proposed an action outside the current live state")
+                context_action = self._record_context_action(proposal.action, context_observation_id)
                 result = self._execute_and_validate(state, proposal.action)
+                self._complete_context_action(context_action)
                 evaluations.append(self.cycle.record_experiment_result(
                     proposal.id,
                     result.outcome,
@@ -144,7 +153,9 @@ class InteractiveScientificExplorationSession:
                     break
                 if action not in actions:
                     raise ValueError("action_policy must choose one of the currently legal actions or abstain with None")
+                context_action = self._record_context_action(action, context_observation_id)
                 result = self._execute_and_validate(state, action)
+                self._complete_context_action(context_action)
                 observation = self.cycle.learning.record_observation(
                     self.adapter.environment_id,
                     dict(result.state_before),
@@ -176,7 +187,36 @@ class InteractiveScientificExplorationSession:
             experiment_evaluations=tuple(evaluations),
             final_observation=tuple(sorted(final_observation.items())),
             stop_reason=stop_reason,
+            context=self.context.build() if self.context is not None else None,
         )
+
+    def _ensure_context_observation(self, state: Mapping[str, str]) -> str | None:
+        if self.context is None:
+            return None
+        observations = self.context.world.observations()
+        normalized = tuple(sorted(dict(state).items()))
+        if observations and observations[-1].values == normalized:
+            return observations[-1].id
+        observation, _ = self.context.world.observe(
+            state, source=f"{self.adapter.environment_id}:visible-state"
+        )
+        return observation.id
+
+    def _record_context_action(self, action: str, before_observation_id: str | None) -> str | None:
+        if self.context is None or before_observation_id is None:
+            return None
+        return self.context.record_action(
+            action, before_observation_id=before_observation_id
+        ).id
+
+    def _complete_context_action(self, action_id: str | None) -> None:
+        if self.context is None or action_id is None:
+            return
+        visible_after = self._visible_state(self.adapter.observe())
+        observation, _ = self.context.world.observe(
+            visible_after, source=f"{self.adapter.environment_id}:visible-state"
+        )
+        self.context.complete_action(action_id, observation.id)
 
     def _execute_and_validate(
         self, expected_state: dict[str, str], action: str
