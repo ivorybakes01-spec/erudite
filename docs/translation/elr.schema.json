@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:erudite:elr:schema:0.3.0",
+  "$id": "urn:erudite:elr:schema:0.4.0",
   "title": "Eru Linguistic Representation (ELR) Document",
   "description": "Draft machine-checkable structural schema for parser-independent ELR. This schema validates shape and local types; cross-reference integrity and linguistic constraints require a separate semantic validator.",
   "type": "object",
@@ -17,7 +17,7 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "0.3.0",
+      "const": "0.4.0",
       "description": "ELR schema semantic version. Draft version; update according to the specification's compatibility rules."
     },
     "document_id": {
@@ -278,6 +278,13 @@
             "$ref": "#/$defs/analysisCoverage"
           },
           "description": "Explicit dimensions the producing analysis path could, partially could, or could not supply. Absence of a coverage record is not evidence that a feature is absent."
+        },
+        "quantifier_bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quantifierBinding"
+          },
+          "description": "Analyzer-grounded associations between quantifier predications and their bound MRS variables. These do not resolve a complete quantifier scope reading."
         }
       }
     },
@@ -894,6 +901,48 @@
           "items": {
             "$ref": "#/$defs/provenance"
           }
+        },
+        "scope_constraint": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "relation",
+            "high_handle",
+            "low_handle",
+            "source_argument_role",
+            "operator_type",
+            "interpretation"
+          ],
+          "properties": {
+            "relation": {
+              "type": "string"
+            },
+            "high_handle": {
+              "type": "string"
+            },
+            "low_handle": {
+              "type": "string"
+            },
+            "source_argument_role": {
+              "type": "string"
+            },
+            "operator_type": {
+              "enum": [
+                "CLAUSE_TOP",
+                "QUANTIFIER",
+                "NEGATION",
+                "MODALITY",
+                "UNCLASSIFIED"
+              ]
+            },
+            "interpretation": {
+              "enum": [
+                "HANDLE_SCOPE_CONSTRAINT_ONLY",
+                "QUANTIFIER_HANDLE_CONSTRAINT_ONLY",
+                "UNDERSPECIFIED_OPERATOR_SCOPE_ONLY"
+              ]
+            }
+          }
         }
       },
       "description": "A pairwise typed relationship. The endpoint object shape must agree with directionality; the semantic validator enforces that agreement."
@@ -1147,6 +1196,12 @@
         },
         "extraction_status": {
           "$ref": "#/$defs/extractionStatus"
+        },
+        "sentence_force": {
+          "type": "string",
+          "enum": [
+            "ques"
+          ]
         }
       }
     },
@@ -1611,6 +1666,59 @@
         }
       },
       "description": "An explicit statement about analysis coverage, not a semantic claim about the source text."
+    },
+    "quantifierBinding": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "binding_id",
+        "quantifier_predicate_id",
+        "bound_variable",
+        "bound_predicate_ids",
+        "quantifier_lexical_identity",
+        "restriction_handle",
+        "body_handle",
+        "binding_status"
+      ],
+      "properties": {
+        "binding_id": {
+          "$ref": "#/$defs/id"
+        },
+        "quantifier_predicate_id": {
+          "$ref": "#/$defs/id"
+        },
+        "bound_variable": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bound_predicate_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "quantifier_lexical_identity": {
+          "type": "string"
+        },
+        "restriction_handle": {
+          "type": "string"
+        },
+        "body_handle": {
+          "type": "string"
+        },
+        "binding_status": {
+          "enum": [
+            "IDENTIFIED",
+            "UNRESOLVED"
+          ]
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      }
     }
   }
 }
