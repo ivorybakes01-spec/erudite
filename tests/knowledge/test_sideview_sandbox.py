@@ -231,6 +231,19 @@ class SideViewSandboxTests(unittest.TestCase):
         self.assertIn(9, policy.visited_columns)
         self.assertIn((8, 9, "move:right"), policy.tried_transitions)
 
+    def test_curiosity_keeps_sweep_direction_when_forward_transition_was_tried(self):
+        policy = CuriosityPolicy()
+        policy.preferred_direction = "right"
+        policy.visited_columns.update({7, 8, 9})
+        policy.column_visits.update({7: 2, 8: 1, 9: 2})
+        policy.tried_transitions.add((8, 9, "move:right"))
+
+        selected = policy(
+            {"agent_position": "8,10"},
+            ("move:left", "move:right"),
+        )
+        self.assertEqual(selected, "move:right")
+
     def test_policy_only_selects_currently_available_actions(self):
         world = SideViewSandbox(seed=41)
         policy = CuriosityPolicy()
