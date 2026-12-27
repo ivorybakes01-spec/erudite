@@ -94,7 +94,10 @@ class CBitShapeExplorationTests(unittest.TestCase):
         )
         self.assertIs(observation.cbit.size, CBitSize.QUAD)
         self.assertIsNone(observation.cbit.fourth_component)
-        self.assertEqual(observation.cbit.modifier.value, "PAST")
+        self.assertEqual(
+            observation.cbit.modifier.value,
+            self.interface.workspace.reasoner.entity("PAST").id,
+        )
 
     def test_fourth_role_is_not_silently_replaced_by_a_universal_role(self) -> None:
         value = parse_cbit_tuple(
@@ -322,7 +325,7 @@ class TypedArithmeticExplorationTests(unittest.TestCase):
         )
 
     def test_explicit_equation_can_encode_three_times_six(self) -> None:
-        result = evaluate_equation("SUSIE_COUNT = 3 * JOHN_COUNT", {
+        result = evaluate_equation("3 * JOHN_COUNT = 18", {
             "JOHN_COUNT": Decimal("6")
         })
         self.assertEqual(result.left, Decimal("18"))
@@ -331,13 +334,13 @@ class TypedArithmeticExplorationTests(unittest.TestCase):
 
     def test_equation_reports_its_symbolic_dependencies(self) -> None:
         self.assertEqual(
-            equation_variables("SUSIE_COUNT = 3 * JOHN_COUNT"),
-            ("SUSIE_COUNT", "JOHN_COUNT"),
+            equation_variables("3 * JOHN_COUNT = 18"),
+            ("JOHN_COUNT",),
         )
 
     def test_equation_with_missing_operand_value_is_not_guessed(self) -> None:
         with self.assertRaisesRegex(ValueError, "no value was provided"):
-            evaluate_equation("SUSIE_COUNT = 3 * JOHN_COUNT")
+            evaluate_equation("3 * JOHN_COUNT = 18")
 
     def test_equation_rejects_executable_or_non_arithmetic_syntax(self) -> None:
         for expression in (
