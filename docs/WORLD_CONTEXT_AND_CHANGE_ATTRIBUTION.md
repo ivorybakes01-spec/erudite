@@ -69,6 +69,24 @@ InteractiveScientificExplorationSession can provide its current WorldContextSnap
 
 The Minesweeper policy records the observation IDs, recent action records, and changed keys supplied to each decision. In learning mode this evidence is passed into MinesweeperExperienceLearner.choose_action and retained separately from learned hypotheses. This makes provenance available in the decision trace; it does not yet change candidate ranking or treat temporal sequence as causal evidence. Decision scoring is a separate next layer.
 
+
+## Multi-dimensional action evaluation
+
+`ActionEvaluator` stores independent assessments for goal progress, information
+gain, uncertainty reduction, risk, cost, and reversibility. Each assessment
+states whether it is predicted or observed, its qualitative direction and
+magnitude, confidence, rationale, and evidence identifiers. Unknown dimensions
+remain explicitly unknown. The evaluator does not rank actions or combine the
+dimensions into a universal score.
+
+Predicted and observed assessments are separate evaluation records. The
+`compare_prediction_to_observation` method reports dimension-level agreement,
+differences, and dimensions present on only one side. It requires the same
+action, environment, and goal context. This comparison measures prediction
+accuracy only: it does not establish that the action caused the observed
+change. Causal attribution remains a separate, evidence-constrained process
+through `WorldContextEngine`.
+
 ## Current limitations
 
 This is the first context layer, not the final context planner. It currently
