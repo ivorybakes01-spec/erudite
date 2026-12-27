@@ -3,8 +3,8 @@
 This plugin does not contain Minesweeper deduction rules. It converts a target
 cell's visible local neighborhood into neutral symbolic features, records the
 observed result of revealing that target, and proposes provisional patterns
-from repeated experience. Learned patterns guide exploration only; they are
-never treated as proofs or used to flag cells.
+from repeated experience. Learned patterns can guide exploration or trigger
+reversible provisional flags; they are never treated as proofs.
 """
 from __future__ import annotations
 
@@ -109,17 +109,27 @@ class MinesweeperExperienceLearner:
             else:
                 features[f"neighbor_{direction}"] = f"CLUE_{value}"
                 symbol_counts["clue"] += 1
+                # For an unflag review, reconstruct the neighborhood as it
+                # was before this target was flagged. Otherwise nearby clue
+                # context changes solely because the target became F, causing
+                # a matching learned pattern to appear to disappear.
+                def effective_cell(ar: int, ac: int) -> str:
+                    if action.startswith("unflag:") and (ar, ac) == (row, col):
+                        return "?"
+                    return rows[ar][ac]
+
+                clue_neighbors = tuple(cls._neighbors(rows, nr, nc))
                 hidden_around_clue = sum(
-                    rows[ar][ac] == "?"
-                    for ar, ac in cls._neighbors(rows, nr, nc)
+                    effective_cell(ar, ac) == "?"
+                    for ar, ac in clue_neighbors
                 )
                 flags_around_clue = sum(
-                    rows[ar][ac] == "F"
-                    for ar, ac in cls._neighbors(rows, nr, nc)
+                    effective_cell(ar, ac) == "F"
+                    for ar, ac in clue_neighbors
                 )
                 revealed_around_clue = sum(
-                    rows[ar][ac].isdigit()
-                    for ar, ac in cls._neighbors(rows, nr, nc)
+                    effective_cell(ar, ac).isdigit()
+                    for ar, ac in clue_neighbors
                 )
                 # Keep directional clue context together as one bounded feature.
                 clue_context[direction] = {
