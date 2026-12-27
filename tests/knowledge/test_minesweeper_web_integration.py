@@ -75,6 +75,12 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
         self.assertEqual(len(game.learning_cycle.learning.observations()), 1)
         self.assertEqual(game.history[0]["action"], "REVEAL")
         self.assertEqual(game.history[0]["outcome"], "REVEALED:0")
+        context_evidence = game.history[0]["world_context_evidence"]
+        self.assertEqual(
+            context_evidence["environment_id"], game.adapter.environment_id
+        )
+        self.assertEqual(len(context_evidence["recent_observation_ids"]), 1)
+        self.assertEqual(context_evidence["recent_action_ids"], [])
 
     def test_web_session_exposes_world_context_without_hidden_layout(self):
         game = self.make_session(
