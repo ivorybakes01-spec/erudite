@@ -437,11 +437,15 @@ class CuriosityPolicy:
                     reverse_penalty = (
                         1 if direction != self.preferred_direction else 0
                     )
+                    # Preserve the active sweep before preferring a novel
+                    # transition. Otherwise a previously used forward edge can
+                    # make the policy reverse into the previous column, then
+                    # reverse again on the following step (a two-column bounce).
                     score = (
                         movement_priority,
+                        direction_penalty,
                         visits,
                         reverse_penalty + (2 if transition_seen else 0),
-                        direction_penalty,
                         action,
                     )
                     explanation = (
