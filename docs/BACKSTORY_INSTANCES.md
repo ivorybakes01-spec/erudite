@@ -88,3 +88,44 @@ applications = apply_shared_curriculum_to_instances(
 Each application result lists the instance ID, curriculum ID, proposition IDs, and evidence IDs. The same curriculum can be applied again without duplicating matching testimony evidence. Shared claims are scoped to the receiving instance, so the two workspaces remain independent.
 
 The example curriculum is intentionally small. The experiment's actual curriculum should be fixed before comparing the instances, and every later addition should be applied to both in the same order.
+
+## Fixed foundation curriculum v1
+
+The initial shared curriculum is defined in
+`eru.knowledge.core.foundation_curriculum.foundation_curriculum_v1()`.
+It contains 36 ordered, declarative claims across six domains:
+
+1. Mathematics: quantities, counting, arithmetic, equations.
+2. Physics: matter, motion, force, gravity, energy.
+3. Biology: cells, organisms, heredity, populations, ecosystems.
+4. Logic: premises, conclusions, arguments, contradictions, validity, ambiguity.
+5. Epistemology: evidence, testimony, observation, hypotheses, causation, uncertainty.
+6. Scientific method: questions, predictions, experiments, measurement, repeated trials, revision.
+
+Load it identically into the two isolated instances:
+
+```python
+from eru.knowledge.core.backstory_instances import (
+    apply_shared_curriculum_to_instances,
+    create_backstory_instances,
+)
+from eru.knowledge.core.foundation_curriculum import foundation_curriculum_v1
+
+ai_eru, human_eru = create_backstory_instances()
+foundation = foundation_curriculum_v1()
+applications = apply_shared_curriculum_to_instances(
+    (ai_eru, human_eru),
+    foundation,
+)
+```
+
+The curriculum has a fixed ID and source ID, a deterministic claim order, and
+one common testimony source. Its statements remain testimony rather than
+established truth. The entries describe domain concepts; they do not install
+executable inference rules. In particular, neither instance is given a
+prewritten identity, value system, or definition of intelligence.
+
+For a controlled comparison, create fresh instances, apply the same version
+in the same order, and do not selectively add later information to only one
+instance. Record any later curriculum version as a separate experimental
+condition rather than silently modifying v1.
