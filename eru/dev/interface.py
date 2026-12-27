@@ -957,7 +957,16 @@ class DeveloperInterface:
             raise ValueError("minimum validation examples must be at least two")
         if not pattern.hypotheses:
             raise ValueError("pattern has no discovery hypothesis")
-        discovery_hypothesis = pattern.hypotheses[0]
+        discovery_hypothesis = self.workspace.hypotheses.get(
+            pattern.hypotheses[0].id
+        )
+        if discovery_hypothesis.target_kind != "PROPERTY_ASSOCIATION":
+            raise ValueError("pattern does not reference a property-association hypothesis")
+        if discovery_hypothesis.status not in {
+            HypothesisStatus.SUPPORTED,
+            HypothesisStatus.CONFIRMED,
+        }:
+            raise ValueError("discovery hypothesis is not currently supported")
         if validation.hypothesis_id != discovery_hypothesis.id:
             raise ValueError("validation report belongs to a different discovery hypothesis")
         if validation.discovery_subject_ids != pattern.discovery_subject_ids:
