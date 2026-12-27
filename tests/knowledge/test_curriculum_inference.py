@@ -82,8 +82,20 @@ class CurriculumInferenceTests(unittest.TestCase):
             tuple(premise.statement.assessment for premise in derivation.premises),
             (PropositionAssessment.SUPPORTED, PropositionAssessment.SUPPORTED),
         )
-        self.assertTrue(
-            all(premise.statement.id for premise in derivation.premises)
+        premise_labels = tuple(
+            (
+                core.resolve_referent(premise.statement.subject).label,
+                premise.statement.predicate,
+                core.resolve_referent(premise.statement.object).label,
+            )
+            for premise in derivation.premises
+        )
+        self.assertEqual(
+            premise_labels,
+            (
+                ("GENE", "IS_REGION_OF", "DNA"),
+                ("DNA", "CARRIES", "HEREDITARY_INFORMATION"),
+            ),
         )
 
         # The other Eru has the same curriculum but a separate core. The
