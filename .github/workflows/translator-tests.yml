@@ -1,0 +1,31 @@
+name: Translator tests
+
+on:
+  push:
+    branches:
+      - architecture/reorganize-translation
+  pull_request:
+    branches:
+      - architecture/reorganize-translation
+
+permissions:
+  contents: read
+
+jobs:
+  translation-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install translation test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-translation.txt
+      - name: Compile translation package
+        run: python -m compileall -q eru/translation
+      - name: Run translation tests
+        run: python -m unittest discover -s tests/translation -p 'test_*.py' -v
