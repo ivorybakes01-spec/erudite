@@ -163,7 +163,23 @@ def _parse_cbit(line: str) -> TranslatorCBit | None:
     fourth_role: str | None = None
     modifier: str | None = None
     modality: str | None = None
+    last_optional_order = -1
     for field in fields[3:]:
+        # CBit components have a canonical order: predicate-dependent
+        # component, then modifier, then modality. Reject reordered fields
+        # instead of accepting multiple wire encodings for the same shape.
+        if _FOURTH_ROLE.fullmatch(field) or _FOURTH_UNKNOWN.fullmatch(field):
+            optional_order = 0
+        elif _MODIFIER.fullmatch(field):
+            optional_order = 1
+        elif _MODALITY.fullmatch(field):
+            optional_order = 2
+        else:
+            return None
+        if optional_order <= last_optional_order:
+            return None
+        last_optional_order = optional_order
+
         fourth_match = _FOURTH_ROLE.fullmatch(field)
         unknown_match = _FOURTH_UNKNOWN.fullmatch(field)
         modifier_match = _MODIFIER.fullmatch(field)
