@@ -170,6 +170,11 @@ from eru.knowledge.core.triple_reasoner import (
     ExplanationReport,
     PolarityConflict,
 )
+from eru.knowledge.core.unary_property_rules import (
+    UnaryPropertyInferenceRun,
+    UnaryPropertyRule,
+    UnaryPropertyRuleEngine,
+)
 from eru.knowledge.core.triple_rules import (
     InferenceRun,
     TriplePattern,
@@ -195,7 +200,7 @@ class DeveloperInterface:
     """
 
     FORMAT = "eru.developer-interface"
-    VERSION = 10
+    VERSION = 11
 
     def __init__(
         self,
@@ -212,6 +217,8 @@ class DeveloperInterface:
         self._registered_rule_engine = TripleRuleEngine(self.workspace.reasoner)
         self._rules: dict[str, TripleRule] = {};
         self._candidate_rules: dict[str, TripleRule] = {}
+        self._unary_candidate_rules: dict[str, UnaryPropertyRule] = {}
+        self._unary_rules: dict[str, UnaryPropertyRule] = {}
         self._actions: dict[str, ActionSchema] = {}
         self._scenario_actions: dict[str, ScenarioAction] = {}
         self._goals = GoalAgenda()
@@ -924,6 +931,156 @@ class DeveloperInterface:
             self.workspace.reasoner.core,
             self.workspace.hypotheses,
         ).search_counterexamples(pattern)
+
+    def propose_unary_property_rule(
+        self,
+        pattern: RelationshipPattern,
+        validation: RelationshipPatternValidation,
+        *,
+        minimum_validation_examples: int = 2,
+    ) -> SemanticHypothesis:
+        """Freeze a discovered association as a review-only executable candidate.
+
+        The candidate requires independent held-out matches and zero observed
+        mismatches. This is a conservative review gate, not proof of universality.
+        """
+        if not isinstance(pattern, RelationshipPattern):
+            raise TypeError("pattern must be a RelationshipPattern")
+        if not isinstance(validation, RelationshipPatternValidation):
+            raise TypeError("validation must be a RelationshipPatternValidation")
+        if (
+            isinstance(minimum_validation_examples, bool)
+            or not isinstance(minimum_validation_examples, int)
+            or minimum_validation_examples < 2
+        ):
+            raise ValueError("minimum validation examples must be at least two")
+        if not pattern.hypotheses:
+            raise ValueError("pattern has no discovery hypothesis")
+        discovery_hypothesis = pattern.hypotheses[0]
+        if validation.hypothesis_id != discovery_hypothesis.id:
+            raise ValueError("validation report belongs to a different discovery hypothesis")
+        if validation.discovery_subject_ids != pattern.discovery_subject_ids:
+            raise ValueError("validation report discovery boundary does not match pattern")
+        if validation.discovery_evidence_ids != pattern.discovery_evidence_ids:
+            raise ValueError("validation report discovery evidence does not match pattern")
+        if validation.mismatch_count:
+            raise ValueError("unary rule candidate has held-out counterexamples")
+        if validation.match_count < minimum_validation_examples:
+            raise ValueError(
+                f"unary rule candidate requires {minimum_validation_examples} "
+                "independent held-out matches"
+            )
+        if len({item.subject_id for item in validation.cases}) != len(validation.cases):
+            raise ValueError("validation cases must represent independent subjects")
+        validation_evidence = tuple(sorted({
+            evidence_id for case in validation.cases
+            for evidence_id in case.evidence_ids
+        }))
+        if not validation_evidence:
+            raise ValueError("held-out validation cases need evidence provenance")
+        candidate = UnaryPropertyRule(
+            discovery_hypothesis.id,
+            pattern.antecedent,
+            pattern.consequent,
+            pattern.expected_polarity,
+            tuple(sorted(pattern.discovery_evidence_ids)),
+            validation_evidence,
+            tuple(item.subject_id for item in validation.cases),
+        )
+        core = self.workspace.reasoner.core
+        known_evidence = {
+            str(item.id)
+            for proposition in core.propositions()
+            for item in core.evidence_for(proposition.id)
+        }
+        referenced = set(candidate.discovery_evidence_ids) | set(candidate.validation_evidence_ids)
+        if referenced - known_evidence:
+            raise ValueError("unary rule references evidence absent from the semantic core")
+        target_id = candidate.name
+        existing = next(
+            (
+                item for item in self.workspace.hypotheses.all()
+                if item.target_kind == "UNARY_PROPERTY_RULE"
+                and item.target_id == target_id
+                and item.context == candidate.antecedent.context
+                and item.status not in {HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED}
+            ),
+            None,
+        )
+        if existing is not None:
+            stored = self._unary_candidate_rules.get(existing.id)
+            if stored != candidate:
+                raise ValueError("unary rule candidate identity is immutable")
+            return existing
+        interpretation = (
+            f"Observed association: when {candidate.antecedent.predicate!r} is "
+            f"supported, {candidate.consequent.predicate!r} was observed as "
+            f"{candidate.expected_polarity.value.lower()}; validated on "
+            f"{validation.match_count} independent held-out subjects with no "
+            "observed mismatches. This is defeasible and context-scoped."
+        )
+        hypothesis = self.workspace.hypotheses.propose(
+            "UNARY_PROPERTY_RULE",
+            target_id,
+            interpretation,
+            context=candidate.antecedent.context,
+        )
+        self._unary_candidate_rules[hypothesis.id] = candidate
+        for evidence_id in (*candidate.discovery_evidence_ids, *candidate.validation_evidence_ids):
+            hypothesis = self.workspace.hypotheses.attach_evidence(
+                hypothesis.id, evidence_id, supports=True
+            )
+        return hypothesis
+
+    def unary_property_candidate(self, hypothesis_id: str) -> UnaryPropertyRule:
+        try:
+            return self._unary_candidate_rules[hypothesis_id]
+        except KeyError as error:
+            raise KeyError(f"unknown unary-property rule candidate: {hypothesis_id}") from error
+
+    def approve_unary_property_rule(self, hypothesis_id: str) -> UnaryPropertyRule:
+        """Activate a reviewed unary rule only after explicit user approval."""
+        candidate = self.unary_property_candidate(hypothesis_id)
+        hypothesis = self.workspace.hypotheses.get(hypothesis_id)
+        if hypothesis.target_kind != "UNARY_PROPERTY_RULE":
+            raise ValueError("selected hypothesis is not a unary-property rule")
+        if hypothesis.status in {HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED}:
+            raise ValueError("rejected or superseded unary rules cannot be approved")
+        if hypothesis.status is not HypothesisStatus.CONFIRMED:
+            self.workspace.hypotheses.adjudicate(
+                hypothesis_id,
+                HypothesisStatus.CONFIRMED,
+                reason="Explicitly approved by the user",
+            )
+        existing = self._unary_rules.get(hypothesis_id)
+        if existing is not None and existing != candidate:
+            raise ValueError("active unary rule differs from its frozen candidate")
+        self._unary_rules[hypothesis_id] = candidate
+        return candidate
+
+    def unary_property_rules(self) -> tuple[UnaryPropertyRule, ...]:
+        return tuple(self._unary_rules.values())
+
+    def infer_unary_properties(
+        self,
+        *,
+        hypothesis_ids: Iterable[str] | None = None,
+        context_scope: tuple[str | None, ...] | None = None,
+        max_inferences: int = 10_000,
+    ) -> UnaryPropertyInferenceRun:
+        if hypothesis_ids is None:
+            selected = tuple(self._unary_rules.values())
+        else:
+            ids = tuple(hypothesis_ids)
+            missing = [item for item in ids if item not in self._unary_rules]
+            if missing:
+                raise KeyError("unapproved unary rules: " + ", ".join(missing))
+            selected = tuple(self._unary_rules[item] for item in ids)
+        return UnaryPropertyRuleEngine(self.workspace.reasoner.core).run(
+            selected,
+            context_scope=context_scope,
+            max_inferences=max_inferences,
+        )
 
     def register_action(self, action: ActionSchema) -> None:
         """Register an explicit action schema for hypothetical planning only."""
@@ -2547,6 +2704,14 @@ class DeveloperInterface:
             "version": self.VERSION,
             "workspace": self.workspace.to_dict(),
             "rules": [rule.to_dict() for rule in self._rules.values()],
+            "unary_candidate_rules": [
+                {"hypothesis_id": hypothesis_id, "rule": rule.to_dict()}
+                for hypothesis_id, rule in self._unary_candidate_rules.items()
+            ],
+            "unary_rules": [
+                {"hypothesis_id": hypothesis_id, "rule": rule.to_dict()}
+                for hypothesis_id, rule in self._unary_rules.items()
+            ],
             "candidate_rules": [
                 {"hypothesis_id": hypothesis_id, "rule": rule.to_dict()}
                 for hypothesis_id, rule in self._candidate_rules.items()
@@ -2583,7 +2748,7 @@ class DeveloperInterface:
         lexical_base: OpenEnglishWordNet | None = None,
     ) -> "DeveloperInterface":
         version = payload.get("version")
-        if payload.get("format") != cls.FORMAT or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
+        if payload.get("format") != cls.FORMAT or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):
             raise ValueError("unsupported developer-interface snapshot")
         raw_workspace = payload.get("workspace")
         if not isinstance(raw_workspace, dict):
@@ -2592,6 +2757,10 @@ class DeveloperInterface:
         if not isinstance(raw_rules, list):
             raise TypeError("rules snapshot must be a list")
         raw_candidate_rules = payload.get("candidate_rules", [])
+        raw_unary_candidate_rules = payload.get("unary_candidate_rules", [])
+        raw_unary_rules = payload.get("unary_rules", [])
+        if not isinstance(raw_unary_candidate_rules, list) or not isinstance(raw_unary_rules, list):
+            raise TypeError("unary candidate and active rule snapshots must be lists")
         if not isinstance(raw_candidate_rules, list):
             raise TypeError("candidate_rules snapshot must be a list")
         raw_actions = payload.get("actions", [])
@@ -2624,6 +2793,41 @@ class DeveloperInterface:
         restored_rules = [TripleRule.from_dict(item) for item in raw_rules]
         for rule in (*restored_rules, *tuple(rules)):
             result.register_rule(rule)
+        for raw_candidate in raw_unary_candidate_rules:
+            if not isinstance(raw_candidate, dict):
+                raise TypeError("unary candidate snapshot entries must be objects")
+            hypothesis_id = raw_candidate.get("hypothesis_id")
+            raw_rule = raw_candidate.get("rule")
+            if not isinstance(hypothesis_id, str) or not isinstance(raw_rule, dict):
+                raise TypeError("unary candidate snapshot needs a hypothesis ID and rule")
+            hypothesis = result.workspace.hypotheses.get(hypothesis_id)
+            if hypothesis.target_kind != "UNARY_PROPERTY_RULE":
+                raise ValueError("unary candidate references a non-unary-rule hypothesis")
+            rule = UnaryPropertyRule.from_dict(raw_rule)
+            if rule.hypothesis_id != hypothesis_id:
+                raise ValueError("unary candidate hypothesis ID does not match its rule")
+            known_evidence = {
+                str(item.id)
+                for proposition in result.workspace.reasoner.core.propositions()
+                for item in result.workspace.reasoner.core.evidence_for(proposition.id)
+            }
+            if (set(rule.discovery_evidence_ids) | set(rule.validation_evidence_ids)) - known_evidence:
+                raise ValueError("unary candidate references missing semantic evidence")
+            result._unary_candidate_rules[hypothesis_id] = rule
+        for raw_active in raw_unary_rules:
+            if not isinstance(raw_active, dict):
+                raise TypeError("active unary rule snapshot entries must be objects")
+            hypothesis_id = raw_active.get("hypothesis_id")
+            raw_rule = raw_active.get("rule")
+            if not isinstance(hypothesis_id, str) or not isinstance(raw_rule, dict):
+                raise TypeError("active unary rule snapshot needs a hypothesis ID and rule")
+            hypothesis = result.workspace.hypotheses.get(hypothesis_id)
+            if hypothesis.status is not HypothesisStatus.CONFIRMED:
+                raise ValueError("active unary rule hypothesis is not explicitly confirmed")
+            rule = UnaryPropertyRule.from_dict(raw_rule)
+            if rule.hypothesis_id != hypothesis_id or result._unary_candidate_rules.get(hypothesis_id) != rule:
+                raise ValueError("active unary rule does not match its frozen candidate")
+            result._unary_rules[hypothesis_id] = rule
         for raw_candidate in raw_candidate_rules:
             if not isinstance(raw_candidate, dict):
                 raise TypeError("candidate rule snapshot must be an object")
