@@ -1,6 +1,6 @@
 # Reasoning Integration Contract
 
-**Status:** Translator-side integration contract; aligned to the current `reasoning/inference-safety-audit` branch snapshot inspected on 2026-12-24.
+**Status:** Translator-side integration contract; aligned to the current `reasoning/inference-safety-audit` branch snapshot inspected on 2026-12-26.
 **Scope:** ELR-to-Reasoning boundary and CBit formatting.
 **Authority:** When this document conflicts with newer Reasoning-side implementation or decisions, the Reasoning side takes precedence. This document must then be updated.
 
