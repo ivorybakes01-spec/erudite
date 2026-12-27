@@ -493,5 +493,119 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(result.relationships[0].relationship_type, "CAUSES")
 
 
+    def test_quantifier_bindings_and_restriction_body_scope_constraints_are_explicit(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_bark_v_1", {"ARG0": "e1", "ARG1": "x1", "LBL": "h1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1", "LBL": "h2"}),
+            FakeEP("_every_q", {"ARG0": "x1", "RSTR": "h10", "BODY": "h11", "LBL": "h3"}),
+        ]
+        mrs.hcons = [
+            FakeHCons("h0", "qeq", "h1"),
+            FakeHCons("h10", "qeq", "h2"),
+            FakeHCons("h11", "qeq", "h1"),
+        ]
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s-quant",
+            source_text="Every dog barks.",
+            sentence_span=SourceSpan(0, 16),
+            alternatives=[mrs],
+        )
+        interpretation = sentence["interpretations"][0]
+        binding = interpretation["quantifier_bindings"][0]
+        self.assertEqual(binding["quantifier_lexical_identity"], "_every_q")
+        self.assertEqual(binding["bound_variable"], "x1")
+        self.assertEqual(binding["bound_predicate_ids"], ["s-quant.I1.P2"])
+        self.assertEqual(binding["binding_status"], "IDENTIFIED")
+        quantifier_scope = [
+            item for item in interpretation["relationships"]
+            if item["type"]["name"] == "SCOPE_QEQ"
+            and item["scope_constraint"].get("operator_type") == "QUANTIFIER"
+        ]
+        self.assertEqual(
+            {item["scope_constraint"]["source_argument_role"] for item in quantifier_scope},
+            {"RSTR", "BODY"},
+        )
+        self.assertTrue(all(
+            item["scope_constraint"]["interpretation"] == "QUANTIFIER_HANDLE_CONSTRAINT_ONLY"
+            for item in quantifier_scope
+        ))
+
+    def test_negation_scope_is_preserved_as_an_operator_link_not_a_positive_assertion(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_leave_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h1"}),
+            FakeEP("neg", {"ARG0": "e2", "ARG1": "h20", "LBL": "h2"}),
+        ]
+        mrs.hcons = [FakeHCons("h20", "qeq", "h1")]
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s-neg",
+            source_text="The person did not leave.",
+            sentence_span=SourceSpan(0, 25),
+            alternatives=[mrs],
+        )
+        interpretation = sentence["interpretations"][0]
+        negation = next(
+            item for item in interpretation["relationships"]
+            if item["type"]["name"] == "NEGATION_SCOPE"
+        )
+        self.assertEqual(negation["endpoints"]["source"]["object_id"], "s-neg.I1.P2")
+        self.assertEqual(negation["endpoints"]["target"]["object_id"], "s-neg.I1.P1")
+        self.assertEqual(
+            negation["scope_constraint"]["interpretation"],
+            "UNDERSPECIFIED_OPERATOR_SCOPE_ONLY",
+        )
+        formatted = format_sentence(sentence)[0]
+        self.assertEqual(formatted.status, "NEEDS_REVIEW")
+        self.assertEqual(formatted.cbit_inputs, ())
+
+    def test_direct_question_force_creates_interrogative_structure(self):
+        mrs = FakeMRS()
+        mrs.variables["e1"]["SF"] = "ques"
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s-question",
+            source_text="Did the dog bark?",
+            sentence_span=SourceSpan(0, 17),
+            alternatives=[mrs],
+        )
+        clause = sentence["interpretations"][0]["clauses"][0]
+        self.assertEqual(
+            clause["interrogative_structure"]["question_type"],
+            "UNKNOWN",
+        )
+        self.assertEqual(
+            clause["interrogative_structure"]["scope"],
+            {"object_type": "CLAUSE", "object_id": "s-question.I1.C1"},
+        )
+        self.assertFalse(clause["interrogative_structure"]["embedded"])
+        self.assertEqual(clause["interrogative_structure"]["sentence_force"], "ques")
+        formatted = format_sentence(sentence)[0]
+        self.assertEqual(formatted.status, "NEEDS_REVIEW")
+        self.assertIn("UNSUPPORTED_INTERROGATIVE", {issue.code for issue in formatted.issues})
+
+    def test_modal_scope_is_preserved_without_becoming_a_cbit_qualifier(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_rain_v_1", {"ARG0": "e1", "ARG1": "i1", "LBL": "h1"}),
+            FakeEP("_probable_a_1", {"ARG0": "e2", "ARG1": "h20", "LBL": "h2"}),
+        ]
+        mrs.hcons = [FakeHCons("h20", "qeq", "h1")]
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s-modal",
+            source_text="It probably rains.",
+            sentence_span=SourceSpan(0, 19),
+            alternatives=[mrs],
+        )
+        interpretation = sentence["interpretations"][0]
+        modal_scope = next(
+            item for item in interpretation["relationships"]
+            if item["type"]["name"] == "MODALITY_SCOPE"
+        )
+        self.assertEqual(modal_scope["scope_constraint"]["operator_type"], "MODALITY")
+        formatted = format_sentence(sentence)[0]
+        self.assertEqual(formatted.status, "NEEDS_REVIEW")
+        self.assertEqual(formatted.cbit_inputs, ())
+
+
 if __name__ == "__main__":
     unittest.main()
