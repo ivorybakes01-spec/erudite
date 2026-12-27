@@ -34,6 +34,17 @@ class WorldContextEngineTests(unittest.TestCase):
         self.assertEqual(change.before_observation_id, self.first.id)
         self.assertEqual(change.after_observation_id, second.id)
 
+    def test_repeated_context_builds_do_not_duplicate_indexed_changes(self):
+        self.world.observe(
+            {"door": "open", "lamp": "off"}, source="environment"
+        )
+
+        first_view = self.context.build()
+        second_view = self.context.build()
+
+        self.assertEqual(first_view.changes, second_view.changes)
+        self.assertEqual(len(second_view.changes), 1)
+
     def test_omitted_keys_are_not_interpreted_as_deletions(self):
         self.world.observe({"door": "closed"}, source="partial-sensor")
 
