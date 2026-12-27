@@ -85,6 +85,11 @@ _SAFE_GRAMMATICAL_PREDICATES = {
     "def_explicit_q", "proper_q", "_the_q", "the_q",
 }
 _SUPPORTED_EVENT_FEATURES = {"TENSE", "PROG", "PERF"}
+# ERG's ordinary declarative/indicative values are grammatical defaults, not
+# CBit content. They may be omitted from the draft only because ELR retains them.
+# Non-default sentence force or mood changes the utterance's force/meaning and
+# must remain a review condition until Reasoning has a matching input field.
+_DEFAULT_ERG_EVENT_FEATURES = {"SF": "prop", "MOOD": "indicative"}
 
 
 def _name(value: Any) -> str | None:
@@ -196,17 +201,31 @@ def _event_modifier(
         name = name.upper()
         value_status = feature.get("value_status")
         value = feature.get("value")
-        if name not in _SUPPORTED_EVENT_FEATURES:
-            issues.append(_issue(
-                "UNSUPPORTED_EVENT_FEATURE",
-                f"Event feature {name!r} is not represented by the current CBitInput contract.",
-                event_id,
-            ))
-            continue
         if value_status != "KNOWN":
             issues.append(_issue(
                 "UNKNOWN_EVENT_FEATURE",
                 f"Event feature {name!r} is not known well enough to format.",
+                event_id,
+            ))
+            continue
+        if name in _DEFAULT_ERG_EVENT_FEATURES:
+            expected = _DEFAULT_ERG_EVENT_FEATURES[name]
+            actual = str(value).strip().casefold()
+            if actual != expected:
+                code = "UNSUPPORTED_SENTENCE_FORCE" if name == "SF" else "UNSUPPORTED_MOOD"
+                description = "sentence force" if name == "SF" else "grammatical mood"
+                issues.append(_issue(
+                    code,
+                    f"ERG {description} value {value!r} is not represented by the current CBitInput contract.",
+                    event_id,
+                ))
+            # The recognized default is deliberately not transferred. Its
+            # source feature remains visible in ELR and formatting accounting.
+            continue
+        if name not in _SUPPORTED_EVENT_FEATURES:
+            issues.append(_issue(
+                "UNSUPPORTED_EVENT_FEATURE",
+                f"Event feature {name!r} is not represented by the current CBitInput contract.",
                 event_id,
             ))
             continue
@@ -1157,6 +1176,10 @@ def _build_formatting_accounting(
                     feature_issues.append(issue.code)
                 elif issue.code == "UNSUPPORTED_MOOD" and feature_name == "MOOD":
                     feature_issues.append(issue.code)
+                elif issue.code == "UNSUPPORTED_SENTENCE_FORCE" and feature_name == "SF":
+                    feature_issues.append(issue.code)
+                elif issue.code == "UNSUPPORTED_MOOD" and feature_name == "MOOD":
+                    feature_issues.append(issue.code)
             if feature_issues:
                 issue_codes = tuple(dict.fromkeys(feature_issues))
                 issue_disposition = "UNSUPPORTED"
@@ -1184,6 +1207,12 @@ def _build_formatting_accounting(
             ):
                 disposition = "FORMATTED"
                 reason = "This entity anchor supplies a mention used by a CBitInput argument."
+        elif element_type == "FEATURE" and owner_event_id in formatted_events and not issue_codes and str(record.get("name", "")).upper() in _DEFAULT_ERG_EVENT_FEATURES:
+            disposition = "PRESERVED_IN_ELR"
+            reason = (
+                "This recognized default ERG grammatical feature is intentionally "
+                "not transferred to CBitInput; its original value remains in ELR."
+            )
         elif element_type in {"ARGUMENT", "FEATURE"} and owner_event_id in formatted_events:
             disposition = "FORMATTED"
             reason = (
