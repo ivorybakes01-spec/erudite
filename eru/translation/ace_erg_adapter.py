@@ -742,6 +742,28 @@ def adapt_mrs_alternatives(
             "relationships": scope_relationships + event_relationships,
             "fragments": [],
             "features": [],
+            "analysis_coverage": [
+                {
+                    "dimension": "DISCOURSE_REFERENCE_RESOLUTION",
+                    "status": "NOT_PROVIDED",
+                    "reason": "Pronoun mentions are preserved, but this sentence-scoped adapter does not assign discourse antecedents.",
+                },
+                {
+                    "dimension": "FULL_QUANTIFIER_SCOPE",
+                    "status": "PARTIAL",
+                    "reason": "Only explicitly grounded top-handle qeq constraints are normalized; all native MRS handle constraints remain in the analyzer extension.",
+                },
+                {
+                    "dimension": "CROSS_SENTENCE_RELATIONSHIPS",
+                    "status": "NOT_PROVIDED",
+                    "reason": "ACE/ERG analyses are adapted sentence by sentence; this adapter does not extract document-level relationships.",
+                },
+                {
+                    "dimension": "FRAGMENT_AND_ELLIPSIS_ANALYSIS",
+                    "status": "NOT_PROVIDED",
+                    "reason": "The current adapter does not emit ELR fragment or ellipsis records.",
+                },
+            ],
             "analysis_status": "COMPLETE" if predicates else "PARTIAL",
             "parser_preference": (
                 {"rank": alternative.rank or index, "score": alternative.score,
