@@ -202,7 +202,7 @@ class UnaryPropertyRuleLearningTests(unittest.TestCase):
             clean_pattern, [valid_a.id, valid_b.id]
         )
         forged = replace(valid_report, cases=())
-        with self.assertRaisesRegex(ValueError, "does not match current held-out evidence"):
+        with self.assertRaisesRegex(ValueError, "cover every currently known"):
             self.interface.propose_unary_property_rule(clean_pattern, forged)
 
     def test_discovery_and_validation_must_be_same_context_and_pattern(self):
