@@ -55,9 +55,9 @@ class ValueCriterion:
             isinstance(self.weight, bool)
             or not isinstance(self.weight, (int, float))
             or not math.isfinite(self.weight)
-            or self.weight <= 0
+            or not 0 < self.weight <= 1
         ):
-            raise ValueError("criterion weight must be finite and positive")
+            raise ValueError("criterion weight must be finite and between 0 and 1")
         if not isinstance(self.rationale, str) or not self.rationale.strip():
             raise ValueError("criterion rationale must be non-empty")
 
