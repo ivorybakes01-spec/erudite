@@ -55,3 +55,36 @@ A future autonomous learning process must still demonstrate:
 - preserving uncertainty and provenance through revisions;
 - distinguishing correlation, logical implication, and causal claims;
 - preventing an unreviewed candidate from entering active inference.
+
+## Relationship discovery review pipeline
+
+The developer interface exposes the existing discovery and validation components as
+one usable workflow:
+
+- `discover_relationship_patterns(minimum_examples=...)` finds repeated,
+  evidence-backed unary-property associations and returns the patterns plus
+  excluded observations.
+- `validate_relationship_pattern(pattern, subject_ids)` checks only the
+  caller-selected held-out concepts.
+- `search_relationship_counterexamples(pattern)` audits every currently known
+  concept outside the frozen discovery population. It reports both matching and
+  mismatching explicit observations. Concepts with missing or ambiguous outcomes
+  remain excluded, not counted as negative examples.
+
+A counterexample search is bounded by the observations already stored in the
+semantic core. It does not perform an experiment, generate new observations, or
+prove that no counterexample exists outside the recorded population. A caller
+should inspect the complete validation report, including excluded subjects,
+rather than treating a zero mismatch count as proof of a universal rule.
+
+Validation remains a separate review record. It does not silently attach held-out
+evidence to the discovery hypothesis, adjudicate the hypothesis, construct a
+`TripleRule`, or activate inference. This separation keeps discovery evidence
+and validation evidence auditable and prevents an observational association from
+being mistaken for a deductive or causal rule.
+
+The current relationship discoverer represents unary properties, while
+`TripleRule` represents three-part propositions. The pipeline deliberately does
+not invent an object argument to force unary properties into a triple. A future
+executable unary-rule mechanism needs its own explicit proposition-pattern and
+derivation semantics before these associations can be activated as inference.
