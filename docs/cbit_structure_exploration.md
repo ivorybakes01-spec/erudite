@@ -32,11 +32,13 @@ There are already two relevant capabilities:
 2. `quantitative_reasoning` adds, subtracts, compares, and takes ratios of evidence-linked `QuantityMeasurement` values with compatible units.
 
 These are useful foundations, but they are not yet a complete symbolic
-relationship solver. An equation such as
-`SUSIE_COUNT = 3 * JOHN_COUNT` can be evaluated when values are supplied, but
-the equation alone does not retrieve John's measurement, bind it to
-`JOHN_COUNT`, derive Susie's measurement, attach a proof to the derived claim,
-and answer a CBit query through the conversation loop.
+relationship solver. The current evaluator treats `=` as equality, not assignment. For example,
+`3 * JOHN_COUNT = 18` can be evaluated when `JOHN_COUNT` is supplied. A
+symbolic relation such as `SUSIE_COUNT = 3 * JOHN_COUNT` is not an assignment
+statement in this evaluator: it requires values for both variables to evaluate.
+Neither form currently retrieves John's measurement from a CBit, binds it to
+`JOHN_COUNT`, derives and stores Susie's measurement, attaches a proof to the
+derived claim, or answers a CBit query through the conversation loop.
 
 Therefore the John/Susie scenario must not be marked solved merely because
 the standalone equation evaluator can calculate 3 × 6.
