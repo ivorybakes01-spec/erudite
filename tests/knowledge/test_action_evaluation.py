@@ -223,6 +223,29 @@ class ActionEvaluationTests(unittest.TestCase):
         self.assertEqual(comparison.observed_evaluation_id, observed.id)
         self.assertFalse(hasattr(comparison, "causal_claim"))
 
+    def test_unknown_dimension_remains_unknown_in_outcome_comparison(self):
+        unknown = DimensionAssessment(
+            EvaluationDimension.RISK,
+            AssessmentDirection.UNKNOWN,
+            AssessmentMagnitude.UNKNOWN,
+            AssessmentBasis.UNKNOWN,
+            ConfidenceLevel.UNKNOWN,
+            (),
+            "There is not enough evidence to assess risk.",
+        )
+        predicted = self.evaluator.evaluate(
+            "inspect", "test-world", (unknown,)
+        )
+        observed = self.evaluator.evaluate(
+            "inspect", "test-world", (unknown,)
+        )
+        comparison = self.evaluator.compare_prediction_to_observation(
+            predicted, observed
+        )
+        self.assertEqual(
+            comparison.dimensions[0].status, OutcomeComparisonStatus.UNKNOWN
+        )
+
     def test_prediction_observation_comparison_rejects_different_actions(self):
         predicted = self.evaluator.evaluate(
             "action-a", "test-world",
