@@ -34,7 +34,10 @@ class SourceSpan:
     coordinate_system: str = SPAN_COORDINATE_SYSTEM
 
     def __post_init__(self) -> None:
-        if isinstance(self.start, bool) or isinstance(self.end, bool):
+        if (
+            isinstance(self.start, bool) or not isinstance(self.start, int)
+            or isinstance(self.end, bool) or not isinstance(self.end, int)
+        ):
             raise ValueError("span offsets must be integers, not booleans")
         if self.start < 0 or self.end < self.start:
             raise ValueError("span must satisfy 0 <= start <= end")
@@ -138,9 +141,34 @@ def validate_document(document: ELRDocument | Mapping[str, Any]) -> list[Validat
     if not isinstance(source, Mapping):
         issue("SOURCE_TYPE", "source must be an object", "$.source")
         source = {}
-    if not isinstance(source.get("original_text"), str):
+    original_text = source.get("original_text")
+    if not isinstance(original_text, str):
         issue("SOURCE_TEXT", "source.original_text must be a string",
               "$.source.original_text")
+        original_text = None
+
+    def validate_span(value: Any, path: str) -> None:
+        if not isinstance(value, Mapping):
+            issue("SOURCE_SPAN_TYPE", "source span must be an object", path)
+            return
+        start = value.get("start")
+        end = value.get("end")
+        if (
+            isinstance(start, bool) or not isinstance(start, int)
+            or isinstance(end, bool) or not isinstance(end, int)
+        ):
+            issue("SOURCE_SPAN_OFFSETS", "span offsets must be integers", path)
+            return
+        if start < 0 or end < start:
+            issue("SOURCE_SPAN_RANGE", "span must satisfy 0 <= start <= end", path)
+        elif original_text is not None and end > len(original_text):
+            issue("SOURCE_SPAN_BOUNDS", "span exceeds the original source text", path)
+        if value.get("coordinate_system") != SPAN_COORDINATE_SYSTEM:
+            issue(
+                "SOURCE_SPAN_COORDINATES",
+                f"coordinate_system must be {SPAN_COORDINATE_SYSTEM!r}",
+                path + ".coordinate_system",
+            )
 
     sentences = data.get("sentences", [])
     paragraphs = data.get("paragraphs", [])
@@ -157,6 +185,7 @@ def validate_document(document: ELRDocument | Mapping[str, Any]) -> list[Validat
         if not isinstance(sentence, Mapping):
             issue("SENTENCE_TYPE", "sentence must be an object", path)
             continue
+        validate_span(sentence.get("source_span"), path + ".source_span")
         sentence_id = sentence.get("sentence_id")
         if not isinstance(sentence_id, str) or not sentence_id:
             issue("SENTENCE_ID", "sentence_id must be a non-empty string",
@@ -174,6 +203,7 @@ def validate_document(document: ELRDocument | Mapping[str, Any]) -> list[Validat
         if not isinstance(paragraph, Mapping):
             issue("PARAGRAPH_TYPE", "paragraph must be an object", path)
             continue
+        validate_span(paragraph.get("source_span"), path + ".source_span")
         paragraph_id = paragraph.get("paragraph_id")
         if not isinstance(paragraph_id, str) or not paragraph_id:
             issue("PARAGRAPH_ID", "paragraph_id must be a non-empty string",
@@ -218,6 +248,7 @@ def validate_document(document: ELRDocument | Mapping[str, Any]) -> list[Validat
                 if not isinstance(block, Mapping):
                     issue("DOCUMENT_BLOCK_TYPE", "block must be an object", path)
                     continue
+                validate_span(block.get("source_span"), path + ".source_span")
                 block_id = block.get("block_id")
                 if not isinstance(block_id, str) or not block_id:
                     issue("BLOCK_ID", "block_id must be a non-empty string",
@@ -258,9 +289,30 @@ def validate_document(document: ELRDocument | Mapping[str, Any]) -> list[Validat
                     continue
                 path = f"$.document_blocks[{index}]"
                 parent = block.get("parent_block_id")
-                if parent is not None and parent not in block_by_id:
+                if parent is not None and not isinstance(parent, str):
+                    issue("BLOCK_PARENT_TYPE", "parent_block_id must be a string or null",
+                          path + ".parent_block_id")
+                elif parent is not None and parent not in block_by_id:
                     issue("UNKNOWN_BLOCK_PARENT", f"unknown parent block {parent!r}",
                           path + ".parent_block_id")
+                elif isinstance(parent, str) and parent in block_by_id:
+                    parent_type = block_by_id[parent].get("block_type")
+                    child_type = block.get("block_type")
+                    allowed_children = {
+                        "LIST": {"LIST_ITEM"},
+                        "LIST_ITEM": {"PARAGRAPH", "LIST"},
+                        "DIALOGUE": {"DIALOGUE_TURN"},
+                        "DIALOGUE_TURN": {"PARAGRAPH"},
+                    }
+                    if (
+                        parent_type in allowed_children
+                        and child_type not in allowed_children[parent_type]
+                    ):
+                        issue(
+                            "INVALID_BLOCK_CONTAINMENT",
+                            f"{parent_type} cannot contain {child_type!r}",
+                            path + ".parent_block_id",
+                        )
                 order = block.get("order")
                 if isinstance(order, bool) or not isinstance(order, int) or order < 0:
                     issue("BLOCK_ORDER", "order must be a non-negative integer",
