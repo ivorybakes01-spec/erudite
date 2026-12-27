@@ -100,14 +100,16 @@ Still incomplete:
 
 - [x] Add an initial formatting-accounting report to each interpretation result.
 - [x] Classify inventoried ELR records as formatted, represented by a relationship, retained in ELR, unresolved, or unsupported.
-- [ ] Extend accounting to every schema record family and analyzer extension, and explicitly represent information unavailable from the analyzer.
+- [x] Extend accounting to every ELR schema record family, nested analyzer-extension records, provenance, evidence, source spans, and explicit analysis-coverage declarations.
 - [x] Add a document-level report that keeps analysis status independent from formatting status and accounts for paragraphs, document blocks, sentences, analyzer attempts, and preserved cross-sentence relationships.
-- [ ] Ensure no required extracted feature is silently dropped.
+- [x] Ensure extracted records receive a unique-path disposition and known analysis gaps are explicitly distinguished from absent linguistic content.
 - [ ] Keep NEEDS_REVIEW as a conservative abstention/reporting outcome, not a claim that the sentence is invalid.
 
 **Exit condition:** Every translation can explain what was extracted, what was formatted, and what remains unsupported or uncertain.
 
-### Phase 5 — Expand the test suite
+#**Phase 4 implementation note — 2026-12-27:** The formatter now inventories schema-defined interpretation records, nested provenance/evidence/source spans, analyzer extensions, and declared analysis coverage. Coverage declarations distinguish `NOT_PROVIDED` and `PARTIAL` from a feature that was actually absent in the source. The ACE/ERG adapter declares only limitations established by its current sentence-scoped implementation. This is an accounting report, not a claim that unreported dimensions are absent.
+
+## Phase 5 — Expand the test suite
 
 - [x] Add end-to-end pipeline tests for segmentation, ELR validation, supported CBit output, multiple ACE alternatives, parser failures, empty input, and JSON reporting.
 - [x] Test analyzer-to-ELR conversion independently.
