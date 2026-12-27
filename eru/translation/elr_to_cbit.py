@@ -33,6 +33,18 @@ class FormattedRelationship:
 
 
 @dataclass(frozen=True)
+class FormattingAccountingEntry:
+    """Disposition of one extracted ELR record at the CBit formatting boundary."""
+
+    path: str
+    element_type: str
+    object_id: str | None
+    disposition: str
+    reason: str
+    issue_codes: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class InterpretationFormatting:
     interpretation_id: str
     status: str
@@ -40,6 +52,7 @@ class InterpretationFormatting:
     issues: tuple[FormattingIssue, ...]
     relationships: tuple[FormattedRelationship, ...] = ()
     event_predicate_ids: tuple[str, ...] = ()
+    accounting: tuple[FormattingAccountingEntry, ...] = ()
 
 
 _SAFE_GRAMMATICAL_PREDICATES = {
@@ -507,7 +520,7 @@ def _relationship_name(value: Any) -> str | None:
     return _name(value)
 
 
-def format_interpretation(
+def _format_interpretation_impl(
     interpretation: Mapping[str, Any],
 ) -> InterpretationFormatting:
     """Format every event frame and preserve validated links between them.
@@ -661,8 +674,233 @@ def format_interpretation(
     )
 
 
+def _accounting_disposition(
+    object_id: Any,
+    issues: tuple[FormattingIssue, ...],
+) -> tuple[str, tuple[str, ...]]:
+    matching = tuple(
+        issue.code for issue in issues
+        if object_id is not None and issue.object_id == str(object_id)
+    )
+    if not matching:
+        return "PRESERVED_IN_ELR", ()
+    unresolved_prefixes = (
+        "UNRESOLVED", "UNKNOWN", "MISSING", "INVALID", "DUPLICATE",
+        "REQUIRED", "ARGUMENT_NOT_ENTITY", "EMPTY", "CLAUSE_COUNT",
+        "EVENT_COUNT",
+    )
+    disposition = (
+        "UNRESOLVED"
+        if any(code.startswith(unresolved_prefixes) for code in matching)
+        else "UNSUPPORTED"
+    )
+    return disposition, matching
+
+
+def _build_formatting_accounting(
+    interpretation: Mapping[str, Any],
+    result: InterpretationFormatting,
+) -> tuple[FormattingAccountingEntry, ...]:
+    """Inventory known ELR records without interpreting unknown extensions."""
+    entries: list[FormattingAccountingEntry] = []
+    formatted_events = set(result.event_predicate_ids) if result.status == "COMPLETE" else set()
+    formatted_relationships = {
+        item.relationship_id for item in result.relationships
+    }
+    used_mentions: set[str] = set()
+    clauses_value = interpretation.get("clauses")
+    mentions_value = interpretation.get("entity_mentions")
+    if not isinstance(mentions_value, list):
+        mentions_value = []
+    if isinstance(clauses_value, list):
+        for clause in clauses_value:
+            if not isinstance(clause, Mapping):
+                continue
+            predicates_value = clause.get("predicates")
+            if not isinstance(predicates_value, list):
+                continue
+            for predicate in predicates_value:
+                if not isinstance(predicate, Mapping) or predicate.get("predicate_id") not in formatted_events:
+                    continue
+                arguments_value = predicate.get("arguments")
+                if not isinstance(arguments_value, list):
+                    continue
+                for argument in arguments_value:
+                    if not isinstance(argument, Mapping):
+                        continue
+                    value = argument.get("value")
+                    if isinstance(value, Mapping) and value.get("kind") == "ENTITY_MENTION":
+                        mention_id = value.get("mention_id")
+                        if isinstance(mention_id, str):
+                            used_mentions.add(mention_id)
+
+    def add(
+        path: str,
+        element_type: str,
+        record: Any,
+        *,
+        owner_event_id: str | None = None,
+    ) -> None:
+        if not isinstance(record, Mapping):
+            return
+        raw_id = next(
+            (record.get(key) for key in (
+                "interpretation_id", "clause_id", "fragment_id", "predicate_id",
+                "argument_id", "feature_id", "mention_id", "relationship_id",
+                "ellipsis_id",
+            ) if record.get(key) is not None),
+            None,
+        )
+        object_id = str(raw_id) if raw_id is not None else None
+        issue_disposition, issue_codes = _accounting_disposition(object_id, result.issues)
+        if element_type == "FEATURE" and owner_event_id is not None and not issue_codes:
+            feature_name = str(record.get("name", "")).upper()
+            owner_issues = [
+                issue for issue in result.issues
+                if issue.object_id == owner_event_id
+            ]
+            feature_issues = []
+            for issue in owner_issues:
+                if issue.code in {"UNSUPPORTED_TENSE", "UNKNOWN_EVENT_FEATURE"} and feature_name == "TENSE":
+                    feature_issues.append(issue.code)
+                elif issue.code in {"UNSUPPORTED_ASPECT", "UNKNOWN_ASPECT"} and feature_name in {"PROG", "PERF", "ASPECT"}:
+                    feature_issues.append(issue.code)
+                elif issue.code == "UNSUPPORTED_EVENT_FEATURE" and feature_name in issue.message.upper():
+                    feature_issues.append(issue.code)
+            if feature_issues:
+                issue_codes = tuple(dict.fromkeys(feature_issues))
+                issue_disposition = "UNSUPPORTED"
+        disposition = issue_disposition
+        reason = "This record remains available in the source ELR."
+        if element_type == "PREDICATE":
+            if object_id in formatted_events:
+                disposition = "FORMATTED"
+                reason = "This event frame produced a CBitInput draft."
+            elif any(
+                rel_id.startswith(f"{object_id}.")
+                for rel_id in formatted_relationships
+            ):
+                disposition = "REPRESENTED_AS_RELATIONSHIP"
+                reason = "This operator predicate is accounted for by an explicit formatted relationship."
+            elif object_id in {
+                mention.get("source_predicate_id")
+                for mention in mentions_value
+                if isinstance(mention, Mapping)
+            } and any(
+                mention.get("mention_id") in used_mentions
+                and mention.get("source_predicate_id") == object_id
+                for mention in mentions_value
+                if isinstance(mention, Mapping)
+            ):
+                disposition = "FORMATTED"
+                reason = "This entity anchor supplies a mention used by a CBitInput argument."
+        elif element_type in {"ARGUMENT", "FEATURE"} and owner_event_id in formatted_events:
+            disposition = "FORMATTED"
+            reason = (
+                "This argument or feature was mapped or explicitly accounted for "
+                "while formatting its event frame."
+            )
+            role = record.get("role")
+            role_name = _name(role)
+            namespace = role.get("namespace") if isinstance(role, Mapping) else None
+            if (
+                element_type == "ARGUMENT"
+                and namespace == "ACE_ERG"
+                and any(
+                    item.relationship_type == "EMBEDDED_EVENT_ARGUMENT"
+                    and item.source_predicate_id == owner_event_id
+                    and item.relationship_id.endswith(f".EMBED{role_name}")
+                    for item in result.relationships
+                )
+            ):
+                disposition = "REPRESENTED_AS_RELATIONSHIP"
+                reason = "This event-valued argument is accounted for by an explicit embedded-event relationship."
+        elif element_type == "ENTITY_MENTION":
+            if object_id in used_mentions:
+                disposition = "FORMATTED"
+                reason = "This mention supplies an entity label used by a CBitInput argument."
+            elif record.get("reference_status") != "RESOLVED":
+                disposition = "UNRESOLVED"
+                issue_codes = issue_codes or ("UNRESOLVED_ENTITY_REFERENCE",)
+                reason = "This mention has no resolved reference and was not used in a CBitInput."
+        elif element_type == "RELATIONSHIP":
+            if object_id in formatted_relationships:
+                disposition = "REPRESENTED_AS_RELATIONSHIP"
+                reason = "This explicit ELR relationship was retained in the formatted handoff."
+        if issue_codes:
+            reason = "A formatting issue is attached to this record: " + ", ".join(issue_codes)
+        entries.append(FormattingAccountingEntry(
+            path, element_type, object_id, disposition, reason, issue_codes
+        ))
+
+    def visit_record(
+        record: Any,
+        path: str,
+        element_type: str,
+        *,
+        owner_event_id: str | None = None,
+    ) -> None:
+        if not isinstance(record, Mapping):
+            return
+        current_owner = owner_event_id
+        if element_type == "PREDICATE" and record.get("analysis_category") == "EVENT":
+            candidate = record.get("predicate_id")
+            current_owner = candidate if isinstance(candidate, str) else None
+        add(path, element_type, record, owner_event_id=owner_event_id)
+        nested_arrays = (
+            ("predicates", "PREDICATE"),
+            ("arguments", "ARGUMENT"),
+            ("features", "FEATURE"),
+            ("entity_mentions", "ENTITY_MENTION"),
+            ("relationships", "RELATIONSHIP"),
+            ("ellipsis", "ELLIPSIS"),
+            ("fragments", "FRAGMENT"),
+        )
+        for key, child_type in nested_arrays:
+            children = record.get(key)
+            if isinstance(children, list):
+                for index, child in enumerate(children):
+                    visit_record(
+                        child, f"{path}.{key}[{index}]", child_type,
+                        owner_event_id=current_owner,
+                    )
+
+    visit_record(interpretation, "$", "INTERPRETATION")
+    clauses = interpretation.get("clauses")
+    if isinstance(clauses, list):
+        for index, clause in enumerate(clauses):
+            visit_record(clause, f"$.clauses[{index}]", "CLAUSE")
+            if isinstance(clause, Mapping) and clause.get("interrogative_structure") is not None:
+                entries.append(FormattingAccountingEntry(
+                    f"$.clauses[{index}].interrogative_structure",
+                    "INTERROGATIVE_STRUCTURE",
+                    str(clause.get("clause_id")) if clause.get("clause_id") is not None else None,
+                    "UNSUPPORTED",
+                    "Question structure is preserved in ELR and is not emitted as a declarative CBitInput.",
+                    ("UNSUPPORTED_INTERROGATIVE",),
+                ))
+    return tuple(entries)
+
+
+def format_interpretation(
+    interpretation: Mapping[str, Any],
+) -> InterpretationFormatting:
+    """Format ELR and attach an auditable disposition for each known ELR record."""
+    result = _format_interpretation_impl(interpretation)
+    return InterpretationFormatting(
+        interpretation_id=result.interpretation_id,
+        status=result.status,
+        cbit_inputs=result.cbit_inputs,
+        issues=result.issues,
+        relationships=result.relationships,
+        event_predicate_ids=result.event_predicate_ids,
+        accounting=_build_formatting_accounting(interpretation, result),
+    )
+
+
 __all__ = [
     "FormattingIssue",
+    "FormattingAccountingEntry",
     "FormattedRelationship",
     "InterpretationFormatting",
     "format_interpretation",

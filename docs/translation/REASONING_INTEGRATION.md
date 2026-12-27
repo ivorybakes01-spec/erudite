@@ -80,6 +80,20 @@ The source sentence is evidence of what linguistic content was supplied. It is n
 - A preferred parse must not be registered as the only real-world interpretation merely because the analyzer ranked it first.
 - If the available Reasoning interface cannot represent alternatives, preserve them in ELR and return a formatting report rather than choosing one silently.
 
+### 3.6 Formatting accounting
+
+Each `InterpretationFormatting` result includes an `accounting` collection. Each entry identifies a known ELR record by its source path and, when available, stable object ID. Its disposition is one of:
+
+- `FORMATTED`: represented in a `CBitInput` draft, including source mentions and entity anchors used by that draft.
+- `REPRESENTED_AS_RELATIONSHIP`: represented by a separately retained, explicitly validated linguistic relationship.
+- `PRESERVED_IN_ELR`: retained in ELR but not represented by the current formatted handoff.
+- `UNRESOLVED`: a required identity, role, endpoint, or structural value could not be resolved or validated.
+- `UNSUPPORTED`: the current formatter does not support the identified content.
+
+Entries include the relevant formatting issue codes where the formatter can attach them to a source record. A parent event may be marked unsupported while otherwise-valid child records remain preserved in ELR; the report must not imply that those child records were individually malformed.
+
+The initial inventory covers the known interpretation, clause, predicate, argument, feature, entity-mention, relationship, fragment, and ellipsis record families. It does not claim to interpret arbitrary namespaced analyzer extensions or unknown future schema fields. Those remain preserved in ELR and outside the current accounting vocabulary. The accounting report is diagnostic metadata only: it does not alter ELR, select interpretations, create Reasoning objects, or change epistemic state.
+
 ## 4. Epistemic and authorization boundary
 
 The current Reasoning implementation separates proposition structure, evidence assessment, and knowledge status. In particular:

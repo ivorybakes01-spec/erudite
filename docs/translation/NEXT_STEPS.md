@@ -96,9 +96,10 @@ Still incomplete:
 
 ### Phase 4 — Information-loss and coverage auditing
 
-- [ ] Add a feature accounting report for each translation.
-- [ ] Classify extracted information as represented in CBits/connections, retained in ELR but not yet formatted, unresolved/ambiguous, or unavailable from the analyzer.
-- [ ] Distinguish analyzer failure from formatter limitation.
+- [x] Add an initial formatting-accounting report to each interpretation result.
+- [x] Classify inventoried ELR records as formatted, represented by a relationship, retained in ELR, unresolved, or unsupported.
+- [ ] Extend accounting to every schema record family and analyzer extension, and explicitly represent information unavailable from the analyzer.
+- [ ] Distinguish analyzer failure from formatter limitation in a unified document-level report.
 - [ ] Ensure no required extracted feature is silently dropped.
 - [ ] Keep NEEDS_REVIEW as a conservative abstention/reporting outcome, not a claim that the sentence is invalid.
 

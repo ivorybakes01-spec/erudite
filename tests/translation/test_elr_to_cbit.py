@@ -124,6 +124,61 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         self.assertEqual((value.subject, value.predicate, value.object), ("DOG", "CHASE", "CAT"))
         self.assertEqual(value.modifier, "PAST")
 
+    def test_formatting_accounting_tracks_formatted_and_elr_only_records(self):
+        result = format_interpretation(base_interpretation())
+        entries = result.accounting
+        by_id = {entry.object_id: entry for entry in entries if entry.object_id}
+        self.assertEqual(by_id["p-chase"].disposition, "FORMATTED")
+        self.assertEqual(by_id["a1"].disposition, "FORMATTED")
+        self.assertEqual(by_id["a2"].disposition, "FORMATTED")
+        self.assertEqual(by_id["m-dog"].disposition, "FORMATTED")
+        self.assertEqual(by_id["m-cat"].disposition, "FORMATTED")
+        self.assertEqual(by_id["p-the"].disposition, "PRESERVED_IN_ELR")
+        self.assertEqual(by_id["c1"].disposition, "PRESERVED_IN_ELR")
+        paths = [entry.path for entry in entries]
+        self.assertEqual(len(paths), len(set(paths)))
+
+    def test_formatting_accounting_exposes_unsupported_event_content(self):
+        data = base_interpretation()
+        data["clauses"][0]["predicates"][0]["features"][1]["value"] = "+"
+        result = format_interpretation(data)
+        by_id = {entry.object_id: entry for entry in result.accounting if entry.object_id}
+        self.assertEqual(by_id["p-chase"].disposition, "UNSUPPORTED")
+        self.assertIn("UNSUPPORTED_ASPECT", by_id["p-chase"].issue_codes)
+        self.assertEqual(by_id["a1"].disposition, "PRESERVED_IN_ELR")
+        self.assertTrue(any(
+            entry.element_type == "FEATURE"
+            and entry.disposition == "UNSUPPORTED"
+            and "UNSUPPORTED_ASPECT" in entry.issue_codes
+            for entry in result.accounting
+        ))
+
+    def test_formatting_accounting_tolerates_malformed_optional_collections(self):
+        data = base_interpretation()
+        data["clauses"] = None
+        data["entity_mentions"] = None
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertTrue(result.accounting)
+        self.assertEqual(result.accounting[0].element_type, "INTERPRETATION")
+
+    def test_formatting_accounting_marks_explicit_relationships_separately(self):
+        data = self._two_event_interpretation()
+        data["relationships"] = [{
+            "relationship_id": "p-chase.BEFORE",
+            "type": {"name": "BEFORE", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "PREDICATE", "object_id": "p-chase"},
+                "target": {"object_type": "PREDICATE", "object_id": "p-open"},
+            },
+            "evidence": [],
+        }]
+        result = format_interpretation(data)
+        by_id = {entry.object_id: entry for entry in result.accounting if entry.object_id}
+        self.assertEqual(by_id["p-chase.BEFORE"].disposition, "REPRESENTED_AS_RELATIONSHIP")
+
+
     def test_formats_a_reviewed_predicate_dependent_role(self):
         data = base_interpretation()
         data["entity_mentions"].append(mention("m-frisk", "Frisk", "p-frisk"))

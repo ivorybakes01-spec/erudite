@@ -7,6 +7,7 @@ from .ace_erg_adapter import (
 )
 from .elr_to_cbit import (
     FormattedRelationship,
+    FormattingAccountingEntry,
     FormattingIssue,
     InterpretationFormatting,
     format_interpretation,
@@ -19,6 +20,7 @@ __all__ = [
     "AnalyzerAlternative",
     "DEFAULT_ERG_ARGUMENT_ROLE_MAPPINGS",
     "FormattedRelationship",
+    "FormattingAccountingEntry",
     "FormattingIssue",
     "InterpretationFormatting",
     "CBit",
