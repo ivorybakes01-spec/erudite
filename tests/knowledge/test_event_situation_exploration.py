@@ -171,7 +171,7 @@ class EventSituationExplorationTests(unittest.TestCase):
     def test_creating_event_does_not_create_an_occurrence_proposition(self):
         event = self.give_event()
         self.assertEqual(self.core.propositions(), ())
-        self.assertEqual(self.core.assessment_for if False else len(self.core.events()), 1)
+        self.assertEqual(self.core.events(), (event,))
         self.assertEqual(event.action, "GIVE")
 
     def test_event_without_occurrence_evidence_is_not_assessed_as_occurred(self):
