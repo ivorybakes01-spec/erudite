@@ -607,5 +607,31 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(formatted.cbit_inputs, ())
 
 
+    def test_wh_question_preserves_candidate_without_guessing_event_link(self):
+        mrs = FakeMRS()
+        mrs.variables["e1"]["SF"] = "ques"
+        mrs.rels.append(FakeEP("which_q", {
+            "ARG0": "x3", "RSTR": "h30", "BODY": "h31",
+        }, 4, 9))
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s-wh",
+            source_text="Which dog barked?",
+            sentence_span=SourceSpan(0, 17),
+            alternatives=[mrs],
+        )
+        structure = sentence["interpretations"][0]["clauses"][0]["interrogative_structure"]
+        self.assertEqual(structure["question_type"], "UNKNOWN")
+        self.assertEqual(len(structure["interrogative_elements"]), 1)
+        self.assertEqual(
+            structure["interrogative_elements"][0]["role"]["name"],
+            "WH_QUANTIFIER",
+        )
+        self.assertIsNone(structure["interrogative_elements"][0]["answer_slot"])
+        self.assertEqual(
+            structure["interrogative_elements"][0]["resolution_status"],
+            "UNRESOLVED",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
