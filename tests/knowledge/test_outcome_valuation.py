@@ -14,6 +14,7 @@ from eru.knowledge.core.action_evaluation import (
 from eru.knowledge.core.outcome_valuation import (
     OutcomeValuationEngine,
     OutcomeValuationPolicy,
+    ValuationPredictionStatus,
     ValueCriterion,
     ValueJudgment,
 )
@@ -301,6 +302,214 @@ class OutcomeValuationTests(unittest.TestCase):
             self._criterion(
                 "invalid", EvaluationDimension.RISK,
                 AssessmentDirection.DECREASE, 0,
+            )
+
+
+    def test_prediction_error_is_positive_when_observed_value_is_better(self):
+        predicted = ActionEvaluation(
+            "open-door", "toy",
+            (
+                self._assessment(
+                    EvaluationDimension.GOAL_PROGRESS,
+                    AssessmentDirection.DECREASE,
+                    AssessmentMagnitude.MODERATE,
+                    confidence=ConfidenceLevel.MODERATE,
+                    basis=AssessmentBasis.PREDICTED,
+                    evidence=("hypothesis:progress",),
+                ),
+            ),
+            goal_id="finish-task",
+        )
+        observed = ActionEvaluation(
+            "open-door", "toy",
+            (
+                self._assessment(
+                    EvaluationDimension.GOAL_PROGRESS,
+                    AssessmentDirection.INCREASE,
+                    AssessmentMagnitude.HIGH,
+                    evidence=("observation:progress",),
+                ),
+            ),
+            goal_id="finish-task",
+        )
+        policy = self._policy((
+            self._criterion(
+                "progress", EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+            ),
+        ))
+
+        error = OutcomeValuationEngine().compare_prediction_to_observation(
+            predicted, observed, policy
+        )
+        self.assertEqual(
+            error.status, ValuationPredictionStatus.POSITIVE_SURPRISE
+        )
+        self.assertAlmostEqual(error.total_error, 1.05)
+        self.assertEqual(error.coverage, 1.0)
+        self.assertTrue(error.complete)
+
+    def test_prediction_error_is_negative_when_observed_value_is_worse(self):
+        predicted = ActionEvaluation(
+            "open-door", "toy",
+            (
+                self._assessment(
+                    EvaluationDimension.GOAL_PROGRESS,
+                    AssessmentDirection.INCREASE,
+                    AssessmentMagnitude.MODERATE,
+                    confidence=ConfidenceLevel.MODERATE,
+                    basis=AssessmentBasis.PREDICTED,
+                    evidence=("hypothesis:progress",),
+                ),
+            ),
+            goal_id="finish-task",
+        )
+        observed = ActionEvaluation(
+            "open-door", "toy",
+            (
+                self._assessment(
+                    EvaluationDimension.GOAL_PROGRESS,
+                    AssessmentDirection.DECREASE,
+                    AssessmentMagnitude.HIGH,
+                    evidence=("observation:progress",),
+                ),
+            ),
+            goal_id="finish-task",
+        )
+        policy = self._policy((
+            self._criterion(
+                "progress", EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+            ),
+        ))
+
+        error = OutcomeValuationEngine().compare_prediction_to_observation(
+            predicted, observed, policy
+        )
+        self.assertEqual(
+            error.status, ValuationPredictionStatus.NEGATIVE_SURPRISE
+        )
+        self.assertAlmostEqual(error.total_error, -1.05)
+
+    def test_prediction_error_preserves_mixed_and_unknown_criteria(self):
+        predicted = ActionEvaluation(
+            "open-door", "toy",
+            (
+                self._assessment(
+                    EvaluationDimension.GOAL_PROGRESS,
+                    AssessmentDirection.INCREASE,
+                    basis=AssessmentBasis.PREDICTED,
+                    evidence=("hypothesis:progress",),
+                ),
+                self._assessment(
+                    EvaluationDimension.RISK,
+                    AssessmentDirection.UNKNOWN,
+                    AssessmentMagnitude.UNKNOWN,
+                    confidence=ConfidenceLevel.UNKNOWN,
+                    basis=AssessmentBasis.UNKNOWN,
+                    evidence=(),
+                ),
+            ),
+            goal_id="finish-task",
+        )
+        observed = ActionEvaluation(
+            "open-door", "toy",
+            (
+                self._assessment(
+                    EvaluationDimension.GOAL_PROGRESS,
+                    AssessmentDirection.MIXED,
+                    evidence=("observation:mixed",),
+                ),
+                self._assessment(
+                    EvaluationDimension.RISK,
+                    AssessmentDirection.UNKNOWN,
+                    AssessmentMagnitude.UNKNOWN,
+                    confidence=ConfidenceLevel.UNKNOWN,
+                    basis=AssessmentBasis.UNKNOWN,
+                    evidence=(),
+                ),
+            ),
+            goal_id="finish-task",
+        )
+        policy = self._policy((
+            self._criterion(
+                "progress", EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+            ),
+            self._criterion(
+                "risk", EvaluationDimension.RISK,
+                AssessmentDirection.DECREASE,
+            ),
+        ))
+        error = OutcomeValuationEngine().compare_prediction_to_observation(
+            predicted, observed, policy
+        )
+        self.assertEqual(error.status, ValuationPredictionStatus.MIXED)
+        self.assertIsNone(error.total_error)
+        self.assertEqual(error.coverage, 0.0)
+        self.assertFalse(error.complete)
+        self.assertEqual(
+            error.criteria[0].status, ValuationPredictionStatus.MIXED
+        )
+        self.assertEqual(
+            error.criteria[1].status, ValuationPredictionStatus.UNKNOWN
+        )
+
+    def test_prediction_comparison_requires_same_action_environment_and_goal(self):
+        predicted = ActionEvaluation(
+            "open-door", "toy",
+            (
+                self._assessment(
+                    EvaluationDimension.GOAL_PROGRESS,
+                    AssessmentDirection.INCREASE,
+                    basis=AssessmentBasis.PREDICTED,
+                    evidence=("hypothesis:progress",),
+                ),
+            ),
+            goal_id="finish-task",
+        )
+        policy = self._policy((
+            self._criterion(
+                "progress", EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+            ),
+        ))
+        engine = OutcomeValuationEngine()
+        wrong_action = ActionEvaluation(
+            "wait", "toy",
+            (self._assessment(
+                EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+            ),),
+            goal_id="finish-task",
+        )
+        with self.assertRaisesRegex(ValueError, "same action"):
+            engine.compare_prediction_to_observation(
+                predicted, wrong_action, policy
+            )
+        wrong_environment = ActionEvaluation(
+            "open-door", "other",
+            (self._assessment(
+                EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+            ),),
+            goal_id="finish-task",
+        )
+        with self.assertRaisesRegex(ValueError, "same environment"):
+            engine.compare_prediction_to_observation(
+                predicted, wrong_environment, policy
+            )
+        wrong_goal = ActionEvaluation(
+            "open-door", "toy",
+            (self._assessment(
+                EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+            ),),
+            goal_id="different-goal",
+        )
+        with self.assertRaisesRegex(ValueError, "same goal"):
+            engine.compare_prediction_to_observation(
+                predicted, wrong_goal, policy
             )
 
 
