@@ -52,6 +52,34 @@ class ELRDocumentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SourceSpan(5, 2)
 
+
+    def test_source_span_rejects_non_integer_offsets(self):
+        with self.assertRaises(ValueError):
+            SourceSpan(1.5, 3)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            SourceSpan(False, 3)  # type: ignore[arg-type]
+
+    def test_document_validator_checks_span_bounds_and_coordinate_system(self):
+        data = sample_document()
+        data["sentences"][0]["source_span"]["end"] = 99
+        data["paragraphs"][0]["source_span"]["coordinate_system"] = "bytes"
+        codes = {item.code for item in validate_document(data)}
+        self.assertIn("SOURCE_SPAN_BOUNDS", codes)
+        self.assertIn("SOURCE_SPAN_COORDINATES", codes)
+
+    def test_document_validator_checks_known_block_containment(self):
+        data = sample_document()
+        data["document_blocks"].append({
+            "block_id": "b-2", "block_type": "HEADING",
+            "parent_block_id": "b-1", "order": 0,
+            "source_span": {
+                "start": 0, "end": 6,
+                "coordinate_system": "UNICODE_CODE_POINTS",
+            },
+        })
+        codes = {item.code for item in validate_document(data)}
+        self.assertIn("INVALID_BLOCK_CONTAINMENT", codes)
+
     def test_valid_document_has_no_document_level_issues(self):
         self.assertEqual(validate_document(sample_document()), [])
 
