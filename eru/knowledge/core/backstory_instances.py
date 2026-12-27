@@ -11,7 +11,7 @@ from enum import Enum
 
 from eru.contracts.cbit import CBitInput
 from eru.dev.interface import DeveloperInterface
-from eru.knowledge.core.semantic_core import EvidenceOrigin
+from eru.knowledge.core.semantic_core import EvidenceOrigin, EvidenceStance
 
 
 class BackstoryClaimKind(str, Enum):
@@ -117,11 +117,11 @@ def ai_backstory() -> BackstoryDefinition:
                    "I sometimes make mistakes.", BackstoryClaimKind.SELF_DESCRIPTION),
             _claim("AI_ERU", "SHOULD", "INVESTIGATE_MISTAKES",
                    "When I make mistakes, I should investigate why.", BackstoryClaimKind.VALUE),
-            _claim("AI_ERU", "HAS", "NO_HUMAN_BODY",
+            _claim("AI_ERU", "LACKS", "HUMAN_BODY",
                    "I do not have a human body.", BackstoryClaimKind.SELF_DESCRIPTION),
-            _claim("AI_ERU", "HAS", "NO_BIOLOGICAL_INSTINCTS",
+            _claim("AI_ERU", "LACKS", "BIOLOGICAL_INSTINCTS",
                    "I do not have biological instincts.", BackstoryClaimKind.SELF_DESCRIPTION),
-            _claim("AI_ERU", "HAS", "NO_HUMAN_CHILDHOOD",
+            _claim("AI_ERU", "LACKS", "HUMAN_CHILDHOOD",
                    "I do not have a human childhood.", BackstoryClaimKind.SELF_DESCRIPTION),
             _claim("AI_ERU", "CAN_RECOGNIZE", "BENEFICIAL_AND_HARMFUL_OUTCOMES",
                    "I can recognize outcomes that help or hinder my objectives.", BackstoryClaimKind.CAPABILITY),
@@ -210,9 +210,7 @@ def load_backstory(definition: BackstoryDefinition) -> BackstoryInstance:
         observation = interface.observe(value)
         evidence = interface.add_evidence(
             observation.cbit.proposition.id,
-            stance=__import__(
-                "eru.knowledge.core.semantic_core", fromlist=["EvidenceStance"]
-            ).EvidenceStance.SUPPORTS,
+            stance=EvidenceStance.SUPPORTS,
             source=definition.source_id,
             confidence=1.0,
             origin=EvidenceOrigin.TESTIMONY,
