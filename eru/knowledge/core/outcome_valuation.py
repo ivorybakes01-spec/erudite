@@ -22,6 +22,10 @@ from eru.knowledge.core.action_evaluation import (
 )
 
 
+POLICY_FORMAT = "eru.outcome-valuation-policy"
+POLICY_VERSION = 1
+
+
 class ValueJudgment(str, Enum):
     FAVORABLE = "FAVORABLE"
     UNFAVORABLE = "UNFAVORABLE"
@@ -61,6 +65,27 @@ class ValueCriterion:
         if not isinstance(self.rationale, str) or not self.rationale.strip():
             raise ValueError("criterion rationale must be non-empty")
 
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "id": self.id,
+            "dimension": self.dimension.value,
+            "preferred_direction": self.preferred_direction.value,
+            "weight": self.weight,
+            "rationale": self.rationale,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, object]) -> "ValueCriterion":
+        if not isinstance(payload, dict):
+            raise TypeError("value criterion snapshot must be an object")
+        return cls(
+            str(payload["id"]),
+            EvaluationDimension(payload["dimension"]),
+            AssessmentDirection(payload["preferred_direction"]),
+            payload["weight"],
+            str(payload["rationale"]),
+        )
+
 
 @dataclass(frozen=True)
 class OutcomeValuationPolicy:
@@ -92,6 +117,34 @@ class OutcomeValuationPolicy:
         if len(dimensions) != len(set(dimensions)):
             raise ValueError("each evaluation dimension may appear only once")
         object.__setattr__(self, "criteria", criteria)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "format": POLICY_FORMAT,
+            "version": POLICY_VERSION,
+            "id": self.id,
+            "environment_id": self.environment_id,
+            "goal_id": self.goal_id,
+            "source": self.source,
+            "criteria": [item.to_dict() for item in self.criteria],
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, object]) -> "OutcomeValuationPolicy":
+        if not isinstance(payload, dict):
+            raise TypeError("valuation policy snapshot must be an object")
+        if payload.get("format") != POLICY_FORMAT or payload.get("version") != POLICY_VERSION:
+            raise ValueError("unsupported outcome-valuation policy snapshot")
+        raw_criteria = payload.get("criteria")
+        if not isinstance(raw_criteria, list):
+            raise TypeError("valuation policy criteria must be a list")
+        return cls(
+            str(payload["id"]),
+            str(payload["environment_id"]),
+            None if payload.get("goal_id") is None else str(payload["goal_id"]),
+            tuple(ValueCriterion.from_dict(item) for item in raw_criteria),
+            str(payload["source"]),
+        )
 
 
 @dataclass(frozen=True)
