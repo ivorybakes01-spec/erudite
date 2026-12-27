@@ -91,7 +91,8 @@ a future learning mechanism should not infer that an outcome is inherently
 bad merely because it reduced one goal: the same outcome may improve safety,
 provide information, or serve another goal.
 
-The next integration step is to compare predicted and observed valuations,
-retain the prediction error with provenance, and let an explicit policy decide
-whether that feedback should alter future estimates. The policy itself must
-remain inspectable and reviewable.
+Predicted and observed valuations can now be compared, and the resulting
+prediction error retains both evaluation IDs, criterion-level contributions,
+and coverage. The remaining integration step is a separate, reviewable
+learning policy that decides whether repeated prediction errors should alter
+future estimates. This module deliberately does not make that update itself.
