@@ -238,6 +238,21 @@ class OutcomePredictionCalibrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "already exists"):
             ledger.propose_adjustment(self.scope, rationale="duplicate proposal")
 
+    def test_new_revision_requires_new_samples_after_prior_approval(self):
+        ledger = OutcomePredictionCalibration()
+        self.record(ledger)
+        proposal = ledger.propose_adjustment(self.scope, rationale="first revision")
+        ledger.approve(proposal.id, reviewer="reviewer", rationale="approved")
+        with self.assertRaisesRegex(ValueError, "no new calibration samples"):
+            ledger.propose_adjustment(self.scope, rationale="repeat same evidence")
+        ledger.record_prediction_error(
+            self.error(5, 0.5), evidence_ids=("evidence:5",), source="new trial"
+        )
+        next_proposal = ledger.propose_adjustment(
+            self.scope, rationale="updated sample set"
+        )
+        self.assertNotEqual(next_proposal.sample_ids, proposal.sample_ids)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
