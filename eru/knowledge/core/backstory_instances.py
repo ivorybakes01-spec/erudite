@@ -230,3 +230,113 @@ def load_backstory(definition: BackstoryDefinition) -> BackstoryInstance:
 def create_backstory_instances() -> tuple[BackstoryInstance, BackstoryInstance]:
     """Create AI-Eru and Human-Eru with completely separate mutable state."""
     return load_backstory(ai_backstory()), load_backstory(human_backstory())
+
+
+
+@dataclass(frozen=True)
+class SharedKnowledgeCurriculum:
+    """One reusable set of supplied claims given identically to each instance."""
+
+    curriculum_id: str
+    source_id: str
+    source_description: str
+    claims: tuple[BackstoryClaim, ...]
+
+    def __post_init__(self) -> None:
+        for field_name in ("curriculum_id", "source_id", "source_description"):
+            value = getattr(self, field_name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{field_name} must be non-empty text")
+        if not self.claims:
+            raise ValueError("a shared curriculum must contain at least one claim")
+        if len({claim.cbit for claim in self.claims}) != len(self.claims):
+            raise ValueError("a shared curriculum cannot contain duplicate CBit inputs")
+
+
+@dataclass(frozen=True)
+class SharedKnowledgeApplication:
+    """Audit record of one curriculum applied to one isolated instance."""
+
+    instance_id: str
+    curriculum_id: str
+    proposition_ids: tuple[str, ...]
+    evidence_ids: tuple[str, ...]
+
+
+def apply_shared_curriculum(
+    instance: BackstoryInstance,
+    curriculum: SharedKnowledgeCurriculum,
+) -> SharedKnowledgeApplication:
+    """Apply identical curriculum claims while retaining per-instance isolation.
+
+    Claims use the same source and original statement in every instance, but
+    their CBits are scoped to the receiving instance. Reapplying a curriculum
+    is idempotent for matching source/content evidence.
+    """
+    if not isinstance(instance, BackstoryInstance):
+        raise TypeError("instance must be a BackstoryInstance")
+    if not isinstance(curriculum, SharedKnowledgeCurriculum):
+        raise TypeError("curriculum must be a SharedKnowledgeCurriculum")
+
+    proposition_ids: list[str] = []
+    evidence_ids: list[str] = []
+    for claim in curriculum.claims:
+        value = CBitInput(
+            claim.cbit.subject,
+            claim.cbit.predicate,
+            claim.cbit.object,
+            extra_role=claim.cbit.extra_role,
+            extra_value=claim.cbit.extra_value,
+            modifier=claim.cbit.modifier,
+            context=instance.instance_id,
+            extra_proposition=claim.cbit.extra_proposition,
+            data=claim.cbit.data,
+            frequency=claim.cbit.frequency,
+            prevalence=claim.cbit.prevalence,
+        )
+        observation = instance.interface.observe(value)
+        proposition_id = str(observation.cbit.proposition.id)
+        record = instance.interface.inspect(proposition_id)
+        existing = next(
+            (
+                item for item in record.evidence
+                if item.source == curriculum.source_id
+                and item.origin is EvidenceOrigin.TESTIMONY
+                and item.content == claim.statement
+                and item.stance is EvidenceStance.SUPPORTS
+            ),
+            None,
+        )
+        evidence = existing or instance.interface.add_evidence(
+            observation.cbit.proposition.id,
+            stance=EvidenceStance.SUPPORTS,
+            source=curriculum.source_id,
+            confidence=1.0,
+            origin=EvidenceOrigin.TESTIMONY,
+            content=claim.statement,
+        )
+        proposition_ids.append(proposition_id)
+        evidence_ids.append(str(evidence.id))
+
+    return SharedKnowledgeApplication(
+        instance_id=instance.instance_id,
+        curriculum_id=curriculum.curriculum_id,
+        proposition_ids=tuple(proposition_ids),
+        evidence_ids=tuple(evidence_ids),
+    )
+
+
+def apply_shared_curriculum_to_instances(
+    instances: tuple[BackstoryInstance, ...],
+    curriculum: SharedKnowledgeCurriculum,
+) -> tuple[SharedKnowledgeApplication, ...]:
+    """Apply one curriculum to multiple independent instances in the same order."""
+    if not instances:
+        raise ValueError("at least one backstory instance is required")
+    instance_ids = tuple(item.instance_id for item in instances)
+    if len(set(instance_ids)) != len(instance_ids):
+        raise ValueError("backstory instances must have distinct instance IDs")
+    return tuple(
+        apply_shared_curriculum(instance, curriculum)
+        for instance in instances
+    )
