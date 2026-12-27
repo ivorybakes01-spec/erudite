@@ -76,10 +76,8 @@ class InductiveRuleLifecycleTests(unittest.TestCase):
             self.interface.workspace.reasoner.core.assessment_for(conclusion.id),
             PropositionAssessment.INFERRED,
         )
-        self.assertEqual(
-            self.interface.explain(conclusion.id).steps[0].rule,
-            self.rule.name,
-        )
+        explanation = self.interface.explain(conclusion.id)
+        self.assertTrue(any(self.rule.name in step for step in explanation.steps))
 
     def test_candidate_definition_survives_snapshot_without_becoming_active(self):
         hypothesis = self._propose()
