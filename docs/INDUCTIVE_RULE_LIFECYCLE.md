@@ -88,3 +88,44 @@ The current relationship discoverer represents unary properties, while
 not invent an object argument to force unary properties into a triple. A future
 executable unary-rule mechanism needs its own explicit proposition-pattern and
 derivation semantics before these associations can be activated as inference.
+
+## Review-gated unary-property rules
+
+Unary property associations now have a separate executable rule type and engine.
+This is intentional: a unary proposition has one `SUBJECT` argument, so it is
+not padded or projected into a three-argument `TripleRule`.
+
+The workflow is:
+
+1. Discover a repeated association with `discover_relationship_patterns()`.
+2. Select genuinely held-out concepts and validate them with
+   `validate_relationship_pattern()`.
+3. Propose a unary rule with `propose_unary_property_rule(pattern, report)`.
+4. The proposal is rejected if discovery already contains counterexamples, if
+   held-out validation contains any mismatch, or if fewer than two independent
+   held-out subjects match.
+5. The resulting hypothesis remains provisional until
+   `approve_unary_property_rule(hypothesis_id)` is explicitly called.
+6. Only approved rules are applied by `infer_unary_properties()`.
+
+The rule stores its exact property signatures, context, discovery evidence IDs,
+held-out validation evidence IDs, and validation subject IDs. Candidate and
+active rule definitions are included in developer-interface snapshots. Restore
+checks that active rules correspond to explicitly confirmed hypotheses and that
+their evidence still exists.
+
+The unary engine applies the association only to explicitly supported or
+previously inferred antecedent properties in the exact same context, scope, and
+quantification. It creates a unary conclusion with the same subject and records
+a derivation pointing to the antecedent proposition. It adds no direct evidence
+to the conclusion. An explicit supported opposite-polarity consequent blocks
+the inference for that subject and is returned as a skipped counterexample.
+Unknown consequents are not treated as negative observations.
+
+These rules are defeasible observational generalizations. Two held-out matches
+and no currently observed mismatch are a deliberately conservative activation
+gate, not a proof of universality, logical necessity, or causation. The current
+engine does not invent experiments, search outside stored observations, or
+automatically revise a rule when a new exception appears. A later review must
+address new counterexamples before the user decides whether to reject or replace
+the rule.
