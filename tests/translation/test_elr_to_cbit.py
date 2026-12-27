@@ -4,7 +4,7 @@ import unittest
 
 from eru.contracts.cbit import CBitInput
 from eru.knowledge.core.semantic_core import FrequencyQualifier, PrevalenceQualifier
-from eru.translation.elr_to_cbit import format_interpretation
+from eru.translation.elr_to_cbit import format_interpretation, format_sentence
 
 
 def mention(mention_id: str, label: str, predicate_id: str, *, status="RESOLVED"):
@@ -85,6 +85,34 @@ def base_interpretation():
 
 
 class ELRToCBitFormatterTests(unittest.TestCase):
+
+    def test_sentence_formatter_keeps_all_interpretations_separate(self):
+        first = base_interpretation()
+        second = base_interpretation()
+        second["interpretation_id"] = "i2"
+        second["clauses"][0]["predicates"][0]["lemma"] = "follow"
+        results = format_sentence({
+            "sentence_id": "s1",
+            "analysis_status": "COMPLETE",
+            "interpretations": [first, second],
+        })
+        self.assertEqual([item.interpretation_id for item in results], ["i1", "i2"])
+        self.assertEqual([item.status for item in results], ["COMPLETE", "COMPLETE"])
+        self.assertEqual(
+            [item.cbit_inputs[0].predicate for item in results],
+            ["CHASE", "FOLLOW"],
+        )
+
+    def test_sentence_without_interpretations_returns_explicit_failure(self):
+        results = format_sentence({
+            "sentence_id": "s1",
+            "analysis_status": "FAILED",
+            "interpretations": [],
+        })
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].status, "FAILED")
+        self.assertIn("NO_INTERPRETATIONS", {item.code for item in results[0].issues})
+
     def test_formats_a_fully_supported_single_event(self):
         result = format_interpretation(base_interpretation())
         self.assertEqual(result.status, "COMPLETE")
