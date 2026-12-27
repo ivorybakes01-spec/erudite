@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from dataclasses import replace
 
 from eru.dev import DeveloperInterface
 from eru.knowledge.core.hypotheses import HypothesisStatus
@@ -171,6 +172,37 @@ class UnaryPropertyRuleLearningTests(unittest.TestCase):
         run = restored.infer_unary_properties()
         self.assertEqual(len(run.inferences), 1)
         self.assertEqual(run.inferences[0].conclusion.predicate, "conductive")
+
+    def test_discovery_counterexamples_and_forged_validation_are_rejected(self):
+        self._sample("discovery-a")
+        self._sample("discovery-b")
+        self._sample("discovery-exception", conductivity=Polarity.NEGATIVE)
+        discovery = self.interface.discover_relationship_patterns(minimum_examples=2)
+        pattern = next(
+            item for item in discovery.patterns
+            if item.antecedent.predicate == "metallic"
+            and item.consequent.predicate == "conductive"
+            and item.expected_polarity is Polarity.POSITIVE
+        )
+        self.assertEqual(pattern.independent_challenge_count, 1)
+        held_out_a = self._sample("validation-a")
+        held_out_b = self._sample("validation-b")
+        report = self.interface.validate_relationship_pattern(
+            pattern, [held_out_a.id, held_out_b.id]
+        )
+        with self.assertRaisesRegex(ValueError, "discovery-set counterexamples"):
+            self.interface.propose_unary_property_rule(pattern, report)
+
+        # A caller cannot remove an observed mismatch by editing a report object.
+        clean_pattern = self._discovered_pattern()
+        valid_a = self._sample("forged-validation-a")
+        valid_b = self._sample("forged-validation-b")
+        valid_report = self.interface.validate_relationship_pattern(
+            clean_pattern, [valid_a.id, valid_b.id]
+        )
+        forged = replace(valid_report, cases=())
+        with self.assertRaisesRegex(ValueError, "does not match current held-out evidence"):
+            self.interface.propose_unary_property_rule(clean_pattern, forged)
 
     def test_discovery_and_validation_must_be_same_context_and_pattern(self):
         pattern = self._discovered_pattern()
