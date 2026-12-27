@@ -266,6 +266,11 @@
             "$ref": "#/$defs/lexicalItem"
           },
           "description": "Individual lexical items identified in this interpretation, distinct from larger entity mentions. No semantic definition or unknown-status judgment is implied."
+        },
+        "analyzer_extensions": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Namespaced parser-specific structures retained for diagnostics and later adapter work; they are not core ELR semantics."
         }
       }
     },
@@ -610,6 +615,10 @@
       "properties": {
         "mention_id": {
           "$ref": "#/$defs/id"
+        },
+        "source_predicate_id": {
+          "$ref": "#/$defs/id",
+          "description": "Optional link to the predicate record from which this lexical mention was extracted."
         },
         "surface_form": {
           "type": "string"
