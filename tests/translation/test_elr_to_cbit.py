@@ -1,0 +1,204 @@
+from __future__ import annotations
+
+import unittest
+
+from eru.contracts.cbit import CBitInput
+from eru.knowledge.core.semantic_core import FrequencyQualifier, PrevalenceQualifier
+from eru.translation.elr_to_cbit import format_interpretation
+
+
+def mention(mention_id: str, label: str, predicate_id: str, *, status="RESOLVED"):
+    return {
+        "mention_id": mention_id,
+        "source_predicate_id": predicate_id,
+        "surface_form": label,
+        "normalized_form": label,
+        "reference_status": status,
+    }
+
+
+def argument(argument_id: str, role: str, mention_id: str, *, namespace="ELR_CORE"):
+    return {
+        "argument_id": argument_id,
+        "role": {"name": role, "namespace": namespace},
+        "value": {"kind": "ENTITY_MENTION", "mention_id": mention_id},
+        "resolution_status": "RESOLVED",
+    }
+
+
+def base_interpretation():
+    event = {
+        "predicate_id": "p-chase",
+        "surface_form": "_chase_v_1",
+        "lemma": "chase",
+        "analyzer_lexical_identity": "_chase_v_1",
+        "analysis_category": "EVENT",
+        "arguments": [
+            argument("a1", "SUBJECT", "m-dog"),
+            argument("a2", "OBJECT", "m-cat"),
+        ],
+        "features": [
+            {"name": "TENSE", "value_type": "STRING", "value": "past", "value_status": "KNOWN"},
+            {"name": "PROG", "value_type": "STRING", "value": "-", "value_status": "KNOWN"},
+            {"name": "PERF", "value_type": "STRING", "value": "-", "value_status": "KNOWN"},
+        ],
+    }
+    return {
+        "interpretation_id": "i1",
+        "analysis_status": "COMPLETE",
+        "relationships": [],
+        "fragments": [],
+        "features": [],
+        "entity_mentions": [
+            mention("m-dog", "dog", "p-dog"),
+            mention("m-cat", "cat", "p-cat"),
+        ],
+        "clauses": [{
+            "clause_id": "c1",
+            "analysis_status": "COMPLETE",
+            "interrogative_structure": None,
+            "features": [],
+            "ellipsis": [],
+            "relationships": [],
+            "predicates": [
+                event,
+                {
+                    "predicate_id": "p-dog",
+                    "lemma": "dog",
+                    "analysis_category": "ENTITY_ANCHOR",
+                    "analyzer_lexical_identity": "_dog_n_1",
+                },
+                {
+                    "predicate_id": "p-cat",
+                    "lemma": "cat",
+                    "analysis_category": "ENTITY_ANCHOR",
+                    "analyzer_lexical_identity": "_cat_n_1",
+                },
+                {
+                    "predicate_id": "p-the",
+                    "analysis_category": "GRAMMATICAL",
+                    "analyzer_lexical_identity": "_the_q",
+                },
+            ],
+        }],
+    }
+
+
+class ELRToCBitFormatterTests(unittest.TestCase):
+    def test_formats_a_fully_supported_single_event(self):
+        result = format_interpretation(base_interpretation())
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(result.issues, ())
+        self.assertEqual(len(result.cbit_inputs), 1)
+        value = result.cbit_inputs[0]
+        self.assertIsInstance(value, CBitInput)
+        self.assertEqual((value.subject, value.predicate, value.object), ("DOG", "CHASE", "CAT"))
+        self.assertEqual(value.modifier, "PAST")
+
+    def test_formats_a_reviewed_predicate_dependent_role(self):
+        data = base_interpretation()
+        data["entity_mentions"].append(mention("m-frisk", "Frisk", "p-frisk"))
+        event = data["clauses"][0]["predicates"][0]
+        event["predicate"] = "give"
+        event["lemma"] = "give"
+        event["analyzer_lexical_identity"] = "_give_v_1"
+        event["arguments"].append(argument("a3", "RECIPIENT", "m-frisk"))
+        data["clauses"][0]["predicates"].append({
+            "predicate_id": "p-frisk",
+            "lemma": "Frisk",
+            "analysis_category": "ENTITY_ANCHOR",
+            "analyzer_lexical_identity": "named",
+        })
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(result.cbit_inputs[0].extra_role, "RECIPIENT")
+        self.assertEqual(result.cbit_inputs[0].extra_value, "FRISK")
+
+    def test_preserves_all_supported_qualifier_slots(self):
+        data = base_interpretation()
+        event = data["clauses"][0]["predicates"][0]
+        event["features"] = []
+        event["arguments"].extend([
+            {
+                "argument_id": "a3",
+                "role": {"name": "FREQUENCY", "namespace": "ELR_CORE"},
+                "value": {"kind": "LEXICAL_ITEM", "surface_form": "often"},
+            },
+            {
+                "argument_id": "a4",
+                "role": {"name": "PREVALENCE", "namespace": "ELR_CORE"},
+                "value": {"kind": "LEXICAL_ITEM", "surface_form": "mostly"},
+            },
+            {
+                "argument_id": "a5",
+                "role": {"name": "MODIFIER", "namespace": "ELR_CORE"},
+                "value": {"kind": "LEXICAL_ITEM", "surface_form": "PAST"},
+            },
+        ])
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "COMPLETE")
+        value = result.cbit_inputs[0]
+        self.assertEqual(value.frequency, FrequencyQualifier.OFTEN)
+        self.assertEqual(value.prevalence, PrevalenceQualifier.MOSTLY)
+        self.assertEqual(value.modifier, "PAST")
+
+    def test_unresolved_pronoun_abstains(self):
+        data = base_interpretation()
+        data["entity_mentions"][1]["reference_status"] = "UNRESOLVED"
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertEqual(result.cbit_inputs, ())
+        self.assertIn("UNRESOLVED_ENTITY_REFERENCE", {item.code for item in result.issues})
+
+    def test_raw_analyzer_positions_are_not_guessed_as_semantic_roles(self):
+        data = base_interpretation()
+        event = data["clauses"][0]["predicates"][0]
+        event["arguments"][0]["role"] = {"name": "ARG1", "namespace": "ACE_ERG"}
+        event["arguments"][1]["role"] = {"name": "ARG2", "namespace": "ACE_ERG"}
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertIn("UNMAPPED_ANALYZER_ROLE", {item.code for item in result.issues})
+        self.assertIn("REQUIRED_ROLES", {item.code for item in result.issues})
+
+    def test_progressive_aspect_is_not_silently_dropped(self):
+        data = base_interpretation()
+        data["clauses"][0]["predicates"][0]["features"][1]["value"] = "+"
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertIn("UNSUPPORTED_ASPECT", {item.code for item in result.issues})
+
+    def test_negation_or_other_unmapped_predicate_prevents_complete_formatting(self):
+        data = base_interpretation()
+        data["clauses"][0]["predicates"].append({
+            "predicate_id": "p-neg",
+            "analysis_category": "GRAMMATICAL",
+            "analyzer_lexical_identity": "neg",
+        })
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertIn("UNSUPPORTED_PREDICATE", {item.code for item in result.issues})
+
+    def test_modality_is_not_misrepresented_as_a_predicate_dependent_role(self):
+        data = base_interpretation()
+        data["clauses"][0]["predicates"][0]["arguments"].append({
+            "argument_id": "a3",
+            "role": {"name": "MODALITY", "namespace": "ELR_CORE"},
+            "value": {"kind": "LEXICAL_ITEM", "surface_form": "CAN"},
+        })
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertIn("UNSUPPORTED_MODALITY", {item.code for item in result.issues})
+
+    def test_multiple_event_frames_abstain_instead_of_dropping_connections(self):
+        data = base_interpretation()
+        second = dict(data["clauses"][0]["predicates"][0])
+        second["predicate_id"] = "p-open"
+        second["lemma"] = "open"
+        data["clauses"][0]["predicates"].append(second)
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertIn("EVENT_COUNT", {item.code for item in result.issues})
+
+
+if __name__ == "__main__":
+    unittest.main()
