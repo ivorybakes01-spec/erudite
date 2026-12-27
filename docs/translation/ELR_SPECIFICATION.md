@@ -627,6 +627,25 @@ The contract is ready for implementation when:
 The current Reasoning-side semantic model and its constraints are documented separately in [REASONING_INTEGRATION.md](./REASONING_INTEGRATION.md). That integration contract takes precedence over older assumptions in this draft whenever the current Reasoning implementation differs. In particular, ELR remains the loss-preserving linguistic representation; CBit formatting must follow the current canonical Proposition/CBit model, and translation must not create evidence, derivations, or knowledge-status changes as a side effect.
 
 
+
+
+### Decision 44 — Normalize explicitly grounded event relationships
+
+The ACE/ERG adapter may normalize an event relationship only when the MRS explicitly supplies a recognized operator or an event-valued predicate argument and both endpoints resolve unambiguously to event predicates in the same interpretation.
+
+The current reviewed operator mappings are:
+
+- `_if_x_then`: `ARG2` is the condition and `ARG1` is the result; emit directed `ELR_LINGUISTIC:CONDITION_RESULT` from condition to result.
+- `_because_x`: `ARG2` is the cause and `ARG1` is the effect; emit directed `ELR_LINGUISTIC:CAUSES` from cause to effect.
+- `_before_*`: with `ARG1` as the matrix event and `ARG2` as the adjunct event, emit `ELR_LINGUISTIC:BEFORE` from matrix event to adjunct event.
+- `_after_*`: with the same endpoint convention, emit `ELR_LINGUISTIC:BEFORE` from adjunct event to matrix event.
+
+An event-valued handle argument may be represented as a directed `ELR_LINGUISTIC:EMBEDDED_EVENT_ARGUMENT` relationship. Its original analyzer argument position is retained as metadata; the adapter does not promote that position to a universal semantic role.
+
+Event handles are resolved only through one unambiguous qeq target label (or one unique event variable / reviewed nominalization path). Missing, duplicate, or ambiguous endpoints produce an explicit relationship diagnostic and remain available in the raw MRS extension. The adapter must not infer causation from sentence order, infer temporal order from mention order, or create an event relationship merely because two events appear together.
+
+These are linguistic-structure records only. They do not assert that either event occurred, create a Proposition or Event in Reasoning, add evidence, or change knowledge status. The current single-CBit formatter continues to return `NEEDS_REVIEW` when such multi-event relationships are present.
+
 ### Current adapter preservation guarantees
 
 The ACE/ERG adapter stores native MRS scope handles, handle constraints, and predication labels/arguments in the namespaced `analyzer_extensions.ACE_ERG_MRS` field. These values remain parser-specific data; they are not treated as ELR semantic relationships. Pronoun mentions remain unresolved unless a separate resolution source is supplied. Semantic argument roles are emitted only for explicitly reviewed lexical-frame mappings; unreviewed analyzer argument positions remain namespaced analyzer data.
