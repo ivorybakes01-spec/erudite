@@ -33,6 +33,7 @@ from eru.knowledge.core.relationship_pattern_discoverer import (
 from eru.knowledge.core.relationship_pattern_validator import (
     RelationshipPatternValidation,
     RelationshipPatternValidator,
+    RelationshipValidationStatus,
 )
 from eru.knowledge.core.planning import (
     ActionSchema,
@@ -1009,6 +1010,10 @@ class DeveloperInterface:
             tuple(sorted(pattern.discovery_evidence_ids)),
             validation_evidence,
             tuple(item.subject_id for item in validation.cases),
+            pattern.discovery_subject_ids,
+            pattern.supporting_subject_ids,
+            pattern.challenging_subject_ids,
+            pattern.ambiguous_subject_ids,
         )
         core = self.workspace.reasoner.core
         known_evidence = {
@@ -1069,6 +1074,32 @@ class DeveloperInterface:
             raise ValueError("selected hypothesis is not a unary-property rule")
         if hypothesis.status in {HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED}:
             raise ValueError("rejected or superseded unary rules cannot be approved")
+        pattern = RelationshipPattern(
+            candidate.antecedent,
+            candidate.consequent,
+            candidate.expected_polarity,
+            candidate.supporting_subject_ids,
+            candidate.challenging_subject_ids,
+            candidate.ambiguous_subject_ids,
+            (hypothesis,),
+            candidate.discovery_subject_ids,
+            candidate.discovery_evidence_ids,
+        )
+        current_validation = RelationshipPatternValidator(
+            self.workspace.reasoner.core,
+            self.workspace.hypotheses,
+        ).search_counterexamples(pattern)
+        if current_validation.mismatch_count:
+            raise ValueError("new counterexamples appeared after unary rule proposal")
+        current_cases = {item.subject_id: item for item in current_validation.cases}
+        if any(
+            subject_id not in current_cases
+            or current_cases[subject_id].status is not RelationshipValidationStatus.MATCH
+            for subject_id in candidate.validation_subject_ids
+        ):
+            raise ValueError("held-out validation evidence changed before approval")
+        if len(current_validation.cases) < 2:
+            raise ValueError("unary rule no longer has two independent held-out matches")
         if hypothesis.status is not HypothesisStatus.CONFIRMED:
             self.workspace.hypotheses.adjudicate(
                 hypothesis_id,
