@@ -20,9 +20,9 @@ class FakeEP:
 class FakeMRS:
     def __init__(self, tense="past"):
         self.rels = [
-            FakeEP("_chase_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}, 4, 10),
-            FakeEP("_dog_n_1", {"ARG0": "x1"}, 0, 3),
-            FakeEP("_cat_n_1", {"ARG0": "x2"}, 11, 14),
+            FakeEP("_chase_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}, 8, 13),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}, 4, 7),
+            FakeEP("_cat_n_1", {"ARG0": "x2"}, 14, 17),
         ]
         self.variables = {"e1": {"TENSE": tense, "PROG": "+"}}
         self.hcons = []
@@ -58,6 +58,7 @@ class ACEERGAdapterTests(unittest.TestCase):
         interpretation = sentence["interpretations"][0]
         event = interpretation["clauses"][0]["predicates"][0]
         self.assertEqual(event["surface_form"], "_chase_v_1")
+        self.assertEqual(event["analysis_category"], "EVENT")
         self.assertEqual(
             [argument["analyzer_position"] for argument in event["arguments"]],
             ["ARG1", "ARG2"],
@@ -83,8 +84,8 @@ class ACEERGAdapterTests(unittest.TestCase):
             alternatives=[FakeMRS()],
         )
         event = sentence["interpretations"][0]["clauses"][0]["predicates"][0]
-        self.assertEqual(event["source_spans"][0]["start"], 12)
-        self.assertEqual(event["source_spans"][0]["end"], 18)
+        self.assertEqual(event["source_spans"][0]["start"], 16)
+        self.assertEqual(event["source_spans"][0]["end"], 21)
         self.assertEqual(event["span_precision"], "TOKEN_ALIGNED")
 
     def test_missing_analyses_is_explicit_failure(self):
@@ -209,7 +210,9 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(event["analyzer_lexical_identity"], "_chase_v_1")
         noun = next(item for item in interpretation["entity_mentions"]
                     if item["surface_form"] == "_dog_n_1")
-        self.assertEqual(noun["normalized_form"], None)
+        self.assertEqual(noun["surface_form"], "dog")
+        self.assertEqual(noun["normalized_form"], "dog")
+        self.assertEqual(noun["source_predicate_id"], "s1.I1.P2")
 
     def test_empty_mrs_is_partial_not_complete(self):
         empty = type("EmptyMRS", (), {"rels": [], "variables": {}, "hcons": []})()
