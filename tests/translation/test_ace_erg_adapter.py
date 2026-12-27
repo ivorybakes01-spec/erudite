@@ -610,6 +610,11 @@ class ACEERGAdapterTests(unittest.TestCase):
             if item["type"]["name"] == "MODALITY_SCOPE"
         )
         self.assertEqual(modal_scope["scope_constraint"]["operator_type"], "MODALITY")
+        modal_predicate = next(
+            item for item in interpretation["clauses"][0]["predicates"]
+            if item["surface_form"] == "_probable_a_1"
+        )
+        self.assertEqual(modal_predicate["analysis_category"], "SCOPAL_OPERATOR")
         formatted = format_sentence(sentence)[0]
         self.assertEqual(formatted.status, "NEEDS_REVIEW")
         self.assertEqual(formatted.cbit_inputs, ())
