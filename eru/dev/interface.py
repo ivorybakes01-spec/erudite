@@ -968,7 +968,10 @@ class DeveloperInterface:
             self.workspace.hypotheses,
         ).validate(
             pattern,
-            tuple(item.subject_id for item in validation.cases),
+            (
+                *(item.subject_id for item in validation.cases),
+                *(item.subject_id for item in validation.excluded_subjects),
+            ),
         )
         if independently_recomputed != validation:
             raise ValueError("validation report does not match current held-out evidence")
