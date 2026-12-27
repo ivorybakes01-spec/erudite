@@ -150,12 +150,17 @@ class SituationIntegrationExplorationTests(unittest.TestCase):
     def test_reasoner_explains_situation_membership_without_inventing_other_members(self):
         situation = self.core.create_concept(label="SCENE")
         event = self.event("OPEN", AGENT=self.alice, OBJECT=self.book)
-        membership = self.claim("IN_SITUATION", ("EVENT", event.id), ("SITUATION", situation.id))
+        # TripleReasoner inspection currently accepts only SUBJECT/OBJECT
+        # propositions. Keep the membership relation triple-shaped rather
+        # than treating arbitrary named-role propositions as inspectable triples.
+        membership = self.claim("IN_SITUATION", ("SUBJECT", event.id), ("OBJECT", situation.id))
         evidence = self.support(membership)
         trace = self.reasoner.explain(membership.id)
         self.assertEqual(trace.statement.id, membership.id)
         self.assertEqual(trace.evidence, (evidence,))
         self.assertEqual(self.core.events(), (event,))
+        self.assertEqual(membership.subject, event.id)
+        self.assertEqual(membership.object, situation.id)
 
     def test_property_change_is_two_claims_not_a_generic_transition_object(self):
         closed = self.claim("HAS_STATE", ("SUBJECT", self.book.id), ("OBJECT", self.core.create_concept(label="CLOSED").id))
