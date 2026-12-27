@@ -63,6 +63,14 @@ class ACEERGAdapterTests(unittest.TestCase):
             ["ARG1", "ARG2"],
         )
         self.assertEqual(
+            [argument["role"]["name"] for argument in event["arguments"]],
+            ["SUBJECT", "OBJECT"],
+        )
+        self.assertEqual(
+            [argument["role"]["namespace"] for argument in event["arguments"]],
+            ["ELR_CORE", "ELR_CORE"],
+        )
+        self.assertEqual(
             {feature["name"]: feature["value"] for feature in event["features"]},
             {"TENSE": "past", "PROG": "+"},
         )
@@ -141,6 +149,51 @@ class ACEERGAdapterTests(unittest.TestCase):
             and item["value"]["mention_id"] == pronoun["mention_id"]
         )
         self.assertEqual(pronoun_argument["resolution_status"], "RESOLVED")
+
+
+    def test_predicate_specific_extra_role_is_preserved(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_give_v_1", {
+                "ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "ARG3": "x3"
+            }),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Asgore"}),
+            FakeEP("_flower_n_1", {"ARG0": "x2"}),
+            FakeEP("named", {"ARG0": "x3", "CARG": "Frisk"}),
+        ]
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s1",
+            source_text="Asgore gave Frisk a flower.",
+            sentence_span=SourceSpan(0, 27),
+            alternatives=[mrs],
+        )
+        event = sentence["interpretations"][0]["clauses"][0]["predicates"][0]
+        self.assertEqual(
+            [(item["analyzer_position"], item["role"]["name"])
+             for item in event["arguments"]],
+            [("ARG1", "SUBJECT"), ("ARG2", "OBJECT"), ("ARG3", "RECIPIENT")],
+        )
+
+    def test_unreviewed_predicate_keeps_analyzer_positions_unmapped(self):
+        mrs = FakeMRS()
+        mrs.rels[0] = FakeEP(
+            "_open_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}
+        )
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s1",
+            source_text="The dog opens the door.",
+            sentence_span=SourceSpan(0, 23),
+            alternatives=[mrs],
+        )
+        event = sentence["interpretations"][0]["clauses"][0]["predicates"][0]
+        self.assertEqual(
+            [item["role"]["name"] for item in event["arguments"]],
+            ["ARG1", "ARG2"],
+        )
+        self.assertEqual(
+            [item["role"]["namespace"] for item in event["arguments"]],
+            ["ACE_ERG", "ACE_ERG"],
+        )
 
     def test_normalizes_erg_lexical_identity_without_losing_native_form(self):
         sentence, _ = adapt_mrs_alternatives(
