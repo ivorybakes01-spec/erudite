@@ -37,23 +37,122 @@ def _typed(name: str, namespace: str = "ACE_ERG", value: Any = None) -> dict[str
     return result
 
 
+def _normalized_erg_lemma(predicate: str) -> str:
+    """Strip ERG lexical/sense metadata without assigning a lexical meaning."""
+    value = str(predicate).strip().strip('"')
+    unknown = __import__("re").fullmatch(
+        r"_?([^/]+)/((?:NN|VB|JJ|RB)[A-Z]*)_u_unknown",
+        value,
+        flags=__import__("re").IGNORECASE,
+    )
+    if unknown:
+        return unknown.group(1).lower()
+    value = value.lstrip("_")
+    if value.endswith("_rel"):
+        value = value[:-4]
+    parts = value.split("_")
+    pos_index = next(
+        (index for index, part in enumerate(parts)
+         if part.lower() in {"n", "v", "a", "r", "p", "x", "q"}),
+        None,
+    )
+    if pos_index is not None and pos_index > 0:
+        parts = parts[:pos_index]
+    elif len(parts) > 1 and parts[-1].isdigit():
+        parts = parts[:-1]
+    return "_".join(parts).lower() or value.lower()
+
+
+def _is_quantifier_or_grammatical(predicate: str) -> bool:
+    low = predicate.lower()
+    return (
+        low.endswith("_q")
+        or "_q_" in low
+        or low in {
+            "udef_q", "def_explicit_q", "proper_q", "pronoun_q",
+            "generic_q", "which_q", "every_q",
+        }
+    )
+
+
+def _is_entity_mention_predicate(predicate: str, arg0: Any) -> bool:
+    if not isinstance(arg0, str) or not arg0.startswith("x"):
+        return False
+    low = predicate.lower()
+    if _is_quantifier_or_grammatical(low):
+        return False
+    return (
+        "named" in low or "_n_" in low or low.endswith("_n_rel")
+        or "pron" in low or "/nn" in low
+    )
+
+
+def _native_scalar(value: Any) -> Any:
+    """Keep primitive native values JSON-compatible in analyzer extensions."""
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
+def _mrs_extension(mrs: Any, rels: list[Any],
+                   predicate_ids: Mapping[int, str]) -> dict[str, Any]:
+    """Retain scope handles and native predication identity without interpreting them."""
+    extension: dict[str, Any] = {}
+    top = getattr(mrs, "top", None)
+    index = getattr(mrs, "index", None)
+    if top is not None:
+        extension["top_handle"] = str(top)
+    if index is not None:
+        extension["index_variable"] = str(index)
+
+    constraints = []
+    for constraint in getattr(mrs, "hcons", ()) or ():
+        record = {}
+        for field in ("hi", "relation", "lo"):
+            value = getattr(constraint, field, None)
+            if value is not None:
+                record[field] = str(value)
+        if record:
+            constraints.append(record)
+        else:
+            constraints.append({"native_value": str(constraint)})
+    extension["handle_constraints"] = constraints
+
+    predications = []
+    for ep in rels:
+        args = getattr(ep, "args", {}) or {}
+        record = {
+            "predicate_id": predicate_ids[id(ep)],
+            "predicate": str(getattr(ep, "predicate", "")),
+            "native_arguments": {
+                str(key): _native_scalar(value) for key, value in args.items()
+            },
+        }
+        label = getattr(ep, "label", None) or args.get("LBL")
+        if label is not None:
+            record["label"] = str(label)
+        predications.append(record)
+    extension["predications"] = predications
+    return {"ACE_ERG_MRS": extension}
+
+
 def _source_span_for_ep(ep: Any, sentence_span: SourceSpan) -> tuple[dict[str, Any], str]:
-    """Use analyzer token alignment when available; otherwise retain sentence scope."""
+    """Use sentence-relative ACE token alignment; otherwise retain sentence scope.
+
+    The adapter contract supplies sentence-relative analyzer offsets. It deliberately
+    does not guess whether an out-of-range offset is document-relative.
+    """
     link = getattr(ep, "lnk", None)
     start = getattr(link, "cfrom", None)
     end = getattr(link, "cto", None)
+    sentence_length = sentence_span.end - sentence_span.start
     if (
         isinstance(start, int) and not isinstance(start, bool)
         and isinstance(end, int) and not isinstance(end, bool)
-        and 0 <= start <= end
+        and 0 <= start <= end <= sentence_length
     ):
-        # ACE/ERG links are commonly sentence-relative. Accept local offsets
-        # or already document-relative offsets within the supplied boundary.
-        if end <= sentence_span.end - sentence_span.start:
-            return _span_dict(SourceSpan(sentence_span.start + start,
-                                         sentence_span.start + end)), "TOKEN_ALIGNED"
-        if sentence_span.start <= start <= end <= sentence_span.end:
-            return _span_dict(SourceSpan(start, end)), "TOKEN_ALIGNED"
+        return _span_dict(SourceSpan(sentence_span.start + start,
+                                     sentence_span.start + end)), "TOKEN_ALIGNED"
     return _span_dict(sentence_span), "SENTENCE_CONTAINMENT_ONLY"
 
 
@@ -168,7 +267,7 @@ def adapt_mrs_alternatives(
             lexical_items.append({
                 "lexical_item_id": f"{interpretation_id}.L{position}",
                 "surface_form": pred,
-                "lemma": pred,
+                "lemma": _normalized_erg_lemma(pred),
                 "source_spans": [dict(span)],
                 "part_of_speech": _typed("ANALYZER_PREDICATE"),
                 "analyzer_lexical_identity": pred,
@@ -178,27 +277,27 @@ def adapt_mrs_alternatives(
             })
             arg0 = args.get("ARG0")
             low = pred.lower()
-            is_entity = isinstance(arg0, str) and arg0.startswith("x") and (
-                "named" in low or "_n_" in low or low.endswith("_n_rel")
-                or "pron" in low or "/nn" in low
-            )
+            is_entity = _is_entity_mention_predicate(pred, arg0)
             if is_entity:
                 mention_id = f"{interpretation_id}.E{position}"
                 mention_by_variable.setdefault(arg0, []).append(mention_id)
                 surface = str(args.get("CARG") or pred)
-                entity_mentions.append({
+                is_pronoun = "pron" in low
+                mention = {
                     "mention_id": mention_id,
                     "surface_form": surface,
                     "normalized_form": str(args.get("CARG")) if args.get("CARG") is not None else None,
                     "source_spans": [dict(span)],
-                    "entity_reference_id": f"{interpretation_id}.R.{arg0}",
-                    "reference_status": "RESOLVED",
-                    "mention_type": _typed("PRONOUN" if "pron" in low else "LEXICAL_ENTITY"),
+                    "reference_status": "UNRESOLVED" if is_pronoun else "RESOLVED",
+                    "mention_type": _typed("PRONOUN" if is_pronoun else "LEXICAL_ENTITY"),
                     "features": [],
                     "extraction_status": "IDENTIFIED",
                     "provenance": provenance,
                     "span_precision": span_precision,
-                })
+                }
+                if not is_pronoun:
+                    mention["entity_reference_id"] = f"{interpretation_id}.R.{arg0}"
+                entity_mentions.append(mention)
 
         # Preserve every EP and all non-intrinsic arguments. Argument positions
         # remain analyzer positions, never universal semantic roles.
@@ -262,7 +361,7 @@ def adapt_mrs_alternatives(
             predicates.append({
                 "predicate_id": pred_id,
                 "surface_form": pred,
-                "lemma": pred,
+                "lemma": _normalized_erg_lemma(pred),
                 "source_spans": [dict(span)],
                 "construction_id": f"{interpretation_id}.K{position}",
                 "construction_type": _typed("SINGLE_EP"),
@@ -310,6 +409,9 @@ def adapt_mrs_alternatives(
                 if alternative.rank is not None or alternative.score is not None else None
             ),
             "provenance": provenance,
+            # Raw ERG handles/labels are retained only in a namespaced extension.
+            # They are not promoted to parser-independent semantic relationships.
+            "analyzer_extensions": _mrs_extension(mrs, rels, predicate_ids),
         }
         if not predicates:
             diagnostics.append({
