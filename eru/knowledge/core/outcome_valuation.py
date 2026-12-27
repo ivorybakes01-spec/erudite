@@ -99,6 +99,25 @@ class OutcomeValueAssessment:
     explanation: str
 
 
+class ValuationPredictionStatus(str, Enum):
+    MATCH = "MATCH"
+    POSITIVE_SURPRISE = "POSITIVE_SURPRISE"
+    NEGATIVE_SURPRISE = "NEGATIVE_SURPRISE"
+    MIXED = "MIXED"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(frozen=True)
+class CriterionPredictionError:
+    criterion_id: str
+    predicted_judgment: ValueJudgment
+    observed_judgment: ValueJudgment
+    predicted_contribution: float | None
+    observed_contribution: float | None
+    error: float | None
+    status: ValuationPredictionStatus
+
+
 @dataclass(frozen=True)
 class OutcomeValuation:
     """Inspectable, possibly partial value signal for one observed action."""
@@ -111,6 +130,22 @@ class OutcomeValuation:
     assessments: tuple[OutcomeValueAssessment, ...]
     valence: ValueJudgment
     score: float | None
+    coverage: float
+    complete: bool
+    explanation: str
+
+
+@dataclass(frozen=True)
+class OutcomePredictionError:
+    policy_id: str
+    predicted_evaluation_id: str
+    observed_evaluation_id: str
+    action_id: str
+    environment_id: str
+    goal_id: str | None
+    criteria: tuple[CriterionPredictionError, ...]
+    status: ValuationPredictionStatus
+    total_error: float | None
     coverage: float
     complete: bool
     explanation: str
@@ -144,19 +179,38 @@ class OutcomeValuationEngine:
         observed: ActionEvaluation,
         policy: OutcomeValuationPolicy,
     ) -> OutcomeValuation:
-        if not isinstance(observed, ActionEvaluation):
-            raise TypeError("observed must be an ActionEvaluation")
+        """Value an actual observed outcome under an explicit policy."""
+        return self._evaluate(observed, policy, required_basis=AssessmentBasis.OBSERVED)
+
+    def evaluate_prediction(
+        self,
+        predicted: ActionEvaluation,
+        policy: OutcomeValuationPolicy,
+    ) -> OutcomeValuation:
+        """Value predicted effects without presenting them as actual outcomes."""
+        return self._evaluate(predicted, policy, required_basis=AssessmentBasis.PREDICTED)
+
+    def _evaluate(
+        self,
+        evaluation: ActionEvaluation,
+        policy: OutcomeValuationPolicy,
+        *,
+        required_basis: AssessmentBasis,
+    ) -> OutcomeValuation:
+        if not isinstance(evaluation, ActionEvaluation):
+            raise TypeError("evaluation must be an ActionEvaluation")
         if not isinstance(policy, OutcomeValuationPolicy):
             raise TypeError("policy must be an OutcomeValuationPolicy")
-        if observed.environment_id != policy.environment_id:
+        if evaluation.environment_id != policy.environment_id:
             raise ValueError("valuation policy belongs to a different environment")
-        if observed.goal_id != policy.goal_id:
-            raise ValueError("valuation policy goal must exactly match the observed evaluation")
+        if evaluation.goal_id != policy.goal_id:
+            raise ValueError("valuation policy goal must exactly match the evaluation")
         if any(
-            item.basis is AssessmentBasis.PREDICTED
-            for item in observed.assessments
+            item.basis not in {required_basis, AssessmentBasis.UNKNOWN}
+            for item in evaluation.assessments
         ):
-            raise ValueError("outcome valuation requires observed, not predicted, assessments")
+            basis_label = "observed" if required_basis is AssessmentBasis.OBSERVED else "predicted"
+            raise ValueError(f"{basis_label} valuation requires {basis_label} assessments only")
 
         total_weight = sum(item.weight for item in policy.criteria)
         assessed_weight = 0.0
@@ -164,18 +218,18 @@ class OutcomeValuationEngine:
         results: list[OutcomeValueAssessment] = []
 
         for criterion in policy.criteria:
-            assessment = observed.assessment_for(criterion.dimension)
+            assessment = evaluation.assessment_for(criterion.dimension)
             if assessment is None or assessment.basis is AssessmentBasis.UNKNOWN:
                 results.append(OutcomeValueAssessment(
                     criterion, assessment, ValueJudgment.UNKNOWN, None,
                     () if assessment is None else assessment.evidence_ids,
-                    "No observed assessment is available for this criterion; its value remains unknown.",
+                    "No usable assessment is available for this criterion; its value remains unknown.",
                 ))
                 continue
 
             assessed_weight += criterion.weight
             judgment, contribution, explanation = self._judge(
-                criterion, assessment
+                criterion, assessment, required_basis=required_basis
             )
             if contribution is not None:
                 contributions.append(contribution)
@@ -209,8 +263,8 @@ class OutcomeValuationEngine:
         coverage = assessed_weight / total_weight
         complete = math.isclose(coverage, 1.0, rel_tol=0.0, abs_tol=1e-12)
         return OutcomeValuation(
-            policy.id, observed.id, observed.action_id, observed.environment_id,
-            observed.goal_id, tuple(results), valence, score, coverage, complete,
+            policy.id, evaluation.id, evaluation.action_id, evaluation.environment_id,
+            evaluation.goal_id, tuple(results), valence, score, coverage, complete,
             (
                 "This is a goal-relative evaluation under the supplied policy. "
                 "It is not a universal good/bad judgment or a claim of felt emotion. "
@@ -218,13 +272,94 @@ class OutcomeValuationEngine:
             ),
         )
 
+    def compare_prediction_to_observation(
+        self,
+        predicted: ActionEvaluation,
+        observed: ActionEvaluation,
+        policy: OutcomeValuationPolicy,
+    ) -> OutcomePredictionError:
+        """Compute goal-relative prediction error without updating the policy."""
+        if predicted.action_id != observed.action_id:
+            raise ValueError("predicted and observed evaluations must refer to the same action")
+        if predicted.environment_id != observed.environment_id:
+            raise ValueError("predicted and observed evaluations must refer to the same environment")
+        if predicted.goal_id != observed.goal_id:
+            raise ValueError("predicted and observed evaluations must refer to the same goal")
+        predicted_value = self.evaluate_prediction(predicted, policy)
+        observed_value = self.evaluate(observed, policy)
+
+        criterion_errors: list[CriterionPredictionError] = []
+        total_weight = sum(item.criterion.weight for item in predicted_value.assessments)
+        compared_weight = 0.0
+        numeric_errors: list[float] = []
+        for expected, actual in zip(
+            predicted_value.assessments, observed_value.assessments
+        ):
+            if expected.criterion.id != actual.criterion.id:
+                raise ValueError("prediction and observation valuation criteria do not align")
+            if expected.contribution is None or actual.contribution is None:
+                status = ValuationPredictionStatus.UNKNOWN
+                error = None
+            else:
+                compared_weight += expected.criterion.weight
+                error = actual.contribution - expected.contribution
+                numeric_errors.append(error)
+                if math.isclose(error, 0.0, rel_tol=0.0, abs_tol=1e-12):
+                    status = ValuationPredictionStatus.MATCH
+                elif error > 0:
+                    status = ValuationPredictionStatus.POSITIVE_SURPRISE
+                else:
+                    status = ValuationPredictionStatus.NEGATIVE_SURPRISE
+            criterion_errors.append(CriterionPredictionError(
+                expected.criterion.id,
+                expected.judgment,
+                actual.judgment,
+                expected.contribution,
+                actual.contribution,
+                error,
+                status,
+            ))
+
+        statuses = {item.status for item in criterion_errors}
+        surprise_statuses = statuses & {
+            ValuationPredictionStatus.POSITIVE_SURPRISE,
+            ValuationPredictionStatus.NEGATIVE_SURPRISE,
+        }
+        if len(surprise_statuses) == 2 or ValuationPredictionStatus.MIXED in statuses:
+            overall = ValuationPredictionStatus.MIXED
+        elif ValuationPredictionStatus.POSITIVE_SURPRISE in statuses:
+            overall = ValuationPredictionStatus.POSITIVE_SURPRISE
+        elif ValuationPredictionStatus.NEGATIVE_SURPRISE in statuses:
+            overall = ValuationPredictionStatus.NEGATIVE_SURPRISE
+        elif ValuationPredictionStatus.MATCH in statuses:
+            overall = ValuationPredictionStatus.MATCH
+        else:
+            overall = ValuationPredictionStatus.UNKNOWN
+
+        coverage = compared_weight / total_weight
+        complete = math.isclose(coverage, 1.0, rel_tol=0.0, abs_tol=1e-12)
+        return OutcomePredictionError(
+            policy.id, predicted.id, observed.id, observed.action_id,
+            observed.environment_id, observed.goal_id, tuple(criterion_errors),
+            overall, sum(numeric_errors) if numeric_errors else None,
+            coverage, complete,
+            (
+                "Positive prediction error means the observed outcome valued better "
+                "than predicted under this policy; negative means worse. "
+                "Unknown criteria are excluded, not treated as zero. "
+                "No policy, preference, or hypothesis was updated."
+            ),
+        )
+
     @staticmethod
     def _judge(
         criterion: ValueCriterion,
         observed: DimensionAssessment,
+        *,
+        required_basis: AssessmentBasis,
     ) -> tuple[ValueJudgment, float | None, str]:
-        if observed.basis is not AssessmentBasis.OBSERVED:
-            raise ValueError("each assessed value dimension must have OBSERVED basis")
+        if observed.basis is not required_basis:
+            raise ValueError("assessed value dimension has the wrong evidence basis")
         if observed.direction is AssessmentDirection.UNKNOWN:
             return (
                 ValueJudgment.UNKNOWN, None,
