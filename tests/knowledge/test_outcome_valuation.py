@@ -65,7 +65,7 @@ class OutcomeValuationTests(unittest.TestCase):
         policy = self._policy((
             self._criterion(
                 "progress", EvaluationDimension.GOAL_PROGRESS,
-                AssessmentDirection.INCREASE, 2.0,
+                AssessmentDirection.INCREASE, 1.0,
             ),
             self._criterion(
                 "safety", EvaluationDimension.RISK,
@@ -77,9 +77,9 @@ class OutcomeValuationTests(unittest.TestCase):
         by_id = {item.criterion.id: item for item in result.assessments}
         self.assertEqual(by_id["progress"].judgment, ValueJudgment.FAVORABLE)
         self.assertEqual(by_id["safety"].judgment, ValueJudgment.UNFAVORABLE)
-        self.assertAlmostEqual(by_id["progress"].contribution, 1.5)
+        self.assertAlmostEqual(by_id["progress"].contribution, 0.75)
         self.assertAlmostEqual(by_id["safety"].contribution, -0.3)
-        self.assertAlmostEqual(result.score, 1.2)
+        self.assertAlmostEqual(result.score, 0.45)
         self.assertEqual(result.valence, ValueJudgment.MIXED)
         self.assertEqual(result.coverage, 1.0)
         self.assertTrue(result.complete)
@@ -126,6 +126,7 @@ class OutcomeValuationTests(unittest.TestCase):
                     EvaluationDimension.RISK,
                     AssessmentDirection.UNKNOWN,
                     AssessmentMagnitude.UNKNOWN,
+                    confidence=ConfidenceLevel.UNKNOWN,
                     basis=AssessmentBasis.UNKNOWN,
                     evidence=(),
                 ),
