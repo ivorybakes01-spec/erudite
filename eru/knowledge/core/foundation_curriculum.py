@@ -101,7 +101,7 @@ def foundation_curriculum_v1() -> SharedKnowledgeCurriculum:
                "Testimony is one possible source of information."),
         _claim("OBSERVATION", "RECORDS", "PERCEIVED_INFORMATION",
                "An observation records information obtained through observation."),
-        _claim("HYPOTHESIS", "IS", "PROVISIONAL_EXPLANATION",
+        _claim("HYPOTHESIS", "IS_A", "PROVISIONAL_EXPLANATION",
                "A hypothesis is a provisional explanation that can be examined."),
         _claim("CORRELATION", "DOES_NOT_BY_ITSELF_ESTABLISH", "CAUSATION",
                "A correlation between variables does not by itself establish that one causes the other."),
