@@ -84,6 +84,16 @@ from eru.knowledge.core.emotional_reasoning import (
     PreferenceRecord,
     RegulationSuggestion,
 )
+from eru.knowledge.core.outcome_prediction_calibration import (
+    CalibrationAdjustment,
+    CalibrationAnalysis,
+    CalibrationAuditEvent,
+    CalibrationProposal,
+    CalibrationProposalStatus,
+    CalibrationSample,
+    CalibrationScope,
+    OutcomePredictionCalibration,
+)
 from eru.knowledge.core.outcome_valuation import (
     CriterionPredictionError,
     OutcomePredictionError,
@@ -135,6 +145,14 @@ __all__ = [
     "ValueCriterion",
     "ValueJudgment",
     "ValuationPredictionStatus",
+    "CalibrationAdjustment",
+    "CalibrationAnalysis",
+    "CalibrationAuditEvent",
+    "CalibrationProposal",
+    "CalibrationProposalStatus",
+    "CalibrationSample",
+    "CalibrationScope",
+    "OutcomePredictionCalibration",
     "ActionSchema",
     "ActionValue",
     "AffectiveMotivationRecord",
