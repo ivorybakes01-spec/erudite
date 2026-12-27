@@ -108,6 +108,10 @@ The workflow is:
    `approve_unary_property_rule(hypothesis_id)` is explicitly called.
 6. Only approved rules are applied by `infer_unary_properties()`.
 
+Proposal creation recomputes the validation report and requires it to cover
+every currently known non-discovery concept, preventing a caller from omitting a
+known counterexample by selecting only favorable cases.
+
 The rule stores its exact property signatures, context, discovery evidence IDs,
 held-out validation evidence IDs, and validation subject IDs. Candidate and
 active rule definitions are included in developer-interface snapshots. Restore
