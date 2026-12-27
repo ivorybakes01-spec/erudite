@@ -8,6 +8,8 @@ from eru.knowledge.core.interactive_scientific_exploration import (
     InteractiveScientificExplorationSession,
 )
 from eru.knowledge.core.minesweeper_environment import MinesweeperEnvironmentAdapter
+from eru.knowledge.core.world_context import WorldContextEngine
+from eru.knowledge.core.world_model import WorldModel
 
 
 class MinesweeperWebIntegrationTests(unittest.TestCase):
@@ -26,6 +28,11 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
         game.adapter = MinesweeperEnvironmentAdapter(
             game.view(), set(mines), first_reveal_safe=False
         )
+        game.world_model = WorldModel(game.adapter.environment_id)
+        game.world_model.observe(
+            game.adapter.observe(), source="minesweeper:test-initial-state"
+        )
+        game.world_context = WorldContextEngine(game.world_model)
         game.action_policy = MinesweeperLabActionPolicy(
             decision_mode=game.decision_mode,
             max_risk=game.max_risk,
@@ -40,6 +47,7 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
             game.adapter,
             action_policy=game.action_policy,
             use_discriminating_experiments=False,
+            context=game.world_context,
         )
         return game
 
@@ -67,6 +75,29 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
         self.assertEqual(len(game.learning_cycle.learning.observations()), 1)
         self.assertEqual(game.history[0]["action"], "REVEAL")
         self.assertEqual(game.history[0]["outcome"], "REVEALED:0")
+
+    def test_web_session_exposes_world_context_without_hidden_layout(self):
+        game = self.make_session(
+            ("1?1", "111", "00?"),
+            {(0, 1)},
+        )
+
+        state = game.step()
+
+        self.assertIsNotNone(state["world_context"])
+        self.assertEqual(state["world_context"]["observation_count"], 2)
+        self.assertEqual(len(state["world_context"]["actions"]), 1)
+        action = state["world_context"]["actions"][0]
+        self.assertEqual(action["description"], "reveal:2:2")
+        self.assertIsNotNone(action["after_observation_id"])
+        self.assertTrue(any(
+            change["key"] == "board"
+            for change in state["world_context"]["changes"]
+        ))
+        self.assertTrue(all(
+            "mines" not in observation["values"]
+            for observation in state["world_context"]["recent_observations"]
+        ))
 
     def test_risk_mode_executes_uncertain_choice_through_generic_session(self):
         game = self.make_session(
