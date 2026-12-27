@@ -572,7 +572,7 @@ JSON is the interchange and storage format, not a reasoning model and not a cons
 
 The eventual contract should define a JSON Schema (or equivalent machine-checkable schema) so required fields, types, enums, references, and structural constraints can be validated consistently. Every serialized ELR document must carry an explicit schema version.
 
-**Draft artifact:** The first machine-readable schema draft is stored at [`elr.schema.json`](./elr.schema.json). It is a review draft (`0.1.0`), not yet a finalized contract. JSON Schema checks object shape and local types; cross-reference integrity, source-span bounds, interpretation consistency, and other cross-object rules require a separate ELR semantic validator.
+**Draft artifact:** The first machine-readable schema draft is stored at [`elr.schema.json`](./elr.schema.json). It is the review draft for ELR 0.3.0, not yet a finalized contract. JSON Schema checks object shape and local types; cross-reference integrity, source-span bounds, interpretation consistency, and other cross-object rules require a separate ELR semantic validator.
 
 **Decision:** Schema versions use semantic versioning (`MAJOR.MINOR.PATCH`): major versions indicate breaking structural or semantic contract changes; minor versions add backward-compatible capabilities; patch versions clarify or fix the schema without changing its structure or meaning.
 
