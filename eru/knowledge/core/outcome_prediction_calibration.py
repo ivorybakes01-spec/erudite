@@ -197,6 +197,14 @@ class OutcomePredictionCalibration:
             scope = CalibrationScope(
                 error.environment_id, error.goal_id, error.policy_id, item.criterion_id
             )
+            duplicate = next((
+                existing for existing in self._samples.values()
+                if existing.scope == scope
+                and existing.predicted_evaluation_id == error.predicted_evaluation_id
+                and existing.observed_evaluation_id == error.observed_evaluation_id
+            ), None)
+            if duplicate is not None:
+                raise ValueError("prediction comparison was already recorded for this calibration scope")
             sample = CalibrationSample(
                 str(uuid4()), scope, error.action_id,
                 error.predicted_evaluation_id, error.observed_evaluation_id,
@@ -268,6 +276,11 @@ class OutcomePredictionCalibration:
         """Create a pending median-bias proposal; does not change active calibration."""
         if not isinstance(rationale, str) or not rationale.strip():
             raise ValueError("proposal rationale must be non-empty")
+        if any(
+            item.scope == scope and item.status is CalibrationProposalStatus.PENDING
+            for item in self._proposals.values()
+        ):
+            raise ValueError("a pending calibration proposal already exists for this scope")
         analysis = self.analyze(scope)
         if not analysis.eligible or analysis.median_error is None:
             raise ValueError("calibration evidence is insufficient or inconsistent: " + analysis.explanation)
