@@ -30,7 +30,7 @@ from eru.knowledge.core.interactive_scientific_exploration import InteractiveSci
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
 from eru.knowledge.core.minesweeper_uncertainty import MinesweeperRiskEstimator
 from eru.knowledge.core.minesweeper_lookahead import MinesweeperLookahead
-from eru.knowledge.core.world_context import WorldContextEngine
+from eru.knowledge.core.world_context import WorldContextEngine, WorldContextSnapshot
 from eru.knowledge.core.world_model import WorldModel
 from eru.knowledge.core.uncertain_decisions import (
     DecisionContext,
@@ -71,7 +71,8 @@ class MinesweeperLabActionPolicy:
         self.last_decision: dict[str, Any] = {}
 
     def choose_with_context(
-        self, state: dict[str, str], legal_actions: tuple[str, ...], context
+        self, state: dict[str, str], legal_actions: tuple[str, ...],
+        context: WorldContextSnapshot,
     ) -> str | None:
         """Make the current observation history available to policy evaluation."""
         if self.decision_mode == "learn":
