@@ -566,8 +566,9 @@ def adapt_mrs_alternatives(
                 if alternative.rank is not None or alternative.score is not None else None
             ),
             "provenance": provenance,
-            # Raw ERG handles/labels are retained only in a namespaced extension.
-            # They are not promoted to parser-independent semantic relationships.
+            # Raw ERG handles/labels remain available in the analyzer extension.
+            # Only grounded top-level qeq constraints are normalized above, and
+            # they retain explicit HANDLE_SCOPE_CONSTRAINT_ONLY semantics.
             "analyzer_extensions": _mrs_extension(mrs, rels, predicate_ids),
         }
         if not predicates:
