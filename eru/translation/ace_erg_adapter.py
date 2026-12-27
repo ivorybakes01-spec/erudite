@@ -309,6 +309,184 @@ def _mrs_scope_relationships(
     return relationships
 
 
+
+def _event_for_label(label: str, events: list[Any]) -> Any | None:
+    matches = [
+        ep for ep in events
+        if str(getattr(ep, "label", None) or (getattr(ep, "args", {}) or {}).get("LBL", "")) == label
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _event_for_handle(mrs: Any, value: Any, events: list[Any]) -> Any | None:
+    """Resolve an event variable or one unambiguous qeq handle to an event EP."""
+    if not isinstance(value, str):
+        return None
+    if value.startswith("e"):
+        matches = [
+            ep for ep in events
+            if (getattr(ep, "args", {}) or {}).get("ARG0") == value
+        ]
+        return matches[0] if len(matches) == 1 else None
+    if value.startswith("h"):
+        constraints = [
+            item for item in (getattr(mrs, "hcons", ()) or ())
+            if str(getattr(item, "hi", "")) == value
+            and str(getattr(item, "relation", "")).lower() == "qeq"
+            and getattr(item, "lo", None) is not None
+        ]
+        labels = {str(item.lo) for item in constraints}
+        if len(labels) != 1:
+            return None
+        return _event_for_label(next(iter(labels)), events)
+    if value.startswith(("x", "i")):
+        nominalizations = [
+            ep for ep in (getattr(mrs, "rels", ()) or ())
+            if str(getattr(ep, "predicate", "")).lower()
+            in {"nominalization", "nominalization_rel"}
+            and (getattr(ep, "args", {}) or {}).get("ARG0") == value
+        ]
+        if len(nominalizations) != 1:
+            return None
+        embedded = (getattr(nominalizations[0], "args", {}) or {}).get("ARG1")
+        return _event_for_handle(mrs, embedded, events)
+    return None
+
+
+def _mrs_event_relationships(
+    mrs: Any,
+    rels: list[Any],
+    predicate_ids: Mapping[int, str],
+    *,
+    provenance: list[dict[str, Any]],
+    sentence_span: SourceSpan,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Normalize only explicitly encoded event links and reviewed ERG operators.
+
+    The relation endpoints are event predicate IDs, not assertions that events
+    occurred. Unresolved or ambiguous handles remain in the native MRS extension
+    and produce a review diagnostic instead of a guessed relationship.
+    """
+    events = [
+        ep for ep in rels
+        if _erg_part_of_speech(str(getattr(ep, "predicate", ""))) == "VERB"
+    ]
+    relationships: list[dict[str, Any]] = []
+    diagnostics: list[dict[str, Any]] = []
+
+    def add(
+        relation_id: str,
+        relation_type: str,
+        source: Any,
+        target: Any,
+        evidence: str,
+        **extra: Any,
+    ) -> None:
+        if source is None or target is None or source is target:
+            diagnostics.append({
+                "code": "UNRESOLVED_EVENT_RELATIONSHIP",
+                "message": (
+                    f"The analyzer expressed {relation_type}, but its two distinct "
+                    "event endpoints could not be resolved unambiguously."
+                ),
+                "severity": "REVIEW_NEEDED",
+                "dimension": "RELATIONSHIP",
+                "source_spans": [_span_dict(sentence_span)],
+                "analyzer_reference": evidence,
+            })
+            return
+        relationships.append({
+            "relationship_id": relation_id,
+            "type": _typed(relation_type, "ELR_LINGUISTIC"),
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {
+                    "object_type": "PREDICATE",
+                    "object_id": predicate_ids[id(source)],
+                },
+                "target": {
+                    "object_type": "PREDICATE",
+                    "object_id": predicate_ids[id(target)],
+                },
+            },
+            "evidence": [{"analyzer_reference": evidence}],
+            "extraction_status": "IDENTIFIED",
+            "provenance": provenance,
+            **extra,
+        })
+
+    # Preserve event-valued arguments as explicit structural links. Their
+    # analyzer argument position is retained; no universal semantic role is
+    # assigned to ARG1/ARG2/etc.
+    for parent in events:
+        parent_args = getattr(parent, "args", {}) or {}
+        for arg_name, raw_value in parent_args.items():
+            if not str(arg_name).startswith("ARG") or not (
+                isinstance(raw_value, str) and raw_value.startswith("h")
+            ):
+                continue
+            child = _event_for_handle(mrs, raw_value, events)
+            if child is not None:
+                add(
+                    f"{predicate_ids[id(parent)]}.EMBED{arg_name}",
+                    "EMBEDDED_EVENT_ARGUMENT",
+                    parent,
+                    child,
+                    f"{getattr(parent, 'predicate', '')} {arg_name}={raw_value}",
+                    analyzer_argument_position=str(arg_name),
+                )
+
+    for operator in rels:
+        predicate = str(getattr(operator, "predicate", "")).lower()
+        args = getattr(operator, "args", {}) or {}
+        operator_id = predicate_ids[id(operator)]
+
+        if predicate == "_if_x_then":
+            # ERG conditional operator: ARG1 is result; ARG2 is condition.
+            result_event = _event_for_handle(mrs, args.get("ARG1"), events)
+            condition_event = _event_for_handle(mrs, args.get("ARG2"), events)
+            add(
+                f"{operator_id}.CONDITION_RESULT",
+                "CONDITION_RESULT",
+                condition_event,
+                result_event,
+                f"_if_x_then ARG2={args.get('ARG2')} ARG1={args.get('ARG1')}",
+                analyzer_operator=predicate,
+            )
+        elif predicate == "_because_x":
+            # ERG because operator: ARG1 is effect; ARG2 is cause.
+            effect_event = _event_for_handle(mrs, args.get("ARG1"), events)
+            cause_event = _event_for_handle(mrs, args.get("ARG2"), events)
+            add(
+                f"{operator_id}.CAUSES",
+                "CAUSES",
+                cause_event,
+                effect_event,
+                f"_because_x ARG2={args.get('ARG2')} ARG1={args.get('ARG1')}",
+                analyzer_operator=predicate,
+            )
+        elif predicate in {
+            "_before_p_state", "_after_p_state", "_before_p", "_after_p",
+            "_before_x_h", "_after_x_h",
+        }:
+            # ARG1 is the matrix event; ARG2 is the temporal adjunct event.
+            matrix_event = _event_for_handle(mrs, args.get("ARG1"), events)
+            adjunct_event = _event_for_handle(mrs, args.get("ARG2"), events)
+            if predicate.startswith("_before_"):
+                earlier_event, later_event = matrix_event, adjunct_event
+            else:
+                earlier_event, later_event = adjunct_event, matrix_event
+            add(
+                f"{operator_id}.BEFORE",
+                "BEFORE",
+                earlier_event,
+                later_event,
+                f"{predicate} ARG1={args.get('ARG1')} ARG2={args.get('ARG2')}",
+                analyzer_operator=predicate,
+            )
+
+    return relationships, diagnostics
+
 def adapt_mrs_alternatives(
     *,
     sentence_id: str,
@@ -551,12 +729,17 @@ def adapt_mrs_alternatives(
         scope_relationships = _mrs_scope_relationships(
             mrs, rels, predicate_ids, clause_id=clause_id, provenance=provenance
         )
+        event_relationships, relationship_diagnostics = _mrs_event_relationships(
+            mrs, rels, predicate_ids, provenance=provenance,
+            sentence_span=sentence_span,
+        )
+        diagnostics.extend(relationship_diagnostics)
         interpretation = {
             "interpretation_id": interpretation_id,
             "clauses": [clause] if predicates else [],
             "lexical_items": lexical_items,
             "entity_mentions": entity_mentions,
-            "relationships": scope_relationships,
+            "relationships": scope_relationships + event_relationships,
             "fragments": [],
             "features": [],
             "analysis_status": "COMPLETE" if predicates else "PARTIAL",
