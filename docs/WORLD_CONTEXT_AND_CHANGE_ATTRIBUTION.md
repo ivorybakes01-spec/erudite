@@ -82,7 +82,8 @@ dimensions into a universal score.
 Predicted and observed assessments are separate evaluation records. The
 `compare_prediction_to_observation` method reports dimension-level agreement,
 differences, and dimensions present on only one side. It requires the same
-action, environment, and goal context. This comparison measures prediction
+action, environment, and goal context, and retains that goal context in
+its result so later analysis cannot silently lose it. The comparison measures prediction
 accuracy only: it does not establish that the action caused the observed
 change. Causal attribution remains a separate, evidence-constrained process
 through `WorldContextEngine`.
