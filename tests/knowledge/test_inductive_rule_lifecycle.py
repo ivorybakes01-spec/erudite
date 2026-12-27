@@ -21,16 +21,18 @@ class InductiveRuleLifecycleTests(unittest.TestCase):
         )
         self.rule = self._rule()
 
-    @staticmethod
-    def _rule(name="observed-metal-property-rule", conclusion="METAL"):
+    def _rule(self, name="observed-metal-property-rule", conclusion="METAL"):
         subject = Variable("sample")
+        metallic = self.first.object
+        conductive = self.second.object
+        conclusion_referent = self.interface.workspace.reasoner.entity(conclusion).id
         return TripleRule(
             name,
             (
-                TriplePattern(subject, "HAS_PROPERTY", "METALLIC"),
-                TriplePattern(subject, "HAS_PROPERTY", "CONDUCTIVE"),
+                TriplePattern(subject, "HAS_PROPERTY", metallic),
+                TriplePattern(subject, "HAS_PROPERTY", conductive),
             ),
-            TriplePattern(subject, "IS_A", conclusion),
+            TriplePattern(subject, "IS_A", conclusion_referent),
         )
 
     def _propose(self, **overrides):
@@ -72,6 +74,10 @@ class InductiveRuleLifecycleTests(unittest.TestCase):
         self.assertEqual(len(inferred.inferences), 1)
         conclusion = inferred.inferences[0].conclusion
         self.assertEqual(conclusion.predicate, "IS_A")
+        conclusion_object = self.interface.workspace.reasoner.core.resolve_referent(
+            conclusion.object
+        )
+        self.assertEqual(conclusion_object.label, "METAL")
         self.assertEqual(
             self.interface.workspace.reasoner.core.assessment_for(conclusion.id),
             PropositionAssessment.INFERRED,
