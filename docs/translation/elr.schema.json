@@ -271,6 +271,13 @@
           "type": "object",
           "additionalProperties": true,
           "description": "Namespaced parser-specific structures retained for diagnostics and later adapter work; they are not core ELR semantics."
+        },
+        "analysis_coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/analysisCoverage"
+          },
+          "description": "Explicit dimensions the producing analysis path could, partially could, or could not supply. Absence of a coverage record is not evidence that a feature is absent."
         }
       }
     },
@@ -1577,6 +1584,33 @@
         }
       ],
       "description": "An organizational block. Parent integrity, sibling order uniqueness, cycle detection, allowed parent-child type combinations, and exactly-one paragraph-block coverage require semantic validation."
+    },
+    "analysisCoverage": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "dimension",
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "dimension": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "PARTIAL",
+            "NOT_PROVIDED"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "An explicit statement about analysis coverage, not a semantic claim about the source text."
     }
   }
 }
