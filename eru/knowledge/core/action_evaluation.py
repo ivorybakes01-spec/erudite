@@ -159,6 +159,34 @@ class ActionEvaluation:
         )
 
 
+class OutcomeComparisonStatus(str, Enum):
+    MATCH = "MATCH"
+    DIFFERENT = "DIFFERENT"
+    PREDICTED_ONLY = "PREDICTED_ONLY"
+    OBSERVED_ONLY = "OBSERVED_ONLY"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(frozen=True)
+class DimensionOutcomeComparison:
+    dimension: EvaluationDimension
+    status: OutcomeComparisonStatus
+    predicted: DimensionAssessment | None
+    observed: DimensionAssessment | None
+
+
+@dataclass(frozen=True)
+class ActionOutcomeComparison:
+    """Compare a prediction with a later observation without asserting causation."""
+
+    action_id: str
+    environment_id: str
+    predicted_evaluation_id: str
+    observed_evaluation_id: str
+    dimensions: tuple[DimensionOutcomeComparison, ...]
+
+
+
 class ActionEvaluator:
     """Create validated, evidence-linked action evaluation vectors.
 
@@ -180,4 +208,57 @@ class ActionEvaluator:
             environment_id=environment_id,
             assessments=assessments,
             goal_id=goal_id,
+        )
+
+    def compare_prediction_to_observation(
+        self,
+        predicted: ActionEvaluation,
+        observed: ActionEvaluation,
+    ) -> ActionOutcomeComparison:
+        """Measure prediction/observation agreement, not action causation."""
+        if predicted.action_id != observed.action_id:
+            raise ValueError("evaluations must refer to the same action")
+        if predicted.environment_id != observed.environment_id:
+            raise ValueError("evaluations must refer to the same environment")
+        if predicted.goal_id != observed.goal_id:
+            raise ValueError("evaluations must refer to the same goal context")
+        if any(item.basis is not AssessmentBasis.PREDICTED for item in predicted.assessments):
+            raise ValueError("predicted evaluation must contain only PREDICTED assessments")
+        if any(item.basis is not AssessmentBasis.OBSERVED for item in observed.assessments):
+            raise ValueError("observed evaluation must contain only OBSERVED assessments")
+
+        predicted_by_dimension = {item.dimension: item for item in predicted.assessments}
+        observed_by_dimension = {item.dimension: item for item in observed.assessments}
+        comparisons = []
+        for dimension in EvaluationDimension:
+            expected = predicted_by_dimension.get(dimension)
+            actual = observed_by_dimension.get(dimension)
+            if expected is None and actual is None:
+                continue
+            if expected is None:
+                status = OutcomeComparisonStatus.OBSERVED_ONLY
+            elif actual is None:
+                status = OutcomeComparisonStatus.PREDICTED_ONLY
+            elif (
+                expected.direction is AssessmentDirection.UNKNOWN
+                or actual.direction is AssessmentDirection.UNKNOWN
+            ):
+                status = OutcomeComparisonStatus.UNKNOWN
+            elif (
+                expected.direction is actual.direction
+                and expected.magnitude is actual.magnitude
+            ):
+                status = OutcomeComparisonStatus.MATCH
+            else:
+                status = OutcomeComparisonStatus.DIFFERENT
+            comparisons.append(
+                DimensionOutcomeComparison(dimension, status, expected, actual)
+            )
+
+        return ActionOutcomeComparison(
+            action_id=predicted.action_id,
+            environment_id=predicted.environment_id,
+            predicted_evaluation_id=predicted.id,
+            observed_evaluation_id=observed.id,
+            dimensions=tuple(comparisons),
         )
