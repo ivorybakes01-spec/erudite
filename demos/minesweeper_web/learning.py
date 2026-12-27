@@ -31,10 +31,32 @@ class MinesweeperExperienceLearner:
         self.generator = ObservationHypothesisGenerator(
             self.cycle.learning, minimum_support=2, max_condition_count=2
         )
+        self._generation_cache_key: tuple[int, str | None] | None = None
+        self._generation_cache = None
+        self._generation_calls = 0
+        self._generation_cache_hits = 0
         self.games_played = 0
         self.games_won = 0
         self.games_lost = 0
         self.teaching = TeachingInterface()
+
+    def _generate_report(self):
+        """Generate hypotheses once per observation-ledger version."""
+        observations = tuple(
+            item for item in self.cycle.learning.observations()
+            if item.environment_id == self.ENVIRONMENT_ID and item.action == "reveal"
+        )
+        key = (len(observations), observations[-1].id if observations else None)
+        if key == self._generation_cache_key and self._generation_cache is not None:
+            self._generation_cache_hits += 1
+            return self._generation_cache
+        report = self.generator.generate(
+            environment_id=self.ENVIRONMENT_ID, action="reveal"
+        )
+        self._generation_cache_key = key
+        self._generation_cache = report
+        self._generation_calls += 1
+        return report
 
     @staticmethod
     def _neighbors(rows: tuple[str, ...], row: int, col: int):
@@ -237,9 +259,8 @@ class MinesweeperExperienceLearner:
             outcome,
             source="minesweeper-visible-action-result",
         )
-        self.generator.generate(
-            environment_id=self.ENVIRONMENT_ID, action="reveal"
-        )
+        self._generation_cache_key = None
+        self._generation_cache = None
 
     def choose_action(
         self,
@@ -259,9 +280,7 @@ class MinesweeperExperienceLearner:
                 "reason": "No hidden cells or existing flags are available for investigation."
             }
 
-        report = self.generator.generate(
-            environment_id=self.ENVIRONMENT_ID, action="reveal"
-        )
+        report = self._generate_report()
         candidates_by_action = []
         mine_flags = []
         learned_mine_actions: set[str] = set()
@@ -430,11 +449,23 @@ class MinesweeperExperienceLearner:
             self.games_lost += 1
 
     def public_summary(self) -> dict[str, object]:
-        report = self.generator.generate(
-            environment_id=self.ENVIRONMENT_ID, action="reveal"
+        report = self._generate_report()
+        observations = tuple(
+            item for item in self.cycle.learning.observations()
+            if item.environment_id == self.ENVIRONMENT_ID and item.action == "reveal"
         )
+        mine_hits = sum(item.outcome == "MINE_HIT" for item in observations)
+        safe_reveals = sum(item.outcome == "SAFE_REVEAL" for item in observations)
         return {
-            "observations": len(self.cycle.learning.observations()),
+            "observations": len(observations),
+            "mine_hit_observations": mine_hits,
+            "safe_reveal_observations": safe_reveals,
+            "patterns_discovered": len(report.candidates),
+            "mine_hit_patterns": sum(item.outcome == "MINE_HIT" for item in report.candidates),
+            "safe_reveal_patterns": sum(item.outcome == "SAFE_REVEAL" for item in report.candidates),
+            "patterns_with_challenges": sum(item.challenge_count > 0 for item in report.candidates),
+            "discovery_generation_calls": self._generation_calls,
+            "discovery_cache_hits": self._generation_cache_hits,
             "games_played": self.games_played,
             "games_won": self.games_won,
             "games_lost": self.games_lost,
