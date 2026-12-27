@@ -2884,6 +2884,23 @@ class DeveloperInterface:
             rule = UnaryPropertyRule.from_dict(raw_rule)
             if rule.hypothesis_id != hypothesis_id:
                 raise ValueError("unary candidate hypothesis ID does not match its rule")
+            discovery_hypothesis = result.workspace.hypotheses.get(
+                rule.discovery_hypothesis_id
+            )
+            if discovery_hypothesis.target_kind != "PROPERTY_ASSOCIATION":
+                raise ValueError("unary candidate references a non-association discovery hypothesis")
+            known_concepts = {
+                concept.id for concept in result.workspace.reasoner.core.concepts()
+            }
+            referenced_subjects = (
+                set(rule.discovery_subject_ids)
+                | set(rule.validation_subject_ids)
+                | set(rule.supporting_subject_ids)
+                | set(rule.challenging_subject_ids)
+                | set(rule.ambiguous_subject_ids)
+            )
+            if referenced_subjects - known_concepts:
+                raise ValueError("unary candidate references missing semantic concepts")
             known_evidence = {
                 str(item.id)
                 for proposition in result.workspace.reasoner.core.propositions()
