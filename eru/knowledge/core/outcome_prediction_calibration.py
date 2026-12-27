@@ -176,6 +176,8 @@ class OutcomePredictionCalibration:
             raise TypeError("error must be an OutcomePredictionError")
         if not isinstance(source, str) or not source.strip():
             raise ValueError("source must be non-empty")
+        if not isinstance(evidence_ids, (tuple, list)):
+            raise TypeError("evidence_ids must be a tuple or list of identifiers")
         evidence = tuple(evidence_ids)
         if not evidence or any(not isinstance(item, str) or not item.strip() for item in evidence):
             raise ValueError("recorded prediction errors require evidence provenance")
@@ -282,6 +284,9 @@ class OutcomePredictionCalibration:
         ):
             raise ValueError("a pending calibration proposal already exists for this scope")
         analysis = self.analyze(scope)
+        previous = self._adjustments.get(scope)
+        if previous is not None and previous.sample_ids == analysis.sample_ids:
+            raise ValueError("no new calibration samples have arrived since the last approval")
         if not analysis.eligible or analysis.median_error is None:
             raise ValueError("calibration evidence is insufficient or inconsistent: " + analysis.explanation)
         proposal = CalibrationProposal(
