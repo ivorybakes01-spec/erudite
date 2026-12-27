@@ -556,5 +556,24 @@ class OutcomeValuationTests(unittest.TestCase):
         self.assertFalse(error.complete)
 
 
+    def test_policy_snapshot_round_trip_and_version_validation(self):
+        policy = self._policy((
+            self._criterion(
+                "progress", EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE, 0.8,
+            ),
+            self._criterion(
+                "safety", EvaluationDimension.RISK,
+                AssessmentDirection.DECREASE, 1.0,
+            ),
+        ))
+        restored = OutcomeValuationPolicy.from_dict(policy.to_dict())
+        self.assertEqual(restored, policy)
+        snapshot = dict(policy.to_dict())
+        snapshot["version"] = 999
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            OutcomeValuationPolicy.from_dict(snapshot)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
