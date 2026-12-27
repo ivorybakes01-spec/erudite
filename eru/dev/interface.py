@@ -963,6 +963,8 @@ class DeveloperInterface:
             raise ValueError("validation report discovery boundary does not match pattern")
         if validation.discovery_evidence_ids != pattern.discovery_evidence_ids:
             raise ValueError("validation report discovery evidence does not match pattern")
+        if pattern.independent_challenge_count:
+            raise ValueError("unary rule candidate has discovery-set counterexamples")
         if validation.mismatch_count:
             raise ValueError("unary rule candidate has held-out counterexamples")
         if validation.match_count < minimum_validation_examples:
