@@ -279,8 +279,13 @@ class ELRToCBitFormatterTests(unittest.TestCase):
             [value.predicate for value in result.cbit_inputs],
             ["CHASE", "OPEN"],
         )
+        self.assertEqual(result.event_predicate_ids, ("p-chase", "p-open"))
         self.assertEqual(len(result.relationships), 1)
         self.assertEqual(result.relationships[0].relationship_type, "CAUSES")
+        self.assertIs(
+            result.relationships[0].source_record,
+            data["relationships"][0],
+        )
         self.assertEqual(result.relationships[0].source_predicate_id, "p-chase")
         self.assertEqual(result.relationships[0].target_predicate_id, "p-open")
 
