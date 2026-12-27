@@ -6,6 +6,7 @@ winning interpretation, resolve discourse references, infer truth, or format CBi
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from typing import Any, Iterable, Mapping
 
 from eru.translation.elr import ELR_SCHEMA_VERSION, SourceSpan
@@ -13,6 +14,17 @@ from eru.translation.elr import ELR_SCHEMA_VERSION, SourceSpan
 
 ADAPTER_ID = "eru.translation.ace_erg"
 DEFAULT_ANALYZER_ID = "ace_erg"
+
+# These mappings are intentionally lexical-frame-specific. No ARG position is
+# treated as a universal subject/object/recipient rule.
+DEFAULT_ERG_ARGUMENT_ROLE_MAPPINGS: dict[str, dict[str, str]] = {
+    "_chase_v_1": {"ARG1": "SUBJECT", "ARG2": "OBJECT"},
+    "_give_v_1": {
+        "ARG1": "SUBJECT",
+        "ARG2": "OBJECT",
+        "ARG3": "RECIPIENT",
+    },
+}
 
 
 @dataclass(frozen=True)
@@ -40,10 +52,10 @@ def _typed(name: str, namespace: str = "ACE_ERG", value: Any = None) -> dict[str
 def _normalized_erg_lemma(predicate: str) -> str:
     """Strip ERG lexical/sense metadata without assigning a lexical meaning."""
     value = str(predicate).strip().strip('"')
-    unknown = __import__("re").fullmatch(
+    unknown = re.fullmatch(
         r"_?([^/]+)/((?:NN|VB|JJ|RB)[A-Z]*)_u_unknown",
         value,
-        flags=__import__("re").IGNORECASE,
+        flags=re.IGNORECASE,
     )
     if unknown:
         return unknown.group(1).lower()
@@ -204,6 +216,7 @@ def adapt_mrs_alternatives(
     analyzer_id: str = DEFAULT_ANALYZER_ID,
     analyzer_version: str | None = None,
     configuration_reference: str | None = None,
+    argument_role_mappings: Mapping[str, Mapping[str, str]] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Normalize all supplied MRS alternatives into one ELR sentence.
 
@@ -220,6 +233,25 @@ def adapt_mrs_alternatives(
         raise ValueError("sentence span exceeds the supplied source text")
     if sentence_span.coordinate_system != "UNICODE_CODE_POINTS":
         raise ValueError("ACE/ERG adapter requires Unicode code-point offsets")
+
+    role_mappings = {
+        predicate: dict(roles)
+        for predicate, roles in DEFAULT_ERG_ARGUMENT_ROLE_MAPPINGS.items()
+    }
+    if argument_role_mappings is not None:
+        for predicate, roles in argument_role_mappings.items():
+            if not isinstance(predicate, str) or not predicate.strip():
+                raise ValueError("argument-role mapping predicates must be non-empty strings")
+            if not isinstance(roles, Mapping):
+                raise TypeError("each argument-role mapping must be a mapping")
+            normalized_roles = {}
+            for position, role in roles.items():
+                if not isinstance(position, str) or not position.strip():
+                    raise ValueError("analyzer argument positions must be non-empty strings")
+                if not isinstance(role, str) or not role.strip():
+                    raise ValueError("semantic argument roles must be non-empty strings")
+                normalized_roles[position] = role
+            role_mappings.setdefault(predicate, {}).update(normalized_roles)
 
     normalized_alternatives = [
         item if isinstance(item, AnalyzerAlternative) else AnalyzerAlternative(item)
@@ -285,6 +317,7 @@ def adapt_mrs_alternatives(
                 is_pronoun = "pron" in low
                 mention = {
                     "mention_id": mention_id,
+                    "source_predicate_id": predicate_ids[id(ep)],
                     "surface_form": surface,
                     "normalized_form": str(args.get("CARG")) if args.get("CARG") is not None else None,
                     "source_spans": [dict(span)],
@@ -339,7 +372,13 @@ def adapt_mrs_alternatives(
                 arg_records.append({
                     "argument_id": argument_id,
                     "predicate_id": pred_id,
-                    "role": _typed(arg_name),
+                    "role": _typed(
+                        role_mappings.get(pred, {}).get(arg_name, arg_name),
+                        namespace=(
+                            "ELR_CORE" if arg_name in role_mappings.get(pred, {})
+                            else "ACE_ERG"
+                        ),
+                    ),
                     "grammatical_role": _typed("UNSPECIFIED"),
                     "analyzer_position": arg_name,
                     "value": value,
