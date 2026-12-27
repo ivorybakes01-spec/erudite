@@ -413,6 +413,7 @@ class GameSession:
                 lookahead_analysis = self.lookahead_analyzer.analyze(
                     self.view(), analysis.constraints
                 )
+        context_snapshot = self.world_context.build() if self.world_context is not None else None
         return {
             "width": self.width, "height": self.height,
             "mine_count": self.mine_count,
@@ -424,11 +425,11 @@ class GameSession:
             "history": self.history[-100:],
             "learning": self.action_policy.learning_memory.public_summary()
             if self.decision_mode == "learn" and self.action_policy is not None else None,
-            "world_context": None if self.world_context is None else {
+            "world_context": None if context_snapshot is None else {
                 "observation_count": len(self.world_model.observations()),
                 "recent_observations": [
                     {"id": item.id, "sequence": item.sequence, "values": dict(item.values)}
-                    for item in self.world_context.build().recent_observations
+                    for item in context_snapshot.recent_observations
                 ],
                 "changes": [
                     {
@@ -438,7 +439,7 @@ class GameSession:
                         "before_observation_id": item.before_observation_id,
                         "after_observation_id": item.after_observation_id,
                     }
-                    for item in self.world_context.build().changes
+                    for item in context_snapshot.changes
                 ],
                 "actions": [
                     {
@@ -447,7 +448,7 @@ class GameSession:
                         "before_observation_id": item.before_observation_id,
                         "after_observation_id": item.after_observation_id,
                     }
-                    for item in self.world_context.build().actions
+                    for item in context_snapshot.actions
                 ],
             },
             "analysis": None if analysis is None else {
