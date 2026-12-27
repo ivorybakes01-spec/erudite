@@ -278,6 +278,114 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         paths = [entry.path for entry in entries]
         self.assertEqual(len(paths), len(set(paths)))
 
+    def test_accounting_covers_schema_records_and_declared_analysis_gaps(self):
+        data = base_interpretation()
+        data["analysis_coverage"] = [
+            {
+                "dimension": "DISCOURSE_REFERENCE_RESOLUTION",
+                "status": "NOT_PROVIDED",
+                "reason": "The analysis path does not resolve discourse antecedents.",
+            },
+            {
+                "dimension": "FULL_QUANTIFIER_SCOPE",
+                "status": "PARTIAL",
+                "reason": "Only a limited subset is normalized.",
+            },
+        ]
+        data["lexical_items"] = [{
+            "lexical_item_id": "lex-dax",
+            "surface_form": "dax",
+            "source_spans": [{"start": 0, "end": 3, "coordinate_system": "UNICODE_CODE_POINTS"}],
+        }]
+        data["analyzer_extensions"] = {
+            "ACE_ERG_MRS": {
+                "handle_constraints": [{"hi": "h0", "relation": "qeq", "lo": "h1"}],
+                "predications": [{"predicate_id": "native-p1", "predicate": "_chase_v_1"}],
+            }
+        }
+        data["clauses"][0]["predicates"][0]["components"] = [{
+            "component_id": "p-chase.PART1",
+            "surface_form": "chase",
+            "source_spans": [{"start": 4, "end": 9, "coordinate_system": "UNICODE_CODE_POINTS"}],
+        }]
+        data["clauses"][0]["ellipsis"] = [{"ellipsis_id": "ell-1", "status": "UNRESOLVED"}]
+        data["fragments"] = [{
+            "fragment_id": "frag-1",
+            "surface_form": "because",
+            "source_span": {"start": 0, "end": 7, "coordinate_system": "UNICODE_CODE_POINTS"},
+            "predicates": [],
+            "entity_mentions": [],
+            "features": [],
+            "relationships": [],
+            "analysis_status": "PARTIAL",
+        }]
+
+        result = format_interpretation(data)
+        by_path = {entry.path: entry for entry in result.accounting}
+        types = {entry.element_type for entry in result.accounting}
+
+        self.assertIn("LEXICAL_ITEM", types)
+        self.assertIn("PREDICATE_COMPONENT", types)
+        self.assertIn("ELLIPSIS", types)
+        self.assertIn("FRAGMENT", types)
+        self.assertIn("ANALYZER_EXTENSION", types)
+        self.assertIn("ANALYZER_PREDICATION", types)
+        self.assertIn("ANALYZER_HANDLE_CONSTRAINT", types)
+        self.assertEqual(
+            by_path["$.analysis_coverage[0]"].disposition,
+            "NOT_PROVIDED_BY_ANALYSIS",
+        )
+        self.assertEqual(
+            by_path["$.analysis_coverage[1]"].disposition,
+            "PARTIALLY_AVAILABLE_FROM_ANALYSIS",
+        )
+        self.assertEqual(result.status, "COMPLETE")
+
+    def test_document_accounting_includes_source_blocks_and_raw_analysis_references(self):
+        document = {
+            "document_id": "doc-1",
+            "source": {"original_text": "The dog chased the cat.", "language": "en"},
+            "paragraphs": [{
+                "paragraph_id": "para-1",
+                "source_span": {"start": 0, "end": 23, "coordinate_system": "UNICODE_CODE_POINTS"},
+                "sentence_ids": ["s1"],
+            }],
+            "document_blocks": [{
+                "block_id": "block-1",
+                "block_type": "PARAGRAPH",
+                "paragraph_id": "para-1",
+            }],
+            "sentences": [{
+                "sentence_id": "s1",
+                "analysis_status": "COMPLETE",
+                "interpretations": [base_interpretation()],
+            }],
+            "document_relationships": [],
+            "analyzer_metadata": [{
+                "analyzer_id": "ace_erg",
+                "outcome": "SUCCEEDED",
+                "raw_analysis_reference": {
+                    "storage_kind": "EXTERNAL_ID",
+                    "reference": "raw-1",
+                },
+            }],
+            "raw_analysis_reference": {
+                "storage_kind": "URI",
+                "reference": "urn:raw:doc-1",
+            },
+            "diagnostics": [],
+        }
+
+        result = format_document(document)
+        kinds = {entry.element_type for entry in result.accounting}
+
+        self.assertIn("SOURCE", kinds)
+        self.assertIn("PARAGRAPH", kinds)
+        self.assertIn("DOCUMENT_BLOCK", kinds)
+        self.assertIn("SENTENCE", kinds)
+        self.assertIn("ANALYZER_ATTEMPT", kinds)
+        self.assertIn("RAW_ANALYSIS_REFERENCE", kinds)
+
     def test_formatting_accounting_exposes_unsupported_event_content(self):
         data = base_interpretation()
         data["clauses"][0]["predicates"][0]["features"][1]["value"] = "+"
