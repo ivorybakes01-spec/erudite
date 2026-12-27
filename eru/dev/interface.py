@@ -615,6 +615,35 @@ class DeveloperInterface:
         challenging_evidence_ids: Iterable[str] = (),
     ) -> SemanticHypothesis:
         """Store an inspectable learned rule as a hypothesis, not an active rule."""
+        if not isinstance(rule, TripleRule):
+            raise TypeError("rule must be a TripleRule")
+        if not isinstance(interpretation, str) or not interpretation.strip():
+            raise ValueError("rule interpretation must not be empty")
+
+        supporting = tuple(supporting_evidence_ids)
+        challenging = tuple(challenging_evidence_ids)
+        for evidence_id in (*supporting, *challenging):
+            if not isinstance(evidence_id, str) or not evidence_id.strip():
+                raise ValueError("rule evidence IDs must be non-empty strings")
+        if len(supporting) != len(set(supporting)):
+            raise ValueError("supporting evidence IDs must be unique")
+        if len(challenging) != len(set(challenging)):
+            raise ValueError("challenging evidence IDs must be unique")
+        overlap = set(supporting) & set(challenging)
+        if overlap:
+            raise ValueError("the same evidence cannot both support and challenge a rule")
+        known_evidence = {
+            str(evidence.id)
+            for proposition in self.workspace.reasoner.core.propositions()
+            for evidence in self.workspace.reasoner.core.evidence_for(proposition.id)
+        }
+        unknown = (set(supporting) | set(challenging)) - known_evidence
+        if unknown:
+            raise ValueError(
+                "rule hypotheses can reference only stored semantic evidence: "
+                + ", ".join(sorted(unknown))
+            )
+
         context = rule.premises[0].context
         existing = next(
             (
@@ -638,17 +667,27 @@ class DeveloperInterface:
             )
         else:
             hypothesis = existing
+            stored_rule = self._candidate_rules.get(hypothesis.id)
+            if stored_rule is None:
+                raise RuntimeError(
+                    "existing inductive-rule hypothesis has no stored candidate definition"
+                )
+            if stored_rule != rule:
+                raise ValueError(
+                    "a rule candidate's definition is immutable; propose a separately named "
+                    "candidate or an explicit rule revision"
+                )
         self._candidate_rules[hypothesis.id] = rule
         if hypothesis.status not in {
             HypothesisStatus.CONFIRMED,
             HypothesisStatus.REJECTED,
             HypothesisStatus.SUPERSEDED,
         }:
-            for evidence_id in dict.fromkeys(supporting_evidence_ids):
+            for evidence_id in supporting:
                 hypothesis = self.workspace.hypotheses.attach_evidence(
                     hypothesis.id, evidence_id, supports=True
                 )
-            for evidence_id in dict.fromkeys(challenging_evidence_ids):
+            for evidence_id in challenging:
                 hypothesis = self.workspace.hypotheses.attach_evidence(
                     hypothesis.id, evidence_id, supports=False
                 )
