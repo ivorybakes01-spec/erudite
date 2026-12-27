@@ -206,6 +206,18 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         self.assertEqual(result.status, "NEEDS_REVIEW")
         self.assertIn("UNSUPPORTED_PREDICATE", {item.code for item in result.issues})
 
+
+    def test_indefinite_quantification_is_not_silently_discarded(self):
+        data = base_interpretation()
+        data["clauses"][0]["predicates"].append({
+            "predicate_id": "p-udef",
+            "analysis_category": "GRAMMATICAL",
+            "analyzer_lexical_identity": "udef_q",
+        })
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertIn("UNSUPPORTED_PREDICATE", {item.code for item in result.issues})
+
     def test_modality_is_not_misrepresented_as_a_predicate_dependent_role(self):
         data = base_interpretation()
         data["clauses"][0]["predicates"][0]["arguments"].append({
