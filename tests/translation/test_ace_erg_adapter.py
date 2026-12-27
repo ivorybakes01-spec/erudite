@@ -7,6 +7,7 @@ from eru.translation.ace_erg_adapter import (
     adapt_mrs_alternatives,
 )
 from eru.translation.elr import SourceSpan
+from eru.translation.elr_to_cbit import format_sentence
 
 
 class FakeEP:
@@ -213,6 +214,24 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(noun["surface_form"], "dog")
         self.assertEqual(noun["normalized_form"], "dog")
         self.assertEqual(noun["source_predicate_id"], "s1.I1.P2")
+
+
+    def test_ace_erg_to_elr_to_cbit_supported_case(self):
+        mrs = FakeMRS()
+        mrs.variables["e1"]["PROG"] = "-"
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s1",
+            source_text="The dog chase cat.",
+            sentence_span=SourceSpan(0, 18),
+            alternatives=[mrs],
+        )
+        results = format_sentence(sentence)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].status, "COMPLETE")
+        value = results[0].cbit_inputs[0]
+        self.assertEqual((value.subject, value.predicate, value.object),
+                         ("DOG", "CHASE", "CAT"))
+        self.assertEqual(value.modifier, "PAST")
 
     def test_empty_mrs_is_partial_not_complete(self):
         empty = type("EmptyMRS", (), {"rels": [], "variables": {}, "hcons": []})()
