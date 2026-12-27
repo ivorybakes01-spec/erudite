@@ -29,13 +29,7 @@ class InterpretationFormatting:
 
 
 _SAFE_GRAMMATICAL_PREDICATES = {
-    "udef_q",
-    "def_explicit_q",
-    "proper_q",
-    "_the_q",
-    "_a_q",
-    "the_q",
-    "a_q",
+    "udef_q", "def_explicit_q", "proper_q", "_the_q", "_a_q", "the_q", "a_q",
 }
 _SUPPORTED_EVENT_FEATURES = {"TENSE", "PROG", "PERF"}
 
@@ -74,7 +68,7 @@ def _resolve_mention_label(
     if not isinstance(value, Mapping) or value.get("kind") != "ENTITY_MENTION":
         return None, _issue(
             "ARGUMENT_NOT_ENTITY",
-            "CBit subject/object/role arguments must resolve to an ELR entity mention.",
+            "CBit subject and object arguments must resolve to an ELR entity mention.",
             argument.get("argument_id"),
         )
     mention_id = value.get("mention_id")
@@ -108,6 +102,26 @@ def _resolve_mention_label(
             mention_id,
         )
     return label, None
+
+
+def _resolve_role_label(
+    argument: Mapping[str, Any],
+    mentions: Mapping[str, Mapping[str, Any]],
+) -> tuple[str | None, FormattingIssue | None]:
+    """Resolve a qualifier or predicate-dependent role value without guessing."""
+    value = argument.get("value")
+    if isinstance(value, Mapping) and value.get("kind") == "ENTITY_MENTION":
+        return _resolve_mention_label(argument, mentions)
+    if isinstance(value, Mapping) and value.get("kind") == "LEXICAL_ITEM":
+        raw = value.get("lemma") or value.get("surface_form")
+        label = _label(raw)
+        if label is not None:
+            return label, None
+    return None, _issue(
+        "UNRESOLVED_ROLE_VALUE",
+        "The optional CBit role value is not a resolved entity or lexical item.",
+        argument.get("argument_id"),
+    )
 
 
 def _event_modifier(
@@ -193,8 +207,7 @@ def format_interpretation(
         ))
 
     for field in ("relationships", "fragments", "features"):
-        values = interpretation.get(field, [])
-        if values:
+        if interpretation.get(field):
             issues.append(_issue(
                 "UNSUPPORTED_INTERPRETATION_STRUCTURE",
                 f"Interpretation-level {field} are not represented by a single CBitInput.",
@@ -223,18 +236,17 @@ def format_interpretation(
             "Question structure is preserved in ELR but is not represented by CBitInput.",
             clause_id,
         ))
-    if clause.get("features"):
-        issues.append(_issue(
-            "UNSUPPORTED_CLAUSE_FEATURES",
-            "Clause-level grammatical features are not represented by CBitInput.",
-            clause_id,
-        ))
-    if clause.get("ellipsis"):
-        issues.append(_issue(
-            "UNSUPPORTED_ELLIPSIS",
-            "Unfinished or omitted clause material cannot be formatted as a complete CBitInput.",
-            clause_id,
-        ))
+    for field, code in (
+        ("features", "UNSUPPORTED_CLAUSE_FEATURES"),
+        ("ellipsis", "UNSUPPORTED_ELLIPSIS"),
+        ("relationships", "UNSUPPORTED_CLAUSE_RELATIONSHIPS"),
+    ):
+        if clause.get(field):
+            issues.append(_issue(
+                code,
+                f"Clause-level {field} are not represented by a single CBitInput.",
+                clause_id,
+            ))
 
     predicates = clause.get("predicates")
     if not isinstance(predicates, list):
@@ -261,11 +273,6 @@ def format_interpretation(
         for mention in mentions_value
         if isinstance(mention, Mapping) and isinstance(mention.get("mention_id"), str)
     } if isinstance(mentions_value, list) else {}
-    predicates_by_id = {
-        predicate["predicate_id"]: predicate
-        for predicate in predicates
-        if isinstance(predicate, Mapping) and isinstance(predicate.get("predicate_id"), str)
-    }
 
     mention_predicate_ids = {
         mention.get("source_predicate_id")
@@ -279,11 +286,10 @@ def format_interpretation(
         predicate_id = predicate.get("predicate_id")
         if category == "ENTITY_ANCHOR" and predicate_id in mention_predicate_ids:
             continue
-        if (
-            category == "GRAMMATICAL"
-            and str(predicate.get("analyzer_lexical_identity", predicate.get("surface_form", ""))).lower()
-            in _SAFE_GRAMMATICAL_PREDICATES
-        ):
+        identity = str(
+            predicate.get("analyzer_lexical_identity", predicate.get("surface_form", ""))
+        ).lower()
+        if category == "GRAMMATICAL" and identity in _SAFE_GRAMMATICAL_PREDICATES:
             continue
         issues.append(_issue(
             "UNSUPPORTED_PREDICATE",
@@ -297,7 +303,8 @@ def format_interpretation(
         return InterpretationFormatting(interpretation_id, "NEEDS_REVIEW", (), tuple(issues))
 
     role_arguments: dict[str, Mapping[str, Any]] = {}
-    extra_arguments: list[tuple[str, Mapping[str, Any]]] = []
+    qualifier_arguments: dict[str, Mapping[str, Any]] = {}
+    predicate_arguments: list[tuple[str, Mapping[str, Any]]] = []
     for argument in arguments:
         if not isinstance(argument, Mapping):
             issues.append(_issue("ARGUMENT_TYPE", "Event argument must be an object.", event_id))
@@ -306,7 +313,11 @@ def format_interpretation(
         role = _name(role_record)
         namespace = role_record.get("namespace") if isinstance(role_record, Mapping) else None
         if not role:
-            issues.append(_issue("MISSING_SEMANTIC_ROLE", "Event argument has no normalized role.", argument.get("argument_id")))
+            issues.append(_issue(
+                "MISSING_SEMANTIC_ROLE",
+                "Event argument has no normalized role.",
+                argument.get("argument_id"),
+            ))
             continue
         if role in {"SUBJECT", "OBJECT"}:
             if namespace != "ELR_CORE":
@@ -325,17 +336,30 @@ def format_interpretation(
                     f"{role} must be supplied as an explicit ELR semantic role.",
                     argument.get("argument_id"),
                 ))
-            extra_arguments.append((role, argument))
+            if role in qualifier_arguments:
+                issues.append(_issue("DUPLICATE_ARGUMENT_ROLE", f"More than one {role} qualifier.", event_id))
+            qualifier_arguments[role] = argument
+        elif role == "MODALITY":
+            issues.append(_issue(
+                "UNSUPPORTED_MODALITY",
+                "Modality is preserved in ELR but is not represented by the current CBitInput contract.",
+                argument.get("argument_id"),
+            ))
+        elif namespace == "ELR_CORE":
+            predicate_arguments.append((role, argument))
         else:
-            if namespace != "ELR_CORE":
-                issues.append(_issue(
-                    "UNMAPPED_ANALYZER_ROLE",
-                    f"Analyzer position {role!r} has no reviewed semantic-role mapping.",
-                    argument.get("argument_id"),
-                ))
-            else:
-                extra_arguments.append((role, argument))
+            issues.append(_issue(
+                "UNMAPPED_ANALYZER_ROLE",
+                f"Analyzer position {role!r} has no reviewed semantic-role mapping.",
+                argument.get("argument_id"),
+            ))
 
+    if len(predicate_arguments) > 1:
+        issues.append(_issue(
+            "TOO_MANY_PREDICATE_ROLES",
+            "The current CBitInput supports at most one predicate-dependent argument role.",
+            event_id,
+        ))
     if set(role_arguments) != {"SUBJECT", "OBJECT"}:
         issues.append(_issue(
             "REQUIRED_ROLES",
@@ -354,16 +378,15 @@ def format_interpretation(
             issues.append(problem)
 
     extra_role = extra_value = None
-    frequency = prevalence = None
-    explicit_modifier = None
-    if len(extra_arguments) > 1:
-        issues.append(_issue(
-            "TOO_MANY_OPTIONAL_ROLES",
-            "The current CBitInput supports at most one predicate-dependent or qualifier role.",
-            event_id,
-        ))
-    for role, argument in extra_arguments:
-        value, problem = _resolve_mention_label(argument, mentions)
+    if predicate_arguments:
+        extra_role, argument = predicate_arguments[0]
+        extra_value, problem = _resolve_role_label(argument, mentions)
+        if problem:
+            issues.append(problem)
+
+    frequency = prevalence = explicit_modifier = None
+    for role, argument in qualifier_arguments.items():
+        value, problem = _resolve_role_label(argument, mentions)
         if problem:
             issues.append(problem)
             continue
@@ -371,16 +394,22 @@ def format_interpretation(
             try:
                 frequency = FrequencyQualifier(value)
             except ValueError:
-                issues.append(_issue("UNSUPPORTED_FREQUENCY", f"Frequency value {value!r} is not supported.", argument.get("argument_id")))
+                issues.append(_issue(
+                    "UNSUPPORTED_FREQUENCY",
+                    f"Frequency value {value!r} is not supported.",
+                    argument.get("argument_id"),
+                ))
         elif role == "PREVALENCE":
             try:
                 prevalence = PrevalenceQualifier(value)
             except ValueError:
-                issues.append(_issue("UNSUPPORTED_PREVALENCE", f"Prevalence value {value!r} is not supported.", argument.get("argument_id")))
-        elif role == "MODIFIER":
-            explicit_modifier = value
+                issues.append(_issue(
+                    "UNSUPPORTED_PREVALENCE",
+                    f"Prevalence value {value!r} is not supported.",
+                    argument.get("argument_id"),
+                ))
         else:
-            extra_role, extra_value = role, value
+            explicit_modifier = value
 
     tense_modifier, feature_issues = _event_modifier(event.get("features", []), event_id)
     issues.extend(feature_issues)
