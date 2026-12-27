@@ -241,6 +241,16 @@ class UnaryPropertyRuleEngine:
                     continue
                 if any(
                     item.polarity is rule.expected_polarity
+                    and self.core.assessment_for(item.id) in (
+                        PropositionAssessment.CHALLENGED,
+                        PropositionAssessment.CONFLICTING,
+                    )
+                    for item in existing_outcomes
+                ):
+                    skipped.add(subject_id)
+                    continue
+                if any(
+                    item.polarity is rule.expected_polarity
                     and self.core.assessment_for(item.id) is PropositionAssessment.SUPPORTED
                     for item in existing_outcomes
                 ):
