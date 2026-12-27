@@ -86,10 +86,11 @@ class UnaryPropertyRuleLearningTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "counterexamples"):
             self.interface.propose_unary_property_rule(pattern, report)
 
-        clean_report = self.interface.validate_relationship_pattern(
-            pattern, [held_out.id, held_out_b.id]
-        )
-        hypothesis = self.interface.propose_unary_property_rule(pattern, clean_report)
+        # Once a known counterexample exists, a caller cannot omit it from
+        # a smaller hand-picked validation set. Start a fresh population for
+        # the clean approval path.
+        self.setUp()
+        _, _, hypothesis = self._validated_candidate()
         self.assertEqual(
             self.interface.workspace.hypotheses.get(hypothesis.id).status,
             HypothesisStatus.SUPPORTED,
