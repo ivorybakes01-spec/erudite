@@ -125,9 +125,18 @@ def _is_grammatical_predicate(predicate: str) -> bool:
     return _is_quantifier_or_grammatical(low) or low in {"neg", "_neg_a_1"}
 
 
+_MODALITY_OPERATOR_PREDICATES = {
+    "_probable_a_1", "_possible_a_1", "_necessary_a_1",
+    "_likely_a_1", "_certain_a_1",
+}
+
+
 def _predicate_analysis_category(predicate: str, arg0: Any) -> str:
+    low = predicate.lower()
     if _is_entity_mention_predicate(predicate, arg0):
         return "ENTITY_ANCHOR"
+    if low in _MODALITY_OPERATOR_PREDICATES or low in {"neg", "_neg_a_1"}:
+        return "SCOPAL_OPERATOR"
     if _is_grammatical_predicate(predicate):
         return "GRAMMATICAL"
     if _erg_part_of_speech(predicate) == "VERB":
@@ -299,11 +308,6 @@ def _mrs_semantic_structures(
         pred = str(getattr(ep, "predicate", "")).lower()
         return pred in {"neg", "_neg_a_1", "neg_a_1"}
 
-    modality_predicates = {
-        "_probable_a_1", "_possible_a_1", "_necessary_a_1",
-        "_likely_a_1", "_certain_a_1",
-    }
-
     relationships: list[dict[str, Any]] = []
     diagnostics: list[dict[str, Any]] = []
     top = getattr(mrs, "top", None)
@@ -343,7 +347,7 @@ def _mrs_semantic_structures(
                     relationship_type = "NEGATION_SCOPE"
                     interpretation = "UNDERSPECIFIED_OPERATOR_SCOPE_ONLY"
                     operator_type = "NEGATION"
-                elif source_pred in modality_predicates:
+                elif source_pred in _MODALITY_OPERATOR_PREDICATES:
                     relationship_type = "MODALITY_SCOPE"
                     interpretation = "UNDERSPECIFIED_OPERATOR_SCOPE_ONLY"
                     operator_type = "MODALITY"
@@ -896,6 +900,16 @@ def adapt_mrs_alternatives(
                     "dimension": "FULL_QUANTIFIER_SCOPE",
                     "status": "PARTIAL",
                     "reason": "Grounded qeq constraints are linked to their explicit source argument and target predicate, and quantifier-variable bindings are recorded; no complete quantifier scope tree or reading is selected.",
+                },
+                {
+                    "dimension": "QUANTIFIER_VARIABLE_BINDINGS",
+                    "status": "AVAILABLE",
+                    "reason": "MRS quantifier ARG0 variables are associated with every predication sharing that variable; this does not resolve a complete quantifier scope tree.",
+                },
+                {
+                    "dimension": "INTERROGATIVE_FORCE",
+                    "status": "PARTIAL",
+                    "reason": "Direct SF=ques is preserved and which_q candidates are retained, but the adapter does not infer a question subtype or link WH quantifiers to a specific event.",
                 },
                 {
                     "dimension": "TENSE_ASPECT_FEATURES",
