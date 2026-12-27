@@ -59,6 +59,13 @@ class FoundationCurriculumTests(unittest.TestCase):
         self.assertEqual(answer.matches[0].proposition.context, instance.instance_id)
         self.assertEqual(answer.matches[0].proposition.predicate, "REPRESENTS")
 
+        unknown = answer_natural_question(
+            instance.interface, "What is dax?", context=instance.instance_id
+        )
+        self.assertIsNotNone(unknown)
+        self.assertEqual(unknown.status, "UNKNOWN")
+        self.assertEqual(unknown.matches, ())
+
     def test_compound_question_inherits_context_for_every_lookup(self):
         instances = create_backstory_instances()
         apply_shared_curriculum_to_instances(instances, foundation_curriculum_v1())
