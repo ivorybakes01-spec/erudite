@@ -19,6 +19,7 @@ class BackstoryClaimKind(str, Enum):
     CAPABILITY = "CAPABILITY"
     VALUE = "VALUE"
     SELF_DESCRIPTION = "SELF_DESCRIPTION"
+    FOUNDATIONAL = "FOUNDATIONAL"
 
 
 @dataclass(frozen=True)
