@@ -12,6 +12,7 @@ from eru.knowledge.core.foundation_curriculum import (
     foundation_curriculum_v1,
 )
 from eru.knowledge.core.semantic_core import EvidenceOrigin, KnowledgeStatus
+from eru.runtime.natural_questions import answer_natural_question
 
 
 class FoundationCurriculumTests(unittest.TestCase):
@@ -43,6 +44,66 @@ class FoundationCurriculumTests(unittest.TestCase):
             self.assertNotIn(claim.cbit.predicate, forbidden_predicates)
             self.assertNotIn("ERU", claim.cbit.subject)
             self.assertNotIn("ERU", claim.cbit.object)
+
+    def test_natural_questions_can_retrieve_curriculum_within_context(self):
+        instances = create_backstory_instances()
+        apply_shared_curriculum_to_instances(instances, foundation_curriculum_v1())
+        instance = instances[0]
+
+        answer = answer_natural_question(
+            instance.interface, "What is number?", context=instance.instance_id
+        )
+        self.assertIsNotNone(answer)
+        self.assertEqual(answer.status, "ANSWERED")
+        self.assertEqual(len(answer.matches), 1)
+        self.assertEqual(answer.matches[0].proposition.context, instance.instance_id)
+        self.assertEqual(answer.matches[0].proposition.predicate, "REPRESENTS")
+
+    def test_compound_question_inherits_context_for_every_lookup(self):
+        instances = create_backstory_instances()
+        apply_shared_curriculum_to_instances(instances, foundation_curriculum_v1())
+        instance = instances[0]
+
+        answer = answer_natural_question(
+            instance.interface,
+            "What is number?, and what is equation?",
+            context=instance.instance_id,
+        )
+        self.assertIsNotNone(answer)
+        self.assertEqual(answer.status, "ANSWERED")
+        self.assertEqual(len(answer.matches), 2)
+        self.assertTrue(
+            all(
+                record.proposition.context == instance.instance_id
+                for record in answer.matches
+            )
+        )
+
+    def test_context_queries_do_not_leak_between_backstories(self):
+        instances = create_backstory_instances()
+        ai_instance, human_instance = instances
+
+        ai_answer = answer_natural_question(
+            ai_instance.interface,
+            "What is AI Eru?",
+            context=ai_instance.instance_id,
+        )
+        self.assertIsNotNone(ai_answer)
+        self.assertEqual(ai_answer.status, "ANSWERED")
+
+        wrong_context_answer = answer_natural_question(
+            ai_instance.interface,
+            "What is AI Eru?",
+            context=human_instance.instance_id,
+        )
+        self.assertIsNotNone(wrong_context_answer)
+        self.assertEqual(wrong_context_answer.status, "UNKNOWN")
+
+        legacy_answer = answer_natural_question(
+            ai_instance.interface, "What is AI Eru?"
+        )
+        self.assertIsNotNone(legacy_answer)
+        self.assertEqual(legacy_answer.status, "UNKNOWN")
 
     def test_same_curriculum_is_applied_as_testimony_to_both_instances(self):
         instances = create_backstory_instances()
