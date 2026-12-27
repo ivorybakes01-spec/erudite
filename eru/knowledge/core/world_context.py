@@ -175,8 +175,8 @@ class WorldContextEngine:
         if before_values[key] == after_values[key]:
             raise ValueError("the supplied observations do not show a change for this key")
         evidence_ids = tuple(dict.fromkeys(evidence_observation_ids))
-        if not evidence_ids:
-            raise ValueError("attribution requires observation evidence")
+        if not {before_observation_id, after_observation_id}.issubset(evidence_ids):
+            raise ValueError("attribution evidence must include both change observations")
         for observation_id in evidence_ids:
             self.world.get_observation(observation_id)
         linked_actions = tuple(dict.fromkeys(action_ids))
