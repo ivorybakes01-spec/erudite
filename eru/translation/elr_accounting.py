@@ -475,12 +475,22 @@ def build_document_accounting(
         ("diagnostics", "DIAGNOSTIC", "code"),
     ):
         values = document.get(key)
+        if key == "analyzer_metadata" and isinstance(values, Mapping):
+            attempts = values.get("analyzer_attempts")
+            if isinstance(attempts, list):
+                values = attempts
+                path_prefix = "$.analyzer_metadata.analyzer_attempts"
+            else:
+                values = []
+                path_prefix = "$.analyzer_metadata.analyzer_attempts"
+        else:
+            path_prefix = f"$.{key}"
         if not isinstance(values, list):
             continue
         for index, record in enumerate(values):
             if not isinstance(record, Mapping):
                 continue
-            path = f"$.{key}[{index}]"
+            path = f"{path_prefix}[{index}]"
             add(path, kind, record, "PRESERVED_IN_ELR", "This document-level record remains available in ELR and is not merged into CBit drafts.")
             add_source_spans(path, record)
             if key == "sentences":
