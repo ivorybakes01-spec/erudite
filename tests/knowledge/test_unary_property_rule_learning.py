@@ -96,6 +96,7 @@ class UnaryPropertyRuleLearningTests(unittest.TestCase):
             HypothesisStatus.SUPPORTED,
         )
         self.assertEqual(self.interface.unary_property_rules(), ())
+        self.assertEqual(self.interface.infer_unary_properties().inferences, ())
 
         self.interface.approve_unary_property_rule(hypothesis.id)
         self.assertEqual(
