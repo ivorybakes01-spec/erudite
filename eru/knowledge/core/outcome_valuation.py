@@ -73,10 +73,15 @@ class OutcomeValuationPolicy:
     source: str
 
     def __post_init__(self) -> None:
-        if not self.id.strip() or not self.environment_id.strip() or not self.source.strip():
-            raise ValueError("policy ID, environment, and source must be non-empty")
-        if self.goal_id is not None and not self.goal_id.strip():
-            raise ValueError("goal ID must be non-empty when supplied")
+        if any(
+            not isinstance(value, str) or not value.strip()
+            for value in (self.id, self.environment_id, self.source)
+        ):
+            raise ValueError("policy ID, environment, and source must be non-empty strings")
+        if self.goal_id is not None and (
+            not isinstance(self.goal_id, str) or not self.goal_id.strip()
+        ):
+            raise ValueError("goal ID must be a non-empty string when supplied")
         criteria = tuple(self.criteria)
         if not criteria or any(not isinstance(item, ValueCriterion) for item in criteria):
             raise ValueError("a valuation policy requires ValueCriterion records")
@@ -297,7 +302,13 @@ class OutcomeValuationEngine:
         ):
             if expected.criterion.id != actual.criterion.id:
                 raise ValueError("prediction and observation valuation criteria do not align")
-            if expected.contribution is None or actual.contribution is None:
+            if (
+                expected.judgment is ValueJudgment.MIXED
+                or actual.judgment is ValueJudgment.MIXED
+            ):
+                status = ValuationPredictionStatus.MIXED
+                error = None
+            elif expected.contribution is None or actual.contribution is None:
                 status = ValuationPredictionStatus.UNKNOWN
                 error = None
             else:
