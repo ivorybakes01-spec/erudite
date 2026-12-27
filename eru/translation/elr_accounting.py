@@ -17,23 +17,6 @@ _ID_KEYS = (
     "attempt_id", "analyzer_id", "diagnostic_id",
 )
 
-_ARRAY_FIELDS = {
-    "clauses": "CLAUSE",
-    "predicates": "PREDICATE",
-    "arguments": "ARGUMENT",
-    "features": "FEATURE",
-    "entity_mentions": "ENTITY_MENTION",
-    "relationships": "RELATIONSHIP",
-    "fragments": "FRAGMENT",
-    "ellipsis": "ELLIPSIS",
-    "lexical_items": "LEXICAL_ITEM",
-    "components": "PREDICATE_COMPONENT",
-    "provenance": "PROVENANCE",
-    "diagnostics": "DIAGNOSTIC",
-    "evidence": "EVIDENCE",
-    "analysis_coverage": "ANALYSIS_COVERAGE",
-    "interrogative_elements": "INTERROGATIVE_ELEMENT",
-}
 
 
 def _object_id(record: Mapping[str, Any]) -> str | None:
@@ -465,9 +448,11 @@ def build_document_accounting(
         relation_type = record.get("type")
         if isinstance(relation_type, Mapping):
             add(path + ".type", "TYPED_VALUE", relation_type, "PRESERVED_IN_ELR", "The typed relationship label remains in ELR.")
-        for endpoint_name, endpoint in (record.get("endpoints") or {}).items() if isinstance(record.get("endpoints"), Mapping) else ():
-            if isinstance(endpoint, Mapping):
-                add(path + f".endpoints.{endpoint_name}", "OBJECT_REFERENCE", endpoint, "PRESERVED_IN_ELR", "The relationship endpoint remains in ELR.")
+        endpoints = record.get("endpoints")
+        if isinstance(endpoints, Mapping):
+            for endpoint_name, endpoint in endpoints.items():
+                if isinstance(endpoint, Mapping):
+                    add(path + f".endpoints.{endpoint_name}", "OBJECT_REFERENCE", endpoint, "PRESERVED_IN_ELR", "The relationship endpoint remains in ELR.")
         for field, kind in (("evidence", "EVIDENCE"), ("provenance", "PROVENANCE"), ("members", "OBJECT_REFERENCE")):
             values = record.get(field)
             if isinstance(values, list):
