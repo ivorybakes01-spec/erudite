@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 from eru.knowledge.core.world_model import WorldModel
+from eru.knowledge.core.world_context import WorldContextEngine
 from eru.knowledge.core.world_task_generation import WorldTaskKind
 from eru.knowledge.core.world_task_observation_session import (
     WorldTaskObservationSession,
@@ -99,6 +100,23 @@ class WorldTaskObservationSessionTests(unittest.TestCase):
 
         with self.assertRaises(TypeError):
             self.session.observe_environment(InvalidObserver())
+
+    def test_observation_report_can_include_bounded_context(self):
+        world = WorldModel("live-test-world")
+        context = WorldContextEngine(world)
+        session = WorldTaskObservationSession(world, context=context)
+        first = session.record({"door": "closed"}, source="sensor")
+        second = session.record({"door": "open"}, source="sensor")
+
+        self.assertIsNotNone(first.context)
+        self.assertEqual(second.context.current_observation.id, second.observation.id)
+        self.assertEqual(second.context.changes[0].key, "door")
+
+    def test_context_engine_must_use_the_session_world(self):
+        with self.assertRaises(ValueError):
+            WorldTaskObservationSession(
+                self.world, context=WorldContextEngine(WorldModel("other-world"))
+            )
 
     def test_caller_supplied_snapshot_path(self):
         report = self.session.record(
