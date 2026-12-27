@@ -442,8 +442,8 @@ class ELRToCBitFormatterTests(unittest.TestCase):
             item.object_id: item for item in result.accounting
             if item.element_type == "CLAUSE"
         }
-        self.assertEqual(clause_entries["c1"].disposition, "FORMATTED")
-        self.assertEqual(clause_entries["c2"].disposition, "FORMATTED")
+        self.assertEqual(clause_entries["c1"].disposition, "PRESERVED_IN_ELR")
+        self.assertEqual(clause_entries["c2"].disposition, "PRESERVED_IN_ELR")
 
     def test_multiple_clauses_without_explicit_link_remain_unconnected(self):
         data = self._two_clause_interpretation()
@@ -515,7 +515,7 @@ class ELRToCBitFormatterTests(unittest.TestCase):
             item for item in result.accounting
             if item.element_type == "CLAUSE" and item.object_id == "c1"
         )
-        self.assertEqual(clause_entry.disposition, "FORMATTED")
+        self.assertEqual(clause_entry.disposition, "PRESERVED_IN_ELR")
 
 
 class ELRDocumentFormatterTests(unittest.TestCase):

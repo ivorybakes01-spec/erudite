@@ -999,21 +999,6 @@ def _build_formatting_accounting(
     """Inventory known ELR records without interpreting unknown extensions."""
     entries: list[FormattingAccountingEntry] = []
     formatted_events = set(result.event_predicate_ids) if result.status == "COMPLETE" else set()
-    formatted_clauses = set(result.event_clause_ids) if result.status == "COMPLETE" else set()
-    if result.status == "COMPLETE" and not formatted_clauses:
-        if isinstance(clauses_value := interpretation.get("clauses"), list):
-            for clause in clauses_value:
-                if not isinstance(clause, Mapping):
-                    continue
-                predicates = clause.get("predicates")
-                if isinstance(predicates, list) and any(
-                    isinstance(predicate, Mapping)
-                    and predicate.get("predicate_id") in formatted_events
-                    for predicate in predicates
-                ):
-                    clause_id = clause.get("clause_id")
-                    if isinstance(clause_id, str):
-                        formatted_clauses.add(clause_id)
     formatted_relationships = {
         item.relationship_id for item in result.relationships
     }
@@ -1082,9 +1067,6 @@ def _build_formatting_accounting(
                 issue_disposition = "UNSUPPORTED"
         disposition = issue_disposition
         reason = "This record remains available in the source ELR."
-        if element_type == "CLAUSE" and object_id in formatted_clauses:
-            disposition = "FORMATTED"
-            reason = "This clause contains one or more event frames emitted as CBitInput drafts."
         if element_type == "PREDICATE":
             if object_id in formatted_events:
                 disposition = "FORMATTED"
