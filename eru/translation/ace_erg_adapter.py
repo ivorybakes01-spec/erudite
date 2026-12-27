@@ -404,8 +404,13 @@ def _mrs_semantic_structures(
     return relationships, quantifier_bindings, diagnostics
 
 
-def _interrogative_structure(mrs: Any, clause_id: str) -> dict[str, Any] | None:
-    """Recognize direct interrogative force without inventing a question subtype."""
+def _interrogative_structure(
+    mrs: Any,
+    clause_id: str,
+    source_text: str,
+    sentence_span: SourceSpan,
+) -> dict[str, Any] | None:
+    """Recognize direct question force and preserve wh candidates without guessing links."""
     index = getattr(mrs, "index", None)
     variables = getattr(mrs, "variables", {}) or {}
     properties = variables.get(index, {}) if isinstance(variables, Mapping) else {}
@@ -414,10 +419,32 @@ def _interrogative_structure(mrs: Any, clause_id: str) -> dict[str, Any] | None:
     force = str(properties.get("SF", "")).strip().casefold()
     if force != "ques":
         return None
+
+    elements = []
+    for ep in getattr(mrs, "rels", ()) or ():
+        predicate = str(getattr(ep, "predicate", "")).strip().lower()
+        if "which_q" not in predicate:
+            continue
+        span, precision = _source_span_for_ep(ep, sentence_span)
+        surface = getattr(ep, "surface", None)
+        if not isinstance(surface, str) or not surface:
+            if precision == "TOKEN_ALIGNED":
+                surface = source_text[span["start"]:span["end"]]
+            else:
+                surface = predicate
+        elements.append({
+            "surface_form": surface,
+            "role": _typed("WH_QUANTIFIER"),
+            "source_spans": [span],
+            "answer_slot": None,
+            "resolution_status": "UNRESOLVED",
+            "span_precision": precision,
+        })
+
     return {
         "question_type": "UNKNOWN",
         "scope": {"object_type": "CLAUSE", "object_id": clause_id},
-        "interrogative_elements": [],
+        "interrogative_elements": elements,
         "embedded": False,
         "sentence_force": force,
         "extraction_status": "IDENTIFIED",
@@ -837,7 +864,7 @@ def adapt_mrs_alternatives(
             "predicates": predicates,
             "features": clause_features,
             "clause_type": _typed("UNCLASSIFIED"),
-            "interrogative_structure": _interrogative_structure(mrs, clause_id),
+            "interrogative_structure": _interrogative_structure(mrs, clause_id, source_text, sentence_span),
             "ellipsis": [],
             "analysis_status": "COMPLETE" if predicates else "PARTIAL",
         }
