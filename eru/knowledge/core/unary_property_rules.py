@@ -26,6 +26,7 @@ from eru.knowledge.core.semantic_core import (
 @dataclass(frozen=True)
 class UnaryPropertyRule:
     hypothesis_id: str
+    discovery_hypothesis_id: str
     antecedent: PropertySignature
     consequent: PropertySignature
     expected_polarity: Polarity
@@ -38,8 +39,8 @@ class UnaryPropertyRule:
     ambiguous_subject_ids: tuple[ConceptId, ...]
 
     def __post_init__(self) -> None:
-        if not self.hypothesis_id.strip():
-            raise ValueError("unary rule hypothesis ID must not be empty")
+        if not self.hypothesis_id.strip() or not self.discovery_hypothesis_id.strip():
+            raise ValueError("unary rule hypothesis IDs must not be empty")
         if self.antecedent.context != self.consequent.context:
             raise ValueError("unary rule properties must share an exact context")
         if self.antecedent.scope is not self.consequent.scope:
@@ -92,6 +93,7 @@ class UnaryPropertyRule:
             }
         return {
             "hypothesis_id": self.hypothesis_id,
+            "discovery_hypothesis_id": self.discovery_hypothesis_id,
             "antecedent": signature(self.antecedent),
             "consequent": signature(self.consequent),
             "expected_polarity": self.expected_polarity.value,
@@ -131,6 +133,7 @@ class UnaryPropertyRule:
             raise TypeError("unary rule IDs must be strings")
         return cls(
             str(raw["hypothesis_id"]),
+            str(raw["discovery_hypothesis_id"]),
             signature("antecedent"),
             signature("consequent"),
             Polarity(str(raw["expected_polarity"])),
