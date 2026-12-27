@@ -41,7 +41,8 @@ Implemented on this branch:
 Still incomplete:
 
 - Broader MRS scope normalization beyond grounded top-level qeq constraints, including full quantifier-scope interpretation.
-- Multi-clause formatting and broader MRS scope/quantifier interpretation. The formatter now handles supported multi-event relationships within one clause; unsupported scope links and other unrepresented semantics still produce NEEDS_REVIEW. Full support for negation, questions, aspect, modality, voice, and disjunction also remains incomplete.
+- [x] Multi-clause formatting for independently representable event frames and explicitly supported predicate-to-predicate relationships across clauses. The formatter preserves the source clause ID for every CBit draft and never infers links from order or proximity.
+- [ ] Broader MRS scope/quantifier interpretation. Clause-to-clause endpoint relationships and multi-part relationship groups remain unsupported; full support for negation, questions, aspect, modality, voice, and disjunction also remains incomplete.
 - A document-level ACE/ERG pipeline and integration of the ELR formatter into the legacy command-line translator.
 - Running the full translation test suite against the current local checkout.
 

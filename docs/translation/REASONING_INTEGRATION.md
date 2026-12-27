@@ -94,6 +94,14 @@ Entries include the relevant formatting issue codes where the formatter can atta
 
 The initial inventory covers the known interpretation, clause, predicate, argument, feature, entity-mention, relationship, fragment, and ellipsis record families. It does not claim to interpret arbitrary namespaced analyzer extensions or unknown future schema fields. Those remain preserved in ELR and outside the current accounting vocabulary. The accounting report is diagnostic metadata only: it does not alter ELR, select interpretations, create Reasoning objects, or change epistemic state.
 
+### 3.8 Multi-clause formatting
+
+The interpretation formatter now supports multiple flat ELR clauses when every clause contains at least one explicitly classified event frame and each frame can be formatted independently. It emits one CBitInput draft per event frame without merging clause contents. The result's `event_predicate_ids` and `event_clause_ids` are positionally aligned with `cbit_inputs`, preserving the source clause for every draft.
+
+Explicit directed relationships may connect event predicates across clauses when their type is one of the currently supported event relationship types (`CONDITION_RESULT`, `CAUSES`, `BEFORE`, or `EMBEDDED_EVENT_ARGUMENT`). Each formatted relationship retains its complete source ELR record and both endpoint clause IDs. Relationship direction and endpoint identity must be explicit; clause order, sentence order, or proximity never creates a connection.
+
+This is intentionally not full clause semantics. Clause-to-clause endpoint relationships, relationship groups, clauses without a supported event frame, unsupported clause-level features, interrogatives, ellipsis, and unresolved event frames remain review conditions. Relationship groups are not flattened into pairwise links. If any required frame or relationship cannot be represented, the interpretation returns no partial CBit list. ELR remains unchanged and authoritative.
+
 ### 3.7 Document-level formatting report
 
 The public `format_document()` entry point formats each sentence independently and returns a `DocumentFormatting` report. It does not merge sentence interpretations, infer discourse links, or resolve cross-sentence references.

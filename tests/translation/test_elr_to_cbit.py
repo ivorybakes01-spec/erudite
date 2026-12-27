@@ -391,6 +391,133 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         self.assertEqual(result.relationships[0].relationship_type, "EMBEDDED_EVENT_ARGUMENT")
 
 
+    def _two_clause_interpretation(self):
+        data = base_interpretation()
+        first_clause = data["clauses"][0]
+        first_event = first_clause["predicates"][0]
+        second_event = copy.deepcopy(first_event)
+        second_event["predicate_id"] = "p-open"
+        second_event["lemma"] = "open"
+        second_event["surface_form"] = "_open_v_1"
+        second_event["arguments"] = [
+            argument("b1", "SUBJECT", "m-dog"),
+            argument("b2", "OBJECT", "m-cat"),
+        ]
+        second_clause = copy.deepcopy(first_clause)
+        second_clause["clause_id"] = "c2"
+        second_clause["predicates"] = [
+            second_event,
+            *[
+                copy.deepcopy(item)
+                for item in first_clause["predicates"]
+                if item.get("analysis_category") != "EVENT"
+            ],
+        ]
+        data["clauses"] = [first_clause, second_clause]
+        return data
+
+    def test_formats_explicit_relationship_across_two_clauses(self):
+        data = self._two_clause_interpretation()
+        relation = {
+            "relationship_id": "p-because.CAUSES",
+            "type": {"name": "CAUSES", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "PREDICATE", "object_id": "p-chase"},
+                "target": {"object_type": "PREDICATE", "object_id": "p-open"},
+            },
+            "evidence": [{"analyzer_reference": "explicit cross-clause MRS link"}],
+        }
+        data["relationships"] = [relation]
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual([item.predicate for item in result.cbit_inputs], ["CHASE", "OPEN"])
+        self.assertEqual(result.event_predicate_ids, ("p-chase", "p-open"))
+        self.assertEqual(result.event_clause_ids, ("c1", "c2"))
+        self.assertEqual(len(result.relationships), 1)
+        self.assertEqual(result.relationships[0].source_clause_id, "c1")
+        self.assertEqual(result.relationships[0].target_clause_id, "c2")
+        self.assertIs(result.relationships[0].source_record, relation)
+        clause_entries = {
+            item.object_id: item for item in result.accounting
+            if item.element_type == "CLAUSE"
+        }
+        self.assertEqual(clause_entries["c1"].disposition, "FORMATTED")
+        self.assertEqual(clause_entries["c2"].disposition, "FORMATTED")
+
+    def test_multiple_clauses_without_explicit_link_remain_unconnected(self):
+        data = self._two_clause_interpretation()
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(result.event_clause_ids, ("c1", "c2"))
+        self.assertEqual(result.relationships, ())
+
+    def test_cross_clause_relationship_with_clause_endpoint_is_not_guessed(self):
+        data = self._two_clause_interpretation()
+        data["relationships"] = [{
+            "relationship_id": "clause-cause",
+            "type": {"name": "CAUSES", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "CLAUSE", "object_id": "c1"},
+                "target": {"object_type": "CLAUSE", "object_id": "c2"},
+            },
+            "evidence": [{"analyzer_reference": "clause-level cause"}],
+        }]
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertEqual(result.cbit_inputs, ())
+        self.assertIn("INVALID_EVENT_RELATIONSHIP_ENDPOINTS", {item.code for item in result.issues})
+
+    def test_clause_without_event_frame_abstains_atomically(self):
+        data = self._two_clause_interpretation()
+        data["clauses"][1]["predicates"] = [
+            item for item in data["clauses"][1]["predicates"]
+            if item.get("analysis_category") != "EVENT"
+        ]
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertEqual(result.cbit_inputs, ())
+        self.assertIn("CLAUSE_WITHOUT_EVENT", {item.code for item in result.issues})
+
+    def test_relationship_groups_are_not_flattened_into_pairwise_links(self):
+        data = self._two_clause_interpretation()
+        data["relationship_groups"] = [{
+            "group_id": "group-1",
+            "type": {"name": "COORDINATION", "namespace": "ELR_LINGUISTIC"},
+            "members": ["p-chase", "p-open"],
+        }]
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertEqual(result.cbit_inputs, ())
+        self.assertIn("UNSUPPORTED_RELATIONSHIP_GROUPS", {item.code for item in result.issues})
+
+    def test_duplicate_clause_ids_are_rejected(self):
+        data = self._two_clause_interpretation()
+        data["clauses"][1]["clause_id"] = "c1"
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertIn("DUPLICATE_CLAUSE_ID", {item.code for item in result.issues})
+
+    def test_malformed_relationship_record_is_not_ignored(self):
+        data = self._two_clause_interpretation()
+        data["relationships"] = ["not-a-relationship"]
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertIn("RELATIONSHIP_TYPE", {item.code for item in result.issues})
+
+
+    def test_single_clause_result_also_exposes_source_clause_id(self):
+        result = format_interpretation(base_interpretation())
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(result.event_clause_ids, ("c1",))
+        clause_entry = next(
+            item for item in result.accounting
+            if item.element_type == "CLAUSE" and item.object_id == "c1"
+        )
+        self.assertEqual(clause_entry.disposition, "FORMATTED")
+
+
 class ELRDocumentFormatterTests(unittest.TestCase):
 
     def document(self, sentences):
