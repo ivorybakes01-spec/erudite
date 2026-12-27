@@ -62,13 +62,14 @@ The engine can value both predicted and observed assessments under the same
 policy, then compare them with
 `compare_prediction_to_observation(predicted, observed, policy)`.
 
-Each criterion receives a signed prediction error:
+Each criterion receives a comparison status and, when both sides are usable,
+a signed prediction error:
 
 - **Positive surprise:** the observed outcome valued better than predicted.
 - **Negative surprise:** the observed outcome valued worse than predicted.
 - **Match:** predicted and observed value contributions agree.
-- **Mixed:** the observed assessment itself is mixed, or different criteria
-  produce positive and negative surprises.
+- **Mixed:** a predicted or observed assessment is itself mixed, or different
+  criteria produce positive and negative surprises.
 - **Unknown:** one side lacks a usable value assessment.
 
 The aggregate error is partial when some criteria are unknown or mixed.
