@@ -345,6 +345,10 @@
         "surface_form": {
           "type": "string"
         },
+        "analysis_category": {
+          "type": "string",
+          "description": "Normalized ELR classification such as EVENT, ENTITY_ANCHOR, GRAMMATICAL, or OTHER. This is a linguistic extraction category, not a truth or belief judgment."
+        },
         "lemma": {
           "oneOf": [
             {
