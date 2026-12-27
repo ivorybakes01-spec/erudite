@@ -32,6 +32,10 @@ class UnaryPropertyRule:
     discovery_evidence_ids: tuple[str, ...]
     validation_evidence_ids: tuple[str, ...]
     validation_subject_ids: tuple[ConceptId, ...]
+    discovery_subject_ids: tuple[ConceptId, ...]
+    supporting_subject_ids: tuple[ConceptId, ...]
+    challenging_subject_ids: tuple[ConceptId, ...]
+    ambiguous_subject_ids: tuple[ConceptId, ...]
 
     def __post_init__(self) -> None:
         if not self.hypothesis_id.strip():
@@ -52,6 +56,21 @@ class UnaryPropertyRule:
             raise ValueError("unary rule requires validation evidence")
         if len(set(self.validation_subject_ids)) != len(self.validation_subject_ids):
             raise ValueError("validation subject IDs must be unique")
+        for name, values in (
+            ("discovery", self.discovery_subject_ids),
+            ("supporting", self.supporting_subject_ids),
+            ("challenging", self.challenging_subject_ids),
+            ("ambiguous", self.ambiguous_subject_ids),
+        ):
+            if len(set(values)) != len(values):
+                raise ValueError(f"{name} subject IDs must be unique")
+        discovery = set(self.discovery_subject_ids)
+        if not set(self.supporting_subject_ids).issubset(discovery):
+            raise ValueError("supporting discovery subjects must belong to discovery population")
+        if not set(self.challenging_subject_ids).issubset(discovery):
+            raise ValueError("challenging discovery subjects must belong to discovery population")
+        if set(self.supporting_subject_ids) & set(self.challenging_subject_ids):
+            raise ValueError("a discovery subject cannot both support and challenge")
         if len(set(self.discovery_evidence_ids)) != len(self.discovery_evidence_ids):
             raise ValueError("discovery evidence IDs must be unique")
         if len(set(self.validation_evidence_ids)) != len(self.validation_evidence_ids):
@@ -79,6 +98,10 @@ class UnaryPropertyRule:
             "discovery_evidence_ids": list(self.discovery_evidence_ids),
             "validation_evidence_ids": list(self.validation_evidence_ids),
             "validation_subject_ids": [str(item) for item in self.validation_subject_ids],
+            "discovery_subject_ids": [str(item) for item in self.discovery_subject_ids],
+            "supporting_subject_ids": [str(item) for item in self.supporting_subject_ids],
+            "challenging_subject_ids": [str(item) for item in self.challenging_subject_ids],
+            "ambiguous_subject_ids": [str(item) for item in self.ambiguous_subject_ids],
         }
 
     @classmethod
@@ -96,9 +119,15 @@ class UnaryPropertyRule:
         discovery = raw.get("discovery_evidence_ids")
         validation = raw.get("validation_evidence_ids")
         subjects = raw.get("validation_subject_ids")
-        if not isinstance(discovery, list) or not isinstance(validation, list) or not isinstance(subjects, list):
+        discovery_subjects = raw.get("discovery_subject_ids")
+        supporting_subjects = raw.get("supporting_subject_ids")
+        challenging_subjects = raw.get("challenging_subject_ids")
+        ambiguous_subjects = raw.get("ambiguous_subject_ids")
+        lists = (discovery, validation, subjects, discovery_subjects,
+                 supporting_subjects, challenging_subjects, ambiguous_subjects)
+        if any(not isinstance(item, list) for item in lists):
             raise TypeError("unary rule evidence and subject IDs must be lists")
-        if any(not isinstance(item, str) for item in (*discovery, *validation, *subjects)):
+        if any(not isinstance(item, str) for values in lists for item in values):
             raise TypeError("unary rule IDs must be strings")
         return cls(
             str(raw["hypothesis_id"]),
@@ -108,6 +137,10 @@ class UnaryPropertyRule:
             tuple(discovery),
             tuple(validation),
             tuple(ConceptId(item) for item in subjects),
+            tuple(ConceptId(item) for item in discovery_subjects),
+            tuple(ConceptId(item) for item in supporting_subjects),
+            tuple(ConceptId(item) for item in challenging_subjects),
+            tuple(ConceptId(item) for item in ambiguous_subjects),
         )
 
 
@@ -132,6 +165,10 @@ class UnaryPropertyRuleEngine:
     def __init__(self, core: SemanticCore) -> None:
         self.core = core
 
+    @staticmethod
+    def _owner_id(rule: UnaryPropertyRule) -> str:
+        return f"eru.unary-property-rule-engine:{rule.hypothesis_id}"
+
     def run(
         self,
         rules: Iterable[UnaryPropertyRule],
@@ -146,16 +183,21 @@ class UnaryPropertyRuleEngine:
             raise ValueError("unary rule set contains duplicate hypothesis IDs")
         inferences: list[UnaryPropertyInference] = []
         skipped: set[ConceptId] = set()
-        supported = tuple(
-            item for item in self.core.propositions()
-            if self.core.assessment_for(item.id) in (
-                PropositionAssessment.SUPPORTED,
-                PropositionAssessment.INFERRED,
-            )
-        )
         for rule in selected:
             if context_scope is not None and rule.antecedent.context not in context_scope:
                 continue
+            owner_id = self._owner_id(rule)
+            self.core.remove_rule_engine_derivations(
+                context_scope=(rule.consequent.context,),
+                engine_owner_id=owner_id,
+            )
+            supported = tuple(
+                item for item in self.core.propositions()
+                if self.core.assessment_for(item.id) in (
+                    PropositionAssessment.SUPPORTED,
+                    PropositionAssessment.INFERRED,
+                )
+            )
             premises = [
                 item for item in supported
                 if len(item.arguments) == 1
@@ -220,7 +262,8 @@ class UnaryPropertyRuleEngine:
                     rule.name,
                     (premise.id,),
                     confidence=None,
-                    engine_managed=False,
+                    engine_managed=True,
+                    engine_owner_id=owner_id,
                 )
                 if existing_derivation is None:
                     inferences.append(UnaryPropertyInference(
