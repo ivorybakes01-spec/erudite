@@ -195,6 +195,8 @@ class ELRToCBitFormatterTests(unittest.TestCase):
                 "relation": "qeq",
                 "high_handle": "h0",
                 "low_handle": "h1",
+                "source_argument_role": "TOP",
+                "operator_type": "CLAUSE_TOP",
                 "interpretation": "HANDLE_SCOPE_CONSTRAINT_ONLY",
             },
         }]
@@ -250,6 +252,8 @@ class ELRToCBitFormatterTests(unittest.TestCase):
                 "relation": "qeq",
                 "high_handle": "h0",
                 "low_handle": "h1",
+                "source_argument_role": "TOP",
+                "operator_type": "CLAUSE_TOP",
                 "interpretation": "HANDLE_SCOPE_CONSTRAINT_ONLY",
             },
         })
