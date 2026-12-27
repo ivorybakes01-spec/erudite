@@ -2,6 +2,8 @@ import random
 import unittest
 
 from demos.minesweeper_web.learning import MinesweeperExperienceLearner
+from eru.knowledge.core.world_context import WorldContextEngine
+from eru.knowledge.core.world_model import WorldModel
 
 
 class MinesweeperExperienceLearnerTests(unittest.TestCase):
@@ -73,6 +75,28 @@ class MinesweeperExperienceLearnerTests(unittest.TestCase):
 
         self.assertEqual(action, "unflag:0:1")
         self.assertEqual(decision["history_action"], "LEARNED_FLAG_REVIEW")
+
+    def test_decision_retains_world_context_as_separate_evidence(self):
+        learner = MinesweeperExperienceLearner()
+        world = WorldModel(learner.ENVIRONMENT_ID)
+        observation, _ = world.observe(
+            {"board": "1??|???"}, source="minesweeper:visible"
+        )
+        context = WorldContextEngine(world).build()
+
+        action, decision = learner.choose_action(
+            {"board": "1??|???"},
+            ("reveal:0:1", "reveal:0:2"),
+            random.Random(4),
+            context=context,
+        )
+
+        self.assertIn(action, {"reveal:0:1", "reveal:0:2"})
+        evidence = decision["world_context_evidence"]
+        self.assertEqual(evidence["environment_id"], learner.ENVIRONMENT_ID)
+        self.assertEqual(evidence["recent_observation_ids"], [observation.id])
+        self.assertEqual(evidence["recent_actions"], [])
+        self.assertIsInstance(evidence["changed_keys"], list)
 
     def test_discovery_is_cached_between_decisions_and_summaries(self):
         learner = MinesweeperExperienceLearner()
