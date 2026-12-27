@@ -21,11 +21,23 @@ class FormattingIssue:
 
 
 @dataclass(frozen=True)
+class FormattedRelationship:
+    """A validated linguistic link between two formatted event frames."""
+
+    relationship_id: str
+    relationship_type: str
+    source_predicate_id: str
+    target_predicate_id: str
+    analyzer_reference: str | None = None
+
+
+@dataclass(frozen=True)
 class InterpretationFormatting:
     interpretation_id: str
     status: str
     cbit_inputs: tuple[CBitInput, ...]
     issues: tuple[FormattingIssue, ...]
+    relationships: tuple[FormattedRelationship, ...] = ()
 
 
 _SAFE_GRAMMATICAL_PREDICATES = {
@@ -475,8 +487,161 @@ def format_interpretation(
     return InterpretationFormatting(interpretation_id, "COMPLETE", (value,), ())
 
 
+_SUPPORTED_EVENT_RELATIONSHIPS = {
+    "CONDITION_RESULT",
+    "CAUSES",
+    "BEFORE",
+    "EMBEDDED_EVENT_ARGUMENT",
+}
+
+
+def _relationship_name(value: Any) -> str | None:
+    return _name(value)
+
+
+def format_interpretation(
+    interpretation: Mapping[str, Any],
+) -> InterpretationFormatting:
+    """Format every event frame and preserve validated links between them.
+
+    Each CBitInput is an event's supported proposition-shaped view. Linguistic
+    links remain separate records; this function does not create Reasoning Event,
+    Proposition, evidence, derivation, or knowledge-status objects.
+    """
+    interpretation_id = str(interpretation.get("interpretation_id", ""))
+    clauses = interpretation.get("clauses")
+    if not isinstance(clauses, list) or len(clauses) != 1 or not isinstance(clauses[0], Mapping):
+        return _format_single_event_interpretation(interpretation)
+
+    clause = clauses[0]
+    predicates = clause.get("predicates")
+    if not isinstance(predicates, list):
+        return _format_single_event_interpretation(interpretation)
+    events = [
+        item for item in predicates
+        if isinstance(item, Mapping) and item.get("analysis_category") == "EVENT"
+    ]
+    if len(events) <= 1:
+        return _format_single_event_interpretation(interpretation)
+
+    raw_relationships = []
+    for owner in (interpretation, clause):
+        value = owner.get("relationships", [])
+        if isinstance(value, list):
+            raw_relationships.extend(item for item in value if isinstance(item, Mapping))
+
+    event_ids = {
+        item.get("predicate_id") for item in events
+        if isinstance(item.get("predicate_id"), str)
+    }
+    formatted_relationships: list[FormattedRelationship] = []
+    issues: list[FormattingIssue] = []
+
+    for relation in raw_relationships:
+        relation_type = _relationship_name(relation.get("type"))
+        endpoints = relation.get("endpoints")
+        source = endpoints.get("source") if isinstance(endpoints, Mapping) else None
+        target = endpoints.get("target") if isinstance(endpoints, Mapping) else None
+        source_id = source.get("object_id") if isinstance(source, Mapping) else None
+        target_id = target.get("object_id") if isinstance(target, Mapping) else None
+        if relation_type not in _SUPPORTED_EVENT_RELATIONSHIPS:
+            issues.append(_issue(
+                "UNSUPPORTED_RELATIONSHIP_TYPE",
+                f"Relationship type {relation_type!r} is preserved in ELR but is not supported by the current event formatter.",
+                relation.get("relationship_id"),
+            ))
+            continue
+        if (
+            relation.get("directionality") != "DIRECTED"
+            or not isinstance(source, Mapping)
+            or not isinstance(target, Mapping)
+            or source.get("object_type") != "PREDICATE"
+            or target.get("object_type") != "PREDICATE"
+            or source_id not in event_ids
+            or target_id not in event_ids
+            or source_id == target_id
+        ):
+            issues.append(_issue(
+                "INVALID_EVENT_RELATIONSHIP_ENDPOINTS",
+                "A supported event relationship must connect two distinct event predicates in this interpretation.",
+                relation.get("relationship_id"),
+            ))
+            continue
+        evidence = relation.get("evidence")
+        analyzer_reference = None
+        if isinstance(evidence, list) and evidence and isinstance(evidence[0], Mapping):
+            raw_reference = evidence[0].get("analyzer_reference")
+            analyzer_reference = raw_reference if isinstance(raw_reference, str) else None
+        formatted_relationships.append(FormattedRelationship(
+            relationship_id=str(relation.get("relationship_id", "")),
+            relationship_type=relation_type,
+            source_predicate_id=source_id,
+            target_predicate_id=target_id,
+            analyzer_reference=analyzer_reference,
+        ))
+
+    formatted_inputs: list[CBitInput] = []
+    for event in events:
+        event_id = event.get("predicate_id")
+        event_copy = dict(event)
+        event_arguments = event.get("arguments")
+        if isinstance(event_arguments, list):
+            retained_arguments = []
+            for argument in event_arguments:
+                role_record = argument.get("role") if isinstance(argument, Mapping) else None
+                role_name = _name(role_record)
+                namespace = role_record.get("namespace") if isinstance(role_record, Mapping) else None
+                represented_by_link = any(
+                    relation.relationship_type == "EMBEDDED_EVENT_ARGUMENT"
+                    and relation.source_predicate_id == event_id
+                    and relation.relationship_id.endswith(f".EMBED{role_name}")
+                    for relation in formatted_relationships
+                )
+                if namespace == "ACE_ERG" and represented_by_link:
+                    continue
+                retained_arguments.append(argument)
+            event_copy["arguments"] = retained_arguments
+
+        clause_copy = dict(clause)
+        clause_copy["predicates"] = [
+            event_copy if item is event else item
+            for item in predicates
+            if not (isinstance(item, Mapping)
+                    and item.get("analysis_category") == "EVENT"
+                    and item is not event)
+        ]
+        clause_copy["relationships"] = []
+        interpretation_copy = dict(interpretation)
+        interpretation_copy["clauses"] = [clause_copy]
+        interpretation_copy["relationships"] = []
+        result = _format_single_event_interpretation(interpretation_copy)
+        issues.extend(result.issues)
+        if result.status != "COMPLETE":
+            continue
+        formatted_inputs.extend(result.cbit_inputs)
+
+    if issues or len(formatted_inputs) != len(events):
+        if len(formatted_inputs) != len(events) and not issues:
+            issues.append(_issue(
+                "EVENT_FORMAT_COUNT",
+                "Not every event frame produced a CBitInput.",
+                interpretation_id,
+            ))
+        return InterpretationFormatting(
+            interpretation_id, "NEEDS_REVIEW", (), tuple(issues), ()
+        )
+    return InterpretationFormatting(
+        interpretation_id,
+        "COMPLETE",
+        tuple(formatted_inputs),
+        (),
+        tuple(formatted_relationships),
+    )
+
+
 __all__ = [
     "FormattingIssue",
+    "FormattedRelationship",
     "InterpretationFormatting",
     "format_interpretation",
     "format_sentence",
