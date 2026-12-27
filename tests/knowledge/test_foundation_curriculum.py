@@ -70,9 +70,12 @@ class FoundationCurriculumTests(unittest.TestCase):
                 application.proposition_ids, curriculum.claims
             ):
                 record = instance.interface.inspect(proposition_id)
-                self.assertEqual(record.proposition.subject, claim.cbit.subject)
+                core = instance.interface.workspace.reasoner.core
+                subject = core.resolve_referent(record.proposition.subject)
+                object_ = core.resolve_referent(record.proposition.object)
+                self.assertEqual(subject.label, claim.cbit.subject)
                 self.assertEqual(record.proposition.predicate, claim.cbit.predicate)
-                self.assertEqual(record.proposition.object, claim.cbit.object)
+                self.assertEqual(object_.label, claim.cbit.object)
                 self.assertEqual(record.proposition.context, instance.instance_id)
                 self.assertNotEqual(
                     record.knowledge_status, KnowledgeStatus.ESTABLISHED
