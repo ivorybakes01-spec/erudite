@@ -192,6 +192,81 @@ class CBitShapeExplorationTests(unittest.TestCase):
         self.assertEqual(value.data.kind, "NUMBER")
         self.assertEqual(value.data.value, "6")
 
+
+    def test_common_semantic_patterns_remain_three_slot_relations(self) -> None:
+        examples = (
+            "(DOG IS_A ANIMAL)",
+            "(APPLE HAS_COLOR RED)",
+            "(ALICE KNOWS BOB)",
+            "(ALICE OWNS BOOK)",
+            "(BOOK LOCATED_IN ROOM)",
+            "(EVENT_A BEFORE EVENT_B)",
+            "(RAIN CAUSES FLOOD)",
+            "(TOWER TALLER_THAN BUILDING)",
+        )
+        for text in examples:
+            with self.subTest(text=text):
+                value = parse_cbit_tuple(text)
+                self.assertIsNone(value.extra_role)
+                self.assertIsNone(value.extra_value)
+                self.assertIsNone(value.modifier)
+
+    def test_predicate_specific_fourth_roles_are_preserved_across_domains(self) -> None:
+        examples = (
+            ("(ALICE GIVE BOOK FOURTH=RECIPIENT:BOB)", "RECIPIENT"),
+            ("(ALICE PUT BOOK FOURTH=DESTINATION:SHELF)", "DESTINATION"),
+            ("(ALICE CUT BREAD FOURTH=INSTRUMENT:KNIFE)", "INSTRUMENT"),
+            ("(ALICE RECEIVE BOOK FOURTH=SOURCE:BOB)", "SOURCE"),
+            ("(ALICE BUILD HOUSE FOURTH=LOCATION:LOT)", "LOCATION"),
+            ("(ALICE BUY BOOK FOURTH=BENEFICIARY:BOB)", "BENEFICIARY"),
+        )
+        for text, expected_role in examples:
+            with self.subTest(text=text):
+                value = parse_cbit_tuple(text)
+                self.assertEqual(value.extra_role, expected_role)
+
+    def test_same_fourth_role_label_does_not_define_a_universal_relation(self) -> None:
+        give = parse_cbit_tuple(
+            "(ALICE GIVE BOOK FOURTH=RECIPIENT:BOB)"
+        )
+        send = parse_cbit_tuple(
+            "(ALICE SEND PACKAGE FOURTH=RECIPIENT:BOB)"
+        )
+        self.assertEqual(give.extra_role, send.extra_role)
+        self.assertNotEqual(give.predicate, send.predicate)
+        # Parsing preserves the role; it does not install a semantic rule
+        # connecting GIVE and SEND.
+
+    def test_quantity_value_is_explicitly_typed_but_still_needs_binding(self) -> None:
+        john = parse_cbit_tuple(
+            '(JOHN HAS_APPLE_COUNT SIX DATA=NUMBER:"6")'
+        )
+        self.assertEqual(john.data.kind, "NUMBER")
+        self.assertEqual(john.data.value, "6")
+        self.assertEqual(john.object, "SIX")
+        # The typed payload and symbolic object coexist. Neither alone
+        # defines a general variable-binding or multiplication rule.
+
+    def test_time_modifier_is_not_a_second_predicate(self) -> None:
+        past = parse_cbit_tuple("(ALICE READ BOOK MODIFIER=PAST)")
+        future = parse_cbit_tuple("(ALICE READ BOOK MODIFIER=FUTURE)")
+        self.assertEqual(past.predicate, future.predicate)
+        self.assertEqual(past.modifier, "PAST")
+        self.assertEqual(future.modifier, "FUTURE")
+
+    def test_distinct_contexts_do_not_change_the_base_triple_slots(self) -> None:
+        first = parse_cbit_tuple(
+            'context="real world" (ALICE OWNS BOOK)'
+        )
+        second = parse_cbit_tuple(
+            'context="fiction" (ALICE OWNS BOOK)'
+        )
+        self.assertEqual(
+            (first.subject, first.predicate, first.object),
+            (second.subject, second.predicate, second.object),
+        )
+        self.assertNotEqual(first.context, second.context)
+
     def test_cbit_input_rejects_unpaired_fourth_role(self) -> None:
         with self.assertRaises(ValueError):
             CBitInput("ALICE", "GIVE", "BOOK", extra_role="RECIPIENT")
