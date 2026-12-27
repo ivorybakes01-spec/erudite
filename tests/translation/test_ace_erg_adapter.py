@@ -18,6 +18,13 @@ class FakeEP:
         self.lnk = type("Link", (), {"cfrom": cfrom, "cto": cto})()
 
 
+class FakeHCons:
+    def __init__(self, hi, relation, lo):
+        self.hi = hi
+        self.relation = relation
+        self.lo = lo
+
+
 class FakeMRS:
     def __init__(self, tense="past"):
         self.rels = [
@@ -210,7 +217,7 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(event["surface_form"], "_chase_v_1")
         self.assertEqual(event["analyzer_lexical_identity"], "_chase_v_1")
         noun = next(item for item in interpretation["entity_mentions"]
-                    if item["surface_form"] == "_dog_n_1")
+                    if item["normalized_form"] == "dog")
         self.assertEqual(noun["surface_form"], "dog")
         self.assertEqual(noun["normalized_form"], "dog")
         self.assertEqual(noun["source_predicate_id"], "s1.I1.P2")
