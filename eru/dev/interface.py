@@ -1002,48 +1002,53 @@ class DeveloperInterface:
         }))
         if not validation_evidence:
             raise ValueError("held-out validation cases need evidence provenance")
-        candidate = UnaryPropertyRule(
-            discovery_hypothesis.id,
-            pattern.antecedent,
-            pattern.consequent,
-            pattern.expected_polarity,
-            tuple(sorted(pattern.discovery_evidence_ids)),
-            validation_evidence,
-            tuple(item.subject_id for item in validation.cases),
-            pattern.discovery_subject_ids,
-            pattern.supporting_subject_ids,
-            pattern.challenging_subject_ids,
-            pattern.ambiguous_subject_ids,
-        )
         core = self.workspace.reasoner.core
         known_evidence = {
             str(item.id)
             for proposition in core.propositions()
             for item in core.evidence_for(proposition.id)
         }
-        referenced = set(candidate.discovery_evidence_ids) | set(candidate.validation_evidence_ids)
+        discovery_evidence = tuple(sorted(pattern.discovery_evidence_ids))
+        referenced = set(discovery_evidence) | set(validation_evidence)
         if referenced - known_evidence:
             raise ValueError("unary rule references evidence absent from the semantic core")
-        target_id = candidate.name
+        target_id = (
+            f"{pattern.antecedent!r}->{pattern.consequent!r}:"
+            f"{pattern.expected_polarity.value}"
+        )
         existing = next(
             (
                 item for item in self.workspace.hypotheses.all()
                 if item.target_kind == "UNARY_PROPERTY_RULE"
                 and item.target_id == target_id
-                and item.context == candidate.antecedent.context
+                and item.context == pattern.antecedent.context
                 and item.status not in {HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED}
             ),
             None,
         )
         if existing is not None:
+            candidate = UnaryPropertyRule(
+                existing.id,
+                discovery_hypothesis.id,
+                pattern.antecedent,
+                pattern.consequent,
+                pattern.expected_polarity,
+                discovery_evidence,
+                validation_evidence,
+                tuple(item.subject_id for item in validation.cases),
+                pattern.discovery_subject_ids,
+                pattern.supporting_subject_ids,
+                pattern.challenging_subject_ids,
+                pattern.ambiguous_subject_ids,
+            )
             stored = self._unary_candidate_rules.get(existing.id)
             if stored != candidate:
                 raise ValueError("unary rule candidate identity is immutable")
             return existing
         interpretation = (
-            f"Observed association: when {candidate.antecedent.predicate!r} is "
-            f"supported, {candidate.consequent.predicate!r} was observed as "
-            f"{candidate.expected_polarity.value.lower()}; validated on "
+            f"Observed association: when {pattern.antecedent.predicate!r} is "
+            f"supported, {pattern.consequent.predicate!r} was observed as "
+            f"{pattern.expected_polarity.value.lower()}; validated on "
             f"{validation.match_count} independent held-out subjects with no "
             "observed mismatches. This is defeasible and context-scoped."
         )
@@ -1051,7 +1056,21 @@ class DeveloperInterface:
             "UNARY_PROPERTY_RULE",
             target_id,
             interpretation,
-            context=candidate.antecedent.context,
+            context=pattern.antecedent.context,
+        )
+        candidate = UnaryPropertyRule(
+            hypothesis.id,
+            discovery_hypothesis.id,
+            pattern.antecedent,
+            pattern.consequent,
+            pattern.expected_polarity,
+            discovery_evidence,
+            validation_evidence,
+            tuple(item.subject_id for item in validation.cases),
+            pattern.discovery_subject_ids,
+            pattern.supporting_subject_ids,
+            pattern.challenging_subject_ids,
+            pattern.ambiguous_subject_ids,
         )
         self._unary_candidate_rules[hypothesis.id] = candidate
         for evidence_id in (*candidate.discovery_evidence_ids, *candidate.validation_evidence_ids):
@@ -1074,6 +1093,11 @@ class DeveloperInterface:
             raise ValueError("selected hypothesis is not a unary-property rule")
         if hypothesis.status in {HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED}:
             raise ValueError("rejected or superseded unary rules cannot be approved")
+        discovery_hypothesis = self.workspace.hypotheses.get(
+            candidate.discovery_hypothesis_id
+        )
+        if discovery_hypothesis.target_kind != "PROPERTY_ASSOCIATION":
+            raise ValueError("unary rule no longer references a property-association hypothesis")
         pattern = RelationshipPattern(
             candidate.antecedent,
             candidate.consequent,
@@ -1081,7 +1105,7 @@ class DeveloperInterface:
             candidate.supporting_subject_ids,
             candidate.challenging_subject_ids,
             candidate.ambiguous_subject_ids,
-            (hypothesis,),
+            (discovery_hypothesis,),
             candidate.discovery_subject_ids,
             candidate.discovery_evidence_ids,
         )
