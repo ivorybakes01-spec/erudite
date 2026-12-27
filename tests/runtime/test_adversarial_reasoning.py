@@ -25,7 +25,7 @@ class AdversarialReasoningTests(unittest.TestCase):
     def send(self, message: str):
         """Send one structured message and print Eru's complete visible reply."""
         turn = self.loop.handle(message)
-        print("\\n" + "=" * 72)
+        print()\n        print("=" * 72)
         print(f"INPUT:       {message}")
         print(f"CBIT OUTPUT: {turn.cbit_output if turn.cbit_output is not None else 'NONE'}")
         print(f"ENGLISH:     {turn.english}")
