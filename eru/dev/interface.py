@@ -1098,6 +1098,11 @@ class DeveloperInterface:
         )
         if discovery_hypothesis.target_kind != "PROPERTY_ASSOCIATION":
             raise ValueError("unary rule no longer references a property-association hypothesis")
+        if discovery_hypothesis.status not in {
+            HypothesisStatus.SUPPORTED,
+            HypothesisStatus.CONFIRMED,
+        }:
+            raise ValueError("unary rule discovery hypothesis is no longer supported")
         pattern = RelationshipPattern(
             candidate.antecedent,
             candidate.consequent,
@@ -1161,11 +1166,11 @@ class DeveloperInterface:
             )
             if candidate_hypothesis.status is not HypothesisStatus.CONFIRMED:
                 raise ValueError("unary rule is no longer explicitly confirmed")
-            if discovery_hypothesis.status in {
-                HypothesisStatus.REJECTED,
-                HypothesisStatus.SUPERSEDED,
+            if discovery_hypothesis.status not in {
+                HypothesisStatus.SUPPORTED,
+                HypothesisStatus.CONFIRMED,
             }:
-                raise ValueError("unary rule discovery hypothesis was rejected or superseded")
+                raise ValueError("unary rule discovery hypothesis is no longer supported")
         return UnaryPropertyRuleEngine(self.workspace.reasoner.core).run(
             selected,
             context_scope=context_scope,
