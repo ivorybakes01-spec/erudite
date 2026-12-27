@@ -136,6 +136,11 @@ class ACEPipelineTests(unittest.TestCase):
         self.assertEqual(cbit.predicate, "CHASE")
         self.assertEqual(cbit.object, "CAT")
         self.assertEqual(cbit.modifier, "PAST")
+        event_features = sentence["interpretations"][0]["clauses"][0]["predicates"][0]["features"]
+        self.assertEqual(
+            {item["name"]: item["value"] for item in event_features},
+            {"SF": "prop", "TENSE": "past", "MOOD": "indicative", "PROG": "-", "PERF": "-"},
+        )
         self.assertTrue(any(
             entry.element_type == "ANALYZER_ATTEMPT"
             for entry in formatting.accounting
