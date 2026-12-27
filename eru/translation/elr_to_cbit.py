@@ -29,6 +29,7 @@ class FormattedRelationship:
     source_predicate_id: str
     target_predicate_id: str
     analyzer_reference: str | None = None
+    source_record: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,7 @@ class InterpretationFormatting:
     cbit_inputs: tuple[CBitInput, ...]
     issues: tuple[FormattingIssue, ...]
     relationships: tuple[FormattedRelationship, ...] = ()
+    event_predicate_ids: tuple[str, ...] = ()
 
 
 _SAFE_GRAMMATICAL_PREDICATES = {
@@ -719,7 +721,14 @@ def _format_single_event_interpretation(
     except (TypeError, ValueError) as error:
         issue_value = _issue("CBIT_INPUT_INVALID", str(error), event_id)
         return InterpretationFormatting(interpretation_id, "NEEDS_REVIEW", (), (issue_value,))
-    return InterpretationFormatting(interpretation_id, "COMPLETE", (value,), ())
+    return InterpretationFormatting(
+        interpretation_id,
+        "COMPLETE",
+        (value,),
+        (),
+        (),
+        (str(event_id),) if event_id is not None else (),
+    )
 
 
 _SUPPORTED_EVENT_RELATIONSHIPS = {
@@ -813,6 +822,7 @@ def format_interpretation(
             source_predicate_id=source_id,
             target_predicate_id=target_id,
             analyzer_reference=analyzer_reference,
+            source_record=relation,
         ))
 
     formatted_inputs: list[CBitInput] = []
@@ -883,6 +893,7 @@ def format_interpretation(
         tuple(formatted_inputs),
         (),
         tuple(formatted_relationships),
+        tuple(str(event.get("predicate_id")) for event in events),
     )
 
 
