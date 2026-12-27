@@ -234,6 +234,10 @@ class SideViewSandboxTests(unittest.TestCase):
     def test_curiosity_jumps_over_rising_terrain_instead_of_reversing(self):
         policy = CuriosityPolicy()
         policy.preferred_direction = "right"
+        # Match the real exploration state: the agent has swept from column
+        # 8 through 14, and the left-hand route is already explored.
+        policy.visited_columns.update(range(8, 15))
+        policy.column_visits.update({column: 1 for column in range(8, 15)})
 
         selected = policy(
             {"agent_position": "14,13"},
