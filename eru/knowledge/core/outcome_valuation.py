@@ -97,7 +97,7 @@ class OutcomeValuationPolicy:
 @dataclass(frozen=True)
 class OutcomeValueAssessment:
     criterion: ValueCriterion
-    observed: DimensionAssessment | None
+    assessment: DimensionAssessment | None
     judgment: ValueJudgment
     contribution: float | None
     evidence_ids: tuple[str, ...]
@@ -125,13 +125,14 @@ class CriterionPredictionError:
 
 @dataclass(frozen=True)
 class OutcomeValuation:
-    """Inspectable, possibly partial value signal for one observed action."""
+    """Inspectable, possibly partial value signal for one action evaluation."""
 
     policy_id: str
     evaluation_id: str
     action_id: str
     environment_id: str
     goal_id: str | None
+    basis: AssessmentBasis
     assessments: tuple[OutcomeValueAssessment, ...]
     valence: ValueJudgment
     score: float | None
@@ -269,7 +270,7 @@ class OutcomeValuationEngine:
         complete = math.isclose(coverage, 1.0, rel_tol=0.0, abs_tol=1e-12)
         return OutcomeValuation(
             policy.id, evaluation.id, evaluation.action_id, evaluation.environment_id,
-            evaluation.goal_id, tuple(results), valence, score, coverage, complete,
+            evaluation.goal_id, required_basis, tuple(results), valence, score, coverage, complete,
             (
                 "This is a goal-relative evaluation under the supplied policy. "
                 "It is not a universal good/bad judgment or a claim of felt emotion. "
@@ -365,25 +366,25 @@ class OutcomeValuationEngine:
     @staticmethod
     def _judge(
         criterion: ValueCriterion,
-        observed: DimensionAssessment,
+        assessment: DimensionAssessment,
         *,
         required_basis: AssessmentBasis,
     ) -> tuple[ValueJudgment, float | None, str]:
-        if observed.basis is not required_basis:
+        if assessment.basis is not required_basis:
             raise ValueError("assessed value dimension has the wrong evidence basis")
-        if observed.direction is AssessmentDirection.UNKNOWN:
+        if assessment.direction is AssessmentDirection.UNKNOWN:
             return (
                 ValueJudgment.UNKNOWN, None,
                 "The observed direction is unresolved.",
             )
-        if observed.direction is AssessmentDirection.MIXED:
+        if assessment.direction is AssessmentDirection.MIXED:
             return (
                 ValueJudgment.MIXED, None,
                 "The observed effects point in more than one direction.",
             )
 
-        magnitude = _MAGNITUDE_FACTOR[observed.magnitude]
-        if observed.direction is AssessmentDirection.NO_CHANGE:
+        magnitude = _MAGNITUDE_FACTOR[assessment.magnitude]
+        if assessment.direction is AssessmentDirection.NO_CHANGE:
             judgment = (
                 ValueJudgment.FAVORABLE
                 if criterion.preferred_direction is AssessmentDirection.NO_CHANGE
@@ -396,7 +397,7 @@ class OutcomeValuationEngine:
                 "The recorded change had no assessed magnitude.",
             )
 
-        if observed.direction is criterion.preferred_direction:
+        if assessment.direction is criterion.preferred_direction:
             sign = 1.0
             judgment = ValueJudgment.FAVORABLE
             explanation = "The observed direction matches the policy's preferred direction."
@@ -405,7 +406,7 @@ class OutcomeValuationEngine:
             judgment = ValueJudgment.UNFAVORABLE
             explanation = "The observed direction opposes the policy's preferred direction."
 
-        confidence = _CONFIDENCE_FACTOR[observed.confidence]
+        confidence = _CONFIDENCE_FACTOR[assessment.confidence]
         contribution = sign * criterion.weight * magnitude * confidence
         return judgment, contribution, (
             f"{explanation} Magnitude factor={magnitude:.2f}; "
