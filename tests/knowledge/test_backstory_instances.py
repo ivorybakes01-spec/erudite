@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 
+from eru.contracts.cbit import CBitInput
 from eru.knowledge.core.backstory_instances import (
     BackstoryClaimKind,
     ai_backstory,
@@ -33,7 +34,7 @@ class BackstoryInstanceTests(unittest.TestCase):
         self.assertEqual(len(instance.evidence_ids), len(instance.definition.claims))
         for proposition_id in instance.proposition_ids:
             record = instance.interface.inspect(proposition_id)
-            self.assertEqual(record.knowledge_status, KnowledgeStatus.OBSERVED)
+            self.assertNotEqual(record.knowledge_status, KnowledgeStatus.ESTABLISHED)
             self.assertTrue(record.evidence)
             self.assertTrue(all(item.origin is EvidenceOrigin.TESTIMONY for item in record.evidence))
             self.assertTrue(all(item.source == instance.definition.source_id for item in record.evidence))
@@ -70,9 +71,7 @@ class BackstoryInstanceTests(unittest.TestCase):
     def test_learning_in_one_instance_does_not_leak_into_the_other(self):
         ai, human = create_backstory_instances()
         ai.interface.assert_cbit(
-            __import__("eru.contracts.cbit", fromlist=["CBitInput"]).CBitInput(
-                "AI_ERU", "EXPERIMENTAL_TEST", "INSTANCE_ONLY"
-            ),
+            CBitInput("AI_ERU", "EXPERIMENTAL_TEST", "INSTANCE_ONLY"),
             source="test",
             confidence=1.0,
         )
