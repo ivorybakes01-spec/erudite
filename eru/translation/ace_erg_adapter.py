@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import re
 from typing import Any, Iterable, Mapping
 
-from eru.translation.elr import ELR_SCHEMA_VERSION, SourceSpan
+from eru.translation.elr import SourceSpan
 
 
 ADAPTER_ID = "eru.translation.ace_erg"
