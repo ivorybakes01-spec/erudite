@@ -7,6 +7,9 @@ from eru.knowledge.core.action_evaluation import (
     ConfidenceLevel,
     DimensionAssessment,
     EvaluationDimension,
+    OutcomeComparisonStatus,
+    DimensionOutcomeComparison,
+    ActionOutcomeComparison,
 )
 
 from eru.knowledge.core.world_context import (
@@ -324,6 +327,9 @@ __all__ = [
     "ConfidenceLevel",
     "DimensionAssessment",
     "EvaluationDimension",
+    "OutcomeComparisonStatus",
+    "DimensionOutcomeComparison",
+    "ActionOutcomeComparison",
     "ActionActor",
     "AttributionKind",
     "ChangeAttribution",
