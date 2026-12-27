@@ -29,3 +29,12 @@ The translator's padded-string CBit is a draft output contract. It is not the sa
 ## Dataset discipline
 
 The benchmark and corpus files are not interchangeable. In particular, rows marked as hold-out must remain excluded from rule extraction and tuning. Build explicit, testable transfer rules from reviewed non-hold-out examples, record their provenance, and preserve independent evaluation sets.
+
+
+## Current ELR adapter coverage
+
+The ACE/ERG adapter now retains MRS top/index handles, all handle constraints, and native predication labels/arguments in a namespaced `ACE_ERG_MRS` extension. These parser-specific values are retained for later scope analysis but are not reinterpreted as ELR semantic relationships.
+
+The adapter also distinguishes a pronoun mention from a resolved referent: the mention is preserved, but its discourse reference remains `UNRESOLVED` unless a separate resolution source is supplied. Quantifier EPs such as `pronoun_q` are not misclassified as entity mentions.
+
+Semantic argument roles are assigned only through explicit lexical-frame mappings. The initial reviewed ACE/ERG mappings are limited to `_chase_v_1` and `_give_v_1`; other ARG positions remain namespaced analyzer positions. Callers may supply additional exact-predicate mappings after review. This is not a general ARG1/ARG2 subject/object rule.
