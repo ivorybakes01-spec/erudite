@@ -221,6 +221,7 @@ class ActionEvaluationTests(unittest.TestCase):
         )
         self.assertEqual(comparison.predicted_evaluation_id, predicted.id)
         self.assertEqual(comparison.observed_evaluation_id, observed.id)
+        self.assertEqual(comparison.goal_id, "learn")
         self.assertFalse(hasattr(comparison, "causal_claim"))
 
     def test_unknown_dimension_remains_unknown_in_outcome_comparison(self):
