@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Mapping, Protocol
 
 from eru.knowledge.core.world_model import WorldChange, WorldModel, WorldObservation
+from eru.knowledge.core.world_context import WorldContextEngine, WorldContextSnapshot
 from eru.knowledge.core.world_task_cycle import WorldTaskCycle, WorldTaskCycleReport
 
 
@@ -30,6 +31,7 @@ class WorldTaskObservationReport:
     observation: WorldObservation
     changes: tuple[WorldChange, ...]
     cycle: WorldTaskCycleReport
+    context: WorldContextSnapshot | None = None
 
 
 class WorldTaskObservationSession:
@@ -43,11 +45,15 @@ class WorldTaskObservationSession:
         self,
         world: WorldModel,
         cycle: WorldTaskCycle | None = None,
+        context: WorldContextEngine | None = None,
     ) -> None:
         if not isinstance(world, WorldModel):
             raise TypeError("world must be a WorldModel")
+        if context is not None and context.world is not world:
+            raise ValueError("context engine must reference the same world model")
         self.world = world
         self.cycle = cycle or WorldTaskCycle()
+        self.context = context
 
     def record(
         self,
@@ -67,7 +73,8 @@ class WorldTaskObservationSession:
             max_proposals=max_proposals,
             max_ranked=max_ranked,
         )
-        return WorldTaskObservationReport(observation, changes, review)
+        context_view = self.context.build() if self.context is not None else None
+        return WorldTaskObservationReport(observation, changes, review, context_view)
 
     def observe_environment(
         self,
