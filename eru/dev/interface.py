@@ -1154,6 +1154,18 @@ class DeveloperInterface:
             if missing:
                 raise KeyError("unapproved unary rules: " + ", ".join(missing))
             selected = tuple(self._unary_rules[item] for item in ids)
+        for rule in selected:
+            candidate_hypothesis = self.workspace.hypotheses.get(rule.hypothesis_id)
+            discovery_hypothesis = self.workspace.hypotheses.get(
+                rule.discovery_hypothesis_id
+            )
+            if candidate_hypothesis.status is not HypothesisStatus.CONFIRMED:
+                raise ValueError("unary rule is no longer explicitly confirmed")
+            if discovery_hypothesis.status in {
+                HypothesisStatus.REJECTED,
+                HypothesisStatus.SUPERSEDED,
+            }:
+                raise ValueError("unary rule discovery hypothesis was rejected or superseded")
         return UnaryPropertyRuleEngine(self.workspace.reasoner.core).run(
             selected,
             context_scope=context_scope,
