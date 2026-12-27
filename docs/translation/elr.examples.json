@@ -14,7 +14,7 @@
           "source_span": {
             "start": 0,
             "end": 91,
-            "coordinate_system": "unicode_codepoint"
+            "coordinate_system": "UNICODE_CODE_POINTS"
           },
           "sentence_ids": [
             "S1",
@@ -29,7 +29,7 @@
           "source_span": {
             "start": 0,
             "end": 14,
-            "coordinate_system": "unicode_codepoint"
+            "coordinate_system": "UNICODE_CODE_POINTS"
           },
           "analysis_status": "COMPLETE",
           "interpretations": [
@@ -41,7 +41,7 @@
                   "source_span": {
                     "start": 0,
                     "end": 14,
-                    "coordinate_system": "unicode_codepoint"
+                    "coordinate_system": "UNICODE_CODE_POINTS"
                   },
                   "predicates": [
                     {
@@ -52,7 +52,7 @@
                         {
                           "start": 8,
                           "end": 13,
-                          "coordinate_system": "unicode_codepoint"
+                          "coordinate_system": "UNICODE_CODE_POINTS"
                         }
                       ],
                       "arguments": [
@@ -88,7 +88,7 @@
                     {
                       "start": 0,
                       "end": 7,
-                      "coordinate_system": "unicode_codepoint"
+                      "coordinate_system": "UNICODE_CODE_POINTS"
                     }
                   ],
                   "entity_reference_id": "ENTITY-DAX",
@@ -120,7 +120,7 @@
                     {
                       "start": 4,
                       "end": 7,
-                      "coordinate_system": "unicode_codepoint"
+                      "coordinate_system": "UNICODE_CODE_POINTS"
                     }
                   ],
                   "part_of_speech": {
@@ -144,7 +144,7 @@
           "source_span": {
             "start": 15,
             "end": 48,
-            "coordinate_system": "unicode_codepoint"
+            "coordinate_system": "UNICODE_CODE_POINTS"
           },
           "analysis_status": "COMPLETE",
           "interpretations": [
@@ -156,7 +156,7 @@
                   "source_span": {
                     "start": 15,
                     "end": 48,
-                    "coordinate_system": "unicode_codepoint"
+                    "coordinate_system": "UNICODE_CODE_POINTS"
                   },
                   "predicates": [
                     {
@@ -167,7 +167,7 @@
                         {
                           "start": 17,
                           "end": 20,
-                          "coordinate_system": "unicode_codepoint"
+                          "coordinate_system": "UNICODE_CODE_POINTS"
                         }
                       ],
                       "arguments": [
@@ -216,7 +216,7 @@
                     {
                       "start": 15,
                       "end": 16,
-                      "coordinate_system": "unicode_codepoint"
+                      "coordinate_system": "UNICODE_CODE_POINTS"
                     }
                   ],
                   "entity_reference_id": "ENTITY-SPEAKER",
@@ -235,7 +235,7 @@
                     {
                       "start": 21,
                       "end": 28,
-                      "coordinate_system": "unicode_codepoint"
+                      "coordinate_system": "UNICODE_CODE_POINTS"
                     }
                   ],
                   "entity_reference_id": "ENTITY-MAN",
@@ -254,7 +254,7 @@
                     {
                       "start": 34,
                       "end": 47,
-                      "coordinate_system": "unicode_codepoint"
+                      "coordinate_system": "UNICODE_CODE_POINTS"
                     }
                   ],
                   "entity_reference_id": "ENTITY-TELESCOPE",
@@ -289,7 +289,7 @@
                         {
                           "start": 29,
                           "end": 47,
-                          "coordinate_system": "unicode_codepoint"
+                          "coordinate_system": "UNICODE_CODE_POINTS"
                         }
                       ]
                     }
@@ -317,7 +317,7 @@
                   "source_span": {
                     "start": 15,
                     "end": 48,
-                    "coordinate_system": "unicode_codepoint"
+                    "coordinate_system": "UNICODE_CODE_POINTS"
                   },
                   "predicates": [
                     {
@@ -328,7 +328,7 @@
                         {
                           "start": 17,
                           "end": 20,
-                          "coordinate_system": "unicode_codepoint"
+                          "coordinate_system": "UNICODE_CODE_POINTS"
                         }
                       ],
                       "arguments": [
@@ -377,7 +377,7 @@
                     {
                       "start": 15,
                       "end": 16,
-                      "coordinate_system": "unicode_codepoint"
+                      "coordinate_system": "UNICODE_CODE_POINTS"
                     }
                   ],
                   "entity_reference_id": "ENTITY-SPEAKER",
@@ -396,7 +396,7 @@
                     {
                       "start": 21,
                       "end": 47,
-                      "coordinate_system": "unicode_codepoint"
+                      "coordinate_system": "UNICODE_CODE_POINTS"
                     }
                   ],
                   "entity_reference_id": "ENTITY-MAN-WITH-TELESCOPE",
@@ -428,7 +428,7 @@
           "source_span": {
             "start": 49,
             "end": 91,
-            "coordinate_system": "unicode_codepoint"
+            "coordinate_system": "UNICODE_CODE_POINTS"
           },
           "analysis_status": "PARTIAL",
           "interpretations": [
@@ -440,7 +440,7 @@
                   "source_span": {
                     "start": 49,
                     "end": 91,
-                    "coordinate_system": "unicode_codepoint"
+                    "coordinate_system": "UNICODE_CODE_POINTS"
                   },
                   "predicates": [
                     {
@@ -451,7 +451,7 @@
                         {
                           "start": 54,
                           "end": 60,
-                          "coordinate_system": "unicode_codepoint"
+                          "coordinate_system": "UNICODE_CODE_POINTS"
                         }
                       ],
                       "arguments": [
@@ -511,7 +511,7 @@
                         {
                           "start": 81,
                           "end": 91,
-                          "coordinate_system": "unicode_codepoint"
+                          "coordinate_system": "UNICODE_CODE_POINTS"
                         }
                       ]
                     }
@@ -529,7 +529,7 @@
                     {
                       "start": 49,
                       "end": 53,
-                      "coordinate_system": "unicode_codepoint"
+                      "coordinate_system": "UNICODE_CODE_POINTS"
                     }
                   ],
                   "entity_reference_id": "ENTITY-NORA",
@@ -548,7 +548,7 @@
                     {
                       "start": 61,
                       "end": 64,
-                      "coordinate_system": "unicode_codepoint"
+                      "coordinate_system": "UNICODE_CODE_POINTS"
                     }
                   ],
                   "entity_reference_id": "ENTITY-ELI",
@@ -567,7 +567,7 @@
                     {
                       "start": 65,
                       "end": 80,
-                      "coordinate_system": "unicode_codepoint"
+                      "coordinate_system": "UNICODE_CODE_POINTS"
                     }
                   ],
                   "entity_reference_id": "ENTITY-FOLDER",
@@ -615,7 +615,7 @@
           "source_span": {
             "start": 0,
             "end": 91,
-            "coordinate_system": "unicode_codepoint"
+            "coordinate_system": "UNICODE_CODE_POINTS"
           },
           "paragraph_id": "P1"
         }
