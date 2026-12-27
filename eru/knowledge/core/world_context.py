@@ -179,14 +179,26 @@ class WorldContextEngine:
                 raise KeyError(f"unknown action ID: {action_id}")
         if kind in (AttributionKind.SELF, AttributionKind.MIXED) and not linked_actions:
             raise ValueError("self or mixed attribution requires a linked action record")
-        if kind is AttributionKind.SELF and not any(
-            self._actions[item].actor is ActionActor.SELF for item in linked_actions
-        ):
+        linked_actors = {self._actions[item].actor for item in linked_actions}
+        if kind is AttributionKind.SELF and ActionActor.SELF not in linked_actors:
             raise ValueError("self attribution requires a SELF action")
-        if kind is AttributionKind.WORLD and not any(
-            self._actions[item].actor is ActionActor.WORLD for item in linked_actions
-        ):
+        if kind is AttributionKind.WORLD and ActionActor.WORLD not in linked_actors:
             raise ValueError("world attribution requires a WORLD action record")
+        if kind is AttributionKind.MIXED and not {
+            ActionActor.SELF, ActionActor.WORLD
+        }.issubset(linked_actors):
+            raise ValueError("mixed attribution requires both SELF and WORLD action records")
+        for action_id in linked_actions:
+            action = self._actions[action_id]
+            action_before = self.world.get_observation(action.before_observation_id)
+            if action.after_observation_id is None:
+                raise ValueError("causal attribution requires a completed action record")
+            action_after = self.world.get_observation(action.after_observation_id)
+            if not (
+                before.sequence <= action_before.sequence
+                < action_after.sequence <= after.sequence
+            ):
+                raise ValueError("linked action must fall within the changed observation interval")
         record = ChangeAttribution(
             _id(), key, before_observation_id, after_observation_id,
             kind, evidence_ids, linked_actions, explanation,
