@@ -84,6 +84,17 @@ from eru.knowledge.core.emotional_reasoning import (
     PreferenceRecord,
     RegulationSuggestion,
 )
+from eru.knowledge.core.outcome_valuation import (
+    CriterionPredictionError,
+    OutcomePredictionError,
+    OutcomeValuation,
+    OutcomeValuationEngine,
+    OutcomeValuationPolicy,
+    OutcomeValueAssessment,
+    ValueCriterion,
+    ValueJudgment,
+    ValuationPredictionStatus,
+)
 from eru.knowledge.core.communication import (
     CommunicationMode,
     CommunicationPlan,
@@ -115,6 +126,15 @@ from eru.knowledge.core.semantic_core import (
 
 __all__ = [
     "AbductiveCandidate",
+    "CriterionPredictionError",
+    "OutcomePredictionError",
+    "OutcomeValuation",
+    "OutcomeValuationEngine",
+    "OutcomeValuationPolicy",
+    "OutcomeValueAssessment",
+    "ValueCriterion",
+    "ValueJudgment",
+    "ValuationPredictionStatus",
     "ActionSchema",
     "ActionValue",
     "AffectiveMotivationRecord",
