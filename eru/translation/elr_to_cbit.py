@@ -602,13 +602,25 @@ def format_interpretation(
                 retained_arguments.append(argument)
             event_copy["arguments"] = retained_arguments
 
+        represented_operator_ids = {
+            relation.relationship_id.rsplit(".", 1)[0]
+            for relation in formatted_relationships
+            if relation.relationship_type in {"CONDITION_RESULT", "CAUSES", "BEFORE"}
+        }
         clause_copy = dict(clause)
         clause_copy["predicates"] = [
             event_copy if item is event else item
             for item in predicates
-            if not (isinstance(item, Mapping)
-                    and item.get("analysis_category") == "EVENT"
-                    and item is not event)
+            if not (
+                isinstance(item, Mapping)
+                and (
+                    (item.get("analysis_category") == "EVENT" and item is not event)
+                    or (
+                        item.get("analysis_category") == "OTHER"
+                        and item.get("predicate_id") in represented_operator_ids
+                    )
+                )
+            )
         ]
         clause_copy["relationships"] = []
         interpretation_copy = dict(interpretation)
