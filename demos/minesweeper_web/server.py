@@ -30,6 +30,8 @@ from eru.knowledge.core.interactive_scientific_exploration import InteractiveSci
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
 from eru.knowledge.core.minesweeper_uncertainty import MinesweeperRiskEstimator
 from eru.knowledge.core.minesweeper_lookahead import MinesweeperLookahead
+from eru.knowledge.core.world_context import WorldContextEngine
+from eru.knowledge.core.world_model import WorldModel
 from eru.knowledge.core.uncertain_decisions import (
     DecisionContext,
     DecisionOutcome,
@@ -278,6 +280,8 @@ class GameSession:
     learning_cycle: ScientificLearningCycle = field(default_factory=ScientificLearningCycle, init=False, repr=False)
     interactive_session: InteractiveScientificExplorationSession | None = field(default=None, init=False, repr=False)
     action_policy: Any = field(default=None, init=False, repr=False)
+    world_model: WorldModel | None = field(default=None, init=False, repr=False)
+    world_context: WorldContextEngine | None = field(default=None, init=False, repr=False)
 
     @classmethod
     def create(cls, width: int, height: int, mine_count: int,
@@ -340,6 +344,11 @@ class GameSession:
             list(row) for row in game.adapter.observe()["board"].split("|")
         ]
         game.status = game.adapter.observe()["status"].lower()
+        game.world_model = WorldModel(game.adapter.environment_id)
+        game.world_model.observe(
+            game.adapter.observe(), source="minesweeper:initial-visible-state"
+        )
+        game.world_context = WorldContextEngine(game.world_model)
         game.history.append({
             "turn": 0, "action": "INITIAL REVEAL",
             "cell": list(safe_start),
@@ -366,6 +375,7 @@ class GameSession:
             game.adapter,
             action_policy=game.action_policy,
             use_discriminating_experiments=False,
+            context=game.world_context,
         )
         if game.decision_mode == "learn":
             game.action_policy.learning_memory.record_game_started()
@@ -414,6 +424,32 @@ class GameSession:
             "history": self.history[-100:],
             "learning": self.action_policy.learning_memory.public_summary()
             if self.decision_mode == "learn" and self.action_policy is not None else None,
+            "world_context": None if self.world_context is None else {
+                "observation_count": len(self.world_model.observations()),
+                "recent_observations": [
+                    {"id": item.id, "sequence": item.sequence, "values": dict(item.values)}
+                    for item in self.world_context.build().recent_observations
+                ],
+                "changes": [
+                    {
+                        "key": item.key,
+                        "previous_value": item.previous_value,
+                        "current_value": item.current_value,
+                        "before_observation_id": item.before_observation_id,
+                        "after_observation_id": item.after_observation_id,
+                    }
+                    for item in self.world_context.build().changes
+                ],
+                "actions": [
+                    {
+                        "id": item.id, "actor": item.actor.value,
+                        "description": item.description,
+                        "before_observation_id": item.before_observation_id,
+                        "after_observation_id": item.after_observation_id,
+                    }
+                    for item in self.world_context.build().actions
+                ],
+            },
             "analysis": None if analysis is None else {
                 "safe": [list(cell) for cell in analysis.safe_cells],
                 "mines": [list(cell) for cell in analysis.mine_cells],
