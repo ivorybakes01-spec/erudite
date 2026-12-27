@@ -129,7 +129,12 @@ class UnaryPropertyRuleLearningTests(unittest.TestCase):
         self.assertEqual(self.core.evidence_for(inference.conclusion.id), ())
 
         repeated = self.interface.infer_unary_properties()
-        self.assertEqual(repeated.inferences, ())
+        self.assertEqual(len(repeated.inferences), 1)
+        self.assertEqual(
+            repeated.inferences[0].conclusion.id,
+            inference.conclusion.id,
+        )
+        self.assertEqual(len(self.core.derivations_for(inference.conclusion.id)), 1)
 
     def test_explicit_counterexample_blocks_inference_for_that_subject(self):
         _, _, hypothesis = self._validated_candidate()
@@ -148,6 +153,42 @@ class UnaryPropertyRuleLearningTests(unittest.TestCase):
             and self.core.assessment_for(item.id) is PropositionAssessment.INFERRED
             for item in self.core.propositions()
         ))
+
+    def test_new_counterexample_retracts_stale_unary_inference(self):
+        _, _, hypothesis = self._validated_candidate()
+        self.interface.approve_unary_property_rule(hypothesis.id)
+        target = self.core.create_concept(label="later-exception")
+        self._property(target, "METALLIC")
+        first = self.interface.infer_unary_properties()
+        self.assertEqual(len(first.inferences), 1)
+        conclusion_id = first.inferences[0].conclusion.id
+        self.assertEqual(
+            self.core.assessment_for(conclusion_id),
+            PropositionAssessment.INFERRED,
+        )
+
+        self._property(target, "CONDUCTIVE", polarity=Polarity.NEGATIVE)
+        second = self.interface.infer_unary_properties()
+        self.assertEqual(second.inferences, ())
+        self.assertEqual(second.skipped_counterexamples, (target.id,))
+        self.assertEqual(self.core.derivations_for(conclusion_id), ())
+        self.assertEqual(
+            self.core.assessment_for(conclusion_id),
+            PropositionAssessment.UNKNOWN,
+        )
+
+    def test_new_counterexample_after_proposal_blocks_approval(self):
+        _, _, hypothesis = self._validated_candidate()
+        exception = self.core.create_concept(label="post-proposal-exception")
+        self._property(exception, "METALLIC")
+        self._property(exception, "CONDUCTIVE", polarity=Polarity.NEGATIVE)
+        with self.assertRaisesRegex(ValueError, "new counterexamples"):
+            self.interface.approve_unary_property_rule(hypothesis.id)
+        self.assertEqual(self.interface.unary_property_rules(), ())
+        self.assertNotEqual(
+            self.interface.workspace.hypotheses.get(hypothesis.id).status,
+            HypothesisStatus.CONFIRMED,
+        )
 
     def test_rule_activation_and_evidence_survive_snapshot_restore(self):
         _, _, hypothesis = self._validated_candidate()
