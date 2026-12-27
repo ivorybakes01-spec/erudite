@@ -157,6 +157,12 @@ class ELRToCBitFormatterTests(unittest.TestCase):
                 self.assertEqual(result.status, "NEEDS_REVIEW")
                 self.assertEqual(result.cbit_inputs, ())
                 self.assertIn("UNSUPPORTED_SENTENCE_FORCE", {issue.code for issue in result.issues})
+                force_entry = next(
+                    entry for entry in result.accounting
+                    if entry.element_type == "FEATURE" and entry.path.endswith("features[3]")
+                )
+                self.assertEqual(force_entry.disposition, "UNSUPPORTED")
+                self.assertIn("UNSUPPORTED_SENTENCE_FORCE", force_entry.issue_codes)
 
     def test_nondefault_erg_mood_is_not_silently_discarded(self):
         data = base_interpretation()
@@ -167,6 +173,12 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         self.assertEqual(result.status, "NEEDS_REVIEW")
         self.assertEqual(result.cbit_inputs, ())
         self.assertIn("UNSUPPORTED_MOOD", {issue.code for issue in result.issues})
+        mood_entry = next(
+            entry for entry in result.accounting
+            if entry.element_type == "FEATURE" and entry.path.endswith("features[3]")
+        )
+        self.assertEqual(mood_entry.disposition, "UNSUPPORTED")
+        self.assertIn("UNSUPPORTED_MOOD", mood_entry.issue_codes)
 
     def test_scope_only_qeq_is_preserved_without_blocking_single_event_formatting(self):
         data = base_interpretation()
