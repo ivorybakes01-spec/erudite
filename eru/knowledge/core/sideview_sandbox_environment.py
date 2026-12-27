@@ -459,8 +459,22 @@ class CuriosityPolicy:
                 else:
                     target = (x, y + (-1 if action == "jump" else 1))
                     visits = self.position_visits.get(target, 0)
-                    score = (4, visits, 0, 0, action)
-                    explanation = "Vertical movement is secondary to exploring the horizontal world."
+                    # If the active horizontal route is blocked, jumping is
+                    # a continuation of that route, not a detour. Prefer it
+                    # over reversing into explored terrain. Interactions
+                    # that clear a preferred-direction obstacle retain their
+                    # higher priority (0).
+                    can_continue_horizontally = f"move:{self.preferred_direction}" in actions
+                    jump_continues_frontier = (
+                        action == "jump" and not can_continue_horizontally
+                    )
+                    priority = 1 if jump_continues_frontier else 4
+                    score = (priority, visits, 0, 0, action)
+                    explanation = (
+                        "Jump to continue the preferred horizontal exploration route."
+                        if jump_continues_frontier else
+                        "Vertical movement is secondary to exploring the horizontal world."
+                    )
                     destination = target
             else:
                 score = (6, 0, 0, 0, action)
