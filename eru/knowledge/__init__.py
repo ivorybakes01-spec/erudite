@@ -1,3 +1,13 @@
+from eru.knowledge.core.world_context import (
+    ActionActor,
+    AttributionKind,
+    ChangeAttribution,
+    ContextChange,
+    WorldActionRecord,
+    WorldContextEngine,
+    WorldContextSnapshot,
+)
+
 from eru.knowledge.core.grid_world_benchmark import (
     GridWorldAdapter,
     GridWorldBenchmark,
@@ -295,6 +305,13 @@ from eru.knowledge.core.triple_rules import (
 )
 
 __all__ = [
+    "ActionActor",
+    "AttributionKind",
+    "ChangeAttribution",
+    "ContextChange",
+    "WorldActionRecord",
+    "WorldContextEngine",
+    "WorldContextSnapshot",
     "GridWorldAdapter",
     "GridWorldBenchmark",
     "GridWorldEvaluationReport",
