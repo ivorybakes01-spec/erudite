@@ -63,6 +63,12 @@ UNKNOWN attribution can be retained when the available evidence does not
 support a source. All attribution records remain proposals; their presence does
 not assert that the proposed cause is true.
 
+## Context-aware action policies
+
+InteractiveScientificExplorationSession can provide its current WorldContextSnapshot to a policy that implements `choose_with_context(state, legal_actions, snapshot)`. Existing two-argument action policies remain compatible.
+
+The Minesweeper policy records the observation IDs, recent action records, and changed keys supplied to each decision. In learning mode this evidence is passed into MinesweeperExperienceLearner.choose_action and retained separately from learned hypotheses. This makes provenance available in the decision trace; it does not yet change candidate ranking or treat temporal sequence as causal evidence. Decision scoring is a separate next layer.
+
 ## Current limitations
 
 This is the first context layer, not the final context planner. It currently
