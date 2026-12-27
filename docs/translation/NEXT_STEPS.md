@@ -36,12 +36,12 @@ Implemented on this branch:
 - Raw MRS top/index, handle constraints, labels, and native arguments remain in a namespaced analyzer extension. Grounded top-level qeq constraints are additionally normalized into explicitly limited ELR_LINGUISTIC:SCOPE_QEQ relationships. Explicit conditional, causal, temporal, and embedded-event links are normalized into directed ELR relationships only when both event endpoints resolve unambiguously; otherwise a review diagnostic is emitted and the raw MRS remains available.
 - Pronoun mentions remain unresolved unless a separate resolution source is supplied. Entity mentions retain their source predicate link and lexical surface/normalized form.
 - Explicit lexical-frame argument-role mappings currently cover `_chase_v_1` and `_give_v_1`. Other ERG argument positions remain analyzer-specific and cannot be treated as universal semantic roles.
-- A parser-independent ELR formatter that returns one `CBitInput` draft for a strict single-clause/single-event subset, or an explicit `NEEDS_REVIEW` report. It preserves competing interpretations independently and creates no evidence or knowledge-status changes.
+- A parser-independent ELR formatter that returns one `CBitInput` draft per supported event frame and separate typed records for explicitly grounded conditional, causal, temporal, and embedded-event links. It preserves competing interpretations independently, rejects unsupported relationship structures atomically, and creates no evidence or knowledge-status changes.
 
 Still incomplete:
 
 - Broader MRS scope normalization beyond grounded top-level qeq constraints, including full quantifier-scope interpretation.
-- Formatter support for multi-event/typed connections; the adapter now preserves explicit relationships, but the current single-CBit formatter intentionally returns NEEDS_REVIEW for them. Full support for quantifier scope, negation, questions, aspect, modality, voice, and disjunction also remains incomplete.
+- Multi-clause formatting and broader MRS scope/quantifier interpretation. The formatter now handles supported multi-event relationships within one clause; unsupported scope links and other unrepresented semantics still produce NEEDS_REVIEW. Full support for negation, questions, aspect, modality, voice, and disjunction also remains incomplete.
 - A document-level ACE/ERG pipeline and integration of the ELR formatter into the legacy command-line translator.
 - Running the full translation test suite against the current local checkout.
 
@@ -87,7 +87,7 @@ Still incomplete:
 - [ ] Make the formatter consume ELR rather than MRS.
 - [ ] Map only explicitly supported ELR structures into the existing CBit architecture.
 - [ ] Preserve existing predicate-specific argument-role mappings; do not generalize argument positions across predicates without evidence.
-- [ ] Build CBits and typed connections for supported multi-event structures.
+- [x] Build one CBitInput draft per supported event frame and preserve validated typed connections separately for supported multi-event structures.
 - [ ] Keep grammatical information that has no current CBit representation in ELR.
 - [ ] Return an explicit unsupported/needs-review report when required structure cannot be represented.
 - [ ] Do not infer meanings, truth, causation, coreference, or missing relationships from proximity or plausibility.
