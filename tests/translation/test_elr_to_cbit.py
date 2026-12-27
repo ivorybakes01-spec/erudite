@@ -882,5 +882,23 @@ class ELRDocumentFormatterTests(unittest.TestCase):
         self.assertEqual(result.formatting_status, "COMPLETE")
 
 
+    def test_positive_progressive_and_perfect_aspect_are_preserved_but_not_flattened(self):
+        for feature_name in ("PROG", "PERF"):
+            with self.subTest(feature_name=feature_name):
+                data = base_interpretation()
+                event = data["clauses"][0]["predicates"][0]
+                event["features"].append({
+                    "name": feature_name,
+                    "value_type": "STRING",
+                    "value": "+",
+                    "value_status": "KNOWN",
+                    "owner": {"object_type": "PREDICATE", "object_id": "p-chase"},
+                })
+                result = format_interpretation(data)
+                self.assertEqual(result.status, "NEEDS_REVIEW")
+                self.assertEqual(result.cbit_inputs, ())
+                self.assertIn("UNSUPPORTED_ASPECT", {issue.code for issue in result.issues})
+
+
 if __name__ == "__main__":
     unittest.main()
