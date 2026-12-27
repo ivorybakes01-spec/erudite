@@ -190,10 +190,16 @@ class UnaryPropertyRuleLearningTests(unittest.TestCase):
             HypothesisStatus.CONFIRMED,
         )
 
-    def test_rule_activation_and_evidence_survive_snapshot_restore(self):
+    def test_candidate_snapshot_stays_inactive_until_restored_approval(self):
         _, _, hypothesis = self._validated_candidate()
-        self.interface.approve_unary_property_rule(hypothesis.id)
         restored = DeveloperInterface.restore(self.interface.snapshot())
+        self.assertEqual(restored.unary_property_rules(), ())
+        self.assertEqual(
+            restored.workspace.hypotheses.get(hypothesis.id).status,
+            HypothesisStatus.SUPPORTED,
+        )
+        restored.unary_property_candidate(hypothesis.id)
+        restored.approve_unary_property_rule(hypothesis.id)
         self.assertEqual(len(restored.unary_property_rules()), 1)
         self.assertEqual(
             restored.workspace.hypotheses.get(hypothesis.id).status,
