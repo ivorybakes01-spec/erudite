@@ -719,7 +719,11 @@ def _is_scope_qeq_constraint(
     clause_ids: set[str],
     predicate_ids: set[str],
 ) -> bool:
-    """Recognize only the adapter's explicitly limited, non-semantic scope record."""
+    """Allow only grounded top-level or quantifier-argument qeq constraints.
+
+    Quantifier links remain underspecified handle constraints. Negation and
+    modality scope links are intentionally not accepted as ordinary CBit content.
+    """
     if not isinstance(relation, Mapping):
         return False
     type_record = relation.get("type")
@@ -737,21 +741,36 @@ def _is_scope_qeq_constraint(
         or relation.get("directionality") != "DIRECTED"
         or not isinstance(source, Mapping)
         or not isinstance(target, Mapping)
-        or source.get("object_type") != "CLAUSE"
         or target.get("object_type") != "PREDICATE"
         or not isinstance(source_id, str)
         or not isinstance(target_id, str)
-        or source_id not in clause_ids
         or target_id not in predicate_ids
         or not isinstance(relation.get("relationship_id"), str)
         or not relation.get("relationship_id")
         or str(scope.get("relation", "")).lower() != "qeq"
-        or scope.get("interpretation") != "HANDLE_SCOPE_CONSTRAINT_ONLY"
         or not isinstance(scope.get("high_handle"), str)
         or not isinstance(scope.get("low_handle"), str)
     ):
         return False
-    return True
+
+    marker = scope.get("interpretation")
+    if (
+        source.get("object_type") == "CLAUSE"
+        and source_id in clause_ids
+        and scope.get("operator_type") == "CLAUSE_TOP"
+        and marker == "HANDLE_SCOPE_CONSTRAINT_ONLY"
+        and scope.get("source_argument_role") == "TOP"
+    ):
+        return True
+
+    return (
+        source.get("object_type") == "PREDICATE"
+        and source_id in predicate_ids
+        and scope.get("operator_type") == "QUANTIFIER"
+        and scope.get("source_argument_role") in {"RSTR", "BODY"}
+        and marker == "QUANTIFIER_HANDLE_CONSTRAINT_ONLY"
+    )
+
 
 
 def _format_interpretation_impl(
