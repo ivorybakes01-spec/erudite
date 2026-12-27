@@ -41,7 +41,7 @@ Neither form currently retrieves John's measurement from a CBit, binds it to
 derived claim, or answers a CBit query through the conversation loop.
 
 Therefore the John/Susie scenario must not be marked solved merely because
-the standalone equation evaluator can calculate 3 × 6.
+the standalone equality evaluator can verify that 3 × 6 = 18.
 
 ## Test groups
 
