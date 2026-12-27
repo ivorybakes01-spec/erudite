@@ -81,11 +81,11 @@ class ValueCriterion:
         if not isinstance(payload, dict):
             raise TypeError("value criterion snapshot must be an object")
         return cls(
-            str(payload["id"]),
+            payload["id"],
             EvaluationDimension(payload["dimension"]),
             AssessmentDirection(payload["preferred_direction"]),
             payload["weight"],
-            str(payload["rationale"]),
+            payload["rationale"],
         )
 
 
@@ -141,11 +141,11 @@ class OutcomeValuationPolicy:
         if not isinstance(raw_criteria, list):
             raise TypeError("valuation policy criteria must be a list")
         return cls(
-            str(payload["id"]),
-            str(payload["environment_id"]),
-            None if payload.get("goal_id") is None else str(payload["goal_id"]),
+            payload["id"],
+            payload["environment_id"],
+            payload.get("goal_id"),
             tuple(ValueCriterion.from_dict(item) for item in raw_criteria),
-            str(payload["source"]),
+            payload["source"],
         )
 
 
