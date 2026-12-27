@@ -84,9 +84,9 @@ class CurriculumInferenceTests(unittest.TestCase):
         )
         premise_labels = tuple(
             (
-                core.resolve_referent(premise.statement.subject).label,
+                premise.statement.subject.label,
                 premise.statement.predicate,
-                core.resolve_referent(premise.statement.object).label,
+                premise.statement.object.label,
             )
             for premise in derivation.premises
         )
