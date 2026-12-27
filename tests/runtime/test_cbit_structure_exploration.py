@@ -213,14 +213,14 @@ class CBitShapeExplorationTests(unittest.TestCase):
         second = parse_cbit_tuple("(ALICE READ BOOK)")
         a = self.interface.assert_cbit(first, source="fixture:first")[0]
         b = self.interface.assert_cbit(second, source="fixture:second")[0]
-        self.assertEqual(a.cbit.id, b.cbit.id)
+        self.assertEqual(a.id, b.id)
 
     def test_modifier_changes_proposition_identity(self) -> None:
         plain = parse_cbit_tuple("(ALICE READ BOOK)")
         past = parse_cbit_tuple("(ALICE READ BOOK MODIFIER=PAST)")
         a = self.interface.assert_cbit(plain, source="fixture:plain")[0]
         b = self.interface.assert_cbit(past, source="fixture:past")[0]
-        self.assertNotEqual(a.cbit.id, b.cbit.id)
+        self.assertNotEqual(a.id, b.id)
 
     def test_format_round_trip_preserves_named_fourth_role_and_modifier(self) -> None:
         value = parse_cbit_tuple(
@@ -306,7 +306,7 @@ class TypedArithmeticExplorationTests(unittest.TestCase):
             self.measurement("100", "CM"),
         )
         self.assertIs(result.relation, QuantityRelation.EQUAL)
-        self.assertEqual(result.right_value, Decimal("100"))
+        self.assertEqual(result.right_value, Decimal("1"))
 
     def test_quantity_comparison_returns_greater_after_unit_conversion(self) -> None:
         result = compare_quantities(
