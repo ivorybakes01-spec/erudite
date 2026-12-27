@@ -71,6 +71,7 @@ class WorldContextSnapshot:
     actions: tuple[WorldActionRecord, ...]
     attributions: tuple[ChangeAttribution, ...]
     omitted_observation_count: int
+    omitted_change_count: int
     focused_keys: tuple[str, ...]
 
 
@@ -91,6 +92,11 @@ class WorldContextEngine:
         self.world = world
         self._actions: dict[str, WorldActionRecord] = {}
         self._attributions: dict[str, ChangeAttribution] = {}
+        self._indexed_observation_count = 0
+        self._last_values: dict[str, tuple[str, str]] = {}
+        self._change_index: list[ContextChange] = []
+        self._total_changes = 0
+        self._max_indexed_changes = 1024
 
     def actions(self) -> tuple[WorldActionRecord, ...]:
         return tuple(self._actions.values())
@@ -219,18 +225,13 @@ class WorldContextEngine:
         observations = self.world.observations()
         recent = observations[-recent_limit:]
         recent_ids = {item.id for item in recent}
-        changes: list[ContextChange] = []
-        previous_by_key: dict[str, tuple[str, str]] = {}
+        self._refresh_change_index(observations)
         focus = set(focused_keys)
-        for observation in observations:
-            for key, value in observation.values:
-                previous = previous_by_key.get(key)
-                if previous is not None and previous[1] != value:
-                    if observation.id in recent_ids and (not focus or key in focus):
-                        changes.append(ContextChange(
-                            key, previous[1], value, previous[0], observation.id
-                        ))
-                previous_by_key[key] = (observation.id, value)
+        changes = [
+            item for item in self._change_index
+            if item.after_observation_id in recent_ids
+            and (not focus or item.key in focus)
+        ]
         relevant_actions = tuple(
             item for item in self._actions.values()
             if item.before_observation_id in recent_ids
@@ -249,8 +250,27 @@ class WorldContextEngine:
             relevant_actions,
             relevant_attributions,
             max(0, len(observations) - len(recent)),
+            max(0, self._total_changes - len(self._change_index)),
             tuple(sorted(focus)),
         )
+
+    def _refresh_change_index(
+        self, observations: tuple[WorldObservation, ...]
+    ) -> None:
+        """Index only newly appended observations; raw evidence stays in WorldModel."""
+        for observation in observations[self._indexed_observation_count:]:
+            for key, value in observation.values:
+                previous = self._last_values.get(key)
+                if previous is not None and previous[1] != value:
+                    self._change_index.append(ContextChange(
+                        key, previous[1], value, previous[0], observation.id
+                    ))
+                    self._total_changes += 1
+                self._last_values[key] = (observation.id, value)
+            self._indexed_observation_count += 1
+        if len(self._change_index) > self._max_indexed_changes:
+            excess = len(self._change_index) - self._max_indexed_changes
+            del self._change_index[:excess]
 
     def to_dict(self) -> dict[str, object]:
         return {
