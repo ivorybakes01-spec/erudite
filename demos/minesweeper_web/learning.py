@@ -271,6 +271,7 @@ class MinesweeperExperienceLearner:
             "recent_observation_ids": [
                 item.id for item in context.recent_observations
             ],
+            "recent_action_ids": [item.id for item in context.actions],
             "recent_actions": [
                 {
                     "id": item.id,
