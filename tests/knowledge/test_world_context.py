@@ -116,9 +116,16 @@ class WorldContextEngineTests(unittest.TestCase):
             {"door": "closed", "lamp": "on"}, source="environment"
         )
         self.context.complete_action(action.id, second.id)
+        attribution = self.context.propose_attribution(
+            "lamp", self.first.id, second.id, AttributionKind.SELF,
+            explanation="The recorded toggle and observed lamp change support this proposal.",
+            evidence_observation_ids=(self.first.id, second.id),
+            action_ids=(action.id,),
+        )
         restored = WorldContextEngine.from_dict(self.world, self.context.to_dict())
 
         self.assertEqual(restored.actions(), self.context.actions())
+        self.assertEqual(restored.attributions(), (attribution,))
         self.assertEqual(restored.build().actions, self.context.build().actions)
 
     def test_context_rejects_a_world_from_another_environment(self):
