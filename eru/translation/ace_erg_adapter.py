@@ -254,6 +254,61 @@ def _variable_features(mrs: Any, variable: str, owner: dict[str, str],
     return features
 
 
+def _mrs_scope_relationships(
+    mrs: Any,
+    rels: list[Any],
+    predicate_ids: Mapping[int, str],
+    *,
+    clause_id: str,
+    provenance: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Normalize explicitly grounded MRS qeq constraints into ELR links.
+
+    A top-handle constraint is represented as a clause-to-predicate scope link
+    only when the low handle identifies an EP label. Other handle constraints
+    remain in the raw analyzer extension; no ungrounded endpoint is invented.
+    """
+    labels: dict[str, list[str]] = {}
+    for ep in rels:
+        args = getattr(ep, "args", {}) or {}
+        label = getattr(ep, "label", None) or args.get("LBL")
+        if label is not None:
+            labels.setdefault(str(label), []).append(predicate_ids[id(ep)])
+
+    top = getattr(mrs, "top", None)
+    if top is None:
+        return []
+    relationships: list[dict[str, Any]] = []
+    for index, constraint in enumerate(getattr(mrs, "hcons", ()) or (), start=1):
+        relation = getattr(constraint, "relation", None)
+        hi = getattr(constraint, "hi", None)
+        lo = getattr(constraint, "lo", None)
+        if str(relation).lower() != "qeq" or str(hi) != str(top) or lo is None:
+            continue
+        targets = labels.get(str(lo), [])
+        if len(targets) != 1:
+            continue
+        relationships.append({
+            "relationship_id": f"{clause_id}.SCOPE{index}",
+            "type": _typed("SCOPE_QEQ", "ELR_LINGUISTIC"),
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "CLAUSE", "object_id": clause_id},
+                "target": {"object_type": "PREDICATE", "object_id": targets[0]},
+            },
+            "evidence": [{"analyzer_reference": f"{top} qeq {lo}"}],
+            "extraction_status": "IDENTIFIED",
+            "provenance": provenance,
+            "scope_constraint": {
+                "relation": "qeq",
+                "high_handle": str(hi),
+                "low_handle": str(lo),
+                "interpretation": "HANDLE_SCOPE_CONSTRAINT_ONLY",
+            },
+        })
+    return relationships
+
+
 def adapt_mrs_alternatives(
     *,
     sentence_id: str,
@@ -493,12 +548,15 @@ def adapt_mrs_alternatives(
             "ellipsis": [],
             "analysis_status": "COMPLETE" if predicates else "PARTIAL",
         }
+        scope_relationships = _mrs_scope_relationships(
+            mrs, rels, predicate_ids, clause_id=clause_id, provenance=provenance
+        )
         interpretation = {
             "interpretation_id": interpretation_id,
             "clauses": [clause] if predicates else [],
             "lexical_items": lexical_items,
             "entity_mentions": entity_mentions,
-            "relationships": [],
+            "relationships": scope_relationships,
             "fragments": [],
             "features": [],
             "analysis_status": "COMPLETE" if predicates else "PARTIAL",
