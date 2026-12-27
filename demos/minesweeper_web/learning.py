@@ -16,6 +16,7 @@ from eru.knowledge.core.observation_hypothesis_generator import (
     ObservationHypothesisGenerator,
 )
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
+from eru.knowledge.core.world_context import WorldContextSnapshot
 from eru.knowledge.core.teaching_interface import (
     GuidanceKind, GuidanceReviewStatus, TeachingInterface,
 )
@@ -263,7 +264,7 @@ class MinesweeperExperienceLearner:
         self._generation_cache = None
 
     @staticmethod
-    def _context_evidence(context) -> dict[str, object]:
+    def _context_evidence(context: WorldContextSnapshot) -> dict[str, object]:
         """Summarize supplied provenance; do not infer causes from chronology."""
         return {
             "environment_id": context.environment_id,
@@ -289,7 +290,7 @@ class MinesweeperExperienceLearner:
         legal_actions: tuple[str, ...],
         rng: random.Random,
         *,
-        context=None,
+        context: WorldContextSnapshot | None = None,
     ) -> tuple[str | None, dict[str, object]]:
         """Choose from learned experience and retain the supplied context evidence."""
         action, decision = self._choose_action_from_experience(
