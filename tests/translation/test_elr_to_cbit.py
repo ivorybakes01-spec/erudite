@@ -240,7 +240,7 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         self.assertEqual(result.status, "COMPLETE")
         self.assertEqual(len(result.cbit_inputs), 2)
         self.assertEqual(result.relationships, ())
-        self.assertEqual(result.event_predicate_ids, ("p-event", "p-open"))
+        self.assertEqual(result.event_predicate_ids, ("p-chase", "p-open"))
 
 
     def _two_event_interpretation(self):
