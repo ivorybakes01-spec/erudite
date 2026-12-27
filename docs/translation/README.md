@@ -38,3 +38,12 @@ The ACE/ERG adapter now retains MRS top/index handles, all handle constraints, a
 The adapter also distinguishes a pronoun mention from a resolved referent: the mention is preserved, but its discourse reference remains `UNRESOLVED` unless a separate resolution source is supplied. Quantifier EPs such as `pronoun_q` are not misclassified as entity mentions.
 
 Semantic argument roles are assigned only through explicit lexical-frame mappings. The initial reviewed ACE/ERG mappings are limited to `_chase_v_1` and `_give_v_1`; other ARG positions remain namespaced analyzer positions. Callers may supply additional exact-predicate mappings after review. This is not a general ARG1/ARG2 subject/object rule.
+
+
+## ELR-to-CBit formatting
+
+`eru.translation.elr_to_cbit.format_interpretation()` is the parser-independent formatter boundary. It consumes one normalized ELR interpretation and returns either one validated `CBitInput` or a `NEEDS_REVIEW` report. It never chooses among alternative interpretations.
+
+The formatter requires exactly one complete clause and one explicitly classified event predicate. Subject/object roles must already be normalized to the `ELR_CORE` namespace; it never treats `ARG1` or `ARG2` as universal semantic roles. It supports at most one predicate-dependent argument plus the current CBitInput modifier, frequency, and prevalence fields. It rejects unresolved entity references, unsupported predicates, questions, unrepresented aspect/modality, multiple event frames, and other content that would otherwise be lost.
+
+A successful result is a draft `CBitInput`, not a proposition, evidence record, derivation, assessment, or knowledge-status change. Application code remains responsible for deciding whether a user's utterance should be recorded as testimony and for passing the payload through the Reasoning workspace's own policies. The original ELR remains the loss-preserving linguistic record in every case.
