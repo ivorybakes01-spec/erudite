@@ -649,3 +649,12 @@ These are linguistic-structure records only. They do not assert that either even
 ### Current adapter preservation guarantees
 
 The ACE/ERG adapter stores native MRS scope handles, handle constraints, and predication labels/arguments in the namespaced `analyzer_extensions.ACE_ERG_MRS` field. Raw analyzer data remains available even when a narrowly reviewed subset is also normalized: grounded top-level qeq constraints become limited scope links, and explicitly encoded conditional, causal, temporal, and embedded-event structures become ELR relationships only when their endpoints resolve unambiguously. These normalized links do not replace or erase the native MRS representation. Pronoun mentions remain unresolved unless a separate resolution source is supplied. Semantic argument roles are emitted only for explicitly reviewed lexical-frame mappings; unreviewed analyzer argument positions remain namespaced analyzer data.
+
+
+### Decision 45 — Declare analysis coverage separately from linguistic absence
+
+An ELR interpretation may include an optional `analysis_coverage[]` inventory. Each record names a coverage dimension, a status (`AVAILABLE`, `PARTIAL`, or `NOT_PROVIDED`), and a reason. These records describe the capabilities and limitations of the analysis path that produced the interpretation; they do not describe whether a grammatical feature or relationship is present in the source text.
+
+A missing coverage record must never be interpreted as proof that a dimension is absent, unsupported, or available. `NOT_PROVIDED` means the producing analysis path explicitly declares that it did not supply that dimension. `PARTIAL` means only a documented subset is supplied. Raw analyzer material may remain preserved in namespaced extensions even when normalized coverage is partial.
+
+The formatter's accounting report must inventory these declarations and distinguish them from extracted ELR records. This allows Eru to report both what the analyzer found and what its current analysis path could not provide without inventing negative linguistic facts.
