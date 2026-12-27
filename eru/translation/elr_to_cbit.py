@@ -187,6 +187,41 @@ def _event_modifier(
     return modifier, issues
 
 
+def format_sentence(
+    sentence: Mapping[str, Any],
+) -> tuple[InterpretationFormatting, ...]:
+    """Format every supplied interpretation independently, without ranking or selection."""
+    sentence_id = str(sentence.get("sentence_id", ""))
+    interpretations = sentence.get("interpretations")
+    if not isinstance(interpretations, list) or not interpretations:
+        issue_value = _issue(
+            "NO_INTERPRETATIONS",
+            "The sentence has no analyzer interpretations to format.",
+            sentence_id,
+        )
+        status = "FAILED" if sentence.get("analysis_status") == "FAILED" else "NEEDS_REVIEW"
+        return (
+            InterpretationFormatting(
+                f"{sentence_id}.NO_INTERPRETATION",
+                status,
+                (),
+                (issue_value,),
+            ),
+        )
+    results = []
+    for interpretation in interpretations:
+        if not isinstance(interpretation, Mapping):
+            results.append(InterpretationFormatting(
+                sentence_id,
+                "NEEDS_REVIEW",
+                (),
+                (_issue("INTERPRETATION_TYPE", "ELR interpretation must be an object.", sentence_id),),
+            ))
+        else:
+            results.append(format_interpretation(interpretation))
+    return tuple(results)
+
+
 def format_interpretation(
     interpretation: Mapping[str, Any],
 ) -> InterpretationFormatting:
@@ -444,4 +479,5 @@ __all__ = [
     "FormattingIssue",
     "InterpretationFormatting",
     "format_interpretation",
+    "format_sentence",
 ]
