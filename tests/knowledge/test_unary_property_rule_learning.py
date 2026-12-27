@@ -194,6 +194,7 @@ class UnaryPropertyRuleLearningTests(unittest.TestCase):
             self.interface.propose_unary_property_rule(pattern, report)
 
         # A caller cannot remove an observed mismatch by editing a report object.
+        self.setUp()
         clean_pattern = self._discovered_pattern()
         valid_a = self._sample("forged-validation-a")
         valid_b = self._sample("forged-validation-b")
