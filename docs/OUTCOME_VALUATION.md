@@ -56,6 +56,28 @@ The overall valence remains `MIXED` when there are both favorable and
 unfavorable dimensions, even if their weighted score has one sign. This
 prevents a net score from concealing an important trade-off.
 
+## Prediction error
+
+The engine can value both predicted and observed assessments under the same
+policy, then compare them with
+`compare_prediction_to_observation(predicted, observed, policy)`.
+
+Each criterion receives a signed prediction error:
+
+- **Positive surprise:** the observed outcome valued better than predicted.
+- **Negative surprise:** the observed outcome valued worse than predicted.
+- **Match:** predicted and observed value contributions agree.
+- **Mixed:** the observed assessment itself is mixed, or different criteria
+  produce positive and negative surprises.
+- **Unknown:** one side lacks a usable value assessment.
+
+The aggregate error is partial when some criteria are unknown or mixed.
+Coverage makes that limitation explicit. This is a symbolic analogue of a
+reward-prediction-error signal, not a simulation of dopamine. It does not
+automatically update the policy, change a preference, or reinforce an action.
+It only records the difference implied by the supplied estimates and observed
+evidence.
+
 ## What this provides—and what it does not
 
 This is a computational value-feedback signal. It is not a biological
