@@ -98,10 +98,11 @@ class RelationshipPatternValidator:
         """
         if not isinstance(pattern, RelationshipPattern):
             raise TypeError("pattern must be a RelationshipPattern")
+        discovery_subjects = set(pattern.discovery_subject_ids)
         validation_subject_ids = tuple(
             concept.id
             for concept in self.core.concepts()
-            if concept.id not in set(pattern.discovery_subject_ids)
+            if concept.id not in discovery_subjects
         )
         return self.validate(pattern, validation_subject_ids)
 
