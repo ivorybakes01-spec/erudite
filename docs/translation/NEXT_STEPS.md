@@ -31,18 +31,18 @@ Future language analyzers should feed the same ELR. The formatter consumes norma
 
 Implemented on this branch:
 
-- ELR 0.3.0 document wrapper, schema, examples, source-span validation, and document-block hierarchy validation.
+- ELR 0.4.0 document wrapper, schema, examples, source-span validation, and document-block hierarchy validation.
 - ACE/ERG-to-ELR adapter preserving supplied interpretations, predications, arguments, variable features, source spans, and parser provenance.
-- Raw MRS top/index, handle constraints, labels, and native arguments remain in a namespaced analyzer extension. Grounded top-level qeq constraints are additionally normalized into explicitly limited ELR_LINGUISTIC:SCOPE_QEQ relationships. Explicit conditional, causal, temporal, and embedded-event links are normalized into directed ELR relationships only when both event endpoints resolve unambiguously; otherwise a review diagnostic is emitted and the raw MRS remains available.
-- Pronoun mentions remain unresolved unless a separate resolution source is supplied. Entity mentions retain their source predicate link and lexical surface/normalized form.
+- Raw MRS top/index, handle constraints, labels, and native arguments remain in a namespaced analyzer extension. Grounded top-level and quantifier RSTR/BODY qeq constraints are additionally normalized as explicitly underspecified ELR_LINGUISTIC:SCOPE_QEQ relationships; quantifier-variable bindings are recorded without choosing a scope reading. Explicit conditional, causal, temporal, and embedded-event links are normalized into directed ELR relationships only when both event endpoints resolve unambiguously; otherwise a review diagnostic is emitted and the raw MRS remains available.
+- Pronoun mentions remain unresolved unless a separate resolution source is supplied. Direct interrogative force is represented explicitly; WH-quantifier candidates are preserved without guessing which event they modify. Grounded negation and a reviewed set of modal-operator scope links are retained as typed ELR structures and rejected by the current CBit formatter. Entity mentions retain their source predicate link and lexical surface/normalized form.
 - Explicit lexical-frame argument-role mappings currently cover `_chase_v_1` and `_give_v_1`. Other ERG argument positions remain analyzer-specific and cannot be treated as universal semantic roles.
 - A parser-independent ELR formatter that returns one `CBitInput` draft per supported event frame and separate typed records for explicitly grounded conditional, causal, temporal, and embedded-event links. It preserves competing interpretations independently, rejects unsupported relationship structures atomically, and creates no evidence or knowledge-status changes.
 
 Still incomplete:
 
-- Broader MRS scope normalization beyond grounded top-level qeq constraints, including full quantifier-scope interpretation.
+- Complete quantifier-scope interpretation and resolution among the readings licensed by MRS underspecification.
 - [x] Multi-clause formatting for independently representable event frames and explicitly supported predicate-to-predicate relationships across clauses. The formatter preserves the source clause ID for every CBit draft and never infers links from order or proximity.
-- [ ] Broader MRS scope/quantifier interpretation. Clause-to-clause endpoint relationships and multi-part relationship groups remain unsupported; full support for negation, questions, aspect, modality, voice, and disjunction also remains incomplete.
+- [ ] Full scope-tree resolution and interpretation remain unsupported. Clause-to-clause endpoint relationships and multi-part relationship groups remain unsupported; direct question subtype resolution, embedded-question/WH-event linking, semantic mapping of negation and modality into Reasoning, voice, and disjunction remain incomplete. Aspect is preserved, but positive progressive/perfect forms remain unrepresentable in the current CBitInput contract.
 - [x] A document-level ACE/ERG pipeline and 'python -m eru.translation' command-line entry point, integrating segmentation, all returned ACE alternatives, ELR validation, document formatting, and JSON reporting. The legacy direct-MRS prototype remains separate for compatibility.
 - [ ] Wikipedia page retrieval/markup extraction and preservation of headings, lists, tables, references, and other article blocks.
 - [ ] Run the expanded translation test suite against the current local checkout after pulling this batch.
