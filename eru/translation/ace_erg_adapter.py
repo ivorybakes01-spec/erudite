@@ -750,8 +750,8 @@ def adapt_mrs_alternatives(
             ),
             "provenance": provenance,
             # Raw ERG handles/labels remain available in the analyzer extension.
-            # Only grounded top-level qeq constraints are normalized above, and
-            # they retain explicit HANDLE_SCOPE_CONSTRAINT_ONLY semantics.
+            # Only explicitly grounded scope constraints and reviewed event links
+            # are normalized separately, with their limited semantics documented.
             "analyzer_extensions": _mrs_extension(mrs, rels, predicate_ids),
         }
         if not predicates:
