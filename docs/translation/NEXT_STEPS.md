@@ -31,7 +31,7 @@ Future language analyzers should feed the same ELR. The formatter consumes norma
 
 Implemented on this branch:
 
-- ELR 0.2.0 document wrapper, schema, examples, source-span validation, and document-block hierarchy validation.
+- ELR 0.3.0 document wrapper, schema, examples, source-span validation, and document-block hierarchy validation.
 - ACE/ERG-to-ELR adapter preserving supplied interpretations, predications, arguments, variable features, source spans, and parser provenance.
 - Raw MRS top/index, handle constraints, labels, and native arguments remain in a namespaced analyzer extension. Grounded top-level qeq constraints are additionally normalized into explicitly limited ELR_LINGUISTIC:SCOPE_QEQ relationships. Explicit conditional, causal, temporal, and embedded-event links are normalized into directed ELR relationships only when both event endpoints resolve unambiguously; otherwise a review diagnostic is emitted and the raw MRS remains available.
 - Pronoun mentions remain unresolved unless a separate resolution source is supplied. Entity mentions retain their source predicate link and lexical surface/normalized form.
