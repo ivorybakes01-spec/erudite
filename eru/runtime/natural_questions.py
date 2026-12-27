@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 from eru.dev.interface import DeveloperInterface, PropositionRecord
@@ -68,6 +69,12 @@ _LOCATION_PREDICATES = ("AT_LOCATION", "LOCATED_IN", "LIVE_IN", "LIVES_IN")
 _CAUSE_PREDICATES = ("CAUSES", "CAUSE", "ENABLES")
 
 
+_CONTEXT_UNSET = object()
+_ACTIVE_QUERY_CONTEXT: ContextVar[object] = ContextVar(
+    "eru_natural_question_context", default=_CONTEXT_UNSET
+)
+
+
 @dataclass(frozen=True)
 class NaturalQuestionAnswer:
     """A parsed question result, with evidence kept as inspectable records."""
@@ -81,8 +88,28 @@ class NaturalQuestionAnswer:
 def answer_natural_question(
     interface: DeveloperInterface,
     text: str,
+    *,
+    context: str | None | object = _CONTEXT_UNSET,
 ) -> NaturalQuestionAnswer | None:
-    """Answer a bounded set of English questions from recorded CBITs.
+    """Answer a bounded English question, optionally within one exact context.
+
+    An omitted context preserves legacy unscoped-only lookup. Explicit None
+    selects unscoped propositions; a string selects only that context.
+    """
+    if context is _CONTEXT_UNSET:
+        return _answer_natural_question_impl(interface, text)
+    token = _ACTIVE_QUERY_CONTEXT.set(context)
+    try:
+        return _answer_natural_question_impl(interface, text)
+    finally:
+        _ACTIVE_QUERY_CONTEXT.reset(token)
+
+
+def _answer_natural_question_impl(
+    interface: DeveloperInterface,
+    text: str,
+) -> NaturalQuestionAnswer | None:
+    """Implementation; nested question evaluation inherits active context."
 
     Return ``None`` for non-question input so the caller can continue handling
     tuple assertions. Unsupported questions are returned explicitly and are
@@ -1109,7 +1136,11 @@ def _find_matches(
     records: list[PropositionRecord] = []
     for cbit in core.cbits():
         proposition = cbit.proposition
-        if proposition.context is not None:
+        active_context = _ACTIVE_QUERY_CONTEXT.get()
+        if active_context is _CONTEXT_UNSET:
+            if proposition.context is not None:
+                continue
+        elif proposition.context != active_context:
             continue
         arguments = {
             argument.role: argument.referent
