@@ -450,7 +450,7 @@ class ACEERGAdapterTests(unittest.TestCase):
         sentence, _ = adapt_mrs_alternatives(
             sentence_id="s-cause",
             source_text="The dog chased the cat because Alice gave a book.",
-            sentence_span=SourceSpan(0, 50),
+            sentence_span=SourceSpan(0, 49),
             alternatives=[mrs],
         )
         result = format_sentence(sentence)[0]
