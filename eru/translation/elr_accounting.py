@@ -451,6 +451,31 @@ def build_document_accounting(
             "issue_codes": (),
         })
 
+    def add_source_spans(path: str, record: Mapping[str, Any]) -> None:
+        span = record.get("source_span")
+        if isinstance(span, Mapping):
+            add(path + ".source_span", "SOURCE_SPAN", span, "PRESERVED_IN_ELR", "The original source alignment remains available in ELR.")
+        spans = record.get("source_spans")
+        if isinstance(spans, list):
+            for span_index, item in enumerate(spans):
+                if isinstance(item, Mapping):
+                    add(f"{path}.source_spans[{span_index}]", "SOURCE_SPAN", item, "PRESERVED_IN_ELR", "The original source alignment remains available in ELR.")
+
+    def add_relationship_children(path: str, record: Mapping[str, Any]) -> None:
+        relation_type = record.get("type")
+        if isinstance(relation_type, Mapping):
+            add(path + ".type", "TYPED_VALUE", relation_type, "PRESERVED_IN_ELR", "The typed relationship label remains in ELR.")
+        for endpoint_name, endpoint in (record.get("endpoints") or {}).items() if isinstance(record.get("endpoints"), Mapping) else ():
+            if isinstance(endpoint, Mapping):
+                add(path + f".endpoints.{endpoint_name}", "OBJECT_REFERENCE", endpoint, "PRESERVED_IN_ELR", "The relationship endpoint remains in ELR.")
+        for field, kind in (("evidence", "EVIDENCE"), ("provenance", "PROVENANCE"), ("members", "OBJECT_REFERENCE")):
+            values = record.get(field)
+            if isinstance(values, list):
+                for child_index, child in enumerate(values):
+                    if isinstance(child, Mapping):
+                        add(f"{path}.{field}[{child_index}]", kind, child, "PRESERVED_IN_ELR", "Relationship supporting structure remains in ELR.")
+                        add_source_spans(f"{path}.{field}[{child_index}]", child)
+
     source = document.get("source")
     if isinstance(source, Mapping):
         add("$.source", "SOURCE", source, "PRESERVED_IN_ELR", "Original document text and language metadata remain in ELR.")
@@ -472,6 +497,14 @@ def build_document_accounting(
                 continue
             path = f"$.{key}[{index}]"
             add(path, kind, record, "PRESERVED_IN_ELR", "This document-level record remains available in ELR and is not merged into CBit drafts.")
+            add_source_spans(path, record)
+            if key == "sentences":
+                sentence_diagnostics = record.get("diagnostics")
+                if isinstance(sentence_diagnostics, list):
+                    for diagnostic_index, diagnostic in enumerate(sentence_diagnostics):
+                        if isinstance(diagnostic, Mapping):
+                            add(f"{path}.diagnostics[{diagnostic_index}]", "DIAGNOSTIC", diagnostic, "PRESERVED_IN_ELR", "Sentence diagnostics remain available in ELR.")
+                            add_source_spans(f"{path}.diagnostics[{diagnostic_index}]", diagnostic)
             if key == "analyzer_metadata":
                 raw_attempt_ref = record.get("raw_analysis_reference")
                 if isinstance(raw_attempt_ref, Mapping):
@@ -480,7 +513,12 @@ def build_document_accounting(
                 if isinstance(attempt_diagnostics, list):
                     for diagnostic_index, diagnostic in enumerate(attempt_diagnostics):
                         if isinstance(diagnostic, Mapping):
-                            add(f"{path}.diagnostics[{diagnostic_index}]", "DIAGNOSTIC", diagnostic, "PRESERVED_IN_ELR", "Analyzer diagnostics remain available in ELR.")
+                            diagnostic_path = f"{path}.diagnostics[{diagnostic_index}]"
+                            add(diagnostic_path, "DIAGNOSTIC", diagnostic, "PRESERVED_IN_ELR", "Analyzer diagnostics remain available in ELR.")
+                            add_source_spans(diagnostic_path, diagnostic)
+                input_context = record.get("input_context")
+                if isinstance(input_context, Mapping):
+                    add(path + ".input_context", "ANALYZER_INPUT_CONTEXT", input_context, "PRESERVED_IN_ELR", "The analyzer's supplied context boundary remains available in ELR.")
     for index, relation in enumerate(relationships):
         kind = "RELATIONSHIP_GROUP" if isinstance(relation, Mapping) and "relationship_group_id" in relation else "DOCUMENT_RELATIONSHIP"
         if not isinstance(relation, Mapping):
@@ -493,12 +531,14 @@ def build_document_accounting(
                 "issue_codes": ("DOCUMENT_RELATIONSHIP_TYPE",),
             })
         else:
+            relation_path = f"$.document_relationships[{index}]"
             entries.append({
-                "path": f"$.document_relationships[{index}]",
+                "path": relation_path,
                 "element_type": kind,
                 "object_id": _object_id(relation),
                 "disposition": "UNSUPPORTED",
                 "reason": "Cross-sentence relationships remain in ELR but are not yet emitted as formatted CBit handoff relationships.",
                 "issue_codes": ("UNSUPPORTED_DOCUMENT_RELATIONSHIP",),
             })
+            add_relationship_children(relation_path, relation)
     return tuple(entries)
