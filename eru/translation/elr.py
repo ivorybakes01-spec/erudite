@@ -12,7 +12,7 @@ import json
 from typing import Any, Mapping
 
 
-ELR_SCHEMA_VERSION = "0.2.0"
+ELR_SCHEMA_VERSION = "0.3.0"
 SPAN_COORDINATE_SYSTEM = "UNICODE_CODE_POINTS"
 
 
