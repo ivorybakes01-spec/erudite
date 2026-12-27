@@ -513,5 +513,48 @@ class OutcomeValuationTests(unittest.TestCase):
             )
 
 
+    def test_prediction_match_with_unknown_criteria_is_not_reported_as_complete_match(self):
+        predicted = ActionEvaluation(
+            "inspect", "toy",
+            (
+                self._assessment(
+                    EvaluationDimension.GOAL_PROGRESS,
+                    AssessmentDirection.INCREASE,
+                    basis=AssessmentBasis.PREDICTED,
+                    evidence=("hypothesis:progress",),
+                ),
+            ),
+            goal_id="finish-task",
+        )
+        observed = ActionEvaluation(
+            "inspect", "toy",
+            (
+                self._assessment(
+                    EvaluationDimension.GOAL_PROGRESS,
+                    AssessmentDirection.INCREASE,
+                    evidence=("observation:progress",),
+                ),
+            ),
+            goal_id="finish-task",
+        )
+        policy = self._policy((
+            self._criterion(
+                "progress", EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+            ),
+            self._criterion(
+                "risk", EvaluationDimension.RISK,
+                AssessmentDirection.DECREASE,
+            ),
+        ))
+        error = OutcomeValuationEngine().compare_prediction_to_observation(
+            predicted, observed, policy
+        )
+        self.assertEqual(error.status, ValuationPredictionStatus.UNKNOWN)
+        self.assertAlmostEqual(error.total_error, 0.0)
+        self.assertEqual(error.coverage, 0.5)
+        self.assertFalse(error.complete)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
