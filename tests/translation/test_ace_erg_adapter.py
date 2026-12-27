@@ -26,6 +26,8 @@ class FakeMRS:
         ]
         self.variables = {"e1": {"TENSE": tense, "PROG": "+"}}
         self.hcons = []
+        self.top = "h0"
+        self.index = "e1"
 
 
 class ACEERGAdapterTests(unittest.TestCase):
@@ -88,6 +90,73 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(sentence["interpretations"], [])
         self.assertEqual(metadata, [])
         self.assertEqual(sentence["diagnostics"][0]["code"], "NO_ANALYZER_ALTERNATIVES")
+
+
+    def test_preserves_mrs_scope_constraints_and_native_predication_identity(self):
+        mrs = FakeMRS()
+        mrs.rels[0].label = "h1"
+        mrs.hcons = [FakeHCons("h0", "qeq", "h1")]
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s1",
+            source_text="The dog chase cat.",
+            sentence_span=SourceSpan(0, 18),
+            alternatives=[mrs],
+        )
+        extension = sentence["interpretations"][0]["analyzer_extensions"]["ACE_ERG_MRS"]
+        self.assertEqual(extension["top_handle"], "h0")
+        self.assertEqual(extension["index_variable"], "e1")
+        self.assertEqual(
+            extension["handle_constraints"],
+            [{"hi": "h0", "relation": "qeq", "lo": "h1"}],
+        )
+        self.assertEqual(extension["predications"][0]["label"], "h1")
+        self.assertEqual(extension["predications"][0]["native_arguments"]["ARG0"], "e1")
+
+    def test_pronouns_remain_unresolved_and_quantifier_is_not_a_mention(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_see_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Alice"}),
+            FakeEP("pron", {"ARG0": "x2"}),
+            FakeEP("pronoun_q", {"ARG0": "x2"}),
+        ]
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s1",
+            source_text="Alice saw her.",
+            sentence_span=SourceSpan(0, 14),
+            alternatives=[mrs],
+        )
+        interpretation = sentence["interpretations"][0]
+        self.assertEqual(len(interpretation["entity_mentions"]), 2)
+        pronoun = next(
+            item for item in interpretation["entity_mentions"]
+            if item["mention_type"]["name"] == "PRONOUN"
+        )
+        self.assertEqual(pronoun["reference_status"], "UNRESOLVED")
+        self.assertNotIn("entity_reference_id", pronoun)
+        event = interpretation["clauses"][0]["predicates"][0]
+        pronoun_argument = next(
+            item for item in event["arguments"]
+            if item["value"].get("kind") == "ENTITY_MENTION"
+            and item["value"]["mention_id"] == pronoun["mention_id"]
+        )
+        self.assertEqual(pronoun_argument["resolution_status"], "RESOLVED")
+
+    def test_normalizes_erg_lexical_identity_without_losing_native_form(self):
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s1",
+            source_text="The dog chase cat.",
+            sentence_span=SourceSpan(0, 18),
+            alternatives=[FakeMRS()],
+        )
+        interpretation = sentence["interpretations"][0]
+        event = interpretation["clauses"][0]["predicates"][0]
+        self.assertEqual(event["lemma"], "chase")
+        self.assertEqual(event["surface_form"], "_chase_v_1")
+        self.assertEqual(event["analyzer_lexical_identity"], "_chase_v_1")
+        noun = next(item for item in interpretation["entity_mentions"]
+                    if item["surface_form"] == "_dog_n_1")
+        self.assertEqual(noun["normalized_form"], None)
 
     def test_empty_mrs_is_partial_not_complete(self):
         empty = type("EmptyMRS", (), {"rels": [], "variables": {}, "hcons": []})()
