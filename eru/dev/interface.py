@@ -963,6 +963,15 @@ class DeveloperInterface:
             raise ValueError("validation report discovery boundary does not match pattern")
         if validation.discovery_evidence_ids != pattern.discovery_evidence_ids:
             raise ValueError("validation report discovery evidence does not match pattern")
+        independently_recomputed = RelationshipPatternValidator(
+            self.workspace.reasoner.core,
+            self.workspace.hypotheses,
+        ).validate(
+            pattern,
+            tuple(item.subject_id for item in validation.cases),
+        )
+        if independently_recomputed != validation:
+            raise ValueError("validation report does not match current held-out evidence")
         if pattern.independent_challenge_count:
             raise ValueError("unary rule candidate has discovery-set counterexamples")
         if validation.mismatch_count:
