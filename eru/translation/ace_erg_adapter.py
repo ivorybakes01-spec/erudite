@@ -87,6 +87,54 @@ def _is_quantifier_or_grammatical(predicate: str) -> bool:
     )
 
 
+def _erg_part_of_speech(predicate: str) -> str | None:
+    """Return a coarse lexical POS label from ERG morphology, when present."""
+    value = str(predicate).strip().strip('"')
+    unknown = re.fullmatch(
+        r"_?([^/]+)/((?:NN|VB|JJ|RB)[A-Z]*)_u_unknown",
+        value,
+        flags=re.IGNORECASE,
+    )
+    if unknown:
+        tag = unknown.group(2).upper()
+        return {
+            "NN": "NOUN",
+            "VB": "VERB",
+            "JJ": "ADJECTIVE",
+            "RB": "ADVERB",
+        }.get(tag[:2])
+    parts = value.lstrip("_").removesuffix("_rel").split("_")
+    pos = next(
+        (part.lower() for part in parts
+         if part.lower() in {"n", "v", "a", "r", "p", "q", "x"}),
+        None,
+    )
+    return {
+        "n": "NOUN",
+        "v": "VERB",
+        "a": "ADJECTIVE",
+        "r": "ADVERB",
+        "p": "PREPOSITION",
+        "q": "GRAMMATICAL",
+        "x": "LOGICAL",
+    }.get(pos)
+
+
+def _is_grammatical_predicate(predicate: str) -> bool:
+    low = predicate.lower()
+    return _is_quantifier_or_grammatical(low) or low in {"neg", "_neg_a_1"}
+
+
+def _predicate_analysis_category(predicate: str, arg0: Any) -> str:
+    if _is_entity_mention_predicate(predicate, arg0):
+        return "ENTITY_ANCHOR"
+    if _is_grammatical_predicate(predicate):
+        return "GRAMMATICAL"
+    if _erg_part_of_speech(predicate) == "VERB":
+        return "EVENT"
+    return "OTHER"
+
+
 def _is_entity_mention_predicate(predicate: str, arg0: Any) -> bool:
     if not isinstance(arg0, str) or not arg0.startswith("x"):
         return False
@@ -301,7 +349,9 @@ def adapt_mrs_alternatives(
                 "surface_form": pred,
                 "lemma": _normalized_erg_lemma(pred),
                 "source_spans": [dict(span)],
-                "part_of_speech": _typed("ANALYZER_PREDICATE"),
+                "part_of_speech": _typed(
+                    _erg_part_of_speech(pred) or "ANALYZER_PREDICATE"
+                ),
                 "analyzer_lexical_identity": pred,
                 "extraction_status": "IDENTIFIED",
                 "provenance": provenance,
@@ -313,13 +363,22 @@ def adapt_mrs_alternatives(
             if is_entity:
                 mention_id = f"{interpretation_id}.E{position}"
                 mention_by_variable.setdefault(arg0, []).append(mention_id)
-                surface = str(args.get("CARG") or pred)
                 is_pronoun = "pron" in low
+                carg = args.get("CARG")
+                normalized = str(carg) if carg is not None else (
+                    None if is_pronoun else _normalized_erg_lemma(pred)
+                )
+                if carg is not None:
+                    surface = str(carg)
+                elif span_precision == "TOKEN_ALIGNED":
+                    surface = source_text[span["start"]:span["end"]]
+                else:
+                    surface = normalized or pred
                 mention = {
                     "mention_id": mention_id,
                     "source_predicate_id": predicate_ids[id(ep)],
                     "surface_form": surface,
-                    "normalized_form": str(args.get("CARG")) if args.get("CARG") is not None else None,
+                    "normalized_form": normalized,
                     "source_spans": [dict(span)],
                     "reference_status": "UNRESOLVED" if is_pronoun else "RESOLVED",
                     "mention_type": _typed("PRONOUN" if is_pronoun else "LEXICAL_ENTITY"),
@@ -411,6 +470,7 @@ def adapt_mrs_alternatives(
                     "component_role": _typed("LEXICAL_HEAD"),
                 }],
                 "analyzer_lexical_identity": pred,
+                "analysis_category": _predicate_analysis_category(pred, arg0),
                 "arguments": arg_records,
                 "features": features,
                 "extraction_status": "IDENTIFIED",
