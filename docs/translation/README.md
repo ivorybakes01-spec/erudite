@@ -42,7 +42,7 @@ Semantic argument roles are assigned only through explicit lexical-frame mapping
 
 ## ELR-to-CBit formatting
 
-`eru.translation.elr_to_cbit.format_interpretation()` is the parser-independent formatter boundary. It consumes one normalized ELR interpretation and returns either one validated `CBitInput` or a `NEEDS_REVIEW` report. It never chooses among alternative interpretations.
+`eru.translation.elr_to_cbit.format_interpretation()` is the parser-independent formatter boundary. It consumes one normalized ELR interpretation and returns either one validated `CBitInput` or a `NEEDS_REVIEW` report. It never chooses among alternative interpretations. The companion `format_sentence()` returns one independent result for every analyzer interpretation, preserving competing parses without ranking them.
 
 The formatter requires exactly one complete clause and one explicitly classified event predicate. Subject/object roles must already be normalized to the `ELR_CORE` namespace; it never treats `ARG1` or `ARG2` as universal semantic roles. It supports at most one predicate-dependent argument plus the current CBitInput modifier, frequency, and prevalence fields. It rejects unresolved entity references, unsupported predicates, questions, unrepresented aspect/modality, multiple event frames, and other content that would otherwise be lost.
 
