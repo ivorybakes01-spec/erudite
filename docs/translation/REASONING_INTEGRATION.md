@@ -94,13 +94,13 @@ A later application layer may decide how a user's explicitly supplied statement 
 
 These are findings from comparing the current Reasoning branch with the Translator branch; they are not instructions to alter Reasoning from the Translator branch.
 
-1. **No completed ELR-to-SemanticCore adapter:** the current Translator branch has an ACE/ERG-to-ELR adapter, but no verified adapter that creates Reasoning concepts/propositions/events.
+1. **No ELR-to-SemanticCore adapter:** the Translator branch now has an ELR-to-`CBitInput` formatter for a deliberately narrow, validated subset. It returns a draft payload only; it does not create Reasoning concepts, propositions, or events, and it does not create evidence or change epistemic state.
 2. **CBit constructor coverage:** `CBit` exposes modality, while `SemanticCore.create_cbit()` currently lacks a modality parameter.
 3. **CBitInput mismatch:** the current Reasoning `CBitInput` is a narrow application payload, not a general ELR serialization format. Its optional nested proposition shape is not a substitute for arbitrary ELR clause/relationship structure.
 4. **Event mapping is unsettled:** a linguistic predicate frame should not be turned into an occurrence claim. A dedicated mapping contract is needed before creating Reasoning Event records from ELR.
 5. **Source evidence handoff is unsettled:** translation provenance and world-claim evidence are different. The application boundary must explicitly decide whether/how a user's utterance is recorded as testimony; the translator itself must not do so.
 
-Until these gaps are resolved, ELR is the authoritative loss-preserving output of translation. A formatter may produce validated draft structures for supported cases, but it must report unsupported content and must not mutate epistemic state.
+Until these gaps are resolved, ELR is the authoritative loss-preserving output of translation. The current formatter may produce a validated `CBitInput` draft for supported cases, but it reports unsupported content and does not mutate epistemic state. The application layer must explicitly decide whether a user's utterance becomes testimony/evidence before any Reasoning workspace operation.
 
 ## 6. Verification requirements before integration
 
