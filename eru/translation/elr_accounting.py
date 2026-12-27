@@ -14,7 +14,7 @@ _ID_KEYS = (
     "component_id", "argument_id", "feature_id", "mention_id",
     "relationship_id", "relationship_group_id", "ellipsis_id",
     "lexical_item_id", "block_id", "paragraph_id", "sentence_id",
-    "analyzer_id", "attempt_id", "diagnostic_id",
+    "attempt_id", "analyzer_id", "diagnostic_id",
 )
 
 _ARRAY_FIELDS = {
@@ -483,11 +483,22 @@ def build_document_accounting(
                             add(f"{path}.diagnostics[{diagnostic_index}]", "DIAGNOSTIC", diagnostic, "PRESERVED_IN_ELR", "Analyzer diagnostics remain available in ELR.")
     for index, relation in enumerate(relationships):
         kind = "RELATIONSHIP_GROUP" if isinstance(relation, Mapping) and "relationship_group_id" in relation else "DOCUMENT_RELATIONSHIP"
-        add(
-            f"$.document_relationships[{index}]",
-            kind,
-            relation,
-            "UNSUPPORTED",
-            "Cross-sentence relationships remain in ELR but are not yet emitted as formatted CBit handoff relationships.",
-        )
+        if not isinstance(relation, Mapping):
+            entries.append({
+                "path": f"$.document_relationships[{index}]",
+                "element_type": kind,
+                "object_id": None,
+                "disposition": "UNRESOLVED",
+                "reason": "This document relationship is not a valid object and remains unformatted in ELR.",
+                "issue_codes": ("DOCUMENT_RELATIONSHIP_TYPE",),
+            })
+        else:
+            entries.append({
+                "path": f"$.document_relationships[{index}]",
+                "element_type": kind,
+                "object_id": _object_id(relation),
+                "disposition": "UNSUPPORTED",
+                "reason": "Cross-sentence relationships remain in ELR but are not yet emitted as formatted CBit handoff relationships.",
+                "issue_codes": ("UNSUPPORTED_DOCUMENT_RELATIONSHIP",),
+            })
     return tuple(entries)
