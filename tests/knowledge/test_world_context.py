@@ -35,7 +35,7 @@ class WorldContextEngineTests(unittest.TestCase):
         self.assertEqual(change.after_observation_id, second.id)
 
     def test_omitted_keys_are_not_interpreted_as_deletions(self):
-        self.world.observe({"door": "open"}, source="partial-sensor")
+        self.world.observe({"door": "closed"}, source="partial-sensor")
 
         view = self.context.build()
 
