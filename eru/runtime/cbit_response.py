@@ -230,8 +230,8 @@ def _record_sentence(
             else obj
         )
         return (
-            f"{_named_subject(subject, question)} has "
-            f"{_humanize_answer(value).rstrip('.')} "
+            f"{subject.capitalize()} has "
+            f"{_humanize_answer(str(value)).rstrip('.')} "
             f"{_pluralize(attribute)}."
         )
 
