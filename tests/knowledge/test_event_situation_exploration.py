@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import unittest
 
+from eru.knowledge.core.triple_reasoner import TripleReasoner
 from eru.knowledge.core.semantic_core import (
     Argument,
     EventId,
@@ -291,6 +292,36 @@ class EventSituationExplorationTests(unittest.TestCase):
         )
         self.assertNotEqual(first.id, second.id)
         self.assertEqual(first.roles[0].referent, second.roles[0].referent)
+
+
+    def test_triple_reasoner_inspects_event_referents_without_flattening_identity(self):
+        event = self.give_event()
+        reasoner = TripleReasoner(self.core)
+        claim = reasoner.create_triple(event, "OCCURRED_AT", self.room)
+        inspected = reasoner.inspect(claim.id)
+        self.assertEqual(inspected.subject, event)
+        self.assertEqual(inspected.object, self.room)
+        self.assertEqual(inspected.id, claim.id)
+
+    def test_reasoning_trace_keeps_event_referent_and_claim_evidence_separate(self):
+        event = self.give_event()
+        reasoner = TripleReasoner(self.core)
+        claim = reasoner.create_triple(event, "OCCURRED_AT", self.room)
+        evidence = self.core.create_evidence(
+            claim.id, EvidenceStance.SUPPORTS, "fixture", 1.0
+        )
+        trace = reasoner.explain(claim.id)
+        self.assertEqual(trace.statement.subject, event)
+        self.assertEqual(trace.evidence, (evidence,))
+        self.assertEqual(self.core.get_event(event.id), event)
+
+    def test_event_referent_is_not_expanded_into_an_implicit_action_claim(self):
+        event = self.give_event()
+        reasoner = TripleReasoner(self.core)
+        claim = reasoner.create_triple(event, "HAS_LOCATION", self.room)
+        self.assertEqual(claim.predicate, "HAS_LOCATION")
+        self.assertEqual(len(self.core.propositions()), 1)
+        self.assertEqual(self.core.assessment_for(claim.id), PropositionAssessment.UNKNOWN)
 
     def test_event_action_label_does_not_supply_a_predicate_definition(self):
         event = self.core.create_event("UNKNOWN_VERB", ())
