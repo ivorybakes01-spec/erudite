@@ -147,7 +147,7 @@ class InteractiveScientificExplorationSession:
                 ))
                 experiment_count += 1
             else:
-                action = self.action_policy(dict(state), actions)
+                action = self._choose_policy_action(state, actions)
                 if action is None:
                     stop_reason = "ACTION_POLICY_ABSTAINED"
                     break
@@ -189,6 +189,14 @@ class InteractiveScientificExplorationSession:
             stop_reason=stop_reason,
             context=self.context.build() if self.context is not None else None,
         )
+
+    def _choose_policy_action(
+        self, state: Mapping[str, str], actions: tuple[str, ...]
+    ) -> str | None:
+        contextual = getattr(self.action_policy, "choose_with_context", None)
+        if self.context is not None and callable(contextual):
+            return contextual(dict(state), actions, self.context.build())
+        return self.action_policy(dict(state), actions)
 
     def _ensure_context_observation(self, state: Mapping[str, str]) -> str | None:
         if self.context is None:
