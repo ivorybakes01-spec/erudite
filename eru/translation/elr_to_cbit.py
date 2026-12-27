@@ -29,7 +29,7 @@ class InterpretationFormatting:
 
 
 _SAFE_GRAMMATICAL_PREDICATES = {
-    "udef_q", "def_explicit_q", "proper_q", "_the_q", "_a_q", "the_q", "a_q",
+    "def_explicit_q", "proper_q", "_the_q", "the_q",
 }
 _SUPPORTED_EVENT_FEATURES = {"TENSE", "PROG", "PERF"}
 
