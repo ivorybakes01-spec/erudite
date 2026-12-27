@@ -42,7 +42,11 @@ view = context.build(recent_limit=8, focused_keys=("door",))
 `view` contains the current observation, a bounded recent observation
 window, changes with before/after observation IDs, relevant recorded actions,
 and any explicit attribution proposals. The full history remains in
-`WorldModel`; a bounded context view does not delete or compact evidence.
+`WorldModel`; a bounded context view does not delete or compact evidence. Newly
+appended observations are indexed incrementally rather than rescanning the full
+history on every build. The derived change index retains its latest 1,024 entries;
+`omitted_change_count` reports older indexed changes no longer in that cache. The
+original observations remain available as the evidence source.
 
 ## Attribution rules
 
