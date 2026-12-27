@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import unittest
 
 from eru.contracts.cbit import CBitInput
@@ -238,6 +239,89 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         result = format_interpretation(data)
         self.assertEqual(result.status, "NEEDS_REVIEW")
         self.assertIn("EVENT_COUNT", {item.code for item in result.issues})
+
+
+    def _two_event_interpretation(self):
+        data = base_interpretation()
+        first = data["clauses"][0]["predicates"][0]
+        second = copy.deepcopy(first)
+        second["predicate_id"] = "p-open"
+        second["lemma"] = "open"
+        second["surface_form"] = "_open_v_1"
+        second["arguments"] = [
+            argument("b1", "SUBJECT", "m-dog"),
+            argument("b2", "OBJECT", "m-cat"),
+        ]
+        data["clauses"][0]["predicates"].append(second)
+        return data
+
+    def test_formats_multiple_event_frames_and_preserves_explicit_link(self):
+        data = self._two_event_interpretation()
+        data["relationships"] = [{
+            "relationship_id": "r1",
+            "type": {"name": "CAUSES", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "PREDICATE", "object_id": "p-chase"},
+                "target": {"object_type": "PREDICATE", "object_id": "p-open"},
+            },
+            "evidence": [{"analyzer_reference": "_because_x ARG2=e1 ARG1=e2"}],
+        }]
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(len(result.cbit_inputs), 2)
+        self.assertEqual(
+            [value.predicate for value in result.cbit_inputs],
+            ["CHASE", "OPEN"],
+        )
+        self.assertEqual(len(result.relationships), 1)
+        self.assertEqual(result.relationships[0].relationship_type, "CAUSES")
+        self.assertEqual(result.relationships[0].source_predicate_id, "p-chase")
+        self.assertEqual(result.relationships[0].target_predicate_id, "p-open")
+
+    def test_multi_event_formatter_rejects_unmapped_relationship_types(self):
+        data = self._two_event_interpretation()
+        data["relationships"] = [{
+            "relationship_id": "scope1",
+            "type": {"name": "SCOPE_QEQ", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "CLAUSE", "object_id": "c1"},
+                "target": {"object_type": "PREDICATE", "object_id": "p-chase"},
+            },
+            "evidence": [{"analyzer_reference": "h0 qeq h1"}],
+        }]
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertEqual(result.cbit_inputs, ())
+        self.assertIn(
+            "UNSUPPORTED_RELATIONSHIP_TYPE",
+            {item.code for item in result.issues},
+        )
+
+    def test_embedded_event_argument_is_accounted_for_by_explicit_link(self):
+        data = self._two_event_interpretation()
+        first = data["clauses"][0]["predicates"][0]
+        first["arguments"].append({
+            "argument_id": "embedded-arg",
+            "role": {"name": "ARG2", "namespace": "ACE_ERG"},
+            "value": {"kind": "VARIABLE", "value": "h2"},
+            "resolution_status": "RESOLVED",
+        })
+        data["relationships"] = [{
+            "relationship_id": "p-chase.EMBEDARG2",
+            "type": {"name": "EMBEDDED_EVENT_ARGUMENT", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "PREDICATE", "object_id": "p-chase"},
+                "target": {"object_type": "PREDICATE", "object_id": "p-open"},
+            },
+            "evidence": [{"analyzer_reference": "_say_v_1 ARG2=h2"}],
+        }]
+        result = format_interpretation(data)
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(len(result.cbit_inputs), 2)
+        self.assertEqual(result.relationships[0].relationship_type, "EMBEDDED_EVENT_ARGUMENT")
 
 
 if __name__ == "__main__":
