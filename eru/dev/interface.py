@@ -962,6 +962,10 @@ class DeveloperInterface:
         )
         if discovery_hypothesis.target_kind != "PROPERTY_ASSOCIATION":
             raise ValueError("pattern does not reference a property-association hypothesis")
+        # Report the concrete discovery-set failure before the broader status
+        # consequence. The status gate below remains mandatory.
+        if pattern.independent_challenge_count:
+            raise ValueError("unary rule candidate has discovery-set counterexamples")
         if discovery_hypothesis.status not in {
             HypothesisStatus.SUPPORTED,
             HypothesisStatus.CONFIRMED,
@@ -994,14 +998,12 @@ class DeveloperInterface:
                 "unary rule validation must cover every currently known "
                 "non-discovery concept"
             )
-        if pattern.independent_challenge_count:
-            raise ValueError("unary rule candidate has discovery-set counterexamples")
         if validation.mismatch_count:
             raise ValueError("unary rule candidate has held-out counterexamples")
         if validation.match_count < minimum_validation_examples:
             raise ValueError(
-                f"unary rule candidate requires at least {minimum_validation_examples} "
-                "independent held-out matches"
+                "unary rule candidate requires at least two independent held-out "
+                f"matches (configured minimum: {minimum_validation_examples})"
             )
         if len({item.subject_id for item in validation.cases}) != len(validation.cases):
             raise ValueError("validation cases must represent independent subjects")
