@@ -69,14 +69,24 @@ class ELRDocumentTests(unittest.TestCase):
 
     def test_document_validator_checks_known_block_containment(self):
         data = sample_document()
-        data["document_blocks"].append({
-            "block_id": "b-2", "block_type": "HEADING",
-            "parent_block_id": "b-1", "order": 0,
-            "source_span": {
-                "start": 0, "end": 6,
-                "coordinate_system": "UNICODE_CODE_POINTS",
+        data["document_blocks"].extend([
+            {
+                "block_id": "b-2", "block_type": "LIST",
+                "parent_block_id": None, "order": 1,
+                "source_span": {
+                    "start": 0, "end": 6,
+                    "coordinate_system": "UNICODE_CODE_POINTS",
+                },
             },
-        })
+            {
+                "block_id": "b-3", "block_type": "HEADING",
+                "parent_block_id": "b-2", "order": 0,
+                "source_span": {
+                    "start": 0, "end": 6,
+                    "coordinate_system": "UNICODE_CODE_POINTS",
+                },
+            },
+        ])
         codes = {item.code for item in validate_document(data)}
         self.assertIn("INVALID_BLOCK_CONTAINMENT", codes)
 
