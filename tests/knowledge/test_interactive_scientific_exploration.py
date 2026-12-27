@@ -90,6 +90,39 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
         ))
         self.assertTrue(any(item.key == "revealed" for item in report.context.changes))
 
+    def test_context_aware_policy_receives_current_context_before_choosing(self):
+        adapter = SequentialBoardAdapter()
+        world = WorldModel(adapter.environment_id)
+        context = WorldContextEngine(world)
+
+        class ContextAwarePolicy:
+            def __init__(self):
+                self.received = []
+
+            def __call__(self, state, actions):
+                raise AssertionError("context-aware method should be used")
+
+            def choose_with_context(self, state, actions, snapshot):
+                self.received.append(snapshot)
+                self.assert_visible_state = dict(state)
+                return actions[0]
+
+        policy = ContextAwarePolicy()
+        session = InteractiveScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            action_policy=policy,
+            context=context,
+            use_discriminating_experiments=False,
+        )
+
+        session.run(max_actions=1)
+
+        self.assertEqual(len(policy.received), 1)
+        self.assertEqual(len(policy.received[0].recent_observations), 1)
+        self.assertEqual(policy.received[0].environment_id, adapter.environment_id)
+        self.assertEqual(policy.assert_visible_state["revealed"], "0")
+
     def test_rejects_context_for_a_different_environment(self):
         adapter = SequentialBoardAdapter()
         context = WorldContextEngine(WorldModel("another-environment"))
