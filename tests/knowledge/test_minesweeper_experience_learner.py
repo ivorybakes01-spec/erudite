@@ -74,6 +74,39 @@ class MinesweeperExperienceLearnerTests(unittest.TestCase):
         self.assertEqual(action, "unflag:0:1")
         self.assertEqual(decision["history_action"], "LEARNED_FLAG_REVIEW")
 
+    def test_discovery_is_cached_between_decisions_and_summaries(self):
+        learner = MinesweeperExperienceLearner()
+        state = {"board": "1??|???"}
+        learner.record_transition(state, "reveal:0:1", "MINE_HIT")
+        learner.record_transition(state, "reveal:0:1", "MINE_HIT")
+
+        learner.choose_action(
+            state,
+            ("reveal:0:1", "flag:0:1", "reveal:0:2", "flag:0:2"),
+            random.Random(4),
+        )
+        summary = learner.public_summary()
+
+        self.assertEqual(summary["mine_hit_observations"], 2)
+        self.assertEqual(summary["safe_reveal_observations"], 0)
+        self.assertEqual(summary["discovery_generation_calls"], 1)
+        self.assertGreaterEqual(summary["discovery_cache_hits"], 1)
+
+    def test_new_observation_invalidates_discovery_cache(self):
+        learner = MinesweeperExperienceLearner()
+        state = {"board": "1??|???"}
+        learner.record_transition(state, "reveal:0:1", "MINE_HIT")
+        learner.choose_action(
+            state, ("reveal:0:1", "flag:0:1"), random.Random(4)
+        )
+        learner.record_transition(state, "reveal:0:2", "SAFE_REVEAL")
+        summary = learner.public_summary()
+
+        self.assertEqual(summary["observations"], 2)
+        self.assertEqual(summary["discovery_generation_calls"], 2)
+        self.assertEqual(summary["mine_hit_observations"], 1)
+        self.assertEqual(summary["safe_reveal_observations"], 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
