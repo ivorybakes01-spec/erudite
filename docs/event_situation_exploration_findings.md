@@ -25,7 +25,10 @@ actually occurred.
 
 `eru/knowledge/core/semantic_core.py` already defines:
 
-- `EventId`, a distinct typed identity.
+- `EventId`, a distinct `NewType` identity backed by `str` at runtime. Like
+  other Python `NewType` aliases, it is not a runtime class and must not be
+  passed as the second argument to `isinstance`. Static type distinction and
+  registry lookup establish the intended identity boundary.
 - `Event(action, roles)`, where roles are `Argument` objects.
 - `SemanticCore.create_event(action, roles)`.
 - `get_event`, `events`, and typed referent resolution.

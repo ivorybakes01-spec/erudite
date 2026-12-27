@@ -61,16 +61,24 @@ class EventSituationExplorationTests(unittest.TestCase):
 
     # Event identity and structure
 
-    def test_event_has_its_own_typed_identity(self):
+    def test_event_id_is_a_string_backed_newtype_in_the_event_registry(self):
         event = self.give_event()
-        self.assertIsInstance(event.id, EventId)
+        self.assertIs(EventId.__supertype__, str)
+        self.assertIsInstance(event.id, str)
+        self.assertIs(self.core.get_event(event.id), event)
         self.assertIs(self.core.resolve_referent(event.id), event)
 
-    def test_event_identity_is_not_a_proposition_identity(self):
+    def test_event_and_proposition_ids_are_distinct_string_backed_newtypes(self):
         event = self.give_event()
         claim = self.proposition("OCCURRED", ("EVENT", event.id))
-        self.assertNotEqual(str(event.id), str(claim.id))
-        self.assertIsInstance(claim.id, PropositionId)
+        self.assertIsNot(EventId, PropositionId)
+        self.assertIs(EventId.__supertype__, str)
+        self.assertIs(PropositionId.__supertype__, str)
+        self.assertIsInstance(event.id, str)
+        self.assertIsInstance(claim.id, str)
+        self.assertNotEqual(event.id, claim.id)
+        self.assertIs(self.core.get_event(event.id), event)
+        self.assertIs(self.core.get_proposition(claim.id), claim)
 
     def test_repeated_creation_with_same_action_and_roles_creates_distinct_events(self):
         first = self.give_event()
