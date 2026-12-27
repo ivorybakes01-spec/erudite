@@ -72,6 +72,14 @@ class UnaryPropertyRule:
             raise ValueError("challenging discovery subjects must belong to discovery population")
         if set(self.supporting_subject_ids) & set(self.challenging_subject_ids):
             raise ValueError("a discovery subject cannot both support and challenge")
+        if self.challenging_subject_ids:
+            raise ValueError("executable unary rule cannot retain discovery counterexamples")
+        if not set(self.ambiguous_subject_ids).issubset(discovery):
+            raise ValueError("ambiguous subjects must belong to discovery population")
+        if set(self.validation_subject_ids) & discovery:
+            raise ValueError("held-out validation subjects cannot overlap discovery subjects")
+        if any(not item.strip() for item in (*self.discovery_evidence_ids, *self.validation_evidence_ids)):
+            raise ValueError("unary rule evidence IDs must be non-empty")
         if len(set(self.discovery_evidence_ids)) != len(self.discovery_evidence_ids):
             raise ValueError("discovery evidence IDs must be unique")
         if len(set(self.validation_evidence_ids)) != len(self.validation_evidence_ids):
