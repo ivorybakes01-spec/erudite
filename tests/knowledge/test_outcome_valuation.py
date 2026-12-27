@@ -252,7 +252,7 @@ class OutcomeValuationTests(unittest.TestCase):
                 AssessmentDirection.INCREASE,
             ),
         ))
-        with self.assertRaisesRegex(ValueError, "observed, not predicted"):
+        with self.assertRaisesRegex(ValueError, "requires observed assessments"):
             OutcomeValuationEngine().evaluate(predicted, policy)
 
     def test_policy_cannot_leak_across_environment_or_goal(self):
