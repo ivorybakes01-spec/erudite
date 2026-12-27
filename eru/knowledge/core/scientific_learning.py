@@ -1,11 +1,9 @@
 """Experience-driven scientific learning without neural networks.
 
-This module manages falsifiable hypotheses, explicit predictions, experiment
-selection by disagreement, and append-only observation/evaluation records.
-It does not invent hypotheses from raw data or execute environment actions:
-an environment adapter or reasoning component supplies candidate hypotheses,
-predictions, and observed results. No evidence count promotes a hypothesis to
-truth.
+This module records observations, discovers exact repeated state/action/outcome
+patterns, evaluates explicit predictions, and proposes discriminating repeat
+trials. Pattern discovery is observational, not causal; proposals are never
+executed here. No evidence count promotes a hypothesis to truth.
 """
 from __future__ import annotations
 
