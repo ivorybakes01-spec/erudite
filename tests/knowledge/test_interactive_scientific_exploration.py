@@ -7,6 +7,8 @@ from eru.knowledge.core.interactive_scientific_exploration import (
     InteractiveScientificExplorationSession,
 )
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
+from eru.knowledge.core.world_context import WorldContextEngine
+from eru.knowledge.core.world_model import WorldModel
 
 
 class SequentialBoardAdapter:
@@ -67,6 +69,34 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
             "hidden_layout" not in dict(item.state_before)
             for item in cycle.learning.observations()
         ))
+
+    def test_optional_world_context_tracks_visible_action_transitions(self):
+        adapter = SequentialBoardAdapter()
+        world = WorldModel(adapter.environment_id)
+        context = WorldContextEngine(world)
+        report = InteractiveScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            context=context,
+        ).run(max_actions=2)
+
+        self.assertIsNotNone(report.context)
+        self.assertEqual(len(context.actions()), 2)
+        self.assertTrue(all(item.after_observation_id for item in context.actions()))
+        self.assertEqual(len(world.observations()), 3)
+        self.assertTrue(all(
+            "hidden_layout" not in dict(item.values)
+            for item in world.observations()
+        ))
+        self.assertTrue(any(item.key == "revealed" for item in report.context.changes))
+
+    def test_rejects_context_for_a_different_environment(self):
+        adapter = SequentialBoardAdapter()
+        context = WorldContextEngine(WorldModel("another-environment"))
+        with self.assertRaisesRegex(ValueError, "context environment"):
+            InteractiveScientificExplorationSession(
+                ScientificLearningCycle(), adapter, context=context
+            )
 
     def test_rejects_action_policy_choice_outside_current_legal_actions(self):
         adapter = SequentialBoardAdapter()
