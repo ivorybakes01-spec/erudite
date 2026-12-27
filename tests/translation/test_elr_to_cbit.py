@@ -257,8 +257,13 @@ class ELRToCBitFormatterTests(unittest.TestCase):
 
     def test_formats_multiple_event_frames_and_preserves_explicit_link(self):
         data = self._two_event_interpretation()
+        data["clauses"][0]["predicates"].append({
+            "predicate_id": "p-because",
+            "analysis_category": "OTHER",
+            "analyzer_lexical_identity": "_because_x",
+        })
         data["relationships"] = [{
-            "relationship_id": "r1",
+            "relationship_id": "p-because.CAUSES",
             "type": {"name": "CAUSES", "namespace": "ELR_LINGUISTIC"},
             "directionality": "DIRECTED",
             "endpoints": {
