@@ -230,15 +230,17 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         self.assertEqual(result.status, "NEEDS_REVIEW")
         self.assertIn("UNSUPPORTED_MODALITY", {item.code for item in result.issues})
 
-    def test_multiple_event_frames_abstain_instead_of_dropping_connections(self):
+    def test_multiple_unrelated_event_frames_format_without_inventing_a_connection(self):
         data = base_interpretation()
-        second = dict(data["clauses"][0]["predicates"][0])
+        second = copy.deepcopy(data["clauses"][0]["predicates"][0])
         second["predicate_id"] = "p-open"
         second["lemma"] = "open"
         data["clauses"][0]["predicates"].append(second)
         result = format_interpretation(data)
-        self.assertEqual(result.status, "NEEDS_REVIEW")
-        self.assertIn("EVENT_COUNT", {item.code for item in result.issues})
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(len(result.cbit_inputs), 2)
+        self.assertEqual(result.relationships, ())
+        self.assertEqual(result.event_predicate_ids, ("p-event", "p-open"))
 
 
     def _two_event_interpretation(self):
