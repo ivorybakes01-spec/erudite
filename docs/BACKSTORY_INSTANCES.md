@@ -159,3 +159,28 @@ instance-scoped curriculum knowledge global. It does not add inference rules:
 a returned record is evidence for a stored claim, not a newly deduced fact.
 Unknown controls should remain unknown, and any future deductive answer must
 include a separate rule-based derivation trace.
+
+
+## Controlled two-premise inference experiment
+
+The curriculum is declarative and does not install rules. A separate
+experimental test demonstrates the existing rule engine using one explicitly
+supplied, defeasible rule:
+
+- GENE IS_REGION_OF DNA
+- DNA CARRIES HEREDITARY_INFORMATION
+- therefore, under the declared experimental rule, GENE CARRIES
+  HEREDITARY_INFORMATION
+
+The rule is scoped to one instance and run only in that context. The derived
+proposition is assessed as `INFERRED`, has no fabricated direct evidence, and
+retains a derivation whose trace names both premise propositions and the rule.
+The other instance receives no derived proposition despite having the same
+curriculum, because its semantic core is separate.
+
+This is an engine/provenance control, **not evidence that Eru discovered the
+rule** and not a claim that property inheritance is universally valid. The
+rule is deliberately defeasible. A later experiment must test whether Eru can
+propose candidate rules from repeated observations, preserve them as
+provisional, and validate them against counterexamples before any rule is
+approved for inference.
