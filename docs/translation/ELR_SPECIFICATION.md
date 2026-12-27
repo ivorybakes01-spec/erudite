@@ -623,3 +623,8 @@ The contract is ready for implementation when:
 ## 15. Current Reasoning integration boundary
 
 The current Reasoning-side semantic model and its constraints are documented separately in [REASONING_INTEGRATION.md](./REASONING_INTEGRATION.md). That integration contract takes precedence over older assumptions in this draft whenever the current Reasoning implementation differs. In particular, ELR remains the loss-preserving linguistic representation; CBit formatting must follow the current canonical Proposition/CBit model, and translation must not create evidence, derivations, or knowledge-status changes as a side effect.
+
+
+### Current adapter preservation guarantees
+
+The ACE/ERG adapter stores native MRS scope handles, handle constraints, and predication labels/arguments in the namespaced `analyzer_extensions.ACE_ERG_MRS` field. These values remain parser-specific data; they are not treated as ELR semantic relationships. Pronoun mentions remain unresolved unless a separate resolution source is supplied. Semantic argument roles are emitted only for explicitly reviewed lexical-frame mappings; unreviewed analyzer argument positions remain namespaced analyzer data.
