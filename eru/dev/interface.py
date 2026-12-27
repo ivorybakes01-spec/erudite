@@ -972,6 +972,15 @@ class DeveloperInterface:
         )
         if independently_recomputed != validation:
             raise ValueError("validation report does not match current held-out evidence")
+        exhaustive_validation = RelationshipPatternValidator(
+            self.workspace.reasoner.core,
+            self.workspace.hypotheses,
+        ).search_counterexamples(pattern)
+        if exhaustive_validation != validation:
+            raise ValueError(
+                "unary rule validation must cover every currently known "
+                "non-discovery concept"
+            )
         if pattern.independent_challenge_count:
             raise ValueError("unary rule candidate has discovery-set counterexamples")
         if validation.mismatch_count:
