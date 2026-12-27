@@ -464,6 +464,13 @@ class MinesweeperExperienceLearner:
             "mine_hit_patterns": sum(item.outcome == "MINE_HIT" for item in report.candidates),
             "safe_reveal_patterns": sum(item.outcome == "SAFE_REVEAL" for item in report.candidates),
             "patterns_with_challenges": sum(item.challenge_count > 0 for item in report.candidates),
+            "eligible_mine_patterns": sum(
+                item.outcome == "MINE_HIT"
+                and item.support_count >= self.generator.minimum_support
+                and item.challenge_count == 0
+                for item in report.candidates
+            ),
+            "excluded_pattern_count": len(report.excluded),
             "discovery_generation_calls": self._generation_calls,
             "discovery_cache_hits": self._generation_cache_hits,
             "games_played": self.games_played,
