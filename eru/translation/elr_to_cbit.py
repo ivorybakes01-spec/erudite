@@ -234,14 +234,249 @@ def format_sentence(
     return tuple(results)
 
 
-def format_interpretation(
+"""Parser-independent ELR to current Reasoning CBitInput formatter.
+
+This layer consumes normalized ELR roles and features only. It does not inspect
+MRS/DMRS, create evidence, create derivations, or change knowledge status.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import re
+from typing import Any, Mapping
+
+from eru.contracts.cbit import CBitInput
+from eru.knowledge.core.semantic_core import FrequencyQualifier, PrevalenceQualifier
+
+
+@dataclass(frozen=True)
+class FormattingIssue:
+    code: str
+    message: str
+    object_id: str | None = None
+
+
+@dataclass(frozen=True)
+class FormattedRelationship:
+    """A validated linguistic link between two formatted event frames."""
+
+    relationship_id: str
+    relationship_type: str
+    source_predicate_id: str
+    target_predicate_id: str
+    analyzer_reference: str | None = None
+
+
+@dataclass(frozen=True)
+class InterpretationFormatting:
+    interpretation_id: str
+    status: str
+    cbit_inputs: tuple[CBitInput, ...]
+    issues: tuple[FormattingIssue, ...]
+    relationships: tuple[FormattedRelationship, ...] = ()
+
+
+_SAFE_GRAMMATICAL_PREDICATES = {
+    "def_explicit_q", "proper_q", "_the_q", "the_q",
+}
+_SUPPORTED_EVENT_FEATURES = {"TENSE", "PROG", "PERF"}
+
+
+def _name(value: Any) -> str | None:
+    if isinstance(value, Mapping):
+        item = value.get("name")
+        return item if isinstance(item, str) else None
+    return None
+
+
+def _label(value: Any) -> str | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    normalized = re.sub(r"[^A-Za-z0-9]+", "_", value.strip()).strip("_").upper()
+    return normalized or None
+
+
+def _is_positive(value: Any) -> bool:
+    return value is True or str(value).strip().upper() in {"+", "TRUE", "YES", "1"}
+
+
+def _is_negative(value: Any) -> bool:
+    return value is False or str(value).strip().upper() in {"-", "FALSE", "NO", "0"}
+
+
+def _issue(code: str, message: str, object_id: Any = None) -> FormattingIssue:
+    return FormattingIssue(code, message, str(object_id) if object_id is not None else None)
+
+
+def _resolve_mention_label(
+    argument: Mapping[str, Any],
+    mentions: Mapping[str, Mapping[str, Any]],
+) -> tuple[str | None, FormattingIssue | None]:
+    value = argument.get("value")
+    if not isinstance(value, Mapping) or value.get("kind") != "ENTITY_MENTION":
+        return None, _issue(
+            "ARGUMENT_NOT_ENTITY",
+            "CBit subject and object arguments must resolve to an ELR entity mention.",
+            argument.get("argument_id"),
+        )
+    mention_id = value.get("mention_id")
+    mention = mentions.get(mention_id) if isinstance(mention_id, str) else None
+    if mention is None:
+        return None, _issue(
+            "UNKNOWN_ENTITY_MENTION",
+            "Argument references an entity mention that is absent from this interpretation.",
+            argument.get("argument_id"),
+        )
+    if mention.get("reference_status") != "RESOLVED":
+        return None, _issue(
+            "UNRESOLVED_ENTITY_REFERENCE",
+            "The referenced mention has no resolved entity reference.",
+            mention_id,
+        )
+    if argument.get("resolution_status") == "UNRESOLVED":
+        return None, _issue(
+            "UNRESOLVED_ARGUMENT",
+            "The analyzer marked this argument reference unresolved.",
+            argument.get("argument_id"),
+        )
+    raw_label = mention.get("normalized_form")
+    if not isinstance(raw_label, str) or not raw_label.strip():
+        raw_label = mention.get("surface_form")
+    label = _label(raw_label)
+    if label is None:
+        return None, _issue(
+            "EMPTY_ENTITY_LABEL",
+            "The entity mention has no usable lexical label.",
+            mention_id,
+        )
+    return label, None
+
+
+def _resolve_role_label(
+    argument: Mapping[str, Any],
+    mentions: Mapping[str, Mapping[str, Any]],
+) -> tuple[str | None, FormattingIssue | None]:
+    """Resolve a qualifier or predicate-dependent role value without guessing."""
+    value = argument.get("value")
+    if isinstance(value, Mapping) and value.get("kind") == "ENTITY_MENTION":
+        return _resolve_mention_label(argument, mentions)
+    if isinstance(value, Mapping) and value.get("kind") == "LEXICAL_ITEM":
+        raw = value.get("lemma") or value.get("surface_form")
+        label = _label(raw)
+        if label is not None:
+            return label, None
+    return None, _issue(
+        "UNRESOLVED_ROLE_VALUE",
+        "The optional CBit role value is not a resolved entity or lexical item.",
+        argument.get("argument_id"),
+    )
+
+
+def _event_modifier(
+    features: Any,
+    event_id: Any,
+) -> tuple[str | None, list[FormattingIssue]]:
+    issues: list[FormattingIssue] = []
+    if not isinstance(features, list):
+        return None, [_issue("FEATURES_TYPE", "Predicate features must be an array.", event_id)]
+    modifier = None
+    for feature in features:
+        if not isinstance(feature, Mapping):
+            issues.append(_issue("FEATURE_TYPE", "Predicate feature must be an object.", event_id))
+            continue
+        name = feature.get("name")
+        if not isinstance(name, str):
+            issues.append(_issue("FEATURE_NAME", "Predicate feature has no name.", event_id))
+            continue
+        name = name.upper()
+        value_status = feature.get("value_status")
+        value = feature.get("value")
+        if name not in _SUPPORTED_EVENT_FEATURES:
+            issues.append(_issue(
+                "UNSUPPORTED_EVENT_FEATURE",
+                f"Event feature {name!r} is not represented by the current CBitInput contract.",
+                event_id,
+            ))
+            continue
+        if value_status != "KNOWN":
+            issues.append(_issue(
+                "UNKNOWN_EVENT_FEATURE",
+                f"Event feature {name!r} is not known well enough to format.",
+                event_id,
+            ))
+            continue
+        if name == "TENSE":
+            tense = str(value).strip().casefold()
+            if tense == "past":
+                modifier = "PAST"
+            elif tense in {"fut", "future"}:
+                modifier = "FUTURE"
+            elif tense in {"pres", "present", "untensed", "none", ""}:
+                pass
+            else:
+                issues.append(_issue(
+                    "UNSUPPORTED_TENSE",
+                    f"Tense value {value!r} has no current CBitInput mapping.",
+                    event_id,
+                ))
+        elif _is_positive(value):
+            aspect = "progressive" if name == "PROG" else "perfect"
+            issues.append(_issue(
+                "UNSUPPORTED_ASPECT",
+                f"{aspect.title()} aspect is preserved in ELR but is not represented by CBitInput.",
+                event_id,
+            ))
+        elif not _is_negative(value):
+            issues.append(_issue(
+                "UNKNOWN_ASPECT",
+                f"Aspect feature {name!r} has an unrecognized value.",
+                event_id,
+            ))
+    return modifier, issues
+
+
+def format_sentence(
+    sentence: Mapping[str, Any],
+) -> tuple[InterpretationFormatting, ...]:
+    """Format every supplied interpretation independently, without ranking or selection."""
+    sentence_id = str(sentence.get("sentence_id", ""))
+    interpretations = sentence.get("interpretations")
+    if not isinstance(interpretations, list) or not interpretations:
+        issue_value = _issue(
+            "NO_INTERPRETATIONS",
+            "The sentence has no analyzer interpretations to format.",
+            sentence_id,
+        )
+        status = "FAILED" if sentence.get("analysis_status") == "FAILED" else "NEEDS_REVIEW"
+        return (
+            InterpretationFormatting(
+                f"{sentence_id}.NO_INTERPRETATION",
+                status,
+                (),
+                (issue_value,),
+            ),
+        )
+    results = []
+    for interpretation in interpretations:
+        if not isinstance(interpretation, Mapping):
+            results.append(InterpretationFormatting(
+                sentence_id,
+                "NEEDS_REVIEW",
+                (),
+                (_issue("INTERPRETATION_TYPE", "ELR interpretation must be an object.", sentence_id),),
+            ))
+        else:
+            results.append(format_interpretation(interpretation))
+    return tuple(results)
+
+
+def _format_single_event_interpretation(
     interpretation: Mapping[str, Any],
 ) -> InterpretationFormatting:
     """Format one ELR interpretation without selecting among alternatives.
 
-    Only one-clause, one-event interpretations whose full relevant content maps
-    to the current CBitInput contract are emitted. Unsupported material remains
-    in ELR and causes NEEDS_REVIEW; no partial CBit is returned.
+    One event frame is formatted per call. Unsupported material remains in ELR
+    and causes NEEDS_REVIEW; no partial CBit is returned.
     """
     interpretation_id = str(interpretation.get("interpretation_id", ""))
     issues: list[FormattingIssue] = []
