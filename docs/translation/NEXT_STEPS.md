@@ -1,6 +1,6 @@
 # English-to-CBit Translation: Next Steps
 
-**Status:** Architecture/design roadmap  
+**Status:** Active implementation roadmap  
 **Target branch:** `architecture/reorganize-translation`
 
 ## Non-negotiable architectural decisions
@@ -27,7 +27,7 @@ English
 
 Future language analyzers should feed the same ELR. The formatter consumes normalized ELR roles/features and emits only the current Reasoning-side CBitInput contract. The Translator never creates evidence or changes proposition status.
 
-## Current implementation status — 2026-12-26
+## Current implementation status — 2026-12-27
 
 Implemented on this branch:
 
@@ -43,8 +43,9 @@ Still incomplete:
 - Broader MRS scope normalization beyond grounded top-level qeq constraints, including full quantifier-scope interpretation.
 - [x] Multi-clause formatting for independently representable event frames and explicitly supported predicate-to-predicate relationships across clauses. The formatter preserves the source clause ID for every CBit draft and never infers links from order or proximity.
 - [ ] Broader MRS scope/quantifier interpretation. Clause-to-clause endpoint relationships and multi-part relationship groups remain unsupported; full support for negation, questions, aspect, modality, voice, and disjunction also remains incomplete.
-- A document-level ACE/ERG pipeline and integration of the ELR formatter into the legacy command-line translator.
-- Running the full translation test suite against the current local checkout.
+- [x] A document-level ACE/ERG pipeline and 'python -m eru.translation' command-line entry point, integrating segmentation, all returned ACE alternatives, ELR validation, document formatting, and JSON reporting. The legacy direct-MRS prototype remains separate for compatibility.
+- [ ] Wikipedia page retrieval/markup extraction and preservation of headings, lists, tables, references, and other article blocks.
+- [ ] Run the expanded translation test suite against the current local checkout after pulling this batch.
 
 
 ## Work plan
@@ -108,9 +109,10 @@ Still incomplete:
 
 ### Phase 5 — Expand the test suite
 
-- [ ] Test analyzer-to-ELR conversion independently.
-- [ ] Test ELR-to-CBit formatting independently using hand-authored ELR fixtures.
-- [ ] Test complete English-to-CBit integration.
+- [x] Add end-to-end pipeline tests for segmentation, ELR validation, supported CBit output, multiple ACE alternatives, parser failures, empty input, and JSON reporting.
+- [x] Test analyzer-to-ELR conversion independently.
+- [x] Test ELR-to-CBit formatting independently using hand-authored ELR fixtures.
+- [x] Test complete English-to-CBit integration through an injectable ACE-parser boundary; live ACE/ERG smoke testing remains an environment-level verification.
 - [ ] Cover simple clauses, multiple events, argument roles, tense, aspect, voice, modality, negation, questions, embedded clauses, relative clauses, coordination/disjunction, quantification, properties, spatial relations, and reference/coreference.
 - [ ] Include ambiguous and unsupported cases and verify safe abstention.
 - [ ] Retain regression tests for existing supported examples, including GIVE recipient handling and typed multi-event connections.

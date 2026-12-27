@@ -340,13 +340,21 @@ def _document_accounting(
             ))
 
     metadata = document.get("analyzer_metadata")
-    attempts = metadata.get("analyzer_attempts") if isinstance(metadata, Mapping) else None
+    if isinstance(metadata, list):
+        attempts = metadata
+        attempts_path = "$.analyzer_metadata"
+    elif isinstance(metadata, Mapping):
+        attempts = metadata.get("analyzer_attempts")
+        attempts_path = "$.analyzer_metadata.analyzer_attempts"
+    else:
+        attempts = None
+        attempts_path = "$.analyzer_metadata"
     if isinstance(attempts, list):
         for index, attempt in enumerate(attempts):
             if isinstance(attempt, Mapping):
                 raw_id = attempt.get("attempt_id") or attempt.get("analyzer_id")
                 entries.append(FormattingAccountingEntry(
-                    f"$.analyzer_metadata.analyzer_attempts[{index}]",
+                    f"{attempts_path}[{index}]",
                     "ANALYZER_ATTEMPT",
                     str(raw_id) if raw_id is not None else None,
                     "PRESERVED_IN_ELR",
@@ -474,7 +482,7 @@ def _format_single_event_interpretation(
             interpretation_id,
         ))
 
-    for field in ("relationships", "fragments", "features"):
+    for field in ("fragments", "features"):
         if interpretation.get(field):
             issues.append(_issue(
                 "UNSUPPORTED_INTERPRETATION_STRUCTURE",
@@ -507,7 +515,6 @@ def _format_single_event_interpretation(
     for field, code in (
         ("features", "UNSUPPORTED_CLAUSE_FEATURES"),
         ("ellipsis", "UNSUPPORTED_ELLIPSIS"),
-        ("relationships", "UNSUPPORTED_CLAUSE_RELATIONSHIPS"),
     ):
         if clause.get(field):
             issues.append(_issue(
@@ -520,6 +527,35 @@ def _format_single_event_interpretation(
     if not isinstance(predicates, list):
         issues.append(_issue("PREDICATES_TYPE", "Clause predicates must be an array.", clause_id))
         return InterpretationFormatting(interpretation_id, "NEEDS_REVIEW", (), tuple(issues))
+
+    predicate_ids = {
+        predicate.get("predicate_id")
+        for predicate in predicates
+        if isinstance(predicate, Mapping) and isinstance(predicate.get("predicate_id"), str)
+    }
+    scope_clause_ids = {clause_id} if isinstance(clause_id, str) else set()
+    for owner, field_name, issue_code in (
+        (interpretation, "relationships", "UNSUPPORTED_INTERPRETATION_STRUCTURE"),
+        (clause, "relationships", "UNSUPPORTED_CLAUSE_RELATIONSHIPS"),
+    ):
+        scope_records = owner.get(field_name, [])
+        if not isinstance(scope_records, list):
+            if scope_records:
+                issues.append(_issue(
+                    issue_code,
+                    f"{field_name} must be an array of explicitly supported scope-only records.",
+                    clause_id,
+                ))
+            continue
+        if any(
+            not _is_scope_qeq_constraint(item, scope_clause_ids, predicate_ids)
+            for item in scope_records
+        ):
+            issues.append(_issue(
+                issue_code,
+                f"{field_name} contains a relationship other than a validated scope-only qeq constraint.",
+                clause_id,
+            ))
 
     event_predicates = [
         predicate for predicate in predicates
@@ -727,6 +763,46 @@ def _relationship_name(value: Any) -> str | None:
     return _name(value)
 
 
+def _is_scope_qeq_constraint(
+    relation: Any,
+    clause_ids: set[str],
+    predicate_ids: set[str],
+) -> bool:
+    """Recognize only the adapter's explicitly limited, non-semantic scope record."""
+    if not isinstance(relation, Mapping):
+        return False
+    type_record = relation.get("type")
+    scope = relation.get("scope_constraint")
+    endpoints = relation.get("endpoints")
+    source = endpoints.get("source") if isinstance(endpoints, Mapping) else None
+    target = endpoints.get("target") if isinstance(endpoints, Mapping) else None
+    source_id = source.get("object_id") if isinstance(source, Mapping) else None
+    target_id = target.get("object_id") if isinstance(target, Mapping) else None
+    if not isinstance(type_record, Mapping) or not isinstance(scope, Mapping):
+        return False
+    if (
+        type_record.get("name") != "SCOPE_QEQ"
+        or type_record.get("namespace") != "ELR_LINGUISTIC"
+        or relation.get("directionality") != "DIRECTED"
+        or not isinstance(source, Mapping)
+        or not isinstance(target, Mapping)
+        or source.get("object_type") != "CLAUSE"
+        or target.get("object_type") != "PREDICATE"
+        or not isinstance(source_id, str)
+        or not isinstance(target_id, str)
+        or source_id not in clause_ids
+        or target_id not in predicate_ids
+        or not isinstance(relation.get("relationship_id"), str)
+        or not relation.get("relationship_id")
+        or str(scope.get("relation", "")).lower() != "qeq"
+        or scope.get("interpretation") != "HANDLE_SCOPE_CONSTRAINT_ONLY"
+        or not isinstance(scope.get("high_handle"), str)
+        or not isinstance(scope.get("low_handle"), str)
+    ):
+        return False
+    return True
+
+
 def _format_interpretation_impl(
     interpretation: Mapping[str, Any],
 ) -> InterpretationFormatting:
@@ -803,6 +879,12 @@ def _format_interpretation_impl(
     if len(clause_records) == 1 and len(events) == 1:
         return _format_single_event_interpretation(interpretation)
 
+    all_predicate_ids = {
+        str(predicate.get("predicate_id"))
+        for clause in clause_records
+        for predicate in clause.get("predicates", [])
+        if isinstance(predicate, Mapping) and isinstance(predicate.get("predicate_id"), str)
+    }
     raw_relationships: list[Mapping[str, Any]] = []
     issues: list[FormattingIssue] = []
     for owner in (interpretation, *clause_records):
@@ -821,6 +903,15 @@ def _format_interpretation_impl(
                     "RELATIONSHIP_TYPE",
                     "Each relationship must be an object.",
                     f"{owner.get('clause_id', interpretation_id)}.relationships[{relation_index}]",
+                ))
+                continue
+            if _relationship_name(item.get("type")) == "SCOPE_QEQ":
+                if _is_scope_qeq_constraint(item, seen_clause_ids, all_predicate_ids):
+                    continue
+                issues.append(_issue(
+                    "INVALID_SCOPE_QEQ_CONSTRAINT",
+                    "A SCOPE_QEQ record must retain the adapter's explicit handle-only marker and grounded clause/predicate endpoints.",
+                    item.get("relationship_id"),
                 ))
                 continue
             raw_relationships.append(item)

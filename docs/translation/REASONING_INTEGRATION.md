@@ -69,6 +69,7 @@ The source sentence is evidence of what linguistic content was supplied. It is n
 ### 3.4 Grammatical operators and qualifiers
 
 - Preserve tense, aspect, polarity, modality, quantification, scope, and other grammatical features in ELR with their ownership and status.
+- A grounded `ELR_LINGUISTIC:SCOPE_QEQ` record marked `HANDLE_SCOPE_CONSTRAINT_ONLY` is retained as a structural MRS handle constraint, not interpreted as quantifier meaning. The CBit formatter may tolerate only this exact, endpoint-validated form while leaving it `PRESERVED_IN_ELR`; other scope relationships remain unsupported unless separately specified.
 - Map a feature to a Reasoning field/component only when the target contract has a semantically matching field and the mapping is unambiguous.
 - Do not convert a grammatical feature into a truth judgment.
 - The current Reasoning CBit model has named qualifier roles, but the convenience constructor does not expose every model-level qualifier. Unsupported mappings remain explicit formatter limitations.

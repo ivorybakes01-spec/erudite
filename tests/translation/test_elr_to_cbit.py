@@ -124,6 +124,90 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         self.assertEqual((value.subject, value.predicate, value.object), ("DOG", "CHASE", "CAT"))
         self.assertEqual(value.modifier, "PAST")
 
+    def test_scope_only_qeq_is_preserved_without_blocking_single_event_formatting(self):
+        data = base_interpretation()
+        data["relationships"] = [{
+            "relationship_id": "c1.SCOPE1",
+            "type": {"name": "SCOPE_QEQ", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "CLAUSE", "object_id": "c1"},
+                "target": {"object_type": "PREDICATE", "object_id": "p-chase"},
+            },
+            "evidence": [{"analyzer_reference": "h0 qeq h1"}],
+            "scope_constraint": {
+                "relation": "qeq",
+                "high_handle": "h0",
+                "low_handle": "h1",
+                "interpretation": "HANDLE_SCOPE_CONSTRAINT_ONLY",
+            },
+        }]
+
+        result = format_interpretation(data)
+
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(len(result.cbit_inputs), 1)
+        scope_entry = next(
+            entry for entry in result.accounting
+            if entry.object_id == "c1.SCOPE1"
+        )
+        self.assertEqual(scope_entry.disposition, "PRESERVED_IN_ELR")
+
+    def test_scope_qeq_without_handle_only_marker_is_not_ignored(self):
+        data = base_interpretation()
+        data["relationships"] = [{
+            "relationship_id": "c1.SCOPE1",
+            "type": {"name": "SCOPE_QEQ", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "CLAUSE", "object_id": "c1"},
+                "target": {"object_type": "PREDICATE", "object_id": "p-chase"},
+            },
+            "scope_constraint": {
+                "relation": "qeq",
+                "high_handle": "h0",
+                "low_handle": "h1",
+                "interpretation": "QUANTIFIER_SCOPE",
+            },
+        }]
+
+        result = format_interpretation(data)
+
+        self.assertEqual(result.status, "NEEDS_REVIEW")
+        self.assertIn(
+            "UNSUPPORTED_INTERPRETATION_STRUCTURE",
+            {issue.code for issue in result.issues},
+        )
+
+    def test_scope_only_qeq_is_ignored_by_multi_clause_event_formatter(self):
+        data = self._two_clause_interpretation()
+        data["relationships"].append({
+            "relationship_id": "c1.SCOPE1",
+            "type": {"name": "SCOPE_QEQ", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "CLAUSE", "object_id": "c1"},
+                "target": {"object_type": "PREDICATE", "object_id": "p-chase"},
+            },
+            "evidence": [{"analyzer_reference": "h0 qeq h1"}],
+            "scope_constraint": {
+                "relation": "qeq",
+                "high_handle": "h0",
+                "low_handle": "h1",
+                "interpretation": "HANDLE_SCOPE_CONSTRAINT_ONLY",
+            },
+        })
+
+        result = format_interpretation(data)
+
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(len(result.cbit_inputs), 2)
+        scope_entry = next(
+            entry for entry in result.accounting
+            if entry.object_id == "c1.SCOPE1"
+        )
+        self.assertEqual(scope_entry.disposition, "PRESERVED_IN_ELR")
+
     def test_formatting_accounting_tracks_formatted_and_elr_only_records(self):
         result = format_interpretation(base_interpretation())
         entries = result.accounting
@@ -362,7 +446,7 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         self.assertEqual(result.status, "NEEDS_REVIEW")
         self.assertEqual(result.cbit_inputs, ())
         self.assertIn(
-            "UNSUPPORTED_RELATIONSHIP_TYPE",
+            "INVALID_SCOPE_QEQ_CONSTRAINT",
             {item.code for item in result.issues},
         )
 
