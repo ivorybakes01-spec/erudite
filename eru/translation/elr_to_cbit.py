@@ -764,6 +764,18 @@ def _format_interpretation_impl(
     events across clauses. No clause relationship is inferred from source order.
     """
     interpretation_id = str(interpretation.get("interpretation_id", ""))
+    fragments = interpretation.get("fragments")
+    if isinstance(fragments, list) and fragments:
+        return InterpretationFormatting(
+            interpretation_id,
+            "NEEDS_REVIEW",
+            (),
+            (_issue(
+                "UNSUPPORTED_FRAGMENTS",
+                "Interpretation-level fragments are preserved in ELR but are not yet represented by the CBit handoff.",
+                interpretation_id,
+            ),),
+        )
     clauses = interpretation.get("clauses")
     if not isinstance(clauses, list) or not clauses:
         return _format_single_event_interpretation(interpretation)
