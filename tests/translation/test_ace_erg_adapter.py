@@ -297,5 +297,140 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(sentence["interpretations"][0]["analysis_status"], "PARTIAL")
 
 
+    def _two_event_mrs(self, operator, arg1, arg2, hcons=None):
+        mrs = FakeMRS()
+        first = FakeEP(
+            "_leave_v_1",
+            {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h1"},
+        )
+        second = FakeEP(
+            "_arrive_v_1",
+            {"ARG0": "e2", "ARG1": "x3", "ARG2": "x4", "LBL": "h2"},
+        )
+        op = FakeEP(
+            operator,
+            {"ARG0": "e3", "ARG1": arg1, "ARG2": arg2, "LBL": "h3"},
+        )
+        mrs.rels = [first, second, op]
+        mrs.hcons = hcons or [
+            FakeHCons("h10", "qeq", "h1"),
+            FakeHCons("h20", "qeq", "h2"),
+        ]
+        mrs.variables.update({"e1": {"TENSE": "past"}, "e2": {"TENSE": "past"}})
+        return mrs
+
+    def _event_relationship(self, mrs, source_text="Two events."):
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s-rel",
+            source_text=source_text,
+            sentence_span=SourceSpan(0, len(source_text)),
+            alternatives=[mrs],
+        )
+        return sentence["interpretations"][0]
+
+    def test_normalizes_conditional_condition_to_result_direction(self):
+        mrs = self._two_event_mrs("_if_x_then", "h10", "h20")
+        interpretation = self._event_relationship(mrs)
+        relation = next(
+            item for item in interpretation["relationships"]
+            if item["type"]["name"] == "CONDITION_RESULT"
+        )
+        self.assertEqual(
+            relation["endpoints"]["source"]["object_id"], "s-rel.I1.P2"
+        )
+        self.assertEqual(
+            relation["endpoints"]["target"]["object_id"], "s-rel.I1.P1"
+        )
+
+    def test_normalizes_cause_to_effect_direction(self):
+        mrs = self._two_event_mrs("_because_x", "h10", "h20")
+        interpretation = self._event_relationship(mrs)
+        relation = next(
+            item for item in interpretation["relationships"]
+            if item["type"]["name"] == "CAUSES"
+        )
+        self.assertEqual(
+            relation["endpoints"]["source"]["object_id"], "s-rel.I1.P2"
+        )
+        self.assertEqual(
+            relation["endpoints"]["target"]["object_id"], "s-rel.I1.P1"
+        )
+
+    def test_normalizes_before_and_after_with_distinct_temporal_direction(self):
+        before = self._event_relationship(
+            self._two_event_mrs("_before_x_h", "h10", "h20")
+        )
+        before_relation = next(
+            item for item in before["relationships"]
+            if item["type"]["name"] == "BEFORE"
+        )
+        self.assertEqual(
+            before_relation["endpoints"]["source"]["object_id"], "s-rel.I1.P1"
+        )
+        self.assertEqual(
+            before_relation["endpoints"]["target"]["object_id"], "s-rel.I1.P2"
+        )
+
+        after = self._event_relationship(
+            self._two_event_mrs("_after_x_h", "h10", "h20")
+        )
+        after_relation = next(
+            item for item in after["relationships"]
+            if item["type"]["name"] == "BEFORE"
+        )
+        self.assertEqual(
+            after_relation["endpoints"]["source"]["object_id"], "s-rel.I1.P2"
+        )
+        self.assertEqual(
+            after_relation["endpoints"]["target"]["object_id"], "s-rel.I1.P1"
+        )
+
+    def test_unresolved_event_operator_endpoints_are_reported_not_guessed(self):
+        mrs = self._two_event_mrs(
+            "_because_x",
+            "h10",
+            "h20",
+            hcons=[
+                FakeHCons("h10", "qeq", "h1"),
+                FakeHCons("h10", "qeq", "h2"),
+                FakeHCons("h20", "qeq", "h2"),
+            ],
+        )
+        interpretation = self._event_relationship(mrs)
+        self.assertFalse(any(
+            item["type"]["name"] == "CAUSES"
+            for item in interpretation["relationships"]
+        ))
+        self.assertTrue(any(
+            item["code"] == "UNRESOLVED_EVENT_RELATIONSHIP"
+            for item in interpretation["diagnostics"]
+        ))
+
+    def test_normalizes_embedded_event_argument_without_assigning_a_universal_role(self):
+        mrs = FakeMRS()
+        parent = FakeEP(
+            "_say_v_1",
+            {"ARG0": "e1", "ARG1": "x1", "ARG2": "h20", "LBL": "h1"},
+        )
+        child = FakeEP(
+            "_arrive_v_1",
+            {"ARG0": "e2", "ARG1": "x2", "ARG2": "x3", "LBL": "h2"},
+        )
+        mrs.rels = [parent, child]
+        mrs.hcons = [FakeHCons("h20", "qeq", "h2")]
+        interpretation = self._event_relationship(mrs)
+        relation = next(
+            item for item in interpretation["relationships"]
+            if item["type"]["name"] == "EMBEDDED_EVENT_ARGUMENT"
+        )
+        self.assertEqual(
+            relation["endpoints"]["source"]["object_id"], "s-rel.I1.P1"
+        )
+        self.assertEqual(
+            relation["endpoints"]["target"]["object_id"], "s-rel.I1.P2"
+        )
+        self.assertEqual(relation["analyzer_argument_position"], "ARG2")
+
+
 if __name__ == "__main__":
     unittest.main()
