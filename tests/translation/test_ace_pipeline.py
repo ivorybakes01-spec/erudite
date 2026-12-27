@@ -32,7 +32,7 @@ class FakeMRS:
             FakeEP("_the_q", {"ARG0": "x1"}),
             FakeEP("_the_q", {"ARG0": "x2"}),
         ]
-        self.variables = {"e1": {"TENSE": tense, "PROG": "-", "PERF": "-"}}
+        self.variables = {"e1": {"SF": "prop", "TENSE": tense, "MOOD": "indicative", "PROG": "-", "PERF": "-"}}
         self.hcons = [FakeHCons("h0", "qeq", "h1")]
         self.top = "h0"
         self.index = "e1"
