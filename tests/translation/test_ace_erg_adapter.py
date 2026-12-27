@@ -432,5 +432,37 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(relation["analyzer_argument_position"], "ARG2")
 
 
+    def test_adapter_to_formatter_preserves_and_formats_two_causally_linked_events(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_chase_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}),
+            FakeEP("_give_v_1", {"ARG0": "e2", "ARG1": "x3", "ARG2": "x4"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_cat_n_1", {"ARG0": "x2"}),
+            FakeEP("_alice_n_1", {"ARG0": "x3"}),
+            FakeEP("_book_n_1", {"ARG0": "x4"}),
+            FakeEP("_because_x", {"ARG0": "e3", "ARG1": "e2", "ARG2": "e1"}),
+        ]
+        mrs.variables = {
+            "e1": {"TENSE": "past", "PROG": "-"},
+            "e2": {"TENSE": "past", "PROG": "-"},
+        }
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s-cause",
+            source_text="The dog chased the cat because Alice gave a book.",
+            sentence_span=SourceSpan(0, 50),
+            alternatives=[mrs],
+        )
+        result = format_sentence(sentence)[0]
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(len(result.cbit_inputs), 2)
+        self.assertEqual(
+            [value.predicate for value in result.cbit_inputs],
+            ["CHASE", "GIVE"],
+        )
+        self.assertEqual(len(result.relationships), 1)
+        self.assertEqual(result.relationships[0].relationship_type, "CAUSES")
+
+
 if __name__ == "__main__":
     unittest.main()
