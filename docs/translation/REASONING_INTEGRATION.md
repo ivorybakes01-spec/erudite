@@ -94,6 +94,19 @@ Entries include the relevant formatting issue codes where the formatter can atta
 
 The initial inventory covers the known interpretation, clause, predicate, argument, feature, entity-mention, relationship, fragment, and ellipsis record families. It does not claim to interpret arbitrary namespaced analyzer extensions or unknown future schema fields. Those remain preserved in ELR and outside the current accounting vocabulary. The accounting report is diagnostic metadata only: it does not alter ELR, select interpretations, create Reasoning objects, or change epistemic state.
 
+### 3.7 Document-level formatting report
+
+The public `format_document()` entry point formats each sentence independently and returns a `DocumentFormatting` report. It does not merge sentence interpretations, infer discourse links, or resolve cross-sentence references.
+
+The report carries two independent aggregate outcomes:
+
+- `analysis_status`: `COMPLETE`, `PARTIAL`, `FAILED`, or `UNKNOWN`, derived from sentence analysis statuses.
+- `formatting_status`: `COMPLETE`, `PARTIAL`, or `UNREPRESENTABLE`, derived from sentence formatting outcomes and document-level content not yet represented by the CBit handoff.
+
+A sentence whose analysis failed remains marked `analysis_status=FAILED`; the lack of CBit output is reported separately as `formatting_status=UNREPRESENTABLE`. Conversely, a partial linguistic analysis may still be completely formatted if all ELR content supplied to the formatter is representable. These statuses must never be collapsed into one success/failure flag.
+
+Paragraphs, document blocks, sentence records, and analyzer attempts receive document-level accounting entries. Explicit `document_relationships` remain available on the returned report and are marked `UNSUPPORTED` by formatting accounting until a cross-sentence handoff contract is implemented. Malformed relationship records are retained and reported as unresolved. This report is an aggregation and preservation boundary; it does not claim full multi-clause or cross-sentence formatting support.
+
 ## 4. Epistemic and authorization boundary
 
 The current Reasoning implementation separates proposition structure, evidence assessment, and knowledge status. In particular:

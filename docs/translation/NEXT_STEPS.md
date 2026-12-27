@@ -99,7 +99,7 @@ Still incomplete:
 - [x] Add an initial formatting-accounting report to each interpretation result.
 - [x] Classify inventoried ELR records as formatted, represented by a relationship, retained in ELR, unresolved, or unsupported.
 - [ ] Extend accounting to every schema record family and analyzer extension, and explicitly represent information unavailable from the analyzer.
-- [ ] Distinguish analyzer failure from formatter limitation in a unified document-level report.
+- [x] Add a document-level report that keeps analysis status independent from formatting status and accounts for paragraphs, document blocks, sentences, analyzer attempts, and preserved cross-sentence relationships.
 - [ ] Ensure no required extracted feature is silently dropped.
 - [ ] Keep NEEDS_REVIEW as a conservative abstention/reporting outcome, not a claim that the sentence is invalid.
 

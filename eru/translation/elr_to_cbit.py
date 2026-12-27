@@ -54,6 +54,29 @@ class InterpretationFormatting:
     event_predicate_ids: tuple[str, ...] = ()
     accounting: tuple[FormattingAccountingEntry, ...] = ()
 
+@dataclass(frozen=True)
+class SentenceFormatting:
+    """Independent analysis and CBit-formatting outcomes for one sentence."""
+
+    sentence_id: str
+    analysis_status: str
+    formatting_status: str
+    interpretations: tuple[InterpretationFormatting, ...]
+    issues: tuple[FormattingIssue, ...] = ()
+
+
+@dataclass(frozen=True)
+class DocumentFormatting:
+    """Document-level translation report without merging sentence analyses."""
+
+    document_id: str
+    analysis_status: str
+    formatting_status: str
+    sentences: tuple[SentenceFormatting, ...]
+    document_relationships: tuple[Any, ...] = ()
+    accounting: tuple[FormattingAccountingEntry, ...] = ()
+    issues: tuple[FormattingIssue, ...] = ()
+
 
 _SAFE_GRAMMATICAL_PREDICATES = {
     "def_explicit_q", "proper_q", "_the_q", "the_q",
@@ -247,6 +270,187 @@ def format_sentence(
         else:
             results.append(format_interpretation(interpretation))
     return tuple(results)
+
+
+def _sentence_formatting_status(
+    interpretations: tuple[InterpretationFormatting, ...],
+) -> str:
+    if interpretations and all(item.status == "COMPLETE" for item in interpretations):
+        return "COMPLETE"
+    if any(item.status == "COMPLETE" for item in interpretations):
+        return "PARTIAL"
+    return "UNREPRESENTABLE"
+
+
+def _document_accounting(
+    document: Mapping[str, Any],
+    relationships: tuple[Any, ...],
+) -> tuple[FormattingAccountingEntry, ...]:
+    entries: list[FormattingAccountingEntry] = []
+
+    def inventory(key: str, element_type: str, id_key: str) -> None:
+        values = document.get(key)
+        if not isinstance(values, list):
+            return
+        for index, record in enumerate(values):
+            if isinstance(record, Mapping):
+                raw_id = record.get(id_key)
+                entries.append(FormattingAccountingEntry(
+                    f"$.{key}[{index}]", element_type,
+                    str(raw_id) if raw_id is not None else None,
+                    "PRESERVED_IN_ELR",
+                    "This document-level record remains in ELR and is not merged into sentence CBit drafts.",
+                    (),
+                ))
+
+    inventory("paragraphs", "PARAGRAPH", "paragraph_id")
+    inventory("document_blocks", "DOCUMENT_BLOCK", "block_id")
+    sentences = document.get("sentences")
+    if isinstance(sentences, list):
+        for index, record in enumerate(sentences):
+            if isinstance(record, Mapping):
+                raw_id = record.get("sentence_id")
+                entries.append(FormattingAccountingEntry(
+                    f"$.sentences[{index}]", "SENTENCE",
+                    str(raw_id) if raw_id is not None else None,
+                    "PRESERVED_IN_ELR",
+                    "The sentence remains an independently identifiable linguistic analysis unit.",
+                    (),
+                ))
+
+    for index, relation in enumerate(relationships):
+        if not isinstance(relation, Mapping):
+            entries.append(FormattingAccountingEntry(
+                f"$.document_relationships[{index}]", "DOCUMENT_RELATIONSHIP",
+                None, "UNRESOLVED",
+                "This document relationship is not a valid object and remains unformatted in ELR.",
+                ("DOCUMENT_RELATIONSHIP_TYPE",),
+            ))
+        else:
+            raw_id = relation.get("relationship_id")
+            entries.append(FormattingAccountingEntry(
+                f"$.document_relationships[{index}]", "DOCUMENT_RELATIONSHIP",
+                str(raw_id) if raw_id is not None else None,
+                "UNSUPPORTED",
+                "Cross-sentence relationships are preserved in ELR but are not yet emitted as formatted CBit handoff relationships.",
+                ("UNSUPPORTED_DOCUMENT_RELATIONSHIP",),
+            ))
+
+    metadata = document.get("analyzer_metadata")
+    attempts = metadata.get("analyzer_attempts") if isinstance(metadata, Mapping) else None
+    if isinstance(attempts, list):
+        for index, attempt in enumerate(attempts):
+            if isinstance(attempt, Mapping):
+                raw_id = attempt.get("attempt_id") or attempt.get("analyzer_id")
+                entries.append(FormattingAccountingEntry(
+                    f"$.analyzer_metadata.analyzer_attempts[{index}]",
+                    "ANALYZER_ATTEMPT",
+                    str(raw_id) if raw_id is not None else None,
+                    "PRESERVED_IN_ELR",
+                    "Analyzer identity and outcome are provenance, not CBit content.",
+                    (),
+                ))
+    return tuple(entries)
+
+
+def format_document(document: Mapping[str, Any]) -> DocumentFormatting:
+    """Format sentences independently and report document-level limitations.
+
+    This does not merge sentence interpretations or resolve cross-sentence
+    references. Document relationships remain available in the report and are
+    explicitly marked unsupported until a cross-sentence handoff contract exists.
+    """
+    document_id = str(document.get("document_id", ""))
+    issues: list[FormattingIssue] = []
+    raw_sentences = document.get("sentences")
+    if not isinstance(raw_sentences, list):
+        issues.append(_issue(
+            "SENTENCES_TYPE", "ELR document sentences must be an array.", document_id
+        ))
+        raw_sentences = []
+
+    sentence_results: list[SentenceFormatting] = []
+    for index, sentence in enumerate(raw_sentences):
+        if not isinstance(sentence, Mapping):
+            issue_value = _issue(
+                "SENTENCE_TYPE", "ELR sentence must be an object.",
+                f"{document_id}.sentences[{index}]",
+            )
+            sentence_results.append(SentenceFormatting(
+                f"UNKNOWN_{index}", "UNKNOWN", "UNREPRESENTABLE", (), (issue_value,)
+            ))
+            issues.append(issue_value)
+            continue
+
+        sentence_id = str(sentence.get("sentence_id", f"UNKNOWN_{index}"))
+        raw_status = sentence.get("analysis_status")
+        analysis_status = (
+            raw_status
+            if isinstance(raw_status, str) and raw_status in {"COMPLETE", "PARTIAL", "FAILED"}
+            else "UNKNOWN"
+        )
+        interpretations = format_sentence(sentence)
+        sentence_issues = tuple(
+            issue for interpretation in interpretations for issue in interpretation.issues
+        )
+        sentence_results.append(SentenceFormatting(
+            sentence_id, analysis_status,
+            _sentence_formatting_status(interpretations),
+            interpretations, sentence_issues,
+        ))
+
+    analysis_values = [item.analysis_status for item in sentence_results]
+    if analysis_values and all(value == "COMPLETE" for value in analysis_values):
+        analysis_status = "COMPLETE"
+    elif analysis_values and all(value == "FAILED" for value in analysis_values):
+        analysis_status = "FAILED"
+    elif analysis_values:
+        analysis_status = "PARTIAL"
+    else:
+        analysis_status = "UNKNOWN"
+
+    raw_relationships = document.get("document_relationships", [])
+    if not isinstance(raw_relationships, list):
+        issues.append(_issue(
+            "DOCUMENT_RELATIONSHIPS_TYPE",
+            "document_relationships must be an array.",
+            document_id,
+        ))
+        raw_relationships = []
+    document_relationships = tuple(raw_relationships)
+    for index, relation in enumerate(document_relationships):
+        if not isinstance(relation, Mapping):
+            issues.append(_issue(
+                "DOCUMENT_RELATIONSHIP_TYPE",
+                "Each document relationship must be an object.",
+                f"{document_id}.document_relationships[{index}]",
+            ))
+
+    statuses = [item.formatting_status for item in sentence_results]
+    has_formatted_content = any(value in {"COMPLETE", "PARTIAL"} for value in statuses)
+    has_document_limitations = bool(document_relationships) or any(
+        issue.code == "DOCUMENT_RELATIONSHIPS_TYPE" for issue in issues
+    )
+    if sentence_results and all(value == "COMPLETE" for value in statuses) and not has_document_limitations:
+        formatting_status = "COMPLETE"
+    elif has_formatted_content:
+        formatting_status = "PARTIAL"
+    else:
+        formatting_status = "UNREPRESENTABLE"
+
+    for relation in document_relationships:
+        if isinstance(relation, Mapping):
+            issues.append(_issue(
+                "UNSUPPORTED_DOCUMENT_RELATIONSHIP",
+                "The cross-sentence relationship is retained in ELR but has no current CBit handoff representation.",
+                relation.get("relationship_id"),
+            ))
+
+    return DocumentFormatting(
+        document_id, analysis_status, formatting_status,
+        tuple(sentence_results), document_relationships,
+        _document_accounting(document, document_relationships), tuple(issues),
+    )
 
 
 def _format_single_event_interpretation(
@@ -903,6 +1107,9 @@ __all__ = [
     "FormattingAccountingEntry",
     "FormattedRelationship",
     "InterpretationFormatting",
+    "SentenceFormatting",
+    "DocumentFormatting",
     "format_interpretation",
     "format_sentence",
+    "format_document",
 ]

@@ -5,7 +5,7 @@ import unittest
 
 from eru.contracts.cbit import CBitInput
 from eru.knowledge.core.semantic_core import FrequencyQualifier, PrevalenceQualifier
-from eru.translation.elr_to_cbit import format_interpretation, format_sentence
+from eru.translation.elr_to_cbit import format_document, format_interpretation, format_sentence
 
 
 def mention(mention_id: str, label: str, predicate_id: str, *, status="RESOLVED"):
@@ -389,6 +389,113 @@ class ELRToCBitFormatterTests(unittest.TestCase):
         self.assertEqual(result.status, "COMPLETE")
         self.assertEqual(len(result.cbit_inputs), 2)
         self.assertEqual(result.relationships[0].relationship_type, "EMBEDDED_EVENT_ARGUMENT")
+
+
+class ELRDocumentFormatterTests(unittest.TestCase):
+
+    def document(self, sentences):
+        return {
+            "document_id": "d1",
+            "paragraphs": [{"paragraph_id": "para1", "sentence_ids": ["s1"]}],
+            "document_blocks": [{
+                "block_id": "block1", "block_type": "PARAGRAPH",
+                "parent_block_id": None, "order": 0, "paragraph_id": "para1",
+            }],
+            "sentences": sentences,
+            "document_relationships": [],
+            "analyzer_metadata": {"analyzer_attempts": [{
+                "attempt_id": "attempt1", "analyzer_id": "ace-erg", "outcome": "COMPLETE",
+            }]},
+        }
+
+    def sentence(self, *, analysis_status="COMPLETE", interpretations=None):
+        return {
+            "sentence_id": "s1",
+            "analysis_status": analysis_status,
+            "interpretations": [base_interpretation()] if interpretations is None else interpretations,
+        }
+
+    def test_document_formats_sentences_without_merging_them(self):
+        first, second = self.sentence(), self.sentence()
+        second["sentence_id"] = "s2"
+        second["interpretations"][0]["interpretation_id"] = "i2"
+        result = format_document(self.document([first, second]))
+        self.assertEqual((result.analysis_status, result.formatting_status), ("COMPLETE", "COMPLETE"))
+        self.assertEqual([item.sentence_id for item in result.sentences], ["s1", "s2"])
+        self.assertEqual(len(result.sentences[0].interpretations), 1)
+        self.assertEqual(len(result.sentences[1].interpretations), 1)
+
+    def test_analyzer_failure_is_separate_from_formatter_limitation(self):
+        failed = self.sentence(analysis_status="FAILED", interpretations=[])
+        result = format_document(self.document([failed]))
+        self.assertEqual(result.analysis_status, "FAILED")
+        self.assertEqual(result.formatting_status, "UNREPRESENTABLE")
+        self.assertEqual(result.sentences[0].analysis_status, "FAILED")
+        self.assertEqual(result.sentences[0].formatting_status, "UNREPRESENTABLE")
+        self.assertIn("NO_INTERPRETATIONS", {
+            issue.code for item in result.sentences[0].interpretations for issue in item.issues
+        })
+
+    def test_partial_analysis_can_still_have_complete_formatting(self):
+        result = format_document(self.document([self.sentence(analysis_status="PARTIAL")]))
+        self.assertEqual(result.analysis_status, "PARTIAL")
+        self.assertEqual(result.formatting_status, "COMPLETE")
+
+    def test_document_relationships_are_preserved_and_reported_as_unsupported(self):
+        document = self.document([self.sentence()])
+        relation = {
+            "relationship_id": "cross-sentence-1",
+            "type": {"name": "CAUSES", "namespace": "ELR_LINGUISTIC"},
+            "directionality": "DIRECTED",
+            "endpoints": {
+                "source": {"object_type": "PREDICATE", "object_id": "p-chase"},
+                "target": {"object_type": "PREDICATE", "object_id": "p-open"},
+            },
+            "evidence": [{"analyzer_reference": "explicit discourse link"}],
+        }
+        document["document_relationships"] = [relation]
+        result = format_document(document)
+        self.assertEqual(result.formatting_status, "PARTIAL")
+        self.assertIs(result.document_relationships[0], relation)
+        entry = next(item for item in result.accounting if item.object_id == "cross-sentence-1")
+        self.assertEqual(entry.disposition, "UNSUPPORTED")
+        self.assertIn("UNSUPPORTED_DOCUMENT_RELATIONSHIP", entry.issue_codes)
+
+    def test_document_level_organization_and_analyzer_attempts_are_accounted(self):
+        result = format_document(self.document([self.sentence()]))
+        by_id = {item.object_id: item for item in result.accounting if item.object_id}
+        self.assertEqual(by_id["para1"].disposition, "PRESERVED_IN_ELR")
+        self.assertEqual(by_id["block1"].disposition, "PRESERVED_IN_ELR")
+        self.assertEqual(by_id["s1"].disposition, "PRESERVED_IN_ELR")
+        self.assertEqual(by_id["attempt1"].element_type, "ANALYZER_ATTEMPT")
+
+    def test_malformed_sentence_does_not_abort_other_sentences(self):
+        good, second = self.sentence(), self.sentence()
+        second["sentence_id"] = "s2"
+        result = format_document(self.document([good, "not-an-object", second]))
+        self.assertEqual(len(result.sentences), 3)
+        self.assertEqual(result.sentences[0].formatting_status, "COMPLETE")
+        self.assertEqual(result.sentences[1].formatting_status, "UNREPRESENTABLE")
+        self.assertEqual(result.sentences[2].formatting_status, "COMPLETE")
+        self.assertEqual(result.formatting_status, "PARTIAL")
+        self.assertIn("SENTENCE_TYPE", {issue.code for issue in result.issues})
+
+    def test_malformed_document_relationship_is_not_silently_dropped(self):
+        document = self.document([self.sentence()])
+        document["document_relationships"] = ["bad-record"]
+        result = format_document(document)
+        self.assertEqual(result.document_relationships, ("bad-record",))
+        entry = next(item for item in result.accounting if item.element_type == "DOCUMENT_RELATIONSHIP")
+        self.assertEqual(entry.disposition, "UNRESOLVED")
+        self.assertIn("DOCUMENT_RELATIONSHIP_TYPE", entry.issue_codes)
+
+    def test_malformed_analysis_status_is_reported_as_unknown(self):
+        sentence = self.sentence()
+        sentence["analysis_status"] = ["not", "a", "status"]
+        result = format_document(self.document([sentence]))
+        self.assertEqual(result.sentences[0].analysis_status, "UNKNOWN")
+        self.assertEqual(result.analysis_status, "PARTIAL")
+        self.assertEqual(result.formatting_status, "COMPLETE")
 
 
 if __name__ == "__main__":
