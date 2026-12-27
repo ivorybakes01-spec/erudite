@@ -70,6 +70,32 @@ class MinesweeperLabActionPolicy:
         self.learning_memory = learning_memory or SHARED_MINESWEEPER_LEARNER
         self.last_decision: dict[str, Any] = {}
 
+    def choose_with_context(
+        self, state: dict[str, str], legal_actions: tuple[str, ...], context
+    ) -> str | None:
+        """Make the current observation history available to policy evaluation."""
+        action = self(state, legal_actions)
+        if context is not None:
+            self.last_decision["world_context_evidence"] = {
+                "environment_id": context.environment_id,
+                "recent_observation_ids": [
+                    item.id for item in context.recent_observations
+                ],
+                "recent_action_ids": [item.id for item in context.actions],
+                "recent_actions": [
+                    {
+                        "id": item.id,
+                        "actor": item.actor.value,
+                        "description": item.description,
+                        "before_observation_id": item.before_observation_id,
+                        "after_observation_id": item.after_observation_id,
+                    }
+                    for item in context.actions
+                ],
+                "changed_keys": [item.key for item in context.changes],
+            }
+        return action
+
     def __call__(self, state: dict[str, str], legal_actions: tuple[str, ...]) -> str | None:
         self.last_decision = {}
         if self.decision_mode == "learn":
@@ -559,6 +585,7 @@ class GameSession:
                 "learned_hypothesis",
                 "learned_support",
                 "learned_condition",
+                "world_context_evidence",
             ):
                 if key in decision:
                     entry[key] = decision[key]
