@@ -117,6 +117,14 @@ class ACEERGAdapterTests(unittest.TestCase):
             "PARTIAL",
         )
         self.assertEqual(
+            coverage["QUANTIFIER_VARIABLE_BINDINGS"]["status"],
+            "AVAILABLE",
+        )
+        self.assertEqual(
+            coverage["INTERROGATIVE_FORCE"]["status"],
+            "PARTIAL",
+        )
+        self.assertEqual(
             coverage["CROSS_SENTENCE_RELATIONSHIPS"]["status"],
             "NOT_PROVIDED",
         )
@@ -612,7 +620,7 @@ class ACEERGAdapterTests(unittest.TestCase):
         mrs.variables["e1"]["SF"] = "ques"
         mrs.rels.append(FakeEP("which_q", {
             "ARG0": "x3", "RSTR": "h30", "BODY": "h31",
-        }, 4, 9))
+        }, 0, 5))
         sentence, _ = adapt_mrs_alternatives(
             sentence_id="s-wh",
             source_text="Which dog barked?",
