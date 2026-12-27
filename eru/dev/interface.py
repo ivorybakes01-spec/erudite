@@ -2939,6 +2939,14 @@ class DeveloperInterface:
             rule = UnaryPropertyRule.from_dict(raw_rule)
             if rule.hypothesis_id != hypothesis_id or result._unary_candidate_rules.get(hypothesis_id) != rule:
                 raise ValueError("active unary rule does not match its frozen candidate")
+            discovery_hypothesis = result.workspace.hypotheses.get(
+                rule.discovery_hypothesis_id
+            )
+            if discovery_hypothesis.status not in {
+                HypothesisStatus.SUPPORTED,
+                HypothesisStatus.CONFIRMED,
+            }:
+                raise ValueError("active unary rule discovery hypothesis is not supported")
             result._unary_rules[hypothesis_id] = rule
         for raw_candidate in raw_candidate_rules:
             if not isinstance(raw_candidate, dict):
