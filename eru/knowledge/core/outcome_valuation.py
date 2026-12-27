@@ -49,6 +49,8 @@ class ValueCriterion:
             raise ValueError("value criterion ID must be non-empty")
         if not isinstance(self.dimension, EvaluationDimension):
             raise TypeError("criterion dimension must be an EvaluationDimension")
+        if not isinstance(self.preferred_direction, AssessmentDirection):
+            raise TypeError("preferred direction must be an AssessmentDirection")
         if self.preferred_direction not in {
             AssessmentDirection.INCREASE,
             AssessmentDirection.DECREASE,
@@ -225,7 +227,7 @@ _CONFIDENCE_FACTOR = {
 
 
 class OutcomeValuationEngine:
-    """Compare observed outcome changes with an explicit value policy.
+    """Evaluate predicted or observed action effects with an explicit value policy.
 
     Positive/negative signals are goal-relative. Unknown dimensions are
     omitted from the score rather than treated as zero, and coverage reports
@@ -430,12 +432,12 @@ class OutcomeValuationEngine:
         if assessment.direction is AssessmentDirection.UNKNOWN:
             return (
                 ValueJudgment.UNKNOWN, None,
-                "The observed direction is unresolved.",
+                "The assessed direction is unresolved.",
             )
         if assessment.direction is AssessmentDirection.MIXED:
             return (
                 ValueJudgment.MIXED, None,
-                "The observed effects point in more than one direction.",
+                "The assessed effects point in more than one direction.",
             )
 
         magnitude = _MAGNITUDE_FACTOR[assessment.magnitude]
@@ -445,11 +447,11 @@ class OutcomeValuationEngine:
                 if criterion.preferred_direction is AssessmentDirection.NO_CHANGE
                 else ValueJudgment.NEUTRAL
             )
-            return judgment, 0.0, "No change was recorded for this dimension."
+            return judgment, 0.0, "No change was assessed for this dimension."
         if magnitude == 0.0:
             return (
                 ValueJudgment.NEUTRAL, 0.0,
-                "The recorded change had no assessed magnitude.",
+                "The assessed change had no material magnitude.",
             )
 
         if assessment.direction is criterion.preferred_direction:
