@@ -254,59 +254,174 @@ def _variable_features(mrs: Any, variable: str, owner: dict[str, str],
     return features
 
 
-def _mrs_scope_relationships(
+def _mrs_semantic_structures(
     mrs: Any,
     rels: list[Any],
     predicate_ids: Mapping[int, str],
     *,
     clause_id: str,
     provenance: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    """Normalize explicitly grounded MRS qeq constraints into ELR links.
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Preserve grounded MRS scope constraints and quantifier-variable bindings.
 
-    A top-handle constraint is represented as a clause-to-predicate scope link
-    only when the low handle identifies an EP label. Other handle constraints
-    remain in the raw analyzer extension; no ungrounded endpoint is invented.
+    These records describe the analyzer's underspecified structure. They do not
+    resolve a complete scope tree or assign a truth-conditional reading.
     """
     labels: dict[str, list[str]] = {}
+    owners: dict[str, list[tuple[Any, str, str]]] = {}
+    by_variable: dict[str, list[Any]] = {}
     for ep in rels:
         args = getattr(ep, "args", {}) or {}
+        pred_id = predicate_ids[id(ep)]
         label = getattr(ep, "label", None) or args.get("LBL")
         if label is not None:
-            labels.setdefault(str(label), []).append(predicate_ids[id(ep)])
+            labels.setdefault(str(label), []).append(pred_id)
+        arg0 = args.get("ARG0")
+        if isinstance(arg0, str):
+            by_variable.setdefault(arg0, []).append(ep)
+        for role, value in args.items():
+            if role in {"ARG0", "LBL", "CARG"} or not isinstance(value, str):
+                continue
+            if value.startswith("h"):
+                owners.setdefault(value, []).append((ep, pred_id, str(role)))
 
-    top = getattr(mrs, "top", None)
-    if top is None:
-        return []
+    def is_quantifier(ep: Any) -> bool:
+        args = getattr(ep, "args", {}) or {}
+        pred = str(getattr(ep, "predicate", "")).lower()
+        return (
+            _is_quantifier_or_grammatical(pred)
+            and isinstance(args.get("ARG0"), str)
+            and "RSTR" in args
+            and "BODY" in args
+        )
+
+    def is_negation(ep: Any) -> bool:
+        pred = str(getattr(ep, "predicate", "")).lower()
+        return pred in {"neg", "_neg_a_1", "neg_a_1"}
+
+    modality_predicates = {
+        "_probable_a_1", "_possible_a_1", "_necessary_a_1",
+        "_likely_a_1", "_certain_a_1",
+    }
+
     relationships: list[dict[str, Any]] = []
-    for index, constraint in enumerate(getattr(mrs, "hcons", ()) or (), start=1):
-        relation = getattr(constraint, "relation", None)
+    diagnostics: list[dict[str, Any]] = []
+    top = getattr(mrs, "top", None)
+    hcons = list(getattr(mrs, "hcons", ()) or ())
+    for index, constraint in enumerate(hcons, start=1):
+        relation = str(getattr(constraint, "relation", "")).lower()
         hi = getattr(constraint, "hi", None)
         lo = getattr(constraint, "lo", None)
-        if str(relation).lower() != "qeq" or str(hi) != str(top) or lo is None:
+        if relation != "qeq" or hi is None or lo is None:
             continue
-        targets = labels.get(str(lo), [])
+        hi_text, lo_text = str(hi), str(lo)
+        targets = labels.get(lo_text, [])
         if len(targets) != 1:
+            if targets:
+                diagnostics.append({
+                    "code": "AMBIGUOUS_SCOPE_TARGET",
+                    "message": f"MRS qeq low handle {lo_text!r} matches multiple predicate labels; the constraint remains in the raw analyzer extension.",
+                    "severity": "REVIEW_NEEDED",
+                    "dimension": "SCOPE",
+                })
             continue
-        relationships.append({
-            "relationship_id": f"{clause_id}.SCOPE{index}",
-            "type": _typed("SCOPE_QEQ", "ELR_LINGUISTIC"),
-            "directionality": "DIRECTED",
-            "endpoints": {
-                "source": {"object_type": "CLAUSE", "object_id": clause_id},
-                "target": {"object_type": "PREDICATE", "object_id": targets[0]},
-            },
-            "evidence": [{"analyzer_reference": f"{top} qeq {lo}"}],
-            "extraction_status": "IDENTIFIED",
+
+        if top is not None and hi_text == str(top):
+            source_records = [(None, clause_id, "TOP")]
+        else:
+            source_records = owners.get(hi_text, [])
+
+        for source_ep, source_id, source_role in source_records:
+            if source_ep is None:
+                relationship_type = "SCOPE_QEQ"
+                interpretation = "HANDLE_SCOPE_CONSTRAINT_ONLY"
+                operator_type = "CLAUSE_TOP"
+                source_type = "CLAUSE"
+            else:
+                source_pred = str(getattr(source_ep, "predicate", "")).lower()
+                if is_negation(source_ep) and source_role == "ARG1":
+                    relationship_type = "NEGATION_SCOPE"
+                    interpretation = "UNDERSPECIFIED_OPERATOR_SCOPE_ONLY"
+                    operator_type = "NEGATION"
+                elif source_pred in modality_predicates:
+                    relationship_type = "MODALITY_SCOPE"
+                    interpretation = "UNDERSPECIFIED_OPERATOR_SCOPE_ONLY"
+                    operator_type = "MODALITY"
+                elif is_quantifier(source_ep) and source_role in {"RSTR", "BODY"}:
+                    relationship_type = "SCOPE_QEQ"
+                    interpretation = "QUANTIFIER_HANDLE_CONSTRAINT_ONLY"
+                    operator_type = "QUANTIFIER"
+                else:
+                    relationship_type = "SCOPAL_ARGUMENT_SCOPE"
+                    interpretation = "UNDERSPECIFIED_OPERATOR_SCOPE_ONLY"
+                    operator_type = "UNCLASSIFIED"
+                source_type = "PREDICATE"
+
+            relationships.append({
+                "relationship_id": f"{clause_id}.SCOPE{index}.{len(relationships) + 1}",
+                "type": _typed(relationship_type, "ELR_LINGUISTIC"),
+                "directionality": "DIRECTED",
+                "endpoints": {
+                    "source": {"object_type": source_type, "object_id": source_id},
+                    "target": {"object_type": "PREDICATE", "object_id": targets[0]},
+                },
+                "evidence": [{"analyzer_reference": f"{hi_text} qeq {lo_text}"}],
+                "extraction_status": "IDENTIFIED",
+                "provenance": provenance,
+                "scope_constraint": {
+                    "relation": "qeq",
+                    "high_handle": hi_text,
+                    "low_handle": lo_text,
+                    "source_argument_role": source_role,
+                    "operator_type": operator_type,
+                    "interpretation": interpretation,
+                },
+            })
+
+    quantifier_bindings: list[dict[str, Any]] = []
+    for index, ep in enumerate(rels, start=1):
+        if not is_quantifier(ep):
+            continue
+        args = getattr(ep, "args", {}) or {}
+        variable = args.get("ARG0")
+        bound = [
+            predicate_ids[id(candidate)]
+            for candidate in by_variable.get(variable, [])
+            if candidate is not ep and not is_quantifier(candidate)
+        ]
+        quantifier_bindings.append({
+            "binding_id": f"{clause_id}.QB{index}",
+            "quantifier_predicate_id": predicate_ids[id(ep)],
+            "bound_variable": str(variable),
+            "bound_predicate_ids": bound,
+            "quantifier_lexical_identity": str(getattr(ep, "predicate", "")),
+            "restriction_handle": str(args.get("RSTR")),
+            "body_handle": str(args.get("BODY")),
+            "binding_status": "IDENTIFIED" if bound else "UNRESOLVED",
             "provenance": provenance,
-            "scope_constraint": {
-                "relation": "qeq",
-                "high_handle": str(hi),
-                "low_handle": str(lo),
-                "interpretation": "HANDLE_SCOPE_CONSTRAINT_ONLY",
-            },
         })
-    return relationships
+
+    return relationships, quantifier_bindings, diagnostics
+
+
+def _interrogative_structure(mrs: Any, clause_id: str) -> dict[str, Any] | None:
+    """Recognize direct interrogative force without inventing a question subtype."""
+    index = getattr(mrs, "index", None)
+    variables = getattr(mrs, "variables", {}) or {}
+    properties = variables.get(index, {}) if isinstance(variables, Mapping) else {}
+    if not isinstance(properties, Mapping):
+        return None
+    force = str(properties.get("SF", "")).strip().casefold()
+    if force != "ques":
+        return None
+    return {
+        "question_type": "UNKNOWN",
+        "scope": {"object_type": "CLAUSE", "object_id": clause_id},
+        "interrogative_elements": [],
+        "embedded": False,
+        "sentence_force": force,
+        "extraction_status": "IDENTIFIED",
+    }
 
 
 
@@ -722,13 +837,14 @@ def adapt_mrs_alternatives(
             "predicates": predicates,
             "features": clause_features,
             "clause_type": _typed("UNCLASSIFIED"),
-            "interrogative_structure": None,
+            "interrogative_structure": _interrogative_structure(mrs, clause_id),
             "ellipsis": [],
             "analysis_status": "COMPLETE" if predicates else "PARTIAL",
         }
-        scope_relationships = _mrs_scope_relationships(
+        scope_relationships, quantifier_bindings, scope_diagnostics = _mrs_semantic_structures(
             mrs, rels, predicate_ids, clause_id=clause_id, provenance=provenance
         )
+        diagnostics.extend(scope_diagnostics)
         event_relationships, relationship_diagnostics = _mrs_event_relationships(
             mrs, rels, predicate_ids, provenance=provenance,
             sentence_span=sentence_span,
@@ -740,6 +856,7 @@ def adapt_mrs_alternatives(
             "lexical_items": lexical_items,
             "entity_mentions": entity_mentions,
             "relationships": scope_relationships + event_relationships,
+            "quantifier_bindings": quantifier_bindings,
             "fragments": [],
             "features": [],
             "analysis_coverage": [
@@ -751,7 +868,17 @@ def adapt_mrs_alternatives(
                 {
                     "dimension": "FULL_QUANTIFIER_SCOPE",
                     "status": "PARTIAL",
-                    "reason": "Only explicitly grounded top-handle qeq constraints are normalized; all native MRS handle constraints remain in the analyzer extension.",
+                    "reason": "Grounded qeq constraints are linked to their explicit source argument and target predicate, and quantifier-variable bindings are recorded; no complete quantifier scope tree or reading is selected.",
+                },
+                {
+                    "dimension": "TENSE_ASPECT_FEATURES",
+                    "status": "PARTIAL",
+                    "reason": "ERG event-variable features such as TENSE, PROG, PERF, SF, and MOOD are preserved when supplied; the CBit formatter supports only a narrow subset.",
+                },
+                {
+                    "dimension": "NEGATION_AND_MODAL_SCOPE",
+                    "status": "PARTIAL",
+                    "reason": "Grounded scopal qeq links for recognized negation and selected modal operators are preserved as underspecified operator-scope relationships; unresolved or unrecognized operators remain in raw MRS data.",
                 },
                 {
                     "dimension": "CROSS_SENTENCE_RELATIONSHIPS",
