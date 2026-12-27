@@ -219,6 +219,25 @@ class OutcomePredictionCalibrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             OutcomePredictionCalibration(minimum_consistency=0.5)
 
+    def test_duplicate_prediction_comparison_cannot_inflate_sample_count(self):
+        ledger = OutcomePredictionCalibration()
+        comparison = self.error(1, 0.2)
+        ledger.record_prediction_error(
+            comparison, evidence_ids=("evidence:1",), source="first record"
+        )
+        with self.assertRaisesRegex(ValueError, "already recorded"):
+            ledger.record_prediction_error(
+                comparison, evidence_ids=("evidence:1",), source="duplicate"
+            )
+        self.assertEqual(len(ledger.samples(self.scope)), 1)
+
+    def test_only_one_pending_proposal_per_scope(self):
+        ledger = OutcomePredictionCalibration()
+        self.record(ledger)
+        ledger.propose_adjustment(self.scope, rationale="first proposal")
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            ledger.propose_adjustment(self.scope, rationale="duplicate proposal")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
