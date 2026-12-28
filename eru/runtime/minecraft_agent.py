@@ -845,8 +845,8 @@ class MinecraftSnapshotPoller:
         ) as connection:
             connection.settimeout(self.timeout_seconds)
             request = (
-                f"GET / HTTP/1.0\\r\\nHost: {self.host}\\r\\n"
-                "Connection: close\\r\\n\\r\\n"
+                f"GET / HTTP/1.0\r\nHost: {self.host}\r\n"
+                "Connection: close\r\n\r\n"
             ).encode("ascii")
             connection.sendall(request)
             while True:
@@ -862,10 +862,10 @@ class MinecraftSnapshotPoller:
         body = b"".join(chunks)
         # Support both the mod's raw JSON body and a conventional HTTP response.
         if body.startswith(b"HTTP/"):
-            separator = body.find(b"\\r\\n\\r\\n")
+            separator = body.find(b"\r\n\r\n")
             if separator < 0:
                 raise ValueError("Minecraft server returned malformed HTTP headers")
-            status_line = body.split(b"\\r\\n", 1)[0]
+            status_line = body.split(b"\r\n", 1)[0]
             if b" 200 " not in status_line:
                 raise ValueError(f"Minecraft snapshot server returned {status_line!r}")
             body = body[separator + 4:]
