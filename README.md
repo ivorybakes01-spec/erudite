@@ -384,3 +384,6 @@ Eru is a constrained prototype, not a general English parser or unrestricted
 reasoner. Grammar coverage and proof patterns are intentionally limited.
 Unknown, incomplete, or ambiguous interpretations should remain distinct
 from negative answers and from unsupported knowledge.
+
+
+The Minecraft integration now includes conservative, observation-grounded local route previews. It uses an external block-classification profile, requires explicit support and clearance observations, avoids known hazards and visible entities, and never treats missing blocks as air. See [Minecraft agent documentation](docs/MINECRAFT_AGENT.md).
