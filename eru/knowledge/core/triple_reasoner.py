@@ -638,7 +638,125 @@ class ReasoningContext:
         return self.reasoner.discover_relationships(referent_id, supported_only=supported_only)
 
     def self_evaluate(self, proposition_id: PropositionId) -> SelfEvaluation:
-        return self.reasoner.self_evaluate(proposition_id)
+        """Audit whether at least one complete, supported proof path exists.
+
+        Derivations are alternatives: one invalid branch must not invalidate a
+        separate complete proof. A provisional learning record remains an
+        explicit assumption, and an empty-premise derivation is never accepted
+        as a proof.
+        """
+        trace = self.explain(proposition_id)
+        assessment = trace.statement.assessment
+        learning_ids = {
+            record.proposition_id for record in self._learning_records.values()
+        }
+
+        def audit(
+            current: ReasoningTrace,
+        ) -> tuple[bool, tuple[str, ...], tuple[str, ...]]:
+            if current.cycle:
+                return (
+                    False,
+                    (f"derivation cycle reaches {current.proposition_id}",),
+                    (),
+                )
+            if current.proposition_id in learning_ids:
+                return (
+                    False,
+                    (),
+                    (f"provisional learning record {current.proposition_id}",),
+                )
+
+            current_assessment = current.statement.assessment
+            if current_assessment is PropositionAssessment.SUPPORTED:
+                # Direct supporting evidence is a complete base case. Other
+                # derivations attached to this proposition are alternatives,
+                # not conditions that must all be valid.
+                return True, (), ()
+            if current_assessment is PropositionAssessment.UNKNOWN:
+                return (
+                    False,
+                    (
+                        f"assessment is UNKNOWN: {current.proposition_id}",
+                        f"no direct evidence or established proof supports {current.proposition_id}",
+                    ),
+                    (),
+                )
+            if current_assessment is PropositionAssessment.CHALLENGED:
+                return (
+                    False,
+                    (f"assessment is CHALLENGED: {current.proposition_id}",),
+                    (),
+                )
+            if current_assessment is PropositionAssessment.CONFLICTING:
+                return (
+                    False,
+                    (f"evidence is conflicting: {current.proposition_id}",),
+                    (),
+                )
+
+            if not current.derivations:
+                return (
+                    False,
+                    (f"no derivation supports inferred proposition {current.proposition_id}",),
+                    (),
+                )
+
+            failed_uncertainty: list[str] = []
+            failed_assumptions: list[str] = []
+            for derivation in current.derivations:
+                branch_uncertainty: list[str] = []
+                branch_assumptions: list[str] = []
+                confidence_valid = True
+                if not derivation.premises:
+                    confidence_valid = False
+                    branch_uncertainty.append(
+                        f"derivation {derivation.id} has no premises"
+                    )
+                if derivation.confidence is None:
+                    confidence_valid = False
+                    branch_uncertainty.append(
+                        f"derivation {derivation.id} has no confidence"
+                    )
+                elif derivation.confidence < 0.5:
+                    confidence_valid = False
+                    branch_uncertainty.append(
+                        f"derivation {derivation.id} has low confidence"
+                    )
+
+                premises_valid = True
+                for premise in derivation.premises:
+                    valid, uncertainty, assumptions = audit(premise)
+                    premises_valid = premises_valid and valid
+                    branch_uncertainty.extend(uncertainty)
+                    branch_assumptions.extend(assumptions)
+
+                if confidence_valid and premises_valid:
+                    # Existential proof semantics: any one complete derivation
+                    # is enough, regardless of weaker alternative derivations.
+                    return True, (), ()
+                failed_uncertainty.extend(branch_uncertainty)
+                failed_assumptions.extend(branch_assumptions)
+
+            return (
+                False,
+                tuple(dict.fromkeys(failed_uncertainty)),
+                tuple(dict.fromkeys(failed_assumptions)),
+            )
+
+        follows, uncertainty, assumptions = audit(trace)
+        if assessment not in (
+            PropositionAssessment.SUPPORTED,
+            PropositionAssessment.INFERRED,
+        ):
+            follows = False
+        return SelfEvaluation(
+            proposition_id,
+            assessment,
+            follows,
+            uncertainty,
+            assumptions,
+        )
 
     def explainability(self, proposition_id: PropositionId) -> ExplanationReport:
         return self.reasoner.explainability(proposition_id)
