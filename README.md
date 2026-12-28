@@ -130,6 +130,16 @@ interactive and response-layer reference. Run the suite with:
 python -m pytest -q
 ```
 
+## Minecraft agent integration
+
+A loopback-only receiver for the Fabric telemetry mod is available through
+`python -m eru.runtime.minecraft_agent`. It archives complete JSON snapshots,
+tracks observed changes and their attribution limits, and includes a guarded
+keyboard controller with F8 and Ctrl+C emergency stops. Keyboard input is
+disabled by default. See [the Minecraft agent guide](docs/MINECRAFT_AGENT.md)
+for setup, payload expectations, safety controls, and current integration
+boundaries.
+
 ## Architecture
 
 ```text
