@@ -8,18 +8,18 @@ original payload in SQLite before deriving event summaries.
 
 From the repository root:
 
-\`\`\`bash
+```bash
 .venv/bin/python -m eru.runtime.minecraft_agent
-\`\`\`
+```
 
 The default receiver is:
 
-\`\`\`text
+```text
 http://127.0.0.1:25580/
-\`\`\`
+```
 
 The mod should send an HTTP POST with a JSON body. The bridge also accepts
-\`/snapshot\`. A successful payload receives HTTP 204. Invalid JSON, invalid
+`/snapshot`. A successful payload receives HTTP 204. Invalid JSON, invalid
 coordinates, oversized requests, and unexpected types receive an HTTP error.
 The server refuses non-loopback bind addresses.
 
@@ -32,7 +32,7 @@ must be adjusted. The receiver does not silently guess a protocol.
 The bridge validates the fields needed for event comparison while retaining
 the entire original JSON object—including inventory, block state strings,
 entity UUIDs, screen data, chat, and fields added by later mod versions—in
-\`data/minecraft_agent.sqlite\`.
+`data/minecraft_agent.sqlite`.
 
 Each new sample is compared with the previous sample:
 
@@ -51,15 +51,15 @@ consecutive samples and its ID/state differs.
 ## Attribution rules
 
 - A player-state change observed while an Eru action is active is labelled
-  \`ERU_ACTION_CORRELATED\` and carries that action ID. This is temporal
+  `ERU_ACTION_CORRELATED` and carries that action ID. This is temporal
   correlation, not proof of causation.
 - A player-state change with no active Eru action is labelled
-  \`OUTSIDE_ERU_ACTION\`.
-- Block/entity changes are \`WORLD_CHANGE_UNATTRIBUTED\`; the snapshot alone
+  `OUTSIDE_ERU_ACTION`.
+- Block/entity changes are `WORLD_CHANGE_UNATTRIBUTED`; the snapshot alone
   cannot establish who or what caused them.
-- New chat is labelled \`EXTERNAL_MESSAGE\`.
+- New chat is labelled `EXTERNAL_MESSAGE`.
 - Changes caused only by an object entering/leaving the mod's sampled view are
-  labelled \`VISIBILITY_WINDOW\`.
+  labelled `VISIBILITY_WINDOW`.
 
 The first snapshot is a baseline and does not generate change claims.
 
@@ -72,23 +72,30 @@ used to assess whether an expected change followed.
 ## Keyboard safety
 
 Keyboard injection is disabled by default. The observation receiver does not
-need \`pynput\`.
+need `pynput`.
 
-For local keyboard-control development, install the optional dependency:
+For local keyboard-control development on Linux Mint/X11, install the
+optional Python dependency and the window-focus utility:
 
-\`\`\`bash
+```bash
 .venv/bin/pip install -r requirements-minecraft.txt
-\`\`\`
+sudo apt install xdotool
+```
+
+The controller checks that the focused window title contains "Minecraft"
+before sending keys and keeps checking while keys are held. If focus changes,
+it triggers the emergency stop. If `xdotool` is missing or the focused window
+cannot be verified, it refuses to send input.
 
 Then start with:
 
-\`\`\`bash
+```bash
 .venv/bin/python -m eru.runtime.minecraft_agent --enable-actions
-\`\`\`
+```
 
-The controller accepts only the small allowlist \`W A S D SPACE SHIFT E 1-9\`.
+The controller accepts only the small allowlist `W A S D SPACE SHIFT E 1-9`.
 Each key hold is limited to one second, only one action can run at once, and
-all held keys are released in a \`finally\` path. Press **F8** for an independent
+all held keys are released in a `finally` path. Press **F8** for an independent
 emergency stop. **Ctrl+C** in the terminal also shuts the bridge down and
 releases held keys. An emergency stop is latched for that process; restart
 Eru to re-arm it.
