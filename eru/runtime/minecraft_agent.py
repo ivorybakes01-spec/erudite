@@ -452,11 +452,20 @@ class MinecraftKeyboardController:
         raise ValueError(f"unsupported key: {name}")
 
     def _release_all_locked(self) -> None:
+        failures: list[str] = []
         for key in tuple(self._held):
             try:
                 self._controller.release(key)
+            except Exception as error:
+                failures.append(str(error))
             finally:
                 self._held.discard(key)
+        if failures:
+            print(
+                "[ERU STOP WARNING] One or more key-release calls failed: "
+                + "; ".join(failures),
+                flush=True,
+            )
 
     def release_all(self) -> None:
         with self._lock:
@@ -520,11 +529,18 @@ class MinecraftAgentRuntime:
         *,
         reason: str,
     ) -> str:
+        if not isinstance(action_id, str) or not action_id.strip():
+            raise ValueError("action_id must be non-empty text")
+        if not keys or any(key not in SAFE_KEYS for key in keys):
+            raise ValueError("action keys must be selected from the safe allowlist")
+        duration = _number(hold_seconds, "hold_seconds")
+        if duration <= 0 or duration > MAX_ACTION_SECONDS:
+            raise ValueError(f"hold_seconds must be greater than 0 and at most {MAX_ACTION_SECONDS}")
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError("every Minecraft action needs an explicit reason")
-        self.store.start_action(action_id, keys, hold_seconds, reason.strip())
+        self.store.start_action(action_id, keys, duration, reason.strip())
         try:
-            self.keyboard.execute(action_id, keys, hold_seconds)
+            self.keyboard.execute(action_id, keys, duration)
         except Exception:
             self.store.finish_action(action_id, "FAILED")
             raise
