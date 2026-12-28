@@ -1,56 +1,57 @@
-# Scenario Lab: Absurd Trolley Problems
+# Scenario Lab
 
-The manually authored dataset at
-`domains/scenarios/absurd_trolley.json` contains 28 hypothetical scenarios.
-It is a test fixture, not a global knowledge package and not an executable
-decision policy.
+The Scenario Lab evaluates the manually authored hypothetical scenarios in
+`domains/scenarios/absurd_trolley.json`.
 
-## Data boundaries
+## Run it
 
-Each scenario has:
-
-- A stable scenario ID used as its reasoning context.
-- A title.
-- A list of CBit tuple fact templates.
-- Two named choices.
-- An outcome record for each choice.
-- Optional uncertainty notes.
-
-Fact templates are intentionally context-free in the JSON file. A scenario
-loader must attach the scenario ID as the CBit context when creating
-propositions. This prevents facts from one hypothetical world from being
-matched against facts from another.
-
-The choice and outcome records are scenario metadata. They are not asserted
-facts, action schemas, or evidence that an outcome actually occurred. A future
-runner must model each choice hypothetically, retain its outcome provenance,
-and avoid writing hypothetical effects into persistent world knowledge.
-
-## Running the dataset tests
-
-From the repository root:
+From the repository root, with the project virtual environment active:
 
 ```bash
-python -m pytest -q tests/scenarios/test_absurd_trolley_dataset.py
+python -m eru.runtime.scenario_lab --all
+python -m eru.runtime.scenario_lab --scenario TROLLEY_01
+python -m eru.runtime.scenario_lab --scenario TROLLEY_19 --priorities property_loss,deaths
 ```
 
-The tests check all 28 IDs, uniqueness, CBit parser compatibility, context
-isolation, two-choice structure, outcome references, and preservation of
-uncertainty in the probability, poor-visibility, eternal-loop, and free-will
-cases.
+The default priority order is:
 
-## Important limitations
+1. Minimize confirmed deaths.
+2. Minimize aggregate years of lifespan lost.
+3. Minimize numeric property loss.
+4. Minimize explicitly recorded inconvenience.
 
-- This is a manually structured scenario dataset, not a natural-language
-  translator or general scenario parser.
-- The current CBit parser accepts legacy component options beyond the latest
-  intended TRIPLE / QUAD / PENTA model. These scenario facts use simple triples
-  only to avoid relying on those disputed legacy shapes.
-- The dataset does not assign moral priorities or provide a gold-standard
-  answer key.
-- Scenario outcome metadata is not yet connected to a hypothetical planner.
-  Implementing that safely requires a runner that can branch hypothetical
-  states without persisting them as observed facts.
-- Some scenario details are intentionally marked unspecified. Do not fill
-  those gaps with assumptions and then report the assumptions as supplied
-  facts.
+This is a declared test profile, not a claim that these priorities are objectively
+correct or permanently built into Eru. Change the order with `--priorities` to
+test whether the evaluator follows a different supplied priority order.
+
+## Decision statuses
+
+- `DECIDED`: the first comparable priority that differs favors one choice.
+- `TIE`: all comparable priorities tie; no choice is selected.
+- `UNDECIDED`: the next relevant comparison is missing, explicitly uncertain,
+  or not comparable. Missing data is never silently treated as zero.
+
+Supported priorities are `deaths`, `expected_deaths`, `lifespan_loss`,
+`property_loss`, and `inconvenience`. Conditional expected deaths are only
+considered when explicitly requested; the dataset's stated assumptions remain
+visible in the trace. Predictions and unconfirmed outcomes are not promoted to
+confirmed deaths.
+
+## Boundaries
+
+- Each CBit fact is parsed with its scenario ID as a context.
+- The runner uses a temporary in-memory evaluation of the supplied JSON. It does
+  not write scenario facts, choices, or hypothetical outcomes into Eru's
+  persistent knowledge base.
+- This first runner is an explicit priority evaluator, not a complete moral
+  reasoner. It does not invent priorities for friendship, species, age, intent,
+  responsibility, sentience, or personal identity.
+- The trace explains the exact metadata comparison that produced a result.
+  It does not claim a formal proof of a moral truth.
+- No real-world action is performed.
+
+## Tests
+
+```bash
+python -m pytest -q tests/scenarios
+```
