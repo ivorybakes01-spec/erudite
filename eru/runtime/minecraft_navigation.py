@@ -6,6 +6,7 @@ This is a route preview, not a movement controller or a complete physics model.
 from __future__ import annotations
 
 import json
+import math
 from math import floor
 from collections import deque
 from dataclasses import dataclass
