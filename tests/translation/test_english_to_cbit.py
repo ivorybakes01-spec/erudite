@@ -308,6 +308,7 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNotNone(draft, warnings)
         self.assertEqual(draft["tuple"], f"(DOG CHASE CAT FOURTH={PAD} MODIFIER=PAST)")
         self.assertEqual(draft["proposition"], {"polarity": "NEGATIVE"})
+        self.assertEqual(event_polarity(mrs, mrs.rels[0]), ("NEGATIVE", []))
         self.assertNotIn("NEGATIVE", draft["tuple"])
 
     def test_unattached_negation_is_rejected(self):
