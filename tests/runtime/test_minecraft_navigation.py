@@ -6,6 +6,7 @@ from eru.runtime.minecraft_agent import MinecraftRawSnapshot
 from eru.runtime.minecraft_navigation import (
     MinecraftNavigationProfile,
     find_local_route,
+    keys_for_world_step,
 )
 
 
@@ -134,6 +135,19 @@ class MinecraftLocalNavigationTests(unittest.TestCase):
         ]
         result = find_local_route(snapshot(blocks=sparse), (2, 64, 0), PROFILE)
         self.assertEqual(result.status, "UNSAFE_OR_UNKNOWN_START")
+
+
+    def test_camera_relative_keys_cover_cardinal_and_diagonal_yaws(self):
+        self.assertEqual(keys_for_world_step(0, (0, 64, 0), (1, 64, 0)), ("d",))
+        self.assertEqual(keys_for_world_step(0, (0, 64, 0), (0, 64, 1)), ("w",))
+        self.assertEqual(keys_for_world_step(90, (0, 64, 0), (1, 64, 0)), ("s",))
+        self.assertEqual(keys_for_world_step(45, (0, 64, 0), (1, 64, 0)), ("s", "d"))
+
+    def test_camera_relative_keys_reject_missing_yaw_and_non_cardinal_steps(self):
+        with self.assertRaisesRegex(ValueError, "finite numeric"):
+            keys_for_world_step(None, (0, 64, 0), (1, 64, 0))
+        with self.assertRaisesRegex(ValueError, "cardinal"):
+            keys_for_world_step(0, (0, 64, 0), (1, 65, 0))
 
     def test_profile_loader_rejects_unknown_fields(self):
         import json
