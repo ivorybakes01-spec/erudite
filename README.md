@@ -386,4 +386,4 @@ Unknown, incomplete, or ambiguous interpretations should remain distinct
 from negative answers and from unsupported knowledge.
 
 
-The Minecraft integration now includes conservative, observation-grounded local route previews. It uses an external block-classification profile, requires explicit support and clearance observations, avoids known hazards and visible entities, and never treats missing blocks as air. See [Minecraft agent documentation](docs/MINECRAFT_AGENT.md).
+The Minecraft integration now includes conservative, observation-grounded local route previews and guarded one-hop movement. Each hop is translated from world coordinates using camera yaw, requires explicit approval, is capped at 0.25 seconds, and cannot be followed by another hop until fresh telemetry arrives. Unknown blocks remain unsafe. See [Minecraft agent documentation](docs/MINECRAFT_AGENT.md).
