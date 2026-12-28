@@ -109,6 +109,10 @@ action-name-to-key bindings. It executes **only the first plan step**. The
 caller must wait for a fresh Minecraft snapshot, assess the observed result,
 and replan before any next step; it never blindly runs a multi-step plan.
 
+## Domain knowledge
+
+The reasoning console loads `domains/minecraft/domain.json` by default. This is a declarative domain package: it defines the vocabulary used by the telemetry adapter and explicit inference rules. The `domain` console command prints its contents, and `--domain PATH` selects another package. See [DOMAIN_PACKAGES.md](DOMAIN_PACKAGES.md) for the package schema and the distinction between declared rules, observed evidence, derived conclusions, and provisional candidates.
+
 ## Integrated reasoning console
 
 A new session adapter connects the actual Fabric payload to Eru's existing
@@ -122,6 +126,7 @@ This starts the loopback receiver and an interactive terminal console. Every
 received sample becomes direct `OBSERVATION` evidence in a unique
 world/dimension/sample context. The console exposes:
 
+- `domain` — show the loaded domain package, its vocabulary, and its rule/action counts.
 - `status` — latest player position, biome, and visible object counts.
 - `action NAME (PRECONDITION) => (EFFECT) [DELETE (OLD_FACT)]` — register an
   explicit planning action schema.
@@ -165,14 +170,3 @@ path, ready for local-world validation and iterative expansion.
 Use this only in a local test world initially. Do not enable keyboard control
 on a public server until the action policy and its stop behavior have been
 tested.
-
-## Current implementation boundary
-
-This milestone supplies the live HTTP receiver, full-snapshot archive,
-change/event tracker, attribution labels, and guarded keyboard controller.
-It does not yet autonomously choose goals or invoke Eru's planner. The existing
-Eru planner is proposal-only; the remaining reasoning integration must convert
-supported Minecraft observations into attributed evidence, supply an explicit
-goal, and invoke that planner. The plan-to-keyboard adapter is present, but no
-plan is generated automatically yet. No action is inferred from a raw snapshot
-and no keyboard input is generated merely because telemetry arrived.
