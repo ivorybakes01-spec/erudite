@@ -149,9 +149,6 @@ class DomainPackage:
         if not isinstance(context, str) or not context.strip():
             raise ValueError("rule context must be a non-empty string")
 
-        def scope_term(term):
-            return _scope_pattern(term, context) if isinstance(term, TriplePattern) else term
-
         scoped = []
         for rule in self.rules:
             scoped.append(replace(
