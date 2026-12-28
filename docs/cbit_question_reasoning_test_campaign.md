@@ -34,7 +34,7 @@ A pattern query that returns multiple non-conflicting matches remains a result-s
 
 ## Added direct tests
 
-`tests/runtime/test_cbit_question.py` adds 14 tests:
+`tests/runtime/test_cbit_question.py` adds 15 tests:
 - one-ASK grammar and assumption ordering;
 - unsupported query remains UNKNOWN;
 - original interface snapshot remains unchanged after hypothetical inference;
