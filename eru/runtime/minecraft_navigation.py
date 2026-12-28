@@ -263,6 +263,25 @@ def keys_for_world_step(
         keys.append("a")
     if not keys:
         raise ValueError("could not resolve world-space movement direction")
+
+    # Keyboard diagonals combine forward and strafe at equal input strength.
+    # Refuse intermediate camera angles where that would drift off the chosen
+    # cardinal route instead of pretending a key combination is exact.
+    actual_x = (
+        (1 if "w" in keys else -1 if "s" in keys else 0) * forward_x
+        + (1 if "d" in keys else -1 if "a" in keys else 0) * right_x
+    )
+    actual_z = (
+        (1 if "w" in keys else -1 if "s" in keys else 0) * forward_z
+        + (1 if "d" in keys else -1 if "a" in keys else 0) * right_z
+    )
+    alignment = dx * actual_x + dz * actual_z
+    magnitude = math.hypot(actual_x, actual_z)
+    if magnitude == 0 or alignment / magnitude < math.cos(math.radians(8.0)):
+        raise ValueError(
+            "camera yaw is not aligned closely enough for a cardinal step; "
+            "turn the camera toward the route and request a fresh step"
+        )
     return tuple(keys)
 
 
