@@ -226,6 +226,67 @@ class MinecraftReasoningSession:
                         _label(str(value).replace(".", "_"), prefix),
                     )
 
+        # Inventory and status are copied from the telemetry sample as
+        # observation evidence. Malformed entries are skipped, never guessed.
+        inventory = player.get("inventory")
+        if isinstance(inventory, list):
+            for item in inventory:
+                if not isinstance(item, dict):
+                    continue
+                item_id = item.get("id")
+                count = item.get("count")
+                slot = item.get("slot")
+                if (
+                    not isinstance(item_id, str)
+                    or not item_id
+                    or isinstance(count, bool)
+                    or not isinstance(count, int)
+                    or count < 0
+                    or isinstance(slot, bool)
+                    or not isinstance(slot, int)
+                    or slot < 0
+                ):
+                    continue
+                stack = _label(f"{slot}_{item_id}", "ITEM_STACK")
+                assert_fact(
+                    "PLAYER_HAS_ITEM_STACK", "MINECRAFT_PLAYER", stack
+                )
+                assert_fact(
+                    "ITEM_STACK_TYPE", stack, _label(item_id, "ITEM")
+                )
+                assert_fact(
+                    "ITEM_STACK_COUNT", stack, _label(str(count), "COUNT")
+                )
+                assert_fact(
+                    "ITEM_STACK_IN_SLOT", stack, _label(str(slot), "SLOT")
+                )
+
+        selected_slot = player.get("selectedSlot")
+        if (
+            isinstance(selected_slot, int)
+            and not isinstance(selected_slot, bool)
+            and 0 <= selected_slot <= 8
+        ):
+            assert_fact(
+                "PLAYER_SELECTED_HOTBAR_SLOT",
+                "MINECRAFT_PLAYER",
+                _label(str(selected_slot), "SLOT"),
+            )
+
+        effects = player.get("effects")
+        if isinstance(effects, list):
+            for effect in effects:
+                effect_id = (
+                    effect.get("id") if isinstance(effect, dict)
+                    else effect if isinstance(effect, str) else None
+                )
+                if isinstance(effect_id, str) and effect_id:
+                    assert_fact(
+                        "PLAYER_HAS_STATUS_EFFECT",
+                        "MINECRAFT_PLAYER",
+                        _label(effect_id, "EFFECT"),
+                    )
+
         for block in snapshot.blocks:
             position = _coordinate_label(block["pos"])
             block_type = _label(block["id"], "BLOCK")
