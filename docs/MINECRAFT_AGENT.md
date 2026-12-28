@@ -103,6 +103,11 @@ emergency stop. **Ctrl+C** in the terminal also shuts the bridge down and
 releases held keys. An emergency stop is latched for that process; restart
 Eru to re-arm it.
 
+The `MinecraftPlanExecutor` accepts an existing Eru `PlanResult` plus explicit
+action-name-to-key bindings. It executes **only the first plan step**. The
+caller must wait for a fresh Minecraft snapshot, assess the observed result,
+and replan before any next step; it never blindly runs a multi-step plan.
+
 Use this only in a local test world initially. Do not enable keyboard control
 on a public server until the action policy and its stop behavior have been
 tested.
@@ -112,8 +117,8 @@ tested.
 This milestone supplies the live HTTP receiver, full-snapshot archive,
 change/event tracker, attribution labels, and guarded keyboard controller.
 It does not yet autonomously choose goals or invoke Eru's planner. The existing
-Eru planner is proposal-only; the next integration step must connect supported
-Minecraft observations and explicit goals to that planner, then translate
-reviewed plan steps into bounded keyboard actions. No action is inferred from
-a raw snapshot and no keyboard input is generated merely because telemetry
-arrived.
+Eru planner is proposal-only; the remaining reasoning integration must convert
+supported Minecraft observations into attributed evidence, supply an explicit
+goal, and invoke that planner. The plan-to-keyboard adapter is present, but no
+plan is generated automatically yet. No action is inferred from a raw snapshot
+and no keyboard input is generated merely because telemetry arrived.
