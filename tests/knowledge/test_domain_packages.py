@@ -111,7 +111,7 @@ class DomainPackageTests(unittest.TestCase):
                 {
                     "subject": {"type": "variable", "name": "PLAYER"},
                     "predicate": "CAN_MOVE",
-                    "object": {"type": "literal", "value": "YES"},
+                    "object": {"type": "variable", "name": "STATE"},
                 },
             ],
             "conclusion": {
