@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import socketserver
 import sys
 import tempfile
 import threading
@@ -19,6 +20,7 @@ from eru.runtime.minecraft_agent import (
     MinecraftObservationStore,
     MinecraftPlanExecutor,
     MinecraftRawSnapshot,
+    MinecraftSnapshotPoller,
     MinecraftSnapshotServer,
 )
 
@@ -286,6 +288,56 @@ class MinecraftHTTPBridgeTests(unittest.TestCase):
         try:
             with self.assertRaisesRegex(ValueError, "loopback"):
                 MinecraftSnapshotServer(runtime, host="0.0.0.0", port=25580)
+        finally:
+            runtime.close()
+
+
+class MinecraftSnapshotPollingTests(unittest.TestCase):
+    def test_poller_reads_raw_json_and_ignores_duplicate_snapshot_timestamps(self) -> None:
+        snapshot_payload = payload(time_ms=5_000)
+
+        class Handler(socketserver.BaseRequestHandler):
+            def handle(self) -> None:
+                self.request.settimeout(1)
+                received = b""
+                while b"\\r\\n\\r\\n" not in received:
+                    chunk = self.request.recv(4096)
+                    if not chunk:
+                        return
+                    received += chunk
+                self.request.sendall(json.dumps(snapshot_payload).encode("utf-8"))
+
+        class Server(socketserver.ThreadingTCPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+
+        server = Server(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        runtime = MinecraftAgentRuntime(database=":memory:")
+        try:
+            poller = MinecraftSnapshotPoller(
+                runtime, "127.0.0.1", server.server_address[1]
+            )
+            self.assertTrue(poller.poll_once())
+            self.assertFalse(poller.poll_once())
+            self.assertEqual(runtime.snapshots_received, 1)
+            self.assertEqual(runtime.store.raw_payload(1), snapshot_payload)
+        finally:
+            runtime.close()
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
+    def test_poller_rejects_non_loopback_targets_and_unsafe_intervals(self) -> None:
+        runtime = MinecraftAgentRuntime(database=":memory:")
+        try:
+            with self.assertRaisesRegex(ValueError, "loopback"):
+                MinecraftSnapshotPoller(runtime, "0.0.0.0", 25580)
+            with self.assertRaisesRegex(ValueError, "interval_seconds"):
+                MinecraftSnapshotPoller(
+                    runtime, interval_seconds=0.001
+                )
         finally:
             runtime.close()
 
