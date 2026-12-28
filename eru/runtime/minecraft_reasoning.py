@@ -446,13 +446,22 @@ class MinecraftReasoningSession:
             (float(refreshed.path[1][0]), float(refreshed.path[1][1]), float(refreshed.path[1][2]))
         )
         expected = (f"(MINECRAFT_PLAYER PLAYER_AT {expected_position})",)
-        status = self.runtime.execute_action(
-            action_id,
-            proposal.keys,
-            proposal.hold_seconds,
-            reason=reason.strip() + " | one observation-grounded navigation hop",
-            expected_effects=expected,
-        )
+        try:
+            status = self.runtime.execute_action(
+                action_id,
+                proposal.keys,
+                proposal.hold_seconds,
+                reason=reason.strip() + " | one observation-grounded navigation hop",
+                expected_effects=expected,
+            )
+        except Exception:
+            # Even a failed input attempt may have partially affected the game.
+            # Require a new sample before any retry rather than reusing stale state.
+            failed = MinecraftPlanExecution(
+                action_id, "NAVIGATION_STEP", "FAILED", expected
+            )
+            self._last_execution = (failed, self._sequence)
+            raise
         execution = MinecraftPlanExecution(
             action_id, "NAVIGATION_STEP", status, expected
         )
