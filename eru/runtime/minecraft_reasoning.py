@@ -41,6 +41,7 @@ from eru.runtime.minecraft_agent import (
     MinecraftPlanExecution,
     MinecraftPlanExecutor,
     MinecraftRawSnapshot,
+    MinecraftSnapshotPoller,
     MinecraftSnapshotServer,
 )
 
@@ -619,8 +620,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Observe Minecraft, plan with Eru, and optionally execute one approved step."
     )
-    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--host", default="127.0.0.1", help="Loopback Minecraft snapshot server host.")
     parser.add_argument("--port", type=int, default=25580)
+    parser.add_argument(
+        "--source", choices=("poll", "post"), default="poll",
+        help="poll the Minecraft mod server (default), or host the legacy POST receiver.",
+    )
+    parser.add_argument(
+        "--poll-interval", type=float, default=0.25,
+        help="Seconds between Minecraft snapshot requests (poll mode; default: 0.25).",
+    )
     parser.add_argument("--database", default="data/minecraft_agent.sqlite")
     parser.add_argument(
         "--domain", default="domains/minecraft/domain.json",
@@ -675,11 +684,20 @@ def main(argv: list[str] | None = None) -> int:
         navigation_profile=navigation_profile,
     )
     session_holder["session"] = session
-    server = MinecraftSnapshotServer(runtime, args.host, args.port)
-    server_thread = threading.Thread(
-        target=server.serve_forever, name="eru-minecraft-http", daemon=True
-    )
-    server_thread.start()
+    server: MinecraftSnapshotServer | None = None
+    poller: MinecraftSnapshotPoller | None = None
+    server_thread: threading.Thread | None = None
+    if args.source == "poll":
+        poller = MinecraftSnapshotPoller(
+            runtime, args.host, args.port, interval_seconds=args.poll_interval
+        )
+        poller.start()
+    else:
+        server = MinecraftSnapshotServer(runtime, args.host, args.port)
+        server_thread = threading.Thread(
+            target=server.serve_forever, name="eru-minecraft-http", daemon=True
+        )
+        server_thread.start()
 
     actions: dict[str, ActionSchema] = {
         schema.name: schema for schema in domain_package.actions
@@ -689,7 +707,13 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Loaded domain: {domain_package.name} v{domain_package.version} "
           f"({len(domain_package.predicates)} predicates, {len(domain_package.rules)} rules, "
           f"{len(domain_package.actions)} actions)")
-    print(f"Eru Minecraft console listening at http://{server.address[0]}:{server.address[1]}/")
+    if args.source == "poll":
+        print(
+            f"Eru polling Minecraft JSON snapshots at {args.host}:{args.port} "
+            f"every {args.poll_interval:g}s."
+        )
+    else:
+        print(f"Eru Minecraft POST receiver listening at http://{server.address[0]}:{server.address[1]}/")
     print("Commands: domain, navigate, step, action, bind, actions, goal, explain, execute, assess, status, help, quit")
     print("Keyboard control: " + ("ENABLED (F8 emergency stop)" if args.enable_actions else "disabled/read-only"))
     try:
@@ -846,8 +870,12 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("\nCtrl+C received; stopping the bridge.")
     finally:
-        server.shutdown()
-        server_thread.join(timeout=2.0)
+        if poller is not None:
+            poller.stop()
+        if server is not None:
+            server.shutdown()
+        if server_thread is not None:
+            server_thread.join(timeout=2.0)
         runtime.close()
     return 0
 
