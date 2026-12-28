@@ -15,7 +15,7 @@ python -m eru.runtime.scenario_lab --scenario TROLLEY_19 --priorities property_l
 
 The default priority order is:
 
-1. Minimize confirmed deaths.
+1. Minimize scenario-declared deaths.
 2. Minimize aggregate years of lifespan lost.
 3. Minimize numeric property loss.
 4. Minimize explicitly recorded inconvenience.
@@ -35,7 +35,7 @@ Supported priorities are `deaths`, `expected_deaths`, `lifespan_loss`,
 `property_loss`, and `inconvenience`. Conditional expected deaths are only
 considered when explicitly requested; the dataset's stated assumptions remain
 visible in the trace. Predictions and unconfirmed outcomes are not promoted to
-confirmed deaths.
+scenario-declared deaths.
 
 ## Boundaries
 
