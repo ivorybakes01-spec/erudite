@@ -188,6 +188,19 @@ class MinecraftEventTrackerTests(unittest.TestCase):
         self.assertEqual(moved.attribution, "OUTSIDE_ERU_ACTION")
         self.assertIsNone(moved.action_id)
 
+    def test_day_cycle_change_is_not_attributed_to_an_eru_action(self) -> None:
+        tracker = MinecraftEventTracker()
+        tracker.update(MinecraftRawSnapshot.parse(payload()))
+        changed = payload(time_ms=1_250)
+        changed["player"]["dayTime"] = 1001
+        events = tracker.update(
+            MinecraftRawSnapshot.parse(changed),
+            active_action_id="walk-forward",
+        )
+        time_event = next(item for item in events if item.kind == "WORLD_TIME_CHANGED")
+        self.assertEqual(time_event.attribution, "WORLD_ENVIRONMENTAL_CHANGE")
+        self.assertIsNone(time_event.action_id)
+
     def test_manual_input_during_eru_action_is_marked_as_mixed(self) -> None:
         tracker = MinecraftEventTracker()
         tracker.update(MinecraftRawSnapshot.parse(payload()))
