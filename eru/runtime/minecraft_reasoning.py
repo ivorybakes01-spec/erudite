@@ -529,6 +529,16 @@ class MinecraftReasoningSession:
             raise ValueError("force move needs an explicit reason")
         if proposal.observation != self._require_observation():
             raise ValueError("refusing force move from a stale observation")
+        if self._last_execution is not None and self._sequence <= self._last_execution[1]:
+            raise RuntimeError(
+                "waiting for a fresh Minecraft telemetry sample after the previous action"
+            )
+        allowed_keys = {
+            "forward": ("w",), "backward": ("s",),
+            "left": ("a",), "right": ("d",), "jump": ("space",),
+        }
+        if proposal.direction not in allowed_keys or proposal.keys != allowed_keys[proposal.direction]:
+            raise ValueError("force-move proposal has an invalid direction/key mapping")
         if (
             isinstance(proposal.hold_seconds, bool)
             or not isinstance(proposal.hold_seconds, (int, float))
