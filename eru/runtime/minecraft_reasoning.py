@@ -136,7 +136,6 @@ class MinecraftReasoningSession:
             f"{_label(dimension, 'DIMENSION').lower()}:"
             f"sample:{self._sequence}:{snapshot.observed_at_ms}"
         )
-        player_entity = self.reasoner.entity("MINECRAFT_PLAYER")
         facts: set[str] = set()
 
         def assert_fact(predicate: str, subject_label: str, object_label: str) -> None:
@@ -157,9 +156,7 @@ class MinecraftReasoningSession:
                 ),
                 origin=EvidenceOrigin.OBSERVATION,
             )
-            facts.add(
-                f"({predicate} SUBJECT={subject_label} OBJECT={object_label})"
-            )
+            facts.add(f"({subject_label} {predicate} {object_label})")
 
         position_label = _coordinate_label(snapshot.player_position)
         assert_fact("PLAYER_AT", "MINECRAFT_PLAYER", position_label)
