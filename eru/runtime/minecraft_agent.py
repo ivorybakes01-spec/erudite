@@ -441,7 +441,6 @@ class MinecraftAgentRuntime:
 
 class _SnapshotHandler(BaseHTTPRequestHandler):
     runtime: MinecraftAgentRuntime
-    snapshots: queue.Queue[object]
 
     def do_POST(self) -> None:
         if self.path not in ("/", "/snapshot"):
