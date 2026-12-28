@@ -1,8 +1,17 @@
 # Minecraft agent bridge
 
-The Fabric telemetry adapter sends one JSON snapshot per POST to the local
-Eru receiver. The bridge is deliberately loopback-only and preserves the full
-original payload in SQLite before deriving event summaries.
+The Fabric telemetry adapter currently exposes the latest JSON snapshot
+through a loopback TCP listener on `127.0.0.1:25580`. The integrated Eru
+console polls that existing listener by default, reads its raw JSON response,
+and feeds each new timestamped sample through the normal observation/archive
+pipeline. Eru does not open a competing listener in this mode.
+
+The poller requests one snapshot every 0.25 seconds by default, reads until the
+Minecraft server closes the response, validates the complete payload, and
+ignores duplicate timestamps. The mod's response is raw JSON without normal
+HTTP status/header lines (curl may report it as HTTP/0.9); the poller therefore
+uses a bounded loopback socket client rather than an HTTP library that rejects
+that response format.
 
 ## Start the receiver
 
@@ -119,12 +128,14 @@ A new session adapter connects the actual Fabric payload to Eru's existing
 `TripleReasoner` and least-cost planner:
 
 ```bash
-.venv/bin/python -m eru.runtime.minecraft_reasoning
+.venv/bin/python -m eru.runtime.minecraft_reasoning --enable-actions
 ```
 
-This starts the loopback receiver and an interactive terminal console. Every
-received sample becomes direct `OBSERVATION` evidence in a unique
-world/dimension/sample context. The console exposes:
+By default, this polls the Minecraft mod's existing loopback JSON server at
+`127.0.0.1:25580`; it does not bind that port itself. Use
+`--poll-interval 0.25` to change the polling cadence. Every new sample becomes
+direct `OBSERVATION` evidence in a unique world/dimension/sample context. The
+console exposes:
 
 - `domain` — show the loaded domain package, its vocabulary, and its rule/action counts.
 - `status` — latest player position, biome, and visible object counts.
