@@ -267,6 +267,17 @@ class MinecraftObservationStore:
                 action_id TEXT
             )
         """)
+        self._db.execute("""
+            CREATE TABLE IF NOT EXISTS actions (
+                action_id TEXT PRIMARY KEY,
+                keys_json TEXT NOT NULL,
+                hold_seconds REAL NOT NULL,
+                reason TEXT NOT NULL,
+                started_at_ms INTEGER NOT NULL,
+                finished_at_ms INTEGER,
+                status TEXT NOT NULL
+            )
+        """)
         self._db.commit()
 
     def record(self, snapshot: MinecraftRawSnapshot, events: tuple[MinecraftEvent, ...]) -> int:
@@ -283,6 +294,31 @@ class MinecraftObservationStore:
             )
             self._db.commit()
             return row_id
+
+    def start_action(
+        self, action_id: str, keys: tuple[str, ...], hold_seconds: float, reason: str
+    ) -> None:
+        with self._lock:
+            self._db.execute(
+                "INSERT INTO actions(action_id,keys_json,hold_seconds,reason,started_at_ms,status) VALUES(?,?,?,?,?,?)",
+                (
+                    action_id, json.dumps(keys), hold_seconds, reason,
+                    int(time.time() * 1000), "RUNNING",
+                ),
+            )
+            self._db.commit()
+
+    def finish_action(self, action_id: str, status: str) -> None:
+        if status not in {"COMPLETED_INPUT", "STOPPED", "FAILED"}:
+            raise ValueError("invalid action completion status")
+        with self._lock:
+            cursor = self._db.execute(
+                "UPDATE actions SET finished_at_ms=?,status=? WHERE action_id=? AND status='RUNNING'",
+                (int(time.time() * 1000), status, action_id),
+            )
+            if cursor.rowcount != 1:
+                raise KeyError(f"no running action record: {action_id}")
+            self._db.commit()
 
     def close(self) -> None:
         with self._lock:
@@ -431,6 +467,26 @@ class MinecraftAgentRuntime:
             for event in events:
                 print(f"  - {event.kind} [{event.attribution}] {event.detail}", flush=True)
         return snapshot
+
+    def execute_action(
+        self,
+        action_id: str,
+        keys: tuple[str, ...],
+        hold_seconds: float,
+        *,
+        reason: str,
+    ) -> str:
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("every Minecraft action needs an explicit reason")
+        self.store.start_action(action_id, keys, hold_seconds, reason.strip())
+        try:
+            self.keyboard.execute(action_id, keys, hold_seconds)
+        except Exception:
+            self.store.finish_action(action_id, "FAILED")
+            raise
+        status = "STOPPED" if self.keyboard.stopped.is_set() else "COMPLETED_INPUT"
+        self.store.finish_action(action_id, status)
+        return status
 
     def close(self) -> None:
         try:
