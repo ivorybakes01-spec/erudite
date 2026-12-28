@@ -195,6 +195,9 @@ jumping, falling, swimming, doors, collision shapes, moving hazards, or server
 latency. Navigation only previews paths; it does not execute them. A later
 movement controller must still reobserve and replan after each bounded action.
 
-The adapter also maps Fabric's `food` and `xpLevel` player fields to Eru's
+The adapter maps Fabric's `food` and `xpLevel` player fields to Eru's
 hunger and experience predicates (while accepting the older snake_case aliases
-used in test fixtures).
+used in test fixtures). It also records well-formed inventory stacks as
+player-owned stack observations with item type, count, and slot, plus the
+selected hotbar slot and active status effects. Invalid inventory entries are
+skipped rather than repaired or guessed.
