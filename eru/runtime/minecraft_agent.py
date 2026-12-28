@@ -682,6 +682,8 @@ class MinecraftPlanExecutor:
         *,
         reason: str,
     ) -> MinecraftPlanExecution | None:
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("plan execution needs an explicit reason")
         if getattr(plan, "found", False) is not True:
             raise ValueError("cannot execute a plan that Eru did not find")
         steps = getattr(plan, "steps", None)
@@ -754,7 +756,7 @@ class MinecraftSnapshotServer:
         host: str = "127.0.0.1",
         port: int = 25580,
     ) -> None:
-        if host not in ("127.0.0.1", "localhost", "::1"):
+        if host not in ("127.0.0.1", "localhost"):
             raise ValueError("Minecraft telemetry receiver must bind to loopback only")
         handler = type(
             "BoundMinecraftSnapshotHandler",
