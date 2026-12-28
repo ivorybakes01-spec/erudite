@@ -9,7 +9,9 @@ import unittest
 
 from eru.domains import DomainPackage, DomainPackageError, DomainRegistry
 from eru.knowledge.core.planning import ActionSchema
-from eru.knowledge.core.triple_rules import TripleRule
+from eru.knowledge.core.triple_rules import TripleRule, TripleRuleEngine
+from eru.knowledge.core.semantic_core import EvidenceOrigin, EvidenceStance
+from eru.knowledge.core.triple_reasoner import TripleReasoner
 
 
 def sample_package() -> dict[str, object]:
@@ -91,6 +93,53 @@ class DomainPackageTests(unittest.TestCase):
         package = DomainPackage.from_dict(payload)
         self.assertEqual(len(package.rules), 1)
         self.assertIsInstance(package.rules[0], TripleRule)
+
+    def test_package_rules_derive_only_from_supported_same_context_facts(self) -> None:
+        payload = sample_package()
+        payload["predicates"].append({
+            "name": "AT_AND_MOVABLE",
+            "description": "A test-only derived relation."
+        })
+        payload["rules"] = [{
+            "name": "DERIVE_AT_AND_MOVABLE",
+            "premises": [
+                {
+                    "subject": {"type": "variable", "name": "PLAYER"},
+                    "predicate": "AT",
+                    "object": {"type": "variable", "name": "LOCATION"},
+                },
+                {
+                    "subject": {"type": "variable", "name": "PLAYER"},
+                    "predicate": "CAN_MOVE",
+                    "object": {"type": "literal", "value": "YES"},
+                },
+            ],
+            "conclusion": {
+                "subject": {"type": "variable", "name": "PLAYER"},
+                "predicate": "AT_AND_MOVABLE",
+                "object": {"type": "variable", "name": "LOCATION"},
+            },
+            "safety": "DEDUCTIVE",
+            "exceptions": [],
+        }]
+        package = DomainPackage.from_dict(payload)
+        reasoner = TripleReasoner()
+        player = reasoner.entity("PLAYER")
+        location = reasoner.entity("ROOM")
+        yes = reasoner.entity("YES")
+        at = reasoner.create_triple(player, "AT", location, context="sample-a")
+        movable = reasoner.create_triple(player, "CAN_MOVE", yes, context="sample-a")
+        for proposition in (at, movable):
+            reasoner.add_evidence(
+                proposition.id, EvidenceStance.SUPPORTS, "test-sensor", 1.0,
+                origin=EvidenceOrigin.OBSERVATION,
+            )
+        TripleRuleEngine(reasoner).run(package.rules)
+        self.assertTrue(any(
+            item.predicate == "AT_AND_MOVABLE"
+            and item.context == "sample-a"
+            for item in reasoner.query(supported_only=True)
+        ))
 
     def test_rejects_unknown_schema_fields(self) -> None:
         payload = sample_package()
