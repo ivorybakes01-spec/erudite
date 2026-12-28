@@ -4,6 +4,7 @@ import unittest
 
 from eru.knowledge.core.planning import ActionSchema, PlanningPattern
 from eru.knowledge.core.semantic_core import EvidenceOrigin, EvidenceStance
+from eru.domains import DomainPackage
 from eru.runtime.minecraft_agent import MinecraftActionBinding, MinecraftRawSnapshot
 from eru.runtime.minecraft_reasoning import MinecraftReasoningSession
 
@@ -44,6 +45,18 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         self.session = MinecraftReasoningSession()
         self.snapshot = MinecraftRawSnapshot.parse(payload())
         self.observation = self.session.observe(self.snapshot)
+
+    def test_minecraft_domain_package_applies_its_explicit_rule(self) -> None:
+        package = DomainPackage.load("domains/minecraft/domain.json")
+        session = MinecraftReasoningSession(domain_package=package)
+        observation = session.observe(MinecraftRawSnapshot.parse(payload()))
+        inferred = [
+            item for item in session.reasoner.query(supported_only=True)
+            if item.predicate == "ENTITY_VISIBLE"
+            and item.context == observation.context
+        ]
+        self.assertEqual(len(inferred), 1)
+        self.assertTrue(session.reasoner.core.derivations_for(inferred[0].id))
 
     def test_observation_creates_snapshot_scoped_evidence(self) -> None:
         self.assertIn(
