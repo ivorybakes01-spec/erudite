@@ -11,6 +11,7 @@ import gzip
 import json
 import math
 import sqlite3
+import socket
 import subprocess
 import threading
 import time
@@ -793,6 +794,133 @@ class MinecraftSnapshotServer:
     def shutdown(self) -> None:
         self.server.shutdown()
         self.server.server_close()
+
+
+
+class MinecraftSnapshotPoller:
+    """Poll a loopback Minecraft JSON socket and feed fresh snapshots to Eru.
+
+    The current Fabric mod exposes a raw JSON response (without HTTP headers)
+    after a GET request. This client intentionally reads the connection to EOF
+    rather than using urllib/http.client, which reject that HTTP/0.9-style body.
+    """
+
+    def __init__(
+        self,
+        runtime: MinecraftAgentRuntime,
+        host: str = "127.0.0.1",
+        port: int = 25580,
+        *,
+        interval_seconds: float = 0.25,
+        timeout_seconds: float = 2.0,
+        on_error: Callable[[Exception], None] | None = None,
+    ) -> None:
+        if host not in ("127.0.0.1", "localhost"):
+            raise ValueError("Minecraft snapshot polling must target loopback only")
+        interval = _number(interval_seconds, "interval_seconds")
+        timeout = _number(timeout_seconds, "timeout_seconds")
+        if interval < 0.05 or interval > 5.0:
+            raise ValueError("interval_seconds must be between 0.05 and 5 seconds")
+        if timeout <= 0 or timeout > 10.0:
+            raise ValueError("timeout_seconds must be greater than 0 and at most 10 seconds")
+        if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
+            raise ValueError("port must be an integer from 1 to 65535")
+        self.runtime = runtime
+        self.host = host
+        self.port = port
+        self.interval_seconds = interval
+        self.timeout_seconds = timeout
+        self.on_error = on_error
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._last_observed_at_ms: int | None = None
+        self._error_active = False
+
+    def fetch_payload(self) -> dict[str, Any]:
+        """Fetch and decode one complete raw JSON response."""
+        chunks: list[bytes] = []
+        total = 0
+        with socket.create_connection(
+            (self.host, self.port), timeout=self.timeout_seconds
+        ) as connection:
+            connection.settimeout(self.timeout_seconds)
+            request = (
+                f"GET / HTTP/1.0\\r\\nHost: {self.host}\\r\\n"
+                "Connection: close\\r\\n\\r\\n"
+            ).encode("ascii")
+            connection.sendall(request)
+            while True:
+                chunk = connection.recv(65536)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > MAX_BODY_BYTES:
+                    raise ValueError("Minecraft snapshot response exceeds 2 MiB")
+                chunks.append(chunk)
+        if not chunks:
+            raise ValueError("Minecraft snapshot server returned an empty response")
+        body = b"".join(chunks)
+        # Support both the mod's raw JSON body and a conventional HTTP response.
+        if body.startswith(b"HTTP/"):
+            separator = body.find(b"\\r\\n\\r\\n")
+            if separator < 0:
+                raise ValueError("Minecraft server returned malformed HTTP headers")
+            status_line = body.split(b"\\r\\n", 1)[0]
+            if b" 200 " not in status_line:
+                raise ValueError(f"Minecraft snapshot server returned {status_line!r}")
+            body = body[separator + 4:]
+        payload = json.loads(body.decode("utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("Minecraft snapshot response must be a JSON object")
+        return payload
+
+    def poll_once(self) -> bool:
+        """Ingest one new timestamped snapshot; return False for a duplicate."""
+        payload = self.fetch_payload()
+        snapshot = MinecraftRawSnapshot.parse(payload)
+        if (
+            self._last_observed_at_ms is not None
+            and snapshot.observed_at_ms <= self._last_observed_at_ms
+        ):
+            return False
+        self.runtime.receive(snapshot.raw)
+        self._last_observed_at_ms = snapshot.observed_at_ms
+        return True
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            try:
+                received = self.poll_once()
+                if self._error_active:
+                    print("[Eru] Minecraft snapshot connection restored.", flush=True)
+                    self._error_active = False
+                if not received:
+                    self._stop.wait(self.interval_seconds)
+                    continue
+            except Exception as error:
+                if not self._error_active:
+                    message = f"[Eru] Waiting for Minecraft snapshot server: {error}"
+                    if self.on_error is not None:
+                        self.on_error(error)
+                    else:
+                        print(message, flush=True)
+                    self._error_active = True
+            self._stop.wait(self.interval_seconds)
+
+    def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            raise RuntimeError("Minecraft snapshot poller is already running")
+        self._stop.clear()
+        self._thread = threading.Thread(
+            target=self._run, name="eru-minecraft-poller", daemon=True
+        )
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=self.timeout_seconds + 1.0)
+            self._thread = None
 
 
 def main(argv: list[str] | None = None) -> int:
