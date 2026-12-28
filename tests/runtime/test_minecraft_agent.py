@@ -188,6 +188,7 @@ class MinecraftHTTPBridgeTests(unittest.TestCase):
             with urlopen(request, timeout=3) as response:
                 self.assertEqual(response.status, 204)
             self.assertEqual(runtime.snapshots_received, 1)
+            self.assertEqual(runtime.store.raw_payload(1), payload())
         finally:
             server.shutdown()
             thread.join(timeout=3)
