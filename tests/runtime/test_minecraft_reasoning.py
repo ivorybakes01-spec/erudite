@@ -198,7 +198,7 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         session.observe(self._navigation_fixture(yaw=45))
         proposal = session.propose_navigation_step((2, 64, 0))
         self.assertEqual(proposal.route.path[:2], ((0, 64, 0), (1, 64, 0)))
-        self.assertEqual(proposal.keys, ("s", "d"))
+        self.assertEqual(proposal.keys, ("s", "a"))
         self.assertEqual(proposal.hold_seconds, 0.12)
         with self.assertRaisesRegex(ValueError, "at most 0.25"):
             session.propose_navigation_step((2, 64, 0), hold_seconds=0.5)
@@ -229,7 +229,7 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
             session.execute_navigation_step(forged, reason="Test approval")
         result = session.execute_navigation_step(proposal, reason="Test approval")
         self.assertEqual(result.status, "COMPLETED_INPUT")
-        self.assertEqual(runtime.calls[0][1], ("d",))
+        self.assertEqual(runtime.calls[0][1], ("a",))
         self.assertEqual(runtime.calls[0][4], ("(MINECRAFT_PLAYER PLAYER_AT MC_POS_XP1_YP64_ZP0)",))
         self.assertEqual(session.assess_last_execution().status, "WAITING_FOR_NEW_OBSERVATION")
         session.observe(self._navigation_fixture(yaw=0, time=1250))
