@@ -673,7 +673,7 @@ When the MRS index variable explicitly supplies `SF=ques`, the clause receives a
 Tense, progressive aspect, perfect aspect, sentence force, and mood remain attached to their MRS event variable as features. The formatter continues to map only its explicitly supported tense subset; positive progressive/perfect aspect and non-default sentence force or mood remain review conditions. This decision expands linguistic preservation, not Reasoning's CBit input contract.
 
 
-### Decision 47 — Enumerate a validated fragment of quantifier scope
+### Decision 47 — Initial flat-fragment quantifier scope enumeration (ELR 0.5.0)
 
 ELR 0.5.0 adds explicit scope-resolution metadata and per-reading trees. The ACE/ERG adapter resolves one deliberately narrow MRS fragment: one top qeq to a terminal body label; quantifiers with uniquely grounded RSTR and BODY qeqs; every BODY targeting that same terminal label; each bound variable identifying exactly one non-quantifier predication in its restriction label and occurring in the terminal body; and no additional or nested scopal structure.
 
@@ -681,7 +681,7 @@ For this fragment, every permutation of the quantifiers is enumerated as a neste
 
 Enumeration is bounded at 64 readings by default. If the cap is exceeded, candidates are retained with LIMIT_REACHED and enumeration_complete=false; they must not be treated as exhaustive. Structures outside the supported fragment produce UNSUPPORTED_STRUCTURE, no fabricated readings, and an adapter diagnostic. Analyses without quantifiers produce NOT_APPLICABLE.
 
-This is not a general MRS scope solver. Nested quantifiers in restrictions, embedded scopal operators, multiple body scopes, duplicate or ungrounded handle constraints, extra scope labels, and other constructions remain unresolved. Native MRS data and normalized qeq links remain preserved. COMPLETE means exhaustive only for this declared fragment. These linguistic readings do not assert propositions or alter Reasoning knowledge status.
+This was not a general MRS scope solver. At ELR 0.5.0, nested quantifiers in restrictions, embedded scopal operators, multiple body scopes, duplicate or ungrounded handle constraints, extra scope labels, and other constructions remained unresolved. Decision 48 extends the resolver to a documented recursive qeq subset; operator interactions and other unsupported structures remain unresolved. Native MRS data and normalized qeq links remain preserved. COMPLETE means exhaustive only for the fragment supported by the applicable schema version. These linguistic readings do not assert propositions or alter Reasoning knowledge status.
 
 
 ### Decision 48 — Enumerate recursively nested quantifier scope where qeq constraints license it
