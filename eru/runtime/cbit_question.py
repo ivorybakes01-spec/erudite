@@ -148,13 +148,65 @@ def answer_cbit_question(
         matches = tuple(
             record
             for record in find_matching_cbit_patterns(hypothetical, question.query)
-            if record.assessment is not PropositionAssessment.UNKNOWN
+            if record.assessment
+            in (
+                PropositionAssessment.SUPPORTED,
+                PropositionAssessment.INFERRED,
+                PropositionAssessment.CONFLICTING,
+            )
         )
+        conflicting_ids = {
+            record.proposition.id
+            for record in matches
+            if record.assessment is PropositionAssessment.CONFLICTING
+        }
+        polarities_by_statement: dict[tuple[object, ...], set[Polarity]] = {}
+        records_by_statement: dict[
+            tuple[object, ...], list[PropositionRecord]
+        ] = {}
+        for record in matches:
+            proposition = record.proposition
+            signature = (
+                proposition.predicate.casefold(),
+                proposition.arguments,
+                proposition.scope,
+                proposition.quantification,
+                proposition.context,
+                proposition.data,
+            )
+            polarities_by_statement.setdefault(signature, set()).add(
+                proposition.polarity
+            )
+            records_by_statement.setdefault(signature, []).append(record)
+        for signature, polarities in polarities_by_statement.items():
+            if Polarity.POSITIVE in polarities and Polarity.NEGATIVE in polarities:
+                conflicting_ids.update(
+                    record.proposition.id
+                    for record in records_by_statement[signature]
+                )
+        if conflicting_ids:
+            conflicting_matches = tuple(
+                record
+                for record in matches
+                if record.proposition.id in conflicting_ids
+            )
+            return CBitQuestionAnswer(
+                "CONFLICTING",
+                "The isolated question branch found conflicting support for "
+                "the same CBit statement. Assumptions and derived CBITs were "
+                "not saved."
+                + _completion_message(inference.converged),
+                conflicting_matches,
+                "CONFLICTING",
+                tuple(assumption_texts),
+                hypothetical,
+            )
         if matches:
             return CBitQuestionAnswer(
                 "ANSWERED",
                 f"The isolated question branch found {len(matches)} matching "
-                "CBIT(s). Assumptions and derived CBITs were not saved."
+                "supported or inferred CBIT(s). Assumptions and derived CBITs "
+                "were not saved."
                 + _completion_message(inference.converged),
                 matches,
                 None,
