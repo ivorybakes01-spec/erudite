@@ -7,10 +7,13 @@ separate, explicitly invoked first-step operation.
 """
 from __future__ import annotations
 
+import argparse
 import math
 import re
+import threading
 from dataclasses import dataclass
 from typing import Mapping, Sequence
+from functools import wraps
 
 from eru.knowledge.core.planning import (
     ActionSchema,
@@ -21,16 +24,27 @@ from eru.knowledge.core.planning import (
 )
 from eru.knowledge.core.semantic_core import EvidenceOrigin, EvidenceStance
 from eru.knowledge.core.triple_reasoner import TripleReasoner
-from eru.runtime.cbit_planning import parse_goal, parse_goals
+from eru.runtime.cbit_planning import parse_action_schema, parse_goal, parse_goals
 from eru.runtime.minecraft_agent import (
     MinecraftActionBinding,
     MinecraftAgentRuntime,
+    MinecraftKeyboardController,
     MinecraftPlanExecution,
     MinecraftPlanExecutor,
     MinecraftRawSnapshot,
+    MinecraftSnapshotServer,
 )
 
 _LABEL_PART = re.compile(r"[^A-Z0-9_]+")
+
+
+def _synchronized(method):
+    """Serialize telemetry callbacks against interactive planning/execution."""
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapped
 
 
 def _label(value: object, prefix: str) -> str:
@@ -100,6 +114,7 @@ class MinecraftReasoningSession:
         runtime: MinecraftAgentRuntime | None = None,
         reasoner: TripleReasoner | None = None,
     ) -> None:
+        self._lock = threading.RLock()
         self.runtime = runtime
         self.reasoner = reasoner or TripleReasoner()
         self.executor = MinecraftPlanExecutor(runtime) if runtime is not None else None
@@ -123,6 +138,7 @@ class MinecraftReasoningSession:
         snapshot = self.runtime.receive(payload)
         return self.observe(snapshot)
 
+    @_synchronized
     def observe(self, snapshot: MinecraftRawSnapshot) -> MinecraftObservation:
         """Add one telemetry sample as direct observation evidence."""
         if not isinstance(snapshot, MinecraftRawSnapshot):
@@ -220,6 +236,7 @@ class MinecraftReasoningSession:
         self._observations.append(observation)
         return observation
 
+    @_synchronized
     def plan(
         self,
         goal: str,
@@ -246,6 +263,7 @@ class MinecraftReasoningSession:
         )
         return MinecraftPlanProposal(observation, result)
 
+    @_synchronized
     def plan_all(
         self,
         goals: str,
@@ -272,6 +290,7 @@ class MinecraftReasoningSession:
         )
         return MinecraftPlanProposal(observation, result)
 
+    @_synchronized
     def execute_first(
         self,
         proposal: MinecraftPlanProposal,
@@ -293,6 +312,7 @@ class MinecraftReasoningSession:
             self._last_execution = (execution, self._sequence)
         return execution
 
+    @_synchronized
     def assess_last_execution(self) -> MinecraftEffectAssessment:
         """Compare expected planner effects with a fresh sample, without overclaiming."""
         if self._last_execution is None:
@@ -359,3 +379,168 @@ class MinecraftReasoningSession:
         if self._latest is None:
             raise RuntimeError("no Minecraft telemetry has been observed yet")
         return self._latest
+
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run a live terminal console over the Fabric telemetry bridge."""
+    parser = argparse.ArgumentParser(
+        description="Observe Minecraft, plan with Eru, and optionally execute one approved step."
+    )
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=25580)
+    parser.add_argument("--database", default="data/minecraft_agent.sqlite")
+    parser.add_argument(
+        "--enable-actions",
+        action="store_true",
+        help="Enable the guarded keyboard controller; read-only is the default.",
+    )
+    args = parser.parse_args(argv)
+    session_holder: dict[str, MinecraftReasoningSession] = {}
+
+    def on_snapshot(snapshot, events) -> None:
+        session = session_holder.get("session")
+        if session is None:
+            return
+        observation = session.observe(snapshot)
+        print(
+            f"\n[Eru observed] {observation.dimension} "
+            f"pos={tuple(round(value, 2) for value in observation.player_position)} "
+            f"biome={observation.biome or 'unknown'} "
+            f"blocks={observation.block_count} entities={observation.entity_count}",
+            flush=True,
+        )
+        for event in events:
+            print(f"  [event {event.attribution}] {event.kind}: {event.detail}", flush=True)
+
+    keyboard = MinecraftKeyboardController(enabled=args.enable_actions)
+    runtime = MinecraftAgentRuntime(
+        database=args.database, keyboard=keyboard, on_snapshot=on_snapshot
+    )
+    session = MinecraftReasoningSession(runtime=runtime)
+    session_holder["session"] = session
+    server = MinecraftSnapshotServer(runtime, args.host, args.port)
+    server_thread = threading.Thread(
+        target=server.serve_forever, name="eru-minecraft-http", daemon=True
+    )
+    server_thread.start()
+
+    actions: dict[str, ActionSchema] = {}
+    bindings: dict[str, MinecraftActionBinding] = {}
+    last_proposal: MinecraftPlanProposal | None = None
+    print(f"Eru Minecraft console listening at http://{server.address[0]}:{server.address[1]}/")
+    print("Commands: action, bind, actions, goal, explain, execute, assess, status, help, quit")
+    print("Keyboard control: " + ("ENABLED (F8 emergency stop)" if args.enable_actions else "disabled/read-only"))
+    try:
+        while True:
+            try:
+                command = input("eru> ").strip()
+            except EOFError:
+                break
+            if not command:
+                continue
+            name, _, remainder = command.partition(" ")
+            name = name.casefold()
+            remainder = remainder.strip()
+            if name in {"quit", "exit"}:
+                break
+            if name == "help":
+                print(
+                    "action NAME (PRECONDITION) => (EFFECT) [DELETE (OLD_FACT)]\n"
+                    "bind ACTION key[,key] seconds   e.g. bind STEP_EAST d 0.15\n"
+                    "goal (SUBJECT PREDICATE OBJECT)\n"
+                    "execute requires --enable-actions and a separate YES confirmation.\n"
+                    "Only the first planned step is ever executed; replan after a new sample."
+                )
+            elif name == "action":
+                try:
+                    schema = parse_action_schema(remainder)
+                    actions[schema.name] = schema
+                    print(f"Registered {schema.name}: {len(schema.preconditions)} precondition(s), {len(schema.effects)} effect(s).")
+                except Exception as error:
+                    print(f"Action rejected: {error}")
+            elif name == "bind":
+                parts = remainder.split()
+                if len(parts) != 3:
+                    print("Usage: bind ACTION key[,key] seconds")
+                    continue
+                action_name, key_text, duration_text = parts
+                try:
+                    keys = tuple(key.strip().casefold() for key in key_text.split(","))
+                    binding = MinecraftActionBinding(action_name, keys, float(duration_text))
+                    bindings[action_name] = binding
+                    print(f"Bound {action_name} to {keys} for {binding.hold_seconds:g}s.")
+                except Exception as error:
+                    print(f"Binding rejected: {error}")
+            elif name == "actions":
+                for action_name, schema in actions.items():
+                    print(f"{action_name}: cost={schema.cost:g}")
+                for action_name, binding in bindings.items():
+                    print(f"  keyboard: {action_name} -> {binding.keys} ({binding.hold_seconds:g}s)")
+                if not actions:
+                    print("No planning actions registered.")
+            elif name == "goal":
+                try:
+                    if not remainder:
+                        raise ValueError("provide one grounded CBit goal")
+                    last_proposal = session.plan(remainder, tuple(actions.values()), max_plans=3)
+                    for line in session.explain(last_proposal):
+                        print(line)
+                except Exception as error:
+                    print(f"Planning rejected: {error}")
+            elif name == "explain":
+                if last_proposal is None:
+                    print("No plan proposal yet.")
+                else:
+                    for line in session.explain(last_proposal):
+                        print(line)
+            elif name == "execute":
+                if not args.enable_actions:
+                    print("Execution is disabled. Restart with --enable-actions after reviewing the safety setup.")
+                    continue
+                if last_proposal is None or not last_proposal.result.found:
+                    print("There is no successful plan to execute.")
+                    continue
+                if input("Execute ONLY the first step? Type YES: ").strip() != "YES":
+                    print("Cancelled; no keys sent.")
+                    continue
+                try:
+                    result = session.execute_first(
+                        last_proposal, bindings,
+                        reason="Explicit user approval in the Eru Minecraft console.",
+                    )
+                    print(f"Input result: {result.status if result else 'NO_STEP'}")
+                    print("Wait for a fresh telemetry sample, then use assess or replan.")
+                except Exception as error:
+                    print(f"Execution refused/failed: {error}")
+            elif name == "assess":
+                try:
+                    result = session.assess_last_execution()
+                    print(f"Effect assessment: {result.status}")
+                    print(f"Observed expected effects: {result.observed_effects}")
+                    print(f"Fresh snapshots after action: {result.snapshots_after_action}")
+                except Exception as error:
+                    print(f"Assessment unavailable: {error}")
+            elif name == "status":
+                observation = session.latest_observation
+                if observation is None:
+                    print("Waiting for the first telemetry snapshot.")
+                else:
+                    print(
+                        f"{observation.dimension} pos={observation.player_position} "
+                        f"biome={observation.biome} blocks={observation.block_count} "
+                        f"entities={observation.entity_count} sample={observation.snapshot_id}"
+                    )
+            else:
+                print("Unknown command. Type help.")
+    except KeyboardInterrupt:
+        print("\nCtrl+C received; stopping the bridge.")
+    finally:
+        server.shutdown()
+        server_thread.join(timeout=2.0)
+        runtime.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
