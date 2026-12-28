@@ -1,7 +1,8 @@
 """Conservative, observation-bounded local navigation for Minecraft.
 
 Only explicitly observed support and clearance blocks are considered traversable.
-This is a route preview, not a movement controller or a complete physics model.
+The module also translates one approved route hop into camera-relative keys;
+it is not a complete physics model or an autonomous movement loop.
 """
 from __future__ import annotations
 
