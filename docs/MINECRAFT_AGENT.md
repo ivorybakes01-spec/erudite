@@ -6,9 +6,9 @@ console polls that existing listener by default, reads its raw JSON response,
 and feeds each new timestamped sample through the normal observation/archive
 pipeline. Eru does not open a competing listener in this mode.
 
-The poller requests one snapshot every 0.25 seconds by default, reads until the
-Minecraft server closes the response, validates the complete payload, and
-ignores duplicate timestamps. The mod's response is raw JSON without normal
+The poller requests one snapshot every 0.25 seconds by default, reads until a
+complete JSON object arrives (without requiring the server to close the
+connection), validates the payload, and ignores duplicate timestamps. The mod's response is raw JSON without normal
 HTTP status/header lines (curl may report it as HTTP/0.9); the poller therefore
 uses a bounded loopback socket client rather than an HTTP library that rejects
 that response format.
