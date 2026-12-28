@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Mapping
+from uuid import uuid4
 
 
 MAX_BODY_BYTES = 2 * 1024 * 1024
@@ -591,6 +592,83 @@ class MinecraftAgentRuntime:
             self.keyboard.close()
         finally:
             self.store.close()
+
+
+@dataclass(frozen=True)
+class MinecraftActionBinding:
+    """Map one explicit Eru planner action name to a bounded keyboard input."""
+
+    action_name: str
+    keys: tuple[str, ...]
+    hold_seconds: float
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.action_name, str) or not self.action_name.strip():
+            raise ValueError("action binding name must be non-empty text")
+        if (
+            not self.keys
+            or len(self.keys) > 3
+            or len(set(self.keys)) != len(self.keys)
+            or any(key not in SAFE_KEYS for key in self.keys)
+        ):
+            raise ValueError("action bindings need 1-3 unique keys from the safe allowlist")
+        duration = _number(self.hold_seconds, "hold_seconds")
+        if duration <= 0 or duration > MAX_ACTION_SECONDS:
+            raise ValueError(f"hold_seconds must be greater than 0 and at most {MAX_ACTION_SECONDS}")
+
+
+@dataclass(frozen=True)
+class MinecraftPlanExecution:
+    action_id: str
+    action_name: str
+    status: str
+    expected_effects: tuple[str, ...]
+
+
+class MinecraftPlanExecutor:
+    """Execute only the first step of a supported Eru plan, then require re-observation."""
+
+    def __init__(self, runtime: MinecraftAgentRuntime) -> None:
+        self.runtime = runtime
+
+    def execute_next(
+        self,
+        plan: object,
+        bindings: Mapping[str, MinecraftActionBinding],
+        *,
+        reason: str,
+    ) -> MinecraftPlanExecution | None:
+        if getattr(plan, "found", False) is not True:
+            raise ValueError("cannot execute a plan that Eru did not find")
+        steps = getattr(plan, "steps", None)
+        if not isinstance(steps, (tuple, list)):
+            raise TypeError("Eru plan steps must be a tuple or list")
+        if not steps:
+            return None
+        step = steps[0]
+        action_name = getattr(step, "action", None)
+        if not isinstance(action_name, str) or action_name not in bindings:
+            raise ValueError(f"no keyboard binding registered for planned action: {action_name!r}")
+        binding = bindings[action_name]
+        if binding.action_name != action_name:
+            raise ValueError("action binding key and declared action name do not match")
+        raw_bindings = getattr(step, "bindings", ())
+        if not isinstance(raw_bindings, (tuple, list)):
+            raise TypeError("planned step bindings must be a tuple or list")
+        binding_text = ", ".join(f"{key}={value}" for key, value in raw_bindings)
+        step_reason = (
+            f"{reason.strip()} | Eru plan step: {action_name}"
+            + (f" | variables: {binding_text}" if binding_text else "")
+        )
+        action_id = f"eru-minecraft-{uuid4()}"
+        expected = tuple(str(item) for item in getattr(step, "effects", ()))
+        status = self.runtime.execute_action(
+            action_id,
+            binding.keys,
+            binding.hold_seconds,
+            reason=step_reason,
+        )
+        return MinecraftPlanExecution(action_id, action_name, status, expected)
 
 
 class _SnapshotHandler(BaseHTTPRequestHandler):
