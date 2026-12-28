@@ -1,17 +1,19 @@
 # Minecraft agent bridge
 
-The Fabric telemetry adapter currently exposes the latest JSON snapshot
-through a loopback TCP listener on `127.0.0.1:25580`. The integrated Eru
-console polls that existing listener by default, reads its raw JSON response,
-and feeds each new timestamped sample through the normal observation/archive
-pipeline. Eru does not open a competing listener in this mode.
+The Fabric telemetry adapter binds a loopback TCP listener on
+`127.0.0.1:25580`. Each client connection receives a stream of newline-delimited
+JSON snapshots; the mod does not implement HTTP or parse the client's request
+bytes. The integrated Eru console connects to that existing listener by
+default, reads one complete JSON object, and feeds each new timestamped sample
+through the normal observation/archive pipeline. Eru does not open a
+competing listener in this mode.
 
-The poller requests one snapshot every 0.25 seconds by default, reads until a
-complete JSON object arrives (without requiring the server to close the
-connection), validates the payload, and ignores duplicate timestamps. The mod's response is raw JSON without normal
-HTTP status/header lines (curl may report it as HTTP/0.9); the poller therefore
-uses a bounded loopback socket client rather than an HTTP library that rejects
-that response format.
+The poller opens a loopback socket every 0.25 seconds by default, reads until a
+complete JSON object arrives, validates the payload, and ignores duplicate
+timestamps. It closes its connection after one sample; the mod accepts the
+next connection for the next poll. This is a bounded TCP client, not an HTTP
+client. A persistent reader such as `reader.py` can instead stay connected
+and consume successive newline-delimited snapshots.
 
 ## Start the receiver
 
