@@ -107,11 +107,11 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         session = MinecraftReasoningSession()
         observation = session.observe(MinecraftRawSnapshot.parse(raw))
         self.assertIn(
-            "(MINECRAFT_PLAYER PLAYER_HUNGER_VALUE HUNGER_17)",
+            "(MINECRAFT_PLAYER PLAYER_HUNGER_VALUE HUNGER_N_17)",
             observation.fact_strings,
         )
         self.assertIn(
-            "(MINECRAFT_PLAYER PLAYER_XP_LEVEL XP_LEVEL_9)",
+            "(MINECRAFT_PLAYER PLAYER_XP_LEVEL XP_LEVEL_N_9)",
             observation.fact_strings,
         )
 
@@ -130,15 +130,15 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         )
         observation = session.observe(MinecraftRawSnapshot.parse(raw))
         self.assertIn(
-            "(ITEM_STACK_ITEM_STACK_0_MINECRAFT_OAK_LOG ITEM_STACK_TYPE ITEM_MINECRAFT_OAK_LOG)",
+            "(ITEM_STACK_N_0_MINECRAFT_OAK_LOG ITEM_STACK_TYPE ITEM_MINECRAFT_OAK_LOG)",
             observation.fact_strings,
         )
         self.assertIn(
-            "(ITEM_STACK_ITEM_STACK_0_MINECRAFT_OAK_LOG ITEM_STACK_COUNT COUNT_4)",
+            "(ITEM_STACK_ITEM_STACK_0_MINECRAFT_OAK_LOG ITEM_STACK_COUNT COUNT_N_4)",
             observation.fact_strings,
         )
         self.assertIn(
-            "(MINECRAFT_PLAYER PLAYER_SELECTED_HOTBAR_SLOT SLOT_1)",
+            "(MINECRAFT_PLAYER PLAYER_SELECTED_HOTBAR_SLOT SLOT_N_1)",
             observation.fact_strings,
         )
         self.assertIn(
