@@ -322,6 +322,14 @@ whether a caller-defined rule is sound. If a derivation path repeats a
 proposition ID, that node is returned with `cycle=True` and no further
 expansion, preventing infinite recursion.
 
+`self_evaluate(proposition_id)` checks whether at least one complete proof
+path supports the conclusion. Multiple derivations are alternatives, not a
+requirement that every recorded path be valid: one complete path is sufficient,
+while a cycle, unsupported premise, low/unknown-confidence derivation, or
+provisional learning assumption blocks that path. A derivation with no
+premises is not accepted as a proof. The full explanation still displays
+alternative derivations so weaker or invalid paths remain inspectable.
+
 No automatic predicate learning, contradiction resolution, rule discovery,
 natural-language translation, or unconfigured inference is implemented in
 this Beta slice.
