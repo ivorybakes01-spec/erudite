@@ -92,6 +92,24 @@ discourse reset
 
 More conversational context can be added in the future. The main rule is already built into Eru: context should be separate from permanent facts, and temporary references should not silently become world knowledge.
 
+## Deterministic English-to-CBit prototype
+
+A separate ACE/ERG-backed English-to-CBit prototype is available through
+`eru.translation.english_to_cbit` and the compatibility launcher:
+
+```bash
+python eru_translate.py "The dog chased the cat." --grammar /path/to/erg.dat
+```
+
+This path requires PyDelphin, an ACE executable, and a separately compiled
+English Resource Grammar image. It is not the same as the existing interactive
+parser or the optional neural experiments. It currently supports only a narrow
+set of event structures and returns `NEEDS_REVIEW` when it cannot account for
+the sentence's meaning. Its padded draft CBit is not the canonical
+role-bearing SemanticCore CBit and must not be treated as stored knowledge.
+See [the translation prototype guide](docs/translation/README.md) for setup,
+supported constructions, diagnostics, and boundaries.
+
 ## CBits and neural translation
 
 An experimental supervised English-to-CBit sequence translator is available

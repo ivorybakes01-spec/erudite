@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from eru.dev.interface import DeveloperInterface, PropositionRecord
+from eru.contracts.cbit import PropositionRecord
+from eru.contracts.cbit_runtime import CBitWorkspaceView
 from eru.knowledge.core.semantic_core import PropositionAssessment
 
 
@@ -115,7 +116,7 @@ def realize_simple_english(
     plan: ResponsePlan,
     *,
     question: str,
-    interface: DeveloperInterface,
+    interface: CBitWorkspaceView,
 ) -> SimpleEnglishResponse:
     """Turn a response plan into a brief answer without adding new claims."""
     response: str
@@ -161,7 +162,7 @@ def _answer_from_evidence(
     plan: ResponsePlan,
     *,
     question: str,
-    interface: DeveloperInterface,
+    interface: CBitWorkspaceView,
 ) -> str:
     if plan.answer in {"BEFORE", "AFTER"}:
         return plan.fallback
@@ -202,7 +203,7 @@ def _answer_from_evidence(
 def _record_sentence(
     record: PropositionRecord,
     question: str,
-    interface: DeveloperInterface,
+    interface: CBitWorkspaceView,
 ) -> str:
     core = interface.workspace.reasoner.core
     proposition = record.proposition
@@ -288,7 +289,7 @@ def _record_sentence(
 def _shared_category_sentence(
     records: list[PropositionRecord],
     question: str,
-    interface: DeveloperInterface,
+    interface: CBitWorkspaceView,
 ) -> str | None:
     category_records = [
         record for record in records if record.proposition.predicate == "IS_A"

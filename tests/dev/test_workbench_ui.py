@@ -61,6 +61,42 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         except HTTPError as error:
             return error.code, json.loads(error.read())
 
+    def test_english_translation_endpoint_returns_simple_or_advanced_output_without_workspace_changes(self) -> None:
+        before = self.workbench.interface.snapshot()
+        simple_result = {
+            "input": "John daxed the repo.",
+            "translation_status": "TRANSLATED",
+            "cbit": {"tuple": "(JOHN DAXED REPO)", "components": {}},
+            "warnings": [],
+        }
+        with patch("eru.dev.ui.translate_sentence", return_value=simple_result) as translator:
+            status, simple = self.post(
+                "/api/translation/english-to-cbit",
+                {"sentence": "John daxed the repo.", "advanced": False},
+            )
+        self.assertEqual(status, 200)
+        self.assertEqual(simple["cbit"]["tuple"], "(JOHN DAXED REPO)")
+        translator.assert_called_once_with("John daxed the repo.", include_debug=False)
+
+        advanced_result = {**simple_result, "candidates": [{"parse_rank": 1}], "limitations": ["limited"]}
+        with patch("eru.dev.ui.translate_sentence", return_value=advanced_result) as translator:
+            status, advanced = self.post(
+                "/api/translation/english-to-cbit",
+                {"sentence": "John daxed the repo.", "advanced": True},
+            )
+        self.assertEqual(status, 200)
+        self.assertIn("candidates", advanced)
+        translator.assert_called_once_with("John daxed the repo.", include_debug=True)
+        self.assertEqual(self.workbench.interface.snapshot(), before)
+
+    def test_english_translation_endpoint_rejects_empty_sentence(self) -> None:
+        status, result = self.post(
+            "/api/translation/english-to-cbit",
+            {"sentence": "   ", "advanced": False},
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("enter an English sentence", result["error"])
+
     def test_structured_reasoning_task_can_be_started_inspected_and_resumed(self) -> None:
         reasoner = self.workbench.interface.workspace.reasoner
         goal = reasoner.create_triple(
@@ -174,6 +210,8 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn(b"What would you like to do?", page)
         self.assertIn(b"Tell Erudite something", page)
         self.assertIn(b"Talk to Erudite in CBIT", page)
+        self.assertIn(b"Translate English into Eru", page)
+        self.assertIn(b"Advanced output", page)
         self.assertIn(b"Ask / Send", page)
         self.assertIn(b"QUESTION [ASSUME FALSE", page)
         self.assertIn(b"(DOG IS_A ?)", page)

@@ -94,6 +94,7 @@ class CBitSize(str, Enum):
     PENTA = "PENTA"
     HEXA = "HEXA"
     HEPTA = "HEPTA"
+    OCTA = "OCTA"
 
 
 class CBitComponentKind(str, Enum):
@@ -103,6 +104,7 @@ class CBitComponentKind(str, Enum):
     MODIFIER = "MODIFIER"
     FREQUENCY = "FREQUENCY"
     PREVALENCE = "PREVALENCE"
+    MODALITY = "MODALITY"
 
 
 @dataclass(frozen=True)
@@ -163,7 +165,7 @@ Triple = Proposition
 
 @dataclass(frozen=True)
 class CBit:
-    """A validated three-to-seven-component view over one canonical proposition.
+    """A validated three-to-eight-component view over one canonical proposition.
 
     The proposition remains the sole persistent object. Component roles are
     stored as named arguments, so nested references and existing proposition
@@ -181,14 +183,14 @@ class CBit:
         if any(count != 1 for count in roles.values()):
             raise ValueError("CBit component roles must be unique")
 
-        qualifier_roles = {"MODIFIER", "FREQUENCY", "PREVALENCE"}
+        qualifier_roles = {"MODIFIER", "FREQUENCY", "PREVALENCE", "MODALITY"}
         semantic_roles = set(roles) - {"SUBJECT", "OBJECT"} - qualifier_roles
         if len(semantic_roles) > 1:
             raise ValueError("a CBit can contain at most one predicate-dependent component")
         if "PREDICATE" in semantic_roles:
             raise ValueError("PREDICATE is a CBit component, not an argument role")
-        if len(self.proposition.arguments) > 6:
-            raise ValueError("a CBit cannot contain more than seven total components")
+        if len(self.proposition.arguments) > 7:
+            raise ValueError("a CBit cannot contain more than eight total components")
 
     @property
     def id(self) -> PropositionId:
@@ -219,7 +221,7 @@ class CBit:
                 item
                 for item in self.proposition.arguments
                 if item.role
-                not in {"SUBJECT", "OBJECT", "MODIFIER", "FREQUENCY", "PREVALENCE"}
+                not in {"SUBJECT", "OBJECT", "MODIFIER", "FREQUENCY", "PREVALENCE", "MODALITY"}
             ),
             None,
         )
@@ -274,6 +276,16 @@ class CBit:
         )
 
     @property
+    def modality(self) -> CBitComponent | None:
+        argument = next(
+            (item for item in self.proposition.arguments if item.role == "MODALITY"),
+            None,
+        )
+        if argument is None:
+            return None
+        return CBitComponent(CBitComponentKind.MODALITY, argument.role, argument.referent)
+
+    @property
     def size(self) -> CBitSize:
         size = len(self.components)
         return {
@@ -282,6 +294,7 @@ class CBit:
             5: CBitSize.PENTA,
             6: CBitSize.HEXA,
             7: CBitSize.HEPTA,
+            8: CBitSize.OCTA,
         }[size]
 
     @property
@@ -304,6 +317,8 @@ class CBit:
             components.append(self.frequency)
         if self.prevalence is not None:
             components.append(self.prevalence)
+        if self.modality is not None:
+            components.append(self.modality)
         return tuple(components)
 
 

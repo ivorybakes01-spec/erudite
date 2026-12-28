@@ -1,0 +1,786 @@
+#!/usr/bin/env python3
+"""Conservative English -> CBit translator for Eru.
+
+Requires Python 3.10+, PyDelphin, ACE, and a compiled DELPH-IN grammar
+(e.g. the English Resource Grammar). The default paths match the local
+ACE/ERG installation used during development; --grammar and --ace override
+them.
+
+This version translates a narrow class of single-event and structurally linked multi-event sentences, including explicit conditional, causal, and temporal links.
+Anything outside that supported slice returns NEEDS_REVIEW rather than
+silently guessing.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+PAD = "NOTAPPLICABLEPARTCBIT"
+DEFAULT_GRAMMAR = Path.home() / "grammars" / "erg-2025-x86-64-0.9.34.dat"
+DEFAULT_ACE = Path.home() / ".local" / "opt" / "ace-0.9.34" / "ace"
+
+
+@dataclass
+class CBit:
+    subject: str
+    predicate: str
+    object: str = PAD
+    fourth: str = PAD
+    modifier: str = PAD
+    frequency: str | None = None
+    prevalence: str | None = None
+    modality: str | None = None
+
+    def validate(self) -> list[str]:
+        errors: list[str] = []
+        for name in ("subject", "predicate", "object", "fourth", "modifier"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value:
+                errors.append(f"{name} must be a non-empty label")
+            elif value != PAD and not re.fullmatch(r"[A-Z0-9_?<>:-]+", value):
+                errors.append(f"{name} has invalid label spelling: {value!r}")
+        if self.subject == PAD or self.predicate == PAD:
+            errors.append("subject and predicate cannot be padding")
+        if self.frequency is not None and self.prevalence is None:
+            errors.append("if frequency is used, prevalence must be present/padded")
+        if self.prevalence is not None and self.frequency is None:
+            errors.append("if prevalence is used, frequency must be present/padded")
+        if self.modality is not None and (not isinstance(self.modality, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]*", self.modality)):
+            errors.append("modality must be a non-empty uppercase label")
+        return errors
+
+    def render(self) -> str:
+        parts = [
+            self.subject,
+            self.predicate,
+            self.object,
+            f"FOURTH={self.fourth}",
+            f"MODIFIER={self.modifier}",
+        ]
+        if self.frequency is not None:
+            parts.append(f"FREQUENCY={self.frequency}")
+        if self.prevalence is not None:
+            parts.append(f"PREVALENCE={self.prevalence}")
+        if self.modality is not None:
+            parts.append(f"MODALITY={self.modality}")
+        return "(" + " ".join(parts) + ")"
+
+
+def unknown_predicate_parts(predicate: str) -> tuple[str, str] | None:
+    """Return the surface form and POS tag from an ERG unknown-word predicate."""
+    match = re.fullmatch(
+        r'"?_?([^/"]+)/((?:NN|VB|JJ|RB)[A-Z]*)_u_unknown"?',
+        str(predicate),
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    return match.group(1), match.group(2).upper()
+
+
+def label_from_predicate(predicate: str) -> str:
+    """Convert an ERG predicate to a lexical label without assigning meaning."""
+    unknown = unknown_predicate_parts(predicate)
+    if unknown:
+        surface, _pos = unknown
+        return re.sub(r"[^A-Za-z0-9]+", "_", surface).strip("_").upper() or "UNKNOWN"
+
+    p = predicate.strip('"')
+    p = re.sub(r"^_+", "", p)
+    p = re.sub(r"_rel$", "", p)
+    bits = p.split("_")
+    # ERG predicates place the part-of-speech marker after the lexical
+    # material. Everything after that marker is predicate-specific sense
+    # metadata (which may be numeric or textual, e.g. _move_v_cause).
+    pos_index = next(
+        (index for index, bit in enumerate(bits) if bit in {"n", "v", "a", "r", "p", "x", "q"}),
+        None,
+    )
+    if pos_index is not None and pos_index > 0:
+        bits = bits[:pos_index]
+    else:
+        # Retain the older cleanup for nonstandard predicate spellings.
+        if len(bits) >= 2 and bits[-1].isdigit():
+            bits = bits[:-1]
+        if len(bits) >= 2 and bits[-1] in {"n", "v", "a", "r", "p", "x", "q"}:
+            bits = bits[:-1]
+    word = "_".join(bits) if bits else p
+    return re.sub(r"[^A-Za-z0-9]+", "_", word).strip("_").upper() or "UNKNOWN"
+
+
+def is_quantifier_or_grammatical(ep: Any) -> bool:
+    p = str(ep.predicate).lower()
+    return (
+        p.endswith("_q")
+        or "_q_" in p
+        or p in {
+            "udef_q", "def_explicit_q", "proper_q", "pronoun_q",
+            "generic_q", "which_q", "every_q",
+        }
+    )
+
+
+def is_safe_ignored_quantifier(ep: Any) -> bool:
+    """
+    Determiners tolerated by this narrow transfer slice.
+
+    Quantifiers with scope/quantity meaning (e.g. every_q) are not ignored:
+    they must be represented by CBit before a translation can be called complete.
+    """
+    p = str(ep.predicate).lower()
+    # ERG versions may lexicalize ordinary articles as _the_q / _a_q
+    # rather than the generic quantifier names.
+    return p in {
+        "udef_q", "def_explicit_q", "proper_q",
+        "_the_q", "_a_q", "the_q", "a_q",
+    }
+
+
+def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str]]:
+    """Resolve an individual variable to one unambiguous noun/name anchor."""
+    if not variable:
+        return None, ["No variable supplied for this argument."]
+
+    matches: list[str] = []
+    for ep in mrs.rels:
+        if ep.args.get("ARG0") != variable or is_quantifier_or_grammatical(ep):
+            continue
+
+        pred = str(ep.predicate)
+        low = pred.lower()
+
+        if low.startswith("named") or "named" in low:
+            name = ep.args.get("CARG")
+            if name:
+                matches.append(str(name).upper().replace(" ", "_"))
+            continue
+
+        # Unknown nouns are still lexical anchors: preserve their surface form.
+        unknown = unknown_predicate_parts(pred)
+        if (unknown and unknown[1].startswith("NN")) or "_n_" in low or re.search(r"(?:^|_)n_\d+(?:_rel)?$", low):
+            matches.append(label_from_predicate(pred))
+        elif "pron" in low:
+            matches.append("PRONOUN")
+
+    unique = list(dict.fromkeys(matches))
+    if len(unique) == 1:
+        if unique[0] == "PRONOUN":
+            return None, ["Pronoun antecedent is unresolved."]
+        return unique[0], []
+    if len(unique) > 1:
+        return None, [f"Multiple lexical anchors for {variable}: {', '.join(unique)}"]
+    return None, [f"Could not resolve lexical label for variable {variable}."]
+
+
+def is_likely_event(ep: Any) -> bool:
+    p = str(ep.predicate).lower()
+    unknown = unknown_predicate_parts(p)
+    return (unknown is not None and unknown[1].startswith("VB")) or "_v_" in p or p.endswith("_v_rel")
+
+
+def is_entity_anchor(ep: Any, variable: str | None) -> bool:
+    """Whether an EP is one of the noun/name anchors used by a frame argument."""
+    if not variable or ep.args.get("ARG0") != variable:
+        return False
+    low = str(ep.predicate).lower()
+    if "named" in low:
+        return bool(ep.args.get("CARG"))
+    unknown = unknown_predicate_parts(low)
+    return (
+        (unknown is not None and unknown[1].startswith("NN"))
+        or "_n_" in low
+        or bool(re.search(r"(?:^|_)n_\d+(?:_rel)?$", low))
+    )
+
+
+def _qeq_label(mrs: Any, handle: str) -> str | None:
+    """Resolve an MRS handle through a qeq constraint to its target label."""
+    for constraint in getattr(mrs, "hcons", ()) or ():
+        hi = getattr(constraint, "hi", None)
+        relation = getattr(constraint, "relation", None)
+        lo = getattr(constraint, "lo", None)
+        if str(hi) == handle and str(relation).lower() == "qeq" and lo:
+            return str(lo)
+    return None
+
+
+def _embedded_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
+    """Find an event selected by an event-valued handle argument."""
+    if not isinstance(value, str) or not value.startswith("h"):
+        return None
+    label = _qeq_label(mrs, value)
+    if label is None:
+        return None
+    matches = [ep for ep in events if str(getattr(ep, "label", ep.args.get("LBL", ""))) == label]
+    return matches[0] if len(matches) == 1 else None
+
+
+def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
+    """Transfer past/future tense; present and untensed events remain unmarked."""
+    event_var = event.args.get("ARG0")
+    variables = getattr(mrs, "variables", {}) or {}
+    properties = variables.get(event_var, {}) if event_var else {}
+    tense = str(properties.get("TENSE", "")).lower() if isinstance(properties, dict) else ""
+
+    if tense == "past":
+        return "PAST", []
+    if tense in {"fut", "future"}:
+        return "FUTURE", []
+    if tense in {"pres", "present", "untensed", ""}:
+        return PAD, []
+    return PAD, [f"Event tense {tense!r} is not mapped; review required."]
+
+
+# Only predicate/role pairs reviewed against the ERG argument structure belong here.
+# Do not infer a role from argument position for predicates absent from this map.
+PREDICATE_ARGUMENT_ROLES: dict[str, dict[str, str]] = {
+    "GIVE": {"ARG3": "RECIPIENT"},
+}
+
+
+def _predicate_argument_roles(event: Any) -> dict[str, str]:
+    return PREDICATE_ARGUMENT_ROLES.get(
+        label_from_predicate(str(event.predicate)), {}
+    )
+
+
+def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | None]:
+    """Build one event CBit using only reviewed predicate-specific argument roles."""
+    args = event.args
+    subject_var = args.get("ARG1")
+    object_value = args.get("ARG2")
+    subject, warnings = resolve_entity(mrs, subject_var)
+    object_var = object_value if isinstance(object_value, str) and object_value.startswith("x") else None
+    if object_var:
+        obj, object_warnings = resolve_entity(mrs, object_var)
+        warnings.extend(object_warnings)
+        if obj is None:
+            return None, warnings + ["Object variable exists but could not be resolved; abstaining."], object_var
+    else:
+        obj = None
+    if subject is None:
+        return None, warnings + ["Subject could not be resolved; abstaining rather than inventing one."], object_var
+
+    fourth = PAD
+    for argument_name, role_name in _predicate_argument_roles(event).items():
+        value = args.get(argument_name)
+        if value is None:
+            continue
+        if not isinstance(value, str) or not value.startswith("x"):
+            return None, warnings + [
+                f"Mapped {argument_name} for {label_from_predicate(str(event.predicate))} "
+                "is not a resolvable entity variable."
+            ], object_var
+        participant, participant_warnings = resolve_entity(mrs, value)
+        warnings.extend(participant_warnings)
+        if participant is None:
+            return None, warnings + [
+                f"Predicate-specific {role_name} participant could not be resolved; abstaining."
+            ], object_var
+        if fourth != PAD:
+            return None, warnings + [
+                "More than one predicate-specific argument is present, but the CBit has only one fourth component."
+            ], object_var
+        fourth = f"{role_name}:{participant}"
+
+    modifier, modifier_warnings = event_modifier(mrs, event)
+    warnings.extend(modifier_warnings)
+    if modifier_warnings:
+        return None, warnings, object_var
+
+    cbit = CBit(
+        subject=subject,
+        predicate=label_from_predicate(str(event.predicate)),
+        object=obj or PAD,
+        fourth=fourth,
+        modifier=modifier,
+    )
+    errors = cbit.validate()
+    if errors:
+        return None, warnings + errors, object_var
+    return cbit, warnings, object_var
+
+
+def _conditional_operator(ep: Any) -> bool:
+    """Whether an EP is the ERG conditional operator handled by this transfer."""
+    return str(ep.predicate).lower() == "_if_x_then"
+
+
+def _causal_operator(ep: Any) -> bool:
+    """Whether an EP is the ERG because operator handled by this transfer."""
+    return str(ep.predicate).lower() == "_because_x"
+
+
+def _temporal_operator(ep: Any) -> bool:
+    """Whether an EP is a supported ERG before/after operator."""
+    return str(ep.predicate).lower() in {
+        "_before_p_state", "_after_p_state", "_before_p", "_after_p",
+        "_before_x_h", "_after_x_h",
+    }
+
+
+def _event_by_label(label: str, events: list[Any]) -> Any | None:
+    matches = [
+        ep for ep in events
+        if str(getattr(ep, "label", ep.args.get("LBL", ""))) == label
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _temporal_endpoint_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
+    """Resolve an event endpoint directly or through ERG nominalization."""
+    if isinstance(value, str) and value.startswith("h"):
+        label = _qeq_label(mrs, value)
+        return _event_by_label(label, events) if label else None
+
+    if isinstance(value, str) and value.startswith(("x", "i")):
+        nominalizations = [
+            ep for ep in mrs.rels
+            if str(ep.predicate).lower() in {"nominalization", "nominalization_rel"}
+            and ep.args.get("ARG0") == value
+        ]
+        if len(nominalizations) != 1:
+            return None
+        embedded = nominalizations[0].args.get("ARG1")
+        if not isinstance(embedded, str) or not embedded.startswith("h"):
+            return None
+        label = _qeq_label(mrs, embedded)
+        return _event_by_label(label, events) if label else None
+    return None
+
+
+def _audit_multi_event_semantics(
+    mrs: Any, events: list[Any], participant_vars: set[str],
+    relationship_operators: list[Any],
+) -> list[str]:
+    """Reject semantic relations not represented by a frame or its arguments."""
+    unhandled: list[str] = []
+    for ep in mrs.rels:
+        if ep in events or ep in relationship_operators or is_safe_ignored_quantifier(ep):
+            continue
+        if any(is_entity_anchor(ep, variable) for variable in participant_vars):
+            continue
+        unhandled.append(str(ep.predicate))
+    if unhandled:
+        unique = list(dict.fromkeys(unhandled))
+        return [
+            "Sentence contains semantic relations not represented by the frame transfer: "
+            + ", ".join(unique)
+        ]
+    for event in events:
+        extra = [
+            str(role) for role, value in event.args.items()
+            if re.fullmatch(r"ARG(\d+)", str(role))
+            and int(re.fullmatch(r"ARG(\d+)", str(role)).group(1)) > 2
+            and value is not None
+        ]
+        mapped = set(_predicate_argument_roles(event))
+        unmapped = [role for role in extra if role not in mapped]
+        if unmapped:
+            return ["Event has additional argument role(s) not mapped yet: " + ", ".join(sorted(unmapped))]
+    return []
+
+
+def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
+    """Translate supported event and conditional structures into CBit frames."""
+    events = [ep for ep in mrs.rels if is_likely_event(ep)]
+    conditional_ops = [ep for ep in mrs.rels if _conditional_operator(ep)]
+    causal_ops = [ep for ep in mrs.rels if _causal_operator(ep)]
+    temporal_ops = [ep for ep in mrs.rels if _temporal_operator(ep)]
+    nominalization_eps = [
+        ep for ep in mrs.rels
+        if str(ep.predicate).lower() in {"nominalization", "nominalization_rel"}
+    ]
+    relationship_ops = conditional_ops + causal_ops + temporal_ops + nominalization_eps
+    if not events:
+        return None, ["No clear lexical event predicate was found."]
+    if len(events) > 4:
+        return None, [f"Found {len(events)} event predicates; the current frame limit is four."]
+    if len(conditional_ops) > 1:
+        return None, ["Multiple conditional operators were found; nested/compound conditionals need review."]
+    if len(causal_ops) > 1:
+        return None, ["Multiple causal operators were found; nested/compound causal structures need review."]
+    if len(temporal_ops) > 1:
+        return None, ["Multiple temporal operators were found; compound temporal structures need review."]
+
+    event_frames: list[dict[str, Any]] = []
+    event_ids = {id(ep): index + 1 for index, ep in enumerate(events)}
+    participant_vars: set[str] = set()
+    warnings: list[str] = []
+    for event in events:
+        participant_roles = ("ARG1", "ARG2", *_predicate_argument_roles(event).keys())
+        for role in participant_roles:
+            value = event.args.get(role)
+            if isinstance(value, str) and value.startswith("x"):
+                participant_vars.add(value)
+        cbit, frame_warnings, _object_var = _event_cbit(mrs, event)
+        warnings.extend(frame_warnings)
+        if cbit is None:
+            return None, warnings
+        event_frames.append({"frame": event_ids[id(event)], "cbit": cbit})
+
+    connections: list[dict[str, Any]] = []
+    for parent in events:
+        child = _embedded_event(mrs, parent.args.get("ARG2"), events)
+        if child is not None:
+            connections.append({
+                "from": event_ids[id(parent)],
+                "role": "CONTENT",
+                "to": event_ids[id(child)],
+            })
+
+    relationship_frames: list[dict[str, Any]] = []
+    if conditional_ops:
+        operator = conditional_ops[0]
+        # ERG _if_x_then orders its arguments as RESULT first, CONDITION second.
+        result_event = _embedded_event(mrs, operator.args.get("ARG1"), events)
+        condition_event = _embedded_event(mrs, operator.args.get("ARG2"), events)
+        if result_event is None or condition_event is None or result_event is condition_event:
+            return None, warnings + [
+                "Conditional operator arguments could not be resolved to two distinct event frames."
+            ]
+        conditional_id = len(events) + 1
+        conditional_cbit = CBit("IF", "CONDITIONAL")
+        relationship_frames.append({"frame": conditional_id, "cbit": conditional_cbit})
+        connections.extend([
+            {"from": conditional_id, "role": "CONDITION", "to": event_ids[id(condition_event)]},
+            {"from": conditional_id, "role": "RESULT", "to": event_ids[id(result_event)]},
+        ])
+
+    if causal_ops:
+        operator = causal_ops[0]
+        # ERG _because_x orders its arguments as EFFECT first, CAUSE second.
+        effect_event = _embedded_event(mrs, operator.args.get("ARG1"), events)
+        cause_event = _embedded_event(mrs, operator.args.get("ARG2"), events)
+        if effect_event is None or cause_event is None or effect_event is cause_event:
+            return None, warnings + [
+                "Causal operator arguments could not be resolved to two distinct event frames."
+            ]
+        connections.append({
+            "from": event_ids[id(cause_event)],
+            "role": "CAUSE",
+            "to": event_ids[id(effect_event)],
+        })
+
+    if temporal_ops:
+        operator = temporal_ops[0]
+        # ERG temporal adjuncts use ARG1 for the matrix event and ARG2
+        # for the event in the adjunct. Both "A before B" and "A after B"
+        # place the adjunct event before/after the matrix event respectively:
+        # for BEFORE, B precedes A; for AFTER, A follows B, so B also precedes A.
+        matrix_event = _temporal_endpoint_event(mrs, operator.args.get("ARG1"), events)
+        adjunct_event = _temporal_endpoint_event(mrs, operator.args.get("ARG2"), events)
+        if matrix_event is None or adjunct_event is None or matrix_event is adjunct_event:
+            return None, warnings + [
+                "Temporal operator arguments could not be resolved to two distinct event frames."
+            ]
+        earlier_event, later_event = adjunct_event, matrix_event
+        connections.append({
+            "from": event_ids[id(earlier_event)],
+            "role": "BEFORE",
+            "to": event_ids[id(later_event)],
+        })
+
+    all_frames = event_frames + relationship_frames
+    # Every frame in a multi-frame transfer must belong to one explicit,
+    # unambiguous connection tree. Relationship operators provide the root
+    # for structures such as IF -> CONDITION/RESULT.
+    if len(all_frames) > 1:
+        frame_ids = {frame["frame"] for frame in all_frames}
+        connected_children = {connection["to"] for connection in connections}
+        root_ids = frame_ids - connected_children
+        parent_counts: dict[int, int] = {}
+        for connection in connections:
+            parent_counts[connection["to"]] = parent_counts.get(connection["to"], 0) + 1
+        reachable: set[int] = set()
+        pending = list(root_ids)
+        while pending:
+            current_id = pending.pop()
+            if current_id in reachable:
+                continue
+            reachable.add(current_id)
+            pending.extend(
+                connection["to"] for connection in connections
+                if connection["from"] == current_id
+            )
+        if (
+            not connections
+            or len(root_ids) != 1
+            or len(connected_children) != len(all_frames) - 1
+            or any(count != 1 for count in parent_counts.values())
+            or len(reachable) != len(all_frames)
+        ):
+            return None, warnings + [
+                "Multiple frames were found, but their relationships could not be represented as one unambiguous connected structure."
+            ]
+
+    completeness_warnings = _audit_multi_event_semantics(
+        mrs, events, participant_vars, relationship_ops
+    )
+    if completeness_warnings:
+        return None, warnings + completeness_warnings
+
+    frame_lines = []
+    for frame in all_frames:
+        frame_lines.extend([f"FRAME {frame['frame']}", frame["cbit"].render()])
+    connection_lines = []
+    for connection in connections:
+        connection_lines.extend([
+            f"FROM=FRAME {connection['from']}",
+            f"ROLE={connection['role']}",
+            f"TO=FRAME {connection['to']}",
+        ])
+    output = "ACT:\nASSERTION\n\nFRAMES:\n" + "\n".join(frame_lines)
+    output += "\n\nCONNECTIONS:\n" + "\n".join(connection_lines)
+
+    if len(all_frames) == 1:
+        cbit = all_frames[0]["cbit"]
+        warnings.append(
+            "LIMITED TRANSFER: one event and its resolved noun/name arguments only; "
+            "quantifier scope is not represented yet."
+        )
+        return {"tuple": cbit.render(), "components": asdict(cbit)}, warnings
+
+    return {
+        "tuple": output,
+        "components": {
+            "frames": [
+                {"frame": frame["frame"], "cbit": asdict(frame["cbit"])}
+                for frame in all_frames
+            ],
+            "connections": connections,
+        },
+    }, warnings
+
+def dmrs_summary(mrs: Any) -> dict[str, Any] | None:
+    try:
+        from delphin import dmrs
+
+        graph = dmrs.from_mrs(mrs)
+        return {
+            "top": getattr(graph, "top", None),
+            "index": getattr(graph, "index", None),
+            "nodes": [
+                {
+                    "id": n.id,
+                    "predicate": str(n.predicate),
+                    "type": getattr(n, "type", None),
+                    "sortinfo": getattr(n, "sortinfo", None),
+                }
+                for n in graph.nodes
+            ],
+            "links": [
+                {
+                    "from": link.start,
+                    "to": link.end,
+                    "role": link.role,
+                    "post": link.post,
+                }
+                for link in graph.links
+            ],
+        }
+    except Exception as exc:
+        return {"error": f"DMRS conversion unavailable: {exc}"}
+
+
+def candidate_debug_record(result: Any, rank: int, include_dmrs: bool) -> dict[str, Any]:
+    mrs = result.mrs()
+    draft, warnings = make_draft_cbit(mrs)
+    candidate: dict[str, Any] = {
+        "parse_rank": rank,
+        "mrs": result["mrs"],
+        "mrs_predicates": [str(ep.predicate) for ep in mrs.rels],
+        "cbit": draft,
+        "warnings": warnings,
+    }
+    if include_dmrs:
+        candidate["dmrs"] = dmrs_summary(mrs)
+    return candidate
+
+
+
+def translate_sentence(
+    sentence: str,
+    *,
+    grammar: str | Path = DEFAULT_GRAMMAR,
+    ace_executable: str | Path = DEFAULT_ACE,
+    include_debug: bool = False,
+    top: int = 5,
+) -> dict[str, Any]:
+    """Translate one sentence through ACE/ERG without invoking the CLI."""
+    if not isinstance(sentence, str) or not sentence.strip():
+        raise ValueError("enter an English sentence")
+    if top < 1:
+        raise ValueError("top must be at least 1")
+    grammar_path = Path(grammar).expanduser()
+    ace_path = Path(ace_executable).expanduser()
+    if not grammar_path.is_file():
+        raise FileNotFoundError(f"ERG grammar file not found: {grammar_path}")
+    if not ace_path.is_file():
+        raise FileNotFoundError(f"ACE executable not found: {ace_path}")
+    try:
+        from delphin import ace
+    except ImportError as error:
+        raise RuntimeError("PyDelphin is missing; install pydelphin in this environment") from error
+    response = ace.parse(str(grammar_path), sentence, executable=str(ace_path))
+    results = response.results()
+    if not results:
+        return {
+            "input": sentence,
+            "translation_status": "NEEDS_REVIEW",
+            "cbit": None,
+            "warnings": ["ACE/ERG returned no parse for this sentence."],
+        }
+    draft, warnings = make_draft_cbit(results[0].mrs())
+    if not include_debug:
+        return {
+            "input": sentence,
+            "translation_status": "TRANSLATED" if draft else "NEEDS_REVIEW",
+            "cbit": draft,
+            "warnings": warnings if draft is None else [],
+        }
+    return {
+        "input": sentence,
+        "parser": "ACE + ERG via PyDelphin",
+        "selected_parse_rank": 1,
+        "parse_count": len(results),
+        "translation_status": "TRANSLATED" if draft else "NEEDS_REVIEW",
+        "cbit": draft,
+        "candidates": [
+            candidate_debug_record(result, rank, True)
+            for rank, result in enumerate(results[:top], start=1)
+        ],
+        "warnings": warnings,
+        "limitations": [
+            "Only the highest-ranked ACE parse is considered for default translation.",
+            "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
+            "Past and future tense are transferred as MODIFIER=PAST and MODIFIER=FUTURE; present tense is unmarked.",
+            "Aspect, polarity, quantifiers, fourth-role arguments, adjuncts, and links are not transferred.",
+            "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
+        ],
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(
+        description="Translate a supported English sentence into a conservative CBit draft."
+    )
+    ap.add_argument("sentence", nargs="?", help="English sentence to translate")
+    ap.add_argument(
+        "--grammar",
+        default=str(DEFAULT_GRAMMAR),
+        help=f"Compiled ERG grammar (.dat); default: {DEFAULT_GRAMMAR}",
+    )
+    ap.add_argument(
+        "--ace",
+        default=str(DEFAULT_ACE),
+        help=f"ACE executable; default: {DEFAULT_ACE}",
+    )
+    ap.add_argument(
+        "--top", type=int, default=5,
+        help="Number of parse candidates to include in debug output (default: 5)",
+    )
+    ap.add_argument(
+        "--debug", action="store_true",
+        help="Show MRS, DMRS, candidate parses, and transfer warnings",
+    )
+    ap.add_argument(
+        "--json", dest="json_path",
+        help="Write complete debug information to this JSON file",
+    )
+    ap.add_argument(
+        "--no-dmrs", action="store_true",
+        help="Skip DMRS conversion in debug mode",
+    )
+    args = ap.parse_args()
+
+    if not args.sentence:
+        ap.error("provide an English sentence")
+    if args.top < 1:
+        ap.error("--top must be at least 1")
+
+    grammar_path = Path(args.grammar).expanduser()
+    ace_path = Path(args.ace).expanduser()
+    if not grammar_path.is_file():
+        print(f"NEEDS_REVIEW: ERG grammar file not found: {grammar_path}", file=sys.stderr)
+        return 2
+    if not ace_path.is_file():
+        print(f"NEEDS_REVIEW: ACE executable not found: {ace_path}", file=sys.stderr)
+        return 2
+
+    try:
+        from delphin import ace
+    except ImportError:
+        print(
+            "NEEDS_REVIEW: PyDelphin is missing. Install it with: "
+            "python3 -m pip install pydelphin",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        response = ace.parse(
+            str(grammar_path),
+            args.sentence,
+            executable=str(ace_path),
+        )
+        results = response.results()
+    except Exception as exc:
+        if args.debug:
+            print(f"ACE/ERG parse failed: {exc}", file=sys.stderr)
+        print("NEEDS_REVIEW: the parser could not process this sentence.")
+        return 3
+
+    if not results:
+        print("NEEDS_REVIEW: ACE/ERG returned no parse for this sentence.")
+        return 1
+
+    # Do not silently choose a lower-ranked interpretation if ACE's best parse
+    # cannot be transferred. The user can inspect alternatives with --debug.
+    best_result = results[0]
+    best_mrs = best_result.mrs()
+    draft, warnings = make_draft_cbit(best_mrs)
+
+    if not args.debug:
+        if draft is None:
+            reason = warnings[0] if warnings else "The sentence is outside the supported transfer rules."
+            print(f"NEEDS_REVIEW: {reason}")
+            return 1
+        print(draft["tuple"])
+        return 0
+
+    candidates = [
+        candidate_debug_record(result, rank, not args.no_dmrs)
+        for rank, result in enumerate(results[:args.top], start=1)
+    ]
+    output: dict[str, Any] = {
+        "input": args.sentence,
+        "parser": "ACE + ERG via PyDelphin",
+        "selected_parse_rank": 1,
+        "parse_count": len(results),
+        "translation_status": "TRANSLATED" if draft else "NEEDS_REVIEW",
+        "cbit": draft,
+        "candidates": candidates,
+        "limitations": [
+            "Only the highest-ranked ACE parse is considered for default translation.",
+            "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
+            "Past tense is transferred as MODIFIER=PAST; present tense is unmarked.",
+            "Aspect, polarity, quantifiers, fourth-role arguments, adjuncts, and links are not transferred.",
+            "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
+            "Hold-out dataset rows must not be used to create or tune transfer rules.",
+        ],
+    }
+    rendered = json.dumps(output, indent=2, ensure_ascii=False, default=str)
+    if args.json_path:
+        Path(args.json_path).expanduser().write_text(rendered + "\n", encoding="utf-8")
+    print(rendered)
+    return 0 if draft else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -4,6 +4,10 @@ from contextlib import redirect_stdout
 import io
 import sys
 import unittest
+from importlib.util import find_spec
+
+if find_spec("torch") is None:
+    raise unittest.SkipTest("optional neural tests require PyTorch; install requirements-neural.txt")
 from unittest.mock import patch
 
 import torch

@@ -1,1 +1,1 @@
-"""Language-independent semantic interpretation and composition."""
+"""Semantic interpretation and composition over Eru language structures."""

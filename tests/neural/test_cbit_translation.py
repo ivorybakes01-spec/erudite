@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 import unittest
+from importlib.util import find_spec
+
+if find_spec("torch") is None:
+    raise unittest.SkipTest("optional neural tests require PyTorch; install requirements-neural.txt")
 
 from eru.knowledge.core.semantic_core import CBitSize
 from eru.neural.model import LoadedModel, TinyClassifier
@@ -126,6 +130,30 @@ class CBitTranslationTests(unittest.TestCase):
 
         self.assertFalse(malformed.accepted)
         self.assertFalse(reversed_order.accepted)
+
+    def test_translator_contract_enforces_canonical_optional_component_order(self) -> None:
+        canonical = parse_translator_output(
+            "Alice paints the canvas blue in the past.",
+            "ACT:\nASSERTION\n\nCBITS:\n"
+            "(ALICE PAINT CANVAS_SPECIFIC FOURTH=RESULT_COLOR:BLUE "
+            "MODIFIER=PAST MODALITY=POSSIBLE)",
+        )
+        reversed_modifier = parse_translator_output(
+            "Alice paints the canvas blue in the past.",
+            "ACT:\nASSERTION\n\nCBITS:\n"
+            "(ALICE PAINT CANVAS_SPECIFIC MODIFIER=PAST "
+            "FOURTH=RESULT_COLOR:BLUE)",
+        )
+        reversed_modality = parse_translator_output(
+            "Alice paints the canvas blue in the past.",
+            "ACT:\nASSERTION\n\nCBITS:\n"
+            "(ALICE PAINT CANVAS_SPECIFIC FOURTH=RESULT_COLOR:BLUE "
+            "MODALITY=POSSIBLE MODIFIER=PAST)",
+        )
+
+        self.assertTrue(canonical.accepted, canonical.issues)
+        self.assertFalse(reversed_modifier.accepted)
+        self.assertFalse(reversed_modality.accepted)
 
     def test_english_translation_produces_each_shape_without_fragmenting_events(self) -> None:
         cases = (

@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 import unittest
+from importlib.util import find_spec
+
+if find_spec("torch") is None:
+    raise unittest.SkipTest("optional neural tests require PyTorch; install requirements-neural.txt")
 
 from eru.neural.generate_cbit_training_data import _stable_split, _targets
 

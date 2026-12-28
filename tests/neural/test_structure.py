@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import json
 import unittest
+from importlib.util import find_spec
+
+if find_spec("torch") is None:
+    raise unittest.SkipTest("optional neural tests require PyTorch; install requirements-neural.txt")
 
 from eru.neural.dataset import EXAMPLES, FRAMES, examples_for
 from eru.neural.model import TinyClassifier, count_parameters

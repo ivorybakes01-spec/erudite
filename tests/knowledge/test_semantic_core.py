@@ -6,6 +6,8 @@ from eru.language.parser import Triple
 from eru.knowledge.core.semantic_core import (
     Argument,
     ClaimStatus,
+    CBit,
+    CBitSize,
     ConceptId,
     EvidenceStance,
     Polarity,
@@ -137,6 +139,29 @@ class PropositionTests(unittest.TestCase):
         self.assertNotEqual(individual.id, generic.id)
         self.assertEqual(individual.scope, Scope.INDIVIDUAL)
         self.assertEqual(generic.scope, Scope.KIND)
+
+    def test_modality_is_an_independent_cbit_component(self):
+        modifier = self.core.create_concept(label="PAST")
+        modality = self.core.create_concept(label="CAPABILITY")
+        proposition = self.core.create_proposition(
+            "MOVE",
+            (
+                Argument("SUBJECT", self.bob.id),
+                Argument("OBJECT", self.bee.id),
+                Argument("MODIFIER", modifier.id),
+                Argument("MODALITY", modality.id),
+            ),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+
+        cbit = CBit(proposition)
+
+        self.assertEqual(cbit.modifier.value, modifier.id)
+        self.assertEqual(cbit.modality.value, modality.id)
+        self.assertEqual(cbit.size, CBitSize.PENTA)
+        self.assertEqual(cbit.components[-1].kind.value, "MODALITY")
 
     def test_quantification_values_remain_distinct(self):
         yellow = self.core.create_concept(label="yellow")

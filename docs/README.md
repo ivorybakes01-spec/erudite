@@ -33,6 +33,10 @@ quality.
 - [EruMap design notes](erumap.md): proposed file format and unresolved design
   decisions; this is not an implemented storage format.
 
+## Deterministic English-to-CBit translation
+
+- [ACE/ERG translation prototype](translation/README.md): current conservative English-to-CBit transfer path, supported slice, abstention behavior, and boundaries from the existing Eru parser.
+
 ## Neural translator and dataset experiments
 
 - [Neural Phase 1](NEURAL_PHASE_1.md): initial translator experiment.
@@ -55,13 +59,28 @@ quality.
 ## Proposals, audits, and historical plans
 
 - [Reasoning architecture proposal](REASONING_ARCHITECTURE_PROPOSAL.md) records
-  the Phase A audit and proposed staged design; implementation is pending review.
+  the approved staged design and implementation log. Several foundations,
+  including the bounded reasoning controller, are implemented; remaining
+  work and limitations are recorded in the document.
 - [English-to-Eru IR schema audit](ENGLISH_TO_ERU_IR_SCHEMA_AUDIT.md) records
   an audit and recommendation; proposed nodes and formats are not all
   implemented.
 - [Earlier IR design](ENGLISH_TO_ERU_INTERMEDIATE_REPRESENTATION_DESIGN.md)
   is explicitly superseded by the schema audit. It is retained for design
   history.
-- [PHASES.txt](../PHASES.txt) is a historical development plan and is retained
-  at the project root because source comments refer to it. Treat the code and
-  current guides as authoritative for implemented behavior.
+- [What_To_Do.md](../What_To_Do.md) is the broader general-purpose reasoning
+  development plan; use the proposal and implementation log above to distinguish
+  planned work from completed foundations.
+- [annotationconventions.md](../annotationconventions.md) is an earlier
+  annotation-convention and coverage-gap document. The maintained
+  [CBIT Translation Rulebook](CBIT_RULEBOOK.md) is the primary guide for
+  current translation conventions.
+
+## Data and annotation files
+
+- The two root-level annotation CSV filenames currently contain byte-identical
+  copies of the same sentence set. They are retained for compatibility until
+  their intended canonical filename and any external references are confirmed.
+- `PHASES.txt` is an empty placeholder, not a usable development plan. It is
+  retained without being treated as an authoritative source; use the project
+  README, this index, and the implementation-specific guides instead.

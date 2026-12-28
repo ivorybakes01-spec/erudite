@@ -368,3 +368,23 @@ Eru is a constrained prototype, not a general English parser or unrestricted
 reasoner. Grammar coverage and proof patterns are intentionally limited.
 Unknown, incomplete, or ambiguous interpretations should remain distinct
 from negative answers and from unsupported knowledge.
+
+
+## English-to-CBit translation prototype
+
+For quick experiments, start a reusable English prompt from the repository root:
+
+```bash
+python -m eru.translation --interactive --grammar ~/grammars/erg-2025-x86-64-0.9.34.dat --ace ~/.local/opt/ace-0.9.34/ace
+```
+
+Type sentences and inspect the CBit drafts; enter `/quit` to exit. See [the translation guide](docs/translation/README.md#try-sentences-interactively) for single-sentence summary mode and the full JSON-report workflow.
+
+The ACE/ERG-backed English-to-CBit prototype is implemented in
+`eru.translation.english_to_cbit`. The root `eru_translate.py` remains a
+compatibility launcher. This path is deliberately separate from the existing
+`eru.language` and `eru.semantics` pipeline while its transfer rules are
+being developed. It emits draft CBits only for supported structures and
+returns `NEEDS_REVIEW` rather than silently dropping unsupported meaning.
+See [the translation prototype guide](docs/translation/README.md) and
+[the architecture overview](docs/ARCHITECTURE.md).

@@ -6,16 +6,24 @@ in `requirements-neural.txt`.
 
 ## Environment
 
-Use an isolated environment and install the neural requirement when working on
-neural modules:
+Use an isolated environment. Install optional dependencies only for the subsystem you are working on:
 
 ```bash
 python3 -m venv .venv
+
+# Optional neural experiments
 .venv/bin/python -m pip install -r requirements-neural.txt
+
+# Optional ACE/ERG translation prototype
+.venv/bin/python -m pip install -r requirements-translation.txt
 ```
 
-Core and non-neural modules use the Python standard library. The test suite
-imports neural modules, so running all tests also requires PyTorch.
+Core modules use the Python standard library. The ACE/ERG translator also
+requires an ACE executable and a separately obtained compiled ERG grammar
+image; installing PyDelphin alone does not provide either. The full test suite discovers optional neural tests, but those test modules
+skip cleanly when PyTorch is unavailable. Install `requirements-neural.txt`
+when working on or validating the neural experiments; it is not required for
+the core test suite.
 
 ## Tests
 
@@ -71,6 +79,7 @@ Run a focused area with a module path, for example:
 - `python -m eru.knowledge.native_cbit_dataset`: compile the indexed noun
   taxonomy into the standalone Eru-native CBit dataset.
 - `python -m eru.neural.test`: optional neural translator playground.
+- `python eru_translate.py SENTENCE --grammar PATH [--ace PATH]`: optional ACE/ERG-backed English-to-CBit draft translator; see [the translation guide](translation/README.md).
 
 ## Canonical reasoning workspace
 

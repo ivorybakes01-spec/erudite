@@ -1,0 +1,1865 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:erudite:elr:schema:0.6.0",
+  "title": "Eru Linguistic Representation (ELR) Document",
+  "description": "Draft machine-checkable structural schema for parser-independent ELR. This schema validates shape and local types; cross-reference integrity and linguistic constraints require a separate semantic validator.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "document_id",
+    "source",
+    "paragraphs",
+    "sentences",
+    "document_relationships",
+    "analyzer_metadata"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "0.6.0",
+      "description": "ELR schema semantic version. Draft version; update according to the specification's compatibility rules."
+    },
+    "document_id": {
+      "$ref": "#/$defs/id"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "paragraphs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/paragraph"
+      },
+      "description": "Paragraph groups in source order. Each paragraph references top-level sentence records by ID; sentence ELRs are not nested or duplicated."
+    },
+    "sentences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sentence"
+      },
+      "description": "Sentence records in source order. Sentence boundaries are represented by source spans, not inferred from array indices."
+    },
+    "document_relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationshipOrGroup"
+      },
+      "description": "Linguistically supported relationships connecting objects at document scope, including objects in different sentences."
+    },
+    "analyzer_metadata": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/analyzerRecord"
+      },
+      "description": "All analyzer attempts relevant to this document, including failures and successful fallback analyzers."
+    },
+    "raw_analysis_reference": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/rawAnalysisReference"
+        }
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    },
+    "document_blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/documentBlock"
+      },
+      "description": "Optional for migration compatibility. When present, ordered hierarchical document blocks organize source material and reference canonical paragraph records without duplicating paragraph or sentence content."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identifier within the scope defined for its object type."
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "start",
+        "end",
+        "coordinate_system"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coordinate_system": {
+          "const": "UNICODE_CODE_POINTS"
+        }
+      },
+      "description": "Zero-based Unicode code-point offsets into source.original_text; end is exclusive. Validator must enforce end >= start and end <= source length."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "original_text",
+        "language"
+      ],
+      "properties": {
+        "original_text": {
+          "type": "string"
+        },
+        "language": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Language identifier, preferably BCP 47 when available."
+        }
+      }
+    },
+    "sentence": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "sentence_id",
+        "source_span",
+        "interpretations",
+        "analysis_status"
+      ],
+      "properties": {
+        "sentence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_span": {
+          "$ref": "#/$defs/span"
+        },
+        "interpretations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interpretation"
+          },
+          "description": "Mutually distinct coherent analyses remain separate. May be empty only when analysis status is FAILED."
+        },
+        "analysis_status": {
+          "$ref": "#/$defs/analysisStatus"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "analysis_status": {
+                "const": "FAILED"
+              }
+            },
+            "required": [
+              "analysis_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "interpretations": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "interpretations": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "interpretation_id",
+        "clauses",
+        "lexical_items",
+        "entity_mentions",
+        "relationships",
+        "fragments",
+        "features",
+        "analysis_status"
+      ],
+      "properties": {
+        "interpretation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "clauses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clause"
+          }
+        },
+        "entity_mentions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entityMention"
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationshipOrGroup"
+          }
+        },
+        "fragments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fragment"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feature"
+          }
+        },
+        "analysis_status": {
+          "$ref": "#/$defs/analysisStatus"
+        },
+        "parser_preference": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/parserPreference"
+            }
+          ]
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        },
+        "lexical_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lexicalItem"
+          },
+          "description": "Individual lexical items identified in this interpretation, distinct from larger entity mentions. No semantic definition or unknown-status judgment is implied."
+        },
+        "analyzer_extensions": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Namespaced parser-specific structures retained for diagnostics and later adapter work; they are not core ELR semantics."
+        },
+        "analysis_coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/analysisCoverage"
+          },
+          "description": "Explicit dimensions the producing analysis path could, partially could, or could not supply. Absence of a coverage record is not evidence that a feature is absent."
+        },
+        "quantifier_bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quantifierBinding"
+          },
+          "description": "Analyzer-grounded associations between quantifier predications and their bound MRS variables. These do not resolve a complete quantifier scope reading."
+        },
+        "scope_resolution": {
+          "$ref": "#/$defs/scopeResolution"
+        },
+        "scope_readings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scopeReading"
+          },
+          "description": "All enumerated readings for the supported fragment; serialization order is not preference ranking."
+        }
+      }
+    },
+    "clause": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "clause_id",
+        "source_span",
+        "predicates",
+        "features"
+      ],
+      "properties": {
+        "clause_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_span": {
+          "$ref": "#/$defs/span"
+        },
+        "clause_type": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/predicate"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feature"
+          }
+        },
+        "interrogative_structure": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/interrogativeStructure"
+            }
+          ]
+        },
+        "ellipsis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ellipsis"
+          }
+        },
+        "analysis_status": {
+          "$ref": "#/$defs/analysisStatus"
+        }
+      }
+    },
+    "predicate": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "predicate_id",
+        "surface_form",
+        "lemma",
+        "source_spans",
+        "arguments",
+        "features",
+        "extraction_status"
+      ],
+      "properties": {
+        "predicate_id": {
+          "$ref": "#/$defs/id"
+        },
+        "surface_form": {
+          "type": "string"
+        },
+        "analysis_category": {
+          "type": "string",
+          "description": "Normalized ELR classification such as EVENT, ENTITY_ANCHOR, GRAMMATICAL, or OTHER. This is a linguistic extraction category, not a truth or belief judgment."
+        },
+        "lemma": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Normalized lexical head when available; null means it was not supplied, not that the predicate has no meaning."
+        },
+        "source_spans": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/span"
+          },
+          "description": "One or more spans support discontinuous multiword constructions."
+        },
+        "construction_id": {
+          "$ref": "#/$defs/id"
+        },
+        "construction_type": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/predicateComponent"
+          }
+        },
+        "analyzer_lexical_identity": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/argument"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feature"
+          }
+        },
+        "extraction_status": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "resolution_status": {
+          "$ref": "#/$defs/resolutionStatus"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      }
+    },
+    "predicateComponent": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "component_id",
+        "surface_form",
+        "source_spans"
+      ],
+      "properties": {
+        "component_id": {
+          "$ref": "#/$defs/id"
+        },
+        "surface_form": {
+          "type": "string"
+        },
+        "source_spans": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "component_role": {
+          "$ref": "#/$defs/typedValue"
+        }
+      }
+    },
+    "argument": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "argument_id",
+        "predicate_id",
+        "role",
+        "value",
+        "extraction_status"
+      ],
+      "properties": {
+        "argument_id": {
+          "$ref": "#/$defs/id"
+        },
+        "predicate_id": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "grammatical_role": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "analyzer_position": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/argumentValue"
+        },
+        "source_spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feature"
+          }
+        },
+        "extraction_status": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "resolution_status": {
+          "$ref": "#/$defs/resolutionStatus"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      }
+    },
+    "argumentValue": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/entityMentionValue"
+        },
+        {
+          "$ref": "#/$defs/predicateValue"
+        },
+        {
+          "$ref": "#/$defs/unresolvedValue"
+        },
+        {
+          "$ref": "#/$defs/lexicalValue"
+        }
+      ]
+    },
+    "entityMentionValue": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "kind",
+        "mention_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ENTITY_MENTION"
+        },
+        "mention_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "predicateValue": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "kind",
+        "predicate_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "PREDICATE"
+        },
+        "predicate_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "unresolvedValue": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "kind",
+        "surface_form",
+        "resolution_status"
+      ],
+      "properties": {
+        "kind": {
+          "const": "UNRESOLVED"
+        },
+        "surface_form": {
+          "type": "string"
+        },
+        "source_spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "resolution_status": {
+          "const": "UNRESOLVED"
+        }
+      }
+    },
+    "lexicalValue": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "kind",
+        "surface_form"
+      ],
+      "properties": {
+        "kind": {
+          "const": "LEXICAL_ITEM"
+        },
+        "surface_form": {
+          "type": "string"
+        },
+        "lemma": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "lexical_status": {
+          "$ref": "#/$defs/typedValue"
+        }
+      }
+    },
+    "entityMention": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "mention_id",
+        "surface_form",
+        "source_spans",
+        "reference_status"
+      ],
+      "properties": {
+        "mention_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_predicate_id": {
+          "$ref": "#/$defs/id",
+          "description": "Optional link to the predicate record from which this lexical mention was extracted."
+        },
+        "surface_form": {
+          "type": "string"
+        },
+        "normalized_form": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_spans": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "entity_reference_id": {
+          "$ref": "#/$defs/id"
+        },
+        "reference_status": {
+          "enum": [
+            "RESOLVED",
+            "UNRESOLVED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "mention_type": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feature"
+          }
+        },
+        "extraction_status": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "reference_status": {
+                "const": "RESOLVED"
+              }
+            },
+            "required": [
+              "reference_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "entity_reference_id"
+            ]
+          }
+        }
+      ]
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "name",
+        "value_type",
+        "value_status",
+        "owner"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value_type": {
+          "enum": [
+            "STRING",
+            "NUMBER",
+            "INTEGER",
+            "BOOLEAN",
+            "OBJECT",
+            "ARRAY"
+          ]
+        },
+        "value": {},
+        "value_status": {
+          "enum": [
+            "KNOWN",
+            "UNKNOWN",
+            "NOT_EXPRESSED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "owner": {
+          "$ref": "#/$defs/objectReference"
+        },
+        "source_spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "value_status": {
+                "const": "KNOWN"
+              }
+            },
+            "required": [
+              "value_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "value_status": {
+                "enum": [
+                  "UNKNOWN",
+                  "NOT_EXPRESSED",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            },
+            "required": [
+              "value_status"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "typedValue": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {}
+      }
+    },
+    "objectReference": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "object_type",
+        "object_id"
+      ],
+      "properties": {
+        "object_type": {
+          "enum": [
+            "DOCUMENT",
+            "SENTENCE",
+            "INTERPRETATION",
+            "CLAUSE",
+            "PREDICATE",
+            "ARGUMENT",
+            "ENTITY_MENTION",
+            "FRAGMENT",
+            "RELATIONSHIP",
+            "RELATIONSHIP_GROUP",
+            "ELLIPSIS"
+          ]
+        },
+        "object_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "relationshipOrGroup": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/relationship"
+        },
+        {
+          "$ref": "#/$defs/relationshipGroup"
+        }
+      ]
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "relationship_id",
+        "type",
+        "directionality",
+        "endpoints",
+        "evidence",
+        "extraction_status"
+      ],
+      "properties": {
+        "relationship_id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "directionality": {
+          "enum": [
+            "DIRECTED",
+            "UNDIRECTED"
+          ]
+        },
+        "endpoints": {
+          "$ref": "#/$defs/relationshipEndpoints"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        },
+        "extraction_status": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        },
+        "scope_constraint": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "relation",
+            "high_handle",
+            "low_handle",
+            "source_argument_role",
+            "operator_type",
+            "interpretation"
+          ],
+          "properties": {
+            "relation": {
+              "type": "string"
+            },
+            "high_handle": {
+              "type": "string"
+            },
+            "low_handle": {
+              "type": "string"
+            },
+            "source_argument_role": {
+              "type": "string"
+            },
+            "operator_type": {
+              "enum": [
+                "CLAUSE_TOP",
+                "QUANTIFIER",
+                "NEGATION",
+                "MODALITY",
+                "UNCLASSIFIED"
+              ]
+            },
+            "interpretation": {
+              "enum": [
+                "HANDLE_SCOPE_CONSTRAINT_ONLY",
+                "QUANTIFIER_HANDLE_CONSTRAINT_ONLY",
+                "UNDERSPECIFIED_OPERATOR_SCOPE_ONLY"
+              ]
+            }
+          }
+        }
+      },
+      "description": "A pairwise typed relationship. The endpoint object shape must agree with directionality; the semantic validator enforces that agreement."
+    },
+    "relationshipGroup": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "relationship_group_id",
+        "type",
+        "directionality",
+        "members",
+        "evidence",
+        "extraction_status"
+      ],
+      "properties": {
+        "relationship_group_id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "directionality": {
+          "enum": [
+            "DIRECTED",
+            "UNDIRECTED"
+          ]
+        },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/objectReference"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        },
+        "extraction_status": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "source_spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "source_text": {
+          "type": "string"
+        },
+        "analyzer_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "source_spans"
+          ]
+        },
+        {
+          "required": [
+            "source_text"
+          ]
+        },
+        {
+          "required": [
+            "analyzer_reference"
+          ]
+        }
+      ]
+    },
+    "fragment": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "fragment_id",
+        "source_span",
+        "surface_form",
+        "predicates",
+        "entity_mentions",
+        "features",
+        "relationships",
+        "analysis_status"
+      ],
+      "properties": {
+        "fragment_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_span": {
+          "$ref": "#/$defs/span"
+        },
+        "surface_form": {
+          "type": "string"
+        },
+        "fragment_type": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/predicate"
+          }
+        },
+        "entity_mentions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entityMention"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feature"
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationshipOrGroup"
+          }
+        },
+        "ellipsis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ellipsis"
+          }
+        },
+        "analysis_status": {
+          "$ref": "#/$defs/analysisStatus"
+        }
+      }
+    },
+    "ellipsis": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "ellipsis_id",
+        "status"
+      ],
+      "properties": {
+        "ellipsis_id": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "enum": [
+            "IDENTIFIED",
+            "UNRESOLVED",
+            "UNFINISHED"
+          ]
+        },
+        "omitted_slot": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "licensing_reference": {
+          "$ref": "#/$defs/objectReference"
+        },
+        "recovered_content_reference": {
+          "$ref": "#/$defs/objectReference"
+        },
+        "source_spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      }
+    },
+    "interrogativeStructure": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "question_type",
+        "scope"
+      ],
+      "properties": {
+        "question_type": {
+          "enum": [
+            "YES_NO",
+            "WH",
+            "EMBEDDED",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/objectReference"
+        },
+        "interrogative_elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "surface_form",
+              "source_spans"
+            ],
+            "properties": {
+              "surface_form": {
+                "type": "string"
+              },
+              "role": {
+                "$ref": "#/$defs/typedValue"
+              },
+              "source_spans": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/span"
+                }
+              },
+              "answer_slot": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "embedded": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "extraction_status": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "sentence_force": {
+          "type": "string",
+          "enum": [
+            "ques"
+          ]
+        }
+      }
+    },
+    "analysisStatus": {
+      "type": "string",
+      "enum": [
+        "COMPLETE",
+        "PARTIAL",
+        "FAILED"
+      ]
+    },
+    "extractionStatus": {
+      "type": "string",
+      "enum": [
+        "IDENTIFIED",
+        "UNCERTAIN",
+        "UNAVAILABLE"
+      ]
+    },
+    "resolutionStatus": {
+      "type": "string",
+      "enum": [
+        "RESOLVED",
+        "UNRESOLVED",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "parserPreference": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "rank",
+        "analyzer_id"
+      ],
+      "properties": {
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "score_scale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "analyzer_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "analyzer_id"
+      ],
+      "properties": {
+        "analyzer_id": {
+          "$ref": "#/$defs/id"
+        },
+        "adapter_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "analyzer_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "configuration_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "native_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "analyzerRecord": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "analyzer_id",
+        "language",
+        "outcome"
+      ],
+      "properties": {
+        "analyzer_id": {
+          "$ref": "#/$defs/id"
+        },
+        "adapter_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "configuration_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attempt_order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "outcome": {
+          "enum": [
+            "SUCCEEDED",
+            "PARTIAL",
+            "FAILED",
+            "SKIPPED"
+          ]
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        },
+        "raw_analysis_reference": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/rawAnalysisReference"
+            }
+          ]
+        },
+        "input_context": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "scope",
+            "available_sentence_ids"
+          ],
+          "properties": {
+            "scope": {
+              "enum": [
+                "SENTENCE_ONLY",
+                "DOCUMENT"
+              ]
+            },
+            "available_sentence_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "description": "IDs of other sentence records made available as context for this analyzer attempt. Empty when no other sentence records were supplied."
+            }
+          },
+          "description": "Records the scope of input made available to this analyzer attempt. This is provenance, not evidence that every available sentence was relied upon or that contextual ambiguity was correctly resolved."
+        }
+      }
+    },
+    "rawAnalysisReference": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "storage_kind",
+        "reference"
+      ],
+      "properties": {
+        "storage_kind": {
+          "enum": [
+            "INLINE",
+            "URI",
+            "EXTERNAL_ID"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "code",
+        "message",
+        "severity"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "INFO",
+            "WARNING",
+            "ERROR",
+            "REVIEW_NEEDED"
+          ]
+        },
+        "object_reference": {
+          "$ref": "#/$defs/objectReference"
+        },
+        "source_spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "dimension": {
+          "enum": [
+            "ANALYSIS",
+            "FORMATTING",
+            "ADAPTER",
+            "VALIDATION",
+            "PROVENANCE"
+          ]
+        }
+      }
+    },
+    "relationshipEndpoints": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "source",
+            "target"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/objectReference"
+            },
+            "target": {
+              "$ref": "#/$defs/objectReference"
+            }
+          },
+          "description": "For DIRECTED relationships, source and target have distinct semantic roles."
+        },
+        {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "endpoint_a",
+            "endpoint_b"
+          ],
+          "properties": {
+            "endpoint_a": {
+              "$ref": "#/$defs/objectReference"
+            },
+            "endpoint_b": {
+              "$ref": "#/$defs/objectReference"
+            }
+          },
+          "description": "For UNDIRECTED relationships, endpoint order carries no semantic meaning."
+        }
+      ]
+    },
+    "lexicalItem": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "lexical_item_id",
+        "surface_form",
+        "source_spans"
+      ],
+      "properties": {
+        "lexical_item_id": {
+          "$ref": "#/$defs/id"
+        },
+        "surface_form": {
+          "type": "string"
+        },
+        "lemma": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_spans": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "part_of_speech": {
+          "$ref": "#/$defs/typedValue"
+        },
+        "analyzer_lexical_identity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "extraction_status": {
+          "$ref": "#/$defs/extractionStatus"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      },
+      "description": "A source-grounded lexical item. Preserve the form and available linguistic analysis; do not require the translator to label it semantically unknown or invent a meaning."
+    },
+    "paragraph": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "paragraph_id",
+        "source_span",
+        "sentence_ids"
+      ],
+      "properties": {
+        "paragraph_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_span": {
+          "$ref": "#/$defs/span"
+        },
+        "sentence_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "Ordered IDs of the top-level sentence records belonging to this paragraph."
+        }
+      },
+      "description": "A document-level organizational group of sentence records. It does not contain or duplicate sentence ELRs."
+    },
+    "documentBlock": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "block_id",
+        "block_type",
+        "parent_block_id",
+        "order",
+        "source_span"
+      ],
+      "properties": {
+        "block_id": {
+          "$ref": "#/$defs/id"
+        },
+        "block_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Core types initially include PARAGRAPH, HEADING, LIST, LIST_ITEM, DIALOGUE, and DIALOGUE_TURN. Unknown type names must be preserved without interpretation."
+        },
+        "parent_block_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/id"
+            }
+          ],
+          "description": "Null for top-level blocks; otherwise references the parent block."
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unique position among blocks sharing the same parent."
+        },
+        "source_span": {
+          "$ref": "#/$defs/span"
+        },
+        "paragraph_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "block_type": {
+                "const": "PARAGRAPH"
+              }
+            },
+            "required": [
+              "block_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "paragraph_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "paragraph_id"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "An organizational block. Parent integrity, sibling order uniqueness, cycle detection, allowed parent-child type combinations, and exactly-one paragraph-block coverage require semantic validation."
+    },
+    "analysisCoverage": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "dimension",
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "dimension": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "PARTIAL",
+            "NOT_PROVIDED"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "An explicit statement about analysis coverage, not a semantic claim about the source text."
+    },
+    "quantifierBinding": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "binding_id",
+        "quantifier_predicate_id",
+        "bound_variable",
+        "bound_predicate_ids",
+        "quantifier_lexical_identity",
+        "restriction_handle",
+        "body_handle",
+        "binding_status"
+      ],
+      "properties": {
+        "binding_id": {
+          "$ref": "#/$defs/id"
+        },
+        "quantifier_predicate_id": {
+          "$ref": "#/$defs/id"
+        },
+        "bound_variable": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bound_predicate_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "quantifier_lexical_identity": {
+          "type": "string"
+        },
+        "restriction_handle": {
+          "type": "string"
+        },
+        "body_handle": {
+          "type": "string"
+        },
+        "binding_status": {
+          "enum": [
+            "IDENTIFIED",
+            "UNRESOLVED"
+          ]
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        }
+      }
+    },
+    "scopeResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "method",
+        "reading_count",
+        "max_readings",
+        "enumeration_complete",
+        "reason",
+        "provenance_scope"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_APPLICABLE",
+            "COMPLETE",
+            "UNSUPPORTED_STRUCTURE",
+            "LIMIT_REACHED"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reading_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_readings": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "enumeration_complete": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "provenance_scope": {
+          "const": "MRS_ANALYSIS_ONLY"
+        }
+      }
+    },
+    "scopeReading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_reading_id",
+        "quantifier_order",
+        "tree",
+        "completeness"
+      ],
+      "properties": {
+        "scope_reading_id": {
+          "$ref": "#/$defs/id"
+        },
+        "quantifier_order": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "tree": {
+          "$ref": "#/$defs/scopeTreeNode"
+        },
+        "completeness": {
+          "const": "COMPLETE"
+        }
+      }
+    },
+    "scopeTreeNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "node_type",
+            "scope_label",
+            "predicate_ids"
+          ],
+          "properties": {
+            "node_type": {
+              "const": "SCOPE"
+            },
+            "scope_label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "predicate_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "node_type",
+            "predicate_id",
+            "lexical_identity",
+            "bound_variable",
+            "restriction",
+            "body"
+          ],
+          "properties": {
+            "node_type": {
+              "const": "QUANTIFIER"
+            },
+            "predicate_id": {
+              "$ref": "#/$defs/id"
+            },
+            "lexical_identity": {
+              "type": "string"
+            },
+            "bound_variable": {
+              "type": "string"
+            },
+            "restriction": {
+              "$ref": "#/$defs/scopeTreeNode"
+            },
+            "body": {
+              "$ref": "#/$defs/scopeTreeNode"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -4,6 +4,10 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from importlib.util import find_spec
+
+if find_spec("torch") is None:
+    raise unittest.SkipTest("optional neural tests require PyTorch; install requirements-neural.txt")
 from unittest.mock import patch
 
 from eru.neural.evaluate_cbit_benchmark import (
