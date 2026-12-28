@@ -174,7 +174,7 @@ class MinecraftEventTracker:
             ("armor", "PLAYER_ARMOR_CHANGED"), ("air", "PLAYER_AIR_CHANGED"),
             ("xpLevel", "PLAYER_XP_LEVEL_CHANGED"), ("xpProgress", "PLAYER_XP_CHANGED"),
             ("dimension", "PLAYER_DIMENSION_CHANGED"), ("biome", "PLAYER_BIOME_CHANGED"),
-            ("light", "PLAYER_LIGHT_CHANGED"), ("dayTime", "WORLD_TIME_CHANGED"),
+            ("light", "PLAYER_LIGHT_CHANGED"),
             ("selectedSlot", "PLAYER_SELECTED_SLOT_CHANGED"),
             ("inventory", "PLAYER_INVENTORY_CHANGED"), ("effects", "PLAYER_EFFECTS_CHANGED"),
         ):
@@ -183,6 +183,13 @@ class MinecraftEventTracker:
                     label, f"{key}: {old_player.get(key)!r} -> {new_player.get(key)!r}",
                     current.observed_at_ms, player_attribution, active_action_id,
                 ))
+
+        if changed("dayTime"):
+            events.append(MinecraftEvent(
+                "WORLD_TIME_CHANGED",
+                f"dayTime: {old_player.get('dayTime')!r} -> {new_player.get('dayTime')!r}",
+                current.observed_at_ms, "WORLD_ENVIRONMENTAL_CHANGE",
+            ))
 
         old_blocks = {
             tuple(int(value) for value in _position(item["pos"], "block.pos")): item
