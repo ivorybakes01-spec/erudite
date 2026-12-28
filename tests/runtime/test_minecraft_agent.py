@@ -10,9 +10,11 @@ from unittest.mock import patch
 from urllib.request import Request, urlopen
 
 from eru.runtime.minecraft_agent import (
+    MinecraftActionBinding,
     MinecraftAgentRuntime,
     MinecraftEventTracker,
     MinecraftKeyboardController,
+    MinecraftPlanExecutor,
     MinecraftRawSnapshot,
     MinecraftSnapshotServer,
 )
@@ -219,9 +221,11 @@ class MinecraftHTTPBridgeTests(unittest.TestCase):
 class _FakeController:
     def __init__(self) -> None:
         self.pressed: set[object] = set()
+        self.press_calls: list[object] = []
         self.first_press = threading.Event()
 
     def press(self, key: object) -> None:
+        self.press_calls.append(key)
         self.pressed.add(key)
         self.first_press.set()
 
@@ -340,6 +344,74 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
                 sys.modules.pop("pynput", None)
             else:
                 sys.modules["pynput"] = previous
+
+    def test_eru_plan_executes_only_its_first_bound_step(self) -> None:
+        from types import SimpleNamespace
+
+        module, fake_controller = self._fake_pynput()
+        previous = sys.modules.get("pynput")
+        sys.modules["pynput"] = module
+        runtime = None
+        try:
+            controller = MinecraftKeyboardController(enabled=True)
+            controller._assert_minecraft_focused = lambda: None
+            runtime = MinecraftAgentRuntime(database=":memory:", keyboard=controller)
+            executor = MinecraftPlanExecutor(runtime)
+            plan = SimpleNamespace(
+                found=True,
+                steps=(
+                    SimpleNamespace(
+                        action="walk_forward",
+                        bindings=(("DIRECTION", "NORTH"),),
+                        effects=("PLAYER_ATTEMPTED_MOVE_FORWARD",),
+                    ),
+                    SimpleNamespace(
+                        action="jump",
+                        bindings=(),
+                        effects=("PLAYER_ATTEMPTED_JUMP",),
+                    ),
+                ),
+            )
+            result = executor.execute_next(
+                plan,
+                {"walk_forward": MinecraftActionBinding("walk_forward", ("w",), 0.02)},
+                reason="Explore the current area.",
+            )
+            self.assertEqual(result.action_name, "walk_forward")
+            self.assertEqual(result.status, "COMPLETED_INPUT")
+            self.assertEqual(result.expected_effects, ("PLAYER_ATTEMPTED_MOVE_FORWARD",))
+            self.assertEqual(fake_controller.press_calls, ["w"])
+        finally:
+            if runtime is not None:
+                runtime.close()
+            if previous is None:
+                sys.modules.pop("pynput", None)
+            else:
+                sys.modules["pynput"] = previous
+
+    def test_eru_plan_executor_rejects_unbound_or_unfound_plans(self) -> None:
+        from types import SimpleNamespace
+
+        runtime = MinecraftAgentRuntime(database=":memory:")
+        try:
+            executor = MinecraftPlanExecutor(runtime)
+            with self.assertRaisesRegex(ValueError, "did not find"):
+                executor.execute_next(
+                    SimpleNamespace(found=False, steps=()),
+                    {},
+                    reason="test",
+                )
+            with self.assertRaisesRegex(ValueError, "no keyboard binding"):
+                executor.execute_next(
+                    SimpleNamespace(
+                        found=True,
+                        steps=(SimpleNamespace(action="unknown", bindings=(), effects=()),),
+                    ),
+                    {},
+                    reason="test",
+                )
+        finally:
+            runtime.close()
 
     def test_release_failure_does_not_prevent_releasing_remaining_keys(self) -> None:
         class PartiallyFailingController(_FakeController):
