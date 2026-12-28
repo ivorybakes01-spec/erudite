@@ -314,16 +314,16 @@ class CBitQuestionReasoningTests(unittest.TestCase):
             "(DOG IS_NOISY TRUE)", "first consequence", "(DOG CAN BARK)"
         )
         self._add_manual_derivation(
-            "(ROOM IS_NOISY)", "downstream consequence", "(DOG IS_NOISY TRUE)"
+            "(ROOM IS_NOISY TRUE)", "downstream consequence", "(DOG IS_NOISY TRUE)"
         )
         result = answer_cbit_question(
             self.interface,
             self.question(
-                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (ROOM IS_NOISY)]"
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (ROOM IS_NOISY TRUE)]"
             ),
         )
         self.assertEqual(result.status, "UNKNOWN")
-        room = result.branch.observe(parse_cbit_tuple("(ROOM IS_NOISY)")).cbit
+        room = result.branch.observe(parse_cbit_tuple("(ROOM IS_NOISY TRUE)")).cbit
         self.assertEqual(
             result.branch.workspace.reasoner.core.derivations_for(room.id),
             (),
@@ -339,12 +339,12 @@ class CBitQuestionReasoningTests(unittest.TestCase):
             "(DOG IS_NOISY TRUE)", "voice proof", "(DOG HAS_VOICE LOUD)"
         )
         downstream = self._add_manual_derivation(
-            "(ROOM IS_NOISY)", "room consequence", "(DOG IS_NOISY TRUE)"
+            "(ROOM IS_NOISY TRUE)", "room consequence", "(DOG IS_NOISY TRUE)"
         )
         result = answer_cbit_question(
             self.interface,
             self.question(
-                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (ROOM IS_NOISY)]"
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (ROOM IS_NOISY TRUE)]"
             ),
         )
         self.assertEqual(result.status, "ANSWERED")
