@@ -1,0 +1,103 @@
+# Minecraft agent bridge
+
+The Fabric telemetry adapter sends one JSON snapshot per POST to the local
+Eru receiver. The bridge is deliberately loopback-only and preserves the full
+original payload in SQLite before deriving event summaries.
+
+## Start the receiver
+
+From the repository root:
+
+\`\`\`bash
+.venv/bin/python -m eru.runtime.minecraft_agent
+\`\`\`
+
+The default receiver is:
+
+\`\`\`text
+http://127.0.0.1:25580/
+\`\`\`
+
+The mod should send an HTTP POST with a JSON body. The bridge also accepts
+\`/snapshot\`. A successful payload receives HTTP 204. Invalid JSON, invalid
+coordinates, oversized requests, and unexpected types receive an HTTP error.
+The server refuses non-loopback bind addresses.
+
+If the mod uses a different transport (for example raw TCP or UDP rather than
+HTTP POST), this receiver is not the matching transport and the mod adapter
+must be adjusted. The receiver does not silently guess a protocol.
+
+## What Eru records
+
+The bridge validates the fields needed for event comparison while retaining
+the entire original JSON object—including inventory, block state strings,
+entity UUIDs, screen data, chat, and fields added by later mod versions—in
+\`data/minecraft_agent.sqlite\`.
+
+Each new sample is compared with the previous sample:
+
+- Player position, view direction, health, hunger, armor, air, XP, dimension,
+  biome, light, time, selected slot, inventory, and effects.
+- Block IDs and state strings at coordinates present in both samples.
+- Entity positions for UUIDs present in both samples.
+- Chat entries appended since the prior sample.
+
+The block/entity arrays are visibility samples, not complete world maps.
+A block or entity entering/leaving the sample is recorded as a visibility
+change, not as proof that a block was placed, a mob died, or an entity despawned.
+A changed block is reported only when the same coordinate is present in both
+consecutive samples and its ID/state differs.
+
+## Attribution rules
+
+- A player-state change observed while an Eru action is active is labelled
+  \`ERU_ACTION_CORRELATED\` and carries that action ID. This is temporal
+  correlation, not proof of causation.
+- A player-state change with no active Eru action is labelled
+  \`OUTSIDE_ERU_ACTION\`.
+- Block/entity changes are \`WORLD_CHANGE_UNATTRIBUTED\`; the snapshot alone
+  cannot establish who or what caused them.
+- New chat is labelled \`EXTERNAL_MESSAGE\`.
+- Changes caused only by an object entering/leaving the mod's sampled view are
+  labelled \`VISIBILITY_WINDOW\`.
+
+The first snapshot is a baseline and does not generate change claims.
+
+## Keyboard safety
+
+Keyboard injection is disabled by default. The observation receiver does not
+need \`pynput\`.
+
+For local keyboard-control development, install the optional dependency:
+
+\`\`\`bash
+.venv/bin/pip install -r requirements-minecraft.txt
+\`\`\`
+
+Then start with:
+
+\`\`\`bash
+.venv/bin/python -m eru.runtime.minecraft_agent --enable-actions
+\`\`\`
+
+The controller accepts only the small allowlist \`W A S D SPACE SHIFT E 1-9\`.
+Each key hold is limited to one second, only one action can run at once, and
+all held keys are released in a \`finally\` path. Press **F8** for an independent
+emergency stop. **Ctrl+C** in the terminal also shuts the bridge down and
+releases held keys. An emergency stop is latched for that process; restart
+Eru to re-arm it.
+
+Use this only in a local test world initially. Do not enable keyboard control
+on a public server until the action policy and its stop behavior have been
+tested.
+
+## Current implementation boundary
+
+This milestone supplies the live HTTP receiver, full-snapshot archive,
+change/event tracker, attribution labels, and guarded keyboard controller.
+It does not yet autonomously choose goals or invoke Eru's planner. The existing
+Eru planner is proposal-only; the next integration step must connect supported
+Minecraft observations and explicit goals to that planner, then translate
+reviewed plan steps into bounded keyboard actions. No action is inferred from
+a raw snapshot and no keyboard input is generated merely because telemetry
+arrived.
