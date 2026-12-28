@@ -830,6 +830,50 @@ class TripleReasonerTests(unittest.TestCase):
         self.assertFalse(hypothesis_audit.follows)
         self.assertTrue(hypothesis_audit.assumptions)
 
+    def test_self_evaluate_accepts_one_complete_proof_among_invalid_alternatives(self) -> None:
+        valid_premise = self.reasoner.create_triple(self.alice, "OBSERVED", self.bob)
+        invalid_premise = self.reasoner.create_triple(self.alice, "GUESSED", self.bob)
+        conclusion = self.reasoner.create_triple(self.alice, "CONCLUSION", self.bob)
+        self.reasoner.add_evidence(
+            valid_premise.id,
+            EvidenceStance.SUPPORTS,
+            "direct observation",
+            1.0,
+        )
+        self.reasoner.core.create_derivation(
+            conclusion.id,
+            "complete deductive path",
+            (valid_premise.id,),
+            confidence=1.0,
+        )
+        self.reasoner.core.create_derivation(
+            conclusion.id,
+            "unsupported alternative path",
+            (invalid_premise.id,),
+            confidence=1.0,
+        )
+
+        evaluation = self.reasoner.self_evaluate(conclusion.id)
+
+        self.assertIs(evaluation.assessment, PropositionAssessment.INFERRED)
+        self.assertTrue(evaluation.follows)
+        self.assertEqual(evaluation.uncertainty, ())
+        self.assertEqual(evaluation.assumptions, ())
+
+    def test_self_evaluate_rejects_empty_premise_derivation(self) -> None:
+        conclusion = self.reasoner.create_triple(self.alice, "CONCLUSION", self.bob)
+        self.reasoner.core.create_derivation(
+            conclusion.id,
+            "unsupported axiom",
+            (),
+            confidence=1.0,
+        )
+
+        evaluation = self.reasoner.self_evaluate(conclusion.id)
+
+        self.assertFalse(evaluation.follows)
+        self.assertTrue(any("has no premises" in item for item in evaluation.uncertainty))
+
     def test_explainability_reports_assessment_evidence_and_provisional_assumption(self) -> None:
         unsupported = self.reasoner.create_triple(self.alice, "OWNS", self.mars)
         report = self.reasoner.explainability(unsupported.id)
