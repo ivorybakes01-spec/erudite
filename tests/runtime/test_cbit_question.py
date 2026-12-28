@@ -29,10 +29,11 @@ class CBitQuestionReasoningTests(unittest.TestCase):
             self.question(f"QUESTION[ASK {cbit}]"),
         )
 
-    def support(self, cbit: str):
+    def support(self, cbit: str, *, confidence: float = 1.0):
         return self.interface.assert_cbit(
             parse_cbit_tuple(cbit),
             source="test:evidence",
+            confidence=confidence,
         )
 
     def add_opposite_polarity_support(self, cbit: str, polarity: Polarity):
@@ -290,12 +291,12 @@ class CBitQuestionReasoningTests(unittest.TestCase):
     def test_derivation_depending_on_overridden_evidence_is_removed(self) -> None:
         self.support("(DOG CAN BARK)")
         self._add_manual_derivation(
-            "(DOG IS_NOISY)", "depends on barking", "(DOG CAN BARK)"
+            "(DOG IS_NOISY TRUE)", "depends on barking", "(DOG CAN BARK)"
         )
         result = answer_cbit_question(
             self.interface,
             self.question(
-                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (DOG IS_NOISY)]"
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (DOG IS_NOISY TRUE)]"
             ),
         )
         self.assertEqual(result.status, "UNKNOWN")
@@ -310,10 +311,10 @@ class CBitQuestionReasoningTests(unittest.TestCase):
     def test_transitive_derivation_chain_is_removed_when_sole_root_is_overridden(self) -> None:
         self.support("(DOG CAN BARK)")
         self._add_manual_derivation(
-            "(DOG IS_NOISY)", "first consequence", "(DOG CAN BARK)"
+            "(DOG IS_NOISY TRUE)", "first consequence", "(DOG CAN BARK)"
         )
         self._add_manual_derivation(
-            "(ROOM IS_NOISY)", "downstream consequence", "(DOG IS_NOISY)"
+            "(ROOM IS_NOISY)", "downstream consequence", "(DOG IS_NOISY TRUE)"
         )
         result = answer_cbit_question(
             self.interface,
@@ -330,15 +331,15 @@ class CBitQuestionReasoningTests(unittest.TestCase):
 
     def test_alternate_independent_derivation_preserves_conclusion_and_downstream_proof(self) -> None:
         self.support("(DOG CAN BARK)")
-        self.support("(DOG HAS_LOUD_VOICE)")
+        self.support("(DOG HAS_VOICE LOUD)")
         self._add_manual_derivation(
-            "(DOG IS_NOISY)", "bark proof", "(DOG CAN BARK)"
+            "(DOG IS_NOISY TRUE)", "bark proof", "(DOG CAN BARK)"
         )
         independent = self._add_manual_derivation(
-            "(DOG IS_NOISY)", "voice proof", "(DOG HAS_LOUD_VOICE)"
+            "(DOG IS_NOISY TRUE)", "voice proof", "(DOG HAS_VOICE LOUD)"
         )
         downstream = self._add_manual_derivation(
-            "(ROOM IS_NOISY)", "room consequence", "(DOG IS_NOISY)"
+            "(ROOM IS_NOISY)", "room consequence", "(DOG IS_NOISY TRUE)"
         )
         result = answer_cbit_question(
             self.interface,
@@ -350,7 +351,7 @@ class CBitQuestionReasoningTests(unittest.TestCase):
         room = result.matches[0].proposition
         self.assertEqual(
             result.branch.workspace.reasoner.core.derivations_for(
-                result.branch.observe(parse_cbit_tuple("(DOG IS_NOISY)")).cbit.id
+                result.branch.observe(parse_cbit_tuple("(DOG IS_NOISY TRUE)")).cbit.id
             ),
             (independent,),
         )
@@ -361,14 +362,14 @@ class CBitQuestionReasoningTests(unittest.TestCase):
 
     def test_direct_evidence_on_conclusion_survives_but_dependent_derivation_is_removed(self) -> None:
         self.support("(DOG CAN BARK)")
-        conclusion, _ = self.support("(DOG IS_NOISY)")
+        conclusion, _ = self.support("(DOG IS_NOISY TRUE)")
         dependent = self._add_manual_derivation(
-            "(DOG IS_NOISY)", "bark proof", "(DOG CAN BARK)"
+            "(DOG IS_NOISY TRUE)", "bark proof", "(DOG CAN BARK)"
         )
         result = answer_cbit_question(
             self.interface,
             self.question(
-                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (DOG IS_NOISY)]"
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (DOG IS_NOISY TRUE)]"
             ),
         )
         self.assertEqual(result.status, "ANSWERED")
@@ -397,7 +398,7 @@ class CBitQuestionReasoningTests(unittest.TestCase):
         )
 
     def test_challenged_premise_does_not_ground_a_manual_derivation(self) -> None:
-        premise, _ = self.support("(CAT CAN MEOW)")
+        premise, _ = self.support("(CAT CAN MEOW)", confidence=0.4)
         self.interface.add_evidence(
             premise.id, EvidenceStance.CHALLENGES, "test:counterevidence", 0.9
         )
@@ -427,20 +428,20 @@ class CBitQuestionReasoningTests(unittest.TestCase):
     def test_unsupported_derivation_cycle_cannot_bootstrap_after_root_is_removed(self) -> None:
         self.support("(DOG CAN BARK)")
         self._add_manual_derivation(
-            "(DOG IS_NOISY)", "cycle forward", "(DOG CAN BARK)"
+            "(DOG IS_NOISY TRUE)", "cycle forward", "(DOG CAN BARK)"
         )
         self._add_manual_derivation(
-            "(DOG CAN BARK)", "cycle backward", "(DOG IS_NOISY)"
+            "(DOG CAN BARK)", "cycle backward", "(DOG IS_NOISY TRUE)"
         )
         result = answer_cbit_question(
             self.interface,
             self.question(
-                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (DOG IS_NOISY)]"
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (DOG IS_NOISY TRUE)]"
             ),
         )
         self.assertEqual(result.status, "UNKNOWN")
         noisy = result.branch.observe(
-            parse_cbit_tuple("(DOG IS_NOISY)")
+            parse_cbit_tuple("(DOG IS_NOISY TRUE)")
         ).cbit
         barking = result.branch.observe(
             parse_cbit_tuple("(DOG CAN BARK)")
