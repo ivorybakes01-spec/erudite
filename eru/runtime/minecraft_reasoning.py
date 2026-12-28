@@ -27,6 +27,11 @@ from eru.knowledge.core.triple_reasoner import TripleReasoner
 from eru.knowledge.core.triple_rules import TripleRuleEngine
 from eru.domains import DomainPackage
 from eru.runtime.cbit_planning import parse_action_schema, parse_goal, parse_goals
+from eru.runtime.minecraft_navigation import (
+    MinecraftNavigationProfile,
+    MinecraftRoute,
+    find_local_route,
+)
 from eru.runtime.minecraft_agent import (
     MinecraftActionBinding,
     MinecraftAgentRuntime,
@@ -116,11 +121,14 @@ class MinecraftReasoningSession:
         runtime: MinecraftAgentRuntime | None = None,
         reasoner: TripleReasoner | None = None,
         domain_package: DomainPackage | None = None,
+        navigation_profile: MinecraftNavigationProfile | None = None,
     ) -> None:
         self._lock = threading.RLock()
         self.runtime = runtime
         self.reasoner = reasoner or TripleReasoner()
         self.domain_package = domain_package
+        self.navigation_profile = navigation_profile
+        self._latest_snapshot: MinecraftRawSnapshot | None = None
         self.executor = MinecraftPlanExecutor(runtime) if runtime is not None else None
         self._sequence = 0
         self._latest: MinecraftObservation | None = None
@@ -154,6 +162,7 @@ class MinecraftReasoningSession:
         if not isinstance(snapshot, MinecraftRawSnapshot):
             raise TypeError("snapshot must be a validated MinecraftRawSnapshot")
         self._sequence += 1
+        self._latest_snapshot = snapshot
         player = snapshot.player
         dimension = snapshot.dimension or "UNKNOWN_DIMENSION"
         world = player.get("world_id", player.get("world", "UNKNOWN_WORLD"))
@@ -200,13 +209,15 @@ class MinecraftReasoningSession:
                 _label(snapshot.biome, "BIOME"),
             )
 
-        for numeric_field, predicate, prefix in (
-            ("health", "PLAYER_HEALTH_VALUE", "HEALTH"),
-            ("hunger", "PLAYER_HUNGER_VALUE", "HUNGER"),
-            ("armor", "PLAYER_ARMOR_VALUE", "ARMOR"),
-            ("xp_level", "PLAYER_XP_LEVEL", "XP_LEVEL"),
+        for numeric_field, aliases, predicate, prefix in (
+            ("health", (), "PLAYER_HEALTH_VALUE", "HEALTH"),
+            ("hunger", ("food",), "PLAYER_HUNGER_VALUE", "HUNGER"),
+            ("armor", (), "PLAYER_ARMOR_VALUE", "ARMOR"),
+            ("xp_level", ("xpLevel",), "PLAYER_XP_LEVEL", "XP_LEVEL"),
         ):
             value = player.get(numeric_field)
+            if value is None:
+                value = next((player.get(alias) for alias in aliases if player.get(alias) is not None), None)
             if isinstance(value, (int, float)) and not isinstance(value, bool):
                 if math.isfinite(float(value)):
                     assert_fact(
@@ -262,6 +273,18 @@ class MinecraftReasoningSession:
         self._latest = observation
         self._observations.append(observation)
         return observation
+
+    @_synchronized
+    def navigate(self, destination: tuple[int, int, int]) -> MinecraftRoute:
+        """Preview a route using only the latest sample and explicit domain profile."""
+        self._require_observation()
+        if self._latest_snapshot is None:
+            raise RuntimeError("no raw Minecraft snapshot is available")
+        if self.navigation_profile is None:
+            raise RuntimeError("no Minecraft navigation profile is loaded")
+        return find_local_route(
+            self._latest_snapshot, destination, self.navigation_profile
+        )
 
     @_synchronized
     def plan(
@@ -422,6 +445,10 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to a declarative domain knowledge package (JSON).",
     )
     parser.add_argument(
+        "--navigation-profile", default="domains/minecraft/navigation.json",
+        help="Path to conservative block classification data for route previews.",
+    )
+    parser.add_argument(
         "--enable-actions",
         action="store_true",
         help="Enable the guarded keyboard controller; read-only is the default.",
@@ -431,6 +458,10 @@ def main(argv: list[str] | None = None) -> int:
         domain_package = DomainPackage.load(args.domain)
     except Exception as error:
         parser.error(f"could not load domain package: {error}")
+    try:
+        navigation_profile = MinecraftNavigationProfile.load(args.navigation_profile)
+    except Exception as error:
+        parser.error(f"could not load navigation profile: {error}")
     session_holder: dict[str, MinecraftReasoningSession] = {}
 
     def on_snapshot(snapshot, events) -> None:
@@ -452,7 +483,11 @@ def main(argv: list[str] | None = None) -> int:
     runtime = MinecraftAgentRuntime(
         database=args.database, keyboard=keyboard, on_snapshot=on_snapshot
     )
-    session = MinecraftReasoningSession(runtime=runtime, domain_package=domain_package)
+    session = MinecraftReasoningSession(
+        runtime=runtime,
+        domain_package=domain_package,
+        navigation_profile=navigation_profile,
+    )
     session_holder["session"] = session
     server = MinecraftSnapshotServer(runtime, args.host, args.port)
     server_thread = threading.Thread(
@@ -469,7 +504,7 @@ def main(argv: list[str] | None = None) -> int:
           f"({len(domain_package.predicates)} predicates, {len(domain_package.rules)} rules, "
           f"{len(domain_package.actions)} actions)")
     print(f"Eru Minecraft console listening at http://{server.address[0]}:{server.address[1]}/")
-    print("Commands: domain, action, bind, actions, goal, explain, execute, assess, status, help, quit")
+    print("Commands: domain, navigate, action, bind, actions, goal, explain, execute, assess, status, help, quit")
     print("Keyboard control: " + ("ENABLED (F8 emergency stop)" if args.enable_actions else "disabled/read-only"))
     try:
         while True:
@@ -490,6 +525,7 @@ def main(argv: list[str] | None = None) -> int:
                     "action NAME (PRECONDITION) => (EFFECT) [DELETE (OLD_FACT)]\n"
                     "bind ACTION key[,key] seconds   e.g. bind STEP_EAST d 0.15\n"
                     "goal (SUBJECT PREDICATE OBJECT)\n"
+                    "navigate X Y Z  preview a safe route inside the latest observed block sample\n"
                     "execute requires --enable-actions and a separate YES confirmation.\n"
                     "Only the first planned step is ever executed; replan after a new sample."
                 )
@@ -527,6 +563,16 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  keyboard: {action_name} -> {binding.keys} ({binding.hold_seconds:g}s)")
                 if not actions:
                     print("No planning actions registered.")
+            elif name == "navigate":
+                try:
+                    coordinates = tuple(int(part) for part in remainder.split())
+                    if len(coordinates) != 3:
+                        raise ValueError("usage: navigate X Y Z")
+                    route = session.navigate(coordinates)
+                    from eru.runtime.minecraft_navigation import format_route
+                    print(format_route(route))
+                except Exception as error:
+                    print(f"Navigation unavailable: {error}")
             elif name == "goal":
                 try:
                     if not remainder:
