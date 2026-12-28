@@ -109,6 +109,46 @@ action-name-to-key bindings. It executes **only the first plan step**. The
 caller must wait for a fresh Minecraft snapshot, assess the observed result,
 and replan before any next step; it never blindly runs a multi-step plan.
 
+## Integrated reasoning console
+
+A new session adapter connects the actual Fabric payload to Eru's existing
+`TripleReasoner` and least-cost planner:
+
+```bash
+.venv/bin/python -m eru.runtime.minecraft_reasoning
+```
+
+This starts the loopback receiver and an interactive terminal console. Every
+received sample becomes direct `OBSERVATION` evidence in a unique
+world/dimension/sample context. The console exposes:
+
+- `status` — latest player position, biome, and visible object counts.
+- `action NAME (PRECONDITION) => (EFFECT) [DELETE (OLD_FACT)]` — register an
+  explicit planning action schema.
+- `bind ACTION key[,key] seconds` — register a guarded keyboard mapping.
+- `goal (SUBJECT PREDICATE OBJECT)` — ask Eru to plan for a grounded CBit goal.
+- `explain` — inspect the plan, costs, effects, and search count.
+- `execute` — separately approve and execute only the first step.
+- `assess` — compare the expected effects with the next telemetry sample.
+- `quit` — stop the bridge and release held keys.
+
+The console is read-only by default. Keyboard execution requires starting with
+`--enable-actions`, a valid Minecraft-focused window, and typing `YES` for
+each execution. F8 and Ctrl+C remain available as emergency stops.
+
+Planning uses only the latest sample's context, so old player positions do not
+remain current facts when a new sample arrives. Observations carry explicit
+source IDs and `EvidenceOrigin.OBSERVATION`; they are not promoted to timeless
+truth. A plan is a proposal based on the registered action schemas, not proof
+that the action is possible in the live world. The first-step execution guard
+and next-sample assessment are mandatory.
+
+The integrated planner is intentionally not an autonomous Minecraft player
+yet. It does not invent action schemas, discover all game mechanics, or choose
+its own long-term goals. An operator must define the available actions and
+goal. It is now a working telemetry-to-evidence-to-plan-to-approved-input
+path, ready for local-world validation and iterative expansion.
+
 Use this only in a local test world initially. Do not enable keyboard control
 on a public server until the action policy and its stop behavior have been
 tested.
