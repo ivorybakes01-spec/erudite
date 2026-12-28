@@ -306,6 +306,8 @@ class MinecraftSnapshotPollingTests(unittest.TestCase):
                         return
                     received += chunk
                 self.request.sendall(json.dumps(snapshot_payload).encode("utf-8"))
+                # Keep the socket open: the poller must stop at the JSON object.
+                self.request.recv(1)
 
         class Server(socketserver.ThreadingTCPServer):
             allow_reuse_address = True
