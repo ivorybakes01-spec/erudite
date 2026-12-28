@@ -76,9 +76,9 @@ class DomainPackageTests(unittest.TestCase):
         payload["rules"] = [{
             "name": "LOCATION_IMPLIES_MOVEMENT_CAPABILITY",
             "premises": [{
-                "subject": {"variable": "PLAYER"},
+                "subject": {"type": "variable", "name": "PLAYER"},
                 "predicate": "AT",
-                "object": {"variable": "LOCATION"},
+                "object": {"type": "variable", "name": "LOCATION"},
             }],
             "conclusion": {
                 "subject": {"variable": "PLAYER"},
