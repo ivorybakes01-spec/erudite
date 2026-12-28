@@ -96,7 +96,14 @@ def find_local_route(
     if type(max_expanded_cells) is not int or max_expanded_cells < 1:
         raise ValueError("max_expanded_cells must be a positive integer")
 
-    start = tuple(floor(v) for v in snapshot.player_position)
+    player_x, player_y, player_z = snapshot.player_position
+    if abs(player_y - floor(player_y)) > 0.1:
+        unstable_start = (floor(player_x), floor(player_y), floor(player_z))
+        return _route(
+            "UNSTABLE_PLAYER_HEIGHT", unstable_start, destination, (), 0, snapshot,
+            "The player is not at a stable block-height level; wait for a fresh grounded observation.",
+        )
+    start = (floor(player_x), floor(player_y), floor(player_z))
     target = destination
     if target[1] != start[1]:
         return _route("UNSUPPORTED_VERTICAL_ROUTE", start, target, (), 0, snapshot,
@@ -141,8 +148,8 @@ def find_local_route(
                 return False, f"fluid in player clearance ({block_id})"
             if block_id not in profile.passable_blocks:
                 return False, f"blocked player clearance ({block_id})"
-        if cell in occupied:
-            return False, "an observed entity occupies this cell"
+        if any((x, level, z) in occupied for level in (y, y + 1)):
+            return False, "an observed entity occupies the player's clearance"
         return True, "confirmed support and clearance"
 
     start_ok, start_reason = cell_state(start)
