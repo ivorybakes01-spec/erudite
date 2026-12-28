@@ -146,7 +146,7 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
             observation.fact_strings,
         )
         self.assertFalse(any("COUNT_INVALID" in fact for fact in observation.fact_strings))
-        self.assertFalse(any("SLOT_N_1" in fact for fact in observation.fact_strings))
+        self.assertFalse(any("ITEM_MINECRAFT_DIAMOND" in fact for fact in observation.fact_strings))
 
     def test_session_navigation_uses_latest_snapshot_and_external_profile(self) -> None:
         blocks = []
