@@ -7,18 +7,16 @@ visibility windows, not complete world maps.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import math
-import signal
 import sqlite3
-import sys
 import threading
 import time
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Mapping
-from uuid import uuid4
 
 
 MAX_BODY_BYTES = 2 * 1024 * 1024
@@ -253,7 +251,7 @@ class MinecraftObservationStore:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 observed_at_ms INTEGER NOT NULL,
                 received_at_ms INTEGER NOT NULL,
-                payload_json TEXT NOT NULL
+                payload_gzip BLOB NOT NULL
             )
         """)
         self._db.execute("""
@@ -282,10 +280,11 @@ class MinecraftObservationStore:
 
     def record(self, snapshot: MinecraftRawSnapshot, events: tuple[MinecraftEvent, ...]) -> int:
         encoded = json.dumps(snapshot.raw, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        compressed = gzip.compress(encoded.encode("utf-8"), compresslevel=6)
         with self._lock:
             cursor = self._db.execute(
-                "INSERT INTO raw_snapshots(observed_at_ms,received_at_ms,payload_json) VALUES(?,?,?)",
-                (snapshot.observed_at_ms, int(time.time() * 1000), encoded),
+                "INSERT INTO raw_snapshots(observed_at_ms,received_at_ms,payload_gzip) VALUES(?,?,?)",
+                (snapshot.observed_at_ms, int(time.time() * 1000), compressed),
             )
             row_id = int(cursor.lastrowid)
             self._db.executemany(
@@ -294,6 +293,21 @@ class MinecraftObservationStore:
             )
             self._db.commit()
             return row_id
+
+    def raw_payload(self, snapshot_row_id: int) -> dict[str, Any]:
+        """Return the exact archived JSON payload for one stored sample."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT payload_gzip FROM raw_snapshots WHERE id=?",
+                (snapshot_row_id,),
+            ).fetchone()
+        if row is None:
+            raise KeyError(f"unknown Minecraft snapshot row: {snapshot_row_id}")
+        decoded = gzip.decompress(row[0]).decode("utf-8")
+        value = json.loads(decoded)
+        if not isinstance(value, dict):
+            raise ValueError("archived Minecraft payload is not a JSON object")
+        return value
 
     def start_action(
         self, action_id: str, keys: tuple[str, ...], hold_seconds: float, reason: str
