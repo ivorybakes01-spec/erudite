@@ -67,7 +67,8 @@ consecutive samples and its ID/state differs.
 The first snapshot is a baseline and does not generate change claims.
 
 Action attempts are separately recorded with their action ID, requested keys,
-duration, reason, start/end times, and status. `COMPLETED_INPUT` means the
+duration, reason, expected planner effects, start/end times, and status.
+`COMPLETED_INPUT` means the
 keyboard input finished; it does **not** mean Minecraft accepted the input or
 that the intended world effect occurred. The next snapshots are the evidence
 used to assess whether an expected change followed.
