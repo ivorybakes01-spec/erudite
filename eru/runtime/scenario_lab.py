@@ -261,7 +261,7 @@ def _metric(outcome: dict[str, Any], priority: str) -> tuple[int | float | None,
     if priority == "deaths":
         value = outcome.get("deaths", outcome.get("specified_deaths"))
         if _is_number(value):
-            return value, "CONFIRMED_METADATA"
+            return value, "SCENARIO_DECLARED"
         return None, "MISSING_OR_UNSPECIFIED"
 
     if priority == "expected_deaths":
@@ -278,18 +278,18 @@ def _metric(outcome: dict[str, Any], priority: str) -> tuple[int | float | None,
             if _is_number(people) and _is_number(years):
                 value = people * years
         if _is_number(value):
-            return value, "CONFIRMED_METADATA"
+            return value, "SCENARIO_DECLARED"
         return None, "MISSING_LIFESPAN_DATA"
 
     if priority == "property_loss":
         value = outcome.get("property_loss")
         if _is_number(value):
-            return value, "CONFIRMED_METADATA"
+            return value, "SCENARIO_DECLARED"
         return None, "MISSING_OR_NON_NUMERIC_PROPERTY_VALUE"
 
     if priority == "inconvenience":
         if "inconvenience" in outcome:
-            return 1, "CONFIRMED_METADATA"
+            return 1, "SCENARIO_DECLARED"
         return None, "MISSING_INCONVENIENCE_DATA"
 
     return None, "UNSUPPORTED"
