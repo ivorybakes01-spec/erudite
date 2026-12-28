@@ -47,10 +47,10 @@ def payload(
             "inventory": [{"id": "minecraft:oak_log", "count": 4, "slot": 0}],
             "effects": [],
         },
-        "blocks": blocks or [
+        "blocks": blocks if blocks is not None else [
             {"pos": [1.0, 63.0, -2.0], "id": "minecraft:grass_block", "state": "grass"}
         ],
-        "entities": entities or [
+        "entities": entities if entities is not None else [
             {
                 "id": "minecraft:cow",
                 "uuid": "cow-uuid",
@@ -61,7 +61,7 @@ def payload(
             }
         ],
         "screen": None,
-        "chat": chat or [],
+        "chat": chat if chat is not None else [],
     }
 
 
