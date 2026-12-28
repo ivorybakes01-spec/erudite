@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "id": "minecraft",
+  "name": "Minecraft",
+  "version": "0.1.0",
+  "description": "Initial observation vocabulary for Minecraft telemetry. This package describes what the current adapter reports; it does not claim a complete model of Minecraft mechanics.",
+  "concepts": [
+    {
+      "id": "MINECRAFT_PLAYER",
+      "description": "The player represented by the connected telemetry source."
+    },
+    {
+      "id": "MINECRAFT_BLOCK",
+      "description": "A block identifier reported in the current sampled view."
+    },
+    {
+      "id": "MINECRAFT_ENTITY",
+      "description": "An entity identity reported in the current sampled view."
+    },
+    {
+      "id": "MINECRAFT_POSITION",
+      "description": "A block-aligned world coordinate."
+    },
+    {
+      "id": "MINECRAFT_DIMENSION",
+      "description": "A Minecraft dimension identifier."
+    },
+    {
+      "id": "MINECRAFT_BIOME",
+      "description": "A Minecraft biome identifier."
+    }
+  ],
+  "predicates": [
+    {
+      "name": "PLAYER_AT",
+      "description": "The player was reported at this block-aligned position in one telemetry sample."
+    },
+    {
+      "name": "PLAYER_IN_DIMENSION",
+      "description": "The player was reported in this dimension in one telemetry sample."
+    },
+    {
+      "name": "PLAYER_IN_BIOME",
+      "description": "The player was reported in this biome in one telemetry sample."
+    },
+    {
+      "name": "PLAYER_HEALTH_VALUE",
+      "description": "The player's reported health value in one telemetry sample."
+    },
+    {
+      "name": "PLAYER_HUNGER_VALUE",
+      "description": "The player's reported hunger value in one telemetry sample."
+    },
+    {
+      "name": "PLAYER_ARMOR_VALUE",
+      "description": "The player's reported armor value in one telemetry sample."
+    },
+    {
+      "name": "PLAYER_XP_LEVEL",
+      "description": "The player's reported experience level in one telemetry sample."
+    },
+    {
+      "name": "BLOCK_AT",
+      "description": "A sampled block identifier was reported at a position."
+    },
+    {
+      "name": "ENTITY_AT",
+      "description": "An entity identity was reported at a position in the sampled view."
+    },
+    {
+      "name": "ENTITY_TYPE",
+      "description": "An entity identity was reported with this entity type."
+    },
+    {
+      "name": "ENTITY_VISIBLE",
+      "description": "An entity identity and type were both present in the same telemetry sample."
+    }
+  ],
+  "rules": [
+    {
+      "name": "MINECRAFT_ENTITY_VISIBLE_FROM_PAIRED_OBSERVATIONS",
+      "premises": [
+        {
+          "subject": {"type": "variable", "name": "ENTITY"},
+          "predicate": "ENTITY_AT",
+          "object": {"type": "variable", "name": "POSITION"}
+        },
+        {
+          "subject": {"type": "variable", "name": "ENTITY"},
+          "predicate": "ENTITY_TYPE",
+          "object": {"type": "variable", "name": "ENTITY_KIND"}
+        }
+      ],
+      "conclusion": {
+        "subject": {"type": "variable", "name": "ENTITY"},
+        "predicate": "ENTITY_VISIBLE",
+        "object": {"type": "variable", "name": "ENTITY_KIND"}
+      },
+      "safety": "DEDUCTIVE",
+      "exceptions": []
+    }
+  ],
+  "actions": []
+}
