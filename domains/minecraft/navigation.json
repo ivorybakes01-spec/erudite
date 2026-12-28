@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "passable_blocks": [
+    "minecraft:air",
+    "minecraft:cave_air",
+    "minecraft:void_air"
+  ],
+  "hazard_blocks": [
+    "minecraft:cactus",
+    "minecraft:fire",
+    "minecraft:lava",
+    "minecraft:magma_block",
+    "minecraft:soul_fire",
+    "minecraft:sweet_berry_bush",
+    "minecraft:wither_rose"
+  ],
+  "fluid_blocks": [
+    "minecraft:water",
+    "minecraft:bubble_column"
+  ]
+}
