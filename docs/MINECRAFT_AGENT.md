@@ -194,11 +194,14 @@ Review its classifications before relying on it in a different Minecraft
 version or modpack. This is not yet a full physics engine: it does not model
 jumping, falling, swimming, doors, collision shapes, moving hazards, or server
 latency. The `step X Y Z [seconds]` command now connects this route preview to guarded
-movement. It uses the player's current yaw (Minecraft yaw 0 faces +Z) to
-calculate the forward/back and strafe key combination for the next cardinal
-world-space hop. The default hold is 0.12 seconds and every hop is capped at
-0.25 seconds. The controller refuses missing/non-finite yaw, stale proposals,
-changed routes, and unsupported destinations.
+movement. It uses the player's current yaw (Minecraft yaw 0 faces +Z) calculate the forward/back and strafe key combination for the next cardinal
+world-space hop. It only sends a key or equal-strength diagonal combination
+when the current yaw aligns within 8 degrees of that exact route direction;
+otherwise it refuses and asks for the camera to be turned before requesting a
+fresh step. The default hold is 0.12 seconds and every hop is capped at
+0.25 seconds, including at the execution boundary. The controller refuses
+missing/non-finite yaw, stale proposals, changed routes, and unsupported
+destinations.
 
 Each hop is still a separate operation: Eru prints the proposed route and keys,
 requires the operator to type `YES`, sends one short input, and then waits for
