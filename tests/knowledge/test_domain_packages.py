@@ -83,9 +83,9 @@ class DomainPackageTests(unittest.TestCase):
                 "object": {"type": "variable", "name": "LOCATION"},
             }],
             "conclusion": {
-                "subject": {"variable": "PLAYER"},
+                "subject": {"type": "variable", "name": "PLAYER"},
                 "predicate": "CAN_MOVE",
-                "object": {"variable": "LOCATION"},
+                "object": {"type": "variable", "name": "LOCATION"},
             },
             "safety": "DEFEASIBLE",
             "exceptions": [],
