@@ -57,6 +57,9 @@ class DomainPackageTests(unittest.TestCase):
             "preconditions": [{
                 "predicate": "AT",
                 "arguments": [["SUBJECT", "?PLAYER"], ["OBJECT", "?FROM"]],
+            }, {
+                "predicate": "CAN_MOVE",
+                "arguments": [["SUBJECT", "?PLAYER"], ["OBJECT", "?TO"]],
             }],
             "effects": [{
                 "predicate": "AT",
@@ -163,7 +166,7 @@ class DomainPackageTests(unittest.TestCase):
             }],
             "effects": [{
                 "predicate": "AT",
-                "arguments": [["SUBJECT", "?PLAYER"], ["OBJECT", "?TO"]],
+                "arguments": [["SUBJECT", "?PLAYER"], ["OBJECT", "?FROM"]],
             }],
             "delete_effects": [],
             "cost": 1,
