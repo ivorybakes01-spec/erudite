@@ -47,7 +47,7 @@ A pattern query that returns multiple non-conflicting matches remains a result-s
 - positive and negative support for the same open-query statement is CONFLICTING;
 - opposite polarities of different statements are not conflated;
 - unsupported observations remain excluded;
-- challenged-only propositions are not answers;
+- challenged-only propositions are not answers (using a challenge-only proposition and valid 0–1 confidence);
 - inference-budget exhaustion remains UNKNOWN and is disclosed as potentially incomplete;
 - contradictory temporary assumptions remain conflicting and isolated.
 
@@ -60,3 +60,12 @@ The snapshot helper's treatment of existing derivations remains a separate revie
 ## Verification status
 
 The source and tests were committed to the remote branch. No local Python test run was performed by this automation. Run the new module and the existing CBit question/conversation/rule suites locally before treating the campaign as passing.
+
+
+## Fixture corrections after the first local run
+
+The first local execution exposed two invalid test inputs, not failures in the question engine:
+- The contradictory-assumption fixture used a two-component tuple. It now uses the valid three-component statement `(LIBRARY CLOSES_AT EIGHT)` for both polarities.
+- The challenged-only fixture previously passed confidence `2.0`, outside the evidence contract. It now creates an observed proposition with challenge-only evidence at confidence `0.75`, producing the intended `CHALLENGED` assessment without invalid evidence.
+
+These corrections preserve the 15-test campaign scope. The corrected suite still requires a fresh local run.

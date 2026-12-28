@@ -244,9 +244,12 @@ class CBitQuestionReasoningTests(unittest.TestCase):
         self.assertEqual(result.matches, ())
 
     def test_open_query_ignores_challenged_only_propositions(self) -> None:
-        proposition, _ = self.support("(DOG CAN BARK)")
+        observation = self.interface.observe(parse_cbit_tuple("(DOG CAN BARK)"))
         self.interface.add_evidence(
-            proposition.id, EvidenceStance.CHALLENGES, "test:challenge", 2.0
+            observation.cbit.proposition.id,
+            EvidenceStance.CHALLENGES,
+            "test:challenge",
+            0.75,
         )
         result = self.ask("(DOG CAN ?)")
         self.assertEqual(result.status, "UNKNOWN")
@@ -282,9 +285,9 @@ class CBitQuestionReasoningTests(unittest.TestCase):
         result = answer_cbit_question(
             self.interface,
             self.question(
-                "QUESTION[ASSUME TRUE (LIBRARY CLOSES_AT_EIGHT), "
-                "ASSUME FALSE (LIBRARY CLOSES_AT_EIGHT), "
-                "ASK (LIBRARY CLOSES_AT_EIGHT)]"
+                "QUESTION[ASSUME TRUE (LIBRARY CLOSES_AT EIGHT), "
+                "ASSUME FALSE (LIBRARY CLOSES_AT EIGHT), "
+                "ASK (LIBRARY CLOSES_AT EIGHT)]"
             ),
         )
         self.assertEqual(result.status, "CONFLICTING")
