@@ -1,0 +1,298 @@
+from __future__ import annotations
+
+import json
+import sys
+import threading
+import time
+import types
+import unittest
+from urllib.request import Request, urlopen
+
+from eru.runtime.minecraft_agent import (
+    MinecraftAgentRuntime,
+    MinecraftEventTracker,
+    MinecraftKeyboardController,
+    MinecraftRawSnapshot,
+    MinecraftSnapshotServer,
+)
+
+
+def payload(
+    *,
+    time_ms: int = 1_000,
+    player_pos: list[float] | None = None,
+    health: float = 20.0,
+    blocks: list[dict] | None = None,
+    entities: list[dict] | None = None,
+    chat: list[object] | None = None,
+) -> dict:
+    return {
+        "time": time_ms,
+        "player": {
+            "pos": player_pos or [1.5, 64.0, -2.5],
+            "yaw": 0.0,
+            "pitch": 0.0,
+            "health": health,
+            "maxHealth": 20.0,
+            "food": 20,
+            "armor": 0,
+            "air": 300,
+            "xpLevel": 0,
+            "xpProgress": 0.0,
+            "dimension": "minecraft:overworld",
+            "biome": "minecraft:plains",
+            "light": 15,
+            "dayTime": 1000,
+            "selectedSlot": 0,
+            "inventory": [{"id": "minecraft:oak_log", "count": 4, "slot": 0}],
+            "effects": [],
+        },
+        "blocks": blocks or [
+            {"pos": [1.0, 63.0, -2.0], "id": "minecraft:grass_block", "state": "grass"}
+        ],
+        "entities": entities or [
+            {
+                "id": "minecraft:cow",
+                "uuid": "cow-uuid",
+                "name": "Cow",
+                "pos": [4.0, 64.0, -2.0],
+                "yaw": 90.0,
+                "mainHand": "minecraft:air",
+            }
+        ],
+        "screen": None,
+        "chat": chat or [],
+    }
+
+
+class MinecraftRawSnapshotTests(unittest.TestCase):
+    def test_parser_preserves_complete_original_payload(self) -> None:
+        original = payload()
+        snapshot = MinecraftRawSnapshot.parse(original)
+        self.assertEqual(snapshot.raw, original)
+        self.assertEqual(snapshot.player_position, (1.5, 64.0, -2.5))
+        self.assertEqual(snapshot.biome, "minecraft:plains")
+        self.assertEqual(snapshot.blocks[0]["state"], "grass")
+        self.assertEqual(snapshot.entities[0]["uuid"], "cow-uuid")
+        self.assertEqual(snapshot.player["inventory"][0]["count"], 4)
+
+    def test_parser_rejects_invalid_positions_and_duplicate_entity_ids(self) -> None:
+        invalid = payload()
+        invalid["player"]["pos"] = [1, float("nan"), 2]
+        with self.assertRaisesRegex(ValueError, "finite"):
+            MinecraftRawSnapshot.parse(invalid)
+
+        duplicate = payload(entities=[
+            {"id": "minecraft:cow", "uuid": "same", "pos": [0, 0, 0]},
+            {"id": "minecraft:pig", "uuid": "same", "pos": [1, 0, 0]},
+        ])
+        with self.assertRaisesRegex(ValueError, "unique"):
+            MinecraftRawSnapshot.parse(duplicate)
+
+    def test_block_coordinates_must_be_integral_but_may_be_encoded_as_floats(self) -> None:
+        valid = payload(blocks=[
+            {"pos": [1.0, 63.0, -2.0], "id": "minecraft:stone", "state": "stone"}
+        ])
+        self.assertEqual(len(MinecraftRawSnapshot.parse(valid).blocks), 1)
+        invalid = payload(blocks=[
+            {"pos": [1.25, 63.0, -2.0], "id": "minecraft:stone"}
+        ])
+        with self.assertRaisesRegex(ValueError, "whole numbers"):
+            MinecraftRawSnapshot.parse(invalid)
+
+
+class MinecraftEventTrackerTests(unittest.TestCase):
+    def test_first_sample_is_baseline_not_a_world_change(self) -> None:
+        tracker = MinecraftEventTracker()
+        events = tracker.update(MinecraftRawSnapshot.parse(payload()))
+        self.assertEqual([item.kind for item in events], ["INITIAL_OBSERVATION"])
+        self.assertEqual(events[0].attribution, "BASELINE")
+
+    def test_player_changes_are_attributed_to_eru_only_during_its_action_window(self) -> None:
+        tracker = MinecraftEventTracker()
+        tracker.update(MinecraftRawSnapshot.parse(payload()))
+        changed = payload(time_ms=1_250, player_pos=[2.5, 64.0, -2.5], health=18.0)
+        events = tracker.update(
+            MinecraftRawSnapshot.parse(changed), active_action_id="walk-forward-1"
+        )
+        by_kind = {item.kind: item for item in events}
+        self.assertEqual(by_kind["PLAYER_MOVED"].attribution, "ERU_ACTION_CORRELATED")
+        self.assertEqual(by_kind["PLAYER_MOVED"].action_id, "walk-forward-1")
+        self.assertEqual(by_kind["PLAYER_HEALTH_CHANGED"].attribution, "ERU_ACTION_CORRELATED")
+
+        external = payload(time_ms=1_500, player_pos=[3.5, 64.0, -2.5])
+        next_events = tracker.update(MinecraftRawSnapshot.parse(external))
+        moved = next(item for item in next_events if item.kind == "PLAYER_MOVED")
+        self.assertEqual(moved.attribution, "OUTSIDE_ERU_ACTION")
+        self.assertIsNone(moved.action_id)
+
+    def test_visibility_window_changes_are_not_claimed_as_world_edits(self) -> None:
+        tracker = MinecraftEventTracker()
+        first = payload(
+            blocks=[{"pos": [1.0, 63.0, -2.0], "id": "minecraft:stone", "state": "stone"}],
+            entities=[{"id": "minecraft:cow", "uuid": "cow", "name": "Cow", "pos": [1, 64, 0]}],
+        )
+        tracker.update(MinecraftRawSnapshot.parse(first))
+        second = payload(
+            time_ms=1_250,
+            blocks=[{"pos": [2.0, 63.0, -2.0], "id": "minecraft:dirt", "state": "dirt"}],
+            entities=[],
+        )
+        events = tracker.update(MinecraftRawSnapshot.parse(second))
+        kinds = {item.kind for item in events}
+        self.assertIn("BLOCKS_ENTERED_VIEW", kinds)
+        self.assertIn("BLOCKS_LEFT_VIEW", kinds)
+        self.assertIn("ENTITIES_LEFT_VIEW", kinds)
+        self.assertNotIn("OBSERVED_BLOCK_CHANGED", kinds)
+        entity_left = next(item for item in events if item.kind == "ENTITIES_LEFT_VIEW")
+        self.assertIn("does not establish death", entity_left.detail)
+
+    def test_same_observed_block_coordinate_can_report_a_real_change(self) -> None:
+        tracker = MinecraftEventTracker()
+        first = payload(blocks=[
+            {"pos": [1.0, 63.0, -2.0], "id": "minecraft:stone", "state": "stone"}
+        ])
+        tracker.update(MinecraftRawSnapshot.parse(first))
+        second = payload(time_ms=1_250, blocks=[
+            {"pos": [1.0, 63.0, -2.0], "id": "minecraft:dirt", "state": "dirt"}
+        ])
+        events = tracker.update(MinecraftRawSnapshot.parse(second))
+        changed = next(item for item in events if item.kind == "OBSERVED_BLOCK_CHANGED")
+        self.assertEqual(changed.attribution, "WORLD_CHANGE_UNATTRIBUTED")
+
+    def test_chat_append_is_reported_as_external_message(self) -> None:
+        tracker = MinecraftEventTracker()
+        tracker.update(MinecraftRawSnapshot.parse(payload(chat=[])))
+        events = tracker.update(MinecraftRawSnapshot.parse(payload(
+            time_ms=1_250, chat=[{"text": "hello"}]
+        )))
+        chat = next(item for item in events if item.kind == "CHAT_RECEIVED")
+        self.assertEqual(chat.attribution, "EXTERNAL_MESSAGE")
+        self.assertIn("hello", chat.detail)
+
+
+class MinecraftHTTPBridgeTests(unittest.TestCase):
+    def test_loopback_post_is_received_and_archived(self) -> None:
+        runtime = MinecraftAgentRuntime(database=":memory:")
+        server = MinecraftSnapshotServer(runtime, port=0)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            host, port = server.address
+            request = Request(
+                f"http://{host}:{port}/",
+                data=json.dumps(payload()).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urlopen(request, timeout=3) as response:
+                self.assertEqual(response.status, 204)
+            self.assertEqual(runtime.snapshots_received, 1)
+        finally:
+            server.shutdown()
+            thread.join(timeout=3)
+            runtime.close()
+
+    def test_server_refuses_non_loopback_binding(self) -> None:
+        runtime = MinecraftAgentRuntime(database=":memory:")
+        try:
+            with self.assertRaisesRegex(ValueError, "loopback"):
+                MinecraftSnapshotServer(runtime, host="0.0.0.0", port=25580)
+        finally:
+            runtime.close()
+
+
+class _FakeController:
+    def __init__(self) -> None:
+        self.pressed: set[object] = set()
+        self.first_press = threading.Event()
+
+    def press(self, key: object) -> None:
+        self.pressed.add(key)
+        self.first_press.set()
+
+    def release(self, key: object) -> None:
+        self.pressed.discard(key)
+
+
+class _FakeListener:
+    def __init__(self, on_press=None) -> None:
+        self.on_press = on_press
+
+    def start(self) -> None:
+        pass
+
+    def stop(self) -> None:
+        pass
+
+
+class MinecraftKeyboardSafetyTests(unittest.TestCase):
+    def _fake_pynput(self) -> tuple[types.ModuleType, _FakeController]:
+        fake_controller = _FakeController()
+
+        class Key:
+            space = object()
+            shift = object()
+            f8 = object()
+
+        class KeyCode:
+            @staticmethod
+            def from_char(value: str) -> str:
+                return value
+
+        fake_keyboard = types.SimpleNamespace(
+            Key=Key,
+            KeyCode=KeyCode,
+            Controller=lambda: fake_controller,
+            Listener=_FakeListener,
+        )
+        module = types.ModuleType("pynput")
+        module.keyboard = fake_keyboard
+        return module, fake_controller
+
+    def test_emergency_stop_releases_all_held_keys_and_latches_off(self) -> None:
+        module, fake_controller = self._fake_pynput()
+        previous = sys.modules.get("pynput")
+        sys.modules["pynput"] = module
+        try:
+            controller = MinecraftKeyboardController(enabled=True)
+            worker = threading.Thread(
+                target=controller.execute,
+                args=("move-1", ("w", "space"), 0.9),
+            )
+            worker.start()
+            self.assertTrue(fake_controller.first_press.wait(timeout=2))
+            controller.emergency_stop("test stop")
+            worker.join(timeout=2)
+            self.assertFalse(worker.is_alive())
+            self.assertEqual(fake_controller.pressed, set())
+            self.assertIsNone(controller.active_action_id)
+            with self.assertRaisesRegex(RuntimeError, "latched"):
+                controller.execute("move-2", ("w",), 0.1)
+            controller.close()
+        finally:
+            if previous is None:
+                sys.modules.pop("pynput", None)
+            else:
+                sys.modules["pynput"] = previous
+
+    def test_controller_rejects_unsafe_or_unbounded_keypresses(self) -> None:
+        module, _ = self._fake_pynput()
+        previous = sys.modules.get("pynput")
+        sys.modules["pynput"] = module
+        try:
+            controller = MinecraftKeyboardController(enabled=True)
+            with self.assertRaisesRegex(ValueError, "allowlist"):
+                controller.execute("drop-item", ("q",), 0.1)
+            with self.assertRaisesRegex(ValueError, "at most"):
+                controller.execute("long-hold", ("w",), 10.0)
+            controller.close()
+        finally:
+            if previous is None:
+                sys.modules.pop("pynput", None)
+            else:
+                sys.modules["pynput"] = previous
+
+
+if __name__ == "__main__":
+    unittest.main()
