@@ -280,6 +280,7 @@ class MinecraftObservationStore:
                 keys_json TEXT NOT NULL,
                 hold_seconds REAL NOT NULL,
                 reason TEXT NOT NULL,
+                expected_effects_json TEXT NOT NULL DEFAULT '[]',
                 started_at_ms INTEGER NOT NULL,
                 finished_at_ms INTEGER,
                 status TEXT NOT NULL
@@ -319,14 +320,19 @@ class MinecraftObservationStore:
         return value
 
     def start_action(
-        self, action_id: str, keys: tuple[str, ...], hold_seconds: float, reason: str
+        self,
+        action_id: str,
+        keys: tuple[str, ...],
+        hold_seconds: float,
+        reason: str,
+        expected_effects: tuple[str, ...] = (),
     ) -> None:
         with self._lock:
             self._db.execute(
-                "INSERT INTO actions(action_id,keys_json,hold_seconds,reason,started_at_ms,status) VALUES(?,?,?,?,?,?)",
+                "INSERT INTO actions(action_id,keys_json,hold_seconds,reason,expected_effects_json,started_at_ms,status) VALUES(?,?,?,?,?,?,?)",
                 (
                     action_id, json.dumps(keys), hold_seconds, reason,
-                    int(time.time() * 1000), "RUNNING",
+                    json.dumps(expected_effects), int(time.time() * 1000), "RUNNING",
                 ),
             )
             self._db.commit()
@@ -562,6 +568,7 @@ class MinecraftAgentRuntime:
         hold_seconds: float,
         *,
         reason: str,
+        expected_effects: tuple[str, ...] = (),
     ) -> str:
         if not isinstance(action_id, str) or not action_id.strip():
             raise ValueError("action_id must be non-empty text")
@@ -577,7 +584,13 @@ class MinecraftAgentRuntime:
             raise ValueError(f"hold_seconds must be greater than 0 and at most {MAX_ACTION_SECONDS}")
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError("every Minecraft action needs an explicit reason")
-        self.store.start_action(action_id, keys, duration, reason.strip())
+        if not isinstance(expected_effects, tuple) or any(
+            not isinstance(item, str) or not item.strip() for item in expected_effects
+        ):
+            raise ValueError("expected_effects must be a tuple of non-empty strings")
+        self.store.start_action(
+            action_id, keys, duration, reason.strip(), expected_effects
+        )
         try:
             self.keyboard.execute(action_id, keys, duration)
         except Exception:
@@ -667,6 +680,7 @@ class MinecraftPlanExecutor:
             binding.keys,
             binding.hold_seconds,
             reason=step_reason,
+            expected_effects=expected,
         )
         return MinecraftPlanExecution(action_id, action_name, status, expected)
 
