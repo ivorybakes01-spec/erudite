@@ -136,6 +136,19 @@ The console is read-only by default. Keyboard execution requires starting with
 `--enable-actions`, a valid Minecraft-focused window, and typing `YES` for
 each execution. F8 and Ctrl+C remain available as emergency stops.
 
+A planning schema is an explicit model, not a discovered game mechanic. For
+example, a deliberately simple one-block movement model can be registered with:
+
+```text
+action STEP_EAST (MINECRAFT_PLAYER PLAYER_AT MC_POS_XP0_YP64_ZP0) => (MINECRAFT_PLAYER PLAYER_AT MC_POS_XP1_YP64_ZP0) DELETE (MINECRAFT_PLAYER PLAYER_AT MC_POS_XP0_YP64_ZP0)
+bind STEP_EAST d 0.15
+goal (MINECRAFT_PLAYER PLAYER_AT MC_POS_XP1_YP64_ZP0)
+```
+
+That example only demonstrates the planner interface. It does not check for
+walls, hazards, movement speed, or whether the player is facing the intended
+direction. Do not enable its keyboard binding as a general navigation policy.
+
 Planning uses only the latest sample's context, so old player positions do not
 remain current facts when a new sample arrives. Observations carry explicit
 source IDs and `EvidenceOrigin.OBSERVATION`; they are not promoted to timeless
