@@ -241,6 +241,28 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
             "EXPECTED_EFFECTS_NOT_OBSERVED",
         )
 
+    def test_failed_navigation_input_still_requires_reobservation(self):
+        from types import SimpleNamespace
+        class FailingRuntime:
+            keyboard = SimpleNamespace(enabled=True)
+            def execute_action(self, *args, **kwargs):
+                raise RuntimeError("simulated input failure")
+        profile = MinecraftNavigationProfile(
+            frozenset({"minecraft:air"}),
+            frozenset({"minecraft:stone"}),
+            frozenset({"minecraft:lava"}),
+            frozenset({"minecraft:water"}),
+        )
+        session = MinecraftReasoningSession(
+            runtime=FailingRuntime(), navigation_profile=profile
+        )
+        session.observe(self._navigation_fixture())
+        proposal = session.propose_navigation_step((2, 64, 0))
+        with self.assertRaisesRegex(RuntimeError, "simulated input failure"):
+            session.execute_navigation_step(proposal, reason="Test approval")
+        with self.assertRaisesRegex(RuntimeError, "waiting for a fresh Minecraft telemetry sample"):
+            session.propose_navigation_step((2, 64, 0))
+
     def test_navigation_step_refuses_stale_or_missing_orientation(self):
         class FakeRuntime:
             def __init__(self):
