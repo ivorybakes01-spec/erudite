@@ -138,10 +138,10 @@ class MinecraftLocalNavigationTests(unittest.TestCase):
 
 
     def test_camera_relative_keys_cover_cardinal_and_diagonal_yaws(self):
-        self.assertEqual(keys_for_world_step(0, (0, 64, 0), (1, 64, 0)), ("d",))
+        self.assertEqual(keys_for_world_step(0, (0, 64, 0), (1, 64, 0)), ("a",))
         self.assertEqual(keys_for_world_step(0, (0, 64, 0), (0, 64, 1)), ("w",))
         self.assertEqual(keys_for_world_step(90, (0, 64, 0), (1, 64, 0)), ("s",))
-        self.assertEqual(keys_for_world_step(45, (0, 64, 0), (1, 64, 0)), ("s", "d"))
+        self.assertEqual(keys_for_world_step(45, (0, 64, 0), (1, 64, 0)), ("s", "a"))
 
     def test_camera_relative_keys_reject_missing_yaw_and_non_cardinal_steps(self):
         with self.assertRaisesRegex(ValueError, "finite numeric"):
