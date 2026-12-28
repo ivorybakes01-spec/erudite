@@ -255,6 +255,147 @@ class CBitQuestionReasoningTests(unittest.TestCase):
         self.assertEqual(result.status, "UNKNOWN")
         self.assertEqual(result.matches, ())
 
+    def _add_manual_derivation(self, conclusion_text: str, rule: str, *premise_texts: str):
+        conclusion = self.interface.observe(
+            parse_cbit_tuple(conclusion_text)
+        ).cbit.proposition
+        premises = tuple(
+            self.interface.observe(parse_cbit_tuple(text)).cbit.proposition.id
+            for text in premise_texts
+        )
+        return self.interface.workspace.reasoner.core.create_derivation(
+            conclusion.id, rule, premises
+        )
+
+    def test_unrelated_manual_derivation_survives_hypothetical_assumption(self) -> None:
+        self.support("(CAT CAN MEOW)")
+        derivation = self._add_manual_derivation(
+            "(CAT IS_A FELINE)", "manual feline conclusion", "(CAT CAN MEOW)"
+        )
+        result = answer_cbit_question(
+            self.interface,
+            self.question(
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (CAT IS_A FELINE)]"
+            ),
+        )
+        self.assertEqual(result.status, "ANSWERED")
+        self.assertEqual(result.matches[0].assessment, PropositionAssessment.INFERRED)
+        self.assertEqual(
+            result.branch.workspace.reasoner.core.derivations_for(
+                result.matches[0].proposition.id
+            ),
+            (derivation,),
+        )
+
+    def test_derivation_depending_on_overridden_evidence_is_removed(self) -> None:
+        self.support("(DOG CAN BARK)")
+        self._add_manual_derivation(
+            "(DOG IS_NOISY)", "depends on barking", "(DOG CAN BARK)"
+        )
+        result = answer_cbit_question(
+            self.interface,
+            self.question(
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (DOG IS_NOISY)]"
+            ),
+        )
+        self.assertEqual(result.status, "UNKNOWN")
+        self.assertEqual(result.matches[0].assessment, PropositionAssessment.UNKNOWN)
+        self.assertEqual(
+            result.branch.workspace.reasoner.core.derivations_for(
+                result.matches[0].proposition.id
+            ),
+            (),
+        )
+
+    def test_transitive_derivation_chain_is_removed_when_sole_root_is_overridden(self) -> None:
+        self.support("(DOG CAN BARK)")
+        self._add_manual_derivation(
+            "(DOG IS_NOISY)", "first consequence", "(DOG CAN BARK)"
+        )
+        self._add_manual_derivation(
+            "(ROOM IS_NOISY)", "downstream consequence", "(DOG IS_NOISY)"
+        )
+        result = answer_cbit_question(
+            self.interface,
+            self.question(
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (ROOM IS_NOISY)]"
+            ),
+        )
+        self.assertEqual(result.status, "UNKNOWN")
+        room = result.branch.observe(parse_cbit_tuple("(ROOM IS_NOISY)")).cbit
+        self.assertEqual(
+            result.branch.workspace.reasoner.core.derivations_for(room.id),
+            (),
+        )
+
+    def test_alternate_independent_derivation_preserves_conclusion_and_downstream_proof(self) -> None:
+        self.support("(DOG CAN BARK)")
+        self.support("(DOG HAS_LOUD_VOICE)")
+        self._add_manual_derivation(
+            "(DOG IS_NOISY)", "bark proof", "(DOG CAN BARK)"
+        )
+        independent = self._add_manual_derivation(
+            "(DOG IS_NOISY)", "voice proof", "(DOG HAS_LOUD_VOICE)"
+        )
+        downstream = self._add_manual_derivation(
+            "(ROOM IS_NOISY)", "room consequence", "(DOG IS_NOISY)"
+        )
+        result = answer_cbit_question(
+            self.interface,
+            self.question(
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (ROOM IS_NOISY)]"
+            ),
+        )
+        self.assertEqual(result.status, "ANSWERED")
+        room = result.matches[0].proposition
+        self.assertEqual(
+            result.branch.workspace.reasoner.core.derivations_for(
+                result.branch.observe(parse_cbit_tuple("(DOG IS_NOISY)")).cbit.id
+            ),
+            (independent,),
+        )
+        self.assertEqual(
+            result.branch.workspace.reasoner.core.derivations_for(room.id),
+            (downstream,),
+        )
+
+    def test_direct_evidence_on_conclusion_survives_but_dependent_derivation_is_removed(self) -> None:
+        self.support("(DOG CAN BARK)")
+        conclusion, _ = self.support("(DOG IS_NOISY)")
+        dependent = self._add_manual_derivation(
+            "(DOG IS_NOISY)", "bark proof", "(DOG CAN BARK)"
+        )
+        result = answer_cbit_question(
+            self.interface,
+            self.question(
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (DOG IS_NOISY)]"
+            ),
+        )
+        self.assertEqual(result.status, "ANSWERED")
+        self.assertEqual(result.matches[0].assessment, PropositionAssessment.SUPPORTED)
+        self.assertEqual(
+            result.branch.workspace.reasoner.core.derivations_for(conclusion.id),
+            (),
+        )
+        self.assertIsNotNone(dependent)
+
+    def test_independent_derivation_of_overridden_polarity_remains_conflicting(self) -> None:
+        self.support("(DOG MAKES SOUND)")
+        self._add_manual_derivation(
+            "(DOG CAN BARK)", "independent bark proof", "(DOG MAKES SOUND)"
+        )
+        result = answer_cbit_question(
+            self.interface,
+            self.question(
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (DOG CAN BARK)]"
+            ),
+        )
+        self.assertEqual(result.status, "CONFLICTING")
+        self.assertEqual(
+            {record.proposition.polarity for record in result.matches},
+            {Polarity.POSITIVE, Polarity.NEGATIVE},
+        )
+
     def test_inference_budget_exhaustion_is_disclosed_not_false(self) -> None:
         x, y = Variable("x"), Variable("y")
         self.interface.register_rule(

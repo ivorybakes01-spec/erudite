@@ -322,7 +322,143 @@ def _suppress_opposing_evidence(
         isinstance(item, dict) for item in derivations
     ):
         raise TypeError("core snapshot derivations must be a list of objects")
-    core["derivations"] = []
+
+    # Recompute grounded support from active direct evidence plus derivations
+    # whose every premise is itself grounded. This is a least fixed point:
+    # unsupported cycles cannot bootstrap themselves into support, while an
+    # alternate independent proof keeps a conclusion grounded.
+    lifecycle = core.get("evidence_lifecycle")
+    if not isinstance(lifecycle, list) or not all(
+        isinstance(item, dict) for item in lifecycle
+    ):
+        raise TypeError("core snapshot evidence_lifecycle must be a list of objects")
+    inactive_evidence_ids = {
+        str(item["evidence_id"])
+        for item in lifecycle
+        if isinstance(item.get("evidence_id"), str)
+    }
+    grounded_proposition_ids = {
+        str(item["proposition_id"])
+        for item in evidence
+        if item.get("stance") == EvidenceStance.SUPPORTS.value
+        and isinstance(item.get("proposition_id"), str)
+        and isinstance(item.get("id"), str)
+        and item["id"] not in inactive_evidence_ids
+    }
+
+    normalized_derivations: list[tuple[dict[str, object], tuple[str, ...], str]] = []
+    for item in derivations:
+        conclusion_id = item.get("conclusion")
+        premises = item.get("premises")
+        derivation_id = item.get("id")
+        if (
+            not isinstance(conclusion_id, str)
+            or not isinstance(derivation_id, str)
+            or not isinstance(premises, list)
+            or not all(isinstance(value, str) for value in premises)
+        ):
+            raise TypeError("snapshot derivations need string IDs and premise lists")
+        normalized_derivations.append(
+            (item, tuple(premises), conclusion_id)
+        )
+
+    changed = True
+    while changed:
+        changed = False
+        for _, premises, conclusion_id in normalized_derivations:
+            if (
+                conclusion_id not in grounded_proposition_ids
+                and all(premise_id in grounded_proposition_ids for premise_id in premises)
+            ):
+                grounded_proposition_ids.add(conclusion_id)
+                changed = True
+
+    retained_derivations = [
+        item
+        for item, premises, _ in normalized_derivations
+        if all(premise_id in grounded_proposition_ids for premise_id in premises)
+    ]
+    removed_derivation_ids = {
+        str(item["id"])
+        for item, premises, _ in normalized_derivations
+        if not all(premise_id in grounded_proposition_ids for premise_id in premises)
+    }
+    core["derivations"] = retained_derivations
+
+    derived_quantity_states = core.get("derived_quantity_states")
+    if not isinstance(derived_quantity_states, list) or not all(
+        isinstance(item, dict) for item in derived_quantity_states
+    ):
+        raise TypeError("core snapshot derived_quantity_states must be a list of objects")
+    removed_derived_state_ids = {
+        str(item["id"])
+        for item in derived_quantity_states
+        if isinstance(item.get("id"), str)
+        and (
+            item.get("derivation_id") in removed_derivation_ids
+            or any(
+                item.get(key) in removed_evidence_ids
+                for key in (
+                    "starting_evidence_id",
+                    "occurrence_evidence_id",
+                    "success_evidence_id",
+                    "amount_evidence_id",
+                )
+            )
+        )
+    }
+    core["derived_quantity_states"] = [
+        item for item in derived_quantity_states
+        if item.get("id") not in removed_derived_state_ids
+    ]
+
+    quantity_states = core.get("quantity_states")
+    if not isinstance(quantity_states, list) or not all(
+        isinstance(item, dict) for item in quantity_states
+    ):
+        raise TypeError("core snapshot quantity_states must be a list of objects")
+    core["quantity_states"] = [
+        item for item in quantity_states
+        if item.get("evidence_id") not in removed_evidence_ids
+    ]
+
+    quantity_change_observations = core.get("quantity_change_observations")
+    if not isinstance(quantity_change_observations, list) or not all(
+        isinstance(item, dict) for item in quantity_change_observations
+    ):
+        raise TypeError(
+            "core snapshot quantity_change_observations must be a list of objects"
+        )
+    core["quantity_change_observations"] = [
+        item for item in quantity_change_observations
+        if not any(
+            item.get(key) in removed_evidence_ids
+            for key in (
+                "before_evidence_id",
+                "after_evidence_id",
+                "occurrence_evidence_id",
+            )
+        )
+    ]
+
+    quantity_transitions = core.get("quantity_transitions")
+    if not isinstance(quantity_transitions, list) or not all(
+        isinstance(item, dict) for item in quantity_transitions
+    ):
+        raise TypeError("core snapshot quantity_transitions must be a list of objects")
+    core["quantity_transitions"] = [
+        item for item in quantity_transitions
+        if item.get("starting_derived_state_id") not in removed_derived_state_ids
+        and not any(
+            item.get(key) in removed_evidence_ids
+            for key in (
+                "starting_evidence_id",
+                "occurrence_evidence_id",
+                "success_evidence_id",
+                "amount_evidence_id",
+            )
+        )
+    ]
     return snapshot
 
 

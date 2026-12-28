@@ -192,3 +192,10 @@ The CBit question system already has a real, inspectable mechanism: strict CBit 
 The next step is not to invent another question pipeline. It is to strengthen and test the boundaries of this one—especially branch isolation, proof provenance, open-query semantics, and which reasoning engines are intentionally part of a CBit question.
 
 No English realization behavior is specified by this note.
+
+
+## Hypothetical question derivation invalidation (latest implementation)
+
+The isolated QUESTION path suppresses evidence for the polarity opposed by each temporary assumption. It now preserves derivations selectively rather than clearing the entire derivation registry. The cloned core computes grounded propositions from remaining active direct SUPPORTS evidence, then repeatedly adds conclusions whose complete premise sets are grounded. Derivations with unsupported premises are removed; alternate independent derivations and downstream proofs remain when their support is grounded. Unsupported derivation cycles do not establish themselves because the closure starts only from direct active support (or explicit zero-premise derivations).
+
+The registered triple-rule engine subsequently performs its existing owner-scoped rebuild. Evidence-linked quantity and spatial records are cleaned in the hypothetical snapshot when their evidence/derivation dependencies are removed. The original workspace remains unchanged. The implementation is covered by the expanded direct CBit question test module; local verification is still required after pulling the commit.
