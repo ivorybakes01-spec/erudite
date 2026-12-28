@@ -155,6 +155,16 @@ def evaluate_scenario(
         right, right_note = _metric(second_outcome, priority)
 
         if left is None and right is None:
+            if left_note.startswith("UNCERTAIN") or right_note.startswith("UNCERTAIN"):
+                trace.append(PriorityStep(
+                    priority, "UNCERTAIN", None, None,
+                    f"Cannot compare {priority}: "
+                    f"{first['id']}={left_note}; {second['id']}={right_note}.",
+                ))
+                return _result(
+                    scenario, "UNDECIDED", None, priority_order, trace,
+                    first, second, first_outcome, second_outcome,
+                )
             trace.append(PriorityStep(
                 priority, "NOT_COMPARABLE", None, None,
                 f"Neither outcome supplies a comparable {priority} value; skipped.",
@@ -202,9 +212,13 @@ def evaluate_scenario(
                 scenario, "DECIDED", second["id"], priority_order, trace,
                 first, second, first_outcome, second_outcome,
             )
+        qualifier = ""
+        if left_note.startswith("CONDITIONAL") or right_note.startswith("CONDITIONAL"):
+            qualifier = f" Values are conditional: {left_note}; {right_note}."
         trace.append(PriorityStep(
             priority, "TIED", left, right,
-            f"Both outcomes have equal {priority} ({left}); continue to next priority.",
+            f"Both outcomes have equal {priority} ({left}); continue to next priority."
+            + qualifier,
         ))
 
     status = "TIE" if compared_any else "UNDECIDED"
