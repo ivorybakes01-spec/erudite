@@ -440,6 +440,11 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
             self.assertEqual(result.status, "COMPLETED_INPUT")
             self.assertEqual(result.expected_effects, ("PLAYER_ATTEMPTED_MOVE_FORWARD",))
             self.assertEqual(fake_controller.press_calls, ["w"])
+            stored = runtime.store._db.execute(
+                "SELECT expected_effects_json FROM actions WHERE action_id=?",
+                (result.action_id,),
+            ).fetchone()
+            self.assertEqual(json.loads(stored[0]), ["PLAYER_ATTEMPTED_MOVE_FORWARD"])
         finally:
             if runtime is not None:
                 runtime.close()
