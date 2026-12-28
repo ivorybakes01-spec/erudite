@@ -276,6 +276,36 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
             else:
                 sys.modules["pynput"] = previous
 
+    def test_runtime_records_action_input_without_claiming_world_success(self) -> None:
+        module, _ = self._fake_pynput()
+        previous = sys.modules.get("pynput")
+        sys.modules["pynput"] = module
+        runtime = None
+        try:
+            controller = MinecraftKeyboardController(enabled=True)
+            runtime = MinecraftAgentRuntime(database=":memory:", keyboard=controller)
+            status = runtime.execute_action(
+                "test-walk",
+                ("w",),
+                0.02,
+                reason="Move forward for a short observation step.",
+            )
+            self.assertEqual(status, "COMPLETED_INPUT")
+            row = runtime.store._db.execute(
+                "SELECT status, reason FROM actions WHERE action_id='test-walk'"
+            ).fetchone()
+            self.assertEqual(tuple(row), (
+                "COMPLETED_INPUT",
+                "Move forward for a short observation step.",
+            ))
+        finally:
+            if runtime is not None:
+                runtime.close()
+            if previous is None:
+                sys.modules.pop("pynput", None)
+            else:
+                sys.modules["pynput"] = previous
+
     def test_controller_rejects_unsafe_or_unbounded_keypresses(self) -> None:
         module, _ = self._fake_pynput()
         previous = sys.modules.get("pynput")
