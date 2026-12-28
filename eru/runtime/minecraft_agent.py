@@ -11,6 +11,7 @@ import gzip
 import json
 import math
 import sqlite3
+import subprocess
 import threading
 import time
 from dataclasses import dataclass
@@ -371,6 +372,25 @@ class MinecraftKeyboardController:
         if self._keyboard is not None and key == self._keyboard.Key.f8:
             self.emergency_stop("F8 emergency stop")
 
+    @staticmethod
+    def _assert_minecraft_focused() -> None:
+        try:
+            result = subprocess.run(
+                ["xdotool", "getwindowfocus", "getwindowname"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+                check=False,
+            )
+        except (FileNotFoundError, subprocess.TimeoutExpired) as error:
+            raise RuntimeError(
+                "Keyboard control requires xdotool and an X11 Minecraft window; refusing to send global keys."
+            ) from error
+        if result.returncode != 0 or "minecraft" not in result.stdout.casefold():
+            raise RuntimeError(
+                "Minecraft is not the focused window; refusing to send keyboard input."
+            )
+
     def execute(self, action_id: str, keys: tuple[str, ...], hold_seconds: float) -> None:
         if not self.enabled:
             raise RuntimeError("action execution is disabled; restart with --enable-actions")
@@ -384,6 +404,7 @@ class MinecraftKeyboardController:
         if duration <= 0 or duration > MAX_ACTION_SECONDS:
             raise ValueError(f"hold_seconds must be greater than 0 and at most {MAX_ACTION_SECONDS}")
         assert self._keyboard is not None
+        self._assert_minecraft_focused()
         resolved = [self._resolve_key(key) for key in keys]
         with self._lock:
             if self._active_action_id is not None:
@@ -401,10 +422,19 @@ class MinecraftKeyboardController:
                 raise
         try:
             deadline = time.monotonic() + duration
+            next_focus_check = time.monotonic() + 0.1
             while not self.stopped.is_set():
-                remaining = deadline - time.monotonic()
+                now = time.monotonic()
+                remaining = deadline - now
                 if remaining <= 0:
                     break
+                if now >= next_focus_check:
+                    try:
+                        self._assert_minecraft_focused()
+                    except RuntimeError:
+                        self.emergency_stop("Minecraft lost focus")
+                        break
+                    next_focus_check = now + 0.1
                 self.stopped.wait(min(remaining, 0.02))
         finally:
             with self._lock:
