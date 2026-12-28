@@ -232,11 +232,21 @@ class MinecraftReasoningSession:
             )
 
         if self.domain_package is not None and self.domain_package.rules:
-            # Domain rules operate only on explicitly supported observations;
-            # the rule engine preserves the sample context on every derivation.
-            TripleRuleEngine(self.reasoner).run(
-                self.domain_package.rules, max_inferences=5_000
-            )
+            # Pin every premise/conclusion to this sample. Apply incrementally
+            # so older sample derivations remain inspectable and are not rebuilt.
+            engine = TripleRuleEngine(self.reasoner)
+            scoped_rules = self.domain_package.rules_for_context(context)
+            remaining = 5_000
+            for _ in range(min(32, len(scoped_rules) + 1)):
+                made_progress = False
+                for rule in scoped_rules:
+                    if remaining <= 0:
+                        break
+                    inferred = engine.apply(rule, max_new=remaining)
+                    remaining -= len(inferred)
+                    made_progress = made_progress or bool(inferred)
+                if remaining <= 0 or not made_progress:
+                    break
 
         observation = MinecraftObservation(
             snapshot_id=f"minecraft-sample-{self._sequence}",
