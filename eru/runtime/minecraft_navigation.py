@@ -6,6 +6,7 @@ This is a route preview, not a movement controller or a complete physics model.
 from __future__ import annotations
 
 import json
+from math import floor
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -95,9 +96,7 @@ def find_local_route(
     if type(max_expanded_cells) is not int or max_expanded_cells < 1:
         raise ValueError("max_expanded_cells must be a positive integer")
 
-    start = tuple(int(value) for value in (
-        __import__("math").floor(v) for v in snapshot.player_position
-    ))
+    start = tuple(floor(v) for v in snapshot.player_position)
     target = destination
     if target[1] != start[1]:
         return _route("UNSUPPORTED_VERTICAL_ROUTE", start, target, (), 0, snapshot,
@@ -119,7 +118,7 @@ def find_local_route(
 
     occupied: set[tuple[int, int, int]] = set()
     for entity in snapshot.entities:
-        ex, ey, ez = (int(__import__("math").floor(float(v))) for v in entity["pos"])
+        ex, ey, ez = (int(floor(float(v))) for v in entity["pos"])
         occupied.add((ex, ey, ez))
 
     def cell_state(cell: tuple[int, int, int]) -> tuple[bool, str]:
