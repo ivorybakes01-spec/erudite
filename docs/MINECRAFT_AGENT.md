@@ -147,6 +147,7 @@ console exposes:
 - `execute` — separately approve and execute only the first step.
 - `assess` — compare the expected effects with the next telemetry sample.
 - `step X Y Z [seconds]` — propose one route hop, translate it through the current camera yaw, and execute only after a separate `YES` confirmation.
+- `force DIRECTION [seconds]` — send one short, explicitly approved movement input (`forward`, `backward`, `left`, `right`, or `jump`) without route or terrain verification. It is labelled `UNVERIFIED_MOVEMENT`, capped at 0.25 seconds, and requires a fresh telemetry sample before another force move.
 - `quit` — stop the bridge and release held keys.
 
 The console is read-only by default. Keyboard execution requires starting with
@@ -223,6 +224,24 @@ available, and keyboard control remains disabled unless `--enable-actions`
 was explicitly supplied. Camera-relative key selection is a movement estimate;
 it does not model acceleration, collisions, knockback, server latency, or
 terrain changes between sampling and input.
+
+## Explicit force movement override
+
+The `force DIRECTION [seconds]` console command is separate from route-based
+navigation. It sends one camera-relative key (`W`, `S`, `A`, `D`, or
+`SPACE`) without requiring a verified route, sampled clearance, or a known
+destination. The command requires `--enable-actions`, an explicit `YES`
+confirmation, a fresh observation, and a duration greater than zero and no
+more than 0.25 seconds. Only one force input may be sent per telemetry sample.
+The next sample is recorded for inspection, but the adapter does not claim that
+movement occurred: assessment reports
+`NEW_OBSERVATION_RECEIVED_NO_MOVEMENT_GUARANTEE`. The normal keyboard focus
+check, allowlist, held-key release, F8 stop, and Ctrl+C stop remain in force.
+
+Force movement deliberately bypasses route, block, hazard, and clearance
+checks. Use it only in a controlled local test area; it can move into a void,
+wall, fluid, hostile area, or other unsafe location. It is not a substitute for
+correct block sampling or observation-grounded navigation.
 
 The adapter maps Fabric's `food` and `xpLevel` player fields to Eru's
 hunger and experience predicates (while accepting the older snake_case aliases
