@@ -396,6 +396,64 @@ class CBitQuestionReasoningTests(unittest.TestCase):
             {Polarity.POSITIVE, Polarity.NEGATIVE},
         )
 
+    def test_challenged_premise_does_not_ground_a_manual_derivation(self) -> None:
+        premise, _ = self.support("(CAT CAN MEOW)")
+        self.interface.add_evidence(
+            premise.id, EvidenceStance.CHALLENGES, "test:counterevidence", 0.9
+        )
+        self._add_manual_derivation(
+            "(CAT IS_A FELINE)", "challenged premise", "(CAT CAN MEOW)"
+        )
+        result = answer_cbit_question(
+            self.interface,
+            self.question(
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (CAT IS_A FELINE)]"
+            ),
+        )
+        self.assertEqual(
+            self.interface.inspect(premise.id).assessment,
+            PropositionAssessment.CHALLENGED,
+        )
+        self.assertEqual(result.status, "UNKNOWN")
+        self.assertEqual(
+            result.branch.workspace.reasoner.core.derivations_for(
+                result.branch.observe(
+                    parse_cbit_tuple("(CAT IS_A FELINE)")
+                ).cbit.id
+            ),
+            (),
+        )
+
+    def test_unsupported_derivation_cycle_cannot_bootstrap_after_root_is_removed(self) -> None:
+        self.support("(DOG CAN BARK)")
+        self._add_manual_derivation(
+            "(DOG IS_NOISY)", "cycle forward", "(DOG CAN BARK)"
+        )
+        self._add_manual_derivation(
+            "(DOG CAN BARK)", "cycle backward", "(DOG IS_NOISY)"
+        )
+        result = answer_cbit_question(
+            self.interface,
+            self.question(
+                "QUESTION[ASSUME FALSE (DOG CAN BARK), ASK (DOG IS_NOISY)]"
+            ),
+        )
+        self.assertEqual(result.status, "UNKNOWN")
+        noisy = result.branch.observe(
+            parse_cbit_tuple("(DOG IS_NOISY)")
+        ).cbit
+        barking = result.branch.observe(
+            parse_cbit_tuple("(DOG CAN BARK)")
+        ).cbit
+        self.assertEqual(
+            result.branch.workspace.reasoner.core.derivations_for(noisy.id),
+            (),
+        )
+        self.assertEqual(
+            result.branch.workspace.reasoner.core.derivations_for(barking.id),
+            (),
+        )
+
     def test_inference_budget_exhaustion_is_disclosed_not_false(self) -> None:
         x, y = Variable("x"), Variable("y")
         self.interface.register_rule(

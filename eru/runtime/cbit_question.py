@@ -11,6 +11,8 @@ from eru.knowledge.core.semantic_core import (
     EvidenceStance,
     Polarity,
     PropositionAssessment,
+    PropositionId,
+    SemanticCore,
 )
 from eru.runtime.cbit_conversation import (
     CBitQueryPattern,
@@ -337,13 +339,12 @@ def _suppress_opposing_evidence(
         for item in lifecycle
         if isinstance(item.get("evidence_id"), str)
     }
+    restored_core = SemanticCore.from_dict(core)
     grounded_proposition_ids = {
-        str(item["proposition_id"])
-        for item in evidence
-        if item.get("stance") == EvidenceStance.SUPPORTS.value
-        and isinstance(item.get("proposition_id"), str)
-        and isinstance(item.get("id"), str)
-        and item["id"] not in inactive_evidence_ids
+        str(proposition.id)
+        for proposition in restored_core.propositions()
+        if restored_core.assessment_for(proposition.id)
+        is PropositionAssessment.SUPPORTED
     }
 
     normalized_derivations: list[tuple[dict[str, object], tuple[str, ...], str]] = []

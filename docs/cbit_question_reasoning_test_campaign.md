@@ -34,7 +34,7 @@ A pattern query that returns multiple non-conflicting matches remains a result-s
 
 ## Added direct tests
 
-`tests/runtime/test_cbit_question.py` adds 21 tests:
+`tests/runtime/test_cbit_question.py` adds 23 tests:
 - one-ASK grammar and assumption ordering;
 - unsupported query remains UNKNOWN;
 - original interface snapshot remains unchanged after hypothetical inference;
@@ -55,7 +55,9 @@ A pattern query that returns multiple non-conflicting matches remains a result-s
 - unsupported transitive derivation chains are removed;
 - alternate independent derivations preserve conclusions and downstream proofs;
 - direct evidence on a conclusion preserves the conclusion while its dependent derivation is removed;
-- an independently derived opposing polarity remains and correctly produces CONFLICTING.
+- an independently derived opposing polarity remains and correctly produces CONFLICTING;
+- challenged premises do not ground manual derivations;
+- unsupported derivation cycles cannot bootstrap after their only root is removed.
 
 ## Explicitly not changed
 
