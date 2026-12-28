@@ -837,42 +837,52 @@ class MinecraftSnapshotPoller:
         self._error_active = False
 
     def fetch_payload(self) -> dict[str, Any]:
-        """Fetch and decode one complete raw JSON response."""
-        chunks: list[bytes] = []
-        total = 0
+        """Fetch one complete JSON object without waiting for socket EOF."""
+        received = bytearray()
+        decoder = json.JSONDecoder()
         with socket.create_connection(
             (self.host, self.port), timeout=self.timeout_seconds
         ) as connection:
             connection.settimeout(self.timeout_seconds)
             request = (
-                f"GET / HTTP/1.0\r\nHost: {self.host}\r\n"
-                "Connection: close\r\n\r\n"
+                f"GET / HTTP/1.0\\r\\nHost: {self.host}\\r\\n"
+                "Connection: close\\r\\n\\r\\n"
             ).encode("ascii")
             connection.sendall(request)
             while True:
                 chunk = connection.recv(65536)
                 if not chunk:
                     break
-                total += len(chunk)
-                if total > MAX_BODY_BYTES:
+                received.extend(chunk)
+                if len(received) > MAX_BODY_BYTES:
                     raise ValueError("Minecraft snapshot response exceeds 2 MiB")
-                chunks.append(chunk)
-        if not chunks:
+
+                body = bytes(received)
+                if body.startswith(b"HTTP/"):
+                    separator = body.find(b"\\r\\n\\r\\n")
+                    if separator < 0:
+                        continue
+                    status_line = body.split(b"\\r\\n", 1)[0]
+                    if b" 200 " not in status_line:
+                        raise ValueError(
+                            f"Minecraft snapshot server returned {status_line!r}"
+                        )
+                    body = body[separator + 4:]
+                try:
+                    text = body.decode("utf-8")
+                except UnicodeDecodeError:
+                    continue
+                try:
+                    payload, _ = decoder.raw_decode(text.lstrip())
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(payload, dict):
+                    raise ValueError("Minecraft snapshot response must be a JSON object")
+                return payload
+
+        if not received:
             raise ValueError("Minecraft snapshot server returned an empty response")
-        body = b"".join(chunks)
-        # Support both the mod's raw JSON body and a conventional HTTP response.
-        if body.startswith(b"HTTP/"):
-            separator = body.find(b"\r\n\r\n")
-            if separator < 0:
-                raise ValueError("Minecraft server returned malformed HTTP headers")
-            status_line = body.split(b"\r\n", 1)[0]
-            if b" 200 " not in status_line:
-                raise ValueError(f"Minecraft snapshot server returned {status_line!r}")
-            body = body[separator + 4:]
-        payload = json.loads(body.decode("utf-8"))
-        if not isinstance(payload, dict):
-            raise ValueError("Minecraft snapshot response must be a JSON object")
-        return payload
+        raise ValueError("Minecraft snapshot server closed before a complete JSON object arrived")
 
     def poll_once(self) -> bool:
         """Ingest one new timestamped snapshot; return False for a duplicate."""
