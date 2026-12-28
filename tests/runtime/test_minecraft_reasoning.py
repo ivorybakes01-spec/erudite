@@ -339,6 +339,72 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no Minecraft navigation profile"):
             session.navigate((1, 64, 0))
 
+    def test_force_move_is_explicit_bounded_unverified_and_requires_new_sample(self):
+        from types import SimpleNamespace
+
+        class FakeRuntime:
+            def __init__(self):
+                self.keyboard = SimpleNamespace(enabled=True)
+                self.calls = []
+            def execute_action(self, action_id, keys, hold_seconds, *, reason, expected_effects):
+                self.calls.append((action_id, keys, hold_seconds, reason, expected_effects))
+                return "COMPLETED_INPUT"
+
+        runtime = FakeRuntime()
+        session = MinecraftReasoningSession(runtime=runtime)
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        proposal = session.propose_force_move("forward", hold_seconds=0.2)
+        self.assertEqual(proposal.keys, ("w",))
+        self.assertEqual(proposal.hold_seconds, 0.2)
+        result = session.execute_force_move(
+            proposal, reason="Explicit test approval"
+        )
+        self.assertEqual(result.action_name, "FORCE_MOVE")
+        self.assertEqual(result.status, "COMPLETED_INPUT")
+        self.assertEqual(runtime.calls[0][1], ("w",))
+        self.assertEqual(runtime.calls[0][4], ())
+        self.assertIn("UNVERIFIED_MOVEMENT", runtime.calls[0][3])
+        with self.assertRaisesRegex(RuntimeError, "fresh Minecraft telemetry"):
+            session.propose_force_move("left")
+
+        session.observe(MinecraftRawSnapshot.parse(payload(time=2000)))
+        assessment = session.assess_last_execution()
+        self.assertEqual(
+            assessment.status, "NEW_OBSERVATION_RECEIVED_NO_MOVEMENT_GUARANTEE"
+        )
+
+    def test_force_move_rejects_unsafe_directions_durations_and_disabled_keyboard(self):
+        session = MinecraftReasoningSession()
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        with self.assertRaisesRegex(ValueError, "direction must be"):
+            session.propose_force_move("diagonal")
+        with self.assertRaisesRegex(ValueError, "at most 0.25"):
+            session.propose_force_move("forward", hold_seconds=0.3)
+
+        class DisabledRuntime:
+            keyboard = type("Keyboard", (), {"enabled": False})()
+            def execute_action(self, *args, **kwargs):
+                raise AssertionError("disabled keyboard must not receive input")
+
+        disabled = MinecraftReasoningSession(runtime=DisabledRuntime())
+        disabled.observe(MinecraftRawSnapshot.parse(payload()))
+        proposal = disabled.propose_force_move("jump")
+        with self.assertRaisesRegex(RuntimeError, "force move is disabled"):
+            disabled.execute_force_move(proposal, reason="Test approval")
+
+    def test_force_move_rejects_proposal_after_new_observation(self):
+        class FakeRuntime:
+            keyboard = type("Keyboard", (), {"enabled": True})()
+            def execute_action(self, *args, **kwargs):
+                raise AssertionError("stale proposal must be rejected before input")
+
+        session = MinecraftReasoningSession(runtime=FakeRuntime())
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        proposal = session.propose_force_move("right")
+        session.observe(MinecraftRawSnapshot.parse(payload(time=2000)))
+        with self.assertRaisesRegex(ValueError, "stale observation"):
+            session.execute_force_move(proposal, reason="Test approval")
+
     def test_goal_planner_uses_current_observation_and_explains_plan(self) -> None:
         start = PlanningPattern(
             "PLAYER_AT",
