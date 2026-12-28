@@ -306,6 +306,24 @@ def _suppress_opposing_evidence(
         if item.get("proposition_id") not in proposition_ids
     ]
 
+    provenance_relations = core.get("provenance_relations")
+    if not isinstance(provenance_relations, list) or not all(
+        isinstance(item, dict) for item in provenance_relations
+    ):
+        raise TypeError("core snapshot provenance_relations must be a list of objects")
+    core["provenance_relations"] = [
+        item
+        for item in provenance_relations
+        if not (
+            item.get("subject_type") == "EVIDENCE"
+            and item.get("subject_id") in removed_evidence_ids
+        )
+        and not (
+            item.get("object_type") == "EVIDENCE"
+            and item.get("object_id") in removed_evidence_ids
+        )
+    ]
+
     for key in ("quantity_measurements", "spatial_positions", "spatial_regions"):
         records = core.get(key)
         if not isinstance(records, list) or not all(
