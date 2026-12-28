@@ -801,8 +801,8 @@ class MinecraftSnapshotPoller:
     """Poll a loopback Minecraft JSON socket and feed fresh snapshots to Eru.
 
     The current Fabric mod exposes a raw JSON response (without HTTP headers)
-    after a GET request. This client intentionally reads the connection to EOF
-    rather than using urllib/http.client, which reject that HTTP/0.9-style body.
+    after a GET request. This client reads until one complete JSON object is
+    available, so it also works if the mod keeps the socket open for streaming.
     """
 
     def __init__(
