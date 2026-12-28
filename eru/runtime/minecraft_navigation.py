@@ -41,7 +41,11 @@ class MinecraftNavigationProfile:
             payload = json.loads(source.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
             raise NavigationProfileError(f"cannot load navigation profile: {error}") from error
-        if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+        if (
+            not isinstance(payload, dict)
+            or type(payload.get("schema_version")) is not int
+            or payload.get("schema_version") != 1
+        ):
             raise NavigationProfileError("unsupported navigation profile schema")
         allowed = {"schema_version", "passable_blocks", "support_blocks", "hazard_blocks", "fluid_blocks"}
         if set(payload) - allowed:
