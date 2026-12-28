@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import queue
 import signal
 import sqlite3
 import sys
@@ -346,13 +345,19 @@ class MinecraftKeyboardController:
                         break
                     self._controller.press(key)
                     self._held.add(key)
-                deadline = time.monotonic() + duration
-                while not self.stopped.is_set():
-                    remaining = deadline - time.monotonic()
-                    if remaining <= 0:
-                        break
-                    self.stopped.wait(min(remaining, 0.02))
-            finally:
+            except Exception:
+                self._release_all_locked()
+                self._active_action_id = None
+                raise
+        try:
+            deadline = time.monotonic() + duration
+            while not self.stopped.is_set():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                self.stopped.wait(min(remaining, 0.02))
+        finally:
+            with self._lock:
                 self._release_all_locked()
                 self._active_action_id = None
 
@@ -402,14 +407,16 @@ class MinecraftAgentRuntime:
         self.tracker = MinecraftEventTracker()
         self.on_snapshot = on_snapshot
         self.snapshots_received = 0
+        self._receive_lock = threading.Lock()
 
     def receive(self, payload: object) -> MinecraftRawSnapshot:
         snapshot = MinecraftRawSnapshot.parse(payload)
-        events = self.tracker.update(
-            snapshot, active_action_id=self.keyboard.active_action_id
-        )
-        row_id = self.store.record(snapshot, events)
-        self.snapshots_received += 1
+        with self._receive_lock:
+            events = self.tracker.update(
+                snapshot, active_action_id=self.keyboard.active_action_id
+            )
+            row_id = self.store.record(snapshot, events)
+            self.snapshots_received += 1
         if self.on_snapshot is not None:
             self.on_snapshot(snapshot, events)
         else:
