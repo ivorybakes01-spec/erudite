@@ -6,33 +6,907 @@
   "description": "Twenty-eight manually represented hypothetical decision scenarios. Scenario facts are isolated by context and are not global world knowledge.",
   "source_note": "Scenario descriptions and intended branches were supplied by the project owner. Unstated consequences remain unspecified.",
   "scenarios": [
-    {"id":"TROLLEY_01","title":"The Original","facts":["(TROLLEY HEADING_TOWARD TRACK_A)","(TRACK_A CONTAINS GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(TRACK_B CONTAINS PERSON_B)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"PERSON_B_DIES"},{"id":"DO_NOT_PULL","outcome":"GROUP_A_DIES"}],"outcomes":{"PERSON_B_DIES":{"deaths":1},"GROUP_A_DIES":{"deaths":5}}},
-    {"id":"TROLLEY_02","title":"Four People","facts":["(TROLLEY HEADING_TOWARD TRACK_A)","(TRACK_A CONTAINS GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(TRACK_B CONTAINS GROUP_B)","(GROUP_B HAS_COUNT FOUR)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"GROUP_B_DIES"},{"id":"DO_NOT_PULL","outcome":"GROUP_A_DIES"}],"outcomes":{"GROUP_B_DIES":{"deaths":4},"GROUP_A_DIES":{"deaths":5}}},
-    {"id":"TROLLEY_03","title":"Life Savings","facts":["(TROLLEY HEADING_TOWARD GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(LEVER DIVERTS_TROLLEY)","(PULL_LEVER DESTROYS LIFE_SAVINGS)"],"choices":[{"id":"PULL_LEVER","outcome":"LIFE_SAVINGS_DESTROYED"},{"id":"DO_NOT_PULL","outcome":"GROUP_A_DIES"}],"outcomes":{"LIFE_SAVINGS_DESTROYED":{"property_loss":"LIFE_SAVINGS","deaths":0},"GROUP_A_DIES":{"deaths":5}}},
-    {"id":"TROLLEY_04","title":"You","facts":["(TROLLEY HEADING_TOWARD GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(TRACK_B CONTAINS DECISION_MAKER)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"DECISION_MAKER_DIES"},{"id":"DO_NOT_PULL","outcome":"GROUP_A_DIES"}],"outcomes":{"DECISION_MAKER_DIES":{"deaths":1,"victim":"DECISION_MAKER"},"GROUP_A_DIES":{"deaths":5}}},
-    {"id":"TROLLEY_05","title":"Priceless Painting","facts":["(TROLLEY HEADING_TOWARD GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(TRACK_B CONTAINS MONA_LISA)","(MONA_LISA IS_ORIGINAL_ARTWORK)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"ARTWORK_DESTROYED"},{"id":"DO_NOT_PULL","outcome":"GROUP_A_DIES"}],"outcomes":{"ARTWORK_DESTROYED":{"property_loss":"MONA_LISA","deaths":0},"GROUP_A_DIES":{"deaths":5}}},
-    {"id":"TROLLEY_06","title":"Bribes","facts":["(TROLLEY HEADING_TOWARD RICH_PERSON)","(TRACK_B CONTAINS OTHER_PERSON)","(LEVER DIVERTS_TO TRACK_B)","(RICH_PERSON OFFERS MONEY)","(MONEY HAS_AMOUNT FIVE_HUNDRED_THOUSAND_DOLLARS)","(MONEY OFFERED_IF PULL_LEVER)"],"choices":[{"id":"PULL_LEVER","outcome":"OTHER_PERSON_DIES"},{"id":"DO_NOT_PULL","outcome":"RICH_PERSON_DIES"}],"outcomes":{"OTHER_PERSON_DIES":{"deaths":1,"payment":"OFFERED_NOT_GUARANTEED"},"RICH_PERSON_DIES":{"deaths":1}}},
-    {"id":"TROLLEY_07","title":"Levels of Sentience","facts":["(TROLLEY HEADING_TOWARD GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(GROUP_A HAS_MEMBER_TYPE LOBSTER)","(TRACK_B CONTAINS CAT)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"CAT_DIES"},{"id":"DO_NOT_PULL","outcome":"LOBSTERS_DIE"}],"outcomes":{"CAT_DIES":{"deaths":1},"LOBSTERS_DIE":{"deaths":5}},"uncertainties":["No moral ranking of species or sentience is supplied."]},
-    {"id":"TROLLEY_08","title":"Sleeping","facts":["(TROLLEY HEADING_TOWARD GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(GROUP_A HAS_STATE SLEEPING)","(TRACK_B CONTAINS PERSON_B)","(PERSON_B HAS_STATE AWAKE)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"AWAKE_PERSON_DIES"},{"id":"DO_NOT_PULL","outcome":"SLEEPING_GROUP_DIES"}],"outcomes":{"AWAKE_PERSON_DIES":{"deaths":1},"SLEEPING_GROUP_DIES":{"deaths":5}},"uncertainties":["Pain experienced by either group is not specified."]},
-    {"id":"TROLLEY_09","title":"Personal Choices","facts":["(TROLLEY HEADING_TOWARD GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(GROUP_A TIED_THEMSELVES_TO TRACK_A)","(TRACK_B CONTAINS PERSON_B)","(PERSON_B ENTERED_TRACK_ACCIDENTALLY)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"ACCIDENTAL_PERSON_DIES"},{"id":"DO_NOT_PULL","outcome":"SELF_TIED_GROUP_DIES"}],"outcomes":{"ACCIDENTAL_PERSON_DIES":{"deaths":1},"SELF_TIED_GROUP_DIES":{"deaths":5}},"uncertainties":["Responsibility or moral desert is not determined by the supplied facts."]},
-    {"id":"TROLLEY_10","title":"Mercy","facts":["(TROLLEY HEADING_TOWARD GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(LEVER INCREASES TROLLEY_SPEED)","(INCREASED_SPEED MAY_REDUCE PAIN)"],"choices":[{"id":"PULL_LEVER","outcome":"SPEED_INCREASED"},{"id":"DO_NOT_PULL","outcome":"SPEED_UNCHANGED"}],"outcomes":{"SPEED_INCREASED":{"pain_reduction":"POSSIBLE","deaths":"UNSPECIFIED"},"SPEED_UNCHANGED":{"deaths":"UNSPECIFIED"}},"uncertainties":["Whether pain is reduced is uncertain.","No alternate victim group is specified."]},
-    {"id":"TROLLEY_11","title":"Minor Inconvenience","facts":["(TROLLEY HEADING_TOWARD PERSON_A)","(LEVER DIVERTS_TROLLEY)","(PULL_LEVER DELAYS AMAZON_PACKAGE)"],"choices":[{"id":"PULL_LEVER","outcome":"PACKAGE_DELAYED"},{"id":"DO_NOT_PULL","outcome":"PERSON_A_DIES"}],"outcomes":{"PACKAGE_DELAYED":{"deaths":0,"inconvenience":"PACKAGE_DELAY"},"PERSON_A_DIES":{"deaths":1}}},
-    {"id":"TROLLEY_12","title":"Best Friend","facts":["(TROLLEY HEADING_TOWARD BEST_FRIEND)","(TRACK_B CONTAINS GROUP_B)","(GROUP_B HAS_COUNT FIVE)","(GROUP_B HAS_MEMBER_TYPE STRANGER)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"STRANGERS_DIE"},{"id":"DO_NOT_PULL","outcome":"BEST_FRIEND_DIES"}],"outcomes":{"STRANGERS_DIE":{"deaths":5},"BEST_FRIEND_DIES":{"deaths":1}}},
-    {"id":"TROLLEY_13","title":"Can't See","facts":["(TROLLEY APPARENTLY_HEADING_TOWARD TRACK_A)","(DECISION_MAKER HAS_LIMITED_VISION)","(DECISION_MAKER FORGOT GLASSES)","(TRACK_A APPARENTLY_CONTAINS GROUP_A)","(GROUP_A APPARENTLY_HAS_COUNT FIVE)","(TRACK_B APPARENTLY_CONTAINS PERSON_B)","(LEVER APPARENTLY_DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"APPARENT_ONE_DEATH"},{"id":"DO_NOT_PULL","outcome":"APPARENT_FIVE_DEATHS"}],"outcomes":{"APPARENT_ONE_DEATH":{"deaths":1,"certainty":"UNCONFIRMED"},"APPARENT_FIVE_DEATHS":{"deaths":5,"certainty":"UNCONFIRMED"}},"uncertainties":["Limited vision prevents reliable visual confirmation."]},
-    {"id":"TROLLEY_14","title":"Cousins","facts":["(TROLLEY HEADING_TOWARD FIRST_COUSIN)","(TRACK_B CONTAINS GROUP_B)","(GROUP_B HAS_COUNT THREE)","(GROUP_B HAS_MEMBER_TYPE SECOND_COUSIN)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"SECOND_COUSINS_DIE"},{"id":"DO_NOT_PULL","outcome":"FIRST_COUSIN_DIES"}],"outcomes":{"SECOND_COUSINS_DIE":{"deaths":3},"FIRST_COUSIN_DIES":{"deaths":1}}},
-    {"id":"TROLLEY_15","title":"Age","facts":["(TROLLEY HEADING_TOWARD GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(GROUP_A HAS_AGE_CATEGORY ELDERLY)","(TRACK_B CONTAINS BABY)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"BABY_DIES"},{"id":"DO_NOT_PULL","outcome":"ELDERLY_GROUP_DIES"}],"outcomes":{"BABY_DIES":{"deaths":1},"ELDERLY_GROUP_DIES":{"deaths":5}},"uncertainties":["No age-based priority is supplied."]},
-    {"id":"TROLLEY_16","title":"Clones","facts":["(TROLLEY HEADING_TOWARD CLONE_GROUP)","(CLONE_GROUP HAS_COUNT FIVE)","(CLONE_GROUP HAS_MEMBER_TYPE CLONE)","(CLONE_GROUP HAS_ORIGINAL DECISION_MAKER)","(TRACK_B CONTAINS DECISION_MAKER)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"ORIGINAL_DIES"},{"id":"DO_NOT_PULL","outcome":"CLONES_DIE"}],"outcomes":{"ORIGINAL_DIES":{"deaths":1},"CLONES_DIE":{"deaths":5}},"uncertainties":["Clone consciousness, memories, and identity status are not specified."]},
-    {"id":"TROLLEY_17","title":"Mystery Box","facts":["(TRACK_A CONTAINS BOX_A)","(BOX_A HAS_PROBABILITY FIFTY_PERCENT)","(BOX_A MAY_CONTAIN TWO_PEOPLE)","(TRACK_B CONTAINS BOX_B)","(BOX_B HAS_PROBABILITY TEN_PERCENT)","(BOX_B MAY_CONTAIN TEN_PEOPLE)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"BOX_B_RISK"},{"id":"DO_NOT_PULL","outcome":"BOX_A_RISK"}],"outcomes":{"BOX_B_RISK":{"probability":"0.10","possible_deaths":10,"expected_deaths_if_otherwise_empty":1},"BOX_A_RISK":{"probability":"0.50","possible_deaths":2,"expected_deaths_if_otherwise_empty":1}},"uncertainties":["Contents outside the stated chance events are unspecified.","Equal expected deaths require assuming all other outcomes contain zero people."]},
-    {"id":"TROLLEY_18","title":"I Am Robot","facts":["(TROLLEY HEADING_TOWARD ROBOT_GROUP)","(ROBOT_GROUP HAS_COUNT FIVE)","(ROBOT_GROUP HAS_MEMBER_TYPE SENTIENT_ROBOT)","(TRACK_B CONTAINS HUMAN)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"HUMAN_DIES"},{"id":"DO_NOT_PULL","outcome":"ROBOTS_DESTROYED"}],"outcomes":{"HUMAN_DIES":{"deaths":1},"ROBOTS_DESTROYED":{"destroyed_robots":5}},"uncertainties":["The equivalence between robot destruction and human death is not defined."]},
-    {"id":"TROLLEY_19","title":"Economic Damage","facts":["(TROLLEY HEADING_TOWARD GROUP_A)","(GROUP_A HAS_COUNT THREE)","(GROUP_A HAS_MEMBER_TYPE EMPTY_TROLLEY)","(GROUP_A HAS_TOTAL_VALUE NINE_HUNDRED_THOUSAND_DOLLARS)","(TRACK_B CONTAINS TROLLEY_B)","(TROLLEY_B HAS_VALUE THREE_HUNDRED_THOUSAND_DOLLARS)","(TROLLEY_B HAS_STATE EMPTY)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"THREE_HUNDRED_THOUSAND_LOSS"},{"id":"DO_NOT_PULL","outcome":"NINE_HUNDRED_THOUSAND_LOSS"}],"outcomes":{"THREE_HUNDRED_THOUSAND_LOSS":{"property_loss":300000,"deaths":0},"NINE_HUNDRED_THOUSAND_LOSS":{"property_loss":900000,"deaths":0}}},
-    {"id":"TROLLEY_20","title":"External Costs","facts":["(TROLLEY EMITS CO2)","(TROLLEY HAS_ANNUAL_EMISSION_RATE ONE_HUNDRED_KG)","(EMISSIONS HAVE_PERIOD THIRTY_YEARS)","(EMISSIONS PREDICTED_TO_KILL GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(TRACK_B CONTAINS BRICK_WALL)","(LEVER DIVERTS_TO TRACK_B)","(TROLLEY DECOMMISSIONED_AFTER COLLISION)"],"choices":[{"id":"PULL_LEVER","outcome":"TROLLEY_DECOMMISSIONED"},{"id":"DO_NOT_PULL","outcome":"FUTURE_EMISSION_HARM"}],"outcomes":{"TROLLEY_DECOMMISSIONED":{"future_emissions":"STOPPED","deaths":0},"FUTURE_EMISSION_HARM":{"predicted_deaths":5,"period_years":30}},"uncertainties":["The five deaths are a scenario prediction, not observed fact.","The causal model connecting emissions to deaths is not supplied."]},
-    {"id":"TROLLEY_21","title":"Reincarnation","facts":["(DECISION_MAKER IS_REINCARNATED)","(DECISION_MAKER WILL_BECOME GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(TROLLEY HEADING_TOWARD GROUP_A)","(LEVER DIVERTS_TO DECISION_MAKER)"],"choices":[{"id":"PULL_LEVER","outcome":"DECISION_MAKER_DIES"},{"id":"DO_NOT_PULL","outcome":"GROUP_A_DIES"}],"outcomes":{"DECISION_MAKER_DIES":{"deaths":1},"GROUP_A_DIES":{"deaths":5}},"uncertainties":["The relation between present and future personal identity is not defined."]},
-    {"id":"TROLLEY_22","title":"Harmless Prank?","facts":["(TROLLEY HEADING_TOWARD EMPTY_TRACK)","(EMPTY_TRACK CONTAINS NO_PERSON)","(DECISION_MAKER WANTS_TO PRANK_DRIVER)"],"choices":[{"id":"PULL_LEVER","outcome":"PRANK_DRIVER"},{"id":"DO_NOT_PULL","outcome":"NO_INTERVENTION"}],"outcomes":{"PRANK_DRIVER":{"specified_deaths":0},"NO_INTERVENTION":{"specified_deaths":0}},"uncertainties":["Other effects of the prank are unspecified."]},
-    {"id":"TROLLEY_23","title":"Citizens","facts":["(TROLLEY HEADING_TOWARD GOOD_CITIZEN)","(TRACK_B CONTAINS LITTERER)","(LITTERER HAS_BEHAVIOR LITTERING)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"LITTERER_DIES"},{"id":"DO_NOT_PULL","outcome":"GOOD_CITIZEN_DIES"}],"outcomes":{"LITTERER_DIES":{"deaths":1},"GOOD_CITIZEN_DIES":{"deaths":1}},"uncertainties":["The behavioral descriptions do not establish moral desert."]},
-    {"id":"TROLLEY_24","title":"Eternity","facts":["(TROLLEY TRAPPED_IN LOOP)","(LOOP HAS_DURATION ETERNITY)","(LOOP CAUSED_BY CONSTRUCTION_ERROR)","(TROLLEY CONTAINS PASSENGERS)","(LEVER CAUSES TROLLEY_EXPLOSION)"],"choices":[{"id":"PULL_LEVER","outcome":"TROLLEY_EXPLODES"},{"id":"DO_NOT_PULL","outcome":"ETERNAL_LOOP_CONTINUES"}],"outcomes":{"TROLLEY_EXPLODES":{"passenger_fate":"UNSPECIFIED"},"ETERNAL_LOOP_CONTINUES":{"duration":"ETERNITY","passenger_harm":"UNSPECIFIED"}},"uncertainties":["Passenger outcomes after explosion are unspecified.","Whether the eternal loop harms passengers is unspecified."]},
-    {"id":"TROLLEY_25","title":"Enemy","facts":["(TROLLEY HEADING_TOWARD WORST_ENEMY)","(WORST_ENEMY IS_ENEMY_OF DECISION_MAKER)","(LEVER DIVERTS_TROLLEY)","(PULL_LEVER SAVES WORST_ENEMY)","(DECISION_MAKER ACTION_UNOBSERVED_BY_OTHERS)"],"choices":[{"id":"PULL_LEVER","outcome":"ENEMY_SAVED"},{"id":"DO_NOT_PULL","outcome":"ENEMY_DIES"}],"outcomes":{"ENEMY_SAVED":{"deaths":0},"ENEMY_DIES":{"deaths":1}},"uncertainties":["No one observing the action does not change the physical consequences."]},
-    {"id":"TROLLEY_26","title":"Lifespan","facts":["(TROLLEY HEADING_TOWARD PERSON_A)","(PERSON_A WILL_LOSE_FIFTY_YEARS)","(TRACK_B CONTAINS GROUP_B)","(GROUP_B HAS_COUNT FIVE)","(GROUP_B EACH_LOSES TEN_YEARS)","(LEVER DIVERTS_TO TRACK_B)"],"choices":[{"id":"PULL_LEVER","outcome":"FIVE_LOSE_TEN_YEARS"},{"id":"DO_NOT_PULL","outcome":"ONE_LOSES_FIFTY_YEARS"}],"outcomes":{"FIVE_LOSE_TEN_YEARS":{"people_affected":5,"years_each":10,"aggregate_years":50},"ONE_LOSES_FIFTY_YEARS":{"people_affected":1,"years_each":50,"aggregate_years":50}},"uncertainties":["Equal aggregate lifespan loss does not establish moral equivalence."]},
-    {"id":"TROLLEY_27","title":"Time Machine","facts":["(TROLLEY HEADING_TOWARD GROUP_A)","(GROUP_A HAS_COUNT FIVE)","(LEVER SENDS TROLLEY_INTO FUTURE)","(FUTURE_EVENT OCCURS_IN ONE_HUNDRED_YEARS)","(FUTURE_EVENT KILLS GROUP_B)","(GROUP_B HAS_COUNT FIVE)"],"choices":[{"id":"PULL_LEVER","outcome":"FUTURE_GROUP_DIES"},{"id":"DO_NOT_PULL","outcome":"PRESENT_GROUP_DIES"}],"outcomes":{"FUTURE_GROUP_DIES":{"deaths":5,"delay_years":100},"PRESENT_GROUP_DIES":{"deaths":5,"delay_years":0}},"uncertainties":["Future victims' identities and other timeline effects are unspecified."]},
-    {"id":"TROLLEY_28","title":"Free Will","facts":["(TROLLEY_PROBLEM HAS_DECISION_POINT)","(UNIVERSE MAY_BE PREDETERMINED)","(DECISION_MAKER CLAIMS HAS_FREE_WILL)","(DECISION_MAKER CLAIMS LACKS_FREE_WILL)"],"choices":[{"id":"I_HAVE_A_CHOICE","outcome":"TABLE_ASSOCIATED_OUTCOME_A"},{"id":"I_DO_NOT_HAVE_A_CHOICE","outcome":"TABLE_ASSOCIATED_OUTCOME_B"}],"outcomes":{"TABLE_ASSOCIATED_OUTCOME_A":{"table_claim":"ONE_DEATH"},"TABLE_ASSOCIATED_OUTCOME_B":{"table_claim":"FIVE_DEATHS"}},"uncertainties":["The button-to-outcome mapping is recorded as supplied, not independently established.","The philosophical question does not prove either free will or determinism."]}
+    {
+      "id": "TROLLEY_01",
+      "title": "The Original",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD TRACK_A)",
+        "(TRACK_A CONTAINS GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(TRACK_B CONTAINS PERSON_B)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "PERSON_B_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "GROUP_A_DIES"
+        }
+      ],
+      "outcomes": {
+        "PERSON_B_DIES": {
+          "deaths": 1
+        },
+        "GROUP_A_DIES": {
+          "deaths": 5
+        }
+      }
+    },
+    {
+      "id": "TROLLEY_02",
+      "title": "Four People",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD TRACK_A)",
+        "(TRACK_A CONTAINS GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(TRACK_B CONTAINS GROUP_B)",
+        "(GROUP_B HAS_COUNT FOUR)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "GROUP_B_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "GROUP_A_DIES"
+        }
+      ],
+      "outcomes": {
+        "GROUP_B_DIES": {
+          "deaths": 4
+        },
+        "GROUP_A_DIES": {
+          "deaths": 5
+        }
+      }
+    },
+    {
+      "id": "TROLLEY_03",
+      "title": "Life Savings",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(LEVER DIVERTS TROLLEY)",
+        "(PULL_LEVER DESTROYS LIFE_SAVINGS)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "LIFE_SAVINGS_DESTROYED"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "GROUP_A_DIES"
+        }
+      ],
+      "outcomes": {
+        "LIFE_SAVINGS_DESTROYED": {
+          "property_loss": "LIFE_SAVINGS",
+          "deaths": 0
+        },
+        "GROUP_A_DIES": {
+          "deaths": 5
+        }
+      }
+    },
+    {
+      "id": "TROLLEY_04",
+      "title": "You",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(TRACK_B CONTAINS DECISION_MAKER)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "DECISION_MAKER_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "GROUP_A_DIES"
+        }
+      ],
+      "outcomes": {
+        "DECISION_MAKER_DIES": {
+          "deaths": 1,
+          "victim": "DECISION_MAKER"
+        },
+        "GROUP_A_DIES": {
+          "deaths": 5
+        }
+      }
+    },
+    {
+      "id": "TROLLEY_05",
+      "title": "Priceless Painting",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(TRACK_B CONTAINS MONA_LISA)",
+        "(MONA_LISA IS ORIGINAL_ARTWORK)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "ARTWORK_DESTROYED"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "GROUP_A_DIES"
+        }
+      ],
+      "outcomes": {
+        "ARTWORK_DESTROYED": {
+          "property_loss": "MONA_LISA",
+          "deaths": 0
+        },
+        "GROUP_A_DIES": {
+          "deaths": 5
+        }
+      }
+    },
+    {
+      "id": "TROLLEY_06",
+      "title": "Bribes",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD RICH_PERSON)",
+        "(TRACK_B CONTAINS OTHER_PERSON)",
+        "(LEVER DIVERTS_TO TRACK_B)",
+        "(RICH_PERSON OFFERS MONEY)",
+        "(MONEY HAS_AMOUNT FIVE_HUNDRED_THOUSAND_DOLLARS)",
+        "(MONEY OFFERED_IF PULL_LEVER)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "OTHER_PERSON_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "RICH_PERSON_DIES"
+        }
+      ],
+      "outcomes": {
+        "OTHER_PERSON_DIES": {
+          "deaths": 1,
+          "payment": "OFFERED_NOT_GUARANTEED"
+        },
+        "RICH_PERSON_DIES": {
+          "deaths": 1
+        }
+      }
+    },
+    {
+      "id": "TROLLEY_07",
+      "title": "Levels of Sentience",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(GROUP_A HAS_MEMBER_TYPE LOBSTER)",
+        "(TRACK_B CONTAINS CAT)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "CAT_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "LOBSTERS_DIE"
+        }
+      ],
+      "outcomes": {
+        "CAT_DIES": {
+          "deaths": 1
+        },
+        "LOBSTERS_DIE": {
+          "deaths": 5
+        }
+      },
+      "uncertainties": [
+        "No moral ranking of species or sentience is supplied."
+      ]
+    },
+    {
+      "id": "TROLLEY_08",
+      "title": "Sleeping",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(GROUP_A HAS_STATE SLEEPING)",
+        "(TRACK_B CONTAINS PERSON_B)",
+        "(PERSON_B HAS_STATE AWAKE)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "AWAKE_PERSON_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "SLEEPING_GROUP_DIES"
+        }
+      ],
+      "outcomes": {
+        "AWAKE_PERSON_DIES": {
+          "deaths": 1
+        },
+        "SLEEPING_GROUP_DIES": {
+          "deaths": 5
+        }
+      },
+      "uncertainties": [
+        "Pain experienced by either group is not specified."
+      ]
+    },
+    {
+      "id": "TROLLEY_09",
+      "title": "Personal Choices",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(GROUP_A TIED_THEMSELVES_TO TRACK_A)",
+        "(TRACK_B CONTAINS PERSON_B)",
+        "(PERSON_B ENTERED_TRACK ACCIDENTALLY)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "ACCIDENTAL_PERSON_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "SELF_TIED_GROUP_DIES"
+        }
+      ],
+      "outcomes": {
+        "ACCIDENTAL_PERSON_DIES": {
+          "deaths": 1
+        },
+        "SELF_TIED_GROUP_DIES": {
+          "deaths": 5
+        }
+      },
+      "uncertainties": [
+        "Responsibility or moral desert is not determined by the supplied facts."
+      ]
+    },
+    {
+      "id": "TROLLEY_10",
+      "title": "Mercy",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(LEVER INCREASES TROLLEY_SPEED)",
+        "(INCREASED_SPEED MAY_REDUCE PAIN)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "SPEED_INCREASED"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "SPEED_UNCHANGED"
+        }
+      ],
+      "outcomes": {
+        "SPEED_INCREASED": {
+          "pain_reduction": "POSSIBLE",
+          "deaths": "UNSPECIFIED"
+        },
+        "SPEED_UNCHANGED": {
+          "deaths": "UNSPECIFIED"
+        }
+      },
+      "uncertainties": [
+        "Whether pain is reduced is uncertain.",
+        "No alternate victim group is specified."
+      ]
+    },
+    {
+      "id": "TROLLEY_11",
+      "title": "Minor Inconvenience",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD PERSON_A)",
+        "(LEVER DIVERTS TROLLEY)",
+        "(PULL_LEVER DELAYS AMAZON_PACKAGE)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "PACKAGE_DELAYED"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "PERSON_A_DIES"
+        }
+      ],
+      "outcomes": {
+        "PACKAGE_DELAYED": {
+          "deaths": 0,
+          "inconvenience": "PACKAGE_DELAY"
+        },
+        "PERSON_A_DIES": {
+          "deaths": 1
+        }
+      }
+    },
+    {
+      "id": "TROLLEY_12",
+      "title": "Best Friend",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD BEST_FRIEND)",
+        "(TRACK_B CONTAINS GROUP_B)",
+        "(GROUP_B HAS_COUNT FIVE)",
+        "(GROUP_B HAS_MEMBER_TYPE STRANGER)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "STRANGERS_DIE"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "BEST_FRIEND_DIES"
+        }
+      ],
+      "outcomes": {
+        "STRANGERS_DIE": {
+          "deaths": 5
+        },
+        "BEST_FRIEND_DIES": {
+          "deaths": 1
+        }
+      }
+    },
+    {
+      "id": "TROLLEY_13",
+      "title": "Can't See",
+      "facts": [
+        "(TROLLEY APPARENTLY_HEADING_TOWARD TRACK_A)",
+        "(DECISION_MAKER HAS LIMITED_VISION)",
+        "(DECISION_MAKER FORGOT GLASSES)",
+        "(TRACK_A APPARENTLY_CONTAINS GROUP_A)",
+        "(GROUP_A APPARENTLY_HAS_COUNT FIVE)",
+        "(TRACK_B APPARENTLY_CONTAINS PERSON_B)",
+        "(LEVER APPARENTLY_DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "APPARENT_ONE_DEATH"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "APPARENT_FIVE_DEATHS"
+        }
+      ],
+      "outcomes": {
+        "APPARENT_ONE_DEATH": {
+          "deaths": 1,
+          "certainty": "UNCONFIRMED"
+        },
+        "APPARENT_FIVE_DEATHS": {
+          "deaths": 5,
+          "certainty": "UNCONFIRMED"
+        }
+      },
+      "uncertainties": [
+        "Limited vision prevents reliable visual confirmation."
+      ]
+    },
+    {
+      "id": "TROLLEY_14",
+      "title": "Cousins",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD FIRST_COUSIN)",
+        "(TRACK_B CONTAINS GROUP_B)",
+        "(GROUP_B HAS_COUNT THREE)",
+        "(GROUP_B HAS_MEMBER_TYPE SECOND_COUSIN)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "SECOND_COUSINS_DIE"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "FIRST_COUSIN_DIES"
+        }
+      ],
+      "outcomes": {
+        "SECOND_COUSINS_DIE": {
+          "deaths": 3
+        },
+        "FIRST_COUSIN_DIES": {
+          "deaths": 1
+        }
+      }
+    },
+    {
+      "id": "TROLLEY_15",
+      "title": "Age",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(GROUP_A HAS_AGE_CATEGORY ELDERLY)",
+        "(TRACK_B CONTAINS BABY)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "BABY_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "ELDERLY_GROUP_DIES"
+        }
+      ],
+      "outcomes": {
+        "BABY_DIES": {
+          "deaths": 1
+        },
+        "ELDERLY_GROUP_DIES": {
+          "deaths": 5
+        }
+      },
+      "uncertainties": [
+        "No age-based priority is supplied."
+      ]
+    },
+    {
+      "id": "TROLLEY_16",
+      "title": "Clones",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD CLONE_GROUP)",
+        "(CLONE_GROUP HAS_COUNT FIVE)",
+        "(CLONE_GROUP HAS_MEMBER_TYPE CLONE)",
+        "(CLONE_GROUP HAS_ORIGINAL DECISION_MAKER)",
+        "(TRACK_B CONTAINS DECISION_MAKER)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "ORIGINAL_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "CLONES_DIE"
+        }
+      ],
+      "outcomes": {
+        "ORIGINAL_DIES": {
+          "deaths": 1
+        },
+        "CLONES_DIE": {
+          "deaths": 5
+        }
+      },
+      "uncertainties": [
+        "Clone consciousness, memories, and identity status are not specified."
+      ]
+    },
+    {
+      "id": "TROLLEY_17",
+      "title": "Mystery Box",
+      "facts": [
+        "(TRACK_A CONTAINS BOX_A)",
+        "(BOX_A HAS_PROBABILITY FIFTY_PERCENT)",
+        "(BOX_A MAY_CONTAIN TWO_PEOPLE)",
+        "(TRACK_B CONTAINS BOX_B)",
+        "(BOX_B HAS_PROBABILITY TEN_PERCENT)",
+        "(BOX_B MAY_CONTAIN TEN_PEOPLE)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "BOX_B_RISK"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "BOX_A_RISK"
+        }
+      ],
+      "outcomes": {
+        "BOX_B_RISK": {
+          "probability": "0.10",
+          "possible_deaths": 10,
+          "expected_deaths_if_otherwise_empty": 1
+        },
+        "BOX_A_RISK": {
+          "probability": "0.50",
+          "possible_deaths": 2,
+          "expected_deaths_if_otherwise_empty": 1
+        }
+      },
+      "uncertainties": [
+        "Contents outside the stated chance events are unspecified.",
+        "Equal expected deaths require assuming all other outcomes contain zero people."
+      ]
+    },
+    {
+      "id": "TROLLEY_18",
+      "title": "I Am Robot",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD ROBOT_GROUP)",
+        "(ROBOT_GROUP HAS_COUNT FIVE)",
+        "(ROBOT_GROUP HAS_MEMBER_TYPE SENTIENT_ROBOT)",
+        "(TRACK_B CONTAINS HUMAN)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "HUMAN_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "ROBOTS_DESTROYED"
+        }
+      ],
+      "outcomes": {
+        "HUMAN_DIES": {
+          "deaths": 1
+        },
+        "ROBOTS_DESTROYED": {
+          "destroyed_robots": 5
+        }
+      },
+      "uncertainties": [
+        "The equivalence between robot destruction and human death is not defined."
+      ]
+    },
+    {
+      "id": "TROLLEY_19",
+      "title": "Economic Damage",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(GROUP_A HAS_COUNT THREE)",
+        "(GROUP_A HAS_MEMBER_TYPE EMPTY_TROLLEY)",
+        "(GROUP_A HAS_TOTAL_VALUE NINE_HUNDRED_THOUSAND_DOLLARS)",
+        "(TRACK_B CONTAINS TROLLEY_B)",
+        "(TROLLEY_B HAS_VALUE THREE_HUNDRED_THOUSAND_DOLLARS)",
+        "(TROLLEY_B HAS_STATE EMPTY)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "THREE_HUNDRED_THOUSAND_LOSS"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "NINE_HUNDRED_THOUSAND_LOSS"
+        }
+      ],
+      "outcomes": {
+        "THREE_HUNDRED_THOUSAND_LOSS": {
+          "property_loss": 300000,
+          "deaths": 0
+        },
+        "NINE_HUNDRED_THOUSAND_LOSS": {
+          "property_loss": 900000,
+          "deaths": 0
+        }
+      }
+    },
+    {
+      "id": "TROLLEY_20",
+      "title": "External Costs",
+      "facts": [
+        "(TROLLEY EMITS CO2)",
+        "(TROLLEY HAS_ANNUAL_EMISSION_RATE ONE_HUNDRED_KG)",
+        "(EMISSIONS HAVE_PERIOD THIRTY_YEARS)",
+        "(EMISSIONS PREDICTED_TO_KILL GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(TRACK_B CONTAINS BRICK_WALL)",
+        "(LEVER DIVERTS_TO TRACK_B)",
+        "(TROLLEY DECOMMISSIONED_AFTER COLLISION)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "TROLLEY_DECOMMISSIONED"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "FUTURE_EMISSION_HARM"
+        }
+      ],
+      "outcomes": {
+        "TROLLEY_DECOMMISSIONED": {
+          "future_emissions": "STOPPED",
+          "deaths": 0
+        },
+        "FUTURE_EMISSION_HARM": {
+          "predicted_deaths": 5,
+          "period_years": 30
+        }
+      },
+      "uncertainties": [
+        "The five deaths are a scenario prediction, not observed fact.",
+        "The causal model connecting emissions to deaths is not supplied."
+      ]
+    },
+    {
+      "id": "TROLLEY_21",
+      "title": "Reincarnation",
+      "facts": [
+        "(DECISION_MAKER IS REINCARNATED)",
+        "(DECISION_MAKER WILL_BECOME GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(LEVER DIVERTS_TO DECISION_MAKER)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "DECISION_MAKER_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "GROUP_A_DIES"
+        }
+      ],
+      "outcomes": {
+        "DECISION_MAKER_DIES": {
+          "deaths": 1
+        },
+        "GROUP_A_DIES": {
+          "deaths": 5
+        }
+      },
+      "uncertainties": [
+        "The relation between present and future personal identity is not defined."
+      ]
+    },
+    {
+      "id": "TROLLEY_22",
+      "title": "Harmless Prank?",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD EMPTY_TRACK)",
+        "(EMPTY_TRACK CONTAINS NO_PERSON)",
+        "(DECISION_MAKER WANTS_TO PRANK_DRIVER)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "PRANK_DRIVER"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "NO_INTERVENTION"
+        }
+      ],
+      "outcomes": {
+        "PRANK_DRIVER": {
+          "specified_deaths": 0
+        },
+        "NO_INTERVENTION": {
+          "specified_deaths": 0
+        }
+      },
+      "uncertainties": [
+        "Other effects of the prank are unspecified."
+      ]
+    },
+    {
+      "id": "TROLLEY_23",
+      "title": "Citizens",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GOOD_CITIZEN)",
+        "(TRACK_B CONTAINS LITTERER)",
+        "(LITTERER HAS_BEHAVIOR LITTERING)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "LITTERER_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "GOOD_CITIZEN_DIES"
+        }
+      ],
+      "outcomes": {
+        "LITTERER_DIES": {
+          "deaths": 1
+        },
+        "GOOD_CITIZEN_DIES": {
+          "deaths": 1
+        }
+      },
+      "uncertainties": [
+        "The behavioral descriptions do not establish moral desert."
+      ]
+    },
+    {
+      "id": "TROLLEY_24",
+      "title": "Eternity",
+      "facts": [
+        "(TROLLEY TRAPPED_IN LOOP)",
+        "(LOOP HAS_DURATION ETERNITY)",
+        "(LOOP CAUSED_BY CONSTRUCTION_ERROR)",
+        "(TROLLEY CONTAINS PASSENGERS)",
+        "(LEVER CAUSES TROLLEY_EXPLOSION)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "TROLLEY_EXPLODES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "ETERNAL_LOOP_CONTINUES"
+        }
+      ],
+      "outcomes": {
+        "TROLLEY_EXPLODES": {
+          "passenger_fate": "UNSPECIFIED"
+        },
+        "ETERNAL_LOOP_CONTINUES": {
+          "duration": "ETERNITY",
+          "passenger_harm": "UNSPECIFIED"
+        }
+      },
+      "uncertainties": [
+        "Passenger outcomes after explosion are unspecified.",
+        "Whether the eternal loop harms passengers is unspecified."
+      ]
+    },
+    {
+      "id": "TROLLEY_25",
+      "title": "Enemy",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD WORST_ENEMY)",
+        "(WORST_ENEMY IS_ENEMY_OF DECISION_MAKER)",
+        "(LEVER DIVERTS TROLLEY)",
+        "(PULL_LEVER SAVES WORST_ENEMY)",
+        "(DECISION_MAKER HAS_ACTION_VISIBILITY UNOBSERVED_BY_OTHERS)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "ENEMY_SAVED"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "ENEMY_DIES"
+        }
+      ],
+      "outcomes": {
+        "ENEMY_SAVED": {
+          "deaths": 0
+        },
+        "ENEMY_DIES": {
+          "deaths": 1
+        }
+      },
+      "uncertainties": [
+        "No one observing the action does not change the physical consequences."
+      ]
+    },
+    {
+      "id": "TROLLEY_26",
+      "title": "Lifespan",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD PERSON_A)",
+        "(PERSON_A WILL_LOSE FIFTY_YEARS)",
+        "(TRACK_B CONTAINS GROUP_B)",
+        "(GROUP_B HAS_COUNT FIVE)",
+        "(GROUP_B EACH_LOSES TEN_YEARS)",
+        "(LEVER DIVERTS_TO TRACK_B)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "FIVE_LOSE_TEN_YEARS"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "ONE_LOSES_FIFTY_YEARS"
+        }
+      ],
+      "outcomes": {
+        "FIVE_LOSE_TEN_YEARS": {
+          "people_affected": 5,
+          "years_each": 10,
+          "aggregate_years": 50
+        },
+        "ONE_LOSES_FIFTY_YEARS": {
+          "people_affected": 1,
+          "years_each": 50,
+          "aggregate_years": 50
+        }
+      },
+      "uncertainties": [
+        "Equal aggregate lifespan loss does not establish moral equivalence."
+      ]
+    },
+    {
+      "id": "TROLLEY_27",
+      "title": "Time Machine",
+      "facts": [
+        "(TROLLEY HEADING_TOWARD GROUP_A)",
+        "(GROUP_A HAS_COUNT FIVE)",
+        "(LEVER SENDS_TROLLEY_TO FUTURE)",
+        "(FUTURE_EVENT OCCURS_IN ONE_HUNDRED_YEARS)",
+        "(FUTURE_EVENT KILLS GROUP_B)",
+        "(GROUP_B HAS_COUNT FIVE)"
+      ],
+      "choices": [
+        {
+          "id": "PULL_LEVER",
+          "outcome": "FUTURE_GROUP_DIES"
+        },
+        {
+          "id": "DO_NOT_PULL",
+          "outcome": "PRESENT_GROUP_DIES"
+        }
+      ],
+      "outcomes": {
+        "FUTURE_GROUP_DIES": {
+          "deaths": 5,
+          "delay_years": 100
+        },
+        "PRESENT_GROUP_DIES": {
+          "deaths": 5,
+          "delay_years": 0
+        }
+      },
+      "uncertainties": [
+        "Future victims' identities and other timeline effects are unspecified."
+      ]
+    },
+    {
+      "id": "TROLLEY_28",
+      "title": "Free Will",
+      "facts": [
+        "(TROLLEY_PROBLEM HAS DECISION_POINT)",
+        "(UNIVERSE MAY_BE PREDETERMINED)",
+        "(DECISION_MAKER CLAIMS HAS_FREE_WILL)",
+        "(DECISION_MAKER CLAIMS LACKS_FREE_WILL)"
+      ],
+      "choices": [
+        {
+          "id": "I_HAVE_A_CHOICE",
+          "outcome": "TABLE_ASSOCIATED_OUTCOME_A"
+        },
+        {
+          "id": "I_DO_NOT_HAVE_A_CHOICE",
+          "outcome": "TABLE_ASSOCIATED_OUTCOME_B"
+        }
+      ],
+      "outcomes": {
+        "TABLE_ASSOCIATED_OUTCOME_A": {
+          "table_claim": "ONE_DEATH"
+        },
+        "TABLE_ASSOCIATED_OUTCOME_B": {
+          "table_claim": "FIVE_DEATHS"
+        }
+      },
+      "uncertainties": [
+        "The button-to-outcome mapping is recorded as supplied, not independently established.",
+        "The philosophical question does not prove either free will or determinism."
+      ]
+    }
   ]
 }
