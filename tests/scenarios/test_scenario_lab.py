@@ -36,7 +36,7 @@ class ScenarioLabTests(unittest.TestCase):
         scenario = {
             "id": "TEST_CONFLICT",
             "title": "Explicit priority conflict",
-            "facts": ["(PERSON_A IS PRESENT PERSON_A)"],
+            "facts": ["(PERSON_A IS_A PERSON)"],
             "choices": [
                 {"id": "SAVE_MORE", "outcome": "A"},
                 {"id": "SAVE_PROPERTY", "outcome": "B"},
