@@ -223,6 +223,10 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         session = MinecraftReasoningSession(runtime=runtime, navigation_profile=profile)
         session.observe(self._navigation_fixture(yaw=0))
         proposal = session.propose_navigation_step((2, 64, 0))
+        from dataclasses import replace
+        forged = replace(proposal, hold_seconds=0.5)
+        with self.assertRaisesRegex(ValueError, "at most 0.25"):
+            session.execute_navigation_step(forged, reason="Test approval")
         result = session.execute_navigation_step(proposal, reason="Test approval")
         self.assertEqual(result.status, "COMPLETED_INPUT")
         self.assertEqual(runtime.calls[0][1], ("d",))
