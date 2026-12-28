@@ -6,6 +6,7 @@ import threading
 import time
 import types
 import unittest
+from unittest.mock import patch
 from urllib.request import Request, urlopen
 
 from eru.runtime.minecraft_agent import (
@@ -257,6 +258,7 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
         sys.modules["pynput"] = module
         try:
             controller = MinecraftKeyboardController(enabled=True)
+            controller._assert_minecraft_focused = lambda: None
             worker = threading.Thread(
                 target=controller.execute,
                 args=("move-1", ("w", "space"), 0.9),
@@ -284,6 +286,7 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
         runtime = None
         try:
             controller = MinecraftKeyboardController(enabled=True)
+            controller._assert_minecraft_focused = lambda: None
             runtime = MinecraftAgentRuntime(database=":memory:", keyboard=controller)
             status = runtime.execute_action(
                 "test-walk",
@@ -306,6 +309,12 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
                 sys.modules.pop("pynput", None)
             else:
                 sys.modules["pynput"] = previous
+
+    def test_focus_guard_refuses_to_send_keys_to_another_application(self) -> None:
+        result = types.SimpleNamespace(returncode=0, stdout="Terminal window")
+        with patch("eru.runtime.minecraft_agent.subprocess.run", return_value=result):
+            with self.assertRaisesRegex(RuntimeError, "not the focused window"):
+                MinecraftKeyboardController._assert_minecraft_focused()
 
     def test_controller_rejects_unsafe_or_unbounded_keypresses(self) -> None:
         module, _ = self._fake_pynput()
