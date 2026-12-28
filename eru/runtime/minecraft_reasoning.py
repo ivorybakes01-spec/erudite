@@ -24,6 +24,8 @@ from eru.knowledge.core.planning import (
 )
 from eru.knowledge.core.semantic_core import EvidenceOrigin, EvidenceStance
 from eru.knowledge.core.triple_reasoner import TripleReasoner
+from eru.knowledge.core.triple_rules import TripleRuleEngine
+from eru.domains import DomainPackage
 from eru.runtime.cbit_planning import parse_action_schema, parse_goal, parse_goals
 from eru.runtime.minecraft_agent import (
     MinecraftActionBinding,
@@ -113,10 +115,12 @@ class MinecraftReasoningSession:
         *,
         runtime: MinecraftAgentRuntime | None = None,
         reasoner: TripleReasoner | None = None,
+        domain_package: DomainPackage | None = None,
     ) -> None:
         self._lock = threading.RLock()
         self.runtime = runtime
         self.reasoner = reasoner or TripleReasoner()
+        self.domain_package = domain_package
         self.executor = MinecraftPlanExecutor(runtime) if runtime is not None else None
         self._sequence = 0
         self._latest: MinecraftObservation | None = None
@@ -225,6 +229,13 @@ class MinecraftReasoningSession:
                 "ENTITY_TYPE",
                 entity_label,
                 _label(entity["id"], "ENTITY_TYPE"),
+            )
+
+        if self.domain_package is not None and self.domain_package.rules:
+            # Domain rules operate only on explicitly supported observations;
+            # the rule engine preserves the sample context on every derivation.
+            TripleRuleEngine(self.reasoner).run(
+                self.domain_package.rules, max_inferences=5_000
             )
 
         observation = MinecraftObservation(
@@ -397,11 +408,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=25580)
     parser.add_argument("--database", default="data/minecraft_agent.sqlite")
     parser.add_argument(
+        "--domain", default="domains/minecraft/domain.json",
+        help="Path to a declarative domain knowledge package (JSON).",
+    )
+    parser.add_argument(
         "--enable-actions",
         action="store_true",
         help="Enable the guarded keyboard controller; read-only is the default.",
     )
     args = parser.parse_args(argv)
+    try:
+        domain_package = DomainPackage.load(args.domain)
+    except Exception as error:
+        parser.error(f"could not load domain package: {error}")
     session_holder: dict[str, MinecraftReasoningSession] = {}
 
     def on_snapshot(snapshot, events) -> None:
@@ -423,7 +442,7 @@ def main(argv: list[str] | None = None) -> int:
     runtime = MinecraftAgentRuntime(
         database=args.database, keyboard=keyboard, on_snapshot=on_snapshot
     )
-    session = MinecraftReasoningSession(runtime=runtime)
+    session = MinecraftReasoningSession(runtime=runtime, domain_package=domain_package)
     session_holder["session"] = session
     server = MinecraftSnapshotServer(runtime, args.host, args.port)
     server_thread = threading.Thread(
@@ -431,11 +450,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     server_thread.start()
 
-    actions: dict[str, ActionSchema] = {}
+    actions: dict[str, ActionSchema] = {
+        schema.name: schema for schema in domain_package.actions
+    }
     bindings: dict[str, MinecraftActionBinding] = {}
     last_proposal: MinecraftPlanProposal | None = None
+    print(f"Loaded domain: {domain_package.name} v{domain_package.version} "
+          f"({len(domain_package.predicates)} predicates, {len(domain_package.rules)} rules, "
+          f"{len(domain_package.actions)} actions)")
     print(f"Eru Minecraft console listening at http://{server.address[0]}:{server.address[1]}/")
-    print("Commands: action, bind, actions, goal, explain, execute, assess, status, help, quit")
+    print("Commands: domain, action, bind, actions, goal, explain, execute, assess, status, help, quit")
     print("Keyboard control: " + ("ENABLED (F8 emergency stop)" if args.enable_actions else "disabled/read-only"))
     try:
         while True:
@@ -452,12 +476,20 @@ def main(argv: list[str] | None = None) -> int:
                 break
             if name == "help":
                 print(
+                    "domain  show loaded domain knowledge\n"
                     "action NAME (PRECONDITION) => (EFFECT) [DELETE (OLD_FACT)]\n"
                     "bind ACTION key[,key] seconds   e.g. bind STEP_EAST d 0.15\n"
                     "goal (SUBJECT PREDICATE OBJECT)\n"
                     "execute requires --enable-actions and a separate YES confirmation.\n"
                     "Only the first planned step is ever executed; replan after a new sample."
                 )
+            elif name == "domain":
+                print(f"{domain_package.name} ({domain_package.identifier}) v{domain_package.version}")
+                print(domain_package.description)
+                print(f"Concepts: {len(domain_package.concepts)}; predicates: {len(domain_package.predicates)}; "
+                      f"rules: {len(domain_package.rules)}; actions: {len(domain_package.actions)}")
+                for predicate in domain_package.predicates:
+                    print(f"  {predicate.name}: {predicate.description}")
             elif name == "action":
                 try:
                     schema = parse_action_schema(remainder)
