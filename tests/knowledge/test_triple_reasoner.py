@@ -862,17 +862,14 @@ class TripleReasonerTests(unittest.TestCase):
 
     def test_self_evaluate_rejects_empty_premise_derivation(self) -> None:
         conclusion = self.reasoner.create_triple(self.alice, "CONCLUSION", self.bob)
-        self.reasoner.core.create_derivation(
-            conclusion.id,
-            "unsupported axiom",
-            (),
-            confidence=1.0,
-        )
 
-        evaluation = self.reasoner.self_evaluate(conclusion.id)
-
-        self.assertFalse(evaluation.follows)
-        self.assertTrue(any("has no premises" in item for item in evaluation.uncertainty))
+        with self.assertRaisesRegex(ValueError, "at least one premise"):
+            self.reasoner.core.create_derivation(
+                conclusion.id,
+                "unsupported axiom",
+                (),
+                confidence=1.0,
+            )
 
     def test_explainability_reports_assessment_evidence_and_provisional_assumption(self) -> None:
         unsupported = self.reasoner.create_triple(self.alice, "OWNS", self.mars)
