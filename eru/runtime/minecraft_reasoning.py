@@ -124,18 +124,24 @@ class MinecraftReasoningSession:
         self._last_execution: tuple[MinecraftPlanExecution, int] | None = None
 
     @property
+    @_synchronized
     def latest_observation(self) -> MinecraftObservation | None:
         return self._latest
 
     @property
+    @_synchronized
     def observations(self) -> tuple[MinecraftObservation, ...]:
         return tuple(self._observations)
 
+    @_synchronized
     def receive(self, payload: object) -> MinecraftObservation:
-        """Receive through the existing archive/event bridge, then reason over it."""
+        """Receive through the archive bridge and avoid double-ingesting callbacks."""
         if self.runtime is None:
             raise RuntimeError("receive requires a MinecraftAgentRuntime")
+        sequence_before = self._sequence
         snapshot = self.runtime.receive(payload)
+        if self._sequence > sequence_before and self._latest is not None:
+            return self._latest
         return self.observe(snapshot)
 
     @_synchronized
