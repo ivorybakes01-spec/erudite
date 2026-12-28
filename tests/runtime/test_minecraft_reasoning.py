@@ -6,6 +6,7 @@ from eru.knowledge.core.planning import ActionSchema, PlanningPattern
 from eru.knowledge.core.semantic_core import EvidenceOrigin, EvidenceStance
 from eru.domains import DomainPackage
 from eru.runtime.minecraft_agent import MinecraftActionBinding, MinecraftRawSnapshot
+from eru.runtime.minecraft_navigation import MinecraftNavigationProfile
 from eru.runtime.minecraft_reasoning import MinecraftReasoningSession
 
 
@@ -96,6 +97,54 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
             self.assertTrue(
                 all(item.origin is EvidenceOrigin.OBSERVATION for item in evidence)
             )
+
+    def test_actual_fabric_field_names_are_mapped_for_hunger_and_xp(self) -> None:
+        raw = payload()
+        raw["player"]["food"] = 17
+        raw["player"]["xpLevel"] = 9
+        raw["player"].pop("hunger", None)
+        raw["player"].pop("xp_level", None)
+        session = MinecraftReasoningSession()
+        observation = session.observe(MinecraftRawSnapshot.parse(raw))
+        self.assertIn(
+            "(MINECRAFT_PLAYER PLAYER_HUNGER_VALUE HUNGER_17)",
+            observation.fact_strings,
+        )
+        self.assertIn(
+            "(MINECRAFT_PLAYER PLAYER_XP_LEVEL XP_LEVEL_9)",
+            observation.fact_strings,
+        )
+
+    def test_session_navigation_uses_latest_snapshot_and_external_profile(self) -> None:
+        blocks = []
+        for x in range(-1, 4):
+            for z in range(-1, 3):
+                blocks.extend([
+                    {"pos": [x, 63, z], "id": "minecraft:stone"},
+                    {"pos": [x, 64, z], "id": "minecraft:air"},
+                    {"pos": [x, 65, z], "id": "minecraft:air"},
+                ])
+        raw = payload()
+        raw["blocks"] = blocks
+        profile = MinecraftNavigationProfile(
+            frozenset({"minecraft:air"}),
+            frozenset({"minecraft:lava"}),
+            frozenset({"minecraft:water"}),
+        )
+        session = MinecraftReasoningSession(navigation_profile=profile)
+        session.observe(MinecraftRawSnapshot.parse(raw))
+        route = session.navigate((2, 64, 1))
+        self.assertEqual(route.status, "ROUTE_FOUND")
+        self.assertEqual(route.path[0], (0, 64, 0))
+        self.assertEqual(route.path[-1], (2, 64, 1))
+
+    def test_navigation_requires_profile_and_observation(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "no Minecraft telemetry"):
+            MinecraftReasoningSession().navigate((1, 64, 0))
+        session = MinecraftReasoningSession()
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        with self.assertRaisesRegex(RuntimeError, "no Minecraft navigation profile"):
+            session.navigate((1, 64, 0))
 
     def test_goal_planner_uses_current_observation_and_explains_plan(self) -> None:
         start = PlanningPattern(
