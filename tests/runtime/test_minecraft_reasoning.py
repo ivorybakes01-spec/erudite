@@ -115,6 +115,39 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
             observation.fact_strings,
         )
 
+    def test_inventory_hotbar_and_effects_become_observation_facts(self) -> None:
+        raw = payload()
+        raw["player"]["inventory"] = [
+            {"id": "minecraft:oak_log", "count": 4, "slot": 0},
+            {"id": "minecraft:iron_pickaxe", "count": 1, "slot": 1},
+            {"id": "minecraft:air", "count": "invalid", "slot": 2},
+            {"id": "minecraft:diamond", "count": 3, "slot": -1},
+        ]
+        raw["player"]["selectedSlot"] = 1
+        raw["player"]["effects"] = [{"id": "minecraft:speed"}]
+        session = MinecraftReasoningSession(
+            domain_package=DomainPackage.load("domains/minecraft/domain.json")
+        )
+        observation = session.observe(MinecraftRawSnapshot.parse(raw))
+        self.assertIn(
+            "(ITEM_STACK_ITEM_STACK_0_MINECRAFT_OAK_LOG ITEM_STACK_TYPE ITEM_MINECRAFT_OAK_LOG)",
+            observation.fact_strings,
+        )
+        self.assertIn(
+            "(ITEM_STACK_ITEM_STACK_0_MINECRAFT_OAK_LOG ITEM_STACK_COUNT COUNT_4)",
+            observation.fact_strings,
+        )
+        self.assertIn(
+            "(MINECRAFT_PLAYER PLAYER_SELECTED_HOTBAR_SLOT SLOT_1)",
+            observation.fact_strings,
+        )
+        self.assertIn(
+            "(MINECRAFT_PLAYER PLAYER_HAS_STATUS_EFFECT EFFECT_MINECRAFT_SPEED)",
+            observation.fact_strings,
+        )
+        self.assertFalse(any("COUNT_INVALID" in fact for fact in observation.fact_strings))
+        self.assertFalse(any("SLOT_N_1" in fact for fact in observation.fact_strings))
+
     def test_session_navigation_uses_latest_snapshot_and_external_profile(self) -> None:
         blocks = []
         for x in range(-1, 4):
