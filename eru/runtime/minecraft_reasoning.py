@@ -816,7 +816,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     else:
         print(f"Eru Minecraft POST receiver listening at http://{server.address[0]}:{server.address[1]}/")
-    print("Commands: domain, navigate, step, action, bind, actions, goal, explain, execute, assess, status, help, quit")
+    print("Commands: domain, navigate, step, force, action, bind, actions, goal, explain, execute, assess, status, help, quit")
     print("Keyboard control: " + ("ENABLED (F8 emergency stop)" if args.enable_actions else "disabled/read-only"))
     try:
         while True:
