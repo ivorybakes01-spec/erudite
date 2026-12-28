@@ -30,6 +30,7 @@ class NavigationProfileError(ValueError):
 @dataclass(frozen=True)
 class MinecraftNavigationProfile:
     passable_blocks: frozenset[str]
+    support_blocks: frozenset[str]
     hazard_blocks: frozenset[str]
     fluid_blocks: frozenset[str]
 
@@ -42,13 +43,13 @@ class MinecraftNavigationProfile:
             raise NavigationProfileError(f"cannot load navigation profile: {error}") from error
         if not isinstance(payload, dict) or payload.get("schema_version") != 1:
             raise NavigationProfileError("unsupported navigation profile schema")
-        allowed = {"schema_version", "passable_blocks", "hazard_blocks", "fluid_blocks"}
+        allowed = {"schema_version", "passable_blocks", "support_blocks", "hazard_blocks", "fluid_blocks"}
         if set(payload) - allowed:
             raise NavigationProfileError(
                 "unknown navigation profile fields: " + ", ".join(sorted(set(payload) - allowed))
             )
         parsed: dict[str, frozenset[str]] = {}
-        for field in ("passable_blocks", "hazard_blocks", "fluid_blocks"):
+        for field in ("passable_blocks", "support_blocks", "hazard_blocks", "fluid_blocks"):
             values = payload.get(field)
             if not isinstance(values, list) or not all(
                 isinstance(item, str) and item.startswith("minecraft:") for item in values
@@ -61,6 +62,10 @@ class MinecraftNavigationProfile:
             raise NavigationProfileError("a block cannot be both passable and hazardous")
         if parsed["passable_blocks"] & parsed["fluid_blocks"]:
             raise NavigationProfileError("fluid blocks cannot be classified as passable")
+        if parsed["support_blocks"] & (
+            parsed["passable_blocks"] | parsed["hazard_blocks"] | parsed["fluid_blocks"]
+        ):
+            raise NavigationProfileError("support blocks cannot be passable, hazardous, or fluid")
         return cls(**parsed)
 
 
@@ -139,8 +144,8 @@ def find_local_route(
         floor_id, feet_id, head_id = (blocks[pos] for pos in required)
         if floor_id in profile.hazard_blocks or floor_id in profile.fluid_blocks:
             return False, f"unsafe support block {floor_id}"
-        if floor_id in profile.passable_blocks:
-            return False, f"no solid support block ({floor_id})"
+        if floor_id not in profile.support_blocks:
+            return False, f"support block is not approved by the profile ({floor_id})"
         for block_id in (feet_id, head_id):
             if block_id in profile.hazard_blocks:
                 return False, f"hazard in player clearance ({block_id})"
