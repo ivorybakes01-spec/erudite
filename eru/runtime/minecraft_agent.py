@@ -136,6 +136,7 @@ class MinecraftEventTracker:
         current: MinecraftRawSnapshot,
         *,
         active_action_id: str | None = None,
+        external_input_during_action: bool = False,
     ) -> tuple[MinecraftEvent, ...]:
         previous = self._previous
         self._previous = current
@@ -147,7 +148,13 @@ class MinecraftEventTracker:
             ),)
 
         events: list[MinecraftEvent] = []
-        player_attribution = "ERU_ACTION_CORRELATED" if active_action_id else "OUTSIDE_ERU_ACTION"
+        player_attribution = (
+            "MIXED_OR_EXTERNAL_INPUT"
+            if active_action_id and external_input_during_action
+            else "ERU_ACTION_CORRELATED"
+            if active_action_id
+            else "OUTSIDE_ERU_ACTION"
+        )
         world_attribution = "WORLD_CHANGE_UNATTRIBUTED"
         old_player, new_player = previous.player, current.player
 
@@ -348,7 +355,9 @@ class MinecraftKeyboardController:
         self.stopped = threading.Event()
         self._lock = threading.RLock()
         self._held: set[object] = set()
+        self._synthetic_keys: set[object] = set()
         self._active_action_id: str | None = None
+        self._external_input_during_action = False
         self._keyboard = None
         self._listener = None
         if enabled:
@@ -371,6 +380,15 @@ class MinecraftKeyboardController:
     def _on_key_press(self, key: object) -> None:
         if self._keyboard is not None and key == self._keyboard.Key.f8:
             self.emergency_stop("F8 emergency stop")
+            return
+        with self._lock:
+            if self._active_action_id is not None and key not in self._synthetic_keys:
+                self._external_input_during_action = True
+
+    @property
+    def external_input_during_action(self) -> bool:
+        with self._lock:
+            return self._external_input_during_action
 
     @staticmethod
     def _assert_minecraft_focused() -> None:
@@ -398,8 +416,16 @@ class MinecraftKeyboardController:
             raise RuntimeError("emergency stop is latched; restart Eru to re-arm")
         if not isinstance(action_id, str) or not action_id.strip():
             raise ValueError("action_id must be non-empty text")
-        if not keys or any(key not in SAFE_KEYS for key in keys):
-            raise ValueError(f"keys must be selected from the safe allowlist: {sorted(SAFE_KEYS)}")
+        if (
+            not keys
+            or len(keys) > 3
+            or len(set(keys)) != len(keys)
+            or any(key not in SAFE_KEYS for key in keys)
+        ):
+            raise ValueError(
+                "actions need 1-3 unique keys selected from the safe allowlist: "
+                + ", ".join(sorted(SAFE_KEYS))
+            )
         duration = _number(hold_seconds, "hold_seconds")
         if duration <= 0 or duration > MAX_ACTION_SECONDS:
             raise ValueError(f"hold_seconds must be greater than 0 and at most {MAX_ACTION_SECONDS}")
@@ -410,15 +436,18 @@ class MinecraftKeyboardController:
             if self._active_action_id is not None:
                 raise RuntimeError("another Minecraft action is already running")
             self._active_action_id = action_id
+            self._external_input_during_action = False
             try:
                 for key in resolved:
                     if self.stopped.is_set():
                         break
+                    self._synthetic_keys.add(key)
                     self._controller.press(key)
                     self._held.add(key)
             except Exception:
                 self._release_all_locked()
                 self._active_action_id = None
+                self._external_input_during_action = False
                 raise
         try:
             deadline = time.monotonic() + duration
@@ -440,6 +469,7 @@ class MinecraftKeyboardController:
             with self._lock:
                 self._release_all_locked()
                 self._active_action_id = None
+                self._external_input_during_action = False
 
     def _resolve_key(self, name: str) -> object:
         assert self._keyboard is not None
@@ -460,6 +490,7 @@ class MinecraftKeyboardController:
                 failures.append(str(error))
             finally:
                 self._held.discard(key)
+                self._synthetic_keys.discard(key)
         if failures:
             print(
                 "[ERU STOP WARNING] One or more key-release calls failed: "
@@ -502,7 +533,9 @@ class MinecraftAgentRuntime:
         snapshot = MinecraftRawSnapshot.parse(payload)
         with self._receive_lock:
             events = self.tracker.update(
-                snapshot, active_action_id=self.keyboard.active_action_id
+                snapshot,
+                active_action_id=self.keyboard.active_action_id,
+                external_input_during_action=self.keyboard.external_input_during_action,
             )
             row_id = self.store.record(snapshot, events)
             self.snapshots_received += 1
@@ -531,8 +564,13 @@ class MinecraftAgentRuntime:
     ) -> str:
         if not isinstance(action_id, str) or not action_id.strip():
             raise ValueError("action_id must be non-empty text")
-        if not keys or any(key not in SAFE_KEYS for key in keys):
-            raise ValueError("action keys must be selected from the safe allowlist")
+        if (
+            not keys
+            or len(keys) > 3
+            or len(set(keys)) != len(keys)
+            or any(key not in SAFE_KEYS for key in keys)
+        ):
+            raise ValueError("actions need 1-3 unique keys from the safe allowlist")
         duration = _number(hold_seconds, "hold_seconds")
         if duration <= 0 or duration > MAX_ACTION_SECONDS:
             raise ValueError(f"hold_seconds must be greater than 0 and at most {MAX_ACTION_SECONDS}")
