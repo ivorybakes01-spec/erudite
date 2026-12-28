@@ -368,6 +368,10 @@ class MinecraftReasoningSession:
     ) -> MinecraftNavigationStep:
         """Propose exactly one short movement from the latest confirmed route."""
         observation = self._require_observation()
+        if self._last_execution is not None and self._sequence <= self._last_execution[1]:
+            raise RuntimeError(
+                "waiting for a fresh Minecraft telemetry sample after the previous action"
+            )
         if self._latest_snapshot is None:
             raise RuntimeError("no raw Minecraft snapshot is available")
         if self.navigation_profile is None:
