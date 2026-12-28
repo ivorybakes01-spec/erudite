@@ -409,6 +409,13 @@ class MinecraftReasoningSession:
             raise TypeError("proposal must be a MinecraftNavigationStep")
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError("navigation execution needs an explicit reason")
+        if (
+            isinstance(proposal.hold_seconds, bool)
+            or not isinstance(proposal.hold_seconds, (int, float))
+            or not math.isfinite(float(proposal.hold_seconds))
+            or not 0 < float(proposal.hold_seconds) <= 0.25
+        ):
+            raise ValueError("navigation execution hold must be greater than 0 and at most 0.25 seconds")
         if proposal.observation != self._require_observation():
             raise ValueError("refusing to execute navigation from a stale observation")
         if self._latest_snapshot is None or self.navigation_profile is None:
