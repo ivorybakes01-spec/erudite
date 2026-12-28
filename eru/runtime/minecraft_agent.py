@@ -428,6 +428,11 @@ class MinecraftKeyboardController:
         with self._lock:
             return self._external_input_during_action
 
+    @property
+    def attribution_state(self) -> tuple[str | None, bool]:
+        with self._lock:
+            return self._active_action_id, self._external_input_during_action
+
     @staticmethod
     def _assert_minecraft_focused() -> None:
         try:
@@ -570,10 +575,11 @@ class MinecraftAgentRuntime:
     def receive(self, payload: object) -> MinecraftRawSnapshot:
         snapshot = MinecraftRawSnapshot.parse(payload)
         with self._receive_lock:
+            active_action_id, external_input = self.keyboard.attribution_state
             events = self.tracker.update(
                 snapshot,
-                active_action_id=self.keyboard.active_action_id,
-                external_input_during_action=self.keyboard.external_input_during_action,
+                active_action_id=active_action_id,
+                external_input_during_action=external_input,
             )
             row_id = self.store.record(snapshot, events)
             self.snapshots_received += 1
