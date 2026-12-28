@@ -58,6 +58,16 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         self.assertEqual(len(inferred), 1)
         self.assertTrue(session.reasoner.core.derivations_for(inferred[0].id))
 
+        later = session.observe(MinecraftRawSnapshot.parse(payload(time=2000)))
+        all_inferred = [
+            item for item in session.reasoner.query(supported_only=True)
+            if item.predicate == "ENTITY_VISIBLE"
+            and item.context in {observation.context, later.context}
+        ]
+        self.assertEqual({item.context for item in all_inferred}, {
+            observation.context, later.context
+        })
+
     def test_observation_creates_snapshot_scoped_evidence(self) -> None:
         self.assertIn(
             "(MINECRAFT_PLAYER PLAYER_AT MC_POS_XP0_YP64_ZP0)",
