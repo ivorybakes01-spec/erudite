@@ -300,7 +300,7 @@ class MinecraftSnapshotPollingTests(unittest.TestCase):
             def handle(self) -> None:
                 self.request.settimeout(1)
                 received = b""
-                while b"\\r\\n\\r\\n" not in received:
+                while b"\r\n\r\n" not in received:
                     chunk = self.request.recv(4096)
                     if not chunk:
                         return
