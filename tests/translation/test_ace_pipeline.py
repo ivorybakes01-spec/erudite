@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 from eru.translation.ace_pipeline import (
+    render_console_report,
     segment_document,
     translate_text,
 )
@@ -268,6 +269,18 @@ class ACEPipelineTests(unittest.TestCase):
         self.assertEqual(report.elr.sentences, [])
         self.assertEqual(report.elr.paragraphs, [])
         self.assertEqual(report.formatting.analysis_status, "UNKNOWN")
+
+    def test_console_summary_shows_cbit_drafts_without_full_json(self):
+        parser = FakeParser([FakeResponse([FakeResult(FakeMRS())])])
+        report = translate_text(
+            "The dog chased the cat.",
+            grammar="/fake/erg.dat",
+            analyzer_factory=lambda grammar, executable: parser,
+        )
+        summary = render_console_report(report, "The dog chased the cat.")
+        self.assertIn("CBit formatting: COMPLETE", summary)
+        self.assertIn("(DOG CHASE CAT MODIFIER=PAST)", summary)
+        self.assertNotIn('"schema_version"', summary)
 
     def test_report_json_contains_elr_and_separate_formatting_status(self):
         parser = FakeParser([FakeResponse([FakeResult(FakeMRS())])])

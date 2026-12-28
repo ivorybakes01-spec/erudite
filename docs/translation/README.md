@@ -18,6 +18,24 @@ python -m eru.translation --input-file article.txt --grammar ~/grammars/erg-2025
 
 The --ace option may be omitted when ACE is available through the executable search path. The --output option may be omitted to write the JSON report to standard output. PyDelphin, ACE, and a compiled ERG grammar image must be available to the active environment.
 
+## Try sentences interactively
+
+For quick experiments, start the reusable prompt:
+
+```bash
+python -m eru.translation --interactive --grammar ~/grammars/erg-2025-x86-64-0.9.34.dat --ace ~/.local/opt/ace-0.9.34/ace
+```
+
+Type an English sentence at `english>`. The prompt prints analysis and formatting statuses, then shows each CBit draft in a compact form. If ACE returns multiple interpretations, they are shown separately; the translator does not choose one for you. Unsupported structures show their review issues instead of receiving a guessed CBit. Enter `/quit` or press Ctrl-D to exit. The interactive session keeps one ACE parser process open while you try multiple inputs.
+
+For a single sentence without the full JSON report, add `--summary`:
+
+```bash
+python -m eru.translation "The dog chased the cat." --grammar ~/grammars/erg-2025-x86-64-0.9.34.dat --ace ~/.local/opt/ace-0.9.34/ace --summary
+```
+
+Use the default JSON mode and `--output` when you want to inspect or save the complete ELR and accounting report.
+
 ## Report contents
 
 The JSON report has three top-level fields:

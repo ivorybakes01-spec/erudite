@@ -518,9 +518,99 @@ def translate_text(
     return TranslationReport(elr_document, formatting, validation_issues)
 
 
+def _cbit_console_label(value: Any) -> str:
+    if isinstance(value, Enum):
+        return str(value.value)
+    if value is None:
+        return ""
+    if isinstance(value, tuple):
+        return "(" + ", ".join(str(item) for item in value) + ")"
+    return str(value)
+
+
+def render_console_report(report: TranslationReport, source_text: str) -> str:
+    """Render a compact, CBit-focused view without dumping the full ELR JSON."""
+    lines = [
+        f"Input: {source_text}",
+        f"Analysis: {report.formatting.analysis_status if report.formatting else 'UNAVAILABLE'}",
+        f"CBit formatting: {report.formatting.formatting_status if report.formatting else 'UNAVAILABLE'}",
+    ]
+    if report.validation_issues:
+        lines.append(f"ELR validation issues: {len(report.validation_issues)}")
+        for issue in report.validation_issues:
+            lines.append(f"  - {issue.code}: {issue.message}")
+    formatting = report.formatting
+    if formatting is None:
+        lines.append("No CBit drafts were produced.")
+        return "\n".join(lines)
+    draft_count = 0
+    for sentence in formatting.sentences:
+        lines.append(f"\n{sentence.sentence_id}: analysis={sentence.analysis_status}, formatting={sentence.formatting_status}")
+        for interpretation in sentence.interpretations:
+            lines.append(f"  Interpretation {interpretation.interpretation_id}: {interpretation.status}")
+            for cbit in interpretation.cbit_inputs:
+                parts = [cbit.subject, cbit.predicate, cbit.object]
+                if cbit.extra_role and cbit.extra_value:
+                    parts.append(f"{cbit.extra_role}={cbit.extra_value}")
+                for field_name in ("modifier", "frequency", "prevalence"):
+                    value = getattr(cbit, field_name, None)
+                    if value is not None:
+                        parts.append(f"{field_name.upper()}={_cbit_console_label(value)}")
+                lines.append("    (" + " ".join(parts) + ")")
+                draft_count += 1
+            for issue in interpretation.issues:
+                lines.append(f"    ! {issue.code}: {issue.message}")
+    if not draft_count:
+        lines.append("\nNo CBit drafts were produced. The ELR may still contain useful linguistic analysis.")
+    else:
+        lines.append(f"\nCBit drafts produced: {draft_count}")
+    return "\n".join(lines)
+
+
+class _ParserProxy:
+    """Keep one ACE parser session alive across interactive input lines."""
+    def __init__(self, parser: Any):
+        self._parser = parser
+
+    def interact(self, text: str) -> Any:
+        return self._parser.interact(text)
+
+
+def _interactive_main(grammar: str, ace_executable: str | None) -> int:
+    print("Eru English-to-CBit translator")
+    print("Enter English text; use /quit or Ctrl-D to exit.")
+    try:
+        with _parser_session(_default_parser_factory, grammar, ace_executable) as parser:
+            proxy = _ParserProxy(parser)
+            while True:
+                try:
+                    text = input("\nenglish> ")
+                except EOFError:
+                    print()
+                    break
+                if text.strip().lower() in {"/quit", "/exit", ":q"}:
+                    break
+                if not text.strip():
+                    continue
+                try:
+                    report = translate_text(
+                        text,
+                        grammar=grammar,
+                        ace_executable=ace_executable,
+                        analyzer_factory=lambda _grammar, _executable: proxy,
+                    )
+                    print(render_console_report(report, text))
+                except Exception as error:
+                    print(f"Translation error: {error}", file=sys.stderr)
+    except Exception as error:
+        print(f"eru-translate: {error}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Translate plain English text into ELR and supported CBit drafts."
+        description="Translate English text into ELR and supported CBit drafts."
     )
     parser.add_argument("text", nargs="?", help="Text to translate.")
     parser.add_argument("--input-file", type=Path, help="UTF-8 plain-text document to translate.")
@@ -528,23 +618,33 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ace", dest="ace_executable", help="Path to the ACE executable.")
     parser.add_argument("--document-id", default="document-1")
     parser.add_argument("--output", type=Path, help="Write the JSON report to this path.")
+    parser.add_argument("--summary", action="store_true", help="Print a concise CBit-focused summary instead of JSON.")
+    parser.add_argument("--interactive", action="store_true", help="Start a reusable English translation prompt.")
     args = parser.parse_args(argv)
+    if args.interactive:
+        if args.text is not None or args.input_file is not None or args.output is not None:
+            parser.error("--interactive cannot be combined with text, --input-file, or --output")
+        if args.summary:
+            parser.error("--summary is already used by --interactive")
+        return _interactive_main(args.grammar, args.ace_executable)
     if (args.text is None) == (args.input_file is None):
         parser.error("provide exactly one of positional text or --input-file")
-
     try:
         text = args.input_file.read_text(encoding="utf-8") if args.input_file else args.text
         report = translate_text(
-            text,
-            grammar=args.grammar,
-            ace_executable=args.ace_executable,
+            text, grammar=args.grammar, ace_executable=args.ace_executable,
             document_id=args.document_id,
         )
-        payload = report.to_json()
-        if args.output:
-            args.output.write_text(payload + "\n", encoding="utf-8")
+        if args.summary:
+            if args.output:
+                parser.error("--summary cannot be combined with --output")
+            sys.stdout.write(render_console_report(report, text) + "\n")
         else:
-            sys.stdout.write(payload + "\n")
+            payload = report.to_json()
+            if args.output:
+                args.output.write_text(payload + "\n", encoding="utf-8")
+            else:
+                sys.stdout.write(payload + "\n")
     except Exception as error:
         sys.stderr.write(f"eru-translate: {error}\n")
         return 2
