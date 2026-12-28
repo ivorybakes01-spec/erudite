@@ -310,6 +310,33 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
             else:
                 sys.modules["pynput"] = previous
 
+    def test_release_failure_does_not_prevent_releasing_remaining_keys(self) -> None:
+        class PartiallyFailingController(_FakeController):
+            def release(self, key: object) -> None:
+                if key == "w":
+                    raise RuntimeError("synthetic release failure")
+                super().release(key)
+
+        module, _ = self._fake_pynput()
+        previous = sys.modules.get("pynput")
+        sys.modules["pynput"] = module
+        try:
+            controller = MinecraftKeyboardController(enabled=True)
+            failing = PartiallyFailingController()
+            controller._controller = failing
+            controller._held.update({"w", "a"})
+            failing.pressed.update({"w", "a"})
+            controller.emergency_stop("release failure test")
+            self.assertEqual(failing.pressed, {"w"})
+            self.assertNotIn("a", controller._held)
+            self.assertNotIn("w", controller._held)
+            controller.close()
+        finally:
+            if previous is None:
+                sys.modules.pop("pynput", None)
+            else:
+                sys.modules["pynput"] = previous
+
     def test_focus_guard_refuses_to_send_keys_to_another_application(self) -> None:
         result = types.SimpleNamespace(returncode=0, stdout="Terminal window")
         with patch("eru.runtime.minecraft_agent.subprocess.run", return_value=result):
