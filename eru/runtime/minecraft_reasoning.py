@@ -11,6 +11,7 @@ import argparse
 import math
 import re
 import threading
+from uuid import uuid4
 from dataclasses import dataclass
 from typing import Mapping, Sequence
 from functools import wraps
@@ -31,6 +32,7 @@ from eru.runtime.minecraft_navigation import (
     MinecraftNavigationProfile,
     MinecraftRoute,
     find_local_route,
+    keys_for_world_step,
 )
 from eru.runtime.minecraft_agent import (
     MinecraftActionBinding,
@@ -95,6 +97,16 @@ class MinecraftPlanProposal:
 
     observation: MinecraftObservation
     result: PlanResult
+
+
+@dataclass(frozen=True)
+class MinecraftNavigationStep:
+    """One camera-relative, bounded movement proposal from a fresh route."""
+
+    observation: MinecraftObservation
+    route: MinecraftRoute
+    keys: tuple[str, ...]
+    hold_seconds: float
 
 
 @dataclass(frozen=True)
@@ -348,6 +360,92 @@ class MinecraftReasoningSession:
         )
 
     @_synchronized
+    def propose_navigation_step(
+        self,
+        destination: tuple[int, int, int],
+        *,
+        hold_seconds: float = 0.12,
+    ) -> MinecraftNavigationStep:
+        """Propose exactly one short movement from the latest confirmed route."""
+        observation = self._require_observation()
+        if self._latest_snapshot is None:
+            raise RuntimeError("no raw Minecraft snapshot is available")
+        if self.navigation_profile is None:
+            raise RuntimeError("no Minecraft navigation profile is loaded")
+        if (
+            isinstance(hold_seconds, bool)
+            or not isinstance(hold_seconds, (int, float))
+            or not math.isfinite(float(hold_seconds))
+            or not 0 < float(hold_seconds) <= 0.25
+        ):
+            raise ValueError("navigation hold must be greater than 0 and at most 0.25 seconds")
+        route = find_local_route(
+            self._latest_snapshot, destination, self.navigation_profile
+        )
+        if route.status != "ROUTE_FOUND" or len(route.path) < 2:
+            raise ValueError(
+                f"cannot propose movement: route status is {route.status} ({route.explanation})"
+            )
+        yaw = self._latest_snapshot.player.get("yaw")
+        keys = keys_for_world_step(yaw, route.path[0], route.path[1])
+        return MinecraftNavigationStep(
+            observation, route, keys, float(hold_seconds)
+        )
+
+    @_synchronized
+    def execute_navigation_step(
+        self,
+        proposal: MinecraftNavigationStep,
+        *,
+        reason: str,
+    ) -> MinecraftPlanExecution:
+        """Execute one approved hop, then require a new observation to continue."""
+        if self.runtime is None:
+            raise RuntimeError("navigation execution requires a MinecraftAgentRuntime")
+        if not isinstance(proposal, MinecraftNavigationStep):
+            raise TypeError("proposal must be a MinecraftNavigationStep")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("navigation execution needs an explicit reason")
+        if proposal.observation != self._require_observation():
+            raise ValueError("refusing to execute navigation from a stale observation")
+        if self._latest_snapshot is None or self.navigation_profile is None:
+            raise RuntimeError("navigation snapshot or profile is unavailable")
+        refreshed = find_local_route(
+            self._latest_snapshot,
+            proposal.route.destination,
+            self.navigation_profile,
+        )
+        if (
+            refreshed.status != "ROUTE_FOUND"
+            or refreshed.snapshot_time_ms != proposal.route.snapshot_time_ms
+            or refreshed.path[:2] != proposal.route.path[:2]
+        ):
+            raise ValueError("navigation route changed; generate a fresh step proposal")
+        current_yaw = self._latest_snapshot.player.get("yaw")
+        current_keys = keys_for_world_step(
+            current_yaw, refreshed.path[0], refreshed.path[1]
+        )
+        if current_keys != proposal.keys:
+            raise ValueError("camera orientation changed; generate a fresh step proposal")
+        action_id = f"eru-minecraft-nav-{uuid4()}"
+        expected_position = _coordinate_label(
+            (float(refreshed.path[1][0]), float(refreshed.path[1][1]), float(refreshed.path[1][2]))
+        )
+        expected = (f"(MINECRAFT_PLAYER PLAYER_AT {expected_position})",)
+        status = self.runtime.execute_action(
+            action_id,
+            proposal.keys,
+            proposal.hold_seconds,
+            reason=reason.strip() + " | one observation-grounded navigation hop",
+            expected_effects=expected,
+        )
+        execution = MinecraftPlanExecution(
+            action_id, "NAVIGATION_STEP", status, expected
+        )
+        self._last_execution = (execution, self._sequence)
+        return execution
+
+    @_synchronized
     def plan(
         self,
         goal: str,
@@ -510,6 +608,10 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to conservative block classification data for route previews.",
     )
     parser.add_argument(
+        "--navigation-step-seconds", type=float, default=0.12,
+        help="Default key hold for one navigation hop (strictly capped at 0.25 seconds).",
+    )
+    parser.add_argument(
         "--enable-actions",
         action="store_true",
         help="Enable the guarded keyboard controller; read-only is the default.",
@@ -565,7 +667,7 @@ def main(argv: list[str] | None = None) -> int:
           f"({len(domain_package.predicates)} predicates, {len(domain_package.rules)} rules, "
           f"{len(domain_package.actions)} actions)")
     print(f"Eru Minecraft console listening at http://{server.address[0]}:{server.address[1]}/")
-    print("Commands: domain, navigate, action, bind, actions, goal, explain, execute, assess, status, help, quit")
+    print("Commands: domain, navigate, step, action, bind, actions, goal, explain, execute, assess, status, help, quit")
     print("Keyboard control: " + ("ENABLED (F8 emergency stop)" if args.enable_actions else "disabled/read-only"))
     try:
         while True:
@@ -587,6 +689,8 @@ def main(argv: list[str] | None = None) -> int:
                     "bind ACTION key[,key] seconds   e.g. bind STEP_EAST d 0.15\n"
                     "goal (SUBJECT PREDICATE OBJECT)\n"
                     "navigate X Y Z  preview a safe route inside the latest observed block sample\n"
+                    "step X Y Z     propose and, after YES, execute exactly one camera-relative navigation hop\n"
+                    "step requires --enable-actions; each hop is capped at 0.25s and requires a new sample before continuing.\n"
                     "execute requires --enable-actions and a separate YES confirmation.\n"
                     "Only the first planned step is ever executed; replan after a new sample."
                 )
@@ -634,6 +738,34 @@ def main(argv: list[str] | None = None) -> int:
                     print(format_route(route))
                 except Exception as error:
                     print(f"Navigation unavailable: {error}")
+            elif name == "step":
+                if not args.enable_actions:
+                    print("Movement is disabled. Restart with --enable-actions after reviewing the local-world safety setup.")
+                    continue
+                try:
+                    parts = remainder.split()
+                    if len(parts) not in (3, 4):
+                        raise ValueError("usage: step X Y Z [seconds]")
+                    destination = tuple(int(part) for part in parts[:3])
+                    duration = float(parts[3]) if len(parts) == 4 else args.navigation_step_seconds
+                    proposal = session.propose_navigation_step(
+                        destination, hold_seconds=duration
+                    )
+                    from eru.runtime.minecraft_navigation import format_route
+                    print(format_route(proposal.route))
+                    print(f"Next hop: {proposal.route.path[0]} -> {proposal.route.path[1]}")
+                    print(f"Camera-relative keys: {proposal.keys}; hold: {proposal.hold_seconds:.3f}s")
+                    if input("Execute ONLY this hop? Type YES: ").strip() != "YES":
+                        print("Cancelled; no keys sent.")
+                        continue
+                    result = session.execute_navigation_step(
+                        proposal,
+                        reason="Explicit user approval for one observation-grounded navigation hop.",
+                    )
+                    print(f"Input result: {result.status}")
+                    print("Wait for a fresh telemetry sample. Use assess, then issue step again to replan.")
+                except Exception as error:
+                    print(f"Navigation step refused/failed: {error}")
             elif name == "goal":
                 try:
                     if not remainder:
