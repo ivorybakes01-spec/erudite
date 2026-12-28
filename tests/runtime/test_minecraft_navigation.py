@@ -11,6 +11,7 @@ from eru.runtime.minecraft_navigation import (
 
 PROFILE = MinecraftNavigationProfile(
     passable_blocks=frozenset({"minecraft:air"}),
+    support_blocks=frozenset({"minecraft:stone"}),
     hazard_blocks=frozenset({"minecraft:lava", "minecraft:cactus"}),
     fluid_blocks=frozenset({"minecraft:water"}),
 )
@@ -143,6 +144,7 @@ class MinecraftLocalNavigationTests(unittest.TestCase):
             path.write_text(json.dumps({
                 "schema_version": 1,
                 "passable_blocks": ["minecraft:air"],
+                "support_blocks": ["minecraft:stone"],
                 "hazard_blocks": [],
                 "fluid_blocks": [],
                 "execute_python": True,
