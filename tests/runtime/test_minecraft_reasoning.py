@@ -206,6 +206,8 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
     def test_navigation_step_execution_requires_fresh_proposal_and_records_expected_position(self):
         class FakeRuntime:
             def __init__(self):
+                from types import SimpleNamespace
+                self.keyboard = SimpleNamespace(enabled=True)
                 self.calls = []
             def execute_action(self, action_id, keys, hold_seconds, *, reason, expected_effects):
                 self.calls.append((action_id, keys, hold_seconds, reason, expected_effects))
@@ -234,6 +236,9 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
 
     def test_navigation_step_refuses_stale_or_missing_orientation(self):
         class FakeRuntime:
+            def __init__(self):
+                from types import SimpleNamespace
+                self.keyboard = SimpleNamespace(enabled=True)
             def execute_action(self, *args, **kwargs):
                 raise AssertionError("stale proposal must not send keys")
         profile = MinecraftNavigationProfile(
@@ -254,6 +259,28 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         session.observe(MinecraftRawSnapshot.parse(raw))
         with self.assertRaisesRegex(ValueError, "finite numeric"):
             session.propose_navigation_step((2, 64, 0))
+
+
+    def test_navigation_execution_refuses_disabled_keyboard_even_with_runtime(self):
+        class DisabledRuntime:
+            class Keyboard:
+                enabled = False
+            keyboard = Keyboard()
+            def execute_action(self, *args, **kwargs):
+                raise AssertionError("disabled keyboard must never receive input")
+        profile = MinecraftNavigationProfile(
+            frozenset({"minecraft:air"}),
+            frozenset({"minecraft:stone"}),
+            frozenset({"minecraft:lava"}),
+            frozenset({"minecraft:water"}),
+        )
+        session = MinecraftReasoningSession(
+            runtime=DisabledRuntime(), navigation_profile=profile
+        )
+        session.observe(self._navigation_fixture())
+        proposal = session.propose_navigation_step((2, 64, 0))
+        with self.assertRaisesRegex(RuntimeError, "keyboard control is disabled"):
+            session.execute_navigation_step(proposal, reason="Test approval")
 
     def test_navigation_step_requires_runtime_and_safe_route(self):
         profile = MinecraftNavigationProfile(
