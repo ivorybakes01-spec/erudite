@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import sys
+import tempfile
 import threading
 import time
 import types
@@ -14,6 +16,7 @@ from eru.runtime.minecraft_agent import (
     MinecraftAgentRuntime,
     MinecraftEventTracker,
     MinecraftKeyboardController,
+    MinecraftObservationStore,
     MinecraftPlanExecutor,
     MinecraftRawSnapshot,
     MinecraftSnapshotServer,
@@ -102,6 +105,62 @@ class MinecraftRawSnapshotTests(unittest.TestCase):
         ])
         with self.assertRaisesRegex(ValueError, "whole numbers"):
             MinecraftRawSnapshot.parse(invalid)
+
+
+class MinecraftObservationStoreTests(unittest.TestCase):
+    def test_earlier_uncompressed_database_is_migrated_without_losing_snapshots(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = f"{directory}/minecraft.sqlite"
+            old_payload = payload()
+            connection = sqlite3.connect(path)
+            connection.execute("""
+                CREATE TABLE raw_snapshots (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    observed_at_ms INTEGER NOT NULL,
+                    received_at_ms INTEGER NOT NULL,
+                    payload_json TEXT NOT NULL
+                )
+            """)
+            connection.execute("""
+                CREATE TABLE events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    snapshot_row_id INTEGER NOT NULL REFERENCES raw_snapshots(id),
+                    kind TEXT NOT NULL,
+                    detail TEXT NOT NULL,
+                    observed_at_ms INTEGER NOT NULL,
+                    attribution TEXT NOT NULL,
+                    action_id TEXT
+                )
+            """)
+            connection.execute("""
+                CREATE TABLE actions (
+                    action_id TEXT PRIMARY KEY,
+                    keys_json TEXT NOT NULL,
+                    hold_seconds REAL NOT NULL,
+                    reason TEXT NOT NULL,
+                    started_at_ms INTEGER NOT NULL,
+                    finished_at_ms INTEGER,
+                    status TEXT NOT NULL
+                )
+            """)
+            connection.execute(
+                "INSERT INTO raw_snapshots(observed_at_ms,received_at_ms,payload_json) VALUES(?,?,?)",
+                (1_000, 1_001, json.dumps(old_payload)),
+            )
+            connection.commit()
+            connection.close()
+
+            store = MinecraftObservationStore(path)
+            try:
+                self.assertEqual(store.raw_payload(1), old_payload)
+                new_id = store.record(MinecraftRawSnapshot.parse(payload(time_ms=2_000)), ())
+                self.assertEqual(store.raw_payload(new_id), payload(time_ms=2_000))
+                action_columns = {
+                    row[1] for row in store._db.execute("PRAGMA table_info(actions)")
+                }
+                self.assertIn("expected_effects_json", action_columns)
+            finally:
+                store.close()
 
 
 class MinecraftEventTrackerTests(unittest.TestCase):
