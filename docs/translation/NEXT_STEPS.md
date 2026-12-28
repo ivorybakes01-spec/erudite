@@ -31,7 +31,7 @@ Future language analyzers should feed the same ELR. The formatter consumes norma
 
 Implemented on this branch:
 
-- ELR 0.4.0 document wrapper, schema, examples, source-span validation, and document-block hierarchy validation.
+- ELR 0.6.0 document wrapper, schema, examples, source-span validation, and document-block hierarchy validation.
 - ACE/ERG-to-ELR adapter preserving supplied interpretations, predications, arguments, variable features, source spans, and parser provenance.
 - Raw MRS top/index, handle constraints, labels, and native arguments remain in a namespaced analyzer extension. Grounded top-level and quantifier RSTR/BODY qeq constraints are additionally normalized as explicitly underspecified ELR_LINGUISTIC:SCOPE_QEQ relationships; quantifier-variable bindings are recorded without choosing a scope reading. Explicit conditional, causal, temporal, and embedded-event links are normalized into directed ELR relationships only when both event endpoints resolve unambiguously; otherwise a review diagnostic is emitted and the raw MRS remains available.
 - Pronoun mentions remain unresolved unless a separate resolution source is supplied. Direct interrogative force is represented explicitly; WH-quantifier candidates are preserved without guessing which event they modify. Grounded negation and a reviewed set of modal-operator scope links are retained as typed ELR structures and rejected by the current CBit formatter. Entity mentions retain their source predicate link and lexical surface/normalized form.
@@ -40,7 +40,7 @@ Implemented on this branch:
 
 Still incomplete:
 
-- Complete quantifier-scope interpretation and resolution among the readings licensed by MRS underspecification.
+- General quantifier-scope interpretation remains incomplete; the current recursive resolver covers only its documented qeq fragment.
 - [x] Multi-clause formatting for independently representable event frames and explicitly supported predicate-to-predicate relationships across clauses. The formatter preserves the source clause ID for every CBit draft and never infers links from order or proximity.
 - [ ] Full scope-tree resolution and interpretation remain unsupported. Clause-to-clause endpoint relationships and multi-part relationship groups remain unsupported; direct question subtype resolution, embedded-question/WH-event linking, semantic mapping of negation and modality into Reasoning, voice, and disjunction remain incomplete. Aspect is preserved, but positive progressive/perfect forms remain unrepresentable in the current CBitInput contract.
 - [x] A document-level ACE/ERG pipeline and 'python -m eru.translation' command-line entry point, integrating segmentation, all returned ACE alternatives, ELR validation, document formatting, and JSON reporting. The legacy direct-MRS prototype remains separate for compatibility.
@@ -155,6 +155,18 @@ The translation path has a documented, testable ELR boundary; parser-specific da
 - [x] Enumerate all quantifier orders for a validated flat MRS fragment with one shared body scope.
 - [x] Abstain on nested, overlapping, or otherwise unsupported scope structures.
 - [x] Bound enumeration and mark truncated output as non-exhaustive.
-- [ ] Extend coverage only with explicit MRS constraints and regression fixtures for each construction.
+- [x] Extend coverage with recursively nested restriction gaps, grounded variable checks, and regression fixtures.
 
 **Exit condition:** Complete means exhaustive only within the declared fragment; unsupported structures and truncated results remain visibly incomplete.
+
+
+### Phase 5B — Expand recursive scope coverage against real ACE/ERG output
+
+- [x] Replace flat-only scope-chain enumeration with bounded recursive restriction/body trees for the documented qeq fragment.
+- [x] Preserve all enumerated readings without ranking and validate quantifier anchors and body-variable use.
+- [x] Make the ELR schema recursive so nested restriction trees survive validation and round-tripping.
+- [ ] Capture real ACE/ERG MRS fixtures for nested quantifiers, relative clauses, negation interactions, and multiple scopal operators.
+- [ ] Add each newly supported MRS construction only after its constraints and ambiguity set are demonstrated by real analyzer output.
+- [ ] Keep unsupported operator combinations as explicit abstentions until their scope interaction is modeled.
+
+Exit condition: New constructions are covered by real analyzer fixtures, exhaustive reading tests for the supported subset, and negative tests proving unsupported structures are not guessed.

@@ -904,7 +904,7 @@ def adapt_mrs_alternatives(
                 {
                     "dimension": "FULL_QUANTIFIER_SCOPE",
                     "status": "PARTIAL",
-                    "reason": "A bounded resolver enumerates all permutations only for a validated flat quantifier-chain fragment; nested or otherwise unsupported scope structures remain explicitly unresolved.",
+                    "reason": "A bounded qeq resolver enumerates recursively nested quantifier trees, including quantifiers inside restriction gaps, only when every handle and variable binding is grounded; other scopal structures remain explicitly unresolved.",
                 },
                 {
                     "dimension": "QUANTIFIER_VARIABLE_BINDINGS",

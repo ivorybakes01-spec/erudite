@@ -96,6 +96,29 @@ class ACEERGAdapterTests(unittest.TestCase):
         self.assertEqual(event["source_spans"][0]["end"], 21)
         self.assertEqual(event["span_precision"], "TOKEN_ALIGNED")
 
+    def test_nested_quantifier_scope_is_preserved_in_adapter_output(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_chase_v_1", {"ARG0":"e1","ARG1":"x1","LBL":"h1"}),
+            FakeEP("_dog_n_1", {"ARG0":"x1","ARG1":"x2","LBL":"h2"}),
+            FakeEP("_cat_n_1", {"ARG0":"x2","LBL":"h3"}),
+            FakeEP("_every_q", {"ARG0":"x1","RSTR":"h10","BODY":"h11","LBL":"h4"}),
+            FakeEP("_a_q", {"ARG0":"x2","RSTR":"h12","BODY":"h13","LBL":"h5"}),
+        ]
+        mrs.top = "h0"
+        mrs.hcons = [
+            FakeHCons("h0","qeq","h1"), FakeHCons("h10","qeq","h2"),
+            FakeHCons("h11","qeq","h1"), FakeHCons("h12","qeq","h3"),
+            FakeHCons("h13","qeq","h2"),
+        ]
+        sentence, _ = adapt_mrs_alternatives(
+            sentence_id="s1", source_text="Every dog that chased a cat.",
+            sentence_span=SourceSpan(0, 29), alternatives=[mrs],
+        )
+        interpretation = sentence["interpretations"][0]
+        self.assertEqual(interpretation["scope_resolution"]["status"], "COMPLETE")
+        self.assertEqual(interpretation["scope_readings"][0]["tree"]["restriction"]["node_type"], "QUANTIFIER")
+
     def test_declares_known_analysis_coverage_limits_explicitly(self):
         sentence, _ = adapt_mrs_alternatives(
             sentence_id="s1",

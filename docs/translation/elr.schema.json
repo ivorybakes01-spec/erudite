@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:erudite:elr:schema:0.5.0",
+  "$id": "urn:erudite:elr:schema:0.6.0",
   "title": "Eru Linguistic Representation (ELR) Document",
   "description": "Draft machine-checkable structural schema for parser-independent ELR. This schema validates shape and local types; cross-reference integrity and linguistic constraints require a separate semantic validator.",
   "type": "object",
@@ -17,7 +17,7 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "0.5.0",
+      "const": "0.6.0",
       "description": "ELR schema semantic version. Draft version; update according to the specification's compatibility rules."
     },
     "document_id": {
@@ -1852,23 +1852,7 @@
               "type": "string"
             },
             "restriction": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "scope_label",
-                "predicate_ids"
-              ],
-              "properties": {
-                "scope_label": {
-                  "type": "string"
-                },
-                "predicate_ids": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/id"
-                  }
-                }
-              }
+              "$ref": "#/$defs/scopeTreeNode"
             },
             "body": {
               "$ref": "#/$defs/scopeTreeNode"

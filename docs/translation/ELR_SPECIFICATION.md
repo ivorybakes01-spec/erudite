@@ -682,3 +682,14 @@ For this fragment, every permutation of the quantifiers is enumerated as a neste
 Enumeration is bounded at 64 readings by default. If the cap is exceeded, candidates are retained with LIMIT_REACHED and enumeration_complete=false; they must not be treated as exhaustive. Structures outside the supported fragment produce UNSUPPORTED_STRUCTURE, no fabricated readings, and an adapter diagnostic. Analyses without quantifiers produce NOT_APPLICABLE.
 
 This is not a general MRS scope solver. Nested quantifiers in restrictions, embedded scopal operators, multiple body scopes, duplicate or ungrounded handle constraints, extra scope labels, and other constructions remain unresolved. Native MRS data and normalized qeq links remain preserved. COMPLETE means exhaustive only for this declared fragment. These linguistic readings do not assert propositions or alter Reasoning knowledge status.
+
+
+### Decision 48 — Enumerate recursively nested quantifier scope where qeq constraints license it
+
+ELR 0.6.0 replaces the flat-chain-only resolver with a bounded recursive resolver for a larger, still deliberately restricted MRS fragment. A quantifier can be inserted into a scope gap only when its BODY qeq targets that gap's low label. Its RSTR qeq opens a nested restriction gap, which may itself contain quantifiers whose BODY constraints target that restriction label. The resolver enumerates trees recursively and requires every quantifier to occur exactly once.
+
+Each quantifier's bound variable must have exactly one predication anchor in its restriction subtree and must be used by a predication in its body subtree. The resolver requires uniquely owned qeq handles, distinct quantifier labels, explicit target labels, and complete accounting of all labels and handle constraints. The output tree represents restriction and body as recursive scope-tree nodes.
+
+The resolver does not interpret lexical quantifier meanings, decide truth conditions, or select a preferred reading. The quantifier-order list is a deterministic pre-order traversal of each tree, not a ranking. COMPLETE means exhaustive only for the declared recursive qeq fragment. The reading cap and a separate bounded-search budget both produce LIMIT_REACHED with enumeration_complete=false.
+
+Non-qeq scope relations, embedded scopal operators, shared or unowned handles, ungrounded variables, unsupported label structures, and any structure for which no complete tree can be grounded remain UNSUPPORTED_STRUCTURE. Native MRS data and normalized handle constraints remain preserved in ELR. These trees are linguistic analyses only and do not create propositions, evidence, events, or knowledge-status changes in Reasoning.
