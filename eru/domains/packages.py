@@ -8,14 +8,14 @@ or executes actions.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 from pathlib import Path
 import re
 from typing import Any
 
 from eru.knowledge.core.planning import ActionSchema
-from eru.knowledge.core.triple_rules import TripleRule
+from eru.knowledge.core.triple_rules import TriplePattern, TripleRule
 
 _PACKAGE_ID = re.compile(r"^[a-z][a-z0-9_.-]*$")
 _LABEL = re.compile(r"^[A-Z][A-Z0-9_]*$")
@@ -144,6 +144,24 @@ class DomainPackage:
             ) from error
         return cls.from_dict(payload, source=str(package_path.resolve()))
 
+    def rules_for_context(self, context: str) -> tuple[TripleRule, ...]:
+        """Return copies of package rules explicitly scoped to one observation context."""
+        if not isinstance(context, str) or not context.strip():
+            raise ValueError("rule context must be a non-empty string")
+
+        def scope_term(term):
+            return _scope_pattern(term, context) if isinstance(term, TriplePattern) else term
+
+        scoped = []
+        for rule in self.rules:
+            scoped.append(replace(
+                rule,
+                premises=tuple(_scope_pattern(item, context) for item in rule.premises),
+                conclusion=_scope_pattern(rule.conclusion, context),
+                exceptions=tuple(_scope_pattern(item, context) for item in rule.exceptions),
+            ))
+        return tuple(scoped)
+
     def summary(self) -> dict[str, object]:
         return {
             "id": self.identifier,
@@ -255,3 +273,19 @@ def _unique(values, label: str) -> None:
         raise DomainPackageError(
             f"duplicate {label}(s): " + ", ".join(sorted(duplicates))
         )
+
+
+
+def _scope_pattern(pattern: TriplePattern, context: str) -> TriplePattern:
+    """Copy a rule pattern while pinning it to one observation context."""
+    def scope_term(term):
+        return _scope_pattern(term, context) if isinstance(term, TriplePattern) else term
+
+    return replace(
+        pattern,
+        subject=scope_term(pattern.subject),
+        object=scope_term(pattern.object),
+        roles=tuple((role, scope_term(term)) for role, term in pattern.roles),
+        context=context,
+        context_is_set=True,
+    )
