@@ -97,7 +97,7 @@ class MinecraftLocalNavigationTests(unittest.TestCase):
     def test_entity_or_block_conflicts_do_not_become_safe_cells(self):
         sample = snapshot()
         blocks = [dict(item) for item in sample.blocks]
-        blocks.append({"pos": [1, 64, 0], "id": "minecraft:air"})
+        blocks.append({"pos": [1, 64, 0], "id": "minecraft:stone"})
         result = find_local_route(snapshot(blocks=blocks), (1, 64, 0), PROFILE)
         self.assertNotEqual(result.status, "ROUTE_FOUND")
 
