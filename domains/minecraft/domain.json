@@ -74,6 +74,30 @@
     {
       "name": "ENTITY_VISIBLE",
       "description": "An entity identity and type were both present in the same telemetry sample."
+    },
+    {
+      "name": "ITEM_STACK_TYPE",
+      "description": "An observed inventory stack was reported as this item type."
+    },
+    {
+      "name": "ITEM_STACK_COUNT",
+      "description": "The count reported for an observed inventory stack."
+    },
+    {
+      "name": "ITEM_STACK_IN_SLOT",
+      "description": "The inventory slot containing an observed item stack."
+    },
+    {
+      "name": "PLAYER_HAS_ITEM_STACK",
+      "description": "The player inventory sample contains this item stack."
+    },
+    {
+      "name": "PLAYER_SELECTED_HOTBAR_SLOT",
+      "description": "The selected hotbar slot reported in one telemetry sample."
+    },
+    {
+      "name": "PLAYER_HAS_STATUS_EFFECT",
+      "description": "A status effect reported as active on the player in one sample."
     }
   ],
   "rules": [
@@ -81,20 +105,38 @@
       "name": "MINECRAFT_ENTITY_VISIBLE_FROM_PAIRED_OBSERVATIONS",
       "premises": [
         {
-          "subject": {"type": "variable", "name": "ENTITY"},
+          "subject": {
+            "type": "variable",
+            "name": "ENTITY"
+          },
           "predicate": "ENTITY_AT",
-          "object": {"type": "variable", "name": "POSITION"}
+          "object": {
+            "type": "variable",
+            "name": "POSITION"
+          }
         },
         {
-          "subject": {"type": "variable", "name": "ENTITY"},
+          "subject": {
+            "type": "variable",
+            "name": "ENTITY"
+          },
           "predicate": "ENTITY_TYPE",
-          "object": {"type": "variable", "name": "ENTITY_KIND"}
+          "object": {
+            "type": "variable",
+            "name": "ENTITY_KIND"
+          }
         }
       ],
       "conclusion": {
-        "subject": {"type": "variable", "name": "ENTITY"},
+        "subject": {
+          "type": "variable",
+          "name": "ENTITY"
+        },
         "predicate": "ENTITY_VISIBLE",
-        "object": {"type": "variable", "name": "ENTITY_KIND"}
+        "object": {
+          "type": "variable",
+          "name": "ENTITY_KIND"
+        }
       },
       "safety": "DEDUCTIVE",
       "exceptions": []
