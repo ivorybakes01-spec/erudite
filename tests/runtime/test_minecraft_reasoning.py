@@ -134,7 +134,7 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
             observation.fact_strings,
         )
         self.assertIn(
-            "(ITEM_STACK_ITEM_STACK_0_MINECRAFT_OAK_LOG ITEM_STACK_COUNT COUNT_N_4)",
+            "(ITEM_STACK_N_0_MINECRAFT_OAK_LOG ITEM_STACK_COUNT COUNT_N_4)",
             observation.fact_strings,
         )
         self.assertIn(
