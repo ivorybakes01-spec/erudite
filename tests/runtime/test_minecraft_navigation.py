@@ -149,6 +149,10 @@ class MinecraftLocalNavigationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cardinal"):
             keys_for_world_step(0, (0, 64, 0), (1, 65, 0))
 
+    def test_camera_relative_keys_reject_off_axis_yaw_that_would_drift(self):
+        with self.assertRaisesRegex(ValueError, "camera yaw is not aligned"):
+            keys_for_world_step(22.5, (0, 64, 0), (1, 64, 0))
+
     def test_profile_loader_rejects_unknown_fields(self):
         import json
         import tempfile
