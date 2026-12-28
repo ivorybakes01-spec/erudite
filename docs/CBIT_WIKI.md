@@ -311,7 +311,7 @@ The table separates a representation/design gap from a Translator implementation
 | “Some dogs bark.” | `SOME` must not be mistaken for a count or universal claim. | Define existential semantics and binding. |
 | “No dogs bark.” | Negative quantification is distinct from a negative individual proposition. | Define negative quantifier scope and its interaction with polarity. |
 | “Most birds fly.” | “Most” needs a comparison class and denominator; it is not a confidence score. | Define reference classes and prevalence semantics before inference. |
-| “Alice is not tall.” | Negation is rejected by the current Translator; polarity surface transfer is incomplete. | Define polarity representation and scope of negation. |
+| “Alice is not tall.” | Event-scoped negation transfer now exists, but adjective-to-property analysis and the scope/attachment of adjectival negation are not yet supported. | Add reviewed adjective/property transfer and preserve negation scope; otherwise abstain. |
 | “Alice may leave.” | Possibility, permission, and capability are different modalities. | Define modality outside the three-to-five-component core or design a separate proposition layer. |
 | “Alice was running.” | Past tense plus progressive aspect cannot be reduced to one unexamined modifier. | Define aspect and compositional tense/aspect semantics. |
 | “Alice gave Bob a book and Carol a pen.” | More than one recipient/transfer relation is expressed; a single fourth component cannot hold both. | Produce multiple propositions with explicit event/reference structure; define coordination. |

@@ -317,6 +317,23 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNone(draft)
         self.assertTrue(any("not attached to exactly one event" in warning for warning in warnings))
 
+    def test_negation_alias_is_transferred(self):
+        mrs = FakeMRS()
+        mrs.rels.append(FakeEP("neg_rel", {"ARG0": "e1"}))
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["proposition"], {"polarity": "NEGATIVE"})
+
+    def test_multiple_negations_on_one_event_are_rejected(self):
+        mrs = FakeMRS()
+        mrs.rels.extend([
+            FakeEP("neg", {"ARG0": "e1"}),
+            FakeEP("neg_rel", {"ARG0": "e1"}),
+        ])
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("Multiple negation relations" in warning for warning in warnings))
+
     def test_event_polarity_is_independent_for_each_frame(self):
         mrs = FakeMRS()
         mrs.rels = [
