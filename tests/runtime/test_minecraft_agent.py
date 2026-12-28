@@ -127,6 +127,18 @@ class MinecraftEventTrackerTests(unittest.TestCase):
         self.assertEqual(moved.attribution, "OUTSIDE_ERU_ACTION")
         self.assertIsNone(moved.action_id)
 
+    def test_manual_input_during_eru_action_is_marked_as_mixed(self) -> None:
+        tracker = MinecraftEventTracker()
+        tracker.update(MinecraftRawSnapshot.parse(payload()))
+        events = tracker.update(
+            MinecraftRawSnapshot.parse(payload(time_ms=1_250, player_pos=[2.5, 64.0, -2.5])),
+            active_action_id="walk-forward",
+            external_input_during_action=True,
+        )
+        moved = next(item for item in events if item.kind == "PLAYER_MOVED")
+        self.assertEqual(moved.attribution, "MIXED_OR_EXTERNAL_INPUT")
+        self.assertEqual(moved.action_id, "walk-forward")
+
     def test_visibility_window_changes_are_not_claimed_as_world_edits(self) -> None:
         tracker = MinecraftEventTracker()
         first = payload(
@@ -305,6 +317,25 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
         finally:
             if runtime is not None:
                 runtime.close()
+            if previous is None:
+                sys.modules.pop("pynput", None)
+            else:
+                sys.modules["pynput"] = previous
+
+    def test_distinct_manual_keypress_during_action_is_detected(self) -> None:
+        module, _ = self._fake_pynput()
+        previous = sys.modules.get("pynput")
+        sys.modules["pynput"] = module
+        try:
+            controller = MinecraftKeyboardController(enabled=True)
+            controller._active_action_id = "move-forward"
+            controller._synthetic_keys.add("w")
+            controller._on_key_press("a")
+            self.assertTrue(controller.external_input_during_action)
+            controller._on_key_press("w")
+            self.assertTrue(controller.external_input_during_action)
+            controller.close()
+        finally:
             if previous is None:
                 sys.modules.pop("pynput", None)
             else:
