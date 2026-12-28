@@ -216,6 +216,55 @@ def _route(status, start, destination, path, expanded, snapshot, explanation):
     )
 
 
+
+def keys_for_world_step(
+    yaw_degrees: object,
+    current: tuple[int, int, int],
+    following: tuple[int, int, int],
+) -> tuple[str, ...]:
+    """Translate one cardinal world-space step into camera-relative keys.
+
+    Minecraft yaw 0 faces +Z; negative yaw turns toward +X. Combining a
+    forward/back key with a strafe key preserves a cardinal world direction
+    when the camera is diagonally oriented.
+    """
+    if (
+        isinstance(yaw_degrees, bool)
+        or not isinstance(yaw_degrees, (int, float))
+        or not math.isfinite(float(yaw_degrees))
+    ):
+        raise ValueError("player yaw must be a finite numeric degree value")
+    if (
+        not isinstance(current, tuple) or len(current) != 3
+        or not isinstance(following, tuple) or len(following) != 3
+        or any(type(value) is not int for value in (*current, *following))
+    ):
+        raise ValueError("navigation cells must be integer coordinate triples")
+    dx = following[0] - current[0]
+    dz = following[2] - current[2]
+    if current[1] != following[1] or abs(dx) + abs(dz) != 1:
+        raise ValueError("movement step must be one horizontal cardinal block")
+
+    angle = math.radians(float(yaw_degrees) % 360.0)
+    forward_x, forward_z = -math.sin(angle), math.cos(angle)
+    right_x, right_z = math.cos(angle), math.sin(angle)
+    forward_component = dx * forward_x + dz * forward_z
+    right_component = dx * right_x + dz * right_z
+
+    keys: list[str] = []
+    if forward_component > 1e-8:
+        keys.append("w")
+    elif forward_component < -1e-8:
+        keys.append("s")
+    if right_component > 1e-8:
+        keys.append("d")
+    elif right_component < -1e-8:
+        keys.append("a")
+    if not keys:
+        raise ValueError("could not resolve world-space movement direction")
+    return tuple(keys)
+
+
 def format_route(route: MinecraftRoute) -> str:
     lines = [
         f"Navigation: {route.status}",
