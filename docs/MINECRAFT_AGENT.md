@@ -51,8 +51,11 @@ consecutive samples and its ID/state differs.
 ## Attribution rules
 
 - A player-state change observed while an Eru action is active is labelled
-  `ERU_ACTION_CORRELATED` and carries that action ID. This is temporal
-  correlation, not proof of causation.
+  `ERU_ACTION_CORRELATED` and carries that action ID, unless a distinct
+  non-Eru keypress is detected during the same action; then it is labelled
+  `MIXED_OR_EXTERNAL_INPUT`. These are attribution clues, not proof of
+  causation. Simultaneous physical and synthetic presses of the exact same key
+  cannot be distinguished reliably by the OS-level listener.
 - A player-state change with no active Eru action is labelled
   `OUTSIDE_ERU_ACTION`.
 - Block/entity changes are `WORLD_CHANGE_UNATTRIBUTED`; the snapshot alone
