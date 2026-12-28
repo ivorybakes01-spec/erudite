@@ -170,3 +170,31 @@ path, ready for local-world validation and iterative expansion.
 Use this only in a local test world initially. Do not enable keyboard control
 on a public server until the action policy and its stop behavior have been
 tested.
+
+## Observation-grounded local navigation
+
+The integrated console also loads `domains/minecraft/navigation.json`, a data-only
+block classification profile. Use:
+
+```text
+navigate X Y Z
+```
+
+This produces a route preview inside the latest sampled block window. The first
+version is deliberately narrow: four-direction horizontal walking at the current
+height. A cell is considered walkable only when the sample explicitly contains a
+non-hazardous support block plus two known-passable blocks for feet and head
+clearance. Missing blocks are unknown, not air. Conflicting reports, observed
+entities, known hazards, and fluids block a cell. The search is bounded and
+reports when the destination is outside the confirmed walkable area.
+
+The profile is external JSON knowledge, not code in Eru's general reasoner.
+Review its classifications before relying on it in a different Minecraft
+version or modpack. This is not yet a full physics engine: it does not model
+jumping, falling, swimming, doors, collision shapes, moving hazards, or server
+latency. Navigation only previews paths; it does not execute them. A later
+movement controller must still reobserve and replan after each bounded action.
+
+The adapter also maps Fabric's `food` and `xpLevel` player fields to Eru's
+hunger and experience predicates (while accepting the older snake_case aliases
+used in test fixtures).
