@@ -101,6 +101,22 @@ class MinecraftLocalNavigationTests(unittest.TestCase):
         result = find_local_route(snapshot(blocks=blocks), (1, 64, 0), PROFILE)
         self.assertNotEqual(result.status, "ROUTE_FOUND")
 
+    def test_route_search_respects_expansion_budget(self):
+        result = find_local_route(
+            snapshot(), (3, 64, 2), PROFILE, max_expanded_cells=1
+        )
+        self.assertEqual(result.status, "SEARCH_LIMIT")
+        self.assertLessEqual(result.expanded_cells, 1)
+
+    def test_unknown_start_is_not_assumed_walkable(self):
+        sample = snapshot()
+        sparse = [
+            item for item in sample.blocks
+            if tuple(item["pos"]) not in {(0, 63, 0), (0, 64, 0), (0, 65, 0)}
+        ]
+        result = find_local_route(snapshot(blocks=sparse), (2, 64, 0), PROFILE)
+        self.assertEqual(result.status, "UNSAFE_OR_UNKNOWN_START")
+
     def test_profile_loader_rejects_unknown_fields(self):
         import json
         import tempfile
