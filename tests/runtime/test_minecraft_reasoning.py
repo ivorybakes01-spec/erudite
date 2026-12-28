@@ -4,7 +4,7 @@ import unittest
 
 from eru.knowledge.core.planning import ActionSchema, PlanningPattern
 from eru.knowledge.core.semantic_core import EvidenceOrigin, EvidenceStance
-from eru.runtime.minecraft_agent import MinecraftRawSnapshot
+from eru.runtime.minecraft_agent import MinecraftActionBinding, MinecraftRawSnapshot
 from eru.runtime.minecraft_reasoning import MinecraftReasoningSession
 
 
@@ -143,6 +143,80 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         self.assertTrue(proposal.result.found)
         self.assertEqual(proposal.result.steps, ())
         self.assertEqual(proposal.result.total_cost, 0.0)
+
+
+    def test_first_step_execution_requires_fresh_observation_for_assessment(self) -> None:
+        class FakeRuntime:
+            def __init__(self) -> None:
+                self.calls = []
+
+            def execute_action(self, action_id, keys, hold_seconds, *, reason, expected_effects):
+                self.calls.append((action_id, keys, hold_seconds, reason, expected_effects))
+                return "COMPLETED_INPUT"
+
+        runtime = FakeRuntime()
+        session = MinecraftReasoningSession(runtime=runtime)
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        start = PlanningPattern(
+            "PLAYER_AT",
+            (("SUBJECT", "MINECRAFT_PLAYER"), ("OBJECT", "MC_POS_XP0_YP64_ZP0")),
+        )
+        destination = PlanningPattern(
+            "PLAYER_AT",
+            (("SUBJECT", "MINECRAFT_PLAYER"), ("OBJECT", "MC_POS_XP1_YP64_ZP0")),
+        )
+        action = ActionSchema("STEP_EAST", (start,), (destination,), (start,))
+        proposal = session.plan(
+            "(MINECRAFT_PLAYER PLAYER_AT MC_POS_XP1_YP64_ZP0)", (action,)
+        )
+        execution = session.execute_first(
+            proposal,
+            {"STEP_EAST": MinecraftActionBinding("STEP_EAST", ("d",), 0.1)},
+            reason="Test-only explicit approval",
+        )
+        self.assertEqual(execution.status, "COMPLETED_INPUT")
+        self.assertEqual(len(runtime.calls), 1)
+        self.assertEqual(session.assess_last_execution().status, "WAITING_FOR_NEW_OBSERVATION")
+
+        session.observe(
+            MinecraftRawSnapshot.parse(
+                payload(time=1250, position=(1.2, 64.0, 0.2))
+            )
+        )
+        assessment = session.assess_last_execution()
+        self.assertEqual(assessment.status, "EXPECTED_EFFECTS_OBSERVED")
+        self.assertEqual(assessment.snapshots_after_action, 1)
+
+    def test_stale_plan_cannot_be_executed(self) -> None:
+        class FakeRuntime:
+            def execute_action(self, *args, **kwargs):
+                raise AssertionError("stale plan must be rejected before input")
+
+        session = MinecraftReasoningSession(runtime=FakeRuntime())
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        start = PlanningPattern(
+            "PLAYER_AT",
+            (("SUBJECT", "MINECRAFT_PLAYER"), ("OBJECT", "MC_POS_XP0_YP64_ZP0")),
+        )
+        destination = PlanningPattern(
+            "PLAYER_AT",
+            (("SUBJECT", "MINECRAFT_PLAYER"), ("OBJECT", "MC_POS_XP1_YP64_ZP0")),
+        )
+        action = ActionSchema("STEP_EAST", (start,), (destination,), (start,))
+        proposal = session.plan(
+            "(MINECRAFT_PLAYER PLAYER_AT MC_POS_XP1_YP64_ZP0)", (action,)
+        )
+        session.observe(
+            MinecraftRawSnapshot.parse(
+                payload(time=1250, position=(0.3, 64.0, 0.2))
+            )
+        )
+        with self.assertRaisesRegex(ValueError, "stale observation"):
+            session.execute_first(
+                proposal,
+                {"STEP_EAST": MinecraftActionBinding("STEP_EAST", ("d",), 0.1)},
+                reason="Test-only explicit approval",
+            )
 
     def test_plan_requires_an_observation(self) -> None:
         empty = MinecraftReasoningSession()
