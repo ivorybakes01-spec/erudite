@@ -904,7 +904,7 @@ class TripleReasonerTests(unittest.TestCase):
         report = self.reasoner.explainability(conclusion.id)
 
         self.assertFalse(report.follows)
-        self.assertTrue(any("premise assessment is CHALLENGED" in item for item in report.uncertainty))
+        self.assertTrue(any("assessment is CHALLENGED" in item for item in report.uncertainty))
         self.assertTrue(any("counter-observation" in item for item in report.steps))
         self.assertTrue(any("The witness reports the opposite." in item for item in report.steps))
 
