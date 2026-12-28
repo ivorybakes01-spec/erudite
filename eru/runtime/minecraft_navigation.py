@@ -249,7 +249,7 @@ def keys_for_world_step(
 
     angle = math.radians(float(yaw_degrees) % 360.0)
     forward_x, forward_z = -math.sin(angle), math.cos(angle)
-    right_x, right_z = math.cos(angle), math.sin(angle)
+    right_x, right_z = -math.cos(angle), -math.sin(angle)
     forward_component = dx * forward_x + dz * forward_z
     right_component = dx * right_x + dz * right_z
 
