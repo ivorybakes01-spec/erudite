@@ -232,7 +232,10 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         self.assertEqual(runtime.calls[0][1], ("a",))
         self.assertEqual(runtime.calls[0][4], ("(MINECRAFT_PLAYER PLAYER_AT MC_POS_XP1_YP64_ZP0)",))
         self.assertEqual(session.assess_last_execution().status, "WAITING_FOR_NEW_OBSERVATION")
+        with self.assertRaisesRegex(RuntimeError, "waiting for a fresh Minecraft telemetry sample"):
+            session.propose_navigation_step((2, 64, 0))
         session.observe(self._navigation_fixture(yaw=0, time=1250))
+        self.assertEqual(session.propose_navigation_step((2, 64, 0)).route.status, "ROUTE_FOUND")
         self.assertEqual(
             session.assess_last_execution().status,
             "EXPECTED_EFFECTS_NOT_OBSERVED",
