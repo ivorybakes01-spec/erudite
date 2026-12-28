@@ -130,15 +130,20 @@ interactive and response-layer reference. Run the suite with:
 python -m pytest -q
 ```
 
+## External domain knowledge
+
+Eru's general reasoning engine can load declarative domain packages containing vocabulary, explicit inference rules, and planning action schemas. These packages describe external environments without hardcoding their mechanics into Eru itself. Loading a package does not assert facts or execute actions. The first package is `domains/minecraft/domain.json`; see [the domain package guide](docs/DOMAIN_PACKAGES.md) for the schema and knowledge-status boundaries.
+
 ## Minecraft agent integration
 
 A loopback-only receiver for the Fabric telemetry mod is available through
 `python -m eru.runtime.minecraft_agent`. The integrated reasoning console is
-available through `python -m eru.runtime.minecraft_reasoning`: it turns each
-sample into snapshot-scoped observation evidence, plans toward explicit CBit
-goals using registered action schemas, explains proposed steps, and can
-execute one separately approved step before requiring re-observation. Keyboard
-input is disabled by default. See [the Minecraft agent guide](docs/MINECRAFT_AGENT.md)
+available through `python -m eru.runtime.minecraft_reasoning`: it loads the Minecraft domain
+package, turns each sample into snapshot-scoped observation evidence, applies
+its explicit rules, plans toward explicit CBit goals using registered action
+schemas, explains proposed steps, and can execute one separately approved
+step before requiring re-observation. Keyboard input is disabled by default.
+Use `--domain PATH` to select another package. See [the Minecraft agent guide](docs/MINECRAFT_AGENT.md)
 for setup, commands, safety controls, and remaining autonomy limits.
 
 ## Architecture
