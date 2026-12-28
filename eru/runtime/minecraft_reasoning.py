@@ -111,6 +111,16 @@ class MinecraftNavigationStep:
 
 
 @dataclass(frozen=True)
+class MinecraftForceMove:
+    """One unverified, explicitly approved camera-relative movement input."""
+
+    observation: MinecraftObservation
+    direction: str
+    keys: tuple[str, ...]
+    hold_seconds: float
+
+
+@dataclass(frozen=True)
 class MinecraftEffectAssessment:
     """A cautious comparison between expected effects and a later sample."""
 
@@ -470,6 +480,81 @@ class MinecraftReasoningSession:
         return execution
 
     @_synchronized
+    def propose_force_move(
+        self,
+        direction: str,
+        *,
+        hold_seconds: float = 0.15,
+    ) -> MinecraftForceMove:
+        """Prepare one short movement input without claiming terrain is safe."""
+        observation = self._require_observation()
+        if self._last_execution is not None and self._sequence <= self._last_execution[1]:
+            raise RuntimeError(
+                "waiting for a fresh Minecraft telemetry sample after the previous action"
+            )
+        normalized = direction.casefold().strip() if isinstance(direction, str) else ""
+        key_by_direction = {
+            "forward": ("w",), "backward": ("s",),
+            "left": ("a",), "right": ("d",), "jump": ("space",),
+        }
+        if normalized not in key_by_direction:
+            raise ValueError("direction must be forward, backward, left, right, or jump")
+        if (
+            isinstance(hold_seconds, bool)
+            or not isinstance(hold_seconds, (int, float))
+            or not math.isfinite(float(hold_seconds))
+            or not 0 < float(hold_seconds) <= 0.25
+        ):
+            raise ValueError("force-move hold must be greater than 0 and at most 0.25 seconds")
+        return MinecraftForceMove(
+            observation, normalized, key_by_direction[normalized], float(hold_seconds)
+        )
+
+    @_synchronized
+    def execute_force_move(
+        self,
+        proposal: MinecraftForceMove,
+        *,
+        reason: str,
+    ) -> MinecraftPlanExecution:
+        """Send one unverified movement input; a fresh sample is required afterward."""
+        if self.runtime is None:
+            raise RuntimeError("force move requires a MinecraftAgentRuntime")
+        keyboard = getattr(self.runtime, "keyboard", None)
+        if keyboard is None or not getattr(keyboard, "enabled", False):
+            raise RuntimeError("force move is disabled; restart with --enable-actions")
+        if not isinstance(proposal, MinecraftForceMove):
+            raise TypeError("proposal must be a MinecraftForceMove")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("force move needs an explicit reason")
+        if proposal.observation != self._require_observation():
+            raise ValueError("refusing force move from a stale observation")
+        if (
+            isinstance(proposal.hold_seconds, bool)
+            or not isinstance(proposal.hold_seconds, (int, float))
+            or not math.isfinite(float(proposal.hold_seconds))
+            or not 0 < float(proposal.hold_seconds) <= 0.25
+        ):
+            raise ValueError("force-move execution hold must be greater than 0 and at most 0.25 seconds")
+        expected: tuple[str, ...] = ()
+        action_id = f"eru-minecraft-force-{uuid4()}"
+        try:
+            status = self.runtime.execute_action(
+                action_id,
+                proposal.keys,
+                proposal.hold_seconds,
+                reason=reason.strip() + " | UNVERIFIED_MOVEMENT; route and terrain checks bypassed",
+                expected_effects=expected,
+            )
+        except Exception:
+            failed = MinecraftPlanExecution(action_id, "FORCE_MOVE", "FAILED", expected)
+            self._last_execution = (failed, self._sequence)
+            raise
+        execution = MinecraftPlanExecution(action_id, "FORCE_MOVE", status, expected)
+        self._last_execution = (execution, self._sequence)
+        return execution
+
+    @_synchronized
     def plan(
         self,
         goal: str,
@@ -560,6 +645,13 @@ class MinecraftReasoningSession:
                 0,
             )
         current = self._require_observation()
+        if not execution.expected_effects:
+            return MinecraftEffectAssessment(
+                "NEW_OBSERVATION_RECEIVED_NO_MOVEMENT_GUARANTEE",
+                (),
+                (),
+                later,
+            )
         observed = tuple(
             effect
             for effect in execution.expected_effects
@@ -737,6 +829,8 @@ def main(argv: list[str] | None = None) -> int:
                     "goal (SUBJECT PREDICATE OBJECT)\n"
                     "navigate X Y Z  preview a safe route inside the latest observed block sample\n"
                     "step X Y Z     propose and, after YES, execute exactly one camera-relative navigation hop\n"
+                    "force DIRECTION [seconds]  send one short unverified move (forward/backward/left/right/jump)\n"
+                    "force bypasses route checks, is capped at 0.25s, and requires a fresh sample after each input.\n"
                     "step requires --enable-actions; each hop is capped at 0.25s and requires a new sample before continuing.\n"
                     "execute requires --enable-actions and a separate YES confirmation.\n"
                     "Only the first planned step is ever executed; replan after a new sample."
@@ -813,6 +907,33 @@ def main(argv: list[str] | None = None) -> int:
                     print("Wait for a fresh telemetry sample. Use assess, then issue step again to replan.")
                 except Exception as error:
                     print(f"Navigation step refused/failed: {error}")
+            elif name == "force":
+                if not args.enable_actions:
+                    print("Force move is disabled. Restart with --enable-actions after reviewing the local-world safety setup.")
+                    continue
+                try:
+                    parts = remainder.split()
+                    if len(parts) not in (1, 2):
+                        raise ValueError("usage: force forward|backward|left|right|jump [seconds]")
+                    direction = parts[0]
+                    duration = float(parts[1]) if len(parts) == 2 else 0.15
+                    proposal = session.propose_force_move(direction, hold_seconds=duration)
+                    print(
+                        f"UNVERIFIED_MOVEMENT: {proposal.direction} via {proposal.keys}, "
+                        f"hold={proposal.hold_seconds:.3f}s"
+                    )
+                    print("WARNING: this bypasses route, block, hazard, and clearance checks.")
+                    if input("Send ONLY this movement input? Type YES: ").strip() != "YES":
+                        print("Cancelled; no keys sent.")
+                        continue
+                    result = session.execute_force_move(
+                        proposal,
+                        reason="Explicit user approval for one unverified force-move input.",
+                    )
+                    print(f"Input result: {result.status}")
+                    print("Wait for a fresh telemetry sample before another force move.")
+                except Exception as error:
+                    print(f"Force move refused/failed: {error}")
             elif name == "goal":
                 try:
                     if not remainder:
