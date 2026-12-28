@@ -135,6 +135,7 @@ world/dimension/sample context. The console exposes:
 - `explain` — inspect the plan, costs, effects, and search count.
 - `execute` — separately approve and execute only the first step.
 - `assess` — compare the expected effects with the next telemetry sample.
+- `step X Y Z [seconds]` — propose one route hop, translate it through the current camera yaw, and execute only after a separate `YES` confirmation.
 - `quit` — stop the bridge and release held keys.
 
 The console is read-only by default. Keyboard execution requires starting with
@@ -169,7 +170,7 @@ path, ready for local-world validation and iterative expansion.
 
 Use this only in a local test world initially. Do not enable keyboard control
 on a public server until the action policy and its stop behavior have been
-tested.
+tested. Start with the default short hold and an empty, controlled area.
 
 ## Observation-grounded local navigation
 
@@ -192,8 +193,22 @@ The profile is external JSON knowledge, not code in Eru's general reasoner.
 Review its classifications before relying on it in a different Minecraft
 version or modpack. This is not yet a full physics engine: it does not model
 jumping, falling, swimming, doors, collision shapes, moving hazards, or server
-latency. Navigation only previews paths; it does not execute them. A later
-movement controller must still reobserve and replan after each bounded action.
+latency. The `step X Y Z [seconds]` command now connects this route preview to guarded
+movement. It uses the player's current yaw (Minecraft yaw 0 faces +Z) to
+calculate the forward/back and strafe key combination for the next cardinal
+world-space hop. The default hold is 0.12 seconds and every hop is capped at
+0.25 seconds. The controller refuses missing/non-finite yaw, stale proposals,
+changed routes, and unsupported destinations.
+
+Each hop is still a separate operation: Eru prints the proposed route and keys,
+requires the operator to type `YES`, sends one short input, and then waits for
+fresh telemetry. Use `assess` to compare the expected next position with the
+new observation, then issue `step` again to replan from the updated snapshot.
+There is no multi-hop loop or unattended route execution. F8 and Ctrl+C remain
+available, and keyboard control remains disabled unless `--enable-actions`
+was explicitly supplied. Camera-relative key selection is a movement estimate;
+it does not model acceleration, collisions, knockback, server latency, or
+terrain changes between sampling and input.
 
 The adapter maps Fabric's `food` and `xpLevel` player fields to Eru's
 hunger and experience predicates (while accepting the older snake_case aliases
