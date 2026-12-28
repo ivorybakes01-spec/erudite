@@ -172,6 +172,104 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         self.assertEqual(route.path[0], (0, 64, 0))
         self.assertEqual(route.path[-1], (2, 64, 1))
 
+
+    def _navigation_fixture(self, *, yaw=0.0, time=1000):
+        raw = payload(time=time)
+        raw["player"]["yaw"] = yaw
+        blocks = []
+        for x in range(-1, 4):
+            for z in range(-1, 3):
+                blocks.extend([
+                    {"pos": [x, 63, z], "id": "minecraft:stone"},
+                    {"pos": [x, 64, z], "id": "minecraft:air"},
+                    {"pos": [x, 65, z], "id": "minecraft:air"},
+                ])
+        raw["blocks"] = blocks
+        return MinecraftRawSnapshot.parse(raw)
+
+    def test_navigation_step_proposal_uses_camera_yaw_and_is_bounded(self):
+        profile = MinecraftNavigationProfile(
+            frozenset({"minecraft:air"}),
+            frozenset({"minecraft:stone"}),
+            frozenset({"minecraft:lava"}),
+            frozenset({"minecraft:water"}),
+        )
+        session = MinecraftReasoningSession(navigation_profile=profile)
+        session.observe(self._navigation_fixture(yaw=45))
+        proposal = session.propose_navigation_step((2, 64, 0))
+        self.assertEqual(proposal.route.path[:2], ((0, 64, 0), (1, 64, 0)))
+        self.assertEqual(proposal.keys, ("s", "d"))
+        self.assertEqual(proposal.hold_seconds, 0.12)
+        with self.assertRaisesRegex(ValueError, "at most 0.25"):
+            session.propose_navigation_step((2, 64, 0), hold_seconds=0.5)
+
+    def test_navigation_step_execution_requires_fresh_proposal_and_records_expected_position(self):
+        class FakeRuntime:
+            def __init__(self):
+                self.calls = []
+            def execute_action(self, action_id, keys, hold_seconds, *, reason, expected_effects):
+                self.calls.append((action_id, keys, hold_seconds, reason, expected_effects))
+                return "COMPLETED_INPUT"
+
+        profile = MinecraftNavigationProfile(
+            frozenset({"minecraft:air"}),
+            frozenset({"minecraft:stone"}),
+            frozenset({"minecraft:lava"}),
+            frozenset({"minecraft:water"}),
+        )
+        runtime = FakeRuntime()
+        session = MinecraftReasoningSession(runtime=runtime, navigation_profile=profile)
+        session.observe(self._navigation_fixture(yaw=0))
+        proposal = session.propose_navigation_step((2, 64, 0))
+        result = session.execute_navigation_step(proposal, reason="Test approval")
+        self.assertEqual(result.status, "COMPLETED_INPUT")
+        self.assertEqual(runtime.calls[0][1], ("d",))
+        self.assertEqual(runtime.calls[0][4], ("(MINECRAFT_PLAYER PLAYER_AT MC_POS_XP1_YP64_ZP0)",))
+        self.assertEqual(session.assess_last_execution().status, "WAITING_FOR_NEW_OBSERVATION")
+        session.observe(self._navigation_fixture(yaw=0, time=1250))
+        self.assertEqual(
+            session.assess_last_execution().status,
+            "EXPECTED_EFFECTS_NOT_OBSERVED",
+        )
+
+    def test_navigation_step_refuses_stale_or_missing_orientation(self):
+        class FakeRuntime:
+            def execute_action(self, *args, **kwargs):
+                raise AssertionError("stale proposal must not send keys")
+        profile = MinecraftNavigationProfile(
+            frozenset({"minecraft:air"}),
+            frozenset({"minecraft:stone"}),
+            frozenset({"minecraft:lava"}),
+            frozenset({"minecraft:water"}),
+        )
+        session = MinecraftReasoningSession(runtime=FakeRuntime(), navigation_profile=profile)
+        session.observe(self._navigation_fixture(yaw=0))
+        proposal = session.propose_navigation_step((2, 64, 0))
+        session.observe(self._navigation_fixture(yaw=90, time=1250))
+        with self.assertRaisesRegex(ValueError, "stale observation"):
+            session.execute_navigation_step(proposal, reason="Test approval")
+
+        raw = self._navigation_fixture(yaw=0, time=1500).raw
+        raw["player"].pop("yaw")
+        session.observe(MinecraftRawSnapshot.parse(raw))
+        with self.assertRaisesRegex(ValueError, "finite numeric"):
+            session.propose_navigation_step((2, 64, 0))
+
+    def test_navigation_step_requires_runtime_and_safe_route(self):
+        profile = MinecraftNavigationProfile(
+            frozenset({"minecraft:air"}),
+            frozenset({"minecraft:stone"}),
+            frozenset({"minecraft:lava"}),
+            frozenset({"minecraft:water"}),
+        )
+        session = MinecraftReasoningSession(navigation_profile=profile)
+        session.observe(self._navigation_fixture())
+        proposal = session.propose_navigation_step((2, 64, 0))
+        with self.assertRaisesRegex(RuntimeError, "requires a MinecraftAgentRuntime"):
+            session.execute_navigation_step(proposal, reason="Test approval")
+        with self.assertRaisesRegex(ValueError, "cannot propose movement"):
+            session.propose_navigation_step((20, 64, 0))
+
     def test_navigation_requires_profile_and_observation(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "no Minecraft telemetry"):
             MinecraftReasoningSession().navigate((1, 64, 0))
