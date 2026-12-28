@@ -128,6 +128,7 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         raw["blocks"] = blocks
         profile = MinecraftNavigationProfile(
             frozenset({"minecraft:air"}),
+            frozenset({"minecraft:stone"}),
             frozenset({"minecraft:lava"}),
             frozenset({"minecraft:water"}),
         )
