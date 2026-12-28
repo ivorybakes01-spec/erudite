@@ -482,7 +482,7 @@ class MinecraftSnapshotServer:
         handler = type(
             "BoundMinecraftSnapshotHandler",
             (_SnapshotHandler,),
-            {"runtime": runtime, "snapshots": queue.Queue(maxsize=8)},
+            {"runtime": runtime},
         )
         self.server = ThreadingHTTPServer((host, port), handler)
         self.server.daemon_threads = True
