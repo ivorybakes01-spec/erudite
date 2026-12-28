@@ -286,16 +286,47 @@ class MinecraftObservationStore:
                 status TEXT NOT NULL
             )
         """)
+        raw_columns = {
+            str(row[1]) for row in self._db.execute("PRAGMA table_info(raw_snapshots)")
+        }
+        if "payload_gzip" not in raw_columns:
+            self._db.execute("ALTER TABLE raw_snapshots ADD COLUMN payload_gzip BLOB")
+            raw_columns.add("payload_gzip")
+        self._legacy_payload_json = "payload_json" in raw_columns
+        if self._legacy_payload_json:
+            legacy_rows = self._db.execute(
+                "SELECT id, payload_json FROM raw_snapshots WHERE payload_gzip IS NULL"
+            ).fetchall()
+            for row_id, old_json in legacy_rows:
+                packed = gzip.compress(str(old_json).encode("utf-8"), compresslevel=6)
+                self._db.execute(
+                    "UPDATE raw_snapshots SET payload_gzip=? WHERE id=?",
+                    (packed, row_id),
+                )
+        action_columns = {
+            str(row[1]) for row in self._db.execute("PRAGMA table_info(actions)")
+        }
+        if "expected_effects_json" not in action_columns:
+            self._db.execute(
+                "ALTER TABLE actions ADD COLUMN expected_effects_json TEXT NOT NULL DEFAULT '[]'"
+            )
         self._db.commit()
 
     def record(self, snapshot: MinecraftRawSnapshot, events: tuple[MinecraftEvent, ...]) -> int:
         encoded = json.dumps(snapshot.raw, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         compressed = gzip.compress(encoded.encode("utf-8"), compresslevel=6)
         with self._lock:
-            cursor = self._db.execute(
-                "INSERT INTO raw_snapshots(observed_at_ms,received_at_ms,payload_gzip) VALUES(?,?,?)",
-                (snapshot.observed_at_ms, int(time.time() * 1000), compressed),
-            )
+            received_at_ms = int(time.time() * 1000)
+            if self._legacy_payload_json:
+                cursor = self._db.execute(
+                    "INSERT INTO raw_snapshots(observed_at_ms,received_at_ms,payload_json,payload_gzip) VALUES(?,?,?,?)",
+                    (snapshot.observed_at_ms, received_at_ms, "", compressed),
+                )
+            else:
+                cursor = self._db.execute(
+                    "INSERT INTO raw_snapshots(observed_at_ms,received_at_ms,payload_gzip) VALUES(?,?,?)",
+                    (snapshot.observed_at_ms, received_at_ms, compressed),
+                )
             row_id = int(cursor.lastrowid)
             self._db.executemany(
                 "INSERT INTO events(snapshot_row_id,kind,detail,observed_at_ms,attribution,action_id) VALUES(?,?,?,?,?,?)",
