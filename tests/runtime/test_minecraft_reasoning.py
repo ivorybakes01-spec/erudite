@@ -173,8 +173,8 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         self.assertEqual(route.path[-1], (2, 64, 1))
 
 
-    def _navigation_fixture(self, *, yaw=0.0, time=1000):
-        raw = payload(time=time)
+    def _navigation_fixture(self, *, yaw=0.0, time=1000, position=(0.2, 64.0, 0.2)):
+        raw = payload(time=time, position=position)
         raw["player"]["yaw"] = yaw
         blocks = []
         for x in range(-1, 4):
@@ -234,11 +234,16 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         self.assertEqual(session.assess_last_execution().status, "WAITING_FOR_NEW_OBSERVATION")
         with self.assertRaisesRegex(RuntimeError, "waiting for a fresh Minecraft telemetry sample"):
             session.propose_navigation_step((2, 64, 0))
-        session.observe(self._navigation_fixture(yaw=0, time=1250))
-        self.assertEqual(session.propose_navigation_step((2, 64, 0)).route.status, "ROUTE_FOUND")
+        session.observe(
+            self._navigation_fixture(
+                yaw=0, time=1250, position=(1.2, 64.0, 0.2)
+            )
+        )
+        replanned = session.propose_navigation_step((2, 64, 0))
+        self.assertEqual(replanned.route.path[:2], ((1, 64, 0), (2, 64, 0)))
         self.assertEqual(
             session.assess_last_execution().status,
-            "EXPECTED_EFFECTS_NOT_OBSERVED",
+            "EXPECTED_EFFECTS_OBSERVED",
         )
 
     def test_failed_navigation_input_still_requires_reobservation(self):
