@@ -402,6 +402,9 @@ class MinecraftReasoningSession:
         """Execute one approved hop, then require a new observation to continue."""
         if self.runtime is None:
             raise RuntimeError("navigation execution requires a MinecraftAgentRuntime")
+        keyboard = getattr(self.runtime, "keyboard", None)
+        if keyboard is None or not getattr(keyboard, "enabled", False):
+            raise RuntimeError("navigation keyboard control is disabled; restart with --enable-actions")
         if not isinstance(proposal, MinecraftNavigationStep):
             raise TypeError("proposal must be a MinecraftNavigationStep")
         if not isinstance(reason, str) or not reason.strip():
