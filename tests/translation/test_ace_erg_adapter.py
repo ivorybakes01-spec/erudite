@@ -113,7 +113,7 @@ class ACEERGAdapterTests(unittest.TestCase):
         ]
         sentence, _ = adapt_mrs_alternatives(
             sentence_id="s1", source_text="Every dog that chased a cat.",
-            sentence_span=SourceSpan(0, 29), alternatives=[mrs],
+            sentence_span=SourceSpan(0, 28), alternatives=[mrs],
         )
         interpretation = sentence["interpretations"][0]
         self.assertEqual(interpretation["scope_resolution"]["status"], "COMPLETE")
