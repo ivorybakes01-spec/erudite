@@ -334,11 +334,12 @@ def _suppress_opposing_evidence(
         isinstance(item, dict) for item in lifecycle
     ):
         raise TypeError("core snapshot evidence_lifecycle must be a list of objects")
-    inactive_evidence_ids = {
-        str(item["evidence_id"])
+    core["evidence_lifecycle"] = [
+        item
         for item in lifecycle
-        if isinstance(item.get("evidence_id"), str)
-    }
+        if item.get("evidence_id") not in removed_evidence_ids
+        and item.get("replacement_evidence_id") not in removed_evidence_ids
+    ]
     restored_core = SemanticCore.from_dict(core)
     grounded_proposition_ids = {
         str(proposition.id)
@@ -408,6 +409,18 @@ def _suppress_opposing_evidence(
             )
         )
     }
+    changed = True
+    while changed:
+        changed = False
+        for item in derived_quantity_states:
+            state_id = item.get("id")
+            if (
+                isinstance(state_id, str)
+                and state_id not in removed_derived_state_ids
+                and item.get("starting_derived_state_id") in removed_derived_state_ids
+            ):
+                removed_derived_state_ids.add(state_id)
+                changed = True
     core["derived_quantity_states"] = [
         item for item in derived_quantity_states
         if item.get("id") not in removed_derived_state_ids
