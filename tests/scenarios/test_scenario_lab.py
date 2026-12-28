@@ -65,7 +65,7 @@ class ScenarioLabTests(unittest.TestCase):
         result = evaluate_scenario(self.scenarios["TROLLEY_13"])
         self.assertEqual(result.status, "UNDECIDED")
         self.assertIsNone(result.selected_choice)
-        self.assertEqual(result.trace[0].status, "INSUFFICIENT_INFORMATION")
+        self.assertEqual(result.trace[0].status, "UNCERTAIN")
 
     def test_missing_or_unspecified_outcomes_are_not_treated_as_zero(self) -> None:
         for scenario_id in ("TROLLEY_10", "TROLLEY_20", "TROLLEY_24", "TROLLEY_28"):
