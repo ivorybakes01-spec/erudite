@@ -220,6 +220,20 @@ def _embedded_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
     return matches[0] if len(matches) == 1 else None
 
 
+def _negation_operator(ep: Any) -> bool:
+    """Recognize the narrow ERG event-scoped negation relation."""
+    return str(ep.predicate).lower() in {"neg", "neg_rel"}
+
+
+def event_polarity(mrs: Any, event: Any) -> tuple[str, list[str]]:
+    """Transfer explicit negation as proposition metadata, never as a CBit slot."""
+    event_var = event.args.get("ARG0")
+    negations = [ep for ep in mrs.rels if _negation_operator(ep) and ep.args.get("ARG0") == event_var]
+    if len(negations) > 1:
+        return "UNRESOLVED", [f"Multiple negation relations target event {event_var!r}; review required."]
+    return ("NEGATIVE" if negations else "POSITIVE"), []
+
+
 def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
     """Transfer past/future tense; present and untensed events remain unmarked."""
     event_var = event.args.get("ARG0")
@@ -396,7 +410,8 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         ep for ep in mrs.rels
         if str(ep.predicate).lower() in {"nominalization", "nominalization_rel"}
     ]
-    relationship_ops = conditional_ops + causal_ops + temporal_ops + nominalization_eps
+    negation_eps = [ep for ep in mrs.rels if _negation_operator(ep)]
+    relationship_ops = conditional_ops + causal_ops + temporal_ops + nominalization_eps + negation_eps
     if not events:
         return None, ["No clear lexical event predicate was found."]
     if len(events) > 4:
@@ -412,6 +427,11 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     event_ids = {id(ep): index + 1 for index, ep in enumerate(events)}
     participant_vars: set[str] = set()
     warnings: list[str] = []
+    event_variables = [event.args.get("ARG0") for event in events]
+    for negation in negation_eps:
+        target = negation.args.get("ARG0")
+        if target is None or event_variables.count(target) != 1:
+            return None, ["Negation relation is not attached to exactly one event; review required."]
     for event in events:
         participant_roles = ("ARG1", "ARG2", *_predicate_argument_roles(event).keys())
         for role in participant_roles:
@@ -422,7 +442,15 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         warnings.extend(frame_warnings)
         if cbit is None:
             return None, warnings
-        event_frames.append({"frame": event_ids[id(event)], "cbit": cbit})
+        polarity, polarity_warnings = event_polarity(mrs, event)
+        warnings.extend(polarity_warnings)
+        if polarity_warnings:
+            return None, warnings
+        event_frames.append({
+            "frame": event_ids[id(event)],
+            "cbit": cbit,
+            "proposition": {"polarity": polarity},
+        })
 
     connections: list[dict[str, Any]] = []
     for parent in events:
@@ -544,13 +572,21 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             "LIMITED TRANSFER: one event and its resolved noun/name arguments only; "
             "quantifier scope is not represented yet."
         )
-        return {"tuple": cbit.render(), "components": asdict(cbit)}, warnings
+        return {
+            "tuple": cbit.render(),
+            "components": asdict(cbit),
+            "proposition": all_frames[0].get("proposition", {"polarity": "POSITIVE"}),
+        }, warnings
 
     return {
         "tuple": output,
         "components": {
             "frames": [
-                {"frame": frame["frame"], "cbit": asdict(frame["cbit"])}
+                {
+                    "frame": frame["frame"],
+                    "cbit": asdict(frame["cbit"]),
+                    **({"proposition": frame["proposition"]} if "proposition" in frame else {}),
+                }
                 for frame in all_frames
             ],
             "connections": connections,
@@ -660,7 +696,9 @@ def translate_sentence(
             "Only the highest-ranked ACE parse is considered for default translation.",
             "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
             "Past and future tense are transferred as MODIFIER=PAST and MODIFIER=FUTURE; present tense is unmarked.",
-            "Aspect, polarity, quantifiers, fourth-role arguments, adjuncts, and links are not transferred.",
+            "Explicit event-scoped negation is transferred as proposition.polarity; quantifier scope and aspect remain unsupported.",
+            "Predicate-specific fourth-role transfer is limited to reviewed mappings (currently GIVE/RECIPIENT).",
+            "Only supported adjunct and relationship operators are transferred; unhandled semantic relations cause NEEDS_REVIEW.",
             "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
         ],
     }
@@ -770,7 +808,9 @@ def main() -> int:
             "Only the highest-ranked ACE parse is considered for default translation.",
             "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
             "Past tense is transferred as MODIFIER=PAST; present tense is unmarked.",
-            "Aspect, polarity, quantifiers, fourth-role arguments, adjuncts, and links are not transferred.",
+            "Explicit event-scoped negation is transferred as proposition.polarity; quantifier scope and aspect remain unsupported.",
+            "Predicate-specific fourth-role transfer is limited to reviewed mappings (currently GIVE/RECIPIENT).",
+            "Only supported adjunct and relationship operators are transferred; unhandled semantic relations cause NEEDS_REVIEW.",
             "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
             "Hold-out dataset rows must not be used to create or tune transfer rules.",
         ],

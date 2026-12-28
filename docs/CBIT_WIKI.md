@@ -222,7 +222,7 @@ Suppose two dogs are visible. Their display labels may both be `DOG`, but they m
 
 English: “The bird does not fly.”
 
-The intended proposition must retain negative polarity. It must not be translated as a positive `BIRD FLY ...` and left for the Reasoner to guess. The current Translator rejects negation rather than dropping it. The exact approved surface encoding for polarity remains to be finalized; do not use `MODIFIER=NEGATED` as an unreviewed workaround.
+The proposition tuple remains structurally unchanged, while the draft carries separate metadata: `"proposition": {"polarity": "NEGATIVE"}`. This is supported only when the ERG negation relation is explicitly attached to exactly one event. Polarity is proposition content, not evidence stance and not a CBit tuple slot. Unsupported negation structures still return `NEEDS_REVIEW`.
 
 ### K. A conditional sentence
 
@@ -280,7 +280,8 @@ The current prototype is `eru/translation/english_to_cbit.py`. It uses ACE + ERG
 - Handles a limited embedded-content relationship.
 - Handles one supported conditional operator, one causal `because` operator, or one temporal before/after operator per transfer, subject to resolvable endpoints and a single connected frame structure.
 - Rejects unresolved pronouns rather than assigning a guessed antecedent.
-- Rejects negation rather than silently losing it.
+- Transfers explicitly event-scoped ERG negation (`neg` / `neg_rel`) into proposition metadata as `polarity: NEGATIVE`; positive events carry `polarity: POSITIVE`. Polarity is not added to the CBit tuple.
+- Rejects negation relations that cannot be attached to exactly one event, and rejects multiple negation relations targeting the same event.
 - Audits for unhandled semantic relations and unmapped extra event roles.
 - Returns `NEEDS_REVIEW` when the current transfer rules cannot account for the sentence.
 
@@ -291,7 +292,7 @@ The current prototype is `eru/translation/english_to_cbit.py`. It uses ACE + ERG
 - Only the specific relationship operators implemented in the code are handled; nested/compound operators and multiple operators of the same kind are rejected.
 - The only explicit extra event-role mapping is GIVE/RECIPIENT. Other predicates and roles require reviewed mappings.
 - Quantifier scope and meaning are not transferred.
-- Negation/polarity is not transferred; negation is rejected.
+- Explicit event-scoped negation is transferred to separate proposition metadata; other or unattached negation forms remain unsupported and are rejected.
 - Aspect is not transferred.
 - Adjectival property relations, many adverbs, relative clauses, coordination, and numerous adjuncts are not generally transferred.
 - Pronoun antecedents/coreference are not resolved.

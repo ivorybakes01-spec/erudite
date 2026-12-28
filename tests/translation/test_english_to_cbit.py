@@ -6,6 +6,7 @@ from eru.translation.english_to_cbit import (
     CBit,
     PAD,
     event_modifier,
+    event_polarity,
     label_from_predicate,
     make_draft_cbit,
 )
@@ -300,12 +301,40 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertEqual(draft["components"]["object"], "DAX")
 
 
-    def test_negation_is_rejected_instead_of_dropped(self):
+    def test_event_scoped_negation_is_preserved_as_proposition_metadata(self):
         mrs = FakeMRS()
         mrs.rels.append(FakeEP("neg", {"ARG0": "e1"}))
         draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["tuple"], f"(DOG CHASE CAT FOURTH={PAD} MODIFIER=PAST)")
+        self.assertEqual(draft["proposition"], {"polarity": "NEGATIVE"})
+        self.assertNotIn("NEGATIVE", draft["tuple"])
+
+    def test_unattached_negation_is_rejected(self):
+        mrs = FakeMRS()
+        mrs.rels.append(FakeEP("neg", {"ARG0": "e99"}))
+        draft, warnings = make_draft_cbit(mrs)
         self.assertIsNone(draft)
-        self.assertTrue(any("neg" in warning for warning in warnings))
+        self.assertTrue(any("not attached to exactly one event" in warning for warning in warnings))
+
+    def test_event_polarity_is_independent_for_each_frame(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_want_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "h9", "LBL": "h1"}),
+            FakeEP("_move_v_cause", {"ARG0": "e2", "ARG1": "x1", "ARG2": "x2", "LBL": "h10"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
+            FakeEP("_box_n_of", {"ARG0": "x2"}),
+            FakeEP("neg", {"ARG0": "e2"}),
+        ]
+        mrs.rels[0].label = "h1"
+        mrs.rels[1].label = "h10"
+        mrs.hcons = [FakeHCons("h9", "qeq", "h10")]
+        mrs.variables = {"e1": {"TENSE": "pres"}, "e2": {"TENSE": "past"}}
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        frames = draft["components"]["frames"]
+        self.assertEqual(frames[0]["proposition"], {"polarity": "POSITIVE"})
+        self.assertEqual(frames[1]["proposition"], {"polarity": "NEGATIVE"})
 
     def test_give_event_maps_arg3_to_predicate_specific_recipient(self):
         mrs = FakeMRS()
