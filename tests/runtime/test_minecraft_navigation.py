@@ -88,6 +88,23 @@ class MinecraftLocalNavigationTests(unittest.TestCase):
         self.assertEqual(result.status, "ROUTE_FOUND")
         self.assertNotIn((1, 64, 0), result.path)
 
+    def test_waits_until_player_is_grounded_before_routing(self):
+        result = find_local_route(
+            snapshot(player=(0.5, 64.4, 0.5)), (2, 64, 0), PROFILE
+        )
+        self.assertEqual(result.status, "UNSTABLE_PLAYER_HEIGHT")
+
+    def test_entity_above_feet_still_blocks_head_clearance(self):
+        result = find_local_route(
+            snapshot(entities=[{
+                "uuid": "mob", "id": "minecraft:zombie", "pos": [1.5, 65.0, 0.5]
+            }]),
+            (2, 64, 0),
+            PROFILE,
+        )
+        self.assertEqual(result.status, "ROUTE_FOUND")
+        self.assertNotIn((1, 64, 0), result.path)
+
     def test_refuses_vertical_route_and_reports_already_there(self):
         vertical = find_local_route(snapshot(), (0, 65, 0), PROFILE)
         same = find_local_route(snapshot(), (0, 64, 0), PROFILE)
