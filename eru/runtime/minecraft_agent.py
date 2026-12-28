@@ -494,6 +494,9 @@ class MinecraftKeyboardController:
                     self._synthetic_keys.add(key)
                     self._controller.press(key)
                     self._held.add(key)
+                    if self.stopped.is_set():
+                        self._release_all_locked()
+                        break
             except Exception:
                 self._release_all_locked()
                 self._active_action_id = None
