@@ -270,14 +270,18 @@ class ReasoningCycle:
             plan_status = CycleStageStatus.SKIPPED
             plan_rationale = "The task did not request planning."
             plan_summary = "No plan was generated."
-        else:
+        elif reasoning_report is not None and reasoning_report.plans:
             plan_status = CycleStageStatus.COMPLETED
-            plan_rationale = "Planning was selected by the task and delegated to GoalPlanningOperation."
-            plan_count = len(reasoning_report.plans) if reasoning_report else 0
+            plan_rationale = "The task explicitly requested planning and GoalPlanningOperation returned plan assessments."
+            plan_count = len(reasoning_report.plans)
             plan_summary = (
-                f"Planning operation completed; {plan_count} plan result(s) returned. "
+                f"Planning returned {plan_count} plan result(s). "
                 "Plans are hypothetical and were not executed."
             )
+        else:
+            plan_status = CycleStageStatus.SKIPPED
+            plan_rationale = "Planning was requested, but no grounded unresolved goal and registered action schema made the planning operation applicable."
+            plan_summary = "No plan operation ran; the controller's operation-selection trace remains authoritative."
         stages.append(CycleStage(
             "planning", plan_status, plan_rationale, plan_summary
         ))
