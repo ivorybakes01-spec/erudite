@@ -257,3 +257,69 @@ greetings, acknowledgments, assertions, questions, and unsupported acts. Other
 entry points that emit output outside `ConversationLoop` still need to be
 connected explicitly; this implementation does not claim to intercept every
 print statement or every future interface automatically.
+
+
+## Ethical decision integration
+
+`EthicalDecisionCoordinator` joins the existing possibility/deliberation
+records with the existing uncertain-action evaluator. It is exposed through
+`DeveloperInterface.decide_ethically(...)`. The caller supplies a
+`DeliberationCase`, a moral-principle registry, and matching uncertain-action
+models. Action IDs, outcome counts, outcome labels, and any probabilities
+declared in both models are checked for alignment before a decision is evaluated.
+
+The coordinator does not invent possibilities or consequence assessments.
+It first runs `DeliberationEngine`, then applies explicit review gates:
+
+- An incomplete ethical assessment requires review.
+- Conflicts between approved principles require review.
+- Unclear principle impacts require review.
+- A real-world decision requires at least one user-approved principle and
+  blocks on declared material unknowns or unknown consequence directions.
+- An unknown decision context is never silently treated as a game.
+- A game context can permit exploratory choice with disclosed unknowns, in
+  accordance with the existing `DecisionContext` policy.
+
+If a gate blocks the decision, no action is selected. Otherwise the existing
+uncertain-decision policy evaluates caller-supplied outcome probabilities and
+utilities; it can still abstain for policy violations or ties. A selected
+action is a decision report, not an executed action, prediction proven true,
+or proposition added to knowledge. The result explicitly reports that
+knowledge was not mutated.
+
+Example:
+
+~~~python
+from eru.ethics import (
+    ActionOption, Consequence, DeliberationCase, ImpactDirection,
+    MoralPrincipleRegistry, PrincipleActor, foundational_moral_proposals_v1,
+)
+from eru.knowledge.core.uncertain_decisions import (
+    DecisionContext, DecisionOutcome, UncertainAction,
+)
+
+principles = MoralPrincipleRegistry(foundational_moral_proposals_v1())
+principles.approve(
+    "avoid_unjustified_harm",
+    actor=PrincipleActor.USER,
+    actor_label="project owner",
+)
+case = DeliberationCase(
+    "example", "Which option should be taken?", ("The options are available.",),
+    (), (
+        ActionOption("wait", "Wait.", (...,)),
+        ActionOption("proceed", "Proceed.", (...,)),
+    ),
+)
+result = interface.decide_ethically(
+    case, principles, actions,
+    context=DecisionContext.GAME,
+    ethical_assessment_complete=True,
+)
+~~~
+
+The example's ellipses represent caller-authored `PossibleOutcome` and
+`UncertainAction` records; the coordinator deliberately does not synthesize
+them from the question. The completeness flag is an explicit caller
+attestation, not something the coordinator can prove. The system remains
+bounded by the quality and provenance of supplied scenario assessments.
