@@ -14,6 +14,8 @@ The default run is interactive. Press Enter to administer each experiment.
 
     python -m eru.assessment.inference_lab --non-interactive
     python -m eru.assessment.inference_lab --case R2
+    python -m eru.assessment.inference_lab --case C1
+    python -m eru.assessment.inference_lab --case C2
     python -m eru.assessment.inference_lab --list
     python -m eru.assessment.inference_lab --skip-learning-demos
 
