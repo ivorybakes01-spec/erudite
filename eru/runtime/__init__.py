@@ -17,6 +17,22 @@ from eru.runtime.pre_output import (
     PreOutputDeliberator,
 )
 
+from eru.runtime.output_intelligence import (
+    CompositionBackendUnavailable,
+    CompositionDraft,
+    ContentMode,
+    DraftSegment,
+    OutputComposer,
+    OutputFormat,
+    OutputIntent,
+    OutputIntentRecognizer,
+    OutputPlan,
+    OutputPlanner,
+    OutputRequest,
+    OutputScope,
+    SegmentOrigin,
+)
+
 from eru.runtime.output import (
     OutputError,
     OutputPipeline,
