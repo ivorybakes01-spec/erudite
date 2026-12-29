@@ -97,6 +97,23 @@ class ConversationalPragmaticsTests(unittest.TestCase):
             "PLAYFUL_RECOGNITION",
         )
 
+    def test_normalized_duplicate_variants_do_not_duplicate_readings(self):
+        how = self.engine.interpret("how?")
+        self.assertEqual(how.resolution, Resolution.AMBIGUOUS)
+        self.assertEqual(len(how.candidates), 3)
+
+        contextual_how = self.engine.interpret(
+            "how?", context_tags=("explanation_question",)
+        )
+        self.assertEqual(contextual_how.resolution, Resolution.RESOLVED)
+        self.assertEqual(
+            contextual_how.candidates[0].function, "REQUEST_EXPLANATION"
+        )
+
+        idiom = self.engine.interpret("look what the cat dragged in")
+        self.assertEqual(idiom.resolution, Resolution.RESOLVED)
+        self.assertEqual(len(idiom.candidates), 1)
+
     def test_inventory_has_broad_surface_coverage(self):
         summary = inventory_summary()
         self.assertGreaterEqual(len(EXPRESSIONS), 66)
