@@ -38,6 +38,10 @@ This first recognizer is deterministic and keyword-based. It is a foundation, no
 
 This means the current runtime can recognize and plan a request to write a story or song, but it cannot yet generate unrestricted prose, fiction, or lyrics on its own. A future backend must implement the protocol and return typed segments with factual/invented provenance.
 
+A backend can be injected into `ConversationLoop` through `OutputComposer`. The loop validates the returned `CompositionDraft`, then exposes it on `ConversationTurn.composition_draft`. The default remains no backend, so the system never fabricates a successful composition result.
+
+The current CBit answer realizer already emits compact evidence-based replies. Output Intelligence records the desired scope for those turns, but it does not yet expand a detailed or comprehensive factual answer beyond the narrow question forms supported by the current CBit question layer. The plan is supplied to composition backends so they can honor scope when that capability exists.
+
 ## Example
 
 ```python
