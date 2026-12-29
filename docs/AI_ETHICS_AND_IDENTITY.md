@@ -165,8 +165,10 @@ and approved principle revision.
   reasoner, model, environment, or human. It does not generate arbitrary
   scenarios from prose or automatically interpret principle scope and
   exceptions.
-- No universal moral calculus or automatic ethical action selection is
-  implemented.
+- No universal moral calculus is implemented. Action selection is possible only
+  through the separate uncertain-decision evaluator, using explicit caller-
+  supplied probabilities/utilities and the ethical review gates; it is not a
+  moral score or a proof that the selected action is correct.
 - Accountability and deployment governance are intentionally deferred.
 - Bias auditing is metadata-based and cannot prove the absence of bias.
 - Persona configuration is not yet wired into the interactive runtime.
