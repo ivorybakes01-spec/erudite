@@ -1,6 +1,6 @@
 """Interactive, discourse, and response runtime capabilities."""
 
-from eru.runtime.reasoning_cycle import (
+from eru.runtime.conversational_pragmatics import (\n    ConversationalPragmatics, Expression, Interpretation, Meaning, Resolution,\n    EXPRESSIONS, inventory_summary,\n)\nfrom eru.runtime.reasoning_cycle import (
     CycleStage, CycleStageStatus, ReasoningCycle, ReasoningCycleReport,
     ReasoningCycleRequest,
 )
@@ -26,7 +26,7 @@ from eru.runtime.output import (
 )
 
 __all__ = [
-    "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
+    "ConversationalPragmatics", "Expression", "Interpretation", "Meaning",\n    "Resolution", "EXPRESSIONS", "inventory_summary",\n    "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
     "ReasoningCycleRequest", "ContentDeliberation", "CommunicationDeliberation",
     "ContextDeliberation", "OutputDisposition", "PreOutputDeliberation",
     "PreOutputDeliberator", "OutputIntent", "ContentMode", "OutputScope",
