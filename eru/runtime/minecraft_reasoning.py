@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import queue
 import re
 import threading
 import time
@@ -183,13 +184,29 @@ class MinecraftReasoningSession:
         return self.observe(snapshot)
 
     @_synchronized
-    def observe(self, snapshot: MinecraftRawSnapshot) -> MinecraftObservation:
-        """Add one telemetry sample as direct observation evidence."""
+    def note_telemetry_received(self) -> None:
+        """Record arrival time independently of slower semantic processing."""
+        self._latest_received_monotonic = time.monotonic()
+
+    @_synchronized
+    def observe(
+        self,
+        snapshot: MinecraftRawSnapshot,
+        *,
+        update_telemetry_time: bool = True,
+    ) -> MinecraftObservation:
+        """Add one telemetry sample as direct observation evidence.
+
+        The CLI's background reasoning worker passes update_telemetry_time=False:
+        the reception callback has already recorded the actual arrival time, and
+        delayed processing must not make an old sample appear fresh.
+        """
         if not isinstance(snapshot, MinecraftRawSnapshot):
             raise TypeError("snapshot must be a validated MinecraftRawSnapshot")
         self._sequence += 1
         self._latest_snapshot = snapshot
-        self._latest_received_monotonic = time.monotonic()
+        if update_telemetry_time:
+            self._latest_received_monotonic = time.monotonic()
         player = snapshot.player
         dimension = snapshot.dimension or "UNKNOWN_DIMENSION"
         world = player.get("world_id", player.get("world", "UNKNOWN_WORLD"))
@@ -797,21 +814,78 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as error:
         parser.error(f"could not load navigation profile: {error}")
     session_holder: dict[str, MinecraftReasoningSession] = {}
+    reasoning_queue: queue.Queue[tuple[MinecraftRawSnapshot, tuple[object, ...]]] = queue.Queue(maxsize=1)
+    reasoning_stop = threading.Event()
+    dropped_lock = threading.Lock()
+    dropped_snapshots = 0
 
     def on_snapshot(snapshot, events) -> None:
+        nonlocal dropped_snapshots
         session = session_holder.get("session")
         if session is None:
             return
-        observation = session.observe(snapshot)
-        print(
-            f"\n[Eru observed] {observation.dimension} "
-            f"pos={tuple(round(value, 2) for value in observation.player_position)} "
-            f"biome={observation.biome or 'unknown'} "
-            f"blocks={observation.block_count} entities={observation.entity_count}",
-            flush=True,
-        )
-        for event in events:
-            print(f"  [event {event.attribution}] {event.kind}: {event.detail}", flush=True)
+        # This callback runs on the fast receiver/poller path. Record freshness
+        # immediately, then hand expensive graph construction to another thread.
+        session.note_telemetry_received()
+        try:
+            reasoning_queue.put_nowait((snapshot, events))
+        except queue.Full:
+            try:
+                reasoning_queue.get_nowait()
+                reasoning_queue.task_done()
+            except queue.Empty:
+                pass
+            with dropped_lock:
+                dropped_snapshots += 1
+            try:
+                reasoning_queue.put_nowait((snapshot, events))
+            except queue.Full:
+                # A concurrent worker/producer race is harmless: the next poll
+                # will supply a newer sample. The raw sample is already archived.
+                with dropped_lock:
+                    dropped_snapshots += 1
+
+    def process_reasoning_queue() -> None:
+        nonlocal dropped_snapshots
+        while not reasoning_stop.is_set() or not reasoning_queue.empty():
+            try:
+                snapshot, events = reasoning_queue.get(timeout=0.2)
+            except queue.Empty:
+                continue
+            try:
+                session = session_holder.get("session")
+                if session is None:
+                    continue
+                observation = session.observe(snapshot, update_telemetry_time=False)
+                with dropped_lock:
+                    skipped = dropped_snapshots
+                    dropped_snapshots = 0
+                print(
+                    f"\n[Eru observed] {observation.dimension} "
+                    f"pos={tuple(round(value, 2) for value in observation.player_position)} "
+                    f"biome={observation.biome or 'unknown'} "
+                    f"blocks={observation.block_count} entities={observation.entity_count}",
+                    flush=True,
+                )
+                if skipped:
+                    print(
+                        f"  [Eru] Coalesced {skipped} intermediate reasoning sample(s); "
+                        "all received snapshots remain archived.",
+                        flush=True,
+                    )
+                for event in events:
+                    print(f"  [event {event.attribution}] {event.kind}: {event.detail}", flush=True)
+            except Exception as error:
+                print(f"[Eru] Snapshot reasoning failed: {error}", flush=True)
+            finally:
+                reasoning_queue.task_done()
+
+    reasoning_thread = threading.Thread(
+        target=process_reasoning_queue,
+        name="eru-minecraft-reasoning",
+        daemon=True,
+    )
+    reasoning_thread.start()
 
     keyboard = MinecraftKeyboardController(enabled=args.enable_actions)
     runtime = MinecraftAgentRuntime(
@@ -1060,6 +1134,10 @@ def main(argv: list[str] | None = None) -> int:
             server.shutdown()
         if server_thread is not None:
             server_thread.join(timeout=2.0)
+        reasoning_stop.set()
+        reasoning_thread.join(timeout=10.0)
+        if reasoning_thread.is_alive():
+            print("[Eru] Reasoning worker is still finishing its current snapshot.", flush=True)
         runtime.close()
     return 0
 
