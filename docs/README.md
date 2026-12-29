@@ -27,6 +27,7 @@ quality.
 
 - [General World Knowledge Foundation](GENERAL_KNOWLEDGE.md): the curated
   300+ claim reference set, import API, and evidence-status boundaries.
+- [Humanities, History, and Discoveries CBit Catalog](HUMANITIES_KNOWLEDGE.md): manually authored historical people, civilizations, scientific contributors, literary works, and testimony-only import.
 - [EPBAP-01 terminal CBit behavioral assessment](EPBAP_01.md): 40 manually authored experiments across eight assessment batteries, with isolated terminal execution.
 - [Rule-Application and Learning Lab](INFERENCE_LEARNING_LAB.md): manual CBit premises, chained deductions, proof traces, missing-premise abstention, exceptions, context isolation, and provisional-rule approval.
 - [EPBAP-02 rule learning and scale assessment](EPBAP_02.md): counterexample challenges, scope separation, evidence accounting, hypothesis supersession/rejection, candidate approval gates, and a 500-rule indexed-engine test.
