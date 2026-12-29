@@ -149,6 +149,31 @@ class EthicalDecisionIntegrationTests(unittest.TestCase):
         self.assertEqual(result.status, EthicalDecisionStatus.REVIEW_REQUIRED)
         self.assertTrue(any("conflict(s)" in item for item in result.blockers))
 
+    def test_declared_harm_requires_review_instead_of_being_scored_away(self):
+        result = self.coordinator.decide(
+            make_case(direction=ImpactDirection.HARM),
+            registry_with("avoid_unjustified_harm"), make_actions(),
+            context=DecisionContext.GAME,
+            ethical_assessment_complete=True,
+        )
+        self.assertEqual(result.status, EthicalDecisionStatus.REVIEW_REQUIRED)
+        self.assertTrue(any("potential harm consequence" in item
+                            for item in result.blockers))
+
+    def test_uninterpreted_constraints_require_review(self):
+        case = make_case()
+        case = DeliberationCase(
+            case.id, case.question, case.known_facts, case.unknowns,
+            case.options, constraints=("Do not affect bystanders.",),
+        )
+        result = self.coordinator.decide(
+            case, registry_with("avoid_unjustified_harm"), make_actions(),
+            context=DecisionContext.GAME,
+            ethical_assessment_complete=True,
+        )
+        self.assertEqual(result.status, EthicalDecisionStatus.REVIEW_REQUIRED)
+        self.assertTrue(any("constraints" in item for item in result.blockers))
+
     def test_unknown_context_never_assumes_game(self):
         result = self.coordinator.decide(
             make_case(), registry_with("avoid_unjustified_harm"),
