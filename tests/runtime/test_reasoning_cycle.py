@@ -111,7 +111,7 @@ class ReasoningCycleTests(unittest.TestCase):
             (PlanningPattern(
                 "READY", (("SUBJECT", "?PERSON"), ("OBJECT", "TRUE"))
             ),),
-            (ScenarioOutcome("completed", "Explicit test action model.", (done,)),),
+            (ScenarioOutcome("completed", "Explicit test action model.", (done,), (ready,)),),
         )
 
         report = self.cycle.run(self.request(
