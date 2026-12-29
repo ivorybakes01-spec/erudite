@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import unittest
-from types import SimpleNamespace
 
 from eru.dev.interface import DeveloperInterface
 from eru.ethics.deliberation import (
@@ -13,7 +12,9 @@ from eru.ethics.deliberation import (
     PossibleOutcome,
 )
 from eru.ethics.principles import MoralPrincipleRegistry, foundational_moral_proposals_v1
+from eru.knowledge.core.planning import PlanningPattern
 from eru.knowledge.core.reasoning_controller import ReasoningTask
+from eru.knowledge.core.scenario_reasoner import ScenarioAction, ScenarioOutcome, ScenarioState
 from eru.knowledge.core.uncertain_decisions import (
     DecisionContext,
     DecisionOutcome,
@@ -79,22 +80,31 @@ class ReasoningCycleTests(unittest.TestCase):
         self.assertEqual(report.stages[0].status, CycleStageStatus.COMPLETED)
         self.assertEqual(report.stages[2].status, CycleStageStatus.SKIPPED)
 
-    def test_scenario_leaves_are_qualitative_and_do_not_gain_probabilities(self) -> None:
-        run = SimpleNamespace(
-            leaves=(
-                SimpleNamespace(
-                    state=SimpleNamespace(facts=()),
-                    outcome="branch-a",
-                    outcome_basis="Explicit test scenario.",
-                ),
-            )
+    def test_cycle_runs_bounded_scenario_exploration_without_inventing_probabilities(self) -> None:
+        ready = PlanningPattern(
+            "READY", (("SUBJECT", "MIRA"), ("OBJECT", "TRUE"))
+        )
+        done = PlanningPattern(
+            "DONE", (("SUBJECT", "?PERSON"), ("OBJECT", "TRUE"))
+        )
+        initial = ScenarioState.from_patterns((ready,))
+        action = ScenarioAction(
+            "complete_task",
+            (PlanningPattern(
+                "READY", (("SUBJECT", "?PERSON"), ("OBJECT", "TRUE"))
+            ),),
+            (ScenarioOutcome("completed", "Explicit test action model.", (done,)),),
         )
 
-        report = self.cycle.run(self.request(scenario_run=run))
+        report = self.cycle.run(self.request(
+            scenario_initial_state=initial,
+            scenario_actions=(action,),
+        ))
 
         self.assertEqual(len(report.possibilities), 1)
         self.assertIsNone(report.possibilities[0].probability)
         self.assertEqual(report.stages[1].status, CycleStageStatus.COMPLETED)
+        self.assertIn("truncated=False", report.stages[1].summary)
 
     def test_deliberation_runs_without_implicitly_selecting_an_action(self) -> None:
         outcome = PossibleOutcome(
