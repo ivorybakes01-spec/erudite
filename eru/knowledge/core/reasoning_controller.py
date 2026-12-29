@@ -1809,7 +1809,7 @@ class ReasoningController:
             unresolved_patterns,
             tuple(selection_records),
             self._adequacy_review(
-                status, stop_reason, goals, unresolved_patterns
+                status, stop_reason, goals, unresolved_patterns, query_results
             ),
         )
 
@@ -1819,6 +1819,7 @@ class ReasoningController:
         stop_reason: StopReason,
         goals: tuple[GoalAssessment, ...],
         unresolved_patterns: tuple[ReasoningQueryPattern, ...],
+        query_results: list[QueryPatternResult],
     ) -> ReasoningAdequacyReview:
         resolved_ids = tuple(
             item.proposition_id
@@ -1837,15 +1838,38 @@ class ReasoningController:
             }
         )
         assessments = {item.assessment for item in goals}
+        unresolved_results = tuple(
+            item for item in query_results if not item.resolved
+        )
+        query_assessments = {
+            match.assessment
+            for result in unresolved_results
+            for match in result.matches
+        }
+        query_has_supported_dispute = any(
+            result.matches
+            and all(
+                match.assessment in {
+                    PropositionAssessment.SUPPORTED,
+                    PropositionAssessment.INFERRED,
+                }
+                for match in result.matches
+            )
+            for result in unresolved_results
+        )
+        all_assessments = assessments | query_assessments
         if status is ReasoningStatus.BUDGET_EXHAUSTED:
             adequacy_status = ReasoningAdequacyStatus.BUDGET_EXHAUSTED
         elif status is ReasoningStatus.COMPLETE:
             adequacy_status = ReasoningAdequacyStatus.TASK_CRITERIA_MET
-        elif PropositionAssessment.CONFLICTING in assessments:
+        elif (
+            PropositionAssessment.CONFLICTING in all_assessments
+            or query_has_supported_dispute
+        ):
             adequacy_status = ReasoningAdequacyStatus.CONFLICTING_EVIDENCE
-        elif PropositionAssessment.CHALLENGED in assessments:
+        elif PropositionAssessment.CHALLENGED in all_assessments:
             adequacy_status = ReasoningAdequacyStatus.CHALLENGED_EVIDENCE
-        elif unresolved_ids:
+        elif unresolved_ids or any(result.matches for result in unresolved_results):
             adequacy_status = ReasoningAdequacyStatus.UNRESOLVED_EVIDENCE
         else:
             adequacy_status = ReasoningAdequacyStatus.SEARCH_EXHAUSTED
