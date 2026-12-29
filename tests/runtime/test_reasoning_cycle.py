@@ -80,6 +80,23 @@ class ReasoningCycleTests(unittest.TestCase):
         self.assertEqual(report.stages[0].status, CycleStageStatus.COMPLETED)
         self.assertEqual(report.stages[2].status, CycleStageStatus.SKIPPED)
 
+    def test_planning_is_reported_skipped_when_no_schema_is_applicable(self) -> None:
+        reasoner = self.interface.workspace.reasoner
+        goal = reasoner.create_triple(
+            reasoner.entity("DOG"), "CAN", reasoner.entity("BARK")
+        )
+        task = ReasoningTask(
+            "Plan how to reach the unknown goal.",
+            (str(goal.id),),
+            None,
+            plan_unresolved_goals=True,
+        )
+
+        report = self.cycle.run(self.request(reasoning_task=task))
+
+        self.assertEqual(report.stages[2].status, CycleStageStatus.SKIPPED)
+        self.assertIn("no grounded unresolved goal", report.stages[2].rationale)
+
     def test_cycle_runs_bounded_scenario_exploration_without_inventing_probabilities(self) -> None:
         ready = PlanningPattern(
             "READY", (("SUBJECT", "MIRA"), ("OBJECT", "TRUE"))
