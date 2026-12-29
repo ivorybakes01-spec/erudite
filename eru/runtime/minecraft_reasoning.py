@@ -118,6 +118,7 @@ class MinecraftForceMove:
     direction: str
     keys: tuple[str, ...]
     hold_seconds: float
+    delay_seconds: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -485,6 +486,7 @@ class MinecraftReasoningSession:
         direction: str,
         *,
         hold_seconds: float = 0.15,
+        delay_seconds: float = 0.0,
     ) -> MinecraftForceMove:
         """Prepare one short movement input without claiming terrain is safe."""
         observation = self._require_observation()
@@ -503,11 +505,19 @@ class MinecraftReasoningSession:
             isinstance(hold_seconds, bool)
             or not isinstance(hold_seconds, (int, float))
             or not math.isfinite(float(hold_seconds))
-            or not 0 < float(hold_seconds) <= 0.25
+            or float(hold_seconds) <= 0
         ):
-            raise ValueError("force-move hold must be greater than 0 and at most 0.25 seconds")
+            raise ValueError("force-move hold must be a finite number greater than 0")
+        if (
+            isinstance(delay_seconds, bool)
+            or not isinstance(delay_seconds, (int, float))
+            or not math.isfinite(float(delay_seconds))
+            or float(delay_seconds) < 0
+        ):
+            raise ValueError("force-move delay must be a finite number greater than or equal to 0")
         return MinecraftForceMove(
-            observation, normalized, key_by_direction[normalized], float(hold_seconds)
+            observation, normalized, key_by_direction[normalized],
+            float(hold_seconds), float(delay_seconds)
         )
 
     @_synchronized
@@ -543,9 +553,16 @@ class MinecraftReasoningSession:
             isinstance(proposal.hold_seconds, bool)
             or not isinstance(proposal.hold_seconds, (int, float))
             or not math.isfinite(float(proposal.hold_seconds))
-            or not 0 < float(proposal.hold_seconds) <= 0.25
+            or float(proposal.hold_seconds) <= 0
         ):
-            raise ValueError("force-move execution hold must be greater than 0 and at most 0.25 seconds")
+            raise ValueError("force-move execution hold must be finite and greater than 0")
+        if (
+            isinstance(proposal.delay_seconds, bool)
+            or not isinstance(proposal.delay_seconds, (int, float))
+            or not math.isfinite(float(proposal.delay_seconds))
+            or float(proposal.delay_seconds) < 0
+        ):
+            raise ValueError("force-move execution delay must be finite and non-negative")
         expected: tuple[str, ...] = ()
         action_id = f"eru-minecraft-force-{uuid4()}"
         try:
@@ -555,6 +572,8 @@ class MinecraftReasoningSession:
                 proposal.hold_seconds,
                 reason=reason.strip() + " | UNVERIFIED_MOVEMENT; route and terrain checks bypassed",
                 expected_effects=expected,
+                delay_seconds=proposal.delay_seconds,
+                force_move=True,
             )
         except Exception:
             failed = MinecraftPlanExecution(action_id, "FORCE_MOVE", "FAILED", expected)
@@ -839,8 +858,8 @@ def main(argv: list[str] | None = None) -> int:
                     "goal (SUBJECT PREDICATE OBJECT)\n"
                     "navigate X Y Z  preview a safe route inside the latest observed block sample\n"
                     "step X Y Z     propose and, after YES, execute exactly one camera-relative navigation hop\n"
-                    "force DIRECTION [seconds]  send one short unverified move (forward/backward/left/right/jump)\n"
-                    "force bypasses route checks, is capped at 0.25s, and requires a fresh sample after each input.\n"
+                    "force DIRECTION [seconds] [--delay seconds]  send unverified movement after an optional cancellable delay\n"
+                    "force has no duration cap; F8/Ctrl+C stop it and all keys are released on interruption.\n"
                     "step requires --enable-actions; each hop is capped at 0.25s and requires a new sample before continuing.\n"
                     "execute requires --enable-actions and a separate YES confirmation.\n"
                     "Only the first planned step is ever executed; replan after a new sample."
@@ -923,14 +942,30 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 try:
                     parts = remainder.split()
-                    if len(parts) not in (1, 2):
-                        raise ValueError("usage: force forward|backward|left|right|jump [seconds]")
+                    if not parts:
+                        raise ValueError("usage: force forward|backward|left|right|jump [seconds] [--delay seconds]")
                     direction = parts[0]
-                    duration = float(parts[1]) if len(parts) == 2 else 0.15
-                    proposal = session.propose_force_move(direction, hold_seconds=duration)
+                    positional: list[str] = []
+                    delay = 0.0
+                    index = 1
+                    while index < len(parts):
+                        if parts[index] == "--delay":
+                            if index + 1 >= len(parts):
+                                raise ValueError("--delay requires a number of seconds")
+                            delay = float(parts[index + 1])
+                            index += 2
+                        else:
+                            positional.append(parts[index])
+                            index += 1
+                    if len(positional) > 1:
+                        raise ValueError("usage: force forward|backward|left|right|jump [seconds] [--delay seconds]")
+                    duration = float(positional[0]) if positional else 0.15
+                    proposal = session.propose_force_move(
+                        direction, hold_seconds=duration, delay_seconds=delay
+                    )
                     print(
                         f"UNVERIFIED_MOVEMENT: {proposal.direction} via {proposal.keys}, "
-                        f"hold={proposal.hold_seconds:.3f}s"
+                        f"hold={proposal.hold_seconds:g}s, delay={proposal.delay_seconds:g}s"
                     )
                     print("WARNING: this bypasses route, block, hazard, and clearance checks.")
                     if input("Send ONLY this movement input? Type YES: ").strip() != "YES":
