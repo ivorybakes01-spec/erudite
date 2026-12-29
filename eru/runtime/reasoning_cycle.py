@@ -87,6 +87,7 @@ class ReasoningCycleRequest:
     ethical_assessment_complete: bool | None = None
     decision_policy: UncertainDecisionPolicy = UncertainDecisionPolicy()
     context_considerations: tuple[str, ...] = ()
+    output_plan: OutputPlan | None = None
 
     def __post_init__(self) -> None:
         for name in ("question", "draft", "upstream_status", "answer_basis",
