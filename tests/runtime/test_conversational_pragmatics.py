@@ -63,6 +63,35 @@ class ConversationalPragmaticsTests(unittest.TestCase):
                     self.assertTrue(meaning.cbit.endswith(")"))
                     self.assertGreaterEqual(len(meaning.cbit[1:-1].split()), 3)
 
+    def test_multi_expression_greeting_is_segmented_without_losing_unknown_name(self):
+        result = self.engine.interpret_utterance(
+            "yo wsg eru how you doing",
+            context_tags=("conversation_opening",),
+        )
+        self.assertEqual(
+            [segment.text for segment in result.segments],
+            ["yo", "wsg", "eru", "how you doing"],
+        )
+        self.assertEqual(result.segments[0].interpretation.candidates[0].function, "GREETING")
+        self.assertEqual(result.segments[1].interpretation.candidates[0].function, "GREETING")
+        self.assertEqual(result.segments[2].interpretation.resolution, Resolution.UNKNOWN)
+        self.assertEqual(result.segments[3].interpretation.candidates[0].function, "SOCIAL_GREETING")
+        self.assertFalse(result.fully_resolved)
+
+    def test_compound_idiom_is_matched_as_longest_expression(self):
+        result = self.engine.interpret_utterance(
+            "well well well, look what the cat dragged in"
+        )
+        self.assertEqual(len(result.segments), 2)
+        self.assertEqual(
+            result.segments[0].interpretation.candidates[0].function,
+            "PLAYFUL_RECOGNITION",
+        )
+        self.assertEqual(
+            result.segments[1].interpretation.candidates[0].function,
+            "PLAYFUL_RECOGNITION",
+        )
+
     def test_inventory_has_broad_surface_coverage(self):
         summary = inventory_summary()
         self.assertGreaterEqual(len(EXPRESSIONS), 60)
