@@ -625,11 +625,12 @@ class TripleRuleEngine:
     ) -> InferenceRun:
         """Rebuild rule-engine conclusions, then apply rules to a fixed point.
 
-        A round is one ordered pass through ``rules``. Later rules in a pass
-        can use conclusions from earlier rules in that same pass. If the
-        optional round budget is reached while new derivations are still being
-        added, ``converged`` is false and the accumulated work remains in the
-        core with its provenance. Before reasoning, prior derivations created
+        Each round selects only rules whose premise predicates are present in
+        the supported-fact index. Predicate indexes narrow fact candidates for
+        each premise. Conclusions from a round become eligible in the next
+        round. If the optional round budget is reached while new derivations
+        are still being added, ``converged`` is false and accumulated work
+        remains in the core with its provenance. Before reasoning, prior derivations created
         by this engine are removed and recomputed from current supported
         evidence and the supplied rules. Non-engine derivations are preserved.
         The default is fixed-point execution without an arbitrary reasoning-
@@ -736,8 +737,8 @@ class TripleRuleEngine:
                     tuple(inferences),
                     True,
                     retracted=retracted_ids(),
-                        self._stats_snapshot(),
-                    )
+                    stats=self._stats_snapshot(),
+                )
         return InferenceRun(
             round_number,
             tuple(inferences),
