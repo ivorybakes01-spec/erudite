@@ -10,6 +10,13 @@ import json
 from typing import Callable, Iterable
 
 from eru.contracts.cbit import CBitInput, PropositionRecord
+from eru.ethics.decision_integration import (
+    EthicalDecisionCoordinator,
+    EthicalDecisionResult,
+)
+from eru.ethics.deliberation import DeliberationCase
+from eru.ethics.principles import MoralPrincipleRegistry
+from eru.knowledge.core.uncertain_decisions import DecisionContext
 from eru.knowledge.core.adaptation import (
     ActionValue,
     DecisionOutcome,
@@ -1384,6 +1391,31 @@ class DeveloperInterface:
         return tuple(
             evaluate_plan_risk(plan, action_risks=action_risks)
             for plan in plans
+        )
+
+    def decide_ethically(
+        self,
+        case: DeliberationCase,
+        principles: MoralPrincipleRegistry,
+        actions: tuple[UncertainAction, ...],
+        *,
+        context: DecisionContext,
+        ethical_assessment_complete: bool,
+        policy: UncertainDecisionPolicy = UncertainDecisionPolicy(),
+    ) -> EthicalDecisionResult:
+        """Review supplied possibilities and principles before choosing an action.
+
+        This is a decision report only. It does not execute the selected action
+        or alter asserted knowledge. The caller must explicitly declare the
+        decision context and whether the ethical assessment is complete.
+        """
+        return EthicalDecisionCoordinator().decide(
+            case,
+            principles,
+            actions,
+            context=context,
+            ethical_assessment_complete=ethical_assessment_complete,
+            policy=policy,
         )
 
     def decide_under_uncertainty(
