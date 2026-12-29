@@ -140,8 +140,16 @@ A new session adapter connects the actual Fabric payload to Eru's existing
 By default, this polls the Minecraft mod's existing loopback JSON server at
 `127.0.0.1:25580`; it does not bind that port itself. Use
 `--poll-interval 0.25` to change the polling cadence. Every new sample becomes
-direct `OBSERVATION` evidence in a unique world/dimension/sample context. The
-console exposes:
+direct `OBSERVATION` evidence in a unique world/dimension/sample context.
+Telemetry reception and semantic reasoning run on separate threads: incoming
+snapshots are archived immediately, while a one-item latest-snapshot queue
+feeds the reasoner. If reasoning falls behind, intermediate reasoning work is
+coalesced in favor of the newest sample; the raw snapshots and their event
+records remain in SQLite. The console reports how many intermediate samples
+were coalesced. Force-move freshness is measured from actual telemetry
+reception, not from when the slower reasoning worker finishes processing it.
+A delayed queued sample therefore cannot falsely refresh the stale-data timer.
+The console exposes:
 
 - `domain` — show the loaded domain package, its vocabulary, and its rule/action counts.
 - `status` — latest player position, biome, and visible object counts.
