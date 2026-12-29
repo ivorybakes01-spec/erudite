@@ -241,11 +241,14 @@ The `force DIRECTION [seconds] [--delay seconds]` console command is separate
 from route-based navigation. It sends one camera-relative key (`W`, `S`,
 `A`, `D`, or `SPACE`) without requiring a verified route, sampled
 clearance, or a known destination. The command requires `--enable-actions`,
-an explicit `YES` confirmation, and a fresh observation. Its hold duration
-may be any finite positive number; an optional `--delay seconds` waits before
-pressing the key. The delay is cancellable and checks Minecraft window focus.
-Only one force input may be sent per telemetry sample. The next sample is
-recorded for inspection, but the adapter does not claim that movement occurred:
+an explicit `YES` confirmation, and recent telemetry (the latest sample must
+have arrived within two seconds). Because force movement is direction-based,
+new samples arriving while the CLI waits for the user's confirmation do not
+invalidate that approval. Its hold duration may be any finite positive number;
+an optional `--delay seconds` waits before pressing the key. The delay is
+cancellable and checks Minecraft window focus. Only one force input may be
+sent per telemetry sample. The next sample is recorded for inspection, but
+the adapter does not claim that movement occurred:
 assessment reports `NEW_OBSERVATION_RECEIVED_NO_MOVEMENT_GUARANTEE`. The
 normal keyboard focus check, allowlist, held-key release, F8 stop, and Ctrl+C
 stop remain in force.
