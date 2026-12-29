@@ -53,7 +53,7 @@ class PreOutputDeliberatorTests(unittest.TestCase):
                             for item in report.context.safeguards))
 
     def test_missing_ethical_assessment_is_explicit(self):
-        report = self.review(ethical_findings=())
+        report = self.review(ethical_findings=(), ethical_review_required=True)
         self.assertFalse(report.context.ethical_findings_supplied)
         self.assertTrue(any("will not invent them" in item
                             for item in report.context.safeguards))
