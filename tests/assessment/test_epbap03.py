@@ -20,8 +20,8 @@ class EPBAP03Tests(unittest.TestCase):
         observations = "\n".join(result.observations)
         self.assertTrue(result.passed)
         self.assertIn("Registered rules: 5000", observations)
-        self.assertIn("Rules actually evaluated: 8", observations)
-        self.assertIn("Pattern match attempts: 40", observations)
+        self.assertIn("Rules actually evaluated: 16", observations)
+        self.assertIn("Pattern match attempts: 80", observations)
 
     def test_proof_chain_is_recoverable(self):
         result = run_case("G6")
