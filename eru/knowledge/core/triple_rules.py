@@ -728,9 +728,9 @@ class TripleRuleEngine:
                 new_predicates = set()
                 for inference in new_results:
                     predicate = inference.conclusion.predicate
-                    fact_index.setdefault(predicate, []).append(
-                        inference.conclusion
-                    )
+                    bucket = fact_index.setdefault(predicate, [])
+                    if all(item.id != inference.conclusion.id for item in bucket):
+                        bucket.append(inference.conclusion)
                     new_predicates.add(predicate)
                 for predicate in new_predicates:
                     for dependent_index in predicate_to_rules.get(predicate, ()):
