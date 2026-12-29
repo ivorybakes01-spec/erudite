@@ -13,7 +13,7 @@ recognition of someone's arrival, not a report about a cat.
 
 ## Initial inventory
 
-The first inventory contains 65 expression records across six categories and
+The first inventory contains 66 expression records across six categories and
 275 manually curated surface variants:
 
 - greetings and openings;
