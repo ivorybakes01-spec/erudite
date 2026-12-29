@@ -14,6 +14,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
+from eru.runtime.output_intelligence import OutputPlan
+
 
 class OutputDisposition(str, Enum):
     READY = "READY"
