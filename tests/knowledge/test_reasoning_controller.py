@@ -28,6 +28,7 @@ from eru.knowledge.core.planning import ActionSchema, PlanningPattern
 from eru.knowledge.core.reasoning_controller import (
     OperationOutcome,
     OperationProposal,
+    ReasoningAdequacyStatus,
     _compare_related_rule_predictions,
 )
 from eru.knowledge.core.triple_rules import (
@@ -1583,7 +1584,10 @@ class ReasoningControllerTests(unittest.TestCase):
         )
 
         self.assertEqual(report.status, ReasoningStatus.BUDGET_EXHAUSTED)
+        self.assertEqual(report.adequacy.status, ReasoningAdequacyStatus.BUDGET_EXHAUSTED)
         self.assertEqual(report.stop_reason, StopReason.STEP_BUDGET_EXHAUSTED)
+        self.assertEqual(report.selection_records[-1].selected_operation, None)
+        self.assertGreater(len(report.selection_records[-1].candidates), 0)
         self.assertEqual(len(report.steps), 1)
 
     def test_task_rejects_goal_from_a_different_context(self) -> None:
@@ -1616,7 +1620,15 @@ class ReasoningControllerTests(unittest.TestCase):
         )
 
         self.assertEqual(report.status, ReasoningStatus.UNRESOLVED)
+        self.assertEqual(report.adequacy.status, ReasoningAdequacyStatus.UNRESOLVED_EVIDENCE)
+        self.assertEqual(report.adequacy.unresolved_goal_ids, (str(goal.id),))
         self.assertEqual(report.unresolved_goal_ids, (str(goal.id),))
+        self.assertEqual(
+            report.selection_records[-1].rationale,
+            "No registered operation declared itself applicable to the current task state.",
+        )
+        saved_review = interface.reasoning_task(report.task_id)["runs"][0]["adequacy"]
+        self.assertEqual(saved_review["status"], "UNRESOLVED_EVIDENCE")
         self.assertEqual(len(report.information_gaps), 1)
         self.assertIn("(SAMPLE HAS_PROPERTY DENSITY)", report.information_gaps[0].claim)
         self.assertIn("What direct source or observation", report.information_gaps[0].next_question)
@@ -1646,6 +1658,7 @@ class ReasoningControllerTests(unittest.TestCase):
 
         self.assertEqual(report.status, ReasoningStatus.UNRESOLVED)
         self.assertEqual(report.goals[0].assessment, PropositionAssessment.CONFLICTING)
+        self.assertEqual(report.adequacy.status, ReasoningAdequacyStatus.CONFLICTING_EVIDENCE)
         self.assertEqual(len(report.information_gaps), 1)
         gap = report.information_gaps[0]
         self.assertEqual(
@@ -2022,6 +2035,15 @@ class ReasoningControllerTests(unittest.TestCase):
             ["apply_context_scoped_rules", "compare_direct_evidence"],
         )
         self.assertTrue(all(step.made_progress for step in report.steps))
+        self.assertEqual(len(report.selection_records), len(report.steps) + 1)
+        self.assertEqual(
+            [item.selected_operation for item in report.selection_records[:-1]],
+            [step.operation for step in report.steps],
+        )
+        self.assertEqual(
+            report.adequacy.status,
+            ReasoningAdequacyStatus.UNRESOLVED_EVIDENCE,
+        )
         self.assertTrue(reasoner.core.derivations_for(goal.id))
         self.assertEqual(len(reasoner.core.evidence_for(goal.id)), 0)
         self.assertEqual(reasoner.core.evidence_for(unknown_goal.id), ())
