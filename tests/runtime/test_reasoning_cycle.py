@@ -3,6 +3,13 @@ from __future__ import annotations
 
 import unittest
 
+from eru.runtime import (
+    CycleStageStatus,
+    OutputDisposition,
+    ReasoningCycle,
+    ReasoningCycleRequest,
+)
+
 from eru.dev.interface import DeveloperInterface
 from eru.ethics.deliberation import (
     ActionOption,
@@ -19,12 +26,6 @@ from eru.knowledge.core.uncertain_decisions import (
     DecisionContext,
     DecisionOutcome,
     UncertainAction,
-)
-from eru.runtime import (
-    CycleStageStatus,
-    OutputDisposition,
-    ReasoningCycle,
-    ReasoningCycleRequest,
 )
 
 
