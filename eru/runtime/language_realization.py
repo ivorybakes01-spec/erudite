@@ -110,10 +110,18 @@ class EruLanguageRealizer:
 
     @staticmethod
     def _surface(value: str, *, capitalize: bool) -> str:
-        cleaned = " ".join(value.strip().replace("_", " ").split())
+        """Convert identifier-style labels to readable words.
+
+        CBit identifiers are canonical symbols, commonly uppercase with
+        underscores. Their presentation form uses lowercase words and, for a
+        sentence-initial subject, an initial capital. This is formatting only;
+        callers needing exact proper-name casing should supply a display label
+        in a later vocabulary layer rather than mutate the canonical identifier.
+        """
+        cleaned = " ".join(value.strip().replace("_", " ").split()).lower()
         if capitalize:
             return cleaned[0].upper() + cleaned[1:]
-        return cleaned.lower()
+        return cleaned
 
 
 __all__ = [
