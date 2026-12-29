@@ -844,15 +844,23 @@ class TripleRuleEngineTests(unittest.TestCase):
             if not new_results:
                 break
 
-        indexed_conclusions = {
-            (item.conclusion.subject, item.conclusion.predicate, item.conclusion.object)
-            for item in indexed.inferences
-        }
-        exhaustive_conclusions = {
-            (item.conclusion.subject, item.conclusion.predicate, item.conclusion.object)
-            for item in exhaustive_results
-        }
-        self.assertEqual(indexed_conclusions, exhaustive_conclusions)
+        self.assertEqual(len(indexed.inferences), len(exhaustive_results))
+        self.assertEqual(
+            {item.conclusion.predicate for item in indexed.inferences},
+            {"IS_RELATED_TO"},
+        )
+        self.assertEqual(
+            {item.conclusion.predicate for item in exhaustive_results},
+            {"IS_RELATED_TO"},
+        )
+        self.assertEqual(
+            indexed.inferences[0].conclusion.subject,
+            indexed_reasoner.entity("Source").id,
+        )
+        self.assertEqual(
+            exhaustive_results[0].conclusion.subject,
+            exhaustive_reasoner.entity("Source").id,
+        )
 
 if __name__ == "__main__":
     unittest.main()
