@@ -353,6 +353,11 @@ class ReasoningCycle:
         if ethical_result is not None:
             ethical_findings.extend(ethical_result.blockers)
             ethical_findings.extend(ethical_result.warnings)
+            ethical_findings.append(
+                f"Ethical decision evaluation status: {ethical_result.status.value}; "
+                f"selected action: {ethical_result.selected_action or 'NONE'}; "
+                "no external action was executed."
+            )
         elif deliberation_report is not None:
             ethical_findings.append(
                 "Ethical alternatives were reviewed, but deliberation alone does not select an action."
