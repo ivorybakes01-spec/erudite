@@ -96,7 +96,17 @@ from eru.knowledge.core.action_outcome_hypothesis_generator import (
     HypothesisGenerationReport,
 )
 
-from eru.knowledge.core.general_knowledge import (\n    GENERAL_KNOWLEDGE_ID,\n    GENERAL_KNOWLEDGE_SOURCE_ID,\n    GeneralKnowledgeEntry,\n    GeneralKnowledgeLoadReport,\n    apply_general_knowledge,\n    general_knowledge_v1,\n    validate_general_knowledge,\n)\n\nfrom eru.knowledge.core.background_knowledge import (
+from eru.knowledge.core.general_knowledge import (
+    GENERAL_KNOWLEDGE_ID,
+    GENERAL_KNOWLEDGE_SOURCE_ID,
+    GeneralKnowledgeEntry,
+    GeneralKnowledgeLoadReport,
+    apply_general_knowledge,
+    general_knowledge_v1,
+    validate_general_knowledge,
+)
+
+from eru.knowledge.core.background_knowledge import (
     BackgroundKnowledge,
     BackgroundKnowledgeEntry,
     BackgroundKnowledgeRole,
