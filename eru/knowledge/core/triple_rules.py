@@ -804,7 +804,9 @@ class TripleRuleEngine:
         ]
         for premise_index, pattern in ordered_patterns:
             candidates = fact_index.get(pattern.predicate, [])
-            self._stats["fact_candidates_scanned"] += len(candidates)
+            self._stats["fact_candidates_scanned"] += (
+                len(candidates) * len(bindings_and_premises)
+            )
             expanded: list[tuple[Bindings, dict[int, PropositionId]]] = []
             for bindings, premise_map in bindings_and_premises:
                 for candidate in candidates:
