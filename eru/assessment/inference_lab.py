@@ -185,6 +185,40 @@ def run_case(case_id: str, *, show_trace: bool = True) -> bool:
     return passed
 
 
+def run_pattern_learning_demo() -> bool:
+    """Discover a repeated relational pattern without activating an executable rule."""
+    interface = DeveloperInterface()
+    examples = (
+        "(CAT_A IS_A MAMMAL)",
+        "(CAT_A IS_A ANIMAL)",
+        "(DOG_A IS_A MAMMAL)",
+        "(DOG_A IS_A ANIMAL)",
+    )
+    for index, raw in enumerate(examples, start=1):
+        interface.assert_cbit(parse_cbit_tuple(raw), source=f"INFERENCE-LAB:PATTERN-LEARNING:example-{index}")
+    cat_premise = _find_proposition(interface, ("CAT_A", "IS_A", "MAMMAL"))
+    cat_conclusion = _find_proposition(interface, ("CAT_A", "IS_A", "ANIMAL"))
+    dog_premise = _find_proposition(interface, ("DOG_A", "IS_A", "MAMMAL"))
+    dog_conclusion = _find_proposition(interface, ("DOG_A", "IS_A", "ANIMAL"))
+    first = interface.learn_rule_candidate((cat_premise.id,), cat_conclusion.id, minimum_demonstrations=2)
+    second = interface.learn_rule_candidate((dog_premise.id,), dog_conclusion.id, minimum_demonstrations=2)
+    learned = tuple(item for item in interface.workspace.hypotheses.all() if item.target_kind == "LEARNED_RULE")
+    passed = first is None and second is not None and len(second.demonstrations) == 2 and "IS_A" in second.signature and len(learned) == 1 and interface.rules() == () and interface.infer().inferences == ()
+    print("\n" + "=" * 72)
+    print("C1 — Repeated-example pattern discovery")
+    print("  Demonstrations: CAT_A IS_A MAMMAL -> CAT_A IS_A ANIMAL")
+    print("                  DOG_A IS_A MAMMAL -> DOG_A IS_A ANIMAL")
+    print(f"  Candidate after first example: {'NONE' if first is None else first.id}")
+    print(f"  Candidate after second example: {'NONE' if second is None else second.id}")
+    if second is not None:
+        print(f"  Generalized pattern: {second.signature}")
+        print(f"  Demonstrations grouped: {len(second.demonstrations)}")
+    print(f"  Active executable rules: {len(interface.rules())}")
+    print(f"  Outcome: {'PASS' if passed else 'FAIL'}")
+    print("  Boundary: Eru detects a repeated structure; it has not invented the rule's meaning.")
+    print("  The candidate remains provisional and cannot drive inference.")
+    return passed
+
 def run_candidate_gate_demo() -> bool:
     """Show that a proposed rule is inert until the explicit approval API runs."""
     interface = DeveloperInterface()
@@ -250,13 +284,22 @@ def run_lab(*, interactive: bool = True, include_candidate_gate: bool = True) ->
     if include_candidate_gate:
         if interactive:
             try:
-                input("\n[6/6] ENTER to test candidate-rule approval; Ctrl+C to stop: ")
+                input("\n[6/7] ENTER to test repeated-example pattern discovery; Ctrl+C to stop: ")
+            except EOFError:
+                print("Pattern discovery skipped.")
+            else:
+                passed += int(run_pattern_learning_demo())
+                completed += 1
+            try:
+                input("\n[7/7] ENTER to test candidate-rule approval; Ctrl+C to stop: ")
             except EOFError:
                 print("Candidate gate skipped.")
             else:
                 passed += int(run_candidate_gate_demo())
                 completed += 1
         else:
+            passed += int(run_pattern_learning_demo())
+            completed += 1
             passed += int(run_candidate_gate_demo())
             completed += 1
     print("\n" + "=" * 72)
