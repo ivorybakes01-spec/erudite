@@ -4,12 +4,12 @@ The manually authored humanities_knowledge module adds a second curated referenc
 
 ## Coverage
 
-Version 1 contains 133 atomic TRIPLE claims across four domains:
+Version 1 now contains 233 atomic TRIPLE claims across four domains, including 130 history propositions. This release adds 100 manually authored history entries spanning ancient states, South and East Asian dynasties, African kingdoms and trade networks, Indigenous American civilizations, European political transformations, global conflicts, decolonization, and historical method.
 
-- **History:** ancient civilizations, writing, trade, political developments, revolutions, modern institutions, and historical-method concepts.
-- **Biography:** philosophers, political thinkers, reformers, and historical leaders, with explicit relationships such as student-of, wrote, and ruled.
-- **Science history:** astronomers, physicists, chemists, biologists, mathematicians, computing pioneers, medical researchers, and engineers.
-- **Literature:** epic traditions, classical works, medieval literature, early-modern works, novels, poetry, drama, fantasy, science fiction, and literary concepts.
+- **History (130):** ancient Mesopotamia, Egypt, Persia, Greece, Rome, South Asia, East Asia, African kingdoms and trade, Indigenous American civilizations, medieval and early-modern Europe, revolutions, global conflicts, decolonization, the Cold War, and historical method.
+- **Biography (20):** philosophers, political thinkers, reformers, and historical leaders, with explicit relationships such as student-of, wrote, and ruled.
+- **Science history (40):** astronomers, physicists, chemists, biologists, mathematicians, computing pioneers, medical researchers, and engineers.
+- **Literature (43):** epic traditions, classical works, medieval literature, early-modern works, novels, poetry, drama, fantasy, science fiction, and literary concepts.
 
 People, works, discoveries, and events are represented as distinct entities. Authorship, contribution, influence, and traditional attribution use distinct predicates rather than being collapsed into a generic relationship.
 
