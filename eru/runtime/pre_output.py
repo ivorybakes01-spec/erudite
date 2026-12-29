@@ -87,7 +87,7 @@ class PreOutputDeliberation:
             f"Disposition: {self.disposition.value}",
             f"Original draft preserved: {self.draft_preserved}",
         ])
-        return "\\n".join(lines)
+        return "\n".join(lines)
 
 
 class PreOutputDeliberator:
