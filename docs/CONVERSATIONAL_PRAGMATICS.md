@@ -69,6 +69,36 @@ Unknown phrases are not paraphrased or guessed. Their normalized surface form
 is preserved in an `UNKNOWN` result for a later NN interpreter or review
 process.
 
+## Multi-expression utterances
+
+`interpret_utterance()` performs a conservative longest-phrase-first pass
+over a short utterance. It can recognize multiple reviewed expressions while
+preserving unmatched spans:
+
+```python
+from eru.runtime.conversational_pragmatics import ConversationalPragmatics
+
+engine = ConversationalPragmatics()
+result = engine.interpret_utterance(
+    "yo wsg eru how you doing",
+    context_tags=("conversation_opening",),
+)
+for segment in result.segments:
+    print(segment.text, segment.interpretation.resolution.value)
+    for candidate in segment.interpretation.candidates:
+        print(" ", candidate.function, candidate.cbit)
+```
+
+The expected segmentation is `yo`, `wsg`, `eru`, and `how you doing`.
+The name-like span `eru` remains unknown to this phrase catalogue; a future
+conversation-context component can resolve it as a vocative/addressee. The
+final phrase can be interpreted as a social greeting when the upstream caller
+explicitly supplies the `conversation_opening` context tag.
+
+This is phrase segmentation, not sentence parsing. It does not merge duplicate
+greetings, determine who a name refers to, infer omitted syntax, or resolve
+all meanings in a multi-clause utterance.
+
 ## Tone safeguards
 
 Tone labels are descriptions of possible communicative style, not assertions
