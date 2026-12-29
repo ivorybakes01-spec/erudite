@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
 
 from eru.ethics import (
     ActionOption, BiasAuditRequest, BiasAuditor, BiasFindingKind, BiasSource,
@@ -8,6 +9,7 @@ from eru.ethics import (
     InteractionStyle, PersonaState, PossibleOutcome, PrincipleActor,
     PrincipleEffect, PrincipleImpact, PrincipleStatus, RoleSimulation,
     foundational_moral_proposals_v1, load_foundational_moral_proposals,
+    possibilities_from_scenario_run,
 )
 
 
@@ -121,6 +123,22 @@ class DeliberationTests(unittest.TestCase):
         self.assertEqual(len(review.provisional_principle_impacts), 1)
         self.assertEqual(review.unresolved_impacts, 1)
         self.assertFalse(review.approved_principle_impacts)
+
+    def test_scenario_run_adapter_keeps_possibilities_hypothetical(self):
+        fact = SimpleNamespace(
+            predicate="LOCATED_AT",
+            arguments=(("SUBJECT", "ROBOT"), ("OBJECT", "ROOM_A")),
+        )
+        node = SimpleNamespace(
+            state=SimpleNamespace(facts=(fact,)),
+            outcome="declared_outcome",
+            outcome_basis="The action model explicitly declared this branch.",
+        )
+        outcomes = possibilities_from_scenario_run(SimpleNamespace(leaves=(node,)))
+        self.assertEqual(len(outcomes), 1)
+        self.assertIsNone(outcomes[0].probability)
+        self.assertIn("LOCATED_AT", outcomes[0].description)
+        self.assertIs(outcomes[0].consequences[0].direction, ImpactDirection.UNKNOWN)
 
     def test_retired_principles_are_inactive_not_provisional(self):
         self.registry.retire(
