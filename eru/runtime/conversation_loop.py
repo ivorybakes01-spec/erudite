@@ -31,8 +31,9 @@ class ConversationTurn:
 class ConversationLoop:
     """Dispatch explicit communicative acts without using English punctuation."""
 
-    def __init__(self, interface: DeveloperInterface) -> None:
+    def __init__(self, interface: DeveloperInterface, *, style_id: str = "dry_analytical") -> None:
         self.interface = interface
+        self.style_id = style_id
         self.communicative_reasoner = CommunicativeReasoner()
         self.pre_output_deliberator = PreOutputDeliberator()
 
@@ -47,6 +48,7 @@ class ConversationLoop:
             answer_basis=turn.reasoning,
             incoming_act=incoming.act.value,
             outgoing_act=turn.outgoing.act.value,
+            style_id=self.style_id,
         )
         traced_reasoning = turn.reasoning + \"\\n\\n\" + review.explain()
         return replace(
