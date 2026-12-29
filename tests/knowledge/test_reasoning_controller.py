@@ -48,6 +48,88 @@ class ReasoningControllerTests(unittest.TestCase):
         )
         return proposition
 
+    def test_non_applicability_diagnostics_are_specific_and_persisted(self) -> None:
+        interface = DeveloperInterface()
+        reasoner = interface.workspace.reasoner
+        goal = reasoner.create_triple(
+            reasoner.entity("DEVICE"),
+            "IS_A",
+            reasoner.entity("APPLIANCE"),
+            context="diagnostic-test",
+        )
+        report = ReasoningController(interface).run(
+            ReasoningTask(
+                "Inspect why registered reasoning operations cannot proceed.",
+                (str(goal.id),),
+                "diagnostic-test",
+            )
+        )
+
+        final_record = report.selection_records[-1]
+        diagnostics = {
+            item.operation: item
+            for item in final_record.applicability_diagnostics
+        }
+        self.assertEqual(
+            set(diagnostics),
+            {
+                "compare_direct_evidence",
+                "apply_context_scoped_rules",
+                "discover_candidate_rules",
+                "generate_explanation_candidates",
+                "plan_for_unresolved_goals",
+                "lookup_goal_patterns",
+            },
+        )
+        self.assertTrue(
+            all(item.status == "NOT_APPLICABLE" for item in diagnostics.values())
+        )
+        self.assertIn("two focused referents", diagnostics["compare_direct_evidence"].reason)
+        self.assertIn("No registered rules", diagnostics["apply_context_scoped_rules"].reason)
+        self.assertIn("directly supported", diagnostics["discover_candidate_rules"].reason)
+        self.assertIn("did not request explanations", diagnostics["generate_explanation_candidates"].reason)
+        self.assertIn("did not request planning", diagnostics["plan_for_unresolved_goals"].reason)
+        self.assertIn("no open-slot query patterns", diagnostics["lookup_goal_patterns"].reason)
+
+        stored = interface.reasoning_task(report.task_id)["runs"][-1]
+        stored_diagnostics = stored["selection_records"][-1]["applicability_diagnostics"]
+        self.assertEqual(
+            {item["operation"] for item in stored_diagnostics},
+            set(diagnostics),
+        )
+        self.assertTrue(
+            all(item["status"] == "NOT_APPLICABLE" for item in stored_diagnostics)
+        )
+
+    def test_custom_operation_without_diagnostic_is_reported_as_unreported(self) -> None:
+        interface = DeveloperInterface()
+        goal = interface.workspace.reasoner.create_triple(
+            interface.workspace.reasoner.entity("DEVICE"),
+            "IS_A",
+            interface.workspace.reasoner.entity("APPLIANCE"),
+            context="custom-diagnostic-test",
+        )
+
+        class OpaqueOperation:
+            name = "opaque_operation"
+
+            def propose(self, state):
+                return None
+
+            def execute(self, state):
+                raise AssertionError("non-applicable operation must not execute")
+
+        report = ReasoningController(interface, (OpaqueOperation(),)).run(
+            ReasoningTask(
+                "Do not invent a reason for an opaque operation.",
+                (str(goal.id),),
+                "custom-diagnostic-test",
+            )
+        )
+        diagnostic = report.selection_records[-1].applicability_diagnostics[0]
+        self.assertEqual(diagnostic.status, "UNREPORTED")
+        self.assertIn("no structured non-applicability explanation", diagnostic.reason)
+
     def test_evaluator_feedback_boundedly_adapts_operation_selection(self) -> None:
         interface = DeveloperInterface()
         goal = interface.workspace.reasoner.create_triple(
