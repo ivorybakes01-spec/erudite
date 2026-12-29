@@ -29,6 +29,16 @@ An optional context scopes every proposition in the import:
 
 The importer is idempotent for the same workspace, source, and context.
 
+## Persistent terminal import
+
+To merge both curated catalogs into the standard workbench snapshot, run from the repository root:
+
+    python -m eru.knowledge.core.curated_knowledge_import
+
+The command loads data/eru_workbench_workspace.json when it already exists, adds both catalogs as testimony evidence, and saves the updated snapshot. It creates the snapshot if it does not exist. Select one catalog with --catalog general or --catalog humanities; repeat --catalog to select both explicitly. Use --workspace PATH to select another snapshot. Stop the workbench before running the importer against its active snapshot, then restart it so it reloads the saved state.
+
+The importer preserves existing workspace propositions, evidence, and registered rules. Re-running it reuses matching evidence instead of duplicating it. It does not promote claims or activate inference rules.
+
 ## Epistemic and historical boundaries
 
 Importing creates testimony evidence from curated:humanities-and-discoveries:v1. It does not establish propositions, activate rules, or derive additional claims. The source confidence is metadata for this curated testimony, not a calibrated probability that every claim is true.
