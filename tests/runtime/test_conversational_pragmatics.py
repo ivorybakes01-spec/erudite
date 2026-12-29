@@ -18,7 +18,7 @@ class ConversationalPragmaticsTests(unittest.TestCase):
             ("yo", "GREETING"),
             ("wsg", "GREETING"),
             ("look what the cat dragged in", "PLAYFUL_RECOGNITION"),
-            ("spill the beans", "REQUEST_OR_REPORT_DISCLOSURE"),
+            ("spill the beans", "REQUEST_DISCLOSURE"),
             ("my bad", "ADMIT_FAULT"),
         ):
             with self.subTest(phrase=phrase):
