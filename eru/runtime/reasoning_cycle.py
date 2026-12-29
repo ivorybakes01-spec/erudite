@@ -414,6 +414,7 @@ class ReasoningCycle:
             ethical_review_required=(
                 request.deliberation_case is not None
             ),
+            output_plan=request.output_plan,
         )
         stages.append(CycleStage(
             "communication_review", CycleStageStatus.COMPLETED,
