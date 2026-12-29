@@ -335,7 +335,7 @@ bounded by the quality and provenance of supplied scenario assessments.
 
 
 
-### Operation selection and stopping review
+## Operation selection and stopping review
 
 The bounded `ReasoningController` now retains an explicit selection trace for
 each reasoning loop:
