@@ -821,14 +821,6 @@ def _operation_applicability_diagnostic(
 ) -> OperationApplicabilityDiagnostic:
     """Explain a built-in operation's proposal decision without guessing."""
     name = operation.name
-    if proposal is not None:
-        return OperationApplicabilityDiagnostic(
-            name,
-            "APPLICABLE",
-            "The operation declared itself applicable and supplied a proposal.",
-            (proposal.rationale,),
-        )
-
     completed = name in state.completed_operations
     if completed:
         return OperationApplicabilityDiagnostic(
@@ -836,6 +828,14 @@ def _operation_applicability_diagnostic(
             "NOT_APPLICABLE",
             "The operation already ran during this reasoning task.",
             ("operation name is present in completed_operations",),
+        )
+
+    if proposal is not None:
+        return OperationApplicabilityDiagnostic(
+            name,
+            "APPLICABLE",
+            "The operation declared itself applicable and supplied a proposal.",
+            (proposal.rationale,),
         )
 
     if isinstance(operation, EvidenceContrastOperation):
@@ -946,11 +946,26 @@ def _operation_applicability_diagnostic(
             checks = (f"query pattern count is {len(state.task.query_patterns)}",)
         return OperationApplicabilityDiagnostic(name, "NOT_APPLICABLE", reason, checks)
 
+    custom_diagnostic = getattr(operation, "diagnose_applicability", None)
+    if callable(custom_diagnostic):
+        diagnostic = custom_diagnostic(state)
+        if (
+            isinstance(diagnostic, OperationApplicabilityDiagnostic)
+            and diagnostic.operation == name
+        ):
+            return diagnostic
+        return OperationApplicabilityDiagnostic(
+            name,
+            "UNREPORTED",
+            "The custom applicability diagnostic returned an invalid record.",
+            ("diagnose_applicability did not return a matching OperationApplicabilityDiagnostic",),
+        )
+
     return OperationApplicabilityDiagnostic(
         name,
         "UNREPORTED",
         "The operation returned no proposal and provides no structured non-applicability explanation.",
-        ("no proposal was returned", "no built-in diagnostic rule applies"),
+        ("no proposal was returned", "no built-in or custom diagnostic applies"),
     )
 
 
