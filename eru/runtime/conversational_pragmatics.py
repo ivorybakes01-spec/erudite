@@ -135,7 +135,7 @@ EXPRESSIONS: tuple[Expression, ...] = (
         _m("SOFTENER", "(SPEAKER SOFTEN_UTTERANCE CURRENT_UTTERANCE)", "face_sensitive_context", note="Can be a pragmatic softener rather than literal laughter."),
     )),
     Expression("S011", "slang", ("rn", "right now", "atm", "at the moment"), (_m("TIME_REFERENCE_NOW", "(SPEAKER REFER_TO_TIME NOW)"),)),
-    Expression("S012", "slang", ("bc", "cuz", "cause", "cos", "because"), (_m("CAUSE_CONNECTIVE", "(CURRENT_CLAUSE CAUSES FOLLOWING_CLAUSE)"),)),
+    Expression("S012", "slang", ("bc", "cuz", "cause", "cos", "because"), (_m("CAUSE_CONNECTIVE", "(FOLLOWING_CLAUSE CAUSES CURRENT_CLAUSE)", note="In a construction such as main clause + because + cause clause."),)),
     Expression("S013", "slang", ("imo", "imho", "in my opinion"), (_m("MARK_OPINION", "(SPEAKER PRESENT_OPINION CURRENT_PROPOSITION)"),)),
     Expression("S014", "slang", ("lowkey", "kinda", "sorta", "kind of", "sort of"), (_m("HEDGE_OR_DOWNTONER", "(SPEAKER QUALIFY_UTTERANCE CURRENT_UTTERANCE)", note="Strength and function depend on scope and context."),)),
     Expression("S015", "slang", ("highkey", "literally", "actually"), (_m("EMPHASIS_OR_CORRECTION", "(SPEAKER EMPHASIZE_UTTERANCE CURRENT_UTTERANCE)", note="These forms are polysemous; literal interpretation is not assumed."),)),
@@ -177,11 +177,11 @@ EXPRESSIONS: tuple[Expression, ...] = (
     )),
     Expression("R009", "reaction", ("fair enough", "fair", "that's fair", "thats fair"), (_m("ACKNOWLEDGE_VALID_POINT", "(SPEAKER ACKNOWLEDGE_VALIDITY CURRENT_CLAIM)"),)),
     Expression("R010", "reaction", ("for real?", "fr?", "is that so", "really?"), (_m("REQUEST_CONFIRMATION", "(SPEAKER REQUEST_CONFIRMATION CURRENT_CLAIM)"),)),
-    Expression("I001", "idiom", ("spill the beans", "let the cat out of the bag"), (_m("REQUEST_OR_REPORT_DISCLOSURE", "(SPEAKER DISCLOSE INFORMATION CURRENT_SECRET)", note="The surrounding syntax determines whether this is a request or assertion."),)),
+    Expression("I001", "idiom", ("spill the beans", "let the cat out of the bag"), (_m("REQUEST_DISCLOSURE", "(SPEAKER REQUEST_DISCLOSURE INFORMATION)", note="The idiom requests revealing previously withheld information."),)),
     Expression("I002", "idiom", ("piece of cake", "easy as pie", "a walk in the park"), (_m("EVALUATE_EASE", "(SPEAKER EVALUATE_EASE CURRENT_TASK)"),)),
     Expression("I003", "idiom", ("break a leg", "knock em dead", "knock 'em dead"), (_m("WISH_SUCCESS", "(SPEAKER WISH_SUCCESS ADDRESSEE)", tone="SUPPORTIVE"),)),
     Expression("I004", "idiom", ("under the weather", "feeling blue"), (_m("REPORT_STATE", "(SPEAKER REPORT_PERSONAL_STATE CURRENT_STATE)", note="The exact state requires context; phrase-level mapping does not diagnose."),)),
-    Expression("I005", "idiom", ("hit the books", "crack open a book"), (_m("STUDY", "(SPEAKER STUDY SUBJECT)", note="Subject may need contextual resolution."),)),
+    Expression("I005", "idiom", ("hit the books", "crack open a book"), (_m("STUDY", "(SPEAKER STUDY CURRENT_SUBJECT)", note="The subject of study must be resolved from context."),)),
     Expression("I006", "idiom", ("pulling my leg", "you're pulling my leg", "youre pulling my leg"), (_m("ACCUSE_JOKING", "(SPEAKER ACCUSE_JOKING ADDRESSEE)", tone="PLAYFUL"),)),
     Expression("I007", "idiom", ("on the same page", "same page"), (_m("CLAIM_SHARED_UNDERSTANDING", "(SPEAKER CLAIM_SHARED_UNDERSTANDING ADDRESSEE)"),)),
     Expression("I008", "idiom", ("call it a day", "wrap it up"), (_m("SUGGEST_STOPPING", "(SPEAKER SUGGEST_ENDING CURRENT_ACTIVITY)"),)),
@@ -206,7 +206,7 @@ EXPRESSIONS: tuple[Expression, ...] = (
     Expression("P007", "politeness", ("good point", "well said", "exactly", "true that"), (_m("AGREE_OR_VALIDATE", "(SPEAKER VALIDATE CURRENT_CLAIM)"),)),
     Expression("P008", "politeness", ("congrats", "congratulations", "nice one", "well done"), (_m("CONGRATULATE", "(SPEAKER CONGRATULATE ADDRESSEE)", tone="SUPPORTIVE"),)),
     Expression("P009", "politeness", ("take care", "see ya", "see you", "later", "peace out", "bye", "goodbye"), (_m("FAREWELL", "(SPEAKER SAY_FAREWELL ADDRESSEE)"),)),
-    Expression("P010", "politeness", ("good luck", "you got this", "rooting for you"), (_m("ENCOURAGE", "(SPEAKER ENCOURAGE ADDRESSEE)", tone="SUPPORTIVE"),)),
+    Expression("P010", "politeness", ("you got this", "rooting for you"), (_m("ENCOURAGE", "(SPEAKER ENCOURAGE ADDRESSEE)", tone="SUPPORTIVE"),)),
 )
 
 
