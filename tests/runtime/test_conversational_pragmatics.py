@@ -16,7 +16,6 @@ class ConversationalPragmaticsTests(unittest.TestCase):
     def test_greeting_slang_and_idiom_are_recognized(self):
         for phrase, function in (
             ("yo", "GREETING"),
-            ("wsg", "GREETING"),
             ("look what the cat dragged in", "PLAYFUL_RECOGNITION"),
             ("spill the beans", "REQUEST_DISCLOSURE"),
             ("my bad", "ADMIT_FAULT"),
@@ -27,7 +26,7 @@ class ConversationalPragmaticsTests(unittest.TestCase):
                 self.assertEqual(result.candidates[0].function, function)
 
     def test_ambiguous_short_expressions_are_not_guessed(self):
-        for phrase in ("how?", "what?", "huh", "oh"):
+        for phrase in ("how?", "what?", "huh", "oh", "wsg"):
             with self.subTest(phrase=phrase):
                 result = self.engine.interpret(phrase)
                 self.assertEqual(result.resolution, Resolution.AMBIGUOUS)
@@ -43,6 +42,10 @@ class ConversationalPragmaticsTests(unittest.TestCase):
         )
         self.assertEqual(greeting.resolution, Resolution.RESOLVED)
         self.assertEqual(greeting.candidates[0].function, "SOCIAL_GREETING")
+
+        wsg = self.engine.interpret("wsg", context_tags=("conversation_opening",))
+        self.assertEqual(wsg.resolution, Resolution.RESOLVED)
+        self.assertEqual(wsg.candidates[0].function, "INFORMAL_GREETING")
 
     def test_unmatched_context_does_not_force_a_guess(self):
         result = self.engine.interpret("nah", context_tags=("weather_discussion",))
