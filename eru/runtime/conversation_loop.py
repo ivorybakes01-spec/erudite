@@ -29,6 +29,7 @@ class ConversationTurn:
     communicative_decision: CommunicativeDecision | None = None
     pre_output_deliberation: PreOutputDeliberation | None = None
     reasoning_cycle: ReasoningCycleReport | None = None
+    output_plan: OutputPlan | None = None
 
 
 class ConversationLoop:
