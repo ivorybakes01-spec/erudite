@@ -140,6 +140,8 @@ class PreOutputDeliberator:
             raise TypeError("answer_basis must be text")
         if not isinstance(ethical_review_required, bool):
             raise TypeError("ethical_review_required must be a bool")
+        if output_plan is not None and not isinstance(output_plan, OutputPlan):
+            raise TypeError("output_plan must be an OutputPlan or None")
         context_considerations = self._clean_items(
             context_considerations, "context_considerations"
         )
