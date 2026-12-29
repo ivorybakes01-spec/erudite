@@ -106,6 +106,16 @@ from eru.knowledge.core.general_knowledge import (
     validate_general_knowledge,
 )
 
+from eru.knowledge.core.humanities_knowledge import (
+    HUMANITIES_KNOWLEDGE_ID,
+    HUMANITIES_SOURCE_ID,
+    HumanitiesEntry,
+    HumanitiesLoadReport,
+    apply_humanities_knowledge,
+    humanities_knowledge_v1,
+    validate_humanities_knowledge,
+)
+
 from eru.knowledge.core.background_knowledge import (
     BackgroundKnowledge,
     BackgroundKnowledgeEntry,
@@ -383,6 +393,13 @@ __all__ = [
     "apply_general_knowledge",
     "general_knowledge_v1",
     "validate_general_knowledge",
+    "HUMANITIES_KNOWLEDGE_ID",
+    "HUMANITIES_SOURCE_ID",
+    "HumanitiesEntry",
+    "HumanitiesLoadReport",
+    "apply_humanities_knowledge",
+    "humanities_knowledge_v1",
+    "validate_humanities_knowledge",
     "BackgroundKnowledge",
     "BackgroundKnowledgeEntry",
     "BackgroundKnowledgeRole",
