@@ -10,7 +10,14 @@ from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
 from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
 from eru.runtime.communicative_reasoning import CommunicativeDecision, CommunicativeReasoner
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
-from eru.runtime.output_intelligence import OutputPlan, OutputPlanner, OutputRequest
+from eru.runtime.output_intelligence import (
+    CompositionBackendUnavailable,
+    CompositionDraft,
+    OutputComposer,
+    OutputPlan,
+    OutputPlanner,
+    OutputRequest,
+)
 from eru.runtime.pre_output import PreOutputDeliberation
 from eru.runtime.reasoning_cycle import ReasoningCycle, ReasoningCycleReport, ReasoningCycleRequest
 
