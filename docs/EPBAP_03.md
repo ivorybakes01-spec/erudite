@@ -34,7 +34,7 @@ The default run pauses between cases. `--non-interactive` runs all seven.
   conclusion to its intermediate proposition and from that proposition to
   its original premise.
 - **G7 — Mixed knowledge-base scale:** 5,000 rules and 1,040 supported facts
-  are loaded, while only eight rule predicates match the 40 relevant facts.
+  are loaded, while only eight rule predicates match the 40 relevant facts; the remaining 1,000 facts are noise.
   Deterministic operation counts expose the work actually performed.
 
 ## Manually authored CBit background examples
