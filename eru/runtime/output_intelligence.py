@@ -133,7 +133,7 @@ class OutputIntentRecognizer:
     """Conservative keyword/act recognizer; ambiguous requests stay unclassified."""
 
     CREATIVE_MARKERS = (
-        "write a story", "write me a story", "make up a story", "fiction",
+        "write a story", "write me a story", "tell me a story", "tell a story", "make up a story", "fiction",
         "write a poem", "make up a poem", "write a song", "make up a song",
         "lyrics", "compose a song", "compose lyrics", "create a story",
         "invent a story", "poem about", "short story", "novel scene", "dialogue between",
