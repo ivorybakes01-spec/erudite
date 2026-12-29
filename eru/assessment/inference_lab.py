@@ -258,7 +258,7 @@ def run_candidate_gate_demo() -> bool:
         and len(after.inferences) == 1
     )
     print("\n" + "=" * 72)
-    print("C1 — Candidate rule approval gate")
+    print("C2 — Candidate rule approval gate")
     print(f"  Candidate hypothesis: {candidate.id} ({candidate.status.value})")
     print(f"  Before approval: {before_status.value}; derivations={len(before.inferences)}")
     print("  Explicit approval: performed by this isolated demonstration.")
