@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
+import heapq
 from typing import Union, cast
 from uuid import uuid4
 
@@ -703,9 +704,10 @@ class TripleRuleEngine:
                 rules, fact_index, predicate_to_rules, required_by_rule
             )
             pending_indices = list(candidate_indices)
+            heapq.heapify(pending_indices)
             considered_indices = set(candidate_indices)
             while pending_indices:
-                rule_index = pending_indices.pop(0)
+                rule_index = heapq.heappop(pending_indices)
                 rule = rules[rule_index]
                 remaining = max_inferences - len(inferences) - len(round_items)
                 if remaining <= 0:
@@ -747,9 +749,8 @@ class TripleRuleEngine:
                             and required_by_rule[dependent_index].issubset(fact_index)
                         ):
                             considered_indices.add(dependent_index)
-                            pending_indices.append(dependent_index)
+                            heapq.heappush(pending_indices, dependent_index)
                             self._stats["candidate_rules"] += 1
-                pending_indices.sort()
                 if len(inferences) + len(round_items) >= max_inferences:
                     inferences.extend(round_items)
                     return InferenceRun(
