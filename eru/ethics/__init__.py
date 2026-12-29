@@ -14,6 +14,11 @@ from eru.ethics.deliberation import (
     PrincipleConflict, PrincipleEffect, PrincipleImpact,
     possibilities_from_scenario_run,
 )
+from eru.ethics.decision_integration import (
+    EthicalDecisionCoordinator,
+    EthicalDecisionResult,
+    EthicalDecisionStatus,
+)
 from eru.ethics.bias_audit import (
     BiasAuditReport, BiasAuditRequest, BiasAuditor, BiasFinding, BiasFindingKind,
     BiasSource,
@@ -30,6 +35,7 @@ __all__ = [
     "DeliberationReport", "ImpactDirection", "OptionReview", "PossibleOutcome",
     "PrincipleConflict", "PrincipleEffect", "PrincipleImpact",
     "possibilities_from_scenario_run",
+    "EthicalDecisionCoordinator", "EthicalDecisionResult", "EthicalDecisionStatus",
     "BiasAuditReport", "BiasAuditRequest", "BiasAuditor", "BiasFinding",
     "BiasFindingKind", "BiasSource",
     "CoreIdentity", "InteractionStyle", "PersonaState", "RoleSimulation",
