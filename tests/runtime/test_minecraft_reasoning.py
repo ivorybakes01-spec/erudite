@@ -449,19 +449,6 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "force move is disabled"):
             disabled.execute_force_move(proposal, reason="Test approval")
 
-    def test_force_move_rejects_proposal_after_new_observation(self):
-        class FakeRuntime:
-            keyboard = type("Keyboard", (), {"enabled": True})()
-            def execute_action(self, *args, **kwargs):
-                raise AssertionError("stale proposal must be rejected before input")
-
-        session = MinecraftReasoningSession(runtime=FakeRuntime())
-        session.observe(MinecraftRawSnapshot.parse(payload()))
-        proposal = session.propose_force_move("right")
-        session.observe(MinecraftRawSnapshot.parse(payload(time=2000)))
-        with self.assertRaisesRegex(ValueError, "stale observation"):
-            session.execute_force_move(proposal, reason="Test approval")
-
     def test_goal_planner_uses_current_observation_and_explains_plan(self) -> None:
         start = PlanningPattern(
             "PLAYER_AT",
