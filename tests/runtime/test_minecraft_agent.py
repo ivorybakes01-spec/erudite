@@ -403,7 +403,8 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
             controller._assert_minecraft_focused = lambda: None
             worker = threading.Thread(
                 target=controller.execute,
-                args=("move-1", ("w", "space"), 0.9),
+                args=("move-1", ("w", "space"), 30.0),
+                kwargs={"allow_unbounded_hold": True},
             )
             worker.start()
             self.assertTrue(fake_controller.first_press.wait(timeout=2))
