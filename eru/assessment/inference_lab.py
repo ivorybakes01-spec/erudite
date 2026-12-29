@@ -268,7 +268,7 @@ def run_candidate_gate_demo() -> bool:
     return passed
 
 
-def run_lab(*, interactive: bool = True, include_candidate_gate: bool = True) -> tuple[int, int]:
+def run_lab(*, interactive: bool = True, include_learning_demos: bool = True) -> tuple[int, int]:
     print("ERUDITE RULE-APPLICATION AND LEARNING LAB")
     print("Manual CBit facts | Explicit rule schemas | Isolated in-memory workspaces")
     print("This tests rule application and governance, not human-like understanding.")
@@ -281,7 +281,7 @@ def run_lab(*, interactive: bool = True, include_candidate_gate: bool = True) ->
                 break
         passed += int(run_case(case.case_id))
         completed += 1
-    if include_candidate_gate:
+    if include_learning_demos:
         if interactive:
             try:
                 input("\n[6/7] ENTER to test repeated-example pattern discovery; Ctrl+C to stop: ")
@@ -313,18 +313,19 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument("--case", choices=tuple(case.case_id for case in CASES))
     parser.add_argument("--non-interactive", action="store_true")
     parser.add_argument("--list", action="store_true")
-    parser.add_argument("--skip-candidate-gate", action="store_true")
+    parser.add_argument("--skip-learning-demos", action="store_true")
     args = parser.parse_args(argv)
     if args.list:
         for case in CASES:
             print(f"{case.case_id}: {case.title}")
-        print("C1: Candidate rule approval gate")
+        print("C1: Repeated-example pattern discovery")
+        print("C2: Candidate rule approval gate")
         return 0
     if args.case:
         return 0 if run_case(args.case) else 1
     passed, completed = run_lab(
         interactive=not args.non_interactive,
-        include_candidate_gate=not args.skip_candidate_gate,
+        include_learning_demos=not args.skip_learning_demos,
     )
     return 0 if passed == completed else 1
 
