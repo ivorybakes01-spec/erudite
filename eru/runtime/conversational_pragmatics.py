@@ -223,7 +223,16 @@ class ConversationalPragmatics:
         for expression in self.expressions:
             for variant in expression.variants:
                 key = _normalize(variant)
-                index.setdefault(key, []).append(expression)
+                bucket = index.setdefault(key, [])
+                # Different surface spellings can normalize to the same key
+                # (for example "how" and "how?"). Index each catalogue
+                # record once per normalized key so its readings are not
+                # duplicated and falsely treated as ambiguity.
+                if not any(
+                    existing.expression_id == expression.expression_id
+                    for existing in bucket
+                ):
+                    bucket.append(expression)
         self._index = {key: tuple(value) for key, value in index.items()}
 
     def interpret(self, text: str, *, context_tags: Iterable[str] = ()) -> Interpretation:
