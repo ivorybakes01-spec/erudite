@@ -39,6 +39,9 @@ class CommunicationDeliberation:
     tone_choice: str
     checks: tuple[str, ...]
     concerns: tuple[str, ...]
+    output_intent: str = "UNCLASSIFIED"
+    output_scope: str = "STANDARD"
+    output_format: str = "PROSE"
 
 
 @dataclass(frozen=True)
