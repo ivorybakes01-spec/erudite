@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 import json
 import re
@@ -63,6 +63,51 @@ class StopReason(str, Enum):
     NO_APPLICABLE_OPERATION = "NO_APPLICABLE_OPERATION"
     STEP_BUDGET_EXHAUSTED = "STEP_BUDGET_EXHAUSTED"
     OPERATION_BUDGET_EXHAUSTED = "OPERATION_BUDGET_EXHAUSTED"
+
+class ReasoningAdequacyStatus(str, Enum):
+    TASK_CRITERIA_MET = "TASK_CRITERIA_MET"
+    UNRESOLVED_EVIDENCE = "UNRESOLVED_EVIDENCE"
+    CHALLENGED_EVIDENCE = "CHALLENGED_EVIDENCE"
+    CONFLICTING_EVIDENCE = "CONFLICTING_EVIDENCE"
+    SEARCH_EXHAUSTED = "SEARCH_EXHAUSTED"
+    BUDGET_EXHAUSTED = "BUDGET_EXHAUSTED"
+
+
+@dataclass(frozen=True)
+class OperationCandidateScore:
+    name: str
+    rationale: str
+    expected_progress: float
+    relevance: float
+    risk: float
+    cost: float
+    base_utility: float
+    feedback_count: int
+    feedback_mean_reward: float | None
+    feedback_adjustment: float
+    final_utility: float
+
+
+@dataclass(frozen=True)
+class OperationSelectionRecord:
+    candidates: tuple[OperationCandidateScore, ...]
+    selected_operation: str | None
+    rationale: str
+
+
+@dataclass(frozen=True)
+class ReasoningAdequacyReview:
+    status: ReasoningAdequacyStatus
+    resolved_goal_ids: tuple[str, ...]
+    unresolved_goal_ids: tuple[str, ...]
+    unresolved_query_count: int
+    unresolved_query_descriptions: tuple[str, ...]
+    stop_reason: StopReason
+    limitations: tuple[str, ...] = (
+        "Task completion is scoped to the supplied goals and query patterns.",
+        "SUPPORTED or INFERRED is an epistemic assessment, not universal proof of truth.",
+        "No available operation does not establish that no further evidence exists.",
+    )
 
 
 @dataclass(frozen=True)
@@ -303,6 +348,8 @@ class ReasoningReport:
     task_id: str | None = None
     query_results: tuple[QueryPatternResult, ...] = ()
     unresolved_query_patterns: tuple[ReasoningQueryPattern, ...] = ()
+    selection_records: tuple[OperationSelectionRecord, ...] = ()
+    adequacy: ReasoningAdequacyReview | None = None
 
 
 @dataclass(frozen=True)
@@ -1179,22 +1226,7 @@ class ReasoningController:
             )
 
         report = self._run(task, checkpoint=checkpoint)
-        report = ReasoningReport(
-            report.objective,
-            report.status,
-            report.stop_reason,
-            report.goals,
-            report.contrasts,
-            report.steps,
-            report.unresolved_goal_ids,
-            report.information_gaps,
-            report.discovered_rules,
-            report.abductive_candidates,
-            report.plans,
-            stable_id,
-            report.query_results,
-            report.unresolved_query_patterns,
-        )
+        report = replace(report, task_id=stable_id)
         self.interface.record_reasoning_run(
             stable_id,
             task_record,
@@ -1356,6 +1388,7 @@ class ReasoningController:
         plans: list[ReasoningPlan] = []
         query_results: list[QueryPatternResult] = []
         inference_incomplete = False
+        selection_records: list[OperationSelectionRecord] = []
 
         def persist_progress(current_goals: tuple[GoalAssessment, ...]) -> None:
             if checkpoint is None:
@@ -1441,20 +1474,12 @@ class ReasoningController:
                 and operation.name not in completed
             ]
             if not proposals:
+                selection_records.append(OperationSelectionRecord(
+                    (),
+                    None,
+                    "No registered operation declared itself applicable to the current task state.",
+                ))
                 break
-            if len(steps) >= task.max_steps:
-                return self._report(
-                    task,
-                    goals,
-                    contrasts,
-                    steps,
-                    ReasoningStatus.BUDGET_EXHAUSTED,
-                    StopReason.STEP_BUDGET_EXHAUSTED,
-                    discovered_rules,
-                    abductive_candidates,
-                    plans,
-                    query_results,
-                )
 
             evaluated_proposals = []
             for proposal, operation in proposals:
@@ -1472,6 +1497,45 @@ class ReasoningController:
                         scope,
                     )
                 )
+            candidate_scores = tuple(
+                OperationCandidateScore(
+                    item[0].name,
+                    item[0].rationale,
+                    item[0].expected_progress,
+                    item[0].relevance,
+                    item[0].risk,
+                    item[0].cost,
+                    item[0].utility,
+                    item[3],
+                    item[4],
+                    item[2] - item[0].utility,
+                    item[2],
+                )
+                for item in sorted(
+                    evaluated_proposals,
+                    key=lambda value: (-value[2], value[0].name),
+                )
+            )
+            if len(steps) >= task.max_steps:
+                selection_records.append(OperationSelectionRecord(
+                    candidate_scores,
+                    None,
+                    "Useful operations remained applicable, but the task step budget was exhausted before another could run.",
+                ))
+                return self._report(
+                    task,
+                    goals,
+                    contrasts,
+                    steps,
+                    ReasoningStatus.BUDGET_EXHAUSTED,
+                    StopReason.STEP_BUDGET_EXHAUSTED,
+                    discovered_rules,
+                    abductive_candidates,
+                    plans,
+                    query_results,
+                    selection_records,
+                )
+
             (
                 proposal,
                 selected,
@@ -1488,6 +1552,11 @@ class ReasoningController:
                     item[0].name,
                 ),
             )
+            selection_records.append(OperationSelectionRecord(
+                candidate_scores,
+                selected.name,
+                "Selected the highest adjusted utility; ties are resolved by relevance, expected progress, then operation name.",
+            ))
             step_rationale = (
                 proposal.rationale
                 if not feedback_count
@@ -1605,6 +1674,7 @@ class ReasoningController:
             abductive_candidates,
             plans,
             query_results,
+            selection_records,
         )
 
     def _validate_task(self, task: ReasoningTask) -> None:
@@ -1660,6 +1730,7 @@ class ReasoningController:
         abductive_candidates: list[AbductiveCandidate],
         plans: list[ReasoningPlan],
         query_results: list[QueryPatternResult],
+        selection_records: list[OperationSelectionRecord],
     ) -> ReasoningReport:
         unresolved = tuple(
             item.proposition_id
@@ -1689,6 +1760,66 @@ class ReasoningController:
             None,
             tuple(query_results),
             unresolved_patterns,
+            tuple(selection_records),
+            self._adequacy_review(
+                status, stop_reason, goals, unresolved_patterns
+            ),
+        )
+
+    @staticmethod
+    def _adequacy_review(
+        status: ReasoningStatus,
+        stop_reason: StopReason,
+        goals: tuple[GoalAssessment, ...],
+        unresolved_patterns: tuple[ReasoningQueryPattern, ...],
+    ) -> ReasoningAdequacyReview:
+        resolved_ids = tuple(
+            item.proposition_id
+            for item in goals
+            if item.assessment in {
+                PropositionAssessment.SUPPORTED,
+                PropositionAssessment.INFERRED,
+            }
+        )
+        unresolved_ids = tuple(
+            item.proposition_id
+            for item in goals
+            if item.assessment not in {
+                PropositionAssessment.SUPPORTED,
+                PropositionAssessment.INFERRED,
+            }
+        )
+        assessments = {item.assessment for item in goals}
+        if status is ReasoningStatus.BUDGET_EXHAUSTED:
+            adequacy_status = ReasoningAdequacyStatus.BUDGET_EXHAUSTED
+        elif status is ReasoningStatus.COMPLETE:
+            adequacy_status = ReasoningAdequacyStatus.TASK_CRITERIA_MET
+        elif PropositionAssessment.CONFLICTING in assessments:
+            adequacy_status = ReasoningAdequacyStatus.CONFLICTING_EVIDENCE
+        elif PropositionAssessment.CHALLENGED in assessments:
+            adequacy_status = ReasoningAdequacyStatus.CHALLENGED_EVIDENCE
+        elif unresolved_ids:
+            adequacy_status = ReasoningAdequacyStatus.UNRESOLVED_EVIDENCE
+        else:
+            adequacy_status = ReasoningAdequacyStatus.SEARCH_EXHAUSTED
+        descriptions = tuple(
+            " ".join(
+                value or "?"
+                for value in (
+                    pattern.subject,
+                    pattern.predicate or "|".join(pattern.predicate_any) or None,
+                    pattern.object,
+                )
+            )
+            for pattern in unresolved_patterns
+        )
+        return ReasoningAdequacyReview(
+            adequacy_status,
+            resolved_ids,
+            unresolved_ids,
+            len(unresolved_patterns),
+            descriptions,
+            stop_reason,
         )
 
     def _information_gaps(
