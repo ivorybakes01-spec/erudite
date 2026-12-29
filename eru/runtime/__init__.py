@@ -26,7 +26,7 @@ from eru.runtime.output import (
 )
 
 __all__ = [
-    "ConversationalPragmatics", "Expression", "Interpretation", "Meaning",\n    "Resolution", "EXPRESSIONS", "inventory_summary",\n    "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
+    "ConversationalPragmatics", "Expression", "Interpretation", "Meaning",\n    "Resolution", "UtteranceInterpretation", "UtteranceSegment",\n    "EXPRESSIONS", "inventory_summary",\n    "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
     "ReasoningCycleRequest", "ContentDeliberation", "CommunicationDeliberation",
     "ContextDeliberation", "OutputDisposition", "PreOutputDeliberation",
     "PreOutputDeliberator", "OutputIntent", "ContentMode", "OutputScope",
