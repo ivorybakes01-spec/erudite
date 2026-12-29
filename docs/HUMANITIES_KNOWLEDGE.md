@@ -1,0 +1,38 @@
+# Humanities, History, and Discoveries CBit Catalog
+
+The manually authored humanities_knowledge module adds a second curated reference catalog alongside the general-world-knowledge seed.
+
+## Coverage
+
+Version 1 contains 133 atomic TRIPLE claims across four domains:
+
+- **History:** ancient civilizations, writing, trade, political developments, revolutions, modern institutions, and historical-method concepts.
+- **Biography:** philosophers, political thinkers, reformers, and historical leaders, with explicit relationships such as student-of, wrote, and ruled.
+- **Science history:** astronomers, physicists, chemists, biologists, mathematicians, computing pioneers, medical researchers, and engineers.
+- **Literature:** epic traditions, classical works, medieval literature, early-modern works, novels, poetry, drama, fantasy, science fiction, and literary concepts.
+
+People, works, discoveries, and events are represented as distinct entities. Authorship, contribution, influence, and traditional attribution use distinct predicates rather than being collapsed into a generic relationship.
+
+## Import
+
+    from eru.dev.interface import DeveloperInterface
+    from eru.knowledge import apply_humanities_knowledge
+
+    interface = DeveloperInterface()
+    report = apply_humanities_knowledge(interface)
+    print(report.total_entries)
+    print(report.domain_counts)
+
+An optional context scopes every proposition in the import:
+
+    report = apply_humanities_knowledge(interface, context="history-study")
+
+The importer is idempotent for the same workspace, source, and context.
+
+## Epistemic and historical boundaries
+
+Importing creates testimony evidence from curated:humanities-and-discoveries:v1. It does not establish propositions, activate rules, or derive additional claims. The source confidence is metadata for this curated testimony, not a calibrated probability that every claim is true.
+
+Historical attributions are not all equally certain. The dataset explicitly labels traditional attributions where authorship or composition history is debated. Other claims are introductory summaries and should be challenged or supplemented when more precise chronology, regional context, or historiography is required.
+
+This is a starter catalog, not an exhaustive or culturally balanced history. Future releases should expand geographic coverage, add primary-source and scholarly provenance, and distinguish contested interpretations from well-established dates and relationships.
