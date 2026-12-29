@@ -82,6 +82,7 @@ engine = ConversationalPragmatics()
 result = engine.interpret_utterance(
     "yo wsg eru how you doing",
     context_tags=("conversation_opening",),
+    known_vocatives=("Eru",),
 )
 for segment in result.segments:
     print(segment.text, segment.interpretation.resolution.value)
