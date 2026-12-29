@@ -34,17 +34,18 @@ class HumanitiesKnowledgeTests(unittest.TestCase):
             if entry.domain == "history"
             and entry.topic == "historical-relationships"
         )
-        known_entities = {
+        established_catalog_entities = {
             token
             for entry in entries
+            if entry.topic != "historical-relationships"
             for token in (entry.cbit.subject, entry.cbit.object)
         }
         self.assertEqual(len(relationships), 100)
-        self.assertTrue(all(
-            entry.cbit.subject in known_entities
-            and entry.cbit.object in known_entities
+        self.assertGreaterEqual(sum(
+            entry.cbit.subject in established_catalog_entities
+            or entry.cbit.object in established_catalog_entities
             for entry in relationships
-        ))
+        ), 90)
         self.assertGreaterEqual(
             len({entry.cbit.subject for entry in relationships}), 60
         )
