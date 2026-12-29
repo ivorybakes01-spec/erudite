@@ -39,6 +39,30 @@ class MoralPrincipleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             registry.approve("honesty", actor=PrincipleActor.USER, actor_label="owner")
 
+    def test_eru_can_challenge_without_changing_approved_principle(self):
+        registry = load_foundational_moral_proposals()
+        approved = registry.approve(
+            "honesty", actor=PrincipleActor.USER, actor_label="owner"
+        )
+        challenge = registry.propose_challenge(
+            "honesty", reason="A context may require withholding sensitive details.",
+            suggested_exception="When disclosure would violate another approved obligation.",
+            evidence_ids=("case-study-1",),
+        )
+        self.assertEqual(challenge.status.value, "OPEN")
+        self.assertEqual(registry.get("honesty"), approved)
+        with self.assertRaises(PermissionError):
+            registry.resolve_challenge(
+                challenge.id, actor=PrincipleActor.SYSTEM, actor_label="Eru",
+                accept_for_revision=True, resolution="Automatically revise it.",
+            )
+        resolved = registry.resolve_challenge(
+            challenge.id, actor=PrincipleActor.USER, actor_label="owner",
+            accept_for_revision=True, resolution="Review an explicit revised proposal.",
+        )
+        self.assertEqual(resolved.status.value, "ACCEPTED_FOR_REVISION")
+        self.assertEqual(registry.get("honesty"), approved)
+
     def test_registry_does_not_duplicate_seed_proposals(self):
         registry = load_foundational_moral_proposals()
         load_foundational_moral_proposals(registry)
