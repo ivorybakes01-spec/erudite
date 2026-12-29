@@ -25,6 +25,9 @@ quality.
 
 ## Implemented knowledge and language specifications
 
+- [General World Knowledge Foundation](GENERAL_KNOWLEDGE.md): the curated
+  300+ claim reference set, import API, and evidence-status boundaries.
+
 - [Recursive propositions and CBits](ERU_BETA_TRIPLES.md): canonical
   SemanticCore model, role-preserving CBits, persistence boundaries, and
   triple-only rule behavior.
