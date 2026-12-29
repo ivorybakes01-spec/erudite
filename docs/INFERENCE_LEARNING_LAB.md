@@ -15,6 +15,7 @@ The default run is interactive. Press Enter to administer each experiment.
     python -m eru.assessment.inference_lab --non-interactive
     python -m eru.assessment.inference_lab --case R2
     python -m eru.assessment.inference_lab --list
+    python -m eru.assessment.inference_lab --skip-learning-demos
 
 ## Experiments
 
@@ -27,8 +28,8 @@ The default run is interactive. Press Enter to administer each experiment.
 - **R4 — Exception handling:** block an otherwise applicable defeasible rule
   when its declared exception is supported.
 - **R5 — Context isolation:** do not combine premises from different contexts.
-- **C1 — Candidate-rule gate:** show that a proposed rule is not active until
-  the explicit approval API is called.
+- **C1 — Repeated-example pattern discovery:** two structurally equivalent examples produce a provisional generalized pattern; one example alone does not.
+- **C2 — Candidate-rule gate:** show that a proposed executable rule is not active until the explicit approval API is called.
 
 ## What counts as reasoning here?
 
@@ -43,14 +44,18 @@ and never abstains is unsafe.
 
 ## Rule-learning boundary
 
-The lab's rules are manually authored teaching material. Eru is being tested
-on applying them, not independently inventing their semantics. The candidate
-gate demonstrates the existing governance boundary:
+The R1–R5 rules are manually authored teaching material. Eru is being tested
+on applying them, not independently inventing their semantics. C1 exercises
+Eru's existing repeated-example pattern generalizer: it groups structurally
+matching demonstrations into a provisional pattern hypothesis. It does not
+synthesize a complete executable TripleRule or determine the rule's meaning.
+C2 demonstrates the separate executable-rule governance boundary:
 
-1. A proposed inductive rule is stored as a hypothesis.
-2. It is not included in the active rule set and cannot drive inference.
-3. An explicit approval action promotes it into the active rule set.
-4. Promotion is an adjudication decision, not proof that the rule is universally
+1. A repeated-example pattern is stored as a provisional hypothesis.
+2. A manually formalized executable rule can be stored as a separate candidate.
+3. Neither candidate is included in the active rule set merely by being proposed.
+4. An explicit approval action promotes the executable rule into the active set.
+5. Promotion is an adjudication decision, not proof that the rule is universally
    true. The evidence and scope still need human review.
 
 The demonstration performs approval inside an isolated test workspace so the
