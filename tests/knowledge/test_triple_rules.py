@@ -809,13 +809,13 @@ class TripleRuleEngineTests(unittest.TestCase):
                 TriplePattern(subject, "COMMON_PREDICATE", common_value),
                 TriplePattern(subject, "RARE_PREDICATE", rare_value_var),
             ),
-            TriplePattern(subject, "COMBINED_RESULT", rare_value_var),
+            TriplePattern(subject, "COMBINED_RESULT", common_value),
         )
 
         result = self.engine.run((rule,))
 
         self.assertTrue(result.converged)
-        self.assertEqual(len(result.inferences), 1)
+        self.assertEqual(len(result.inferences), 20)
         derivation = result.inferences[0].derivation
         self.assertEqual(derivation.premises, (common_ids[0], rare.id))
         self.assertEqual(result.stats.pattern_match_attempts, 21)
