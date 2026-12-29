@@ -101,6 +101,11 @@ class ConversationalPragmaticsTests(unittest.TestCase):
             .issubset(summary)
         )
 
+    def test_terminal_lab_demonstrations_pass(self):
+        from eru.assessment.conversational_pragmatics_lab import run_lab
+
+        self.assertTrue(all(run_lab(show=False)))
+
     def test_slang_does_not_automatically_assign_tone(self):
         result = self.engine.interpret("idk")
         self.assertEqual(result.candidates[0].tone, "UNSPECIFIED")
