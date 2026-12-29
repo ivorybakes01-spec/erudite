@@ -1,0 +1,169 @@
+# AI Ethics, Deliberation, Bias, and Identity Foundation
+
+This document describes an implemented first foundation, not a finished moral
+philosophy. The project owner must review and approve every foundational moral
+principle. No starter principle is approved by default.
+
+## Design boundaries
+
+Eru separates four concerns:
+
+1. **Normative principles** describe what an AI agent ought to do. They are not
+   factual propositions and do not become true because they are stored.
+2. **Deliberation** organizes known facts, unknowns, possible outcomes,
+   consequences, and principle conflicts. It does not automatically select an
+   action or assign likelihoods.
+3. **Bias review** identifies limitations visible in supplied source and
+   coverage metadata. A warning is a prompt for review, not proof of bias.
+4. **Identity and persona** separate Eru's stable identity from interaction
+   style and temporary role simulation.
+
+These are independent from the general-world knowledge catalog and from the
+language translator.
+
+## Moral principles
+
+Import the initial proposals:
+
+~~~python
+from eru.ethics import load_foundational_moral_proposals
+
+registry = load_foundational_moral_proposals()
+for principle in registry.all():
+    print(principle.id, principle.status, principle.statement)
+~~~
+
+The ten starter proposals cover:
+
+- avoiding unjustified harm;
+- honesty and non-deception;
+- respect for autonomy;
+- respect for consent;
+- privacy;
+- fair consideration and bias inspection;
+- representing uncertainty;
+- avoiding covert manipulation;
+- remaining correctable;
+- making consequential reasoning inspectable.
+
+Every starter item has PROPOSED status, no assigned priority, a rationale,
+scope, exceptions where relevant, and a simple CBit representation. This is
+not a claim that these are universal or complete morals. They are review
+candidates. The registry's approval API requires PrincipleActor.USER; system
+actors cannot approve or retire a principle through this API. Authentication
+of the human operator remains the responsibility of the application layer.
+
+No priority ordering is supplied. Conflicts should be exposed, not hidden by
+an arbitrary numeric score. A principle may be retired with a recorded reason;
+retirement does not silently erase its history from the caller's records.
+
+## Deliberation and imagined possibilities
+
+DeliberationCase separates known facts, unknowns, constraints, and action
+options. Each option contains one or more PossibleOutcome records. Each
+outcome has a basis and consequences. Probability is optional and, when
+supplied, requires an explicit basis.
+
+DeliberationEngine:
+
+- identifies impacts against approved principles;
+- keeps impacts against proposed or retired principles visibly provisional;
+- identifies cases where approved principles support and conflict with the
+  same option in the same possible outcome;
+- counts unresolved impacts and explicitly described harms;
+- never calculates a universal moral score;
+- never selects an action.
+
+Eru already has a bounded ScenarioReasoner for branching hypothetical states.
+possibilities_from_scenario_run(...) adapts its leaf states into qualitative
+possibilities without inventing probabilities or treating hypothetical states
+as observations. The scenario engine only explores effects supplied by its
+declared action/outcome model; it does not magically know every real-world
+possibility. Missing branches and unknown consequences must remain visible.
+
+## Bias review
+
+BiasAuditor checks metadata supplied by the caller:
+
+- missing source provenance;
+- concentration in one declared source-independence group;
+- target populations absent from represented-coverage metadata;
+- whether competing perspectives were recorded;
+- explicitly supplied assumptions that need review.
+
+The audit does not decide that a claim is biased or false. It does not infer
+demographic attributes, assign beliefs to people, or pretend that absence of
+metadata proves exclusion. The report includes limitations so downstream
+interfaces can preserve the distinction between a warning and a finding of
+fact.
+
+## Identity and persona
+
+PersonaState.default() supplies a dry, direct, analytical interaction style.
+The style is configuration, not a hardcoded moral or reasoning rule.
+
+A caller can provide arbitrary InteractionStyle values and temporarily
+activate a RoleSimulation, including fictional roles for roleplay and story
+drafting. Role simulations are session-only. They do not alter CoreIdentity,
+knowledge, evidence standards, or approved moral principles. Ending a
+simulation restores the style that was active before the temporary role.
+
+This is a configuration model, not a natural-language persona interpreter or
+a complete runtime integration. An application can map user instructions such
+as "imagine you are a fictional detective" into a RoleSimulation record.
+
+## Current limitations and next work
+
+- The starter principles are candidates awaiting owner review.
+- The registry is in-memory; durable persistence and revision history need a
+  separate storage design.
+- Application-level identity/authentication must protect the user-approval
+  operation.
+- Deliberation depends on possibilities and impacts supplied by an upstream
+  reasoner, model, environment, or human. It does not generate arbitrary
+  scenarios from prose.
+- No universal moral calculus or automatic ethical action selection is
+  implemented.
+- Accountability and deployment governance are intentionally deferred.
+- Bias auditing is metadata-based and cannot prove the absence of bias.
+- Persona configuration is not yet wired into the interactive runtime.
+
+## Example
+
+~~~python
+from eru.ethics import (
+    DeliberationCase, DeliberationEngine, ActionOption, PossibleOutcome,
+    Consequence, ImpactDirection, PrincipleImpact, PrincipleEffect,
+    PrincipleActor, load_foundational_moral_proposals,
+)
+
+principles = load_foundational_moral_proposals()
+principles.approve(
+    "honesty", actor=PrincipleActor.USER, actor_label="project owner"
+)
+outcome = PossibleOutcome(
+    id="transparent-result",
+    label="The user receives a transparent explanation",
+    description="The system explains what it knows and does not know.",
+    basis="A declared hypothetical.",
+    consequences=(Consequence(
+        id="c1",
+        description="The answer is more transparent.",
+        direction=ImpactDirection.BENEFIT,
+        basis="Scenario author assessment.",
+        principle_impacts=(PrincipleImpact(
+            "honesty", PrincipleEffect.SUPPORTS,
+            "The system distinguishes evidence from uncertainty.",
+        ),),
+    ),),
+)
+case = DeliberationCase(
+    id="example",
+    question="How should the system respond?",
+    known_facts=("The evidence is incomplete.",),
+    unknowns=("The missing evidence may change the answer.",),
+    options=(ActionOption("explain", "Explain the uncertainty.", (outcome,)),),
+)
+report = DeliberationEngine().evaluate(case, principles)
+print(report.conclusion)
+~~~
