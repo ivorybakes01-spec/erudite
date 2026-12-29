@@ -446,7 +446,7 @@ _ENTRIES = (
     _e("hist-267", "history", "historical-relationships", "HANGUL", "WAS_CREATED_UNDER_PATRONAGE_OF", "KING_SEJONG", "The Korean alphabet Hangul was promulgated under King Sejong in the fifteenth century."),
     _e("hist-268", "history", "historical-relationships", "GREAT_ZIMBABWE", "WAS_ASSOCIATED_WITH", "SHONA_ANCESTRAL_COMMUNITIES", "Great Zimbabwe was built by ancestors of Shona-speaking communities."),
     _e("hist-269", "history", "historical-relationships", "SONGHAI_EMPIRE", "ROSE_AFTER_DECLINE_OF", "MALI_EMPIRE", "The Songhai Empire rose to prominence as Mali's power declined."),
-    _e("hist-270", "history", "historical-relationships", "ASKIA_MOHAMMAD_I", "UNDERTook_ADMINISTRATIVE_REFORMS_IN", "SONGHAI_EMPIRE", "Askia Mohammad I is associated with administrative and territorial reforms in the Songhai Empire."),
+    _e("hist-270", "history", "historical-relationships", "ASKIA_MOHAMMAD_I", "UNDERTOOK_ADMINISTRATIVE_REFORMS_IN", "SONGHAI_EMPIRE", "Askia Mohammad I is associated with administrative and territorial reforms in the Songhai Empire."),
     _e("hist-271", "history", "historical-relationships", "BATTLE_OF_ADWA", "WAS_A_VICTORY_FOR", "ETHIOPIAN_EMPIRE", "Ethiopian forces defeated Italy at the Battle of Adwa in 1896."),
     _e("hist-272", "history", "historical-relationships", "SWAHILI_COAST_CITIES", "PARTICIPATED_IN", "INDIAN_OCEAN_TRADE", "Swahili coast city-states participated in Indian Ocean trade networks."),
     _e("hist-273", "history", "historical-relationships", "OLMEC_CIVILIZATION", "INFLUENCED_LATER_TRADITIONS_IN", "MESOAMERICA", "Olmec culture influenced later Mesoamerican traditions, though the exact pathways varied and remain studied."),
