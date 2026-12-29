@@ -98,6 +98,29 @@ class DeliberationTests(unittest.TestCase):
         self.assertEqual(review.unresolved_impacts, 1)
         self.assertFalse(review.approved_principle_impacts)
 
+    def test_retired_principles_are_inactive_not_provisional(self):
+        self.registry.retire(
+            "privacy", actor=PrincipleActor.USER, reason="not adopted"
+        )
+        outcome = PossibleOutcome(
+            id="o-retired", label="outcome", description="A possibility.",
+            basis="Hypothetical.",
+            consequences=(Consequence(
+                id="c-retired", description="Privacy impact.",
+                direction=ImpactDirection.UNKNOWN, basis="Needs review.",
+                principle_impacts=(PrincipleImpact(
+                    "privacy", PrincipleEffect.UNCLEAR, "Personal data may be involved."
+                ),),
+            ),),
+        )
+        case = DeliberationCase(
+            "case-retired", "Review.", (), ("Unknown.",),
+            (ActionOption("a", "Proceed.", (outcome,)),),
+        )
+        review = DeliberationEngine().evaluate(case, self.registry).reviews[0]
+        self.assertEqual(len(review.inactive_principle_impacts), 1)
+        self.assertFalse(review.provisional_principle_impacts)
+
     def test_probability_requires_explicit_basis(self):
         with self.assertRaises(ValueError):
             PossibleOutcome(
