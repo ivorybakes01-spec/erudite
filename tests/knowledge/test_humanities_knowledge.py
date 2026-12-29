@@ -17,7 +17,8 @@ class HumanitiesKnowledgeTests(unittest.TestCase):
     def test_catalog_is_large_deterministic_and_valid(self):
         first = humanities_knowledge_v1()
         self.assertEqual(first, humanities_knowledge_v1())
-        self.assertGreaterEqual(len(first), 120)
+        self.assertEqual(len(first), 233)
+        self.assertGreaterEqual(sum(entry.domain == "history" for entry in first), 130)
         self.assertEqual(validate_humanities_knowledge(first), ())
         self.assertEqual(len({entry.id for entry in first}), len(first))
         self.assertEqual(len({entry.cbit for entry in first}), len(first))
