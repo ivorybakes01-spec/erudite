@@ -11,6 +11,7 @@ import argparse
 import math
 import re
 import threading
+import time
 from uuid import uuid4
 from dataclasses import dataclass
 from typing import Mapping, Sequence
@@ -153,6 +154,7 @@ class MinecraftReasoningSession:
         self.domain_package = domain_package
         self.navigation_profile = navigation_profile
         self._latest_snapshot: MinecraftRawSnapshot | None = None
+        self._latest_received_monotonic: float | None = None
         self.executor = MinecraftPlanExecutor(runtime) if runtime is not None else None
         self._sequence = 0
         self._latest: MinecraftObservation | None = None
@@ -187,6 +189,7 @@ class MinecraftReasoningSession:
             raise TypeError("snapshot must be a validated MinecraftRawSnapshot")
         self._sequence += 1
         self._latest_snapshot = snapshot
+        self._latest_received_monotonic = time.monotonic()
         player = snapshot.player
         dimension = snapshot.dimension or "UNKNOWN_DIMENSION"
         world = player.get("world_id", player.get("world", "UNKNOWN_WORLD"))
@@ -537,8 +540,23 @@ class MinecraftReasoningSession:
             raise TypeError("proposal must be a MinecraftForceMove")
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError("force move needs an explicit reason")
-        if proposal.observation != self._require_observation():
-            raise ValueError("refusing force move from a stale observation")
+        # Force movement is direction-based, not route-based: a newer live
+        # sample arriving while the user confirms must not invalidate approval.
+        # Still require that the proposal originated in this session and that
+        # the latest telemetry callback is genuinely recent.
+        if not any(
+            item.snapshot_id == proposal.observation.snapshot_id
+            for item in self._observations
+        ):
+            raise ValueError("refusing force move from an unknown observation")
+        if (
+            self._latest_received_monotonic is None
+            or time.monotonic() - self._latest_received_monotonic > 2.0
+        ):
+            raise ValueError(
+                "refusing force move because Minecraft telemetry is stale; "
+                "wait for a fresh [Eru observed] sample"
+            )
         if self._last_execution is not None and self._sequence <= self._last_execution[1]:
             raise RuntimeError(
                 "waiting for a fresh Minecraft telemetry sample after the previous action"
