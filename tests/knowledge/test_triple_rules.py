@@ -763,5 +763,96 @@ class TripleRuleEngineTests(unittest.TestCase):
             (manual_derivation,),
         )
 
+
+    def test_indexed_run_skips_rules_with_absent_premise_predicates(self):
+        subject = self.reasoner.entity("FocusedSubject")
+        value = self.reasoner.entity("FocusedValue")
+        fact = self.reasoner.create_triple(subject, "PREDICATE_317", value)
+        self.support(fact)
+        rules = []
+        for index in range(500):
+            x, y = Variable(f"x{index}"), Variable(f"y{index}")
+            rules.append(TripleRule(
+                f"rule-{index}",
+                (TriplePattern(x, f"PREDICATE_{index}", y),),
+                TriplePattern(x, f"DERIVED_{index}", y),
+            ))
+
+        result = self.engine.run(tuple(rules))
+
+        self.assertTrue(result.converged)
+        self.assertEqual(len(result.inferences), 1)
+        self.assertEqual(result.stats.registered_rules, 500)
+        self.assertLessEqual(result.stats.candidate_rules, 2)
+        self.assertLessEqual(result.stats.evaluated_rules, 2)
+        self.assertLessEqual(result.stats.fact_candidates_scanned, 2)
+        self.assertLessEqual(result.stats.pattern_match_attempts, 2)
+
+    def test_indexed_join_orders_selective_premise_but_preserves_proof_order(self):
+        target = self.reasoner.entity("JoinTarget")
+        rare_value = self.reasoner.entity("RareValue")
+        common_ids = []
+        for index in range(20):
+            common = self.reasoner.create_triple(
+                target, "COMMON_PREDICATE", self.reasoner.entity(f"Common{index}")
+            )
+            self.support(common)
+            common_ids.append(common.id)
+        rare = self.reasoner.create_triple(target, "RARE_PREDICATE", rare_value)
+        self.support(rare)
+        subject, common_value, rare_value_var = (
+            Variable("subject"), Variable("common_value"), Variable("rare_value")
+        )
+        rule = TripleRule(
+            "selective-join",
+            (
+                TriplePattern(subject, "COMMON_PREDICATE", common_value),
+                TriplePattern(subject, "RARE_PREDICATE", rare_value_var),
+            ),
+            TriplePattern(subject, "COMBINED_RESULT", rare_value_var),
+        )
+
+        result = self.engine.run((rule,))
+
+        self.assertTrue(result.converged)
+        self.assertEqual(len(result.inferences), 1)
+        derivation = result.inferences[0].derivation
+        self.assertEqual(derivation.premises, (common_ids[0], rare.id))
+        self.assertEqual(result.stats.pattern_match_attempts, 21)
+
+    def test_indexed_and_exhaustive_application_reach_same_conclusion(self):
+        indexed_reasoner = TripleReasoner()
+        exhaustive_reasoner = TripleReasoner()
+        for reasoner in (indexed_reasoner, exhaustive_reasoner):
+            source = reasoner.entity("Source")
+            target = reasoner.entity("Target")
+            fact = reasoner.create_triple(source, "HAS_LINK", target)
+            reasoner.add_evidence(fact.id, EvidenceStance.SUPPORTS, "fixture", 1.0)
+        x, y = Variable("x"), Variable("y")
+        rule = TripleRule(
+            "link-implies-related",
+            (TriplePattern(x, "HAS_LINK", y),),
+            TriplePattern(x, "IS_RELATED_TO", y),
+        )
+
+        indexed = TripleRuleEngine(indexed_reasoner).run((rule,))
+        exhaustive_engine = TripleRuleEngine(exhaustive_reasoner)
+        exhaustive_results = ()
+        for _ in range(3):
+            new_results = exhaustive_engine.apply(rule)
+            exhaustive_results = (*exhaustive_results, *new_results)
+            if not new_results:
+                break
+
+        indexed_conclusions = {
+            (item.conclusion.subject, item.conclusion.predicate, item.conclusion.object)
+            for item in indexed.inferences
+        }
+        exhaustive_conclusions = {
+            (item.conclusion.subject, item.conclusion.predicate, item.conclusion.object)
+            for item in exhaustive_results
+        }
+        self.assertEqual(indexed_conclusions, exhaustive_conclusions)
+
 if __name__ == "__main__":
     unittest.main()
