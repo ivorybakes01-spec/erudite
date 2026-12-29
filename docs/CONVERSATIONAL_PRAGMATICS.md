@@ -90,10 +90,11 @@ for segment in result.segments:
 ```
 
 The expected segmentation is `yo`, `wsg`, `eru`, and `how you doing`.
-The name-like span `eru` remains unknown to this phrase catalogue; a future
-conversation-context component can resolve it as a vocative/addressee. The
-final phrase can be interpreted as a social greeting when the upstream caller
-explicitly supplies the `conversation_opening` context tag.
+When the caller supplies `known_vocatives=("Eru",)`, the name-like span is
+recognized as a vocative/addressee reference rather than treated as a phrase.
+The final phrase can be interpreted as a social greeting when the upstream
+caller explicitly supplies the `conversation_opening` context tag. The
+vocative's identity is supplied by context; it is not guessed from spelling.
 
 This is phrase segmentation, not sentence parsing. It does not merge duplicate
 greetings, determine who a name refers to, infer omitted syntax, or resolve
