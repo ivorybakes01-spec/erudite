@@ -156,6 +156,8 @@ class MinecraftReasoningSession:
         self.navigation_profile = navigation_profile
         self._latest_snapshot: MinecraftRawSnapshot | None = None
         self._latest_received_monotonic: float | None = None
+        self._telemetry_receipt_sequence = 0
+        self._last_execution_receipt_sequence = 0
         self.executor = MinecraftPlanExecutor(runtime) if runtime is not None else None
         self._sequence = 0
         self._latest: MinecraftObservation | None = None
@@ -187,6 +189,7 @@ class MinecraftReasoningSession:
     def note_telemetry_received(self) -> None:
         """Record arrival time independently of slower semantic processing."""
         self._latest_received_monotonic = time.monotonic()
+        self._telemetry_receipt_sequence += 1
 
     @_synchronized
     def observe(
@@ -207,6 +210,7 @@ class MinecraftReasoningSession:
         self._latest_snapshot = snapshot
         if update_telemetry_time:
             self._latest_received_monotonic = time.monotonic()
+            self._telemetry_receipt_sequence += 1
         player = snapshot.player
         dimension = snapshot.dimension or "UNKNOWN_DIMENSION"
         world = player.get("world_id", player.get("world", "UNKNOWN_WORLD"))
@@ -493,11 +497,13 @@ class MinecraftReasoningSession:
                 action_id, "NAVIGATION_STEP", "FAILED", expected
             )
             self._last_execution = (failed, self._sequence)
+            self._last_execution_receipt_sequence = self._telemetry_receipt_sequence
             raise
         execution = MinecraftPlanExecution(
             action_id, "NAVIGATION_STEP", status, expected
         )
         self._last_execution = (execution, self._sequence)
+        self._last_execution_receipt_sequence = self._telemetry_receipt_sequence
         return execution
 
     @_synchronized
@@ -574,7 +580,10 @@ class MinecraftReasoningSession:
                 "refusing force move because Minecraft telemetry is stale; "
                 "wait for a fresh [Eru observed] sample"
             )
-        if self._last_execution is not None and self._sequence <= self._last_execution[1]:
+        if (
+            self._last_execution is not None
+            and self._telemetry_receipt_sequence <= self._last_execution_receipt_sequence
+        ):
             raise RuntimeError(
                 "waiting for a fresh Minecraft telemetry sample after the previous action"
             )
@@ -613,9 +622,11 @@ class MinecraftReasoningSession:
         except Exception:
             failed = MinecraftPlanExecution(action_id, "FORCE_MOVE", "FAILED", expected)
             self._last_execution = (failed, self._sequence)
+            self._last_execution_receipt_sequence = self._telemetry_receipt_sequence
             raise
         execution = MinecraftPlanExecution(action_id, "FORCE_MOVE", status, expected)
         self._last_execution = (execution, self._sequence)
+        self._last_execution_receipt_sequence = self._telemetry_receipt_sequence
         return execution
 
     @_synchronized
@@ -692,6 +703,7 @@ class MinecraftReasoningSession:
         )
         if execution is not None:
             self._last_execution = (execution, self._sequence)
+            self._last_execution_receipt_sequence = self._telemetry_receipt_sequence
         return execution
 
     @_synchronized
