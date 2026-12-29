@@ -43,7 +43,13 @@ class ConversationTurn:
 class ConversationLoop:
     """Dispatch explicit communicative acts without using English punctuation."""
 
-    def __init__(self, interface: DeveloperInterface, *, style_id: str = "dry_analytical") -> None:
+    def __init__(
+        self,
+        interface: DeveloperInterface,
+        *,
+        style_id: str = "dry_analytical",
+        output_composer: OutputComposer | None = None,
+    ) -> None:
         self.interface = interface
         self.style_id = style_id
         self.communicative_reasoner = CommunicativeReasoner()
