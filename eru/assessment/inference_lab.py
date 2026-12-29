@@ -310,7 +310,7 @@ def run_lab(*, interactive: bool = True, include_learning_demos: bool = True) ->
 
 def main(argv: Iterable[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Eru's rule-application lab.")
-    parser.add_argument("--case", choices=tuple(case.case_id for case in CASES))
+    parser.add_argument("--case", choices=(*tuple(case.case_id for case in CASES), "C1", "C2"))
     parser.add_argument("--non-interactive", action="store_true")
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--skip-learning-demos", action="store_true")
@@ -321,6 +321,10 @@ def main(argv: Iterable[str] | None = None) -> int:
         print("C1: Repeated-example pattern discovery")
         print("C2: Candidate rule approval gate")
         return 0
+    if args.case == "C1":
+        return 0 if run_pattern_learning_demo() else 1
+    if args.case == "C2":
+        return 0 if run_candidate_gate_demo() else 1
     if args.case:
         return 0 if run_case(args.case) else 1
     passed, completed = run_lab(
