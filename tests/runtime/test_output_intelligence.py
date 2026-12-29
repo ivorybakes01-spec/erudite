@@ -57,6 +57,11 @@ class OutputIntelligenceTests(unittest.TestCase):
         self.assertEqual(plan.format, OutputFormat.STORY)
         self.assertTrue(plan.generation_backend_required)
 
+    def test_tell_me_a_story_is_also_creative(self):
+        plan = self.planner.plan(OutputRequest("Tell me a story about a tiny planet.", "REQUEST"))
+        self.assertEqual(plan.intent, OutputIntent.CREATIVE_WRITING)
+        self.assertEqual(plan.format, OutputFormat.STORY)
+
     def test_song_request_selects_song_format(self):
         plan = self.planner.plan(OutputRequest("Make up a song about a dragon.", "REQUEST"))
         self.assertEqual(plan.intent, OutputIntent.CREATIVE_WRITING)
