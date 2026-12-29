@@ -29,6 +29,13 @@ from eru.knowledge.core.reasoning_controller import (
     ReasoningReport,
     ReasoningTask,
 )
+from eru.knowledge.core.planning import PlanningPattern
+from eru.knowledge.core.scenario_reasoner import (
+    ScenarioAction,
+    ScenarioChange,
+    ScenarioReasoner,
+    ScenarioState,
+)
 from eru.knowledge.core.uncertain_decisions import (
     DecisionContext,
     UncertainAction,
@@ -66,6 +73,12 @@ class ReasoningCycleRequest:
     outgoing_act: str = "ANSWER"
     reasoning_task: ReasoningTask | None = None
     scenario_run: object | None = None
+    scenario_initial_state: ScenarioState | None = None
+    scenario_actions: tuple[ScenarioAction, ...] | None = None
+    scenario_changes: tuple[ScenarioChange, ...] = ()
+    scenario_goal: PlanningPattern | None = None
+    scenario_max_depth: int = 4
+    scenario_max_scenarios: int = 256
     deliberation_case: DeliberationCase | None = None
     principles: MoralPrincipleRegistry | None = None
     uncertain_actions: tuple[UncertainAction, ...] | None = None
@@ -88,6 +101,18 @@ class ReasoningCycleRequest:
 
         if (self.deliberation_case is None) != (self.principles is None):
             raise ValueError("deliberation_case and principles must be supplied together")
+        if (self.scenario_initial_state is None) != (self.scenario_actions is None):
+            raise ValueError(
+                "scenario exploration requires both an initial state and action tuple"
+            )
+        if self.scenario_run is not None and self.scenario_initial_state is not None:
+            raise ValueError("supply either a precomputed scenario_run or scenario inputs, not both")
+        if not isinstance(self.scenario_changes, tuple):
+            raise TypeError("scenario_changes must be a tuple")
+        if self.scenario_changes and self.scenario_initial_state is None:
+            raise ValueError("counterfactual changes require explicit scenario inputs")
+        if self.scenario_max_depth < 0 or self.scenario_max_scenarios < 1:
+            raise ValueError("scenario limits must be non-negative depth and positive scenario count")
 
         decision_fields = (
             self.uncertain_actions,
@@ -157,6 +182,7 @@ class ReasoningCycle:
         self.style_id = style_id
         self.reasoning_controller = reasoning_controller or ReasoningController(interface)
         self.deliberation_engine = deliberation_engine or DeliberationEngine()
+        self.scenario_reasoner = ScenarioReasoner()
         self.ethical_coordinator = ethical_coordinator or EthicalDecisionCoordinator(
             self.deliberation_engine
         )
@@ -195,19 +221,41 @@ class ReasoningCycle:
             ))
 
         possibilities: tuple[object, ...] = ()
-        if request.scenario_run is None:
+        scenario_run = request.scenario_run
+        if request.scenario_initial_state is not None:
+            if request.scenario_changes:
+                scenario_run = self.scenario_reasoner.simulate_counterfactual(
+                    request.scenario_initial_state,
+                    request.scenario_changes,
+                    request.scenario_actions,
+                    goal=request.scenario_goal,
+                    max_depth=request.scenario_max_depth,
+                    max_scenarios=request.scenario_max_scenarios,
+                )
+            else:
+                scenario_run = self.scenario_reasoner.simulate(
+                    request.scenario_initial_state,
+                    request.scenario_actions,
+                    goal=request.scenario_goal,
+                    max_depth=request.scenario_max_depth,
+                    max_scenarios=request.scenario_max_scenarios,
+                )
+        if scenario_run is None:
             stages.append(CycleStage(
                 "possibility_exploration", CycleStageStatus.SKIPPED,
-                "No explicit scenario run was supplied.",
+                "No explicit scenario run or initial-state/action model was supplied.",
                 "No hypothetical branches or likelihoods were generated.",
             ))
         else:
-            possibilities = possibilities_from_scenario_run(request.scenario_run)
+            possibilities = possibilities_from_scenario_run(scenario_run)
+            scenario_kind = getattr(scenario_run, "kind", "SUPPLIED_RUN")
+            scenario_truncated = getattr(scenario_run, "truncated", False)
             stages.append(CycleStage(
                 "possibility_exploration", CycleStageStatus.COMPLETED,
-                "Scenario leaves were adapted as qualitative possibilities.",
-                f"Recorded {len(possibilities)} possibility/possibilities; "
-                "no probabilities were invented and no leaf was treated as observed fact.",
+                "ScenarioReasoner explored only the caller's declared state and action outcomes, then adapted leaf states.",
+                f"Kind={scenario_kind}; leaves={len(possibilities)}; "
+                f"truncated={scenario_truncated}. No probabilities were invented and "
+                "no hypothetical leaf was treated as observed fact.",
             ))
 
         planning_requested = (
