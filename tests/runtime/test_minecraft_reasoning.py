@@ -417,6 +417,25 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
             assessment.status, "NEW_OBSERVATION_RECEIVED_NO_MOVEMENT_GUARANTEE"
         )
 
+    def test_force_move_retry_gate_uses_received_not_processed_samples(self):
+        from types import SimpleNamespace
+
+        class FakeRuntime:
+            keyboard = SimpleNamespace(enabled=True)
+            def execute_action(self, *args, **kwargs):
+                return "COMPLETED_INPUT"
+
+        session = MinecraftReasoningSession(runtime=FakeRuntime())
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        first = session.propose_force_move("forward")
+        session.execute_force_move(first, reason="First approved move")
+
+        # Simulate a fresh snapshot arriving while the reasoning worker is
+        # still busy processing an earlier queued snapshot.
+        session.note_telemetry_received()
+        next_proposal = session.propose_force_move("left")
+        self.assertEqual(next_proposal.direction, "left")
+
     def test_force_move_rejects_unsafe_directions_and_invalid_timing(self):
         session = MinecraftReasoningSession()
         session.observe(MinecraftRawSnapshot.parse(payload()))
