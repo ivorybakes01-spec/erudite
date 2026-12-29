@@ -627,8 +627,8 @@ class TripleRuleEngine:
 
         Each round selects only rules whose premise predicates are present in
         the supported-fact index. Predicate indexes narrow fact candidates for
-        each premise. Conclusions from a round become eligible in the next
-        round. If the optional round budget is reached while new derivations
+        each premise. Conclusions become visible to later rules in the same
+        ordered pass, preserving the established forward-chaining behavior. If the optional round budget is reached while new derivations
         are still being added, ``converged`` is false and accumulated work
         remains in the core with its provenance. Before reasoning, prior derivations created
         by this engine are removed and recomputed from current supported
@@ -702,7 +702,10 @@ class TripleRuleEngine:
             candidate_indices = self._candidate_rule_indices(
                 rules, fact_index, predicate_to_rules, required_by_rule
             )
-            for rule_index in candidate_indices:
+            pending_indices = list(candidate_indices)
+            considered_indices = set(candidate_indices)
+            while pending_indices:
+                rule_index = pending_indices.pop(0)
                 rule = rules[rule_index]
                 remaining = max_inferences - len(inferences) - len(round_items)
                 if remaining <= 0:
@@ -715,10 +718,31 @@ class TripleRuleEngine:
                         self._stats_snapshot(),
                     )
                 self._stats["evaluated_rules"] += 1
-                # Each rule application receives the current fact index. The
-                # index is refreshed after a round; newly derived predicates
-                # therefore become eligible in the next fixed-point round.
-                round_items.extend(self._apply_indexed(rule, fact_index, max_new=remaining))
+                new_results = self._apply_indexed(
+                    rule, fact_index, max_new=remaining
+                )
+                round_items.extend(new_results)
+                # Make this rule's conclusions visible to later rules in the
+                # same ordered pass, matching the engine's established
+                # forward-chaining behavior.
+                new_predicates = set()
+                for inference in new_results:
+                    predicate = inference.conclusion.predicate
+                    fact_index.setdefault(predicate, []).append(
+                        inference.conclusion
+                    )
+                    new_predicates.add(predicate)
+                for predicate in new_predicates:
+                    for dependent_index in predicate_to_rules.get(predicate, ()):
+                        if (
+                            dependent_index > rule_index
+                            and dependent_index not in considered_indices
+                            and required_by_rule[dependent_index].issubset(fact_index)
+                        ):
+                            considered_indices.add(dependent_index)
+                            pending_indices.append(dependent_index)
+                            self._stats["candidate_rules"] += 1
+                pending_indices.sort()
                 if len(inferences) + len(round_items) >= max_inferences:
                     inferences.extend(round_items)
                     return InferenceRun(
