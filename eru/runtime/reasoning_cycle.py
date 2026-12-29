@@ -382,7 +382,9 @@ class ReasoningCycle:
             basis_parts.append(
                 f"ReasoningController: {reasoning_report.status.value}; "
                 f"{len(reasoning_report.steps)} operation(s); "
-                f"{len(reasoning_report.information_gaps)} information gap(s)."
+                f"{len(reasoning_report.information_gaps)} information gap(s); "
+                f"adequacy={reasoning_report.adequacy.status.value if reasoning_report.adequacy else 'UNAVAILABLE'}; "
+                f"selection_reviews={len(reasoning_report.selection_records)}."
             )
         if possibilities:
             basis_parts.append(
