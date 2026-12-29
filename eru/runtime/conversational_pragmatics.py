@@ -253,7 +253,11 @@ class ConversationalPragmatics:
                               tuple(entry.expression_id for entry in entries), reason)
 
     def interpret_utterance(
-        self, text: str, *, context_tags: Iterable[str] = ()
+        self,
+        text: str,
+        *,
+        context_tags: Iterable[str] = (),
+        known_vocatives: Iterable[str] = (),
     ) -> UtteranceInterpretation:
         """Segment a short utterance using longest reviewed phrase matches.
 
@@ -264,6 +268,7 @@ class ConversationalPragmatics:
             raise ValueError("text must be a non-empty string")
         raw_tokens = text.split()
         normalized_tokens = [_normalize(token) for token in raw_tokens]
+        vocative_keys = {_normalize(name) for name in known_vocatives if _normalize(name)}
         max_phrase = max(
             (len(key.split()) for key in self._index),
             default=1,
@@ -301,11 +306,28 @@ class ConversationalPragmatics:
                 index += match_length
                 continue
 
+            if normalized_tokens[index] in vocative_keys:
+                raw = raw_tokens[index]
+                meaning = Meaning(
+                    "VOCATIVE_ADDRESS",
+                    "(SPEAKER ADDRESS ADDRESSEE)",
+                    note="The addressee identity was supplied by conversation context.",
+                )
+                interpretation = Interpretation(
+                    raw, normalized_tokens[index], Resolution.RESOLVED,
+                    (meaning,), (), "Matched a caller-supplied known vocative.",
+                )
+                segments.append(UtteranceSegment(raw, index, index + 1, interpretation))
+                index += 1
+                continue
+
             end = index + 1
             while end < len(raw_tokens):
                 if not normalized_tokens[end]:
                     end += 1
                     continue
+                if normalized_tokens[end] in vocative_keys:
+                    break
                 found = False
                 upper = min(max_phrase, len(raw_tokens) - end)
                 for length in range(1, upper + 1):
