@@ -1,5 +1,13 @@
 """Interactive, discourse, and response runtime capabilities."""
 
+from eru.runtime.reasoning_cycle import (
+    CycleStage,
+    CycleStageStatus,
+    ReasoningCycle,
+    ReasoningCycleReport,
+    ReasoningCycleRequest,
+)
+
 from eru.runtime.pre_output import (
     ContentDeliberation,
     CommunicationDeliberation,
@@ -27,6 +35,11 @@ from eru.runtime.output import (
 )
 
 __all__ = [
+    "CycleStage",
+    "CycleStageStatus",
+    "ReasoningCycle",
+    "ReasoningCycleReport",
+    "ReasoningCycleRequest",
     "ContentDeliberation",
     "CommunicationDeliberation",
     "ContextDeliberation",
