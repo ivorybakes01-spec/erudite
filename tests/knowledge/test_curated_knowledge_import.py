@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from eru.dev.interface import DeveloperInterface
+from eru.contracts.cbit import CBitInput
 from eru.knowledge.core.curated_knowledge_import import main
 from eru.knowledge.core.humanities_knowledge import humanities_knowledge_v1
 from eru.knowledge.core.general_knowledge import general_knowledge_v1
@@ -39,7 +40,7 @@ class CuratedKnowledgeImportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "workspace.json"
             interface = DeveloperInterface()
-            observed = interface.observe_cbit("CUSTOM_ENTITY", "HAS_PROPERTY", "CUSTOM_PROPERTY")
+            observed = interface.observe(CBitInput("CUSTOM_ENTITY", "HAS_PROPERTY", "CUSTOM_PROPERTY"))
             original_id = str(observed.cbit.proposition.id)
             interface.save(str(path))
 
