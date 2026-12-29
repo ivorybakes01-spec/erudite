@@ -95,6 +95,8 @@ class ReasoningCycleRequest:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be non-empty text")
+        if self.output_plan is not None and not isinstance(self.output_plan, OutputPlan):
+            raise TypeError("output_plan must be an OutputPlan or None")
         if not isinstance(self.context_considerations, tuple) or any(
             not isinstance(item, str) or not item.strip()
             for item in self.context_considerations
