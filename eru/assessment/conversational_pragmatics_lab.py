@@ -37,7 +37,9 @@ def run_lab(*, show: bool = True) -> tuple[bool, ...]:
         print("Curated expressions -> candidate communicative CBits")
         print("No facts, evidence, rules, or persistent knowledge are created.")
     for source, tags, description in EXAMPLES:
-        result = engine.interpret_utterance(source, context_tags=tags)
+        result = engine.interpret_utterance(
+            source, context_tags=tags, known_vocatives=("Eru",)
+        )
         passed = bool(result.segments)
         if source == "yo wsg eru how you doing":
             passed = passed and len(result.segments) == 4
