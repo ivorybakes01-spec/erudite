@@ -43,7 +43,8 @@ def run_lab(*, show: bool = True) -> tuple[bool, ...]:
         passed = bool(result.segments)
         if source == "yo wsg eru how you doing":
             passed = passed and len(result.segments) == 4
-            passed = passed and result.segments[2].interpretation.resolution is Resolution.UNKNOWN
+            passed = passed and result.segments[2].interpretation.resolution is Resolution.RESOLVED
+            passed = passed and result.segments[2].interpretation.candidates[0].function == "VOCATIVE_ADDRESS"
         if source == "how?":
             passed = passed and result.segments[0].interpretation.resolution is Resolution.AMBIGUOUS
         outcomes.append(passed)
