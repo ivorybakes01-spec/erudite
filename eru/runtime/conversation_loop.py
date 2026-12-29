@@ -46,6 +46,9 @@ class ConversationLoop:
         """Handle a message, then run the universal review before returning it."""
         incoming = parse_message(message) if isinstance(message, str) else message
         turn = self._handle_message(incoming)
+        output_plan = self.output_planner.plan(OutputRequest(
+            incoming.content, incoming.act.value
+        ))
         cycle = self.reasoning_cycle.run(ReasoningCycleRequest(
             question=incoming.content,
             draft=turn.english,
