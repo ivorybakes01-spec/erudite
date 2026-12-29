@@ -22,6 +22,44 @@ class PrincipleActor(str, Enum):
     SYSTEM = "SYSTEM"
 
 
+class PrincipleChallengeStatus(str, Enum):
+    OPEN = "OPEN"
+    ACCEPTED_FOR_REVISION = "ACCEPTED_FOR_REVISION"
+    REJECTED = "REJECTED"
+
+
+@dataclass(frozen=True)
+class PrincipleChallenge:
+    id: str
+    principle_id: str
+    reason: str
+    proposed_by: str
+    evidence_ids: tuple[str, ...] = ()
+    suggested_exception: str | None = None
+    status: PrincipleChallengeStatus = PrincipleChallengeStatus.OPEN
+    resolution: str | None = None
+    reviewed_by: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("id", "principle_id", "reason", "proposed_by"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be non-empty text")
+        if any(not isinstance(item, str) or not item.strip() for item in self.evidence_ids):
+            raise ValueError("evidence_ids must contain non-empty strings")
+        if len(self.evidence_ids) != len(set(self.evidence_ids)):
+            raise ValueError("evidence_ids must be unique")
+        if self.suggested_exception is not None and not self.suggested_exception.strip():
+            raise ValueError("suggested_exception must be non-empty text or None")
+        if not isinstance(self.status, PrincipleChallengeStatus):
+            raise TypeError("status must be a PrincipleChallengeStatus")
+        if self.status is PrincipleChallengeStatus.OPEN:
+            if self.resolution is not None or self.reviewed_by is not None:
+                raise ValueError("open challenges cannot have a resolution")
+        elif not self.resolution or not self.reviewed_by:
+            raise ValueError("resolved challenges require resolution and reviewer")
+
+
 @dataclass(frozen=True)
 class MoralPrinciple:
     id: str
@@ -73,6 +111,7 @@ class MoralPrincipleRegistry:
 
     def __init__(self, principles: tuple[MoralPrinciple, ...] = ()) -> None:
         self._principles: dict[str, MoralPrinciple] = {}
+        self._challenges: dict[str, PrincipleChallenge] = {}
         for principle in principles:
             self.add_proposal(principle)
 
@@ -100,6 +139,62 @@ class MoralPrincipleRegistry:
 
     def proposed(self) -> tuple[MoralPrinciple, ...]:
         return tuple(item for item in self.all() if item.status is PrincipleStatus.PROPOSED)
+
+    def challenges(self) -> tuple[PrincipleChallenge, ...]:
+        return tuple(self._challenges[key] for key in sorted(self._challenges))
+
+    def propose_challenge(
+        self,
+        principle_id: str,
+        *,
+        reason: str,
+        proposed_by: str = "ERU",
+        evidence_ids: tuple[str, ...] = (),
+        suggested_exception: str | None = None,
+        challenge_id: str | None = None,
+    ) -> PrincipleChallenge:
+        """Record a challenge without changing the principle it questions."""
+        self.get(principle_id)
+        identifier = challenge_id or f"challenge:{principle_id}:{len(self._challenges) + 1}"
+        if identifier in self._challenges:
+            raise ValueError(f"duplicate principle challenge ID: {identifier}")
+        challenge = PrincipleChallenge(
+            identifier, principle_id, reason, proposed_by, tuple(evidence_ids),
+            suggested_exception,
+        )
+        self._challenges[identifier] = challenge
+        return challenge
+
+    def resolve_challenge(
+        self,
+        challenge_id: str,
+        *,
+        actor: PrincipleActor,
+        actor_label: str,
+        accept_for_revision: bool,
+        resolution: str,
+    ) -> PrincipleChallenge:
+        """Resolve a challenge as a human review decision, not an auto-edit."""
+        if actor is not PrincipleActor.USER:
+            raise PermissionError("only an explicit USER decision can resolve a challenge")
+        if not actor_label.strip() or not resolution.strip():
+            raise ValueError("actor_label and resolution must be non-empty")
+        try:
+            current = self._challenges[challenge_id]
+        except KeyError as error:
+            raise KeyError(f"unknown principle challenge: {challenge_id}") from error
+        if current.status is not PrincipleChallengeStatus.OPEN:
+            raise ValueError("principle challenge is already resolved")
+        updated = PrincipleChallenge(
+            id=current.id, principle_id=current.principle_id, reason=current.reason,
+            proposed_by=current.proposed_by, evidence_ids=current.evidence_ids,
+            suggested_exception=current.suggested_exception,
+            status=(PrincipleChallengeStatus.ACCEPTED_FOR_REVISION
+                    if accept_for_revision else PrincipleChallengeStatus.REJECTED),
+            resolution=resolution, reviewed_by=actor_label,
+        )
+        self._challenges[challenge_id] = updated
+        return updated
 
     def approve(
         self, principle_id: str, *, actor: PrincipleActor, actor_label: str,
