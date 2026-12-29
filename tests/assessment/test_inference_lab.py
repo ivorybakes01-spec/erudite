@@ -2,7 +2,7 @@ import unittest
 
 from eru.assessment.inference_lab import (
     CASES, _assert_background, _entity, _find_proposition, _rules_for,
-    _target_for, run_candidate_gate_demo, run_case,
+    _target_for, run_candidate_gate_demo, run_pattern_learning_demo, run_case,
 )
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.semantic_core import PropositionAssessment
@@ -67,6 +67,32 @@ class InferenceLabTests(unittest.TestCase):
         interface.infer()
         self.assertIsNone(_find_proposition(interface, _target_for("R5")))
 
+    def test_repeated_examples_create_provisional_pattern_not_active_rule(self):
+        interface = DeveloperInterface()
+        examples = (
+            "(CAT_A IS_A MAMMAL)",
+            "(CAT_A IS_A ANIMAL)",
+            "(DOG_A IS_A MAMMAL)",
+            "(DOG_A IS_A ANIMAL)",
+        )
+        from eru.runtime.cbit_conversation import parse_cbit_tuple
+        for index, raw in enumerate(examples, start=1):
+            interface.assert_cbit(parse_cbit_tuple(raw), source=f"TEST:LEARN:{index}")
+        cat_premise = _find_proposition(interface, ("CAT_A", "IS_A", "MAMMAL"))
+        cat_conclusion = _find_proposition(interface, ("CAT_A", "IS_A", "ANIMAL"))
+        dog_premise = _find_proposition(interface, ("DOG_A", "IS_A", "MAMMAL"))
+        dog_conclusion = _find_proposition(interface, ("DOG_A", "IS_A", "ANIMAL"))
+        first = interface.learn_rule_candidate((cat_premise.id,), cat_conclusion.id, minimum_demonstrations=2)
+        second = interface.learn_rule_candidate((dog_premise.id,), dog_conclusion.id, minimum_demonstrations=2)
+        self.assertIsNone(first)
+        self.assertIsNotNone(second)
+        self.assertEqual(len(second.demonstrations), 2)
+        self.assertIn("IS_A", second.signature)
+        self.assertEqual(interface.rules(), ())
+        self.assertEqual(interface.infer().inferences, ())
+
+    def test_pattern_learning_terminal_demo_passes(self):
+        self.assertTrue(run_pattern_learning_demo())
     def test_candidate_rule_is_inert_until_explicit_approval(self):
         self.assertTrue(run_candidate_gate_demo())
 
