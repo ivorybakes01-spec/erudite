@@ -463,6 +463,7 @@ class MinecraftKeyboardController:
     def execute(
         self, action_id: str, keys: tuple[str, ...], hold_seconds: float, *,
         delay_seconds: float = 0.0, allow_unbounded_hold: bool = False,
+        wait_for_focus: bool = False,
     ) -> None:
         if not self.enabled:
             raise RuntimeError("action execution is disabled; restart with --enable-actions")
@@ -489,7 +490,8 @@ class MinecraftKeyboardController:
         if delay < 0:
             raise ValueError("delay_seconds must be zero or greater")
         assert self._keyboard is not None
-        self._assert_minecraft_focused()
+        if not wait_for_focus:
+            self._assert_minecraft_focused()
         resolved = [self._resolve_key(key) for key in keys]
         with self._lock:
             if self._active_action_id is not None:
@@ -497,6 +499,23 @@ class MinecraftKeyboardController:
             self._active_action_id = action_id
             self._external_input_during_action = False
         try:
+            if wait_for_focus:
+                print(
+                    "[ERU] Force move queued. Switch focus to the Minecraft window; "
+                    "movement starts only after Minecraft is detected. Press F8 to cancel.",
+                    flush=True,
+                )
+                while not self.stopped.is_set():
+                    try:
+                        self._assert_minecraft_focused()
+                        break
+                    except RuntimeError as error:
+                        if "not the focused window" not in str(error):
+                            raise
+                        self.stopped.wait(0.1)
+                if self.stopped.is_set():
+                    return
+
             delay_started = time.monotonic()
             next_focus_check = delay_started + 0.1
             while not self.stopped.is_set() and time.monotonic() - delay_started < delay:
@@ -670,6 +689,7 @@ class MinecraftAgentRuntime:
             self.keyboard.execute(
                 action_id, keys, duration, delay_seconds=delay,
                 allow_unbounded_hold=force_move,
+                wait_for_focus=force_move,
             )
         except Exception:
             self.store.finish_action(action_id, "FAILED")
