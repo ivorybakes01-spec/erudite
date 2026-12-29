@@ -109,11 +109,12 @@ Then start with:
 ```
 
 The controller accepts only the small allowlist `W A S D SPACE SHIFT E 1-9`.
-Each key hold is limited to one second, only one action can run at once, and
-all held keys are released in a `finally` path. Press **F8** for an independent
-emergency stop. **Ctrl+C** in the terminal also shuts the bridge down and
-releases held keys. An emergency stop is latched for that process; restart
-Eru to re-arm it.
+Normal planner and navigation actions remain duration-bounded. Force movement
+has no duration cap, but accepts only a finite positive duration; only one
+action can run at once, and all held keys are released in a `finally` path.
+Press **F8** for an independent emergency stop. **Ctrl+C** in the terminal
+also interrupts execution and releases held keys. An emergency stop is latched
+for that process; restart Eru to re-arm it.
 
 The `MinecraftPlanExecutor` accepts an existing Eru `PlanResult` plus explicit
 action-name-to-key bindings. It executes **only the first plan step**. The
@@ -149,7 +150,7 @@ console exposes:
 - `execute` — separately approve and execute only the first step.
 - `assess` — compare the expected effects with the next telemetry sample.
 - `step X Y Z [seconds]` — propose one route hop, translate it through the current camera yaw, and execute only after a separate `YES` confirmation.
-- `force DIRECTION [seconds]` — send one short, explicitly approved movement input (`forward`, `backward`, `left`, `right`, or `jump`) without route or terrain verification. It is labelled `UNVERIFIED_MOVEMENT`, capped at 0.25 seconds, and requires a fresh telemetry sample before another force move.
+- `force DIRECTION [seconds] [--delay seconds]` — send an explicitly approved movement input (`forward`, `backward`, `left`, `right`, or `jump`) without route or terrain verification. It is labelled `UNVERIFIED_MOVEMENT`, has no duration cap, supports an optional cancellable start delay, and requires a fresh telemetry sample before another force move.
 - `quit` — stop the bridge and release held keys.
 
 The console is read-only by default. Keyboard execution requires starting with
@@ -229,21 +230,33 @@ terrain changes between sampling and input.
 
 ## Explicit force movement override
 
-The `force DIRECTION [seconds]` console command is separate from route-based
-navigation. It sends one camera-relative key (`W`, `S`, `A`, `D`, or
-`SPACE`) without requiring a verified route, sampled clearance, or a known
-destination. The command requires `--enable-actions`, an explicit `YES`
-confirmation, a fresh observation, and a duration greater than zero and no
-more than 0.25 seconds. Only one force input may be sent per telemetry sample.
-The next sample is recorded for inspection, but the adapter does not claim that
-movement occurred: assessment reports
-`NEW_OBSERVATION_RECEIVED_NO_MOVEMENT_GUARANTEE`. The normal keyboard focus
-check, allowlist, held-key release, F8 stop, and Ctrl+C stop remain in force.
+The `force DIRECTION [seconds] [--delay seconds]` console command is separate
+from route-based navigation. It sends one camera-relative key (`W`, `S`,
+`A`, `D`, or `SPACE`) without requiring a verified route, sampled
+clearance, or a known destination. The command requires `--enable-actions`,
+an explicit `YES` confirmation, and a fresh observation. Its hold duration
+may be any finite positive number; an optional `--delay seconds` waits before
+pressing the key. The delay is cancellable and checks Minecraft window focus.
+Only one force input may be sent per telemetry sample. The next sample is
+recorded for inspection, but the adapter does not claim that movement occurred:
+assessment reports `NEW_OBSERVATION_RECEIVED_NO_MOVEMENT_GUARANTEE`. The
+normal keyboard focus check, allowlist, held-key release, F8 stop, and Ctrl+C
+stop remain in force.
 
 Force movement deliberately bypasses route, block, hazard, and clearance
-checks. Use it only in a controlled local test area; it can move into a void,
-wall, fluid, hostile area, or other unsafe location. It is not a substitute for
-correct block sampling or observation-grounded navigation.
+checks. A long hold can continue moving until its timer expires or F8/Ctrl+C
+interrupts it; do not rely on telemetry to stop the key automatically. Use it
+only in a controlled local test area; it can move into a void, wall, fluid,
+hostile area, or other unsafe location. It is not a substitute for correct
+block sampling or observation-grounded navigation.
+
+Examples:
+
+```text
+force forward 5
+force left 2 --delay 1.5
+force jump 0.5
+```
 
 The adapter maps Fabric's `food` and `xpLevel` player fields to Eru's
 hunger and experience predicates (while accepting the older snake_case aliases
