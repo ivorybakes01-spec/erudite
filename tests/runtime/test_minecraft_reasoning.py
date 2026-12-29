@@ -346,8 +346,8 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
             def __init__(self):
                 self.keyboard = SimpleNamespace(enabled=True)
                 self.calls = []
-            def execute_action(self, action_id, keys, hold_seconds, *, reason, expected_effects):
-                self.calls.append((action_id, keys, hold_seconds, reason, expected_effects))
+            def execute_action(self, action_id, keys, hold_seconds, *, reason, expected_effects, delay_seconds=0.0, force_move=False):
+                self.calls.append((action_id, keys, hold_seconds, reason, expected_effects, delay_seconds, force_move))
                 return "COMPLETED_INPUT"
 
         runtime = FakeRuntime()
@@ -402,17 +402,38 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "force move is disabled"):
             disabled.execute_force_move(proposal, reason="Test approval")
 
-    def test_force_move_rejects_proposal_after_new_observation(self):
+    def test_force_move_remains_valid_when_live_telemetry_advances_during_confirmation(self):
+        class FakeRuntime:
+            keyboard = type("Keyboard", (), {"enabled": True})()
+            def __init__(self):
+                self.calls = []
+            def execute_action(self, action_id, keys, hold_seconds, **kwargs):
+                self.calls.append((keys, hold_seconds, kwargs))
+                return "COMPLETED_INPUT"
+
+        runtime = FakeRuntime()
+        session = MinecraftReasoningSession(runtime=runtime)
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        proposal = session.propose_force_move("right", hold_seconds=3.0)
+        # The poller continues observing while the CLI waits for YES.
+        session.observe(MinecraftRawSnapshot.parse(payload(time=2000, position=(4.2, 64.0, 0.2))))
+        result = session.execute_force_move(proposal, reason="User approved force move")
+        self.assertEqual(result.status, "COMPLETED_INPUT")
+        self.assertEqual(runtime.calls[0][0], ("d",))
+        self.assertEqual(runtime.calls[0][1], 3.0)
+        self.assertTrue(runtime.calls[0][2]["force_move"])
+
+    def test_force_move_rejects_when_telemetry_has_actually_stopped(self):
         class FakeRuntime:
             keyboard = type("Keyboard", (), {"enabled": True})()
             def execute_action(self, *args, **kwargs):
-                raise AssertionError("stale proposal must be rejected before input")
+                raise AssertionError("stale telemetry must be rejected before input")
 
         session = MinecraftReasoningSession(runtime=FakeRuntime())
         session.observe(MinecraftRawSnapshot.parse(payload()))
         proposal = session.propose_force_move("right")
-        session.observe(MinecraftRawSnapshot.parse(payload(time=2000)))
-        with self.assertRaisesRegex(ValueError, "stale observation"):
+        session._latest_received_monotonic -= 3.0
+        with self.assertRaisesRegex(ValueError, "telemetry is stale"):
             session.execute_force_move(proposal, reason="Test approval")
 
     def test_goal_planner_uses_current_observation_and_explains_plan(self) -> None:
