@@ -344,9 +344,12 @@ record for every stage:
    bounded `ReasoningController`. Its existing operation selector chooses
    applicable evidence comparisons, registered-rule inference, candidate-rule
    discovery, abduction, retrieval, and explicitly requested planning.
-2. **Possibility exploration:** an optional, already-produced scenario run is
-   adapted into qualitative possibility records. The cycle does not create
-   scenario branches from natural-language prose or assign probabilities.
+2. **Possibility exploration:** the caller may supply either an existing
+   scenario run or an explicit initial state and declared action/outcome models.
+   In the latter case the cycle invokes the bounded `ScenarioReasoner` (including
+   an optional counterfactual change set) and adapts its leaves into qualitative
+   possibility records. The cycle does not create branches from natural-language
+   prose or assign probabilities.
 3. **Planning:** planning runs only when the supplied `ReasoningTask` explicitly
    enables it. Plans remain hypothetical and are never executed.
 4. **Ethical deliberation:** an optional `DeliberationCase` and principle registry
