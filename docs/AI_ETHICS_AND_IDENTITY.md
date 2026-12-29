@@ -210,3 +210,48 @@ case = DeliberationCase(
 report = DeliberationEngine().evaluate(case, principles)
 print(report.conclusion)
 ~~~
+
+
+## Universal pre-output deliberation
+
+The conversation runtime now runs a shared pre-output review after its
+message-specific handler has produced a draft and before the turn is returned.
+The review records three separate stages:
+
+1. **Content:** the original question, upstream result status, supplied
+   reasoning basis, and unresolved conditions. It does not independently
+   validate or replace the upstream answer.
+2. **Communication:** the configured interaction-style identifier, a plain
+   direct format choice, presentation checks, and uncertainty-related concerns.
+   Style configuration cannot change the content assessment or evidence status.
+3. **Context:** explicit incoming/outgoing message acts and safeguards for
+   testimony, unknown answers, unsupported inputs, and clarification. Optional
+   context considerations and ethical findings can be supplied by upstream
+   components.
+
+The report is attached to `ConversationTurn.pre_output_deliberation` and its
+explanation is appended to the turn's reasoning trace. The original draft is
+preserved. The current integration is a deterministic review coordinator, not
+a natural-language scenario generator or a complete moral evaluator. In
+particular, it does not infer affected parties, consequences, probabilities,
+or principle applicability from arbitrary prose. If no ethical findings are
+supplied, the trace says so and the result is marked
+`READY_WITH_CAVEATS`; supplying findings does not prove that an ethical
+assessment is exhaustive.
+
+Programmatic callers can configure the presentation review without changing
+reasoning:
+
+~~~python
+from eru.runtime.conversation_loop import ConversationLoop
+
+loop = ConversationLoop(interface, style_id="dry_analytical")
+turn = loop.handle("QUESTION: (DOG CAN BREATHE)")
+print(turn.pre_output_deliberation.explain())
+~~~
+
+This stage is applied to every message handled by `ConversationLoop`, including
+greetings, acknowledgments, assertions, questions, and unsupported acts. Other
+entry points that emit output outside `ConversationLoop` still need to be
+connected explicitly; this implementation does not claim to intercept every
+print statement or every future interface automatically.
