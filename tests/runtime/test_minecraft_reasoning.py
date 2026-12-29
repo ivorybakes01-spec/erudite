@@ -209,8 +209,8 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
                 from types import SimpleNamespace
                 self.keyboard = SimpleNamespace(enabled=True)
                 self.calls = []
-            def execute_action(self, action_id, keys, hold_seconds, *, reason, expected_effects):
-                self.calls.append((action_id, keys, hold_seconds, reason, expected_effects))
+            def execute_action(self, action_id, keys, hold_seconds, *, reason, expected_effects, delay_seconds=0.0, force_move=False):
+                self.calls.append((action_id, keys, hold_seconds, reason, expected_effects, delay_seconds, force_move))
                 return "COMPLETED_INPUT"
 
         profile = MinecraftNavigationProfile(
@@ -353,16 +353,22 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         runtime = FakeRuntime()
         session = MinecraftReasoningSession(runtime=runtime)
         session.observe(MinecraftRawSnapshot.parse(payload()))
-        proposal = session.propose_force_move("forward", hold_seconds=0.2)
+        proposal = session.propose_force_move(
+            "forward", hold_seconds=12.5, delay_seconds=2.25
+        )
         self.assertEqual(proposal.keys, ("w",))
-        self.assertEqual(proposal.hold_seconds, 0.2)
+        self.assertEqual(proposal.hold_seconds, 12.5)
+        self.assertEqual(proposal.delay_seconds, 2.25)
         result = session.execute_force_move(
             proposal, reason="Explicit test approval"
         )
         self.assertEqual(result.action_name, "FORCE_MOVE")
         self.assertEqual(result.status, "COMPLETED_INPUT")
         self.assertEqual(runtime.calls[0][1], ("w",))
+        self.assertEqual(runtime.calls[0][2], 12.5)
         self.assertEqual(runtime.calls[0][4], ())
+        self.assertEqual(runtime.calls[0][5], 2.25)
+        self.assertTrue(runtime.calls[0][6])
         self.assertIn("UNVERIFIED_MOVEMENT", runtime.calls[0][3])
         with self.assertRaisesRegex(RuntimeError, "fresh Minecraft telemetry"):
             session.propose_force_move("left")
@@ -373,13 +379,43 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
             assessment.status, "NEW_OBSERVATION_RECEIVED_NO_MOVEMENT_GUARANTEE"
         )
 
-    def test_force_move_rejects_unsafe_directions_durations_and_disabled_keyboard(self):
+    def test_force_move_rejects_unsafe_directions_and_invalid_timing(self):
         session = MinecraftReasoningSession()
         session.observe(MinecraftRawSnapshot.parse(payload()))
         with self.assertRaisesRegex(ValueError, "direction must be"):
             session.propose_force_move("diagonal")
-        with self.assertRaisesRegex(ValueError, "at most 0.25"):
-            session.propose_force_move("forward", hold_seconds=0.3)
+        with self.assertRaisesRegex(ValueError, "greater than 0"):
+            session.propose_force_move("forward", hold_seconds=0)
+        with self.assertRaisesRegex(ValueError, "delay"):
+            session.propose_force_move("forward", delay_seconds=-1)
+        with self.assertRaisesRegex(ValueError, "finite"):
+            session.propose_force_move("forward", hold_seconds=float("inf"))
+
+        class DisabledRuntime:
+            keyboard = type("Keyboard", (), {"enabled": False})()
+            def execute_action(self, *args, **kwargs):
+                raise AssertionError("disabled keyboard must not receive input")
+
+        disabled = MinecraftReasoningSession(runtime=DisabledRuntime())
+        disabled.observe(MinecraftRawSnapshot.parse(payload()))
+        proposal = disabled.propose_force_move("jump")
+        with self.assertRaisesRegex(RuntimeError, "force move is disabled"):
+            disabled.execute_force_move(proposal, reason="Test approval")
+
+    def test_force_move_rejects_proposal_after_new_observation(self):
+        class FakeRuntime:
+            keyboard = type("Keyboard", (), {"enabled": True})()
+            def execute_action(self, *args, **kwargs):
+                raise AssertionError("stale proposal must be rejected before input")
+
+        session = MinecraftReasoningSession(runtime=FakeRuntime())
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        proposal = session.propose_force_move("right")
+        session.observe(MinecraftRawSnapshot.parse(payload(time=2000)))
+        with self.assertRaisesRegex(ValueError, "stale observation"):
+            session.execute_force_move(proposal, reason="Test approval")
+
+    def test_goal_planner_uses_current_observation_and_explains_plan(self) -> None:
 
         class DisabledRuntime:
             keyboard = type("Keyboard", (), {"enabled": False})()
