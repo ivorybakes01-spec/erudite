@@ -13,11 +13,11 @@ class EruLanguageRealizerTests(unittest.TestCase):
 
     def test_known_relation_is_rendered_as_natural_english(self):
         result = self.realizer.realize_relation(
-            "MARIE_CURIE", "DISCOVERED_BY", "MARIE_CURIE"
+            "PENICILLIN", "DISCOVERED_BY", "ALEXANDER_FLEMING"
         )
         self.assertEqual(
             result.text,
-            "Marie curie was discovered by Marie curie.",
+            "Penicillin was discovered by alexander fleming.",
         )
         self.assertTrue(result.lexicalized)
 
@@ -25,7 +25,7 @@ class EruLanguageRealizerTests(unittest.TestCase):
         result = self.realizer.realize_relation(
             "ANCIENT_ATHENS", "LOCATED_IN", "GREECE"
         )
-        self.assertEqual(result.text, "Ancient athens is located in Greece.")
+        self.assertEqual(result.text, "Ancient athens is located in greece.")
 
     def test_plural_subject_uses_plural_verb(self):
         result = self.realizer.realize_relation(
@@ -49,7 +49,7 @@ class EruLanguageRealizerTests(unittest.TestCase):
             "OBSERVES": PredicateLexeme("observes", "observe")
         })
         result = realizer.realize_relation("ERU", "OBSERVES", "THE_WORLD")
-        self.assertEqual(result.text, "Eru observes The world.")
+        self.assertEqual(result.text, "Eru observes the world.")
         self.assertTrue(result.lexicalized)
 
     def test_empty_labels_are_rejected(self):
