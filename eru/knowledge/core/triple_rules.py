@@ -758,29 +758,45 @@ class TripleRuleEngine:
         """Apply a rule using a round-local predicate index."""
         if max_new is not None and max_new < 1:
             raise ValueError("max_new must be at least 1")
-        bindings_and_premises: list[tuple[Bindings, tuple[PropositionId, ...]]] = [
-            ({}, ())
+        # Evaluate the rarest premise first to reduce intermediate joins.
+        # Preserve the rule's declared premise order in the final proof record.
+        ordered_patterns = sorted(
+            enumerate(rule.premises),
+            key=lambda item: (
+                len(fact_index.get(item[1].predicate, [])),
+                item[0],
+            ),
+        )
+        bindings_and_premises: list[tuple[Bindings, dict[int, PropositionId]]] = [
+            ({}, {})
         ]
-        for pattern in rule.premises:
+        for premise_index, pattern in ordered_patterns:
             candidates = fact_index.get(pattern.predicate, [])
             self._stats["fact_candidates_scanned"] += len(candidates)
-            expanded: list[tuple[Bindings, tuple[PropositionId, ...]]] = []
-            for bindings, premise_ids in bindings_and_premises:
+            expanded: list[tuple[Bindings, dict[int, PropositionId]]] = []
+            for bindings, premise_map in bindings_and_premises:
                 for candidate in candidates:
                     self._stats["pattern_match_attempts"] += 1
-                    if premise_ids:
-                        previous = self.reasoner.core.get_proposition(premise_ids[0])
+                    if premise_map:
+                        previous_id = next(iter(premise_map.values()))
+                        previous = self.reasoner.core.get_proposition(previous_id)
                         if previous is not None and candidate.context != previous.context:
                             continue
                     matched = self._match_pattern(pattern, candidate, bindings)
                     if matched is not None:
-                        expanded.append((matched, (*premise_ids, candidate.id)))
+                        expanded.append((
+                            matched,
+                            {**premise_map, premise_index: candidate.id},
+                        ))
             bindings_and_premises = expanded
             if not bindings_and_premises:
                 return ()
         results: list[InferenceResult] = []
         seen: set[tuple[PropositionId, tuple[PropositionId, ...]]] = set()
-        for bindings, premise_ids in bindings_and_premises:
+        for bindings, premise_map in bindings_and_premises:
+            premise_ids = tuple(
+                premise_map[index] for index in range(len(rule.premises))
+            )
             if max_new is not None and len(results) >= max_new:
                 break
             first_premise = self.reasoner.core.get_proposition(premise_ids[0])
