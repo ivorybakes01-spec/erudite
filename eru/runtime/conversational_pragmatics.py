@@ -56,7 +56,7 @@ class Interpretation:
 
 def _normalize(text: str) -> str:
     text = text.casefold().strip()
-    text = re.sub(r"[^\\w'?!]+", " ", text)
+    text = re.sub(r"[^\w'?!]+", " ", text)
     return " ".join(text.split())
 
 
