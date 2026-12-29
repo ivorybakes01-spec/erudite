@@ -45,6 +45,27 @@ class Expression:
 
 
 @dataclass(frozen=True)
+class UtteranceSegment:
+    text: str
+    start_token: int
+    end_token: int
+    interpretation: Interpretation
+
+
+@dataclass(frozen=True)
+class UtteranceInterpretation:
+    source_text: str
+    segments: tuple[UtteranceSegment, ...]
+
+    @property
+    def fully_resolved(self) -> bool:
+        return bool(self.segments) and all(
+            segment.interpretation.resolution is Resolution.RESOLVED
+            for segment in self.segments
+        )
+
+
+@dataclass(frozen=True)
 class Interpretation:
     source_text: str
     normalized_text: str
@@ -226,6 +247,81 @@ class ConversationalPragmatics:
                   else "Multiple readings remain; context does not justify choosing one.")
         return Interpretation(text, normalized, resolution, tuple(candidates),
                               tuple(entry.expression_id for entry in entries), reason)
+
+    def interpret_utterance(
+        self, text: str, *, context_tags: Iterable[str] = ()
+    ) -> UtteranceInterpretation:
+        """Segment a short utterance using longest reviewed phrase matches.
+
+        Unmatched words are retained as UNKNOWN spans. This is a conservative
+        phrase segmenter, not a general tokenizer or syntactic parser.
+        """
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError("text must be a non-empty string")
+        raw_tokens = text.split()
+        normalized_tokens = [_normalize(token) for token in raw_tokens]
+        max_phrase = max(
+            (len(key.split()) for key in self._index),
+            default=1,
+        )
+        segments: list[UtteranceSegment] = []
+        index = 0
+        while index < len(raw_tokens):
+            if not normalized_tokens[index]:
+                raw = raw_tokens[index]
+                interpretation = Interpretation(
+                    raw, "", Resolution.UNKNOWN, (), (),
+                    "Token contains no recognized lexical content.",
+                )
+                segments.append(UtteranceSegment(raw, index, index + 1, interpretation))
+                index += 1
+                continue
+
+            match_length = 0
+            limit = min(max_phrase, len(raw_tokens) - index)
+            for length in range(limit, 0, -1):
+                candidate_tokens = normalized_tokens[index:index + length]
+                if any(not token for token in candidate_tokens):
+                    continue
+                candidate = " ".join(candidate_tokens)
+                if candidate in self._index:
+                    match_length = length
+                    break
+
+            if match_length:
+                raw = " ".join(raw_tokens[index:index + match_length])
+                interpretation = self.interpret(raw, context_tags=context_tags)
+                segments.append(
+                    UtteranceSegment(raw, index, index + match_length, interpretation)
+                )
+                index += match_length
+                continue
+
+            end = index + 1
+            while end < len(raw_tokens):
+                if not normalized_tokens[end]:
+                    end += 1
+                    continue
+                found = False
+                upper = min(max_phrase, len(raw_tokens) - end)
+                for length in range(1, upper + 1):
+                    candidate_tokens = normalized_tokens[end:end + length]
+                    if all(candidate_tokens) and " ".join(candidate_tokens) in self._index:
+                        found = True
+                        break
+                if found:
+                    break
+                end += 1
+            raw = " ".join(raw_tokens[index:end])
+            normalized = " ".join(token for token in normalized_tokens[index:end] if token)
+            interpretation = Interpretation(
+                raw, normalized, Resolution.UNKNOWN, (), (),
+                "No reviewed phrase match; source span preserved for later interpretation.",
+            )
+            segments.append(UtteranceSegment(raw, index, end, interpretation))
+            index = end
+
+        return UtteranceInterpretation(text, tuple(segments))
 
     def categories(self) -> tuple[str, ...]:
         return tuple(sorted({entry.category for entry in self.expressions}))
