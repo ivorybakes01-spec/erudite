@@ -37,6 +37,7 @@ class ConversationTurn:
     pre_output_deliberation: PreOutputDeliberation | None = None
     reasoning_cycle: ReasoningCycleReport | None = None
     output_plan: OutputPlan | None = None
+    composition_draft: CompositionDraft | None = None
 
 
 class ConversationLoop:
