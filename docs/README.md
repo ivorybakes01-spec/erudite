@@ -29,6 +29,7 @@ quality.
   300+ claim reference set, import API, and evidence-status boundaries.
 - [EPBAP-01 terminal CBit behavioral assessment](EPBAP_01.md): 40 manually authored experiments across eight assessment batteries, with isolated terminal execution.
 - [Rule-Application and Learning Lab](INFERENCE_LEARNING_LAB.md): manual CBit premises, chained deductions, proof traces, missing-premise abstention, exceptions, context isolation, and provisional-rule approval.
+- [EPBAP-02 rule learning and scale assessment](EPBAP_02.md): counterexample challenges, scope separation, evidence accounting, hypothesis supersession/rejection, candidate approval gates, and a 500-rule indexed-engine test.
 - [AI Ethics, Deliberation, Bias, and Identity](AI_ETHICS_AND_IDENTITY.md):
   provisional moral principles, consequence exploration, bias review,
   temporary persona configuration, and the unified reasoning/pre-output cycle.
