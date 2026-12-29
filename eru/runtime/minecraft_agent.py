@@ -460,7 +460,10 @@ class MinecraftKeyboardController:
                 "Minecraft is not the focused window; refusing to send keyboard input."
             )
 
-    def execute(self, action_id: str, keys: tuple[str, ...], hold_seconds: float) -> None:
+    def execute(
+        self, action_id: str, keys: tuple[str, ...], hold_seconds: float, *,
+        delay_seconds: float = 0.0, allow_unbounded_hold: bool = False,
+    ) -> None:
         if not self.enabled:
             raise RuntimeError("action execution is disabled; restart with --enable-actions")
         if self.stopped.is_set():
@@ -478,8 +481,13 @@ class MinecraftKeyboardController:
                 + ", ".join(sorted(SAFE_KEYS))
             )
         duration = _number(hold_seconds, "hold_seconds")
-        if duration <= 0 or duration > MAX_ACTION_SECONDS:
+        delay = _number(delay_seconds, "delay_seconds")
+        if duration <= 0:
+            raise ValueError("hold_seconds must be greater than 0")
+        if not allow_unbounded_hold and duration > MAX_ACTION_SECONDS:
             raise ValueError(f"hold_seconds must be greater than 0 and at most {MAX_ACTION_SECONDS}")
+        if delay < 0:
+            raise ValueError("delay_seconds must be zero or greater")
         assert self._keyboard is not None
         self._assert_minecraft_focused()
         resolved = [self._resolve_key(key) for key in keys]
@@ -488,7 +496,24 @@ class MinecraftKeyboardController:
                 raise RuntimeError("another Minecraft action is already running")
             self._active_action_id = action_id
             self._external_input_during_action = False
-            try:
+        try:
+            delay_started = time.monotonic()
+            next_focus_check = delay_started + 0.1
+            while not self.stopped.is_set() and time.monotonic() - delay_started < delay:
+                now = time.monotonic()
+                if now >= next_focus_check:
+                    try:
+                        self._assert_minecraft_focused()
+                    except RuntimeError:
+                        self.emergency_stop("Minecraft lost focus during force-move delay")
+                        break
+                    next_focus_check = now + 0.1
+                remaining = delay - (now - delay_started)
+                self.stopped.wait(min(max(remaining, 0.0), 0.02))
+            if self.stopped.is_set():
+                return
+            self._assert_minecraft_focused()
+            with self._lock:
                 for key in resolved:
                     if self.stopped.is_set():
                         break
@@ -498,19 +523,10 @@ class MinecraftKeyboardController:
                     if self.stopped.is_set():
                         self._release_all_locked()
                         break
-            except Exception:
-                self._release_all_locked()
-                self._active_action_id = None
-                self._external_input_during_action = False
-                raise
-        try:
-            deadline = time.monotonic() + duration
-            next_focus_check = time.monotonic() + 0.1
-            while not self.stopped.is_set():
+            hold_started = time.monotonic()
+            next_focus_check = hold_started + 0.1
+            while not self.stopped.is_set() and time.monotonic() - hold_started < duration:
                 now = time.monotonic()
-                remaining = deadline - now
-                if remaining <= 0:
-                    break
                 if now >= next_focus_check:
                     try:
                         self._assert_minecraft_focused()
@@ -518,7 +534,8 @@ class MinecraftKeyboardController:
                         self.emergency_stop("Minecraft lost focus")
                         break
                     next_focus_check = now + 0.1
-                self.stopped.wait(min(remaining, 0.02))
+                remaining = duration - (now - hold_started)
+                self.stopped.wait(min(max(remaining, 0.0), 0.02))
         finally:
             with self._lock:
                 self._release_all_locked()
@@ -617,6 +634,8 @@ class MinecraftAgentRuntime:
         *,
         reason: str,
         expected_effects: tuple[str, ...] = (),
+        delay_seconds: float = 0.0,
+        force_move: bool = False,
     ) -> str:
         if not isinstance(action_id, str) or not action_id.strip():
             raise ValueError("action_id must be non-empty text")
@@ -628,19 +647,30 @@ class MinecraftAgentRuntime:
         ):
             raise ValueError("actions need 1-3 unique keys from the safe allowlist")
         duration = _number(hold_seconds, "hold_seconds")
-        if duration <= 0 or duration > MAX_ACTION_SECONDS:
-            raise ValueError(f"hold_seconds must be greater than 0 and at most {MAX_ACTION_SECONDS}")
+        delay = _number(delay_seconds, "delay_seconds")
+        if duration <= 0 or (not force_move and duration > MAX_ACTION_SECONDS):
+            raise ValueError("hold_seconds must be greater than 0" + ("" if force_move else f" and at most {MAX_ACTION_SECONDS}"))
+        if delay < 0:
+            raise ValueError("delay_seconds must be zero or greater")
         if not isinstance(reason, str) or not reason.strip():
             raise ValueError("every Minecraft action needs an explicit reason")
         if not isinstance(expected_effects, tuple) or any(
             not isinstance(item, str) or not item.strip() for item in expected_effects
         ):
             raise ValueError("expected_effects must be a tuple of non-empty strings")
+        logged_reason = reason.strip()
+        if delay:
+            logged_reason += f" | start delay={delay:g}s"
+        if force_move:
+            logged_reason += " | unbounded force-move duration enabled"
         self.store.start_action(
-            action_id, keys, duration, reason.strip(), expected_effects
+            action_id, keys, duration, logged_reason, expected_effects
         )
         try:
-            self.keyboard.execute(action_id, keys, duration)
+            self.keyboard.execute(
+                action_id, keys, duration, delay_seconds=delay,
+                allow_unbounded_hold=force_move,
+            )
         except Exception:
             self.store.finish_action(action_id, "FAILED")
             raise
