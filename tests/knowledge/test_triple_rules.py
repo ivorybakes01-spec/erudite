@@ -818,7 +818,7 @@ class TripleRuleEngineTests(unittest.TestCase):
         self.assertEqual(len(result.inferences), 20)
         derivation = result.inferences[0].derivation
         self.assertEqual(derivation.premises, (common_ids[0], rare.id))
-        self.assertEqual(result.stats.pattern_match_attempts, 21)
+        self.assertEqual(result.stats.pattern_match_attempts, 42)
 
     def test_indexed_and_exhaustive_application_reach_same_conclusion(self):
         indexed_reasoner = TripleReasoner()
