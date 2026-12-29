@@ -62,6 +62,26 @@ class OutputIntelligenceTests(unittest.TestCase):
         self.assertEqual(plan.intent, OutputIntent.CREATIVE_WRITING)
         self.assertEqual(plan.format, OutputFormat.SONG)
 
+    def test_generic_write_request_is_not_misclassified_as_a_question(self):
+        plan = self.planner.plan(OutputRequest("Write something for me.", "REQUEST"))
+        self.assertEqual(plan.intent, OutputIntent.PRACTICAL_WRITING)
+        self.assertTrue(plan.composition_required)
+
+    def test_output_plan_cannot_enable_knowledge_mutation(self):
+        from eru.runtime.output_intelligence import OutputPlan
+        with self.assertRaises(ValueError):
+            OutputPlan(
+                OutputIntent.CREATIVE_WRITING,
+                ContentMode.CREATIVE,
+                OutputScope.STANDARD,
+                OutputFormat.STORY,
+                ("explicit creative request",),
+                ("keep invention separate",),
+                True,
+                True,
+                factual_knowledge_mutation_allowed=True,
+            )
+
     def test_poem_request_selects_poem_format(self):
         plan = self.planner.plan(OutputRequest("Write a poem about autumn.", "REQUEST"))
         self.assertEqual(plan.format, OutputFormat.POEM)
