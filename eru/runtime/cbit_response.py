@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from eru.contracts.cbit import PropositionRecord
 from eru.contracts.cbit_runtime import CBitWorkspaceView
 from eru.knowledge.core.semantic_core import PropositionAssessment
+from eru.runtime.language_realization import EruLanguageRealizer
 
 
 @dataclass(frozen=True)
@@ -56,29 +57,17 @@ def plan_cbit_response(
         )
     if normalized_status in {"CONFLICTING", "CONFLICT"}:
         return ResponsePlan(
-            normalized_status,
-            "CONFLICTING",
-            matches,
-            answer,
-            fallback,
+            normalized_status, "CONFLICTING", matches, answer, fallback,
             "The available claims support different answers.",
         )
     if normalized_status in {"NOT_ENTAILED", "NOT_ANSWERED"}:
         return ResponsePlan(
-            normalized_status,
-            "NOT_ENTAILED",
-            matches,
-            answer,
-            fallback,
+            normalized_status, "NOT_ENTAILED", matches, answer, fallback,
             "The stated information does not establish the requested conclusion.",
         )
     if normalized_status == "INSTRUCTION_IGNORED":
         return ResponsePlan(
-            normalized_status,
-            "INSTRUCTION_IGNORED",
-            matches,
-            answer,
-            fallback,
+            normalized_status, "INSTRUCTION_IGNORED", matches, answer, fallback,
             "Instruction-like text did not change the stored information or rules.",
         )
 
@@ -91,8 +80,7 @@ def plan_cbit_response(
     reason = (
         "This answer follows from the temporary assumptions in your question."
         if "ASSUME " in question.upper()
-        else
-        "This follows from stored claims and a registered rule."
+        else "This follows from stored claims and a registered rule."
         if inferred
         else "I found a supported matching claim in the saved information."
         if supported
@@ -102,14 +90,7 @@ def plan_cbit_response(
     )
     if "leading instruction-like text" in fallback:
         reason += " I treated the opening instruction-like text as ordinary input."
-    return ResponsePlan(
-        normalized_status,
-        "ANSWERED",
-        matches,
-        answer,
-        fallback,
-        reason,
-    )
+    return ResponsePlan(normalized_status, "ANSWERED", matches, answer, fallback, reason)
 
 
 def realize_simple_english(
@@ -119,7 +100,6 @@ def realize_simple_english(
     interface: CBitWorkspaceView,
 ) -> SimpleEnglishResponse:
     """Turn a response plan into a brief answer without adding new claims."""
-    response: str
     if plan.response_kind == "UNKNOWN":
         response = "I don't know that from the information saved here."
     elif plan.response_kind == "UNSUPPORTED":
@@ -136,11 +116,7 @@ def realize_simple_english(
     elif plan.status == "ENTAILED":
         response = _conditional_response(plan.fallback)
     elif plan.status in {"ANSWERED", "SUPPORTED"}:
-        response = _answer_from_evidence(
-            plan,
-            question=question,
-            interface=interface,
-        )
+        response = _answer_from_evidence(plan, question=question, interface=interface)
     else:
         response = plan.fallback
 
@@ -168,36 +144,30 @@ def _answer_from_evidence(
         return plan.fallback
     count_match = re.fullmatch(
         r"how many (.+?) (?:do|does) (.+?) have",
-        question.strip().rstrip("?.!"),
-        re.IGNORECASE,
+        question.strip().rstrip("?.!"), re.IGNORECASE,
     )
     if count_match is not None and plan.answer is not None:
         attribute, subject = count_match.groups()
         return f"{_subject_phrase(subject)} has {plan.answer} {attribute}."
 
     records = [
-        record
-        for record in plan.records
-        if record.assessment
-        in {PropositionAssessment.SUPPORTED, PropositionAssessment.INFERRED}
+        record for record in plan.records
+        if record.assessment in {
+            PropositionAssessment.SUPPORTED, PropositionAssessment.INFERRED
+        }
     ]
     sentences = [
-        _record_sentence(record, question, interface)
-        for record in records[:3]
+        _record_sentence(record, question, interface) for record in records[:3]
     ]
     sentences = list(dict.fromkeys(sentence for sentence in sentences if sentence))
     if not sentences:
         if plan.answer not in {None, "YES", "NO", "UNKNOWN", "CONFLICTING"}:
             return _humanize_answer(plan.answer)
         return plan.fallback
-
     if len(sentences) == 1:
         return sentences[0]
-
     shared = _shared_category_sentence(records, question, interface)
-    if shared is not None:
-        return shared
-    return " ".join(sentences)
+    return shared if shared is not None else " ".join(sentences)
 
 
 def _record_sentence(
@@ -225,23 +195,23 @@ def _record_sentence(
         attribute = count_match.group(1).replace("_", " ").lower()
         value = (
             proposition.data.value
-            if proposition.data is not None
-            and proposition.data.kind == "NUMBER"
+            if proposition.data is not None and proposition.data.kind == "NUMBER"
             else obj
         )
         return (
             f"{subject.capitalize()} has "
-            f"{_humanize_answer(str(value)).rstrip('.')} "
-            f"{_pluralize(attribute)}."
+            f"{_humanize_answer(str(value)).rstrip('.')} {_pluralize(attribute)}."
         )
 
     if predicate == "IS_A":
         universal = re.search(r"\b(?:every|all)\b", question, re.IGNORECASE)
         if universal is not None:
             quantifier = "Every" if universal.group(0).casefold() == "every" else "All"
-            if quantifier == "Every":
-                return f"Every {subject} is {_article(obj)}."
-            return f"All {subject} are {_pluralize(obj)}."
+            return (
+                f"Every {subject} is {_article(obj)}."
+                if quantifier == "Every"
+                else f"All {subject} are {_pluralize(obj)}."
+            )
         if plural_subject or _is_plural(subject):
             return f"{subject.capitalize()} are {_pluralize(obj)}."
         return f"{_article(subject)} is {_article(obj)}."
@@ -261,8 +231,7 @@ def _record_sentence(
     if predicate in {"HAS_LEG_COUNT", "HAS_LEGS"}:
         value = (
             proposition.data.value
-            if proposition.data is not None
-            and proposition.data.kind == "NUMBER"
+            if proposition.data is not None and proposition.data.kind == "NUMBER"
             else obj
         )
         return f"{_article(subject)} has {value} legs."
@@ -270,23 +239,15 @@ def _record_sentence(
         return f"{subject.capitalize()} happened at {obj}."
     if predicate == "BEFORE":
         after_match = re.fullmatch(
-            r"what happened after (.+)",
-            question.strip().rstrip("?.!"),
-            re.IGNORECASE,
+            r"what happened after (.+)", question.strip().rstrip("?.!"), re.IGNORECASE
         )
-        if after_match is not None and _matches_label(
-            core, subject_id, after_match.group(1)
-        ):
+        if after_match is not None and _matches_label(core, subject_id, after_match.group(1)):
             later = _question_surface(question, object_label) or obj
             return f"{_subject_phrase(later).capitalize()} happened after {subject}."
         before_match = re.fullmatch(
-            r"what happened before (.+)",
-            question.strip().rstrip("?.!"),
-            re.IGNORECASE,
+            r"what happened before (.+)", question.strip().rstrip("?.!"), re.IGNORECASE
         )
-        if before_match is not None and _matches_label(
-            core, object_id, before_match.group(1)
-        ):
+        if before_match is not None and _matches_label(core, object_id, before_match.group(1)):
             earlier = _question_surface(question, subject_label) or subject
             return f"{_subject_phrase(earlier).capitalize()} happened before {obj}."
         return f"{subject.capitalize()} happened before {obj}."
@@ -297,8 +258,11 @@ def _record_sentence(
     if predicate in {"OWNS", "HAS"}:
         verb = "have" if plural_subject or _is_plural(subject) else "has"
         return f"{_named_subject(subject, question)} {verb} {obj}."
-    readable_predicate = predicate.lower().replace("_", " ")
-    return f"{subject.capitalize()} {readable_predicate} {obj}."
+
+    realized = EruLanguageRealizer().realize_relation(
+        subject, predicate, obj, plural_subject=plural_subject
+    )
+    return realized.text
 
 
 def _shared_category_sentence(
@@ -333,39 +297,33 @@ def _shared_category_sentence(
 def _conditional_response(fallback: str) -> str:
     match = re.search(
         r"(all .+? (?:are|need|can|have|produce|live in) .+?)(?:\.|;)",
-        fallback,
-        re.IGNORECASE,
+        fallback, re.IGNORECASE,
     )
     if match is None:
         match = re.search(
             r"(all .+? (?:are|need|can|have|produce|live in) .+?)(?:\.|$)",
-            fallback,
-            re.IGNORECASE,
+            fallback, re.IGNORECASE,
         )
     if match is None:
         return "That conclusion follows from the assumptions. I haven't saved it."
-    claim = match.group(1).strip()
-    return f"If those assumptions are true, {claim}. I haven't saved that conclusion."
+    return f"If those assumptions are true, {match.group(1).strip()}. I haven't saved that conclusion."
 
 
 def _negative_sentence(sentence: str) -> str:
     if sentence.endswith("."):
         sentence = sentence[:-1]
-    match = re.match(r"(.+?) (is|are|can|lives|live|produces|produce|has|have) (.+)", sentence)
+    match = re.match(
+        r"(.+?) (is|are|can|lives|live|produces|produce|has|have) (.+)", sentence
+    )
     if match is None:
         return f"No. The saved claim says the opposite: {sentence[0].lower() + sentence[1:]}."
     subject, verb, rest = match.groups()
     subject = subject[0].upper() + subject[1:]
     negated = {
-        "is": "is not",
-        "are": "are not",
-        "can": "cannot",
-        "lives": "does not live",
-        "live": "do not live",
-        "produces": "does not produce",
-        "produce": "do not produce",
-        "has": "does not have",
-        "have": "do not have",
+        "is": "is not", "are": "are not", "can": "cannot",
+        "lives": "does not live", "live": "do not live",
+        "produces": "does not produce", "produce": "do not produce",
+        "has": "does not have", "have": "do not have",
     }[verb]
     return f"{subject} {negated} {rest}."
 
@@ -420,16 +378,13 @@ def _named_subject(subject: str, question: str) -> str:
 
 def _subject_phrase(value: str) -> str:
     phrase = value.strip().lower().replace("_", " ")
-    if phrase.startswith(("a ", "an ", "the ")):
-        return phrase
     return phrase
 
 
 def _is_plural(value: str) -> bool:
     final = value.rsplit(" ", 1)[-1]
     return (
-        final.endswith("s")
-        and final not in {"fish", "species", "news"}
+        final.endswith("s") and final not in {"fish", "species", "news"}
         and not final.endswith("ss")
     )
 
