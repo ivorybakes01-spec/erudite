@@ -181,10 +181,13 @@ class PreOutputDeliberator:
             )
         communication = CommunicationDeliberation(
             style_id=style_id.strip(),
-            format_choice="plain_direct_response",
-            tone_choice="clear, direct, and proportionate to the question",
+            format_choice=(output_plan.format.value if output_plan else "PROSE"),
+            tone_choice="clear, direct, and proportionate to the requested intent and scope",
             checks=tuple(communication_checks),
             concerns=tuple(communication_concerns),
+            output_intent=(output_plan.intent.value if output_plan else "UNCLASSIFIED"),
+            output_scope=(output_plan.scope.value if output_plan else "STANDARD"),
+            output_format=(output_plan.format.value if output_plan else "PROSE"),
         )
 
         safeguards: list[str] = []
