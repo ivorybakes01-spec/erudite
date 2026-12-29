@@ -4,6 +4,37 @@ This document describes an implemented first foundation, not a finished moral
 philosophy. The project owner must review and approve every foundational moral
 principle. No starter principle is approved by default.
 
+## Problems in conventional AI systems
+
+These are recurring design risks, especially in large language-model products;
+they are not claims that every AI system has every failure mode.
+
+- **Plausibility mistaken for truth:** fluent generated text can be unsupported.
+  Eru's intended response is to keep evidence, hypotheses, derivations, and
+  established claims distinguishable.
+- **Inherited and selection bias:** training corpora, source selection,
+  measurement, and category definitions can skew outputs. Eru's bias audit
+  records provenance concentration, coverage gaps, assumptions, and whether
+  competing perspectives were examined; it cannot certify neutrality.
+- **Blind obedience versus blanket refusal:** following every instruction can
+  enable harm, while refusing without contextual reasoning can block legitimate
+  requests. Eru's ethical deliberation is intended to expose principles,
+  consequences, conflicts, and missing information before a response.
+- **Premature decisions:** a single predicted outcome can hide alternatives.
+  Eru can use bounded scenario branches and compare qualitative possibilities;
+  scenario likelihoods must come from an explicit basis, not be invented.
+- **Persona and engagement manipulation:** a system can blur roleplay, identity,
+  and factual claims or use simulated attachment to influence a user. Eru keeps
+  role simulation separate from stable AI identity and treats persona as
+  configurable presentation.
+- **Accountability and deployment governance:** responsibility for real-world
+  deployment, monitoring, and remediation is important but intentionally
+  deferred in this implementation.
+
+These mechanisms reduce specific risks only when their inputs and application
+boundaries are sound. A data structure or audit report does not by itself make
+a system ethical, unbiased, or correct.
+
 ## Design boundaries
 
 Eru separates four concerns:
