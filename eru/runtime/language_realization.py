@@ -90,8 +90,8 @@ class EruLanguageRealizer:
         if not all(isinstance(value, str) and value.strip()
                    for value in (subject, predicate, object_)):
             raise ValueError("subject, predicate, and object must be non-empty strings")
-        subject_text = self._surface(subject)
-        object_text = self._surface(object_)
+        subject_text = self._surface(subject, capitalize=True)
+        object_text = self._surface(object_, capitalize=False)
         normalized = predicate.strip().upper()
         lexeme = self.lexicon.get(normalized)
         if lexeme is None:
@@ -109,11 +109,11 @@ class EruLanguageRealizer:
         )
 
     @staticmethod
-    def _surface(value: str) -> str:
+    def _surface(value: str, *, capitalize: bool) -> str:
         cleaned = " ".join(value.strip().replace("_", " ").split())
-        if cleaned.startswith(("a ", "an ", "the ")):
-            return cleaned
-        return cleaned[0].upper() + cleaned[1:]
+        if capitalize:
+            return cleaned[0].upper() + cleaned[1:]
+        return cleaned.lower()
 
 
 __all__ = [
