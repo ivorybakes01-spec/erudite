@@ -14,8 +14,7 @@ recognition of someone's arrival, not a report about a cat.
 ## Initial inventory
 
 The first inventory contains 65 expression records across six categories and
-more than 120 surface variants (the executable summary reports the exact
-variant count):
+275 manually curated surface variants:
 
 - greetings and openings;
 - slang and abbreviations;
