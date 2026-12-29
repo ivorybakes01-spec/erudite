@@ -462,6 +462,38 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
         finally:
             runtime.close()
 
+    def test_force_move_delay_is_cancellable_before_any_key_is_pressed(self) -> None:
+        module, fake_controller = self._fake_pynput()
+        previous = sys.modules.get("pynput")
+        sys.modules["pynput"] = module
+        try:
+            controller = MinecraftKeyboardController(enabled=True)
+            controller._assert_minecraft_focused = lambda: None
+            worker = threading.Thread(
+                target=controller.execute,
+                kwargs={
+                    "action_id": "delayed-force",
+                    "keys": ("w",),
+                    "hold_seconds": 30.0,
+                    "delay_seconds": 5.0,
+                    "allow_unbounded_hold": True,
+                },
+            )
+            worker.start()
+            time.sleep(0.05)
+            self.assertFalse(fake_controller.first_press.is_set())
+            controller.emergency_stop("cancel delayed force")
+            worker.join(timeout=2)
+            self.assertFalse(worker.is_alive())
+            self.assertFalse(fake_controller.first_press.is_set())
+            self.assertEqual(fake_controller.pressed, set())
+            controller.close()
+        finally:
+            if previous is None:
+                sys.modules.pop("pynput", None)
+            else:
+                sys.modules["pynput"] = previous
+
     def test_runtime_records_action_input_without_claiming_world_success(self) -> None:
         module, _ = self._fake_pynput()
         previous = sys.modules.get("pynput")
