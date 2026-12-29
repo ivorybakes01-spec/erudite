@@ -94,6 +94,18 @@ class EthicalDecisionIntegrationTests(unittest.TestCase):
         self.assertFalse(result.knowledge_mutated)
         self.assertIsNone(result.deliberation.selected_option_id)
 
+    def test_developer_interface_exposes_the_integrated_gate(self):
+        from eru.dev.interface import DeveloperInterface
+        interface = DeveloperInterface()
+        before = interface.workspace.reasoner.core.propositions()
+        result = interface.decide_ethically(
+            make_case(), registry_with("avoid_unjustified_harm"),
+            make_actions(), context=DecisionContext.GAME,
+            ethical_assessment_complete=True,
+        )
+        self.assertEqual(result.status, EthicalDecisionStatus.DECIDED)
+        self.assertEqual(interface.workspace.reasoner.core.propositions(), before)
+
     def test_real_world_decision_requires_user_approved_principles(self):
         result = self.coordinator.decide(
             make_case(), registry_with(), make_actions(),
