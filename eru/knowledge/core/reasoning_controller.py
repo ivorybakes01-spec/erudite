@@ -89,10 +89,25 @@ class OperationCandidateScore:
 
 
 @dataclass(frozen=True)
+class OperationApplicabilityDiagnostic:
+    operation: str
+    status: str
+    reason: str
+    checked_conditions: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.status not in {"APPLICABLE", "NOT_APPLICABLE", "UNREPORTED"}:
+            raise ValueError("invalid operation applicability status")
+        if not self.operation.strip() or not self.reason.strip():
+            raise ValueError("applicability diagnostics need an operation and reason")
+
+
+@dataclass(frozen=True)
 class OperationSelectionRecord:
     candidates: tuple[OperationCandidateScore, ...]
     selected_operation: str | None
     rationale: str
+    applicability_diagnostics: tuple[OperationApplicabilityDiagnostic, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -799,6 +814,146 @@ class QueryPatternLookupOperation:
         )
 
 
+def _operation_applicability_diagnostic(
+    operation: ReasoningOperation,
+    state: ReasoningState,
+    proposal: OperationProposal | None,
+) -> OperationApplicabilityDiagnostic:
+    """Explain a built-in operation's proposal decision without guessing."""
+    name = operation.name
+    if proposal is not None:
+        return OperationApplicabilityDiagnostic(
+            name,
+            "APPLICABLE",
+            "The operation declared itself applicable and supplied a proposal.",
+            (proposal.rationale,),
+        )
+
+    completed = name in state.completed_operations
+    if completed:
+        return OperationApplicabilityDiagnostic(
+            name,
+            "NOT_APPLICABLE",
+            "The operation already ran during this reasoning task.",
+            ("operation name is present in completed_operations",),
+        )
+
+    if isinstance(operation, EvidenceContrastOperation):
+        if len(state.task.focus_referents) < 2:
+            return OperationApplicabilityDiagnostic(
+                name, "NOT_APPLICABLE",
+                "Evidence comparison requires at least two focused referents.",
+                (f"focused referent count is {len(state.task.focus_referents)}",),
+            )
+        relevant = _focused_propositions(state)
+        return OperationApplicabilityDiagnostic(
+            name, "NOT_APPLICABLE",
+            "Fewer than two relevant propositions were available for comparison.",
+            (f"relevant proposition count is {len(relevant)}",),
+        )
+
+    if isinstance(operation, RegisteredRuleInferenceOperation):
+        if not state.unresolved_goal_ids:
+            reason = "There are no unresolved goals for rule inference to address."
+            checks = ("unresolved goal count is zero",)
+        elif not state.interface.rules():
+            reason = "No registered rules are available."
+            checks = ("registered rule count is zero",)
+        else:
+            eligible = _rules_scoped_to(state.interface.rules(), state.task.context)
+            reason = "No registered rule is explicitly scoped to the task context."
+            checks = (
+                f"registered rule count is {len(state.interface.rules())}",
+                f"context-scoped rule count is {len(eligible)}",
+                f"task context is {state.task.context!r}",
+            )
+        return OperationApplicabilityDiagnostic(name, "NOT_APPLICABLE", reason, checks)
+
+    if isinstance(operation, RuleDiscoveryOperation):
+        if not state.unresolved_goal_ids:
+            return OperationApplicabilityDiagnostic(
+                name, "NOT_APPLICABLE",
+                "There are no unresolved goals for candidate-rule discovery.",
+                ("unresolved goal count is zero",),
+            )
+        has_examples = operation._has_direct_examples(state)
+        return OperationApplicabilityDiagnostic(
+            name, "NOT_APPLICABLE",
+            "No unresolved goal has the required pair of directly supported, context-matched examples.",
+            (f"qualifying direct-example condition is {has_examples}",),
+        )
+
+    if isinstance(operation, AbductiveExplanationOperation):
+        if not state.task.explain_supported_goals:
+            return OperationApplicabilityDiagnostic(
+                name, "NOT_APPLICABLE",
+                "The task did not request explanations for supported goals.",
+                ("explain_supported_goals is false",),
+            )
+        supported = tuple(
+            goal for goal in state.goals
+            if goal.assessment is PropositionAssessment.SUPPORTED
+        )
+        rules = _rules_scoped_to(state.interface.rules(), state.task.context)
+        if not supported:
+            reason = "There are no directly supported goals to explain."
+        elif not rules:
+            reason = "No registered rule is explicitly scoped to the task context."
+        else:
+            engine = TripleRuleEngine(state.interface.workspace.reasoner)
+            matching = any(
+                match.triple_id == PropositionId(goal.proposition_id)
+                for goal in supported
+                for rule in rules
+                for match in engine.match(rule.conclusion, supported_only=True)
+            )
+            reason = (
+                "No eligible rule conclusion matches a directly supported goal."
+                if not matching
+                else "The operation declined despite matching preconditions; inspect its proposal implementation."
+            )
+        return OperationApplicabilityDiagnostic(
+            name, "NOT_APPLICABLE", reason,
+            (
+                f"supported goal count is {len(supported)}",
+                f"context-scoped rule count is {len(rules)}",
+            ),
+        )
+
+    if isinstance(operation, GoalPlanningOperation):
+        if not state.task.plan_unresolved_goals:
+            reason = "The task did not request planning for unresolved goals."
+            checks = ("plan_unresolved_goals is false",)
+        elif not state.interface.actions():
+            reason = "No action schemas are registered for planning."
+            checks = ("registered action schema count is zero",)
+        else:
+            eligible = tuple(
+                goal for goal in state.goals
+                if goal.assessment is PropositionAssessment.UNKNOWN
+                and _planning_pattern_for_goal(state, goal.proposition_id) is not None
+            )
+            reason = "No currently unknown goal has a grounded planning pattern."
+            checks = (f"eligible unknown goal count is {len(eligible)}",)
+        return OperationApplicabilityDiagnostic(name, "NOT_APPLICABLE", reason, checks)
+
+    if isinstance(operation, QueryPatternLookupOperation):
+        if not state.task.query_patterns:
+            reason = "The task contains no open-slot query patterns."
+            checks = ("query pattern count is zero",)
+        else:
+            reason = "The operation declined despite query patterns being present; inspect its proposal implementation."
+            checks = (f"query pattern count is {len(state.task.query_patterns)}",)
+        return OperationApplicabilityDiagnostic(name, "NOT_APPLICABLE", reason, checks)
+
+    return OperationApplicabilityDiagnostic(
+        name,
+        "UNREPORTED",
+        "The operation returned no proposal and provides no structured non-applicability explanation.",
+        ("no proposal was returned", "no built-in diagnostic rule applies"),
+    )
+
+
 class ReasoningController:
     """Select and sequence bounded operations without owning inference logic."""
 
@@ -1245,6 +1400,15 @@ class ReasoningController:
                     {
                         "selected_operation": item.selected_operation,
                         "rationale": item.rationale,
+                        "applicability_diagnostics": [
+                            {
+                                "operation": diagnostic.operation,
+                                "status": diagnostic.status,
+                                "reason": diagnostic.reason,
+                                "checked_conditions": list(diagnostic.checked_conditions),
+                            }
+                            for diagnostic in item.applicability_diagnostics
+                        ],
                         "candidates": [
                             {
                                 "name": candidate.name,
@@ -1433,6 +1597,15 @@ class ReasoningController:
                         {
                             "selected_operation": item.selected_operation,
                             "rationale": item.rationale,
+                            "applicability_diagnostics": [
+                                {
+                                    "operation": diagnostic.operation,
+                                    "status": diagnostic.status,
+                                    "reason": diagnostic.reason,
+                                    "checked_conditions": list(diagnostic.checked_conditions),
+                                }
+                                for diagnostic in item.applicability_diagnostics
+                            ],
                             "candidates": [
                                 {
                                     "name": candidate.name,
@@ -1514,17 +1687,30 @@ class ReasoningController:
             state = ReasoningState(
                 self.interface, task, goals, frozenset(completed)
             )
+            operation_evaluations = [
+                (
+                    operation,
+                    proposal := operation.propose(state),
+                    _operation_applicability_diagnostic(
+                        operation, state, proposal
+                    ),
+                )
+                for operation in self.operations
+            ]
+            applicability_diagnostics = tuple(
+                item[2] for item in operation_evaluations
+            )
             proposals = [
                 (proposal, operation)
-                for operation in self.operations
-                if (proposal := operation.propose(state)) is not None
-                and operation.name not in completed
+                for operation, proposal, _diagnostic in operation_evaluations
+                if proposal is not None and operation.name not in completed
             ]
             if not proposals:
                 selection_records.append(OperationSelectionRecord(
                     (),
                     None,
                     "No registered operation declared itself applicable to the current task state.",
+                    applicability_diagnostics,
                 ))
                 break
 
@@ -1568,6 +1754,7 @@ class ReasoningController:
                     candidate_scores,
                     None,
                     "Useful operations remained applicable, but the task step budget was exhausted before another could run.",
+                    applicability_diagnostics,
                 ))
                 return self._report(
                     task,
@@ -1603,6 +1790,7 @@ class ReasoningController:
                 candidate_scores,
                 selected.name,
                 "Selected the highest adjusted utility; ties are resolved by relevance, expected progress, then operation name.",
+                applicability_diagnostics,
             ))
             step_rationale = (
                 proposal.rationale
