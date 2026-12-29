@@ -46,7 +46,7 @@ class ContextDeliberation:
     safeguards: tuple[str, ...]
     supplied_context_considerations: tuple[str, ...]
     supplied_ethical_findings: tuple[str, ...]
-    ethical_review_complete: bool
+    ethical_findings_supplied: bool
 
 
 @dataclass(frozen=True)
@@ -83,7 +83,7 @@ class PreOutputDeliberation:
             *[f"   Safeguard: {item}" for item in self.context.safeguards],
             *[f"   Context supplied: {item}" for item in self.context.supplied_context_considerations],
             *[f"   Ethical finding supplied: {item}" for item in self.context.supplied_ethical_findings],
-            f"   Ethical review complete: {self.context.ethical_review_complete}",
+            f"   Ethical findings supplied: {self.context.ethical_findings_supplied}",
             f"Disposition: {self.disposition.value}",
             f"Original draft preserved: {self.draft_preserved}",
         ])
@@ -108,7 +108,7 @@ class PreOutputDeliberator:
         answer_basis: str,
         incoming_act: str,
         outgoing_act: str,
-        style_id: str = "dry_direct",
+        style_id: str = "dry_analytical",
         context_considerations: tuple[str, ...] = (),
         ethical_findings: tuple[str, ...] = (),
     ) -> PreOutputDeliberation:
@@ -188,7 +188,11 @@ class PreOutputDeliberator:
             safeguards.append(
                 "Keep the response focused on the missing information or unsupported input."
             )
-        if not ethical_findings:
+        if ethical_findings:
+            safeguards.append(
+                "Supplied ethical findings are inputs for review, not proof that every ethical issue has been covered."
+            )
+        else:
             safeguards.append(
                 "No explicit ethical-impact findings were supplied; this stage will not invent them from the message text."
             )
@@ -202,7 +206,7 @@ class PreOutputDeliberator:
             safeguards=tuple(safeguards),
             supplied_context_considerations=context_considerations,
             supplied_ethical_findings=ethical_findings,
-            ethical_review_complete=bool(ethical_findings),
+            ethical_findings_supplied=bool(ethical_findings),
         )
 
         if not draft.strip():
