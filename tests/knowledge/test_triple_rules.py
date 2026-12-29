@@ -820,6 +820,43 @@ class TripleRuleEngineTests(unittest.TestCase):
         self.assertEqual(derivation.premises, (common_ids[0], rare.id))
         self.assertEqual(result.stats.pattern_match_attempts, 42)
 
+    def test_same_round_index_never_chains_from_a_challenged_conclusion(self):
+        true_value = self.reasoner.entity("TRUE")
+        premise = self.reasoner.create_triple(self.alice, "STARTS", true_value)
+        challenged_conclusion = self.reasoner.create_triple(
+            self.alice, "MAYBE_READY", true_value
+        )
+        self.support(premise)
+        self.reasoner.add_evidence(
+            challenged_conclusion.id,
+            EvidenceStance.CHALLENGES,
+            "counterevidence",
+            1.0,
+        )
+        subject = Variable("subject")
+        first = TripleRule(
+            "start-implies-readiness",
+            (TriplePattern(subject, "STARTS", true_value.id),),
+            TriplePattern(subject, "MAYBE_READY", true_value.id),
+        )
+        second = TripleRule(
+            "readiness-implies-action",
+            (TriplePattern(subject, "MAYBE_READY", true_value.id),),
+            TriplePattern(subject, "TAKES_ACTION", true_value.id),
+        )
+
+        result = self.engine.run((first, second))
+
+        self.assertTrue(result.converged)
+        self.assertEqual(len(result.inferences), 1)
+        self.assertIs(
+            self.reasoner.core.assessment_for(challenged_conclusion.id),
+            PropositionAssessment.CHALLENGED,
+        )
+        self.assertFalse(
+            any(item.conclusion.predicate == "TAKES_ACTION" for item in result.inferences)
+        )
+
     def test_indexed_and_exhaustive_application_reach_same_conclusion(self):
         indexed_reasoner = TripleReasoner()
         exhaustive_reasoner = TripleReasoner()
