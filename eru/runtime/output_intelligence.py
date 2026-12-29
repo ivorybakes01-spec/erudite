@@ -92,6 +92,28 @@ class OutputPlan:
     generation_backend_required: bool
     factual_knowledge_mutation_allowed: bool = False
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.intent, OutputIntent):
+            raise TypeError("intent must be OutputIntent")
+        if not isinstance(self.content_mode, ContentMode):
+            raise TypeError("content_mode must be ContentMode")
+        if not isinstance(self.scope, OutputScope):
+            raise TypeError("scope must be OutputScope")
+        if not isinstance(self.format, OutputFormat):
+            raise TypeError("format must be OutputFormat")
+        for name in ("rationale", "constraints"):
+            values = getattr(self, name)
+            if not isinstance(values, tuple) or any(
+                not isinstance(item, str) or not item.strip() for item in values
+            ):
+                raise ValueError(f"{name} must be a tuple of non-empty strings")
+        if not isinstance(self.composition_required, bool):
+            raise TypeError("composition_required must be bool")
+        if not isinstance(self.generation_backend_required, bool):
+            raise TypeError("generation_backend_required must be bool")
+        if self.factual_knowledge_mutation_allowed:
+            raise ValueError("output composition cannot mutate factual knowledge")
+
     def explain(self) -> str:
         return "\n".join((
             "OUTPUT PLAN",
@@ -113,7 +135,8 @@ class OutputIntentRecognizer:
     CREATIVE_MARKERS = (
         "write a story", "write me a story", "make up a story", "fiction",
         "write a poem", "make up a poem", "write a song", "make up a song",
-        "lyrics", "poem about", "short story", "novel scene", "dialogue between",
+        "lyrics", "compose a song", "compose lyrics", "create a story",
+        "invent a story", "poem about", "short story", "novel scene", "dialogue between",
         "invent a character", "worldbuild",
     )
     PRACTICAL_MARKERS = (
@@ -289,6 +312,12 @@ class DraftSegment:
 @dataclass(frozen=True)
 class CompositionDraft:
     segments: tuple[DraftSegment, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.segments, tuple) or any(
+            not isinstance(segment, DraftSegment) for segment in self.segments
+        ):
+            raise TypeError("segments must be a tuple of DraftSegment values")
 
     def validate_for(self, plan: OutputPlan) -> tuple[str, ...]:
         if not isinstance(plan, OutputPlan):
