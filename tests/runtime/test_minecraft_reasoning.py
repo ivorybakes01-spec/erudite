@@ -339,7 +339,7 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no Minecraft navigation profile"):
             session.navigate((1, 64, 0))
 
-    def test_force_move_is_explicit_bounded_unverified_and_requires_new_sample(self):
+    def test_force_move_is_explicit_unverified_and_requires_new_sample(self):
         from types import SimpleNamespace
 
         class FakeRuntime:
