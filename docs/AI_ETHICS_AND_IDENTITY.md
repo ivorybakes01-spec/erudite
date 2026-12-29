@@ -349,9 +349,16 @@ each reasoning loop:
   candidates are retained and no operation is silently run;
 - the trace is persisted with the reasoning-run record.
 
-This trace explains the operations that were actually eligible. An operation
-that did not propose itself is not automatically assigned a fabricated reason;
-operation-specific non-applicability diagnostics remain a future extension.
+Every selection record also contains operation-level applicability
+diagnostics. Built-in operations report the concrete preconditions they checked
+(for example, focus count, unresolved goals, context-scoped rules, registered
+actions, and query patterns). Diagnostics are captured from the same proposal
+evaluation used by selection, so each operation is evaluated only once per
+loop. Custom operations that return no proposal without a structured
+explanation are marked `UNREPORTED`; Eru does not invent a reason for them.
+The diagnostics are persisted with both checkpoints and completed reasoning
+runs. They explain declared applicability conditions, not every internal
+implementation detail or every possible reason an operation could be useful.
 
 Each report also contains a `ReasoningAdequacyReview`:
 
