@@ -53,8 +53,9 @@ The experiment facts include:
     (SPARK_A HAS_STATE PRESENT)
 
 The executable rule schemas are written explicitly in Python using
-`TriplePattern` and `TripleRule`; no English-to-CBit conversion or
-automatic semantic rule generation is used.
+`TriplePattern` and `TripleRule`; literal entity constants are resolved to
+referent IDs before rule construction, matching the rule engine's typed API.
+No English-to-CBit conversion or automatic semantic rule generation is used.
 
 ## Interpretation and limits
 
