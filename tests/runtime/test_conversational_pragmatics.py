@@ -77,7 +77,10 @@ class ConversationalPragmaticsTests(unittest.TestCase):
             ["yo", "wsg", "eru", "how you doing"],
         )
         self.assertEqual(result.segments[0].interpretation.candidates[0].function, "GREETING")
-        self.assertEqual(result.segments[1].interpretation.candidates[0].function, "GREETING")
+        self.assertEqual(
+            result.segments[1].interpretation.candidates[0].function,
+            "INFORMAL_GREETING",
+        )
         self.assertEqual(result.segments[2].interpretation.resolution, Resolution.RESOLVED)
         self.assertEqual(result.segments[2].interpretation.candidates[0].function, "VOCATIVE_ADDRESS")
         self.assertEqual(result.segments[3].interpretation.candidates[0].function, "SOCIAL_GREETING")
