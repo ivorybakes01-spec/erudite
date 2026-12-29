@@ -54,13 +54,13 @@ class PreOutputDeliberatorTests(unittest.TestCase):
 
     def test_missing_ethical_assessment_is_explicit(self):
         report = self.review(ethical_findings=())
-        self.assertFalse(report.context.ethical_review_complete)
+        self.assertFalse(report.context.ethical_findings_supplied)
         self.assertTrue(any("will not invent them" in item
                             for item in report.context.safeguards))
         self.assertEqual(report.disposition, OutputDisposition.READY_WITH_CAVEATS)
 
     def test_style_cannot_change_answer_basis_or_status(self):
-        direct = self.review(style_id="dry_direct")
+        direct = self.review(style_id="dry_analytical")
         roleplay = self.review(style_id="fictional_detective")
         self.assertEqual(direct.content, roleplay.content)
         self.assertEqual(direct.context, roleplay.context)
