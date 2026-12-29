@@ -149,6 +149,7 @@ class OptionReview:
     outcome_count: int
     approved_principle_impacts: tuple[PrincipleImpact, ...]
     provisional_principle_impacts: tuple[PrincipleImpact, ...]
+    inactive_principle_impacts: tuple[PrincipleImpact, ...]
     unresolved_impacts: int
     harm_consequences: int
     conflicts: tuple[PrincipleConflict, ...]
@@ -174,6 +175,7 @@ class DeliberationEngine:
         for option in case.options:
             approved: list[PrincipleImpact] = []
             provisional: list[PrincipleImpact] = []
+            inactive: list[PrincipleImpact] = []
             unresolved = 0
             harms = 0
             conflicts: list[PrincipleConflict] = []
@@ -193,8 +195,10 @@ class DeliberationEngine:
                                 supporting.append(principle.id)
                             elif impact.effect is PrincipleEffect.CONFLICTS:
                                 conflicting.append(principle.id)
-                        else:
+                        elif principle.status is PrincipleStatus.PROPOSED:
                             provisional.append(impact)
+                        else:
+                            inactive.append(impact)
                 for supporting_id in sorted(set(supporting)):
                     for conflicting_id in sorted(set(conflicting)):
                         if supporting_id != conflicting_id:
@@ -203,7 +207,7 @@ class DeliberationEngine:
                             ))
             review = OptionReview(
                 option.id, len(option.possible_outcomes), tuple(approved),
-                tuple(provisional), unresolved, harms, tuple(conflicts),
+                tuple(provisional), tuple(inactive), unresolved, harms, tuple(conflicts),
             )
             reviews.append(review)
             all_conflicts.extend(conflicts)
