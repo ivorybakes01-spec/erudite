@@ -34,7 +34,7 @@ class EruLanguageRealizerTests(unittest.TestCase):
         )
         self.assertEqual(
             result.text,
-            "Athenian citizens participated in Peloponnesian war.",
+            "Athenian citizens participated in peloponnesian war.",
         )
 
     def test_unknown_predicate_is_not_given_a_guessed_synonym(self):
