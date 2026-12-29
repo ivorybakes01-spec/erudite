@@ -141,6 +141,19 @@ The present module is an initial deterministic reference inventory. It is not
 connected to the conversation loop and does not claim open-ended language
 understanding.
 
+## Terminal demonstration
+
+Run the demonstration bundle:
+
+```bash
+python -m eru.assessment.conversational_pragmatics_lab
+python -m eru.assessment.conversational_pragmatics_lab --quiet
+```
+
+It demonstrates multi-expression greetings, a context-resolved negative
+answer, an ambiguous short question, a figurative greeting, an uncertainty
+marker, and a request to continue.
+
 ## Run tests
 
 ```bash
