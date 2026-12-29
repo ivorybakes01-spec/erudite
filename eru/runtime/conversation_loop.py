@@ -100,6 +100,21 @@ class ConversationLoop:
         if incoming.act is MessageAct.QUESTION:
             return self._handle_question(incoming)
 
+        if incoming.act is MessageAct.REQUEST:
+            plan = self.output_planner.plan(OutputRequest(
+                incoming.content, incoming.act.value
+            ))
+            if plan.composition_required:
+                return self._simple_reply(
+                    incoming,
+                    MessageAct.CLARIFICATION,
+                    "COMPOSITION_BACKEND_UNAVAILABLE",
+                    "I identified this as a " + plan.intent.value.lower().replace("_", " ")
+                    + " request, but this runtime has no language-generation backend configured yet.",
+                    plan.explain() + "\\nNo composition was generated and no factual knowledge was changed.",
+                    "COMPOSITION_BACKEND_UNAVAILABLE",
+                )
+
         return self._simple_reply(
             incoming,
             MessageAct.CLARIFICATION,
