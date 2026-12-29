@@ -516,7 +516,10 @@ class MinecraftReasoningSession:
     ) -> MinecraftForceMove:
         """Prepare one short movement input without claiming terrain is safe."""
         observation = self._require_observation()
-        if self._last_execution is not None and self._sequence <= self._last_execution[1]:
+        if (
+            self._last_execution is not None
+            and self._telemetry_receipt_sequence <= self._last_execution_receipt_sequence
+        ):
             raise RuntimeError(
                 "waiting for a fresh Minecraft telemetry sample after the previous action"
             )
