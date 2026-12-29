@@ -4,14 +4,14 @@ The manually authored humanities_knowledge module adds a second curated referenc
 
 ## Coverage
 
-Version 1 now contains 333 atomic TRIPLE claims across four domains, including 230 history propositions. This release adds another 100 manually authored history entries covering prehistory, early Near Eastern states, ancient Mediterranean and African societies, South and East Asian history, Indigenous American civilizations, medieval Europe and Africa, West and Central Asia, early-modern empires, revolutions, industrialization, and modern social and political change.
+Version 1 now contains 433 atomic TRIPLE claims across four domains, including 330 history propositions. This release adds another 100 manually authored history entries covering prehistory, early Near Eastern states, ancient Mediterranean and African societies, South and East Asian history, Indigenous American civilizations, medieval Europe and Africa, West and Central Asia, early-modern empires, revolutions, industrialization, and modern social and political change.
 
-- **History (230):** ancient Mesopotamia, Egypt, Persia, Greece, Rome, South Asia, East Asia, African kingdoms and trade, Indigenous American civilizations, medieval and early-modern Europe, revolutions, global conflicts, decolonization, the Cold War, and historical method, prehistory, ancient states, medieval societies, early-modern empires, industrialization, and modern social movements.
+- **History (330):** ancient Mesopotamia, Egypt, Persia, Greece, Rome, South Asia, East Asia, African kingdoms and trade, Indigenous American civilizations, medieval and early-modern Europe, revolutions, global conflicts, decolonization, the Cold War, and historical method, prehistory, ancient states, medieval societies, early-modern empires, industrialization, and modern social movements.
 - **Biography (20):** philosophers, political thinkers, reformers, and historical leaders, with explicit relationships such as student-of, wrote, and ruled.
 - **Science history (40):** astronomers, physicists, chemists, biologists, mathematicians, computing pioneers, medical researchers, and engineers.
 - **Literature (43):** epic traditions, classical works, medieval literature, early-modern works, novels, poetry, drama, fantasy, science fiction, and literary concepts.
 
-People, works, discoveries, and events are represented as distinct entities. Authorship, contribution, influence, and traditional attribution use distinct predicates rather than being collapsed into a generic relationship.
+People, works, discoveries, and events are represented as distinct entities. Authorship, contribution, influence, and traditional attribution use distinct predicates rather than being collapsed into a generic relationship. The history catalog now includes 100 explicit cross-link triples connecting events, people, institutions, locations, ideas, and consequences. These links are manually authored claims, not automatically generated causal rules; shared entities make related records discoverable without asserting that every connection is causal.
 
 ## Import
 
