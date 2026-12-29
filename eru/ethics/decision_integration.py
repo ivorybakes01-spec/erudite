@@ -116,6 +116,22 @@ class EthicalDecisionCoordinator:
             blockers.append(
                 f"{len(report.conflicts)} conflict(s) between approved principles need review."
             )
+        if case.constraints:
+            blockers.append(
+                "Declared case constraints are not yet interpreted by a typed constraint policy; review them before deciding."
+            )
+        harm_count = sum(review.harm_consequences for review in report.reviews)
+        if harm_count:
+            blockers.append(
+                f"{harm_count} potential harm consequence(s) were declared; no approved harm-justification policy has resolved them."
+            )
+        provisional_count = sum(
+            len(review.provisional_principle_impacts) for review in report.reviews
+        )
+        if provisional_count:
+            warnings.append(
+                f"{provisional_count} impact(s) refer to proposed, not user-approved, principles; they are disclosed but not treated as binding."
+            )
         unresolved = sum(review.unresolved_impacts for review in report.reviews)
         if unresolved:
             blockers.append(
