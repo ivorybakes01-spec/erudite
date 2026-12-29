@@ -95,7 +95,7 @@ def _m(function: str, cbit: str, *context: str, tone: str = "UNSPECIFIED", note:
 # The inventory is intentionally hand-authored. Variants are surface forms;
 # meanings are communicative functions. No entry claims universal usage.
 EXPRESSIONS: tuple[Expression, ...] = (
-    Expression("G001", "greeting", ("hello", "hi", "hey", "hiya", "heya", "yo", "sup", "s'up", "what's up", "whats up", "what's good", "whats good", "wsg", "good morning", "morning", "good afternoon", "good evening", "howdy"), (_m("GREETING", "(SPEAKER GREET ADDRESSEE)", tone="FRIENDLY"),)),
+    Expression("G001", "greeting", ("hello", "hi", "hey", "hiya", "heya", "yo", "sup", "s'up", "good morning", "morning", "good afternoon", "good evening", "howdy"), (_m("GREETING", "(SPEAKER GREET ADDRESSEE)", tone="FRIENDLY"),)),
     Expression("G002", "greeting", ("how are you", "how are you doing", "how you doing", "how're you doing", "how's it going", "hows it going", "how's things", "how are things", "you good", "u good"), (
         _m("SOCIAL_GREETING", "(SPEAKER GREET ADDRESSEE)", "conversation_opening", tone="FRIENDLY"),
         _m("WELLBEING_QUESTION", "(SPEAKER ASK_WELLBEING ADDRESSEE)", "wellbeing_check", tone="NEUTRAL"),
@@ -103,6 +103,7 @@ EXPRESSIONS: tuple[Expression, ...] = (
     Expression("G003", "greeting", ("long time no see", "been a while", "it's been a minute", "its been a minute"), (_m("ACKNOWLEDGE_ABSENCE", "(SPEAKER ACKNOWLEDGE_PRIOR_ABSENCE ADDRESSEE)", tone="FRIENDLY"),)),
     Expression("G004", "greeting", ("look who it is", "well well well", "well well well look who we have here", "look what the cat dragged in", "look what the cat dragged in!"), (_m("PLAYFUL_RECOGNITION", "(SPEAKER PLAYFULLY_ACKNOWLEDGE_ARRIVAL ADDRESSEE)", tone="PLAYFUL"),)),
     Expression("G005", "greeting", ("welcome back", "there you are", "good to see you", "nice to see you"), (_m("WELCOME_OR_RECOGNITION", "(SPEAKER WELCOME ADDRESSEE)", tone="FRIENDLY"),)),
+    Expression("G006", "greeting", ("what's up", "whats up", "what's good", "whats good", "wsg"), (\n        _m("INFORMAL_GREETING", "(SPEAKER GREET ADDRESSEE)", "conversation_opening", tone="FRIENDLY"),\n        _m("ASK_CURRENT_STATUS", "(SPEAKER ASK_CURRENT_STATUS ADDRESSEE)", "status_question"),\n    )),
     Expression("S001", "slang", ("nah", "na", "nope", "naw"), (
         _m("NEGATIVE_ANSWER", "(SPEAKER ANSWER_NO CURRENT_QUESTION)", "yes_no_question"),
         _m("REJECT_SUGGESTION", "(SPEAKER REJECT CURRENT_SUGGESTION)", "suggestion_context"),
