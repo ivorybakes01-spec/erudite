@@ -19,9 +19,9 @@ from eru.knowledge.core.uncertain_decisions import (
     DecisionOutcome,
     UncertainAction,
 )
-from eru.runtime.pre_output import OutputDisposition
-from eru.runtime.reasoning_cycle import (
+from eru.runtime import (
     CycleStageStatus,
+    OutputDisposition,
     ReasoningCycle,
     ReasoningCycleRequest,
 )
