@@ -5,6 +5,7 @@ import eru.knowledge as _knowledge_bootstrap  # noqa: F401
 
 from eru.ethics.principles import (
     MoralPrinciple, MoralPrincipleRegistry, PrincipleActor, PrincipleStatus,
+    PrincipleChallenge, PrincipleChallengeStatus,
     foundational_moral_proposals_v1, load_foundational_moral_proposals,
 )
 from eru.ethics.deliberation import (
@@ -23,6 +24,7 @@ from eru.ethics.persona import (
 
 __all__ = [
     "MoralPrinciple", "MoralPrincipleRegistry", "PrincipleActor", "PrincipleStatus",
+    "PrincipleChallenge", "PrincipleChallengeStatus",
     "foundational_moral_proposals_v1", "load_foundational_moral_proposals",
     "ActionOption", "Consequence", "DeliberationCase", "DeliberationEngine",
     "DeliberationReport", "ImpactDirection", "OptionReview", "PossibleOutcome",
