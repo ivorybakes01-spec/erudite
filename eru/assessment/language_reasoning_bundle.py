@@ -69,8 +69,9 @@ def run_reasoning_cases(*, show: bool = True) -> tuple[BundleResult, ...]:
         proposition, assessment = _assessment(interface, target)
         expected = PropositionAssessment(case.expected)
         reasoning_ok = assessment is expected
-        subject = target[0] if proposition is None else interface.workspace.reasoner.entity(target[0]).label
-        object_ = target[2] if proposition is None else interface.workspace.reasoner.entity(target[2]).label
+        # Use canonical CBit labels as renderer input; no assumptions about
+        # internal referent-record display attributes are required.
+        subject, object_ = target[0], target[2]
         text, stated_as_fact = _safe_realization(realizer, subject, target[1], object_, assessment)
         language_ok = (
             stated_as_fact
