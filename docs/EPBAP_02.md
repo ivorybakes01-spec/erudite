@@ -51,11 +51,13 @@ For multi-premise rules, premise patterns are joined in ascending candidate
 bucket size (the most selective premise first). The resulting derivation
 still records premise IDs in the rule's original declared order.
 
-The fixed-point engine rebuilds its supported-fact index each round. A
-conclusion derived in one round can therefore enable a rule in the next.
-This deliberately favors transparent fixed-point correctness over fragile
-incremental caches. Rule and fact additions cannot leave a stale cross-run
-index behind.
+The fixed-point engine rebuilds its supported-fact index each round. During
+an ordered pass, newly derived propositions are added to the round-local
+index and can enable later rules in that same pass, preserving the engine's
+existing forward-chaining order. A rule earlier in the pass is reconsidered
+in the next round. This deliberately favors transparent fixed-point
+correctness over fragile cross-run caches. Rule and fact additions cannot
+leave a stale cross-run index behind.
 
 ## Performance report fields
 
@@ -83,7 +85,8 @@ once when it is reconsidered in a later round.
 - A rule is not considered if one of its premise predicates is absent from
   the supported-fact index. This is sound because no proposition can match
   that premise in the current round.
-- Newly derived predicates become eligible in the next round.
+- Newly derived predicates can enable later rules in the same ordered pass;
+  rules already passed are reconsidered in the next round.
 - Join reordering changes evaluation order only. The proof record preserves
   the rule's declared premise order.
 - The engine still uses bounded inference budgets when callers provide them.
