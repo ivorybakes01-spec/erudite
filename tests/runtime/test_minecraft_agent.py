@@ -421,6 +421,47 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
             else:
                 sys.modules["pynput"] = previous
 
+    def test_force_runtime_accepts_long_holds_and_forwards_cancellable_delay(self) -> None:
+        class RecordingKeyboard:
+            enabled = True
+            stopped = threading.Event()
+            def __init__(self):
+                self.calls = []
+            @property
+            def attribution_state(self):
+                return None, False
+            def execute(self, action_id, keys, duration, **kwargs):
+                self.calls.append((action_id, keys, duration, kwargs))
+            def close(self):
+                pass
+
+        keyboard = RecordingKeyboard()
+        runtime = MinecraftAgentRuntime(database=":memory:", keyboard=keyboard)
+        try:
+            status = runtime.execute_action(
+                "force-long", ("w",), 45.0,
+                reason="test long force move",
+                delay_seconds=3.5,
+                force_move=True,
+            )
+            self.assertEqual(status, "COMPLETED_INPUT")
+            self.assertEqual(keyboard.calls[0][2], 45.0)
+            self.assertEqual(keyboard.calls[0][3], {
+                "delay_seconds": 3.5, "allow_unbounded_hold": True
+            })
+            row = runtime.store._db.execute(
+                "SELECT hold_seconds, reason FROM actions WHERE action_id='force-long'"
+            ).fetchone()
+            self.assertEqual(row[0], 45.0)
+            self.assertIn("start delay=3.5s", row[1])
+            with self.assertRaisesRegex(ValueError, "at most 1.0"):
+                runtime.execute_action(
+                    "normal-long", ("w",), 45.0,
+                    reason="normal actions remain bounded",
+                )
+        finally:
+            runtime.close()
+
     def test_runtime_records_action_input_without_claiming_world_success(self) -> None:
         module, _ = self._fake_pynput()
         previous = sys.modules.get("pynput")
