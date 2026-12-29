@@ -41,6 +41,7 @@ from eru.knowledge.core.uncertain_decisions import (
     UncertainAction,
     UncertainDecisionPolicy,
 )
+from eru.runtime.output_intelligence import OutputPlan
 from eru.runtime.pre_output import (
     PreOutputDeliberation,
     PreOutputDeliberator,
