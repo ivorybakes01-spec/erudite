@@ -18,6 +18,7 @@ from eru.runtime.pre_output import (
 )
 
 from eru.runtime.output_intelligence import (
+    CompositionBackend,
     CompositionBackendUnavailable,
     CompositionDraft,
     ContentMode,
@@ -30,6 +31,7 @@ from eru.runtime.output_intelligence import (
     OutputPlanner,
     OutputRequest,
     OutputScope,
+    OutputScopeController,
     SegmentOrigin,
 )
 
@@ -67,6 +69,8 @@ __all__ = [
     "OutputScope",
     "OutputFormat",
     "SegmentOrigin",
+    "CompositionBackend",
+    "OutputScopeController",
     "OutputRequest",
     "OutputPlan",
     "OutputIntentRecognizer",
