@@ -234,10 +234,12 @@ explanation is appended to the turn's reasoning trace. The original draft is
 preserved. The current integration is a deterministic review coordinator, not
 a natural-language scenario generator or a complete moral evaluator. In
 particular, it does not infer affected parties, consequences, probabilities,
-or principle applicability from arbitrary prose. If no ethical findings are
-supplied, the trace says so and the result is marked
-`READY_WITH_CAVEATS`; supplying findings does not prove that an ethical
-assessment is exhaustive.
+or principle applicability from arbitrary prose. The caller must explicitly mark whether an ethical review is required. If one
+is required but no findings are supplied, the result is marked
+`READY_WITH_CAVEATS`. If it is not required for the current response, the
+missing findings are still disclosed but do not automatically downgrade a
+routine reply. Supplying findings does not prove that an ethical assessment is
+exhaustive.
 
 Programmatic callers can configure the presentation review without changing
 reasoning:
