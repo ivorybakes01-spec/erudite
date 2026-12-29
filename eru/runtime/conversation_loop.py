@@ -39,6 +39,7 @@ class ConversationLoop:
         self.interface = interface
         self.style_id = style_id
         self.communicative_reasoner = CommunicativeReasoner()
+        self.output_planner = OutputPlanner()
         self.reasoning_cycle = ReasoningCycle(interface, style_id=style_id)
 
     def handle(self, message: ConversationMessage | str) -> ConversationTurn:
