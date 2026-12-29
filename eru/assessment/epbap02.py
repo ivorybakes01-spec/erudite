@@ -97,6 +97,9 @@ def _counterexample_challenge() -> AssessmentResult:
     support = _evidence_id(
         interface, "(CAT_A HAS_PROPERTY WARM_BLOODED)", "EPBAP-02:L2:support"
     )
+    _evidence_id(
+        interface, "(BAT_A IS_A MAMMAL)", "EPBAP-02:L2:counterexample-premise"
+    )
     challenge = _evidence_id(
         interface, "(BAT_A HAS_PROPERTY NOT_WARM_BLOODED)", "EPBAP-02:L2:counterexample"
     )
