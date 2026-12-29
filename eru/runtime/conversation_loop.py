@@ -10,7 +10,8 @@ from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
 from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
 from eru.runtime.communicative_reasoning import CommunicativeDecision, CommunicativeReasoner
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
-from eru.runtime.pre_output import PreOutputDeliberation, PreOutputDeliberator
+from eru.runtime.pre_output import PreOutputDeliberation
+from eru.runtime.reasoning_cycle import ReasoningCycle, ReasoningCycleReport, ReasoningCycleRequest
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,7 @@ class ConversationTurn:
     polarity: str | None = None
     communicative_decision: CommunicativeDecision | None = None
     pre_output_deliberation: PreOutputDeliberation | None = None
+    reasoning_cycle: ReasoningCycleReport | None = None
 
 
 class ConversationLoop:
@@ -35,26 +37,26 @@ class ConversationLoop:
         self.interface = interface
         self.style_id = style_id
         self.communicative_reasoner = CommunicativeReasoner()
-        self.pre_output_deliberator = PreOutputDeliberator()
+        self.reasoning_cycle = ReasoningCycle(interface, style_id=style_id)
 
     def handle(self, message: ConversationMessage | str) -> ConversationTurn:
         """Handle a message, then run the universal review before returning it."""
         incoming = parse_message(message) if isinstance(message, str) else message
         turn = self._handle_message(incoming)
-        review = self.pre_output_deliberator.review(
+        cycle = self.reasoning_cycle.run(ReasoningCycleRequest(
             question=incoming.content,
             draft=turn.english,
             upstream_status=turn.status,
             answer_basis=turn.reasoning,
             incoming_act=incoming.act.value,
             outgoing_act=turn.outgoing.act.value,
-            style_id=self.style_id,
-        )
-        traced_reasoning = turn.reasoning + "\n\n" + review.explain()
+        ))
+        traced_reasoning = turn.reasoning + "\n\n" + cycle.explain()
         return replace(
             turn,
             reasoning=traced_reasoning,
-            pre_output_deliberation=review,
+            pre_output_deliberation=cycle.pre_output,
+            reasoning_cycle=cycle,
         )
 
     def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
