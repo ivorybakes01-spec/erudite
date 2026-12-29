@@ -258,12 +258,25 @@ class InferenceResult:
 
 
 @dataclass(frozen=True)
+class InferenceStats:
+    """Deterministic operation counts for inspecting rule-engine work."""
+
+    registered_rules: int = 0
+    candidate_rules: int = 0
+    evaluated_rules: int = 0
+    fact_candidates_scanned: int = 0
+    pattern_match_attempts: int = 0
+    exception_candidates_scanned: int = 0
+
+
+@dataclass(frozen=True)
 class InferenceRun:
     rounds: int
     inferences: tuple[InferenceResult, ...]
     converged: bool
     stopped_reason: str | None = None
     retracted: tuple[PropositionId, ...] = ()
+    stats: InferenceStats = InferenceStats()
 
 
 @dataclass(frozen=True)
@@ -350,6 +363,69 @@ class TripleRuleEngine:
     def __init__(self, reasoner: TripleReasoner) -> None:
         self.reasoner = reasoner
         self.owner_id = str(uuid4())
+        self._stats = {
+            "registered_rules": 0,
+            "candidate_rules": 0,
+            "evaluated_rules": 0,
+            "fact_candidates_scanned": 0,
+            "pattern_match_attempts": 0,
+            "exception_candidates_scanned": 0,
+        }
+
+    def _reset_stats(self, registered_rules: int = 0) -> None:
+        self._stats = {
+            "registered_rules": registered_rules,
+            "candidate_rules": 0,
+            "evaluated_rules": 0,
+            "fact_candidates_scanned": 0,
+            "pattern_match_attempts": 0,
+            "exception_candidates_scanned": 0,
+        }
+
+    def _stats_snapshot(self) -> InferenceStats:
+        return InferenceStats(**self._stats)
+
+    @staticmethod
+    def _predicate_index(
+        propositions: tuple[Proposition, ...] | list[Proposition],
+    ) -> dict[str, list[Proposition]]:
+        index: dict[str, list[Proposition]] = {}
+        for proposition in propositions:
+            if proposition.subject is None or proposition.object is None:
+                continue
+            index.setdefault(proposition.predicate, []).append(proposition)
+        return index
+
+    @staticmethod
+    def _rule_predicate_index(
+        rules: tuple[TripleRule, ...],
+    ) -> tuple[dict[str, set[int]], tuple[frozenset[str], ...]]:
+        predicate_to_rules: dict[str, set[int]] = {}
+        required_by_rule: list[frozenset[str]] = []
+        for index, rule in enumerate(rules):
+            required = frozenset(pattern.predicate for pattern in rule.premises)
+            required_by_rule.append(required)
+            for predicate in required:
+                predicate_to_rules.setdefault(predicate, set()).add(index)
+        return predicate_to_rules, tuple(required_by_rule)
+
+    def _candidate_rule_indices(
+        self,
+        rules: tuple[TripleRule, ...],
+        fact_index: Mapping[str, list[Proposition]],
+        predicate_to_rules: Mapping[str, set[int]],
+        required_by_rule: tuple[frozenset[str], ...],
+    ) -> tuple[int, ...]:
+        possible: set[int] = set()
+        for predicate in fact_index:
+            possible.update(predicate_to_rules.get(predicate, ()))
+        available = set(fact_index)
+        selected = tuple(
+            index for index in sorted(possible)
+            if required_by_rule[index].issubset(available)
+        )
+        self._stats["candidate_rules"] += len(selected)
+        return selected
 
     def describe_rule(self, rule: TripleRule) -> str:
         """Render a rule in a reviewable, inspectable form."""
@@ -372,7 +448,12 @@ class TripleRuleEngine:
         records and search only supported or inferred propositions.
         """
         matches: list[PatternMatch] = []
-        for candidate in self.reasoner.triples():
+        candidates = self._predicate_index(list(self.reasoner.triples())).get(
+            pattern.predicate, []
+        )
+        self._stats["fact_candidates_scanned"] += len(candidates)
+        for candidate in candidates:
+            self._stats["pattern_match_attempts"] += 1
             assessment = self.reasoner.core.assessment_for(candidate.id)
             if supported_only and assessment not in (
                 PropositionAssessment.SUPPORTED,
@@ -451,13 +532,17 @@ class TripleRuleEngine:
         if max_new is not None and max_new < 1:
             raise ValueError("max_new must be at least 1")
         supported = self.reasoner.query(supported_only=True)
+        fact_index = self._predicate_index(list(supported))
         bindings_and_premises: list[tuple[Bindings, tuple[PropositionId, ...]]] = [
             ({}, ())
         ]
         for pattern in rule.premises:
+            candidates = fact_index.get(pattern.predicate, [])
+            self._stats["fact_candidates_scanned"] += len(candidates)
             expanded: list[tuple[Bindings, tuple[PropositionId, ...]]] = []
             for bindings, premise_ids in bindings_and_premises:
-                for candidate in supported:
+                for candidate in candidates:
+                    self._stats["pattern_match_attempts"] += 1
                     if premise_ids:
                         previous = self.reasoner.core.get_proposition(premise_ids[0])
                         if previous is not None and candidate.context != previous.context:
@@ -518,8 +603,12 @@ class TripleRuleEngine:
         context: str | None,
     ) -> bool:
         """Check explicit supported exceptions without using closed-world negation."""
+        supported = self.reasoner.query(supported_only=True)
+        fact_index = self._predicate_index(list(supported))
         for pattern in rule.exceptions:
-            for candidate in self.reasoner.query(supported_only=True):
+            candidates = fact_index.get(pattern.predicate, [])
+            self._stats["exception_candidates_scanned"] += len(candidates)
+            for candidate in candidates:
                 if candidate.context != context:
                     continue
                 if self._match_pattern(pattern, candidate, dict(bindings)) is not None:
@@ -550,6 +639,7 @@ class TripleRuleEngine:
             raise ValueError("max_rounds must be at least 1")
         if max_inferences < 1:
             raise ValueError("max_inferences must be at least 1")
+        self._reset_stats(len(rules))
         if context_scope is not None:
             if len(context_scope) != len(set(context_scope)):
                 raise ValueError("inference context scope must not contain duplicates")
@@ -598,11 +688,21 @@ class TripleRuleEngine:
             )
 
         inferences: list[InferenceResult] = []
+        predicate_to_rules, required_by_rule = self._rule_predicate_index(rules)
         round_number = 0
         while max_rounds is None or round_number < max_rounds:
             round_number += 1
             round_items: list[InferenceResult] = []
-            for rule in rules:
+            supported_now = tuple(
+                item for item in self.reasoner.query(supported_only=True)
+                if context_scope is None or item.context in context_scope
+            )
+            fact_index = self._predicate_index(list(supported_now))
+            candidate_indices = self._candidate_rule_indices(
+                rules, fact_index, predicate_to_rules, required_by_rule
+            )
+            for rule_index in candidate_indices:
+                rule = rules[rule_index]
                 remaining = max_inferences - len(inferences) - len(round_items)
                 if remaining <= 0:
                     return InferenceRun(
@@ -611,8 +711,13 @@ class TripleRuleEngine:
                         False,
                         "max_inferences",
                         retracted_ids(),
+                        self._stats_snapshot(),
                     )
-                round_items.extend(self.apply(rule, max_new=remaining))
+                self._stats["evaluated_rules"] += 1
+                # Each rule application receives the current fact index. The
+                # index is refreshed after a round; newly derived predicates
+                # therefore become eligible in the next fixed-point round.
+                round_items.extend(self._apply_indexed(rule, fact_index, max_new=remaining))
                 if len(inferences) + len(round_items) >= max_inferences:
                     inferences.extend(round_items)
                     return InferenceRun(
@@ -621,6 +726,7 @@ class TripleRuleEngine:
                         False,
                         "max_inferences",
                         retracted_ids(),
+                        self._stats_snapshot(),
                     )
             round_inferences = tuple(round_items)
             inferences.extend(round_inferences)
@@ -630,14 +736,99 @@ class TripleRuleEngine:
                     tuple(inferences),
                     True,
                     retracted=retracted_ids(),
-                )
+                        self._stats_snapshot(),
+                    )
         return InferenceRun(
             round_number,
             tuple(inferences),
             False,
             "max_rounds",
             retracted_ids(),
+            self._stats_snapshot(),
         )
+
+    def _apply_indexed(
+        self,
+        rule: TripleRule,
+        fact_index: Mapping[str, list[Proposition]],
+        *,
+        max_new: int | None = None,
+    ) -> tuple[InferenceResult, ...]:
+        """Apply a rule using a round-local predicate index."""
+        if max_new is not None and max_new < 1:
+            raise ValueError("max_new must be at least 1")
+        bindings_and_premises: list[tuple[Bindings, tuple[PropositionId, ...]]] = [
+            ({}, ())
+        ]
+        for pattern in rule.premises:
+            candidates = fact_index.get(pattern.predicate, [])
+            self._stats["fact_candidates_scanned"] += len(candidates)
+            expanded: list[tuple[Bindings, tuple[PropositionId, ...]]] = []
+            for bindings, premise_ids in bindings_and_premises:
+                for candidate in candidates:
+                    self._stats["pattern_match_attempts"] += 1
+                    if premise_ids:
+                        previous = self.reasoner.core.get_proposition(premise_ids[0])
+                        if previous is not None and candidate.context != previous.context:
+                            continue
+                    matched = self._match_pattern(pattern, candidate, bindings)
+                    if matched is not None:
+                        expanded.append((matched, (*premise_ids, candidate.id)))
+            bindings_and_premises = expanded
+            if not bindings_and_premises:
+                return ()
+        results: list[InferenceResult] = []
+        seen: set[tuple[PropositionId, tuple[PropositionId, ...]]] = set()
+        for bindings, premise_ids in bindings_and_premises:
+            if max_new is not None and len(results) >= max_new:
+                break
+            first_premise = self.reasoner.core.get_proposition(premise_ids[0])
+            context = None if first_premise is None else first_premise.context
+            if rule.exceptions and self._has_matching_exception_indexed(
+                rule, bindings, context, fact_index
+            ):
+                continue
+            conclusion = self._instantiate(rule.conclusion, bindings, context=context)
+            key = (conclusion.id, premise_ids)
+            if key in seen:
+                continue
+            seen.add(key)
+            existing = next(
+                (
+                    derivation
+                    for derivation in self.reasoner.core.derivations_for(conclusion.id)
+                    if derivation.rule == rule.name and derivation.premises == premise_ids
+                ),
+                None,
+            )
+            derivation = existing or self.reasoner.core.create_derivation(
+                conclusion.id,
+                rule.name,
+                premise_ids,
+                confidence=1.0 if rule.safety is RuleSafety.DEDUCTIVE else None,
+                engine_managed=True,
+                engine_owner_id=self.owner_id,
+            )
+            if existing is None:
+                results.append(InferenceResult(conclusion, derivation))
+        return tuple(results)
+
+    def _has_matching_exception_indexed(
+        self,
+        rule: TripleRule,
+        bindings: Mapping[str, ReferentId],
+        context: str | None,
+        fact_index: Mapping[str, list[Proposition]],
+    ) -> bool:
+        for pattern in rule.exceptions:
+            candidates = fact_index.get(pattern.predicate, [])
+            self._stats["exception_candidates_scanned"] += len(candidates)
+            for candidate in candidates:
+                if candidate.context == context and self._match_pattern(
+                    pattern, candidate, dict(bindings)
+                ) is not None:
+                    return True
+        return False
 
     def _match_pattern(
         self,
