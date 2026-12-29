@@ -38,7 +38,7 @@ class ConversationLoop:
         self.pre_output_deliberator = PreOutputDeliberator()
 
     def handle(self, message: ConversationMessage | str) -> ConversationTurn:
-        \"\"\"Handle a message, then run the universal review before returning it.\"\"\"
+        """Handle a message, then run the universal review before returning it."""
         incoming = parse_message(message) if isinstance(message, str) else message
         turn = self._handle_message(incoming)
         review = self.pre_output_deliberator.review(
@@ -50,7 +50,7 @@ class ConversationLoop:
             outgoing_act=turn.outgoing.act.value,
             style_id=self.style_id,
         )
-        traced_reasoning = turn.reasoning + \"\\n\\n\" + review.explain()
+        traced_reasoning = turn.reasoning + "\n\n" + review.explain()
         return replace(
             turn,
             reasoning=traced_reasoning,
