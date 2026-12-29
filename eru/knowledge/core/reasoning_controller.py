@@ -1233,6 +1233,37 @@ class ReasoningController:
             {
                 "status": report.status.value,
                 "stop_reason": report.stop_reason.value,
+                "adequacy": {
+                    "status": report.adequacy.status.value,
+                    "resolved_goal_ids": list(report.adequacy.resolved_goal_ids),
+                    "unresolved_goal_ids": list(report.adequacy.unresolved_goal_ids),
+                    "unresolved_query_count": report.adequacy.unresolved_query_count,
+                    "unresolved_query_descriptions": list(report.adequacy.unresolved_query_descriptions),
+                    "limitations": list(report.adequacy.limitations),
+                },
+                "selection_records": [
+                    {
+                        "selected_operation": item.selected_operation,
+                        "rationale": item.rationale,
+                        "candidates": [
+                            {
+                                "name": candidate.name,
+                                "rationale": candidate.rationale,
+                                "expected_progress": candidate.expected_progress,
+                                "relevance": candidate.relevance,
+                                "risk": candidate.risk,
+                                "cost": candidate.cost,
+                                "base_utility": candidate.base_utility,
+                                "feedback_count": candidate.feedback_count,
+                                "feedback_mean_reward": candidate.feedback_mean_reward,
+                                "feedback_adjustment": candidate.feedback_adjustment,
+                                "final_utility": candidate.final_utility,
+                            }
+                            for candidate in item.candidates
+                        ],
+                    }
+                    for item in report.selection_records
+                ],
                 "goals": [
                     {
                         "proposition_id": item.proposition_id,
@@ -1398,6 +1429,22 @@ class ReasoningController:
                 {
                     "status": "RUNNING",
                     "stop_reason": "IN_PROGRESS",
+                    "selection_records": [
+                        {
+                            "selected_operation": item.selected_operation,
+                            "rationale": item.rationale,
+                            "candidates": [
+                                {
+                                    "name": candidate.name,
+                                    "base_utility": candidate.base_utility,
+                                    "feedback_adjustment": candidate.feedback_adjustment,
+                                    "final_utility": candidate.final_utility,
+                                }
+                                for candidate in item.candidates
+                            ],
+                        }
+                        for item in selection_records
+                    ],
                     "goals": [
                         {
                             "proposition_id": item.proposition_id,
