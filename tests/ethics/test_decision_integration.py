@@ -176,5 +176,5 @@ class EthicalDecisionIntegrationTests(unittest.TestCase):
             )
 
 
-if __(actions) == "__main__":
+if __name__ == "__main__":
     unittest.main()
