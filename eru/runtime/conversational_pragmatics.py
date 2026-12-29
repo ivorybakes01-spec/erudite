@@ -103,7 +103,10 @@ EXPRESSIONS: tuple[Expression, ...] = (
     Expression("G003", "greeting", ("long time no see", "been a while", "it's been a minute", "its been a minute"), (_m("ACKNOWLEDGE_ABSENCE", "(SPEAKER ACKNOWLEDGE_PRIOR_ABSENCE ADDRESSEE)", tone="FRIENDLY"),)),
     Expression("G004", "greeting", ("look who it is", "well well well", "well well well look who we have here", "look what the cat dragged in", "look what the cat dragged in!"), (_m("PLAYFUL_RECOGNITION", "(SPEAKER PLAYFULLY_ACKNOWLEDGE_ARRIVAL ADDRESSEE)", tone="PLAYFUL"),)),
     Expression("G005", "greeting", ("welcome back", "there you are", "good to see you", "nice to see you"), (_m("WELCOME_OR_RECOGNITION", "(SPEAKER WELCOME ADDRESSEE)", tone="FRIENDLY"),)),
-    Expression("G006", "greeting", ("what's up", "whats up", "what's good", "whats good", "wsg"), (\n        _m("INFORMAL_GREETING", "(SPEAKER GREET ADDRESSEE)", "conversation_opening", tone="FRIENDLY"),\n        _m("ASK_CURRENT_STATUS", "(SPEAKER ASK_CURRENT_STATUS ADDRESSEE)", "status_question"),\n    )),
+    Expression("G006", "greeting", ("what's up", "whats up", "what's good", "whats good", "wsg"), (
+        _m("INFORMAL_GREETING", "(SPEAKER GREET ADDRESSEE)", "conversation_opening", tone="FRIENDLY"),
+        _m("ASK_CURRENT_STATUS", "(SPEAKER ASK_CURRENT_STATUS ADDRESSEE)", "status_question"),
+    )),
     Expression("S001", "slang", ("nah", "na", "nope", "naw"), (
         _m("NEGATIVE_ANSWER", "(SPEAKER ANSWER_NO CURRENT_QUESTION)", "yes_no_question"),
         _m("REJECT_SUGGESTION", "(SPEAKER REJECT CURRENT_SUGGESTION)", "suggestion_context"),
