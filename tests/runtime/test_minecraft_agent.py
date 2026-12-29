@@ -422,6 +422,43 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
             else:
                 sys.modules["pynput"] = previous
 
+    def test_force_move_waits_for_minecraft_focus_then_starts(self) -> None:
+        module, fake_controller = self._fake_pynput()
+        previous = sys.modules.get("pynput")
+        sys.modules["pynput"] = module
+        try:
+            controller = MinecraftKeyboardController(enabled=True)
+            focus_ready = threading.Event()
+            def focus_check():
+                if not focus_ready.is_set():
+                    raise RuntimeError("Minecraft is not the focused window; refusing input.")
+            controller._assert_minecraft_focused = focus_check
+            worker = threading.Thread(
+                target=controller.execute,
+                kwargs={
+                    "action_id": "wait-for-game",
+                    "keys": ("w",),
+                    "hold_seconds": 30.0,
+                    "allow_unbounded_hold": True,
+                    "wait_for_focus": True,
+                },
+            )
+            worker.start()
+            time.sleep(0.15)
+            self.assertFalse(fake_controller.first_press.is_set())
+            focus_ready.set()
+            self.assertTrue(fake_controller.first_press.wait(timeout=2))
+            controller.emergency_stop("test stop after focus")
+            worker.join(timeout=2)
+            self.assertFalse(worker.is_alive())
+            self.assertEqual(fake_controller.pressed, set())
+            controller.close()
+        finally:
+            if previous is None:
+                sys.modules.pop("pynput", None)
+            else:
+                sys.modules["pynput"] = previous
+
     def test_force_runtime_accepts_long_holds_and_forwards_cancellable_delay(self) -> None:
         class RecordingKeyboard:
             enabled = True
