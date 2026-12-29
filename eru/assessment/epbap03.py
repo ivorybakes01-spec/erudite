@@ -43,6 +43,11 @@ def _assert(interface: DeveloperInterface, raw: str, source: str):
     )
 
 
+def _entity(interface: DeveloperInterface, label: str) -> str:
+    """Resolve a CBit entity label to the referent ID required by rule patterns."""
+    return str(interface.workspace.reasoner.entity(label).id)
+
+
 def _find(interface: DeveloperInterface, subject: str, predicate: str, obj: str):
     subject_id = interface.workspace.reasoner.entity(subject).id
     object_id = interface.workspace.reasoner.entity(obj).id
@@ -67,8 +72,8 @@ def _generalization_boundary() -> AssessmentResult:
     x = Variable("x")
     interface.register_rule(TripleRule(
         "mammals-have-trait",
-        (TriplePattern(x, "IS_A", "MAMMAL"),),
-        TriplePattern(x, "HAS_TRAIT", "WARM_BLOODED"),
+        (TriplePattern(x, "IS_A", _entity(interface, "MAMMAL")),),
+        TriplePattern(x, "HAS_TRAIT", _entity(interface, "WARM_BLOODED")),
         safety=RuleSafety.DEFEASIBLE,
     ))
     run = interface.infer()
@@ -102,10 +107,10 @@ def _exception_is_local() -> AssessmentResult:
     x = Variable("x")
     interface.register_rule(TripleRule(
         "birds-fly-except-penguins",
-        (TriplePattern(x, "IS_A", "BIRD"),),
-        TriplePattern(x, "CAN", "FLY"),
+        (TriplePattern(x, "IS_A", _entity(interface, "BIRD")),),
+        TriplePattern(x, "CAN", _entity(interface, "FLY")),
         safety=RuleSafety.DEFEASIBLE,
-        exceptions=(TriplePattern(x, "IS_A", "PENGUIN"),),
+        exceptions=(TriplePattern(x, "IS_A", _entity(interface, "PENGUIN")),),
     ))
     run = interface.infer()
     penguin = _find(interface, "PENGUIN_A", "CAN", "FLY")
@@ -225,16 +230,19 @@ def _proof_chain_is_recoverable() -> AssessmentResult:
     interface = DeveloperInterface()
     _assert(interface, "(SPARK_A HAS_STATE PRESENT)", "EPBAP-03:G6:background")
     x = Variable("x")
+    present = _entity(interface, "PRESENT")
+    ignition = _entity(interface, "IGNITION")
+    flame = _entity(interface, "FLAME")
     interface.register_rule(TripleRule(
         "spark-starts-fire",
-        (TriplePattern(x, "HAS_STATE", "PRESENT"),),
-        TriplePattern(x, "HAS_STATE", "IGNITION"),
+        (TriplePattern(x, "HAS_STATE", present),),
+        TriplePattern(x, "HAS_STATE", ignition),
         safety=RuleSafety.DEDUCTIVE,
     ))
     interface.register_rule(TripleRule(
         "ignition-produces-flame",
-        (TriplePattern(x, "HAS_STATE", "IGNITION"),),
-        TriplePattern(x, "HAS_STATE", "FLAME"),
+        (TriplePattern(x, "HAS_STATE", ignition),),
+        TriplePattern(x, "HAS_STATE", flame),
         safety=RuleSafety.DEDUCTIVE,
     ))
     run = interface.infer()
