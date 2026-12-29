@@ -59,6 +59,11 @@ class PreOutputDeliberatorTests(unittest.TestCase):
                             for item in report.context.safeguards))
         self.assertEqual(report.disposition, OutputDisposition.READY_WITH_CAVEATS)
 
+    def test_ethical_review_is_not_assumed_for_every_routine_reply(self):
+        report = self.review(ethical_findings=(), ethical_review_required=False)
+        self.assertEqual(report.disposition, OutputDisposition.READY)
+        self.assertFalse(report.context.ethical_findings_supplied)
+
     def test_style_cannot_change_answer_basis_or_status(self):
         direct = self.review(style_id="dry_analytical")
         roleplay = self.review(style_id="fictional_detective")
