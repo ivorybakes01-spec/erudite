@@ -846,9 +846,15 @@ def _operation_applicability_diagnostic(
                 (f"focused referent count is {len(state.task.focus_referents)}",),
             )
         relevant = _focused_propositions(state)
+        if len(relevant) < 2:
+            return OperationApplicabilityDiagnostic(
+                name, "NOT_APPLICABLE",
+                "Fewer than two relevant propositions were available for comparison.",
+                (f"relevant proposition count is {len(relevant)}",),
+            )
         return OperationApplicabilityDiagnostic(
-            name, "NOT_APPLICABLE",
-            "Fewer than two relevant propositions were available for comparison.",
+            name, "UNREPORTED",
+            "The operation declined despite meeting its visible focus and evidence-count preconditions.",
             (f"relevant proposition count is {len(relevant)}",),
         )
 
@@ -861,6 +867,12 @@ def _operation_applicability_diagnostic(
             checks = ("registered rule count is zero",)
         else:
             eligible = _rules_scoped_to(state.interface.rules(), state.task.context)
+            if eligible:
+                return OperationApplicabilityDiagnostic(
+                    name, "UNREPORTED",
+                    "The operation declined despite registered rules being scoped to the task context.",
+                    (f"context-scoped rule count is {len(eligible)}",),
+                )
             reason = "No registered rule is explicitly scoped to the task context."
             checks = (
                 f"registered rule count is {len(state.interface.rules())}",
@@ -877,10 +889,16 @@ def _operation_applicability_diagnostic(
                 ("unresolved goal count is zero",),
             )
         has_examples = operation._has_direct_examples(state)
+        if has_examples:
+            return OperationApplicabilityDiagnostic(
+                name, "UNREPORTED",
+                "The operation declined despite qualifying direct examples being present.",
+                ("qualifying direct-example condition is true",),
+            )
         return OperationApplicabilityDiagnostic(
             name, "NOT_APPLICABLE",
             "No unresolved goal has the required pair of directly supported, context-matched examples.",
-            (f"qualifying direct-example condition is {has_examples}",),
+            ("qualifying direct-example condition is false",),
         )
 
     if isinstance(operation, AbductiveExplanationOperation):
@@ -907,11 +925,13 @@ def _operation_applicability_diagnostic(
                 for rule in rules
                 for match in engine.match(rule.conclusion, supported_only=True)
             )
-            reason = (
-                "No eligible rule conclusion matches a directly supported goal."
-                if not matching
-                else "The operation declined despite matching preconditions; inspect its proposal implementation."
-            )
+            if matching:
+                return OperationApplicabilityDiagnostic(
+                    name, "UNREPORTED",
+                    "The operation declined despite an eligible rule conclusion matching a directly supported goal.",
+                    (f"supported goal count is {len(supported)}", f"context-scoped rule count is {len(rules)}"),
+                )
+            reason = "No eligible rule conclusion matches a directly supported goal."
         return OperationApplicabilityDiagnostic(
             name, "NOT_APPLICABLE", reason,
             (
@@ -933,8 +953,14 @@ def _operation_applicability_diagnostic(
                 if goal.assessment is PropositionAssessment.UNKNOWN
                 and _planning_pattern_for_goal(state, goal.proposition_id) is not None
             )
+            if eligible:
+                return OperationApplicabilityDiagnostic(
+                    name, "UNREPORTED",
+                    "The operation declined despite an unknown goal having a grounded planning pattern.",
+                    (f"eligible unknown goal count is {len(eligible)}",),
+                )
             reason = "No currently unknown goal has a grounded planning pattern."
-            checks = (f"eligible unknown goal count is {len(eligible)}",)
+            checks = ("eligible unknown goal count is zero",)
         return OperationApplicabilityDiagnostic(name, "NOT_APPLICABLE", reason, checks)
 
     if isinstance(operation, QueryPatternLookupOperation):
@@ -942,8 +968,11 @@ def _operation_applicability_diagnostic(
             reason = "The task contains no open-slot query patterns."
             checks = ("query pattern count is zero",)
         else:
-            reason = "The operation declined despite query patterns being present; inspect its proposal implementation."
-            checks = (f"query pattern count is {len(state.task.query_patterns)}",)
+            return OperationApplicabilityDiagnostic(
+                name, "UNREPORTED",
+                "The operation declined despite open-slot query patterns being present.",
+                (f"query pattern count is {len(state.task.query_patterns)}",),
+            )
         return OperationApplicabilityDiagnostic(name, "NOT_APPLICABLE", reason, checks)
 
     custom_diagnostic = getattr(operation, "diagnose_applicability", None)
