@@ -727,11 +727,18 @@ class TripleRuleEngine:
                 # forward-chaining behavior.
                 new_predicates = set()
                 for inference in new_results:
-                    predicate = inference.conclusion.predicate
+                    conclusion = inference.conclusion
+                    assessment = self.reasoner.core.assessment_for(conclusion.id)
+                    if assessment not in (
+                        PropositionAssessment.SUPPORTED,
+                        PropositionAssessment.INFERRED,
+                    ):
+                        continue
+                    predicate = conclusion.predicate
                     bucket = fact_index.setdefault(predicate, [])
-                    if all(item.id != inference.conclusion.id for item in bucket):
-                        bucket.append(inference.conclusion)
-                    new_predicates.add(predicate)
+                    if all(item.id != conclusion.id for item in bucket):
+                        bucket.append(conclusion)
+                        new_predicates.add(predicate)
                 for predicate in new_predicates:
                     for dependent_index in predicate_to_rules.get(predicate, ()):
                         if (
