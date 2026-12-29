@@ -485,7 +485,9 @@ class MinecraftKeyboardSafetyTests(unittest.TestCase):
             self.assertEqual(status, "COMPLETED_INPUT")
             self.assertEqual(keyboard.calls[0][2], 45.0)
             self.assertEqual(keyboard.calls[0][3], {
-                "delay_seconds": 3.5, "allow_unbounded_hold": True
+                "delay_seconds": 3.5,
+                "allow_unbounded_hold": True,
+                "wait_for_focus": True,
             })
             row = runtime.store._db.execute(
                 "SELECT hold_seconds, reason FROM actions WHERE action_id='force-long'"
