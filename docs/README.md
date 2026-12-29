@@ -29,7 +29,7 @@ quality.
   300+ claim reference set, import API, and evidence-status boundaries.
 - [AI Ethics, Deliberation, Bias, and Identity](AI_ETHICS_AND_IDENTITY.md):
   provisional moral principles, consequence exploration, bias review,
-  temporary persona configuration, and universal pre-output deliberation.
+  temporary persona configuration, and the unified reasoning/pre-output cycle.
 
 - [Recursive propositions and CBits](ERU_BETA_TRIPLES.md): canonical
   SemanticCore model, role-preserving CBits, persistence boundaries, and
