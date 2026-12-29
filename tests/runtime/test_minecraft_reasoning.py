@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+import time
 
 from eru.knowledge.core.planning import ActionSchema, PlanningPattern
 from eru.knowledge.core.semantic_core import EvidenceOrigin, EvidenceStance
@@ -68,6 +69,40 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
         self.assertEqual({item.context for item in all_inferred}, {
             observation.context, later.context
         })
+
+    def test_observe_records_telemetry_freshness(self) -> None:
+        session = MinecraftReasoningSession()
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        self.assertIsNotNone(session._latest_received_monotonic)
+        first_received = session._latest_received_monotonic
+        session.observe(MinecraftRawSnapshot.parse(payload(time=2000)))
+        self.assertGreaterEqual(session._latest_received_monotonic, first_received)
+
+    def test_deferred_reasoning_does_not_make_old_telemetry_look_fresh(self) -> None:
+        session = MinecraftReasoningSession()
+        first = MinecraftRawSnapshot.parse(payload())
+        session.observe(first)
+        session.note_telemetry_received()
+        received_at = session._latest_received_monotonic
+        session._latest_received_monotonic -= 3.0
+
+        # A queued sample may be processed after it was received. Processing
+        # must not reset the actual telemetry-arrival clock.
+        session.observe(
+            MinecraftRawSnapshot.parse(payload(time=2000)),
+            update_telemetry_time=False,
+        )
+        self.assertLess(session._latest_received_monotonic, received_at)
+
+    def test_note_telemetry_received_refreshes_before_reasoning_finishes(self) -> None:
+        session = MinecraftReasoningSession()
+        session.observe(MinecraftRawSnapshot.parse(payload()))
+        session._latest_received_monotonic -= 3.0
+        session.note_telemetry_received()
+        self.assertLess(
+            time.monotonic() - session._latest_received_monotonic,
+            0.1,
+        )
 
     def test_observation_creates_snapshot_scoped_evidence(self) -> None:
         self.assertIn(
