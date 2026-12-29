@@ -88,7 +88,7 @@ where no source record is present. Files with unclear purpose are retained.
   [third-party notices](../THIRD_PARTY_NOTICES.md) before redistribution.
   Searching this index is separate from the WordNet native-CBit index.
 
-## Model checkpoints
+## General-world knowledge\n\n- `eru.knowledge.core.general_knowledge` contains the manually curated\n  `general-world-knowledge-v1` catalog: 316 atomic claims across 14 broad\n  domains. It complements the lexical Open English WordNet dataset rather than\n  duplicating its sense inventory. Import is explicit through\n  `apply_general_knowledge(interface)` and records testimony evidence only; it\n  does not promote claims or activate inference rules. See\n  [the general knowledge guide](GENERAL_KNOWLEDGE.md).\n\n## Model checkpoints
 
 The English-to-CBit translator's paired corpus is documented in
 [ENGLISH_TO_CBIT_TRAINING.md](ENGLISH_TO_CBIT_TRAINING.md). It currently has
