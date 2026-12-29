@@ -17,14 +17,37 @@ class HumanitiesKnowledgeTests(unittest.TestCase):
     def test_catalog_is_large_deterministic_and_valid(self):
         first = humanities_knowledge_v1()
         self.assertEqual(first, humanities_knowledge_v1())
-        self.assertEqual(len(first), 333)
-        self.assertGreaterEqual(sum(entry.domain == "history" for entry in first), 230)
+        self.assertEqual(len(first), 433)
+        self.assertGreaterEqual(sum(entry.domain == "history" for entry in first), 330)
         self.assertEqual(validate_humanities_knowledge(first), ())
         self.assertEqual(len({entry.id for entry in first}), len(first))
         self.assertEqual(len({entry.cbit for entry in first}), len(first))
         self.assertTrue({
             "history", "biography", "science-history", "literature"
         }.issubset({entry.domain for entry in first}))
+
+
+    def test_history_relationships_connect_catalog_entities(self):
+        entries = humanities_knowledge_v1()
+        relationships = tuple(
+            entry for entry in entries
+            if entry.domain == "history"
+            and entry.topic == "historical-relationships"
+        )
+        known_entities = {
+            token
+            for entry in entries
+            for token in (entry.cbit.subject, entry.cbit.object)
+        }
+        self.assertEqual(len(relationships), 100)
+        self.assertTrue(all(
+            entry.cbit.subject in known_entities
+            and entry.cbit.object in known_entities
+            for entry in relationships
+        ))
+        self.assertGreaterEqual(
+            len({entry.cbit.subject for entry in relationships}), 60
+        )
 
     def test_entries_are_atomic_triples(self):
         for entry in humanities_knowledge_v1():
