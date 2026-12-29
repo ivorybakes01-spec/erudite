@@ -329,3 +329,61 @@ The omitted case and action values are caller-authored `PossibleOutcome`,
 does not synthesize them from the question. The completeness flag is an explicit caller
 attestation, not something the coordinator can prove. The system remains
 bounded by the quality and provenance of supplied scenario assessments.
+
+
+## Unified reasoning cycle
+
+`ReasoningCycle` is the orchestration boundary that joins the existing
+reasoning services without replacing their domain logic. It accepts a typed
+`ReasoningCycleRequest` and returns a `ReasoningCycleReport` with an ordered
+record for every stage:
+
+1. **Evidence reasoning:** an optional `ReasoningTask` is delegated to the
+   bounded `ReasoningController`. Its existing operation selector chooses
+   applicable evidence comparisons, registered-rule inference, candidate-rule
+   discovery, abduction, retrieval, and explicitly requested planning.
+2. **Possibility exploration:** an optional, already-produced scenario run is
+   adapted into qualitative possibility records. The cycle does not create
+   scenario branches from natural-language prose or assign probabilities.
+3. **Planning:** planning runs only when the supplied `ReasoningTask` explicitly
+   enables it. Plans remain hypothetical and are never executed.
+4. **Ethical deliberation:** an optional `DeliberationCase` and principle registry
+   are evaluated together. Without uncertain-action models, deliberation reports
+   impacts and conflicts but does not select an option.
+5. **Decision evaluation:** this stage runs only when the caller also supplies
+   matching uncertain-action models, an explicit decision context, and an
+   explicit completeness attestation. The ethical coordinator may block or
+   abstain. A selected action is still only a report.
+6. **Communication review:** the shared pre-output deliberator checks the
+   caller's draft after selected reasoning stages have completed. It preserves
+   the draft and records content, communication, and context review separately.
+
+Every stage is recorded as `COMPLETED`, `SKIPPED`, or `BLOCKED`, with a
+rationale and summary. Skipped stages are intentional: routine questions do
+not trigger planning or moral decision analysis without the structured inputs
+those services require. The cycle never fills missing evidence, creates
+unprovided consequence assessments, guesses whether a context is a game, or
+executes an external action.
+
+The interactive `ConversationLoop` now routes every completed message through
+this cycle. For ordinary conversation it runs the universal communication
+review and explicitly records the other structured services as skipped. More
+advanced callers can invoke the cycle directly:
+
+~~~python
+from eru.runtime import ReasoningCycle, ReasoningCycleRequest
+
+cycle = ReasoningCycle(interface)
+report = cycle.run(ReasoningCycleRequest(
+    question="What is supported by the current evidence?",
+    draft="The supplied answer draft.",
+    upstream_status="ANSWERED",
+    answer_basis="The caller's evidence evaluation and proof trace.",
+))
+print(report.explain())
+~~~
+
+The cycle is an orchestrator, not a new inference engine or an autonomous
+agent. Its reliability remains bounded by the explicit inputs and existing
+services it coordinates. A stage marked completed means that the service ran,
+not that its conclusion is necessarily true or exhaustive.
