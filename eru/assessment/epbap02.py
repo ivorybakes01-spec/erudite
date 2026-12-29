@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.hypotheses import HypothesisStatus
-from eru.knowledge.core.semantic_core import PropositionAssessment
+from eru.knowledge.core.semantic_core import EvidenceStance
 from eru.knowledge.core.triple_rules import TriplePattern, TripleRule, Variable
 from eru.runtime.cbit_conversation import parse_cbit_tuple
 
@@ -21,20 +21,16 @@ class AssessmentResult:
 
 
 def _assert(interface: DeveloperInterface, raw: str, source: str):
-    interface.assert_cbit(parse_cbit_tuple(raw), source=source)
     parsed = parse_cbit_tuple(raw)
+    interface.assert_cbit(parsed, source=source)
+    subject_id = interface.workspace.reasoner.entity(parsed.subject).id
+    object_id = interface.workspace.reasoner.entity(parsed.object).id
     return next(
         proposition
         for proposition in interface.workspace.reasoner.core.propositions()
-        if proposition.subject is not None
-        and proposition.object is not None
+        if proposition.subject == subject_id
+        and proposition.object == object_id
         and proposition.predicate == parsed.predicate
-        and interface.workspace.reasoner.core.resolve_referent(
-            proposition.subject
-        ).label == parsed.subject
-        and interface.workspace.reasoner.core.resolve_referent(
-            proposition.object
-        ).label == parsed.object
     )
 
 
@@ -60,8 +56,8 @@ def _pattern_learning() -> AssessmentResult:
         return next(
             item for item in core.propositions()
             if item.predicate == "IS_A"
-            and core.resolve_referent(item.subject).label == raw_subject
-            and core.resolve_referent(item.object).label == raw_object
+            and item.subject == interface.workspace.reasoner.entity(raw_subject).id
+            and item.object == interface.workspace.reasoner.entity(raw_object).id
         )
 
     cat_premise = proposition("CAT_A", "MAMMAL")
@@ -314,9 +310,7 @@ def _scale_test() -> AssessmentResult:
         subject, "PREDICATE_317", value
     )
     interface.workspace.reasoner.add_evidence(
-        fact.id, __import__(
-            "eru.knowledge.core.semantic_core", fromlist=["EvidenceStance"]
-        ).EvidenceStance.SUPPORTS,
+        fact.id, EvidenceStance.SUPPORTS,
         "EPBAP-02:P1:background", 1.0,
     )
     for index in range(500):
@@ -346,25 +340,24 @@ def _scale_test() -> AssessmentResult:
     )
 
 
-CASES = (
-    _pattern_learning,
-    _counterexample_challenge,
-    _scope_separation,
-    _evidence_accounting,
-    _supersession,
-    _rejection_is_terminal,
-    _candidate_gate,
-    _scale_test,
-)
+CASE_FUNCTIONS = {
+    "L1": _pattern_learning,
+    "L2": _counterexample_challenge,
+    "L3": _scope_separation,
+    "L4": _evidence_accounting,
+    "L5": _supersession,
+    "L6": _rejection_is_terminal,
+    "L7": _candidate_gate,
+    "P1": _scale_test,
+}
+CASES = tuple(CASE_FUNCTIONS.values())
 
 
 def run_case(case_id: str) -> AssessmentResult:
-    selected = next(
-        (case for case in CASES if case().case_id == case_id),
-        None,
-    )
-    if selected is None:
-        raise KeyError(f"unknown EPBAP-02 case: {case_id}")
+    try:
+        selected = CASE_FUNCTIONS[case_id]
+    except KeyError as error:
+        raise KeyError(f"unknown EPBAP-02 case: {case_id}") from error
     return selected()
 
 
@@ -393,8 +386,8 @@ def main() -> int:
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
     if args.list:
-        for case in CASES:
-            print(case.__name__)
+        for case_id, case in CASE_FUNCTIONS.items():
+            print(f"{case_id} — {case.__name__}")
         return 0
     if args.case:
         result = run_case(args.case)
