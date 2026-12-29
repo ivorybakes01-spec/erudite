@@ -157,6 +157,8 @@ class OutputIntentRecognizer:
         if request.message_act.upper() == "QUESTION":
             return OutputIntent.DIRECT_ANSWER
         if request.message_act.upper() == "REQUEST":
+            if text.startswith(("write ", "write me ", "draft ", "compose ")):
+                return OutputIntent.PRACTICAL_WRITING
             return OutputIntent.UNCLASSIFIED
         return OutputIntent.UNCLASSIFIED
 
@@ -203,9 +205,9 @@ class OutputPlanner:
         scope = self.scope_controller.select(request, intent)
         fmt = request.explicit_format or self._format_for(request.text, intent)
         mode = (
-            ContentMode.CREATIVE if intent is OutputIntent.CREATIVE_WRITING
-            else ContentMode.MIXED if "fiction" in request.text.casefold()
+            ContentMode.MIXED if "fiction" in request.text.casefold()
             and any(word in request.text.casefold() for word in ("scientific", "historical", "accurate"))
+            else ContentMode.CREATIVE if intent is OutputIntent.CREATIVE_WRITING
             else ContentMode.FACTUAL if intent not in {
                 OutputIntent.CONVERSATIONAL, OutputIntent.UNCLASSIFIED
             }
