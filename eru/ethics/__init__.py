@@ -1,5 +1,8 @@
 """Ethical principles, deliberation, bias review, and persona configuration."""
 
+# Load the knowledge package before CBitInput is imported by the principle model.
+import eru.knowledge as _knowledge_bootstrap  # noqa: F401
+
 from eru.ethics.principles import (
     MoralPrinciple, MoralPrincipleRegistry, PrincipleActor, PrincipleStatus,
     foundational_moral_proposals_v1, load_foundational_moral_proposals,
