@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from eru.dev.interface import DeveloperInterface
 from eru.runtime.cbit_conversation import format_cbit, parse_cbit_tuple
@@ -10,6 +10,7 @@ from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
 from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
 from eru.runtime.communicative_reasoning import CommunicativeDecision, CommunicativeReasoner
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
+from eru.runtime.pre_output import PreOutputDeliberation, PreOutputDeliberator
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,7 @@ class ConversationTurn:
     status: str
     polarity: str | None = None
     communicative_decision: CommunicativeDecision | None = None
+    pre_output_deliberation: PreOutputDeliberation | None = None
 
 
 class ConversationLoop:
@@ -32,9 +34,29 @@ class ConversationLoop:
     def __init__(self, interface: DeveloperInterface) -> None:
         self.interface = interface
         self.communicative_reasoner = CommunicativeReasoner()
+        self.pre_output_deliberator = PreOutputDeliberator()
 
     def handle(self, message: ConversationMessage | str) -> ConversationTurn:
+        \"\"\"Handle a message, then run the universal review before returning it.\"\"\"
         incoming = parse_message(message) if isinstance(message, str) else message
+        turn = self._handle_message(incoming)
+        review = self.pre_output_deliberator.review(
+            question=incoming.content,
+            draft=turn.english,
+            upstream_status=turn.status,
+            answer_basis=turn.reasoning,
+            incoming_act=incoming.act.value,
+            outgoing_act=turn.outgoing.act.value,
+        )
+        traced_reasoning = turn.reasoning + \"\\n\\n\" + review.explain()
+        return replace(
+            turn,
+            reasoning=traced_reasoning,
+            pre_output_deliberation=review,
+        )
+
+    def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
+        incoming = message
 
         if incoming.act is MessageAct.GREETING:
             return self._handle_greeting(incoming)
