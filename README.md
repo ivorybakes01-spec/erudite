@@ -76,6 +76,14 @@ The browser workbench also supports the optional full English ConceptNet
 assertion index, with per-assertion attribution and explicit import into the
 editable workspace; see [the ConceptNet dataset instructions](docs/DATASETS.md).
 
+The reasoning package also includes a curated general-world-knowledge
+foundation with more than 300 atomic CBit claims across science, mathematics,
+geography, computing, engineering, society, and everyday physical systems.
+Import it explicitly with `apply_general_knowledge(interface)` from
+`eru.knowledge.core.general_knowledge`. It adds testimony evidence only; it
+does not establish claims or activate inference rules. See
+[docs/GENERAL_KNOWLEDGE.md](docs/GENERAL_KNOWLEDGE.md).
+
 These root-level scripts are launchers for the packaged implementations.
 Equivalent module commands are:
 
