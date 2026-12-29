@@ -56,6 +56,7 @@ class ConversationLoop:
             answer_basis=turn.reasoning,
             incoming_act=incoming.act.value,
             outgoing_act=turn.outgoing.act.value,
+            output_plan=output_plan,
         ))
         traced_reasoning = turn.reasoning + "\n\n" + cycle.explain()
         return replace(
