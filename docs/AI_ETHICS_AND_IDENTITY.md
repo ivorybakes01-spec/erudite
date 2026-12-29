@@ -54,8 +54,12 @@ actors cannot approve or retire a principle through this API. Authentication
 of the human operator remains the responsibility of the application layer.
 
 No priority ordering is supplied. Conflicts should be exposed, not hidden by
-an arbitrary numeric score. A principle may be retired with a recorded reason;
-retirement does not silently erase its history from the caller's records.
+an arbitrary numeric score. Eru can submit a challenge to an approved principle,
+including a reason, evidence references, and a suggested exception. A challenge
+does not change the principle. Only a USER actor can resolve it as accepted for
+revision or rejected; even acceptance does not automatically edit the principle.
+A principle may also be retired by an explicit user decision with a recorded
+reason. The registry is in-memory, so durable audit history is not yet provided.
 
 ## Deliberation and imagined possibilities
 
@@ -115,7 +119,9 @@ as "imagine you are a fictional detective" into a RoleSimulation record.
 
 ## Current limitations and next work
 
-- The starter principles are candidates awaiting owner review.
+- The starter principles are candidates awaiting owner review. Challenge proposals
+can be recorded, but accepted challenges still require a separately authored
+and approved principle revision.
 - The registry is in-memory; durable persistence and revision history need a
   separate storage design.
 - Application-level identity/authentication must protect the user-approval
