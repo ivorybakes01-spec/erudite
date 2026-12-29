@@ -38,7 +38,7 @@ Examples:
 | "my bad" | admit fault | `(SPEAKER ACKNOWLEDGE_RESPONSIBILITY CURRENT_MISTAKE)` |
 | "how?" | request explanation | `(SPEAKER REQUEST_EXPLANATION CURRENT_CLAIM)` |
 | "look what the cat dragged in" | playful recognition | `(SPEAKER PLAYFULLY_ACKNOWLEDGE_ARRIVAL ADDRESSEE)` |
-| "spill the beans" | disclose information | `(SPEAKER DISCLOSE INFORMATION CURRENT_SECRET)` |
+| "spill the beans" | request disclosure | `(SPEAKER DISCLOSE INFORMATION CURRENT_SECRET)` |
 | "go on" | request continuation | `(SPEAKER REQUEST_CONTINUATION ADDRESSEE)` |
 
 These are **proposed communicative CBits**. They preserve the utterance's
