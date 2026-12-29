@@ -67,7 +67,8 @@ supplied, requires an explicit basis.
 DeliberationEngine:
 
 - identifies impacts against approved principles;
-- keeps impacts against proposed or retired principles visibly provisional;
+- keeps proposed-principle impacts visibly provisional and retired-principle
+  impacts explicitly inactive;
 - identifies cases where approved principles support and conflict with the
   same option in the same possible outcome;
 - counts unresolved impacts and explicitly described harms;
