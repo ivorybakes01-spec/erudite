@@ -8,7 +8,7 @@ class EPBAP01DatasetTests(unittest.TestCase):
         self.assertEqual(len({case.case_id for case in CASES}), 40)
         self.assertEqual(len(BATTERIES), 8)
         for code, _ in BATTERIES:
-            expected = 4 if code == "B8" else 5
+            expected = 6 if code == "B1" else (4 if code == "B8" else 5)
             self.assertEqual(sum(case.battery == code for case in CASES), expected)
 
     def test_all_background_and_challenge_inputs_are_valid_manual_cbits(self):
