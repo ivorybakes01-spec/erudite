@@ -97,7 +97,7 @@ def _counterexample_challenge() -> AssessmentResult:
     support = _evidence_id(
         interface, "(CAT_A HAS_PROPERTY WARM_BLOODED)", "EPBAP-02:L2:support"
     )
-    _evidence_id(
+    counterexample_premise = _evidence_id(
         interface, "(BAT_A IS_A MAMMAL)", "EPBAP-02:L2:counterexample-premise"
     )
     challenge = _evidence_id(
@@ -109,12 +109,15 @@ def _counterexample_challenge() -> AssessmentResult:
     )
     registry = interface.workspace.hypotheses
     registry.attach_evidence(hypothesis.id, support, supports=True)
+    registry.attach_evidence(
+        hypothesis.id, counterexample_premise, supports=False
+    )
     challenged = registry.attach_evidence(
         hypothesis.id, challenge, supports=False
     )
     passed = (
         challenged.status is HypothesisStatus.CHALLENGED
-        and len(challenged.evidence) == 2
+        and len(challenged.evidence) == 3
         and interface.rules() == ()
     )
     return AssessmentResult(
