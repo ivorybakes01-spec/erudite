@@ -85,7 +85,11 @@ actors cannot approve or retire a principle through this API. Authentication
 of the human operator remains the responsibility of the application layer.
 
 No priority ordering is supplied. Conflicts should be exposed, not hidden by
-an arbitrary numeric score. Eru can submit a challenge to an approved principle,
+an arbitrary numeric score. Principle scope and exception descriptions are
+stored, but the current deliberation engine does not infer applicability from
+natural language or automatically decide whether an exception applies; an
+upstream reviewer must supply the relevant principle impacts. Eru can submit
+a challenge to an approved principle,
 including a reason, evidence references, and a suggested exception. A challenge
 does not change the principle. Only a USER actor can resolve it as accepted for
 revision or rejected; even acceptance does not automatically edit the principle.
@@ -159,7 +163,8 @@ and approved principle revision.
   operation.
 - Deliberation depends on possibilities and impacts supplied by an upstream
   reasoner, model, environment, or human. It does not generate arbitrary
-  scenarios from prose.
+  scenarios from prose or automatically interpret principle scope and
+  exceptions.
 - No universal moral calculus or automatic ethical action selection is
   implemented.
 - Accountability and deployment governance are intentionally deferred.
