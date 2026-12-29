@@ -1603,6 +1603,29 @@ class ReasoningControllerTests(unittest.TestCase):
                 ReasoningTask("Inspect goal.", (str(goal.id),), "task")
             )
 
+    def test_task_criteria_met_is_not_reported_as_a_truth_certificate(self) -> None:
+        interface = DeveloperInterface()
+        proposition = self.support(
+            interface, "WATER", "HAS_PROPERTY", "TRANSPARENCY",
+            context="adequacy-supported",
+        )
+
+        report = ReasoningController(interface).run(
+            ReasoningTask(
+                "Check the supplied claim.",
+                (str(proposition.id),),
+                "adequacy-supported",
+            )
+        )
+
+        self.assertEqual(report.status, ReasoningStatus.COMPLETE)
+        self.assertEqual(
+            report.adequacy.status,
+            ReasoningAdequacyStatus.TASK_CRITERIA_MET,
+        )
+        self.assertEqual(report.adequacy.resolved_goal_ids, (str(proposition.id),))
+        self.assertTrue(any("not universal proof" in item for item in report.adequacy.limitations))
+
     def test_test_b_reports_missing_evidence_without_inventing_a_value(self) -> None:
         interface = DeveloperInterface()
         reasoner = interface.workspace.reasoner
@@ -2057,6 +2080,13 @@ class ReasoningControllerTests(unittest.TestCase):
         self.assertIn("(VORP HAS_PROPERTY SENSOR)", contrast.shared_propositions)
         self.assertEqual({first.subject, second.subject}, {vorp, naru})
         self.assertEqual(goal.object, keld)
+        saved_run = interface.reasoning_task(report.task_id)["runs"][0]
+        self.assertEqual(len(saved_run["selection_records"]), len(report.selection_records))
+        self.assertEqual(
+            saved_run["selection_records"][0]["selected_operation"],
+            "apply_context_scoped_rules",
+        )
+        self.assertEqual(saved_run["adequacy"]["status"], "UNRESOLVED_EVIDENCE")
 
     def test_controller_discovers_candidate_rule_without_asserting_prediction(self) -> None:
         interface = DeveloperInterface()
