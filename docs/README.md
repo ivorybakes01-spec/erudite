@@ -25,7 +25,7 @@ quality.
 - [EPBAP-03 generalization and adversarial assessment](EPBAP_03.md): bounded generalization, local exceptions, correlation-versus-causation safeguards, counterevidence, proof-chain integrity, and a 5,000-rule mixed-workload benchmark.
 - [AI Ethics, Deliberation, Bias, and Identity](AI_ETHICS_AND_IDENTITY.md): provisional moral principles, consequence exploration, bias review, temporary persona configuration, and the unified reasoning/pre-output cycle.
 - [Output Intelligence](OUTPUT_INTELLIGENCE.md): intent recognition, proportional response scope, factual/creative boundaries, typed composition drafts, and the language-generation backend contract.
-- [Eru Language Realization](ERU_LANGUAGE_REALIZATION.md): deterministic, inspectable CBit-relation-to-English rendering with an explicit predicate lexicon and conservative handling of unknown predicates.
+- [Eru Language Realization](ERU_LANGUAGE_REALIZATION.md): deterministic, inspectable CBit-relation-to-English rendering with an explicit predicate lexicon and conservative handling of unknown predicates.\n- [Reasoning + Language Large-Scale Assessment](LANGUAGE_REASONING_BUNDLE.md): combined CBit inference and English-realization checks, epistemic-status preservation, predicate coverage, and a 5,000-rule benchmark.
 
 - [Recursive propositions and CBits](ERU_BETA_TRIPLES.md): canonical SemanticCore model, role-preserving CBits, persistence boundaries, and triple-only rule behavior.
 - [Approval and contradiction policy](APPROVAL_CONTRADICTION_POLICY.md): approval authority and conservative conflict handling.
