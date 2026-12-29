@@ -64,6 +64,7 @@ class ConversationLoop:
             reasoning=traced_reasoning,
             pre_output_deliberation=cycle.pre_output,
             reasoning_cycle=cycle,
+            output_plan=output_plan,
         )
 
     def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
