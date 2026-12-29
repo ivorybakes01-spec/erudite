@@ -333,6 +333,43 @@ attestation, not something the coordinator can prove. The system remains
 bounded by the quality and provenance of supplied scenario assessments.
 
 
+
+
+### Operation selection and stopping review
+
+The bounded `ReasoningController` now retains an explicit selection trace for
+each reasoning loop:
+
+- every applicable operation proposal is recorded with expected progress,
+  relevance, risk, cost, base utility, any bounded evaluator-feedback
+  adjustment, and final utility;
+- the selected operation and tie-breaking rationale are recorded;
+- if no operation proposes applicability, the report records that stopping
+  condition; if the step budget is reached while proposals remain, those
+  candidates are retained and no operation is silently run;
+- the trace is persisted with the reasoning-run record.
+
+This trace explains the operations that were actually eligible. An operation
+that did not propose itself is not automatically assigned a fabricated reason;
+operation-specific non-applicability diagnostics remain a future extension.
+
+Each report also contains a `ReasoningAdequacyReview`:
+
+- `TASK_CRITERIA_MET`: every supplied goal has a SUPPORTED or INFERRED
+  assessment and every supplied query pattern is resolved;
+- `UNRESOLVED_EVIDENCE`, `CHALLENGED_EVIDENCE`, or
+  `CONFLICTING_EVIDENCE`: the supplied goals remain epistemically unresolved;
+- `SEARCH_EXHAUSTED`: no applicable registered operation remains, while query
+  criteria or other supplied requirements remain unresolved;
+- `BUDGET_EXHAUSTED`: the reasoning step or inference budget stopped the run.
+
+This is a task-scoped stopping assessment, not a truth certificate. In
+particular, SUPPORTED and INFERRED remain distinct epistemic assessments, and
+neither means that the claim is universally proven. Exhausting available
+operations means only that this controller has no further registered operation
+to run with the current inputs; it does not mean that additional evidence or
+methods do not exist.
+
 ## Unified reasoning cycle
 
 `ReasoningCycle` is the orchestration boundary that joins the existing
