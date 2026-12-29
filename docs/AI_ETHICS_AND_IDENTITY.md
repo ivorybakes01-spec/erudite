@@ -274,6 +274,10 @@ It first runs `DeliberationEngine`, then applies explicit review gates:
 - An incomplete ethical assessment requires review.
 - Conflicts between approved principles require review.
 - Unclear principle impacts require review.
+- Declared potential-harm consequences require review; they are not silently
+  converted into a numeric penalty or assumed justified.
+- Untyped free-text constraints require review until a typed constraint policy
+  can evaluate them.
 - A real-world decision requires at least one user-approved principle and
   blocks on declared material unknowns or unknown consequence directions.
 - An unknown decision context is never silently treated as a game.
@@ -287,7 +291,9 @@ action is a decision report, not an executed action, prediction proven true,
 or proposition added to knowledge. The result explicitly reports that
 knowledge was not mutated.
 
-Example:
+API sketch (the case and action records must be constructed from explicit
+scenario assessments; this abbreviated sketch is not a standalone runnable
+example):
 
 ~~~python
 from eru.ethics import (
@@ -318,8 +324,8 @@ result = interface.decide_ethically(
 )
 ~~~
 
-The example's ellipses represent caller-authored `PossibleOutcome` and
-`UncertainAction` records; the coordinator deliberately does not synthesize
-them from the question. The completeness flag is an explicit caller
+The omitted case and action values are caller-authored `PossibleOutcome`,
+`Consequence`, and `UncertainAction` records; the coordinator deliberately
+does not synthesize them from the question. The completeness flag is an explicit caller
 attestation, not something the coordinator can prove. The system remains
 bounded by the quality and provenance of supplied scenario assessments.
