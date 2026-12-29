@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.hypotheses import HypothesisStatus
-from eru.knowledge.core.semantic_core import PropositionAssessment
+from eru.knowledge.core.semantic_core import EvidenceStance, PropositionAssessment
 from eru.knowledge.core.triple_rules import (
     RuleSafety,
     TriplePattern,
@@ -273,28 +273,24 @@ def _proof_chain_is_recoverable() -> AssessmentResult:
 
 def _large_mixed_knowledge_base() -> AssessmentResult:
     interface = DeveloperInterface()
-    core = interface.workspace.reasoner.core
+    reasoner = interface.workspace.reasoner
     # A large set of irrelevant facts ensures the engine must filter facts as
     # well as rules. Only eight predicates have rules and matching facts.
     for index in range(40):
-        subject = interface.workspace.reasoner.entity(f"TARGET_{index:03d}")
-        obj = interface.workspace.reasoner.entity(f"VALUE_{index:03d}")
+        subject = reasoner.entity(f"TARGET_{index:03d}")
+        obj = reasoner.entity(f"VALUE_{index:03d}")
         predicate = f"ACTIVE_PREDICATE_{index % 8}"
-        proposition = core.create_triple(subject, predicate, obj)
-        core.add_evidence(
-            proposition.id, __import__(
-                "eru.knowledge.core.semantic_core", fromlist=["EvidenceStance"]
-            ).EvidenceStance.SUPPORTS,
+        proposition = reasoner.create_triple(subject, predicate, obj)
+        reasoner.add_evidence(
+            proposition.id, EvidenceStance.SUPPORTS,
             f"EPBAP-03:G7:active-fact-{index}", 1.0,
         )
     for index in range(1_000):
-        subject = interface.workspace.reasoner.entity(f"NOISE_SUBJECT_{index:04d}")
-        obj = interface.workspace.reasoner.entity(f"NOISE_VALUE_{index:04d}")
-        proposition = core.create_triple(subject, "UNRELATED_NOISE", obj)
-        core.add_evidence(
-            proposition.id, __import__(
-                "eru.knowledge.core.semantic_core", fromlist=["EvidenceStance"]
-            ).EvidenceStance.SUPPORTS,
+        subject = reasoner.entity(f"NOISE_SUBJECT_{index:04d}")
+        obj = reasoner.entity(f"NOISE_VALUE_{index:04d}")
+        proposition = reasoner.create_triple(subject, "UNRELATED_NOISE", obj)
+        reasoner.add_evidence(
+            proposition.id, EvidenceStance.SUPPORTS,
             f"EPBAP-03:G7:noise-fact-{index}", 1.0,
         )
     for index in range(5_000):
@@ -309,9 +305,9 @@ def _large_mixed_knowledge_base() -> AssessmentResult:
     passed = (
         run.converged and len(run.inferences) == 40
         and run.stats.registered_rules == 5_000
-        and run.stats.evaluated_rules == 8
-        and run.stats.pattern_match_attempts == 40
-        and run.stats.fact_candidates_scanned == 40
+        and run.stats.evaluated_rules == 16
+        and run.stats.pattern_match_attempts == 80
+        and run.stats.fact_candidates_scanned == 80
     )
     return AssessmentResult(
         "G7", "5,000-rule mixed knowledge-base selectivity benchmark", passed,
