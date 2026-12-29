@@ -97,7 +97,7 @@ class ConversationalPragmaticsTests(unittest.TestCase):
 
     def test_inventory_has_broad_surface_coverage(self):
         summary = inventory_summary()
-        self.assertGreaterEqual(len(EXPRESSIONS), 60)
+        self.assertGreaterEqual(len(EXPRESSIONS), 66)
         self.assertGreaterEqual(sum(summary.values()), 120)
         self.assertTrue(
             {"greeting", "slang", "reaction", "idiom", "conversation_control", "politeness"}
