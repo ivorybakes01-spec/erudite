@@ -35,6 +35,7 @@ quality.
 - [AI Ethics, Deliberation, Bias, and Identity](AI_ETHICS_AND_IDENTITY.md):
   provisional moral principles, consequence exploration, bias review,
   temporary persona configuration, and the unified reasoning/pre-output cycle.
+- [Output Intelligence](OUTPUT_INTELLIGENCE.md): intent recognition, proportional response scope, factual/creative boundaries, typed composition drafts, and the language-generation backend contract.
 
 - [Recursive propositions and CBits](ERU_BETA_TRIPLES.md): canonical
   SemanticCore model, role-preserving CBits, persistence boundaries, and
