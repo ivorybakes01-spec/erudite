@@ -176,6 +176,9 @@ class MinecraftReasoningSessionTests(unittest.TestCase):
     def _navigation_fixture(self, *, yaw=0.0, time=1000, position=(0.2, 64.0, 0.2)):
         raw = payload(time=time, position=position)
         raw["player"]["yaw"] = yaw
+        # The general payload includes a zombie for perception tests. Keep
+        # route-planning fixtures free of entities unless a test adds one.
+        raw["entities"] = []
         blocks = []
         for x in range(-1, 4):
             for z in range(-1, 3):
