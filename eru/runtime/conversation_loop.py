@@ -111,7 +111,7 @@ class ConversationLoop:
                     "COMPOSITION_BACKEND_UNAVAILABLE",
                     "I identified this as a " + plan.intent.value.lower().replace("_", " ")
                     + " request, but this runtime has no language-generation backend configured yet.",
-                    plan.explain() + "\\nNo composition was generated and no factual knowledge was changed.",
+                    plan.explain() + "\nNo composition was generated and no factual knowledge was changed.",
                     "COMPOSITION_BACKEND_UNAVAILABLE",
                 )
 
