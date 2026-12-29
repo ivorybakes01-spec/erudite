@@ -116,6 +116,21 @@ class ConversationLoopTests(unittest.TestCase):
 
         self.assertEqual(turn.status, "ANSWERED")
 
+    def test_every_conversation_turn_is_routed_through_unified_cycle(self) -> None:
+        turn = self.loop.handle("THANKS: THANK_YOU")
+
+        self.assertIsNotNone(turn.reasoning_cycle)
+        assert turn.reasoning_cycle is not None
+        self.assertEqual(
+            turn.reasoning_cycle.stages[-1].name,
+            "communication_review",
+        )
+        self.assertIn("REASONING CYCLE", turn.reasoning)
+        self.assertEqual(
+            turn.reasoning_cycle.pre_output.disposition.value,
+            turn.pre_output_deliberation.disposition.value,
+        )
+
     def test_unsupported_act_is_not_reinterpreted(self) -> None:
         turn = self.loop.handle("REQUEST: EXPLAIN (DOG CAN FLY)")
 
