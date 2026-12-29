@@ -98,9 +98,12 @@ sudo apt install xdotool
 ```
 
 The controller checks that the focused window title contains "Minecraft"
-before sending keys and keeps checking while keys are held. If focus changes,
-it triggers the emergency stop. If `xdotool` is missing or the focused window
-cannot be verified, it refuses to send input.
+before sending keys and keeps checking while keys are held. Normal actions
+refuse to start unless Minecraft is already focused. Force movement instead
+queues after approval and waits until Minecraft becomes focused; no movement
+keys are pressed while waiting. F8 cancels the queued action. If focus changes
+while keys are held, it triggers the emergency stop. If `xdotool` is missing
+or the focused window cannot be verified, it refuses to send input.
 
 Then start with:
 
@@ -154,8 +157,12 @@ console exposes:
 - `quit` — stop the bridge and release held keys.
 
 The console is read-only by default. Keyboard execution requires starting with
-`--enable-actions`, a valid Minecraft-focused window, and typing `YES` for
-each execution. F8 and Ctrl+C remain available as emergency stops.
+`--enable-actions` and typing `YES` for each execution. For `force`, after
+typing `YES`, switch to the Minecraft window; Eru waits for Minecraft focus
+before pressing any movement key. F8 cancels even while waiting. Normal planner
+and navigation actions still require Minecraft to be focused when execution
+begins. F8 and Ctrl+C remain available as emergency stops (Ctrl+C while the
+terminal is focused).
 
 A planning schema is an explicit model, not a discovered game mechanic. For
 example, a deliberately simple one-block movement model can be registered with:
