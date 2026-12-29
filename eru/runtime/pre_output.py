@@ -122,6 +122,7 @@ class PreOutputDeliberator:
         context_considerations: tuple[str, ...] = (),
         ethical_findings: tuple[str, ...] = (),
         ethical_review_required: bool = False,
+        output_plan: OutputPlan | None = None,
     ) -> PreOutputDeliberation:
         values = {
             "question": question,
