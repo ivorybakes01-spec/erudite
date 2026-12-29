@@ -317,7 +317,7 @@ _ENTRIES = (
     _e("hist-141", "history", "ancient-mediterranean", "PHOENICIAN_COLONIZATION", "ESTABLISHED", "MEDITERRANEAN_SETTLEMENT_NETWORKS", "Phoenician communities established settlements and trading networks around the Mediterranean."),
     _e("hist-142", "history", "ancient-greece", "SOLON", "INTRODUCED", "ATHENIAN_POLITICAL_AND_LEGAL_REFORMS", "Solon introduced significant political and legal reforms in Athens in the early sixth century BCE."),
     _e("hist-143", "history", "ancient-greece", "PEISISTRATUS", "RULED", "ATHENS_AS_TYRANT", "Peisistratus ruled Athens as a tyrant during parts of the sixth century BCE."),
-    _e("hist-144", "history", "ancient-greece", "CLEISTHENES", "ASSOCIATED_WITH", "ATHENIAN_DEMOCRATIC_REFORMS", "Cleist henes is associated with reforms that helped establish Athenian democracy around 508/507 BCE."),
+    _e("hist-144", "history", "ancient-greece", "CLEISTHENES", "ASSOCIATED_WITH", "ATHENIAN_DEMOCRATIC_REFORMS", "Cleisthenes is associated with reforms that helped establish Athenian democracy around 508/507 BCE."),
     _e("hist-145", "history", "ancient-greece", "BATTLE_OF_MARATHON", "WAS_FOUGHT_IN", "490_BCE", "The Battle of Marathon was fought in 490 BCE during the Greco-Persian Wars."),
     _e("hist-146", "history", "ancient-greece", "PELOPONNESIAN_WAR", "ENDED_WITH", "ATHENIAN_DEFEAT_IN_404_BCE", "The Peloponnesian War ended with Athens' defeat in 404 BCE."),
     _e("hist-147", "history", "ancient-greece", "MACEDONIAN_KINGDOM", "ROSE_TO_DOMINANCE_UNDER", "PHILIP_II", "The Macedonian kingdom rose to dominance in Greece under Philip II."),
@@ -401,7 +401,7 @@ _ENTRIES = (
     _e("hist-225", "history", "modern", "INDIAN_NATIONAL_CONGRESS", "WAS_FOUNDED_IN", "1885", "The Indian National Congress was founded in 1885 and became a major organization in the independence movement."),
     _e("hist-226", "history", "modern", "WOMENS_SUFFRAGE_MOVEMENTS", "CAMPAIGNED_FOR", "WOMENS_RIGHT_TO_VOTE", "Women's suffrage movements campaigned for voting rights through varied strategies in many countries."),
     _e("hist-227", "history", "modern", "CHINESE_XINHAI_REVOLUTION", "ENDED", "QING_DYNASTY_RULE_IN_1912", "The Xinhai Revolution led to the end of Qing imperial rule and the establishment of the Republic of China in 1912."),
-    _e("hist-228", "history", "modern", "LEAGUE_OF_NATIONS_MANDATE_SYSTEM", "PLACED_FORMER_OTTTOMAN_AND_GERMAN_TERRITORIES_UNDER", "MANDATED_ADMINISTRATIONS", "The League of Nations mandate system placed former Ottoman and German territories under administrations assigned to other powers."),
+    _e("hist-228", "history", "modern", "LEAGUE_OF_NATIONS_MANDATE_SYSTEM", "PLACED_FORMER_OTTOMAN_AND_GERMAN_TERRITORIES_UNDER", "MANDATED_ADMINISTRATIONS", "The League of Nations mandate system placed former Ottoman and German territories under administrations assigned to other powers."),
     _e("hist-229", "history", "modern", "GREAT_DEPRESSION", "BEGAN_WITH", "GLOBAL_ECONOMIC_CRISIS_AFTER_1929", "The Great Depression began around 1929 and became a prolonged international economic crisis."),
     _e("hist-230", "history", "historical-method", "HISTORICAL_PERIODIZATION", "IS_A", "ANALYTICAL_TOOL_WITH_CONVENTIONAL_BOUNDARIES", "Historical periods are analytical tools; their boundaries are conventional and can obscure gradual change and regional differences."),
 
