@@ -46,6 +46,7 @@ class ContextDeliberation:
     safeguards: tuple[str, ...]
     supplied_context_considerations: tuple[str, ...]
     supplied_ethical_findings: tuple[str, ...]
+    ethical_review_required: bool
     ethical_findings_supplied: bool
 
 
@@ -83,6 +84,7 @@ class PreOutputDeliberation:
             *[f"   Safeguard: {item}" for item in self.context.safeguards],
             *[f"   Context supplied: {item}" for item in self.context.supplied_context_considerations],
             *[f"   Ethical finding supplied: {item}" for item in self.context.supplied_ethical_findings],
+            f"   Ethical review required: {self.context.ethical_review_required}",
             f"   Ethical findings supplied: {self.context.ethical_findings_supplied}",
             f"Disposition: {self.disposition.value}",
             f"Original draft preserved: {self.draft_preserved}",
@@ -111,6 +113,7 @@ class PreOutputDeliberator:
         style_id: str = "dry_analytical",
         context_considerations: tuple[str, ...] = (),
         ethical_findings: tuple[str, ...] = (),
+        ethical_review_required: bool = False,
     ) -> PreOutputDeliberation:
         values = {
             "question": question,
@@ -126,6 +129,8 @@ class PreOutputDeliberator:
             raise TypeError("draft must be text")
         if not isinstance(answer_basis, str):
             raise TypeError("answer_basis must be text")
+        if not isinstance(ethical_review_required, bool):
+            raise TypeError("ethical_review_required must be a bool")
         context_considerations = self._clean_items(
             context_considerations, "context_considerations"
         )
@@ -206,12 +211,13 @@ class PreOutputDeliberator:
             safeguards=tuple(safeguards),
             supplied_context_considerations=context_considerations,
             supplied_ethical_findings=ethical_findings,
+            ethical_review_required=ethical_review_required,
             ethical_findings_supplied=bool(ethical_findings),
         )
 
         if not draft.strip():
             disposition = OutputDisposition.NO_DRAFT
-        elif unresolved or not ethical_findings:
+        elif unresolved or (ethical_review_required and not ethical_findings):
             disposition = OutputDisposition.READY_WITH_CAVEATS
         else:
             disposition = OutputDisposition.READY
