@@ -4,7 +4,22 @@ import unittest
 from eru.dev.interface import DeveloperInterface
 from eru.runtime.conversation_loop import ConversationLoop
 from eru.runtime.message import MessageAct
-from eru.runtime.output_intelligence import OutputFormat, OutputIntent, OutputScope
+from eru.runtime.output_intelligence import (
+    CompositionDraft,
+    DraftSegment,
+    OutputComposer,
+    OutputFormat,
+    OutputIntent,
+    OutputScope,
+    SegmentOrigin,
+)
+
+
+class _TestCreativeBackend:
+    def compose(self, request, plan):
+        return CompositionDraft((
+            DraftSegment("A clockwork whale crossed the moonlit sea.", SegmentOrigin.INVENTED),
+        ))
 
 
 class OutputIntelligenceIntegrationTests(unittest.TestCase):
@@ -36,6 +51,20 @@ class OutputIntelligenceIntegrationTests(unittest.TestCase):
         self.assertIs(turn.output_plan.format, OutputFormat.STORY)
         self.assertIn("No composition was generated", turn.reasoning)
         self.assertFalse(turn.reasoning_cycle.external_action_executed)
+
+    def test_configured_backend_can_return_validated_creative_draft(self):
+        loop = ConversationLoop(
+            DeveloperInterface(),
+            output_composer=OutputComposer(_TestCreativeBackend()),
+        )
+        turn = loop.handle("REQUEST: Write a story about a clockwork whale.")
+        self.assertEqual(turn.status, "COMPOSED")
+        self.assertEqual(turn.english, "A clockwork whale crossed the moonlit sea.")
+        self.assertIsNotNone(turn.composition_draft)
+        self.assertEqual(
+            turn.composition_draft.segments[0].origin,
+            SegmentOrigin.INVENTED,
+        )
 
     def test_song_request_is_recognized(self):
         turn = self.loop.handle("REQUEST: Make up a song about a comet.")
