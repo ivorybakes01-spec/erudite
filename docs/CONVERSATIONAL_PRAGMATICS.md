@@ -56,6 +56,7 @@ Short expressions are often polysemous:
 - "What?" can request clarification, express surprise, or challenge a claim.
 - "Nah" can answer a yes/no question, reject a suggestion, or express playful
   disagreement.
+- "Wsg" / "what's up" can be an informal greeting or a question about current status.
 - "Oh" can acknowledge, indicate realization, or express disappointment.
 - "Bro" can be an informal address or a reaction.
 
