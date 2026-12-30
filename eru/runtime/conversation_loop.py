@@ -149,6 +149,21 @@ class ConversationLoop:
                 raise ValueError("ANSWER must reference a prior ASK event")
         self._communication_event_counter += 1
         communication_event_id = f"COMMUNICATION_{self._communication_event_counter}"
+        communication_event = CommunicationEvent.from_message(
+            incoming,
+            origin=EvidenceOrigin.OBSERVED,
+            event_id=communication_event_id,
+            related_event_id=reply_to_event_id,
+            actor_attribution=actor_attribution,
+            attribution_evidence_ref=attribution_evidence_ref,
+        )
+        ledger_records = ()
+        if self.communication_ledger is not None:
+            ledger_records = self.communication_ledger.append_many(
+                self.communication_session_id, (communication_event,)
+            )
+        if communication_event.event_id is not None:
+            self._communication_events[communication_event.event_id] = communication_event
         recalled: tuple[MemorySearchResult, ...] = ()
         project_candidates: tuple[MemorySearchResult, ...] = ()
         project_context: ProjectContext | None = None
@@ -176,21 +191,6 @@ class ConversationLoop:
                 tags=(f"ACT:{incoming.act.value}", f"SPEAKER:{incoming.speaker}"),
             ))
 
-        communication_event = CommunicationEvent.from_message(
-            incoming,
-            origin=EvidenceOrigin.OBSERVED,
-            event_id=communication_event_id,
-            related_event_id=reply_to_event_id,
-            actor_attribution=actor_attribution,
-            attribution_evidence_ref=attribution_evidence_ref,
-        )
-        if communication_event.event_id is not None:
-            self._communication_events[communication_event.event_id] = communication_event
-        ledger_records = ()
-        if self.communication_ledger is not None:
-            ledger_records = self.communication_ledger.append_many(
-                self.communication_session_id, (communication_event,)
-            )
         turn = self._handle_message(incoming)
         response_to_event_id = (
             communication_event.event_id
