@@ -95,7 +95,7 @@ class ConversationStateModelTests(unittest.TestCase):
 
     def test_single_candidate_reference_is_not_auto_resolved(self) -> None:
         self.state.apply(event("E1", "ASK", content="first"))
-        record = self.state.register_reference("R1", "that", ("E1",))
+        record = self.state.register_reference("R1", "(USER REFER_TO ERU)", ("E1",))
         self.assertEqual(record.status, ReferenceStatus.UNRESOLVED)
         self.assertIsNone(record.resolved_event_id)
         resolved = self.state.resolve_reference("R1", "E1")
@@ -111,7 +111,7 @@ class ConversationStateModelTests(unittest.TestCase):
 
     def test_unknown_reference_candidate_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "known events"):
-            self.state.register_reference("R1", "it", ("MISSING",))
+            self.state.register_reference("R1", "(USER REFER_TO ERU)", ("MISSING",))
 
     def test_reapplying_same_event_is_idempotent_but_collision_is_rejected(self) -> None:
         first = event("E1", "ASK", content="question")
