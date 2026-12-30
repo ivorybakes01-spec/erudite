@@ -1,0 +1,56 @@
+{
+  "manifest_version": 1,
+  "batch_id": "arts-foundations-001",
+  "topic": "The arts — foundational classification and cross-domain scope",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-30",
+  "completed_at": "2026-12-30",
+  "scope": [
+    "UNESCO performing-arts domain",
+    "UNESCO intangible-cultural-heritage domains",
+    "UNESCO culture/arts modalities",
+    "Getty Art & Architecture Thesaurus scope",
+    "broad arts taxonomy caveats"
+  ],
+  "exclusions": [
+    "No attempt at exhaustive art history, artist biographies, individual works, or regional traditions in this first batch.",
+    "No universal or mutually exclusive taxonomy asserted.",
+    "No candidate claims about aesthetic value or what counts as art in every philosophical framework."
+  ],
+  "source_ids": [
+    "src-unesco-ich-performing-arts",
+    "src-unesco-ich-domains",
+    "src-unesco-culture-arts-framework",
+    "src-getty-aat-about",
+    "src-baker-art-appreciation"
+  ],
+  "candidate_ids": [
+    "arts-001-c001",
+    "arts-001-c002",
+    "arts-001-c003",
+    "arts-001-c004",
+    "arts-001-c005",
+    "arts-001-c006",
+    "arts-001-c007",
+    "arts-001-c008"
+  ],
+  "unresolved_ids": [
+    "arts-001-u001",
+    "arts-001-u002"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "CBit tuple form checked against docs/CBIT_RULEBOOK.md canonical tuple grammar; IS_A is an established predicate in repository parser/rulebook examples."
+    ],
+    "results": [
+      "8 CBit candidate strings use the documented three-component tuple form.",
+      "8 candidates have exactly one provenance link each.",
+      "All candidates use CANDIDATE status.",
+      "No conflict sets asserted; two scope/ambiguity records retained."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
