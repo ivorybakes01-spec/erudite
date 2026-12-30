@@ -123,6 +123,7 @@ def make_handler(workbench: DeveloperWorkbench):
 
 
 def serve(
+    from eru.dev.ui import DeveloperWorkbench
     host: str = "127.0.0.1",
     port: int = 8765,
     workspace_path: str | Path = "data/eru_workbench_workspace.json",
