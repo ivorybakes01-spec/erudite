@@ -32,7 +32,7 @@ The fourth roles are predicate-specific, not interchangeable universal slots. Th
 
 ## Evidence boundary
 
-Each event has an origin: OBSERVED, REPORTED, or INFERRED. This origin applies to the occurrence of the communicative action itself. When Eru directly receives a user's greeting, assertion, question, or other act, the occurrence is OBSERVED and established: the action happened. It is not a tentative claim about whether the action happened.
+Each event has an origin: OBSERVED, GENERATED, REPORTED, or INFERRED. This origin applies to the occurrence of the communicative action itself. When Eru directly receives a user's greeting, assertion, question, or other act, the occurrence is OBSERVED and established: the action happened. It is not a tentative claim about whether the action happened. When Eru constructs an outgoing response, its generation is likewise established as an internal Eru action, but this does not establish external delivery or receipt.
 
 When the occurrence is only REPORTED (for example, someone says that John greeted Maria), that report may be mistaken or false. An INFERRED occurrence is likewise not directly established. Attribution also remains distinct: a claim about who performed an action must be supported by the relevant source/identity mechanism.
 
@@ -50,7 +50,7 @@ Each action declares its own content requirement and optional/required fourth ro
 
 Conversation turns carry a structured communication event alongside their existing response, trace, and evidence results. The existing question and assertion reasoning paths remain in place. INFORM and REPORT use the existing evidence-recording path while retaining distinct communicative predicates in the event record.
 
-This version establishes event structure and action schemas; it does not claim complete pragmatic understanding or automatic cross-turn event resolution. Each ConversationLoop assigns an ordered event ID and retains an in-memory communication history. An answer may supply `reply_to_event_id`; the loop verifies that the referenced event exists in that conversation and is an ASK event. When Eru generates an ANSWER, the returned turn exposes `response_to_event_id` pointing to the incoming ASK event. Missing links are not fabricated. This history is session-local and is not yet a durable event ledger.
+Each ConversationLoop assigns separate ordered IDs to incoming events (`COMMUNICATION_n`) and Eru-generated outgoing events (`ERU_COMMUNICATION_n`). Both are retained in the session-local communication history. An incoming event is OBSERVED; an outgoing event is GENERATED. Generated does not mean delivered: the runtime has established that it constructed the response, not that an external transport sent or a recipient received it. An outgoing ANSWER links to the incoming ASK event through its predicate-specific ANSWERS component. An incoming answer may supply `reply_to_event_id`; the loop verifies that the referenced event exists in that conversation and is an ASK event. Missing links are not fabricated. This history is session-local and is not yet a durable event ledger.
 
 ## Structured content references
 
