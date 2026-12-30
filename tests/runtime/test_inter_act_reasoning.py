@@ -54,6 +54,15 @@ class InterActReasonerTests(unittest.TestCase):
         )
         self.assertIn("INVALID_ANSWER_TARGET", tuple(x.code for x in report.findings))
 
+    def test_answer_with_wrong_participants_is_flagged(self):
+        report = self.analyze(
+            event("ASK_1", "ASK", actor="USER"),
+            event("ANSWER_1", "ANSWER", actor="ALICE", related="ASK_1"),
+        )
+        self.assertIn(
+            "INVALID_ANSWER_PARTICIPANTS", tuple(x.code for x in report.findings)
+        )
+
     def test_missing_explicit_link_target_is_reported(self):
         report = self.analyze(event("ANSWER_1", "ANSWER", related="ASK_MISSING"))
         self.assertIn("UNRESOLVED_EVENT_LINK", tuple(x.code for x in report.findings))
