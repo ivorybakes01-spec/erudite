@@ -114,3 +114,19 @@ API in `eru/dev/ui.py`, while separating two implementation concerns:
 This split does not change routes, request payloads, saved workspace behavior,
 or the public workbench launcher. The static page and serialization helpers
 have independent module-boundary tests.
+
+
+The HTTP transport and server lifecycle are also separated from the workbench
+facade:
+
+- `eru/dev/workbench_http.py` owns the HTTP request handler, response encoding,
+  read-only endpoint policy, loopback server startup, and command-line entry
+  point.
+- `eru/dev/ui.py` retains `DeveloperWorkbench` and re-exports the historical
+  `make_handler`, `serve`, and `main` entry points for compatibility.
+- The HTTP module resolves the workbench facade only when the server starts,
+  avoiding a module import cycle while keeping transport independent of
+  workbench implementation details.
+
+The HTTP extraction preserves request paths, payload handling, response
+headers, error mapping, autosave behavior, and loopback-only binding.
