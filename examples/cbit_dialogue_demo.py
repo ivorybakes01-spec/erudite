@@ -29,7 +29,7 @@ def main() -> None:
         else:
             print(f"ERU> STATUS: {turn.status}; CBIT: {turn.cbit_output}")
         print(f"     {turn.english}")
-        print(f"     reasoning-cycle: {turn.reasoning_cycle.status.value}")
+        print(f"     reasoning-cycle: {turn.reasoning_cycle.final_status}")
 
 
 if __name__ == "__main__":
