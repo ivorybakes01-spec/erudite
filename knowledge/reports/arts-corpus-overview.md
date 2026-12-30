@@ -9,13 +9,13 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **200** |
-| Registered source records | **50** |
-| Proposition-level provenance links | **209** |
-| Unresolved scope/ambiguity items | **13** |
+| Unique candidate CBits | **210** |
+| Registered source records | **60** |
+| Proposition-level provenance links | **219** |
+| Unresolved scope/ambiguity items | **14** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **198** |
-| NEEDS_REVIEW lifecycle records | **2** |
+| CANDIDATE lifecycle records | **207** |
+| NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
 ## Batch breakdown
@@ -28,24 +28,25 @@
 | `arts-foundations-004` | Painting subtypes, print processes, instruments, built works | 25 | 7 | 31 | 2 |
 | `arts-foundations-005` | Mosaics, enamelware, architectural/building classifications | 23 | 10 | 23 | 2 |
 | `arts-foundations-006` | Building functions, instrument/photo/print/sculpture subtypes | 64 | 10 | 64 | 2 |
-| **Total** |  | **200** | **50** | **209** | **13** |
+| `arts-relations-001` | Artwork-to-creator attribution relations (`PAINT`) | 10 | 10 | 10 | 1 |
+| **Total** |  | **210** | **60** | **219** | **14** |
 
 ## Encoding decisions
 
-1. The corpus uses the existing three-component CBit pattern with the established `IS_A` predicate for source-backed category membership.
-2. Getty AAT hierarchies remain source-scoped controlled-vocabulary classifications; they are not promoted into a universal ontology.
-3. UNESCO performing-arts classifications, Getty visual-arts classifications, literary genres, and building/instrument cataloguing categories remain distinct frameworks.
-4. Repeated propositions across batches were consolidated onto canonical candidate IDs. Additional independent source links were retained as provenance, not duplicated as extra propositions.
-5. Entity labels distinguish buildings from institutions and work objects from processes where the source requires that distinction.
+1. The six foundations batches use the existing three-component CBit pattern with the established `IS_A` predicate for source-backed category membership.
+2. The relational batch uses the documented `PAINT` predicate for museum-catalogued creator-to-work attributions; catalogue attribution is not treated as independent proof of authorship.
+3. Getty AAT hierarchies remain source-scoped controlled-vocabulary classifications; they are not promoted into a universal ontology.
+4. UNESCO performing-arts classifications, Getty visual-arts classifications, literary genres, and building/instrument cataloguing categories remain distinct frameworks.
+5. Repeated propositions across batches were consolidated onto canonical candidate IDs. Additional independent source links were retained as provenance, not duplicated as extra propositions.
+6. Entity labels distinguish buildings from institutions and work objects from processes where the source requires that distinction.
 
 ## Validation performed
 
-- Parsed all six candidate JSONL files and checked **200 candidate records**.
-- Confirmed **200 unique CBit proposition strings**; no duplicate propositions remain across the six batches.
-- Confirmed **50 unique source IDs** and **209 unique provenance IDs**.
-- Checked that every candidate has a provenance link and every provenance link resolves to an existing candidate and source.
-- Checked all six manifests against their candidate and unresolved record counts.
-- Checked all six conflict files: **0 conflict records**.
+- The six foundations batches were structurally checked remotely: **200 candidate records**, **50 sources**, and **209 provenance links**.
+- The relational batch was structurally checked remotely: **10 candidate records**, **10 sources**, and **10 provenance links**; all references resolved, no duplicate CBits within the batch, and the documented `PAINT` predicate was used.
+- Across the full corpus: **210 candidate records**, **60 source IDs**, and **219 provenance links**.
+- Checked all seven manifests against their candidate and unresolved record counts.
+- Checked all seven conflict files: **0 conflict records**.
 - Confirmed all manifests state `promotion_performed: false`.
 
 ### Validation not performed
