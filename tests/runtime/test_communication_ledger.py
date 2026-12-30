@@ -10,6 +10,7 @@ from eru.dev.interface import DeveloperInterface
 from eru.runtime.communication import CommunicationEvent, EvidenceOrigin
 from eru.runtime.communication_ledger import CommunicationLedger
 from eru.runtime.conversation_loop import ConversationLoop
+from eru.runtime.message import ConversationMessage, MessageAct
 
 
 class CommunicationLedgerTests(unittest.TestCase):
@@ -28,11 +29,7 @@ class CommunicationLedgerTests(unittest.TestCase):
             event_id="COMMUNICATION_1",
         )
         generated = CommunicationEvent.generated_response(
-            # Use a small explicit message value through the public event factory.
-            __import__("eru.runtime.message", fromlist=["ConversationMessage"]).ConversationMessage(
-                __import__("eru.runtime.message", fromlist=["MessageAct"]).MessageAct.GREETING,
-                "Hello.", "ERU",
-            ),
+            ConversationMessage(MessageAct.GREETING, "Hello.", "ERU"),
             recipient="USER", event_id="ERU_GENERATION_1",
         )
         records = self.ledger.append_many("session-a", (incoming, generated))
