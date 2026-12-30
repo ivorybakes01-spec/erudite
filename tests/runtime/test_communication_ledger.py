@@ -1,0 +1,126 @@
+"""Tests for durable communication event history and integrity."""
+from __future__ import annotations
+
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from eru.dev.interface import DeveloperInterface
+from eru.runtime.communication import CommunicationEvent, EvidenceOrigin
+from eru.runtime.communication_ledger import CommunicationLedger
+from eru.runtime.conversation_loop import ConversationLoop
+
+
+class CommunicationLedgerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / "communication.sqlite3"
+        self.ledger = CommunicationLedger(self.path)
+
+    def tearDown(self):
+        self.ledger.close()
+        self.temp.cleanup()
+
+    def test_append_many_is_ordered_and_round_trips_event_provenance(self):
+        incoming = CommunicationEvent(
+            "GREET", "USER", "ERU", origin=EvidenceOrigin.OBSERVED,
+            event_id="COMMUNICATION_1",
+        )
+        generated = CommunicationEvent.generated_response(
+            # Use a small explicit message value through the public event factory.
+            __import__("eru.runtime.message", fromlist=["ConversationMessage"]).ConversationMessage(
+                __import__("eru.runtime.message", fromlist=["MessageAct"]).MessageAct.GREETING,
+                "Hello.", "ERU",
+            ),
+            recipient="USER", event_id="ERU_GENERATION_1",
+        )
+        records = self.ledger.append_many("session-a", (incoming, generated))
+        self.assertEqual(tuple(item.sequence for item in records), (1, 2))
+        restored = self.ledger.events("session-a")
+        self.assertEqual(tuple(item.event.event_id for item in restored),
+                         ("COMMUNICATION_1", "ERU_GENERATION_1"))
+        self.assertEqual(restored[0].event.origin, EvidenceOrigin.OBSERVED)
+        self.assertEqual(restored[1].event.origin, EvidenceOrigin.GENERATED)
+        self.assertTrue(self.ledger.verify())
+
+    def test_duplicate_event_id_rolls_back_entire_batch(self):
+        first = CommunicationEvent("GREET", "USER", "ERU",
+                                   origin=EvidenceOrigin.OBSERVED,
+                                   event_id="COMMUNICATION_1")
+        duplicate = CommunicationEvent("THANK", "USER", "ERU",
+                                       origin=EvidenceOrigin.OBSERVED,
+                                       event_id="COMMUNICATION_1")
+        self.ledger.append_many("session-a", (first,))
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.ledger.append_many("session-a", (
+                CommunicationEvent("FAREWELL", "USER", "ERU",
+                                   origin=EvidenceOrigin.OBSERVED,
+                                   event_id="COMMUNICATION_2"),
+                duplicate,
+            ))
+        self.assertEqual(len(self.ledger.events("session-a")), 1)
+        self.assertTrue(self.ledger.verify())
+
+    def test_hash_chain_detects_row_tampering(self):
+        event = CommunicationEvent("GREET", "USER", "ERU",
+                                   origin=EvidenceOrigin.OBSERVED,
+                                   event_id="COMMUNICATION_1")
+        self.ledger.append_many("session-a", (event,))
+        self.assertTrue(self.ledger.verify())
+        self.ledger._connection.execute(
+            "UPDATE communication_ledger SET content = ? WHERE event_id = ?",
+            ("altered after recording", "COMMUNICATION_1"),
+        )
+        self.ledger._connection.commit()
+        self.assertFalse(self.ledger.verify())
+
+    def test_next_event_number_supports_session_resume(self):
+        self.ledger.append_many("session-a", (
+            CommunicationEvent("GREET", "USER", "ERU",
+                               origin=EvidenceOrigin.OBSERVED,
+                               event_id="COMMUNICATION_4"),
+        ))
+        self.assertEqual(self.ledger.next_event_number("session-a"), 5)
+
+
+class ConversationLedgerIntegrationTests(unittest.TestCase):
+    def test_conversation_loop_restores_history_and_continues_event_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "communication.sqlite3"
+            ledger = CommunicationLedger(path)
+            first = ConversationLoop(
+                DeveloperInterface(), communication_ledger=ledger,
+                communication_session_id="session-a",
+            )
+            first_turn = first.handle("GREETING: HELLO")
+            self.assertEqual(first_turn.communication_event.event_id, "COMMUNICATION_1")
+            self.assertEqual(len(ledger.events("session-a")), 2)
+            ledger.close()
+
+            reopened = CommunicationLedger(path)
+            second = ConversationLoop(
+                DeveloperInterface(), communication_ledger=reopened,
+                communication_session_id="session-a",
+            )
+            self.assertEqual(len(second.communication_history), 2)
+            second_turn = second.handle("THANKS: THANK_YOU")
+            self.assertEqual(second_turn.communication_event.event_id, "COMMUNICATION_2")
+            self.assertEqual(
+                tuple(item.event.event_id for item in reopened.events("session-a")),
+                ("COMMUNICATION_1", "ERU_GENERATION_1",
+                 "COMMUNICATION_2", "ERU_GENERATION_2"),
+            )
+            self.assertTrue(reopened.verify())
+            reopened.close()
+
+    def test_durable_ledger_requires_explicit_session_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = CommunicationLedger(Path(directory) / "communication.sqlite3")
+            with self.assertRaisesRegex(ValueError, "session_id is required"):
+                ConversationLoop(DeveloperInterface(), communication_ledger=ledger)
+            ledger.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
