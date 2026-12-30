@@ -51,3 +51,29 @@ Translation, storage, and evidence are separate concerns. Parsing or storing a p
 
 
 **Runtime/developer-facade seam:** shared `CBitInput` and `PropositionRecord` data types now live in `eru.contracts.cbit`; `CBitInput` validates required and optional text fields and fourth-component shape at runtime, and `eru.dev.interface` re-exports the types by importing them, preserving the existing `eru.dev` public API. The CBit runtime modules now depend on narrow structural protocols in `eru.contracts.cbit_runtime` for inspection, snapshots, abduction, imagination, and workspace access rather than importing `DeveloperInterface`. The question adapter similarly uses `ReasoningInterfaceView` from `eru.contracts.reasoning`. `DeveloperInterface` remains the public orchestration API and satisfies these protocols structurally. `eru.dev.ui` and `eru.runtime.interactive` remain application-level composition points and may depend on both runtime capabilities and the developer facade; that is intentional orchestration, not a lower-level runtime dependency.
+
+
+## Core reasoning module boundaries
+
+The canonical reasoning code keeps its historical import paths while separating
+immutable records from stateful services:
+
+- `semantic_core_models.py` owns semantic value objects, identifiers, evidence
+  and provenance records, policy records, and quantity/spatial record types.
+  `semantic_core.py` owns the in-memory registry, evidence lifecycle,
+  proposition status, promotion, serialization, and claim operations. It
+  re-exports the model types for compatibility.
+- `triple_reasoner_models.py` owns immutable inspection, explanation,
+  traversal, discovery, conflict, and learning-record types.
+  `triple_reasoner.py` owns `ReasoningContext` and `TripleReasoner`
+  services. It re-exports the record types for compatibility.
+- `reasoning_models.py` owns bounded-reasoning task, state, operation,
+  selection, adequacy, and report contracts.
+  `reasoning_controller.py` owns operation implementations, scheduling,
+  feedback review, rule-revision evaluation, and controller orchestration.
+  It re-exports the contracts for compatibility.
+
+These are ownership boundaries, not changes to epistemic behavior. The model
+modules do not perform inference, promote evidence, mutate a knowledge
+workspace, or make decisions. Existing service entry points and record import
+paths remain supported.
