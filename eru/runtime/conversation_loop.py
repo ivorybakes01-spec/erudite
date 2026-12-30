@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from eru.dev.interface import DeveloperInterface
+from eru.knowledge.stores.project_memory import ProjectContext, ProjectMemory
 from eru.knowledge.stores.memory_core import (
     EpistemicStatus,
     MemoryCore,
@@ -48,6 +49,8 @@ class ConversationTurn:
     composition_draft: CompositionDraft | None = None
     memory_capture_id: str | None = None
     recalled_memories: tuple[MemorySearchResult, ...] = ()
+    project_candidates: tuple[MemorySearchResult, ...] = ()
+    project_context: ProjectContext | None = None
 
 
 class ConversationLoop:
@@ -61,24 +64,43 @@ class ConversationLoop:
         output_composer: OutputComposer | None = None,
         memory_core: MemoryCore | None = None,
         memory_recall_limit: int = 5,
+        project_memory: ProjectMemory | None = None,
     ) -> None:
         if memory_core is not None and not isinstance(memory_core, MemoryCore):
             raise TypeError("memory_core must be a MemoryCore or None")
         if memory_recall_limit < 1:
             raise ValueError("memory_recall_limit must be positive")
+        if project_memory is not None and not isinstance(project_memory, ProjectMemory):
+            raise TypeError("project_memory must be a ProjectMemory or None")
+        if project_memory is not None and memory_core is not None:
+            if project_memory.store is not memory_core.long_term:
+                raise ValueError("project_memory and memory_core must share one long-term store")
         self.interface = interface
         self.style_id = style_id
         self.memory_core = memory_core
         self.memory_recall_limit = memory_recall_limit
+        self.project_memory = project_memory
         self.communicative_reasoner = CommunicativeReasoner()
         self.output_planner = OutputPlanner()
         self.output_composer = output_composer or OutputComposer()
         self.reasoning_cycle = ReasoningCycle(interface, style_id=style_id)
 
-    def handle(self, message: ConversationMessage | str) -> ConversationTurn:
-        """Handle a message, review it, and optionally record/retrieve memory."""
+    def handle(
+        self, message: ConversationMessage | str, *, project_id: str | None = None
+    ) -> ConversationTurn:
+        """Handle a message; project context is attached only by explicit ID."""
         incoming = parse_message(message) if isinstance(message, str) else message
         recalled: tuple[MemorySearchResult, ...] = ()
+        project_candidates: tuple[MemorySearchResult, ...] = ()
+        project_context: ProjectContext | None = None
+        if project_id is not None:
+            if self.project_memory is None:
+                raise ValueError("project_id requires project_memory configuration")
+            project_context = self.project_memory.context(project_id)
+        elif self.project_memory is not None:
+            project_candidates = self.project_memory.suggest_projects(
+                incoming.content, limit=self.memory_recall_limit
+            )
         capture_id: str | None = None
         if self.memory_core is not None:
             # Recall precedes capture so the current message cannot recall itself.
@@ -123,6 +145,38 @@ class ConversationLoop:
                 "\nThese records are historical context only. They were not "
                 "promoted to facts or used to override current evidence."
             )
+        if project_candidates:
+            traced_reasoning += "\\n\\nPROJECT CANDIDATES (not selected):"
+            for candidate in project_candidates:
+                traced_reasoning += (
+                    f"\\n- [{candidate.record.id}] {candidate.record.content} "
+                    f"(score={candidate.score:.3f})"
+                )
+            traced_reasoning += (
+                "\\nNo project was attached. Candidate matches are suggestions, "
+                "not a decision about conversational topic."
+            )
+        if project_context is not None:
+            traced_reasoning += (
+                f"\\n\\nEXPLICIT PROJECT CONTEXT: {project_context.project.id} "
+                f"({project_context.project.content})"
+            )
+            for heading, records in (
+                ("UPDATES", project_context.updates),
+                ("OPEN QUESTIONS", project_context.open_questions),
+                ("NEXT STEPS", project_context.next_steps),
+            ):
+                traced_reasoning += f"\\n{heading}:"
+                for record in records:
+                    traced_reasoning += (
+                        f"\\n- [{record.id}] {record.content} "
+                        f"(origin={record.origin.value}, "
+                        f"status={record.epistemic_status.value}, source={record.source})"
+                    )
+            traced_reasoning += (
+                "\\nThis context was attached by explicit project ID. "
+                "Its records remain historical memory, not proof of current claims."
+            )
         if capture_id is not None:
             traced_reasoning += (
                 f"\n\nMEMORY CAPTURE: {capture_id} stored in working memory "
@@ -137,6 +191,8 @@ class ConversationLoop:
             output_plan=output_plan,
             memory_capture_id=capture_id,
             recalled_memories=recalled,
+            project_candidates=project_candidates,
+            project_context=project_context,
         )
 
     def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
