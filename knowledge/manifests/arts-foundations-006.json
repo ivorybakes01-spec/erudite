@@ -88,7 +88,15 @@
     "arts-006-c053",
     "arts-006-c054",
     "arts-006-c055",
-    "arts-006-c056"
+    "arts-006-c056",
+    "arts-006-c057",
+    "arts-006-c058",
+    "arts-006-c059",
+    "arts-006-c060",
+    "arts-006-c061",
+    "arts-006-c062",
+    "arts-006-c063",
+    "arts-006-c064"
   ],
   "unresolved_ids": [
     "arts-006-u001",
@@ -101,7 +109,8 @@
       "All 56 candidates use existing three-component IS_A tuples.",
       "Every candidate has one proposition-level provenance link.",
       "All source IDs, candidate IDs, and provenance IDs are unique within this batch.",
-      "No automated repository tests or runtime parser validation were run."
+      "No automated repository tests or runtime parser validation were run.",
+      "Eight additional unique photograph subtypes were added from the AAT photograph hierarchy; candidate and provenance totals now both equal 64."
     ],
     "tests_run": false
   },
