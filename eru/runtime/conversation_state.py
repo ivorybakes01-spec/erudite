@@ -165,8 +165,10 @@ class ConversationStateModel:
         self, reference_id: str, reference_cbit: str,
         candidate_event_ids: tuple[str, ...] = ()
     ) -> ReferenceRecord:
-        if not reference_id or not reference_cbit.strip():
-            raise ValueError("reference_id and reference_cbit must be non-empty")
+        if not isinstance(reference_id, str) or not reference_id.strip():
+            raise ValueError("reference_id must be a non-empty string")
+        if not isinstance(reference_cbit, str) or not reference_cbit.strip():
+            raise ValueError("reference_cbit must be a non-empty CBit string")
         parsed = parse_cbit_tuple(reference_cbit)
         if (
             parsed.extra_role is not None or parsed.modifier is not None
