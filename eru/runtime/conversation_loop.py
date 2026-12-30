@@ -165,6 +165,7 @@ class ConversationLoop:
                 ("UPDATES", project_context.updates),
                 ("OPEN QUESTIONS", project_context.open_questions),
                 ("NEXT STEPS", project_context.next_steps),
+                ("CORRECTIONS", project_context.corrections),
             ):
                 traced_reasoning += f"\n{heading}:"
                 for record in records:
