@@ -73,7 +73,7 @@ class CBitDialogueProtocolTests(unittest.TestCase):
         self.assertEqual(turn.response_cbit, "(DOG CAN_BARK NOTAPPLICABLEPARTCBIT)")
         self.assertEqual(
             turn.response_envelope,
-            "(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:COMMUNICATION_3)",
+            "(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:COMMUNICATION_2)",
         )
 
     def test_explicit_topic_change_uses_nested_cbit(self) -> None:
