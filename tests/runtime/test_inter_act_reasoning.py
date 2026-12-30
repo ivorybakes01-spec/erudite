@@ -105,7 +105,7 @@ class InterActReasonerTests(unittest.TestCase):
         self.assertNotIn("DELIVERY_UNCONFIRMED", codes)
         self.assertNotIn("RECEIPT_UNCONFIRMED", codes)
 
-    def test_pending_commitment_and_unresolved_reference_are surfaced(self):
+    def test_pending_commitment_and_unresolved_reference_are_surfaced(self):
         self.state.apply(event("PROMISE_1", "PROMISE", content="(ERU COMPLETE TASK_1)"))
         self.state.apply(event("ASK_1", "ASK"))
         self.state.register_reference("REF_1", "(USER REFER_TO ERU)", ("ASK_1",))
