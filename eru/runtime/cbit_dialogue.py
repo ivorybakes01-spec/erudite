@@ -31,6 +31,7 @@ class CBitDialogueTurn:
     outgoing_event: CommunicationEvent
     response_cbit: str | None
     response_envelope: str
+    status_cbit: str
     status: str
     state: ConversationStateSnapshot
 
@@ -115,8 +116,11 @@ class CBitDialogueProtocol:
             raise ValueError("Eru ingress accepts USER-originated CBits only")
         if frame.act == "ANSWER":
             target = self._events.get(frame.related_event_id or "")
-            if target is None or target.predicate != "ASK":
-                raise ValueError("ANSWER must reference a prior ASK event")
+            if (
+                target is None or target.predicate != "ASK"
+                or target.actor != "ERU"
+            ):
+                raise ValueError("ANSWER must reference a prior ERU ASK event")
         self._counter += 1
         incoming_id = f"COMMUNICATION_{self._counter}"
         role = "ANSWERS" if frame.related_event_id else (
@@ -176,9 +180,10 @@ class CBitDialogueProtocol:
         )
         self._append(outgoing)
         envelope = f"(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:{incoming_id})"
+        status_cbit = f"(ERU DIALOGUE_STATUS {status})"
         return CBitDialogueTurn(
-            incoming, outgoing, response_cbit, envelope, status,
-            self.state.snapshot(),
+            incoming, outgoing, response_cbit, envelope, status_cbit,
+            status, self.state.snapshot(),
         )
 
     def _append(self, event: CommunicationEvent) -> None:
