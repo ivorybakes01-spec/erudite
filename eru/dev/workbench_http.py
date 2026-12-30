@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from eru.dev.scenarios import list_scenarios
 from eru.dev.workbench_page import PAGE as _PAGE
 from eru.dev.workbench_serialization import _json_value
 
@@ -123,11 +124,12 @@ def make_handler(workbench: DeveloperWorkbench):
 
 
 def serve(
-    from eru.dev.ui import DeveloperWorkbench
     host: str = "127.0.0.1",
     port: int = 8765,
     workspace_path: str | Path = "data/eru_workbench_workspace.json",
 ) -> None:
+    from eru.dev.ui import DeveloperWorkbench
+
     if host not in {"127.0.0.1", "localhost", "::1"}:
         raise ValueError("the developer workbench only binds to loopback addresses")
     workbench = DeveloperWorkbench(workspace_path=workspace_path)
