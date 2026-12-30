@@ -180,3 +180,19 @@ The service extraction preserves the existing command vocabulary, evidence
 assessment, inference calls, context handling, hypothetical planning boundaries,
 and response structures. It does not add a natural-language translator or alter
 the separate English-to-CBit transfer path.
+
+
+Tool discovery and invocation now have a dedicated service:
+
+- `eru/dev/workbench_tools.py` owns the fixed operation allowlist, typed
+  parameter catalog, argument decoding, and invocation of approved interface
+  methods.
+- `WorkbenchToolService` resolves the current interface through a provider,
+  so a restored or reset workspace is used immediately.
+- `DeveloperWorkbench.tool_catalog()`, `invoke_tool()`, and the historical
+  `_TOOL_METHODS` export remain compatibility entry points.
+
+The extraction preserves the operation allowlist, parameter descriptions,
+required-argument templates, type decoding, and rejection of unknown
+operations or arguments. It does not add tool permissions or widen the
+callable surface.

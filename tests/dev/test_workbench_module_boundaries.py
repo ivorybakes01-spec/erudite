@@ -7,6 +7,7 @@ from eru.dev import workbench_http
 from eru.dev import workbench_knowledge
 from eru.dev import workbench_api
 from eru.dev import workbench_dialogue
+from eru.dev import workbench_tools
 from eru.dev.interface import DeveloperInterface
 from eru.dev import workbench_serialization
 
@@ -115,6 +116,24 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
                 '(BIRD HAS_PROPERTY WINGS)',
             ),
         )
+
+    def test_tool_catalog_and_invocation_are_owned_by_tool_service(self):
+        workbench = ui.DeveloperWorkbench()
+        self.assertIsInstance(workbench.tools, workbench_tools.WorkbenchToolService)
+        self.assertIs(ui._TOOL_METHODS, workbench_tools._TOOL_METHODS)
+        names = {item["name"] for item in workbench.tool_catalog()}
+        self.assertIn("observe", names)
+        with patch.object(
+            workbench.tools, "tool_catalog", return_value=[{"name": "delegated"}]
+        ) as catalog:
+            self.assertEqual(workbench.tool_catalog(), [{"name": "delegated"}])
+        catalog.assert_called_once_with()
+        with patch.object(
+            workbench.tools, "invoke_tool", return_value={"ok": True}
+        ) as invoke:
+            payload = {"operation": "observe", "arguments": {}}
+            self.assertEqual(workbench.invoke_tool(payload), {"ok": True})
+        invoke.assert_called_once_with(payload)
 
     def test_workbench_handle_delegates_to_single_api_dispatcher(self):
         workbench = ui.DeveloperWorkbench()
