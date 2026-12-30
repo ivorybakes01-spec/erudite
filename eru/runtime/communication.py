@@ -11,6 +11,14 @@ class EvidenceOrigin(str, Enum):
     REPORTED = "REPORTED"
     INFERRED = "INFERRED"
 
+class ActorAttribution(str, Enum):
+    """Confidence in who performed an observed communication action."""
+    DECLARED = "DECLARED"
+    VERIFIED = "VERIFIED"
+    INTERNAL = "INTERNAL"
+    UNKNOWN = "UNKNOWN"
+
+
 class ContentRequirement(str, Enum):
     NONE = "NONE"
     OPTIONAL = "OPTIONAL"
@@ -67,6 +75,8 @@ class CommunicationEvent:
     origin: EvidenceOrigin = EvidenceOrigin.REPORTED
     event_id: str | None = None
     related_event_id: str | None = None
+    actor_attribution: ActorAttribution = ActorAttribution.DECLARED
+    attribution_evidence_ref: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("predicate", "actor", "recipient"):
@@ -75,12 +85,20 @@ class CommunicationEvent:
                 raise ValueError(f"{name} must be a non-empty CBit token")
         if (self.fourth_role is None) != (self.fourth_value is None):
             raise ValueError("fourth role and value must both be present or both absent")
+        if not isinstance(self.actor_attribution, ActorAttribution):
+            raise TypeError("actor_attribution must be an ActorAttribution")
+        if self.actor_attribution is ActorAttribution.VERIFIED and not self.attribution_evidence_ref:
+            raise ValueError("verified actor attribution requires an evidence reference")
+        if self.actor_attribution is not ActorAttribution.VERIFIED and self.attribution_evidence_ref:
+            raise ValueError("attribution evidence reference is only valid for VERIFIED attribution")
 
     @classmethod
     def from_message(cls, message: ConversationMessage, *, recipient: str = "ERU",
                      origin: EvidenceOrigin = EvidenceOrigin.REPORTED,
                      event_id: str | None = None,
-                     related_event_id: str | None = None) -> "CommunicationEvent":
+                     related_event_id: str | None = None,
+                     actor_attribution: ActorAttribution = ActorAttribution.DECLARED,
+                     attribution_evidence_ref: str | None = None) -> "CommunicationEvent":
         spec = ACTION_SPECS[message.act]
         content = message.content.strip() or None
         if spec.content is ContentRequirement.REQUIRED and content is None:
@@ -94,7 +112,7 @@ class CommunicationEvent:
             raise ValueError(f"{message.act.value} requires {spec.fourth_role}")
         return cls(spec.predicate, message.speaker.upper(), recipient.upper(), content,
                    spec.fourth_role if fourth is not None else None, fourth,
-                   origin, event_id)
+                   origin, event_id, None, actor_attribution, attribution_evidence_ref)
 
     @classmethod
     def generated_response(cls, message: ConversationMessage, *, recipient: str,
@@ -111,6 +129,28 @@ class CommunicationEvent:
             origin=EvidenceOrigin.GENERATED,
             event_id=event_id,
             related_event_id=related_event_id,
+            actor_attribution=ActorAttribution.INTERNAL,
+        )
+
+    @classmethod
+    def transport_event(cls, predicate: str, *, related_event_id: str,
+                        recipient: str, event_id: str,
+                        content: str | None = None) -> "CommunicationEvent":
+        """Represent an explicit transport lifecycle observation."""
+        allowed = {
+            "TRANSPORT_HANDOFF", "DELIVERY_CONFIRMED",
+            "RECEIPT_CONFIRMED", "DELIVERY_FAILED",
+        }
+        if predicate not in allowed:
+            raise ValueError("unsupported transport lifecycle predicate")
+        if not related_event_id:
+            raise ValueError("transport event must reference a generated event")
+        return cls(
+            predicate=predicate, actor="ERU", recipient=recipient.upper(),
+            content=content, fourth_role="RELATED_GENERATION",
+            fourth_value=related_event_id, origin=EvidenceOrigin.OBSERVED,
+            event_id=event_id, related_event_id=related_event_id,
+            actor_attribution=ActorAttribution.INTERNAL,
         )
 
     def to_cbit(self) -> str:
@@ -149,7 +189,10 @@ class CommunicationEvent:
             )
         return (f"COMMUNICATION EVENT: {self.to_cbit()}\n"
                 f"EVENT_ID: {event_id}\n"
-                f"{occurrence}\n"
+                f"ACTOR ATTRIBUTION: {self.actor_attribution.value}"
+                + (f" (evidence={self.attribution_evidence_ref})"
+                   if self.attribution_evidence_ref else "")
+                + f"\n{occurrence}\n"
                 f"CONTENT: {self.content or 'NONE'}\n"
                 "CONTENT STATUS: The occurrence of the communicative action "
                 "does not establish the truth of a proposition it communicates. "
