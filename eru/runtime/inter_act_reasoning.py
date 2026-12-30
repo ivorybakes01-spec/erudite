@@ -225,17 +225,34 @@ class InterActReasoner:
             if event.predicate != "GENERATE_RESPONSE" or not event.event_id:
                 continue
             statuses = transport_by_generation.get(event.event_id, [])
+            valid_lifecycle_prefixes = {
+                ("TRANSPORT_HANDOFF",),
+                ("TRANSPORT_HANDOFF", "DELIVERY_CONFIRMED"),
+                ("TRANSPORT_HANDOFF", "DELIVERY_FAILED"),
+                ("TRANSPORT_HANDOFF", "DELIVERY_CONFIRMED", "RECEIPT_CONFIRMED"),
+            }
+            if statuses and tuple(statuses) not in valid_lifecycle_prefixes:
+                findings.append(DialogueFinding(
+                    "INVALID_TRANSPORT_SEQUENCE", (event.event_id,),
+                    "Recorded transport events do not follow the required "
+                    "handoff, delivery outcome, and optional receipt sequence.",
+                ))
             if not statuses:
                 findings.append(DialogueFinding(
                     "GENERATED_NOT_HANDED_OFF", (event.event_id,),
                     "A response was generated, but no transport handoff is recorded.",
                 ))
-            elif "DELIVERY_CONFIRMED" not in statuses and "DELIVERY_FAILED" not in statuses:
+            elif "DELIVERY_FAILED" in statuses:
+                findings.append(DialogueFinding(
+                    "DELIVERY_FAILED", (event.event_id,),
+                    "A transport failure was explicitly recorded; delivery did not succeed.",
+                ))
+            elif "DELIVERY_CONFIRMED" not in statuses:
                 findings.append(DialogueFinding(
                     "DELIVERY_UNCONFIRMED", (event.event_id,),
                     "A transport handoff is recorded, but delivery has no terminal outcome.",
                 ))
-            elif "DELIVERY_CONFIRMED" in statuses and "RECEIPT_CONFIRMED" not in statuses:
+            elif "RECEIPT_CONFIRMED" not in statuses:
                 findings.append(DialogueFinding(
                     "RECEIPT_UNCONFIRMED", (event.event_id,),
                     "Delivery is confirmed, but receipt is not.",
