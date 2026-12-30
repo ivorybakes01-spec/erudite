@@ -31,6 +31,15 @@ class ConversationLoopTests(unittest.TestCase):
             ("COMMUNICATION_1", "ERU_GENERATION_1"),
         )
 
+    def test_loop_can_ask_user_using_only_cbit(self) -> None:
+        event, envelope = self.loop.ask_user_cbit("(PROJECT HAS_VERSION V1)")
+        self.assertEqual(event.predicate, "ASK")
+        self.assertEqual(envelope, "(ERU ASK USER FOURTH=QUESTION:(PROJECT HAS_VERSION V1))")
+        self.assertEqual(
+            self.loop.conversation_state.unanswered_questions[0].source_event_id,
+            event.event_id,
+        )
+
     def test_cbit_only_ingress_rejects_english_without_translation(self) -> None:
         with self.assertRaises(ValueError):
             self.loop.handle_cbit("Please tell me whether dogs can bark.")
