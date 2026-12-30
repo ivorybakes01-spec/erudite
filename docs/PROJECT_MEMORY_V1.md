@@ -11,10 +11,15 @@ attach each update, unresolved question, or next step to its project ID.
 - `add_update(project_id, content, source=..., origin=..., epistemic_status=...)`
 - `add_open_question(...)`
 - `add_next_step(...)`
+- `add_correction(project_id, corrected_memory_id, content, source=...)`
+- `suggest_projects(query, limit=...)` (candidate retrieval only)
 - `context(project_id)`
 
 The returned `ProjectContext` groups the project root, updates, open questions,
-and next steps. Membership is represented in both directions through related
+next steps, and corrections. A correction is a new record linked to both its
+project and the earlier entry it corrects; the original is never overwritten.
+Corrections default to TOLD / REPORTED and do not automatically adjudicate the
+corrected record. Membership is represented in both directions through related
 memory IDs and explicit project tags. The context reader checks those links.
 
 ## Epistemic safeguards
@@ -29,5 +34,6 @@ prevents new entries and hides it from active context; it does not delete histor
 
 This layer does not automatically classify conversational messages, infer
 project membership, decide that a task is complete, resolve competing updates,
-or generate summaries. The caller must explicitly choose the project ID and
-entry type.
+or generate summaries. Candidate search is lexical and never selects a project.
+The caller must explicitly choose the project ID and entry type. A correction
+must target a record already linked to the same project.
