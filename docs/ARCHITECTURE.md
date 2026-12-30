@@ -95,3 +95,22 @@ The bounded reasoning controller is now decomposed by execution responsibility:
 The extraction preserves operation names and helper import paths. It does not
 change selection scores, inference budgets, evidence assessment, rule activation,
 or proof construction.
+
+## Developer workbench boundaries
+
+The local browser workbench keeps its public launcher and DeveloperWorkbench
+API in `eru/dev/ui.py`, while separating two implementation concerns:
+
+- `eru/dev/workbench_page.py` owns the static HTML/CSS/JavaScript page. It
+  contains presentation only and does not own workbench state or request
+  handling.
+- `eru/dev/workbench_serialization.py` owns typed tool-argument decoding,
+  JSON-template generation, and conversion of workbench values to JSON-safe
+  values. The UI module re-exports these helpers so existing imports remain
+  compatible.
+- `eru/dev/ui.py` remains the composition point for workbench state, domain
+  operations, API routing, and the local HTTP server.
+
+This split does not change routes, request payloads, saved workspace behavior,
+or the public workbench launcher. The static page and serialization helpers
+have independent module-boundary tests.
