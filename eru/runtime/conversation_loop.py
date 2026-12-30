@@ -146,19 +146,19 @@ class ConversationLoop:
                 "promoted to facts or used to override current evidence."
             )
         if project_candidates:
-            traced_reasoning += "\\n\\nPROJECT CANDIDATES (not selected):"
+            traced_reasoning += "\n\nPROJECT CANDIDATES (not selected):"
             for candidate in project_candidates:
                 traced_reasoning += (
-                    f"\\n- [{candidate.record.id}] {candidate.record.content} "
+                    f"\n- [{candidate.record.id}] {candidate.record.content} "
                     f"(score={candidate.score:.3f})"
                 )
             traced_reasoning += (
-                "\\nNo project was attached. Candidate matches are suggestions, "
+                "\nNo project was attached. Candidate matches are suggestions, "
                 "not a decision about conversational topic."
             )
         if project_context is not None:
             traced_reasoning += (
-                f"\\n\\nEXPLICIT PROJECT CONTEXT: {project_context.project.id} "
+                f"\n\nEXPLICIT PROJECT CONTEXT: {project_context.project.id} "
                 f"({project_context.project.content})"
             )
             for heading, records in (
@@ -166,15 +166,15 @@ class ConversationLoop:
                 ("OPEN QUESTIONS", project_context.open_questions),
                 ("NEXT STEPS", project_context.next_steps),
             ):
-                traced_reasoning += f"\\n{heading}:"
+                traced_reasoning += f"\n{heading}:"
                 for record in records:
                     traced_reasoning += (
-                        f"\\n- [{record.id}] {record.content} "
+                        f"\n- [{record.id}] {record.content} "
                         f"(origin={record.origin.value}, "
                         f"status={record.epistemic_status.value}, source={record.source})"
                     )
             traced_reasoning += (
-                "\\nThis context was attached by explicit project ID. "
+                "\nThis context was attached by explicit project ID. "
                 "Its records remain historical memory, not proof of current claims."
             )
         if capture_id is not None:
