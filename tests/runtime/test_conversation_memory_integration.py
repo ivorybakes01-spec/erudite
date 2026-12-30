@@ -15,6 +15,7 @@ from eru.knowledge.stores.memory_core import (
     MemoryKind,
     MemoryOrigin,
 )
+from eru.knowledge.stores.project_memory import ProjectMemory
 from eru.runtime.conversation_loop import ConversationLoop
 
 
@@ -23,7 +24,10 @@ class ConversationMemoryIntegrationTests(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.store = LongTermMemoryStore(Path(self.temp_dir.name) / "memory.sqlite3")
         self.memory = MemoryCore(self.store)
-        self.loop = ConversationLoop(DeveloperInterface(), memory_core=self.memory)
+        self.projects = ProjectMemory(self.store)
+        self.loop = ConversationLoop(
+            DeveloperInterface(), memory_core=self.memory, project_memory=self.projects
+        )
 
     def tearDown(self) -> None:
         self.store.close()
@@ -89,6 +93,47 @@ class ConversationMemoryIntegrationTests(unittest.TestCase):
         self.assertIsNone(turn.memory_capture_id)
         self.assertEqual(turn.recalled_memories, ())
         self.assertEqual(turn.english, "You're welcome.")
+
+    def test_project_candidates_are_suggestions_not_automatic_context(self) -> None:
+        project = self.projects.create_project("Observatory telescope project", source="user")
+        self.projects.add_update(project.id, "A small telescope is planned.", source="user")
+
+        turn = self.loop.handle("QUESTION: what about the observatory telescope project?")
+
+        self.assertTrue(turn.project_candidates)
+        self.assertEqual(turn.project_candidates[0].record.id, project.id)
+        self.assertIsNone(turn.project_context)
+        self.assertIn("not selected", turn.reasoning)
+        self.assertIn("No project was attached", turn.reasoning)
+
+    def test_explicit_project_id_attaches_history_and_open_questions(self) -> None:
+        project = self.projects.create_project("Observatory project", source="user")
+        update = self.projects.add_update(
+            project.id, "The telescope is selected.", source="user"
+        )
+        question = self.projects.add_open_question(
+            project.id, "Where should it be installed?", source="user"
+        )
+        self.projects.add_next_step(project.id, "Check the mount.", source="user")
+
+        turn = self.loop.handle(
+            "QUESTION: what is next?", project_id=project.id
+        )
+
+        self.assertEqual(turn.project_context.project.id, project.id)
+        self.assertEqual(turn.project_context.updates[0].id, update.id)
+        self.assertEqual(turn.project_context.open_questions[0].id, question.id)
+        self.assertIn("EXPLICIT PROJECT CONTEXT", turn.reasoning)
+        self.assertIn("Where should it be installed?", turn.reasoning)
+
+    def test_project_id_requires_project_memory_configuration(self) -> None:
+        plain = ConversationLoop(DeveloperInterface())
+        with self.assertRaisesRegex(ValueError, "requires project_memory"):
+            plain.handle("THANKS: THANK_YOU", project_id="missing")
+
+    def test_invalid_explicit_project_id_is_not_silently_ignored(self) -> None:
+        with self.assertRaises(KeyError):
+            self.loop.handle("QUESTION: continue", project_id="not-a-project")
 
     def interface_cbit_count(self) -> int:
         return len(self.loop.interface.workspace.reasoner.core.cbits())
