@@ -100,13 +100,35 @@ class CommunicationEvent:
             fourth = f" FOURTH={self.fourth_role}:{self.fourth_value}"
         return f"({self.actor} {self.predicate} {self.recipient}{fourth})"
 
+    @property
+    def occurrence_established(self) -> bool:
+        """Whether this communicative action itself was directly observed."""
+        return self.origin is EvidenceOrigin.OBSERVED
+
     def explain(self) -> str:
         event_id = self.event_id or "UNASSIGNED"
+        if self.occurrence_established:
+            occurrence = (
+                "OCCURRENCE: ESTABLISHED. This communicative action itself "
+                "occurred in the directly observed interaction."
+            )
+        elif self.origin is EvidenceOrigin.REPORTED:
+            occurrence = (
+                "OCCURRENCE: REPORTED, not directly observed. The report that "
+                "this communicative action occurred may be mistaken or false."
+            )
+        else:
+            occurrence = (
+                "OCCURRENCE: INFERRED, not directly observed. The inference "
+                "that this communicative action occurred may be mistaken."
+            )
         return (f"COMMUNICATION EVENT: {self.to_cbit()}\n"
                 f"EVENT_ID: {event_id}\n"
-                f"CONTENT: {self.content or 'NONE'}\nORIGIN: {self.origin.value}\n"
-                "The event records a communicative action; it does not establish "
-                "the truth of any proposition in its content.")
+                f"{occurrence}\n"
+                f"CONTENT: {self.content or 'NONE'}\n"
+                "CONTENT STATUS: The occurrence of the communicative action "
+                "does not establish the truth of a proposition it communicates. "
+                "Evaluate communicated content separately.")
 
 def _content_reference(message: ConversationMessage, content: str) -> str:
     """Preserve a simple nested CBit as structure; tokenize ordinary text only."""
