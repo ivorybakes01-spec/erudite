@@ -1,6 +1,5 @@
 """Built-in bounded reasoning operations and applicability diagnostics."""
 
-"""Bounded, inspectable orchestration of existing reasoning services."""
 
 from __future__ import annotations
 
