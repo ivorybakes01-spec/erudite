@@ -99,6 +99,34 @@ authentication or protection against an operator who can rewrite the database
 and recompute the chain. The ledger is append-only through its public API;
 direct database access can still alter storage.
 
+## Conversation state model
+
+`ConversationStateModel` is a deterministic reducer over communication events.
+It tracks dialogue state separately from semantic/world knowledge and exposes an
+immutable snapshot on each `ConversationTurn`.
+
+- Topics are created only by an explicit `CHANGE_TOPIC` event. Ordinary
+  mentions do not silently become topic transitions.
+- Questions remain open until a distinct `ANSWER` event explicitly links to
+  their event ID. An Eru `GENERATE_RESPONSE` event is only composition; it
+  does not count as an answer occurrence or delivery.
+- Corrections, disagreements, agreements, and retractions are stored as
+  distinct position events. They do not rewrite the truth status of a CBit.
+- Promises and offers create pending commitment records. Fulfilment or
+  withdrawal requires an explicit outcome operation referencing a known
+  communication evidence event; making a promise is not fulfilment.
+- References such as “it” or “that” are registered with candidate event IDs.
+  A single candidate is still provisional; multiple candidates are marked
+  ambiguous. Only an explicit resolution operation selects a referent.
+
+Event application is idempotent for the same event ID and same event content;
+reusing an ID for different content is rejected. State is reconstructed by
+replaying durable communication-ledger events when a loop is opened with a
+ledger. The state model itself is a projection, not an independent durable
+store. It does not infer natural-language topics or pronoun candidates, and
+does not claim that a referenced proposition is true. Transport events do not
+automatically prove a person read or understood a response.
+
 ## Structured content references
 
 When communicative content is already supplied as a simple CBit triple, the event
