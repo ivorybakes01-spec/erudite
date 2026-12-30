@@ -44,8 +44,6 @@
     "arts-002-c012",
     "arts-002-c014",
     "arts-002-c015",
-    "arts-002-c016",
-    "arts-002-c017",
     "arts-002-c018",
     "arts-002-c019",
     "arts-002-c020",
@@ -91,7 +89,8 @@
       "Every candidate has at least one provenance link and every provenance link points to a registered source.",
       "Getty AAT edges are explicitly scoped to their source vocabulary hierarchy; UNESCO performing-arts and Poetry Foundation genre edges retain their source scope.",
       "No approved-store writes or promotions performed.",
-      "No automated repository tests or runtime parser validation were run from this session; records require local validation before ingestion."
+      "No automated repository tests or runtime parser validation were run from this session; records require local validation before ingestion.",
+      "Two repeated propositions (DANCE and THEATRE) were consolidated onto their original canonical candidate IDs; their second source links were retained as additional provenance."
     ],
     "tests_run": false
   },
