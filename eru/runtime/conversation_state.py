@@ -110,6 +110,19 @@ class ConversationStateModel:
         self._applied: list[str] = []
         self._events: dict[str, CommunicationEvent] = {}
 
+    @property
+    def unanswered_questions(self) -> tuple[QuestionRecord, ...]:
+        """Expose open questions directly while retaining snapshot support."""
+        return self.snapshot().unanswered_questions
+
+    @property
+    def active_topic(self) -> TopicRecord | None:
+        return self.snapshot().active_topic
+
+    @property
+    def pending_commitments(self) -> tuple[CommitmentRecord, ...]:
+        return self.snapshot().pending_commitments
+
     def apply(self, event: CommunicationEvent) -> ConversationStateSnapshot:
         if not isinstance(event, CommunicationEvent):
             raise TypeError("event must be a CommunicationEvent")
