@@ -1,6 +1,6 @@
 """Static browser interface for the local Eru workbench."""
 
-_PAGE = r"""<!doctype html>
+PAGE = r"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
