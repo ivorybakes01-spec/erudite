@@ -36,8 +36,8 @@ without asserting that the linked records are true.
 
 - LongTermMemoryStore(path): add, get, list, search, revise, archive, restore,
   count, close.
-- WorkingMemory(capacity): put, get, rehearse, consolidate, discard, clear, ids.
-- MemoryCore(long_term, working_capacity=64): remember_now, consolidate, recall.
+- WorkingMemory(capacity): put, get, search, rehearse, consolidate, discard, clear, ids.
+- MemoryCore(long_term, working_capacity=64): remember_now, consolidate, recall across both stores.
 
 ## Deliberate limits
 
