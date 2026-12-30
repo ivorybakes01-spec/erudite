@@ -27,7 +27,8 @@ The Getty AAT is treated as a controlled vocabulary with its own hierarchy, not 
 ## Candidate inventory
 
 - Registered sources: **9**
-- Candidate CBits: **46**
+- Candidate CBits: **44**
+- Two duplicate propositions were consolidated with their additional source links retained on the canonical candidates.
 - Proposition-level provenance links: **47**
 - Unresolved items: **3**
 - Conflict sets: **0**
