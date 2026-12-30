@@ -36,13 +36,8 @@
     "arts-004-c007",
     "arts-004-c008",
     "arts-004-c009",
-    "arts-004-c010",
     "arts-004-c011",
-    "arts-004-c012",
     "arts-004-c013",
-    "arts-004-c014",
-    "arts-004-c015",
-    "arts-004-c016",
     "arts-004-c017",
     "arts-004-c018",
     "arts-004-c019",
@@ -56,8 +51,7 @@
     "arts-004-c027",
     "arts-004-c028",
     "arts-004-c029",
-    "arts-004-c030",
-    "arts-004-c031"
+    "arts-004-c030"
   ],
   "unresolved_ids": [
     "arts-004-u001",
@@ -70,7 +64,8 @@
       "All candidates use the documented three-component IS_A form.",
       "Every candidate has one proposition-level provenance link.",
       "All propositions remain CANDIDATE and isolated.",
-      "No automated repository tests or runtime parser validation were run."
+      "No automated repository tests or runtime parser validation were run.",
+      "Six repeated propositions (five painting subtypes and cow sheds) were consolidated onto their earlier canonical candidate IDs; all additional provenance links were retained."
     ],
     "tests_run": false
   },
