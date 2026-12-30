@@ -119,6 +119,13 @@ class ConversationLoop:
             session_id=communication_session_id,
         )
 
+    def ask_user_cbit(self, question_cbit: str) -> tuple[CommunicationEvent, str]:
+        """Generate one CBit question; return its event and CBit envelope."""
+        event, envelope = self.cbit_dialogue.ask_user(question_cbit)
+        self._communication_events[event.event_id] = event
+        self.conversation_state.apply(event)
+        return event, envelope
+
     def handle_cbit(self, cbit_text: str) -> CBitDialogueTurn:
         """Handle one strict CBit envelope; no natural-language parsing occurs."""
         turn = self.cbit_dialogue.handle(cbit_text)
