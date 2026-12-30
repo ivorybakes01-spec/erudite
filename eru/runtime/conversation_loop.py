@@ -169,8 +169,13 @@ class ConversationLoop:
             ):
                 traced_reasoning += f"\n{heading}:"
                 for record in records:
+                    display_content = record.content
+                    if heading == "CORRECTIONS" and display_content.lower().startswith("correction:"):
+                        display_content = display_content[len("correction:"):].lstrip()
+                        if display_content:
+                            display_content = display_content[0].upper() + display_content[1:]
                     traced_reasoning += (
-                        f"\n- [{record.id}] {record.content} "
+                        f"\n- [{record.id}] {display_content} "
                         f"(origin={record.origin.value}, "
                         f"status={record.epistemic_status.value}, source={record.source})"
                     )
