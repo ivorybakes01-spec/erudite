@@ -181,14 +181,20 @@ class CommunicationLedger:
         )
         if generated is None or generated.predicate != "GENERATE_RESPONSE":
             raise ValueError("transport status must reference a generated response")
-        prior = [
-            record.event.predicate for record in history
+        transport_records = [
+            record.event for record in history
             if record.event.related_event_id == generated_event_id
             and record.event.predicate in {
                 "TRANSPORT_HANDOFF", "DELIVERY_CONFIRMED",
                 "RECEIPT_CONFIRMED", "DELIVERY_FAILED",
             }
         ]
+        prior = [event.predicate for event in transport_records]
+        if transport_records and any(
+            event.recipient != transport.strip().upper()
+            for event in transport_records
+        ):
+            raise ValueError("transport identifier cannot change during one response lifecycle")
         if status in prior:
             raise ValueError(f"{status} already recorded for this response")
         allowed = {
