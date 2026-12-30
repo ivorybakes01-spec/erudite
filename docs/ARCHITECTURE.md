@@ -162,3 +162,21 @@ The workbench API dispatch layer now has its own module:
 This creates three explicit layers: HTTP transport, API dispatch, and domain
 operations/state. Existing endpoint paths, payload contracts, persistence
 behavior, and return shapes are intended to remain unchanged.
+
+
+The CBit dialogue domain now has a dedicated service:
+
+- `eru/dev/workbench_dialogue.py` owns CBit command interpretation,
+  command-specific reasoning orchestration, and evidence-aware dialogue result
+  formatting.
+- `CBitDialogueService` resolves the current interface through its workbench
+  collaborator, so restored or replaced workspaces are not left behind in a
+  stale service reference.
+- `eru/dev/ui.py` keeps its historical private dialogue methods as thin
+  delegates. The API dispatcher can continue using those compatibility methods
+  without taking ownership of dialogue behavior.
+
+The service extraction preserves the existing command vocabulary, evidence
+assessment, inference calls, context handling, hypothetical planning boundaries,
+and response structures. It does not add a natural-language translator or alter
+the separate English-to-CBit transfer path.
