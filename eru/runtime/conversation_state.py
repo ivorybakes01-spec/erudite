@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from eru.runtime.communication import CommunicationEvent
+from eru.runtime.cbit_conversation import parse_cbit_tuple
 
 
 class QuestionStatus(str, Enum):
@@ -69,7 +70,7 @@ class CommitmentRecord:
 @dataclass(frozen=True)
 class ReferenceRecord:
     reference_id: str
-    phrase: str
+    reference_cbit: str
     candidate_event_ids: tuple[str, ...]
     status: ReferenceStatus
     resolved_event_id: str | None = None
@@ -161,10 +162,18 @@ class ConversationStateModel:
         return self.snapshot()
 
     def register_reference(
-        self, reference_id: str, phrase: str, candidate_event_ids: tuple[str, ...] = ()
+        self, reference_id: str, reference_cbit: str,
+        candidate_event_ids: tuple[str, ...] = ()
     ) -> ReferenceRecord:
-        if not reference_id or not phrase.strip():
-            raise ValueError("reference_id and phrase must be non-empty")
+        if not reference_id or not reference_cbit.strip():
+            raise ValueError("reference_id and reference_cbit must be non-empty")
+        parsed = parse_cbit_tuple(reference_cbit)
+        if (
+            parsed.extra_role is not None or parsed.modifier is not None
+            or parsed.data is not None or parsed.frequency is not None
+            or parsed.prevalence is not None
+        ):
+            raise ValueError("reference identity must be one simple CBit triple")
         if any(item.reference_id == reference_id for item in self._references):
             raise ValueError("reference_id already exists")
         candidates = tuple(dict.fromkeys(candidate_event_ids))
@@ -174,7 +183,7 @@ class ConversationStateModel:
             ReferenceStatus.AMBIGUOUS if len(candidates) > 1
             else ReferenceStatus.UNRESOLVED
         )
-        record = ReferenceRecord(reference_id, phrase, candidates, status)
+        record = ReferenceRecord(reference_id, reference_cbit, candidates, status)
         self._references.append(record)
         return record
 
@@ -184,7 +193,7 @@ class ConversationStateModel:
                 if event_id not in item.candidate_event_ids:
                     raise ValueError("resolution must select an existing candidate")
                 updated = ReferenceRecord(
-                    item.reference_id, item.phrase, item.candidate_event_ids,
+                    item.reference_id, item.reference_cbit, item.candidate_event_ids,
                     ReferenceStatus.RESOLVED, event_id,
                 )
                 self._references[index] = updated
