@@ -79,6 +79,7 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
         self.assertIsInstance(
             workbench.dialogue, workbench_dialogue.CBitDialogueService
         )
+        self.assertIs(workbench.dialogue.interface, workbench.interface)
         record = workbench.interface.assert_cbit(
             ui.CBitInput("DOG", "IS_A", "ANIMAL"),
             source="test:dialogue-boundary",
@@ -142,6 +143,9 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
         self.assertIsInstance(
             workbench.state_service, workbench_state.WorkbenchStateService
         )
+        self.assertIs(workbench.state_service._interface_provider(), workbench.interface)
+        self.assertIs(workbench.state_service._lock, workbench.lock)
+        self.assertEqual(workbench.state_service._workspace_path_provider(), workbench.workspace_path)
         with patch.object(
             workbench.state_service, "state", return_value={"state": "delegated"}
         ) as state:
@@ -158,6 +162,7 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
         self.assertIsInstance(
             workbench.lifecycle, workbench_lifecycle.WorkbenchLifecycleService
         )
+        self.assertIsInstance(workbench.lifecycle.workbench, workbench_lifecycle.LifecycleHost)
         initial = workbench.interface
         with patch.object(
             workbench.lifecycle, "new_interface", return_value=initial

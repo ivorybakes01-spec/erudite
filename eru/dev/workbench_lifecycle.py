@@ -3,17 +3,27 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Callable
+from threading import RLock
+from typing import Any, Callable, Protocol
 
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.reasoning_workspace import ReasoningWorkspace
 from eru.knowledge.lexical_base import OpenEnglishWordNet
 
 
+class LifecycleHost(Protocol):
+    lexical_database: str
+    workspace_path: Path | None
+    lock: RLock
+    interface: DeveloperInterface
+
+    def persist(self) -> None: ...
+
+
 class WorkbenchLifecycleService:
     """Own the active workspace lifecycle and persistence callback wiring."""
 
-    def __init__(self, workbench: Any) -> None:
+    def __init__(self, workbench: LifecycleHost) -> None:
         self.workbench = workbench
 
     def _lexical_base(self) -> OpenEnglishWordNet | None:

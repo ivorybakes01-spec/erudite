@@ -113,9 +113,13 @@ class DeveloperWorkbench:
             native_dataset=self.native_dataset,
             conceptnet_database=self.conceptnet_database,
         )
-        self.dialogue = CBitDialogueService(self)
+        self.dialogue = CBitDialogueService(lambda: self.interface)
         self.tools = WorkbenchToolService(lambda: self.interface)
-        self.state_service = WorkbenchStateService(self)
+        self.state_service = WorkbenchStateService(
+            lambda: self.interface,
+            lock=self.lock,
+            workspace_path_provider=lambda: self.workspace_path,
+        )
 
     def _load_or_create_interface(self) -> DeveloperInterface:
         return self.lifecycle.load_or_create_interface()

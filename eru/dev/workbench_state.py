@@ -2,18 +2,28 @@
 
 from __future__ import annotations
 
-from typing import Any
+from pathlib import Path
+from threading import RLock
+from typing import Any, Callable
 
 
 class WorkbenchStateService:
     """Build read-only views from the workbench's current workspace."""
 
-    def __init__(self, workbench: Any) -> None:
-        self.workbench = workbench
+    def __init__(
+        self,
+        interface_provider: Callable[[], Any],
+        *,
+        lock: RLock,
+        workspace_path_provider: Callable[[], Path | None],
+    ) -> None:
+        self._interface_provider = interface_provider
+        self._lock = lock
+        self._workspace_path_provider = workspace_path_provider
 
     def state(self) -> dict[str, Any]:
-        with self.workbench.lock:
-            core = self.workbench.interface.workspace.reasoner.core
+        with self._lock:
+            core = self._interface_provider().workspace.reasoner.core
             propositions = []
             for item in core.propositions():
                 def label(referent: str) -> str:
@@ -66,7 +76,7 @@ class WorkbenchStateService:
                     for item in self.workbench.interface.workspace.hypotheses.all()
                 ],
                 "persistence": {
-                    "enabled": self.workbench.workspace_path is not None,
+                    "enabled": self._workspace_path_provider() is not None,
                     "saved": (
                         self.workbench.workspace_path is not None
                         and self.workbench.workspace_path.is_file()

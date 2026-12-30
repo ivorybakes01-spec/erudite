@@ -227,3 +227,19 @@ Workspace lifecycle ownership is now separated from the workbench facade:
 This also closes a callback-wiring gap: restored and reset interfaces receive
 the same checkpoint persistence behavior as the initial interface. Workspace
 replacement remains protected by the workbench lock.
+
+
+The workbench service dependencies are now narrowed at their construction
+boundaries:
+
+- Dialogue receives only an interface provider, not the full workbench.
+- State presentation receives an interface provider, the synchronization lock,
+  and a workspace-path provider; it cannot reach unrelated workbench services.
+- Lifecycle is typed against a small structural host contract containing only
+  the persistence and workspace members it needs.
+- Knowledge and tool services already receive interface providers.
+
+The public facade remains the composition root, and the API dispatcher
+intentionally receives that facade for endpoint orchestration. These contracts
+reduce accidental cross-service coupling without changing endpoint behavior or
+the stable DeveloperWorkbench methods.

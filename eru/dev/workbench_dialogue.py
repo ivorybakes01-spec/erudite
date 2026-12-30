@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
 from eru.dev.interface import DeveloperInterface, PropositionRecord
 from eru.knowledge.core.deliberation import deliberate_on_query
@@ -68,12 +68,12 @@ def _split_counterfactual_replacement(text: str) -> tuple[str, str]:
 class CBitDialogueService:
     """CBit command handling and evidence-preserving dialogue presentation."""
 
-    def __init__(self, workbench: Any) -> None:
-        self.workbench = workbench
+    def __init__(self, interface_provider: Callable[[], DeveloperInterface]) -> None:
+        self._interface_provider = interface_provider
 
     @property
     def interface(self) -> DeveloperInterface:
-        return self.workbench.interface
+        return self._interface_provider()
 
     def _cbit_text(
         self,
