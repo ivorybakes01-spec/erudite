@@ -13,7 +13,7 @@ from pathlib import Path
 import sqlite3
 from typing import Iterable
 
-from eru.runtime.communication import CommunicationEvent, EvidenceOrigin
+from eru.runtime.communication import ActorAttribution, CommunicationEvent, EvidenceOrigin
 
 
 @dataclass(frozen=True)
@@ -47,6 +47,8 @@ class CommunicationLedger:
                 fourth_value TEXT,
                 origin TEXT NOT NULL,
                 related_event_id TEXT,
+                actor_attribution TEXT NOT NULL DEFAULT 'DECLARED',
+                attribution_evidence_ref TEXT,
                 recorded_at TEXT NOT NULL,
                 previous_hash TEXT NOT NULL,
                 record_hash TEXT NOT NULL UNIQUE,
@@ -54,6 +56,20 @@ class CommunicationLedger:
             )
             """
         )
+        columns = {
+            row["name"] for row in self._connection.execute(
+                "PRAGMA table_info(communication_ledger)"
+            )
+        }
+        if "actor_attribution" not in columns:
+            self._connection.execute(
+                "ALTER TABLE communication_ledger ADD COLUMN actor_attribution "
+                "TEXT NOT NULL DEFAULT 'DECLARED'"
+            )
+        if "attribution_evidence_ref" not in columns:
+            self._connection.execute(
+                "ALTER TABLE communication_ledger ADD COLUMN attribution_evidence_ref TEXT"
+            )
         self._connection.execute(
             "CREATE INDEX IF NOT EXISTS communication_ledger_session "
             "ON communication_ledger(session_id, sequence)"
@@ -75,6 +91,8 @@ class CommunicationLedger:
                 "fourth_value": event.fourth_value,
                 "origin": event.origin.value,
                 "related_event_id": event.related_event_id,
+                "actor_attribution": event.actor_attribution.value,
+                "attribution_evidence_ref": event.attribution_evidence_ref,
                 "recorded_at": recorded_at,
                 "previous_hash": previous_hash,
             },
@@ -114,13 +132,15 @@ class CommunicationLedger:
                     """INSERT INTO communication_ledger (
                         session_id, event_id, predicate, actor, recipient, content,
                         fourth_role, fourth_value, origin, related_event_id,
+                        actor_attribution, attribution_evidence_ref,
                         recorded_at, previous_hash, record_hash
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     (
                         session_id.strip(), event.event_id, event.predicate,
                         event.actor, event.recipient, event.content,
                         event.fourth_role, event.fourth_value, event.origin.value,
-                        event.related_event_id, recorded_at, previous_hash, record_hash,
+                        event.related_event_id, event.actor_attribution.value,
+                        event.attribution_evidence_ref, recorded_at, previous_hash, record_hash,
                     ),
                 )
                 records.append(CommunicationLedgerRecord(
@@ -180,6 +200,8 @@ class CommunicationLedger:
                     origin=EvidenceOrigin(row["origin"]),
                     event_id=row["event_id"],
                     related_event_id=row["related_event_id"],
+                    actor_attribution=ActorAttribution(row["actor_attribution"]),
+                    attribution_evidence_ref=row["attribution_evidence_ref"],
                 )
                 payload = self._payload(
                     row["session_id"], event, row["recorded_at"], previous_hash
@@ -204,6 +226,8 @@ class CommunicationLedger:
             origin=EvidenceOrigin(row["origin"]),
             event_id=row["event_id"],
             related_event_id=row["related_event_id"],
+            actor_attribution=ActorAttribution(row["actor_attribution"]),
+            attribution_evidence_ref=row["attribution_evidence_ref"],
         )
         return CommunicationLedgerRecord(
             row["sequence"], row["session_id"], event, row["recorded_at"],
