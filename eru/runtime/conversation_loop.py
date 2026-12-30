@@ -19,6 +19,7 @@ from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
 from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
 from eru.runtime.communicative_reasoning import CommunicativeDecision, CommunicativeReasoner
 from eru.runtime.communication import CommunicationEvent, EvidenceOrigin
+from eru.runtime.communication_ledger import CommunicationLedger
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
 from eru.runtime.output_intelligence import (
     CompositionBackendUnavailable,
@@ -69,6 +70,8 @@ class ConversationLoop:
         memory_core: MemoryCore | None = None,
         memory_recall_limit: int = 5,
         project_memory: ProjectMemory | None = None,
+        communication_ledger: CommunicationLedger | None = None,
+        communication_session_id: str | None = None,
     ) -> None:
         if memory_core is not None and not isinstance(memory_core, MemoryCore):
             raise TypeError("memory_core must be a MemoryCore or None")
@@ -84,12 +87,27 @@ class ConversationLoop:
         self.memory_core = memory_core
         self.memory_recall_limit = memory_recall_limit
         self.project_memory = project_memory
+        if communication_ledger is not None and not isinstance(communication_ledger, CommunicationLedger):
+            raise TypeError("communication_ledger must be a CommunicationLedger or None")
+        if communication_ledger is not None and not communication_session_id:
+            raise ValueError("communication_session_id is required with a durable ledger")
+        if communication_ledger is None and communication_session_id is not None:
+            raise ValueError("communication_session_id requires a durable ledger")
+        self.communication_ledger = communication_ledger
+        self.communication_session_id = communication_session_id
         self.communicative_reasoner = CommunicativeReasoner()
         self.output_planner = OutputPlanner()
         self.output_composer = output_composer or OutputComposer()
         self.reasoning_cycle = ReasoningCycle(interface, style_id=style_id)
-        self._communication_event_counter = 0
+        self._communication_event_counter = (
+            communication_ledger.next_event_number(communication_session_id) - 1
+            if communication_ledger is not None and communication_session_id is not None
+            else 0
+        )
         self._communication_events: dict[str, CommunicationEvent] = {}
+        if communication_ledger is not None and communication_session_id is not None:
+            for record in communication_ledger.events(communication_session_id):
+                self._communication_events[record.event.event_id] = record.event
 
     @property
     def communication_history(self) -> tuple[CommunicationEvent, ...]:
@@ -168,6 +186,12 @@ class ConversationLoop:
             self._communication_events[outgoing_generation_event.event_id] = (
                 outgoing_generation_event
             )
+        ledger_records = ()
+        if self.communication_ledger is not None:
+            ledger_records = self.communication_ledger.append_many(
+                self.communication_session_id,
+                (communication_event, outgoing_generation_event),
+            )
         output_plan = self.output_planner.plan(OutputRequest(
             communication_input, incoming.act.value
         ))
@@ -186,6 +210,13 @@ class ConversationLoop:
             + "\n\n" + outgoing_generation_event.explain()
             + "\n\n" + cycle.explain()
         )
+        if ledger_records:
+            traced_reasoning += (
+                f"\n\nDURABLE COMMUNICATION LEDGER: appended "
+                f"{len(ledger_records)} events (sequence "
+                f"{ledger_records[0].sequence}–{ledger_records[-1].sequence}); "
+                "message content remains separate from world-knowledge truth."
+            )
         if recalled:
             traced_reasoning += "\n\nRECALLED MEMORY (context, not proof)"
             for item in recalled:
