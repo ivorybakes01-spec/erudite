@@ -23,7 +23,8 @@ A fourth arts batch extending the visual-arts vocabulary into painting subtypes 
 ## Counts
 
 - Sources: **7**
-- Candidate CBits: **31**
+- Candidate CBits: **25**
+- Six repeated propositions were consolidated with their additional source links retained on the canonical candidates.
 - Provenance links: **31**
 - Unresolved items: **2**
 - Conflict sets: **0**
