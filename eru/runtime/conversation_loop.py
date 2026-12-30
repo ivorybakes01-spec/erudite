@@ -5,6 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from eru.dev.interface import DeveloperInterface
+from eru.knowledge.stores.memory_core import (
+    EpistemicStatus,
+    MemoryCore,
+    MemoryDraft,
+    MemoryKind,
+    MemoryOrigin,
+    MemorySearchResult,
+)
 from eru.runtime.cbit_conversation import format_cbit, parse_cbit_tuple
 from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
 from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
@@ -38,10 +46,12 @@ class ConversationTurn:
     reasoning_cycle: ReasoningCycleReport | None = None
     output_plan: OutputPlan | None = None
     composition_draft: CompositionDraft | None = None
+    memory_capture_id: str | None = None
+    recalled_memories: tuple[MemorySearchResult, ...] = ()
 
 
 class ConversationLoop:
-    """Dispatch explicit communicative acts without using English punctuation."""
+    """Dispatch explicit communicative acts and optionally maintain memory."""
 
     def __init__(
         self,
@@ -49,17 +59,42 @@ class ConversationLoop:
         *,
         style_id: str = "dry_analytical",
         output_composer: OutputComposer | None = None,
+        memory_core: MemoryCore | None = None,
+        memory_recall_limit: int = 5,
     ) -> None:
+        if memory_core is not None and not isinstance(memory_core, MemoryCore):
+            raise TypeError("memory_core must be a MemoryCore or None")
+        if memory_recall_limit < 1:
+            raise ValueError("memory_recall_limit must be positive")
         self.interface = interface
         self.style_id = style_id
+        self.memory_core = memory_core
+        self.memory_recall_limit = memory_recall_limit
         self.communicative_reasoner = CommunicativeReasoner()
         self.output_planner = OutputPlanner()
         self.output_composer = output_composer or OutputComposer()
         self.reasoning_cycle = ReasoningCycle(interface, style_id=style_id)
 
     def handle(self, message: ConversationMessage | str) -> ConversationTurn:
-        """Handle a message, then run the universal review before returning it."""
+        """Handle a message, review it, and optionally record/retrieve memory."""
         incoming = parse_message(message) if isinstance(message, str) else message
+        recalled: tuple[MemorySearchResult, ...] = ()
+        capture_id: str | None = None
+        if self.memory_core is not None:
+            # Recall precedes capture so the current message cannot recall itself.
+            recalled = self.memory_core.recall(
+                incoming.content, limit=self.memory_recall_limit
+            )
+            capture_id = self.memory_core.remember_now(MemoryDraft(
+                kind=MemoryKind.EXPERIENCE,
+                content=incoming.content,
+                origin=MemoryOrigin.TOLD,
+                source=f"conversation:{incoming.speaker}",
+                epistemic_status=EpistemicStatus.REPORTED,
+                importance=0.25,
+                tags=(f"ACT:{incoming.act.value}", f"SPEAKER:{incoming.speaker}"),
+            ))
+
         turn = self._handle_message(incoming)
         output_plan = self.output_planner.plan(OutputRequest(
             incoming.content, incoming.act.value
@@ -74,12 +109,34 @@ class ConversationLoop:
             output_plan=output_plan,
         ))
         traced_reasoning = turn.reasoning + "\n\n" + cycle.explain()
+        if recalled:
+            traced_reasoning += "\n\nRECALLED MEMORY (context, not proof)"
+            for item in recalled:
+                record = item.record
+                traced_reasoning += (
+                    f"\n- [{record.id}] {record.content} "
+                    f"(origin={record.origin.value}, "
+                    f"status={record.epistemic_status.value}, "
+                    f"source={record.source}, score={item.score:.3f})"
+                )
+            traced_reasoning += (
+                "\nThese records are historical context only. They were not "
+                "promoted to facts or used to override current evidence."
+            )
+        if capture_id is not None:
+            traced_reasoning += (
+                f"\n\nMEMORY CAPTURE: {capture_id} stored in working memory "
+                "as user-reported experience. It was not automatically "
+                "consolidated into persistent memory."
+            )
         return replace(
             turn,
             reasoning=traced_reasoning,
             pre_output_deliberation=cycle.pre_output,
             reasoning_cycle=cycle,
             output_plan=output_plan,
+            memory_capture_id=capture_id,
+            recalled_memories=recalled,
         )
 
     def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
