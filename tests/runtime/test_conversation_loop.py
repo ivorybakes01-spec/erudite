@@ -135,6 +135,7 @@ class ConversationLoopTests(unittest.TestCase):
 
         self.assertEqual(turn.status, "ANSWERED")
         self.assertEqual(turn.outgoing.act, MessageAct.ANSWER)
+        self.assertEqual(turn.response_to_event_id, turn.communication_event.event_id)
         self.assertEqual(turn.cbit_output, "(DOG CAN BARK)")
         self.assertIn("dog", turn.english.lower())
         self.assertIn("STATUS: ANSWERED", turn.outgoing.content)

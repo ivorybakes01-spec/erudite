@@ -53,6 +53,7 @@ class ConversationTurn:
     project_candidates: tuple[MemorySearchResult, ...] = ()
     project_context: ProjectContext | None = None
     communication_event: CommunicationEvent | None = None
+    response_to_event_id: str | None = None
 
 
 class ConversationLoop:
@@ -236,6 +237,11 @@ class ConversationLoop:
             project_candidates=project_candidates,
             project_context=project_context,
             communication_event=communication_event,
+            response_to_event_id=(
+                communication_event.event_id
+                if turn.outgoing.act is MessageAct.ANSWER
+                else None
+            ),
         )
 
     def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
