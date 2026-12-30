@@ -58,7 +58,7 @@ class CBitDialogueProtocolTests(unittest.TestCase):
         self.assertEqual(turn.response_cbit, "(DOG CAN_BARK NOTAPPLICABLEPARTCBIT)")
         self.assertEqual(
             turn.response_envelope,
-            "(ERU ANSWER USER FOURTH=ANSWERS:COMMUNICATION_1)",
+            "(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:COMMUNICATION_1)",
         )
         self.assertEqual(turn.outgoing_event.predicate, "GENERATE_RESPONSE")
 
@@ -73,8 +73,14 @@ class CBitDialogueProtocolTests(unittest.TestCase):
         self.assertEqual(turn.response_cbit, "(DOG CAN_BARK NOTAPPLICABLEPARTCBIT)")
         self.assertEqual(
             turn.response_envelope,
-            "(ERU ANSWER USER FOURTH=ANSWERS:COMMUNICATION_3)",
+            "(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:COMMUNICATION_3)",
         )
+
+    def test_explicit_topic_change_uses_nested_cbit(self) -> None:
+        turn = self.protocol.handle(
+            "(USER CHANGE_TOPIC ERU FOURTH=NEW_TOPIC:(PROJECT IS ERUDITE))"
+        )
+        self.assertEqual(turn.state.active_topic.declared_content, "(PROJECT IS ERUDITE)")
 
     def test_unknown_question_does_not_fabricate_a_proposition(self) -> None:
         turn = self.protocol.handle(
