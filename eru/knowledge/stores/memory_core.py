@@ -80,6 +80,20 @@ class MemorySearchResult:
     matched_terms: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class MemoryEvent:
+    """Append-only audit event preserving a memory's prior representations."""
+
+    event_id: int
+    memory_id: str
+    event_type: str
+    content_snapshot: str
+    origin: MemoryOrigin
+    epistemic_status: EpistemicStatus
+    source: str
+    occurred_at: str
+
+
 @dataclass
 class _WorkingEntry:
     draft: MemoryDraft
@@ -127,6 +141,24 @@ class LongTermMemoryStore:
         self._connection.execute(
             "CREATE INDEX IF NOT EXISTS memory_updated ON memory_records(updated_at)"
         )
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS memory_events (
+                event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                memory_id TEXT NOT NULL,
+                event_type TEXT NOT NULL,
+                content_snapshot TEXT NOT NULL,
+                origin TEXT NOT NULL,
+                epistemic_status TEXT NOT NULL,
+                source TEXT NOT NULL,
+                occurred_at TEXT NOT NULL
+            )
+            """
+        )
+        self._connection.execute(
+            "CREATE INDEX IF NOT EXISTS memory_events_by_memory "
+            "ON memory_events(memory_id, event_id)"
+        )
         self._connection.commit()
 
     @staticmethod
@@ -170,7 +202,9 @@ class LongTermMemoryStore:
             self._connection.commit()
         except sqlite3.IntegrityError as error:
             raise ValueError(f"memory ID already exists: {identifier}") from error
-        return self.get(identifier)
+        record = self.get(identifier)
+        self._record_event(record, "CREATED")
+        return record
 
     def revise(
         self, memory_id: str, *, content: str, importance: float | None = None,
@@ -197,7 +231,9 @@ class LongTermMemoryStore:
              json.dumps(tuple(dict.fromkeys(new_related))), status.value, _now(), memory_id),
         )
         self._connection.commit()
-        return self.get(memory_id)
+        record = self.get(memory_id)
+        self._record_event(record, "REVISED")
+        return record
 
     def get(self, memory_id: str, *, include_archived: bool = True) -> MemoryRecord:
         row = self._connection.execute(
@@ -258,7 +294,9 @@ class LongTermMemoryStore:
             (_now(), memory_id),
         )
         self._connection.commit()
-        return self.get(memory_id)
+        record = self.get(memory_id)
+        self._record_event(record, "ARCHIVED")
+        return record
 
     def restore(self, memory_id: str) -> MemoryRecord:
         self.get(memory_id)
@@ -267,7 +305,41 @@ class LongTermMemoryStore:
             (_now(), memory_id),
         )
         self._connection.commit()
-        return self.get(memory_id)
+        record = self.get(memory_id)
+        self._record_event(record, "RESTORED")
+        return record
+
+    def events(self, memory_id: str) -> tuple[MemoryEvent, ...]:
+        """Return immutable historical snapshots in creation order."""
+        self.get(memory_id)
+        rows = self._connection.execute(
+            "SELECT * FROM memory_events WHERE memory_id=? ORDER BY event_id",
+            (memory_id,),
+        ).fetchall()
+        return tuple(
+            MemoryEvent(
+                event_id=row["event_id"],
+                memory_id=row["memory_id"],
+                event_type=row["event_type"],
+                content_snapshot=row["content_snapshot"],
+                origin=MemoryOrigin(row["origin"]),
+                epistemic_status=EpistemicStatus(row["epistemic_status"]),
+                source=row["source"],
+                occurred_at=row["occurred_at"],
+            )
+            for row in rows
+        )
+
+    def _record_event(self, record: MemoryRecord, event_type: str) -> None:
+        self._connection.execute(
+            """INSERT INTO memory_events (
+                memory_id, event_type, content_snapshot, origin,
+                epistemic_status, source, occurred_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (record.id, event_type, record.content, record.origin.value,
+             record.epistemic_status.value, record.source, _now()),
+        )
+        self._connection.commit()
 
     def count(self, *, include_archived: bool = True) -> int:
         where = "" if include_archived else " WHERE archived=0"
