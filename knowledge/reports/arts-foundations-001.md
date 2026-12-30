@@ -21,7 +21,7 @@ A first-pass foundation covering performing arts, UNESCO's intangible-cultural-h
 ## Candidate output
 
 - Sources registered: **5**
-- Candidate CBits: **8**
+- Candidate CBits: **8** (6 CANDIDATE; 2 NEEDS_REVIEW)
 - Provenance links: **8**
 - Unresolved items: **2**
 - Conflict sets: **0** (no direct contradiction was asserted from this limited source set)
@@ -38,6 +38,7 @@ This batch does not cover visual-art subdisciplines in depth, literature, film, 
 
 - Candidate tuple form checked against the repository's `docs/CBIT_RULEBOOK.md`.
 - The documented canonical CBit shape is three required components with optional named components; this batch uses only simple triples.
+- Two proposed Getty AAT scope mappings were downgraded to NEEDS_REVIEW because the source's wording does not clearly warrant the proposed IS_A relation.
 - All candidates have provenance links and use the permitted `CANDIDATE` state.
 - No tests were run. Runtime ingestion/validator tooling is not yet implemented.
 - This is structural transcription review, not factual adjudication.
