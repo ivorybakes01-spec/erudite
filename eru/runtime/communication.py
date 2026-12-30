@@ -66,6 +66,7 @@ class CommunicationEvent:
     fourth_value: str | None = None
     origin: EvidenceOrigin = EvidenceOrigin.REPORTED
     event_id: str | None = None
+    related_event_id: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("predicate", "actor", "recipient"):
@@ -94,6 +95,23 @@ class CommunicationEvent:
         return cls(spec.predicate, message.speaker.upper(), recipient.upper(), content,
                    spec.fourth_role if fourth is not None else None, fourth,
                    origin, event_id)
+
+    @classmethod
+    def generated_response(cls, message: ConversationMessage, *, recipient: str,
+                           event_id: str, related_event_id: str | None = None
+                           ) -> "CommunicationEvent":
+        """Record Eru composing a response without claiming it was delivered."""
+        return cls(
+            predicate="GENERATE_RESPONSE",
+            actor="ERU",
+            recipient=recipient.upper(),
+            content=message.content.strip() or None,
+            fourth_role="INTENDED_ACT",
+            fourth_value=ACTION_SPECS[message.act].predicate,
+            origin=EvidenceOrigin.GENERATED,
+            event_id=event_id,
+            related_event_id=related_event_id,
+        )
 
     def to_cbit(self) -> str:
         fourth = ""
@@ -134,7 +152,9 @@ class CommunicationEvent:
                 f"CONTENT: {self.content or 'NONE'}\n"
                 "CONTENT STATUS: The occurrence of the communicative action "
                 "does not establish the truth of a proposition it communicates. "
-                "Evaluate communicated content separately.")
+                "Evaluate communicated content separately."
+                + (f"\nRELATED_EVENT: {self.related_event_id}"
+                   if self.related_event_id else ""))
 
 def _content_reference(message: ConversationMessage, content: str) -> str:
     """Preserve a simple nested CBit as structure; tokenize ordinary text only."""
