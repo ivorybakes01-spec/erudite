@@ -102,7 +102,9 @@ class ProjectMemory:
             raise ValueError("project_id must identify an active project root")
         entries = []
         for entry_id in project.related_ids:
-            entry = self.store.get(entry_id, include_archived=False)
+            entry = self.store.get(entry_id, include_archived=True)
+            if entry.archived:
+                continue
             if project_id not in entry.related_ids or f"PROJECT:{project_id}" not in entry.tags:
                 raise ValueError(f"project link integrity failure for memory {entry_id}")
             entries.append(entry)
