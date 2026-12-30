@@ -1,6 +1,7 @@
 """Tests for predicate-specific communication events."""
 import unittest
 from eru.runtime.communication import ACTION_SPECS, CommunicationEvent, ContentRequirement, EvidenceOrigin
+from eru.runtime.cbit_conversation import parse_cbit_tuple
 from eru.runtime.message import ConversationMessage, MessageAct
 
 class CommunicationEventTests(unittest.TestCase):
@@ -60,6 +61,39 @@ class CommunicationEventTests(unittest.TestCase):
         # factory receives it; this is the correct layer for this failure.
         with self.assertRaisesRegex(ValueError, "must not be empty"):
             ConversationMessage(MessageAct.QUESTION, "")
+
+
+    def test_nested_cbit_content_is_preserved_as_a_structured_fourth_component(self):
+        message = ConversationMessage(
+            MessageAct.QUESTION, "ASK (DOG CAN BARK)", "JOHN"
+        )
+        event = CommunicationEvent.from_message(message, recipient="ERU")
+        self.assertEqual(
+            event.to_cbit(),
+            "(JOHN ASK ERU FOURTH=QUESTION:(DOG CAN BARK))",
+        )
+        parsed = parse_cbit_tuple(event.to_cbit())
+        self.assertEqual(parsed.extra_role, "QUESTION")
+        self.assertEqual(parsed.extra_proposition, ("DOG", "CAN", "BARK"))
+
+    def test_assertion_nested_cbit_is_not_flattened_into_a_token(self):
+        event = CommunicationEvent.from_message(
+            ConversationMessage(MessageAct.ASSERTION, "(DOG CAN BARK)", "JOHN"),
+            recipient="ERU",
+        )
+        self.assertEqual(event.fourth_value, "(DOG CAN BARK)")
+        self.assertEqual(
+            event.to_cbit(),
+            "(JOHN ASSERT ERU FOURTH=CONTENT:(DOG CAN BARK))",
+        )
+
+    def test_non_cbit_content_remains_an_explicit_token_reference(self):
+        event = CommunicationEvent.from_message(
+            ConversationMessage(MessageAct.GREETING, "GOOD MORNING", "JOHN"),
+            recipient="ERU",
+        )
+        self.assertEqual(event.content, "GOOD MORNING")
+        self.assertIsNone(event.fourth_role)
 
     def test_greeting_content_is_optional(self):
         self.assertIs(ACTION_SPECS[MessageAct.GREETING].content, ContentRequirement.OPTIONAL)

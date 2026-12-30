@@ -86,7 +86,8 @@ class CommunicationEvent:
         if spec.content is ContentRequirement.NONE and content is not None:
             raise ValueError(f"{message.act.value} does not accept content")
         fourth = related_event_id if spec.fourth_role == "ANSWERS" else (
-            _token(content) if spec.fourth_role and content else None)
+            _content_reference(message, content)
+            if spec.fourth_role and content else None)
         if spec.fourth_required and fourth is None:
             raise ValueError(f"{message.act.value} requires {spec.fourth_role}")
         return cls(spec.predicate, message.speaker.upper(), recipient.upper(), content,
@@ -106,6 +107,29 @@ class CommunicationEvent:
                 f"CONTENT: {self.content or 'NONE'}\nORIGIN: {self.origin.value}\n"
                 "The event records a communicative action; it does not establish "
                 "the truth of any proposition in its content.")
+
+def _content_reference(message: ConversationMessage, content: str) -> str:
+    """Preserve a simple nested CBit as structure; tokenize ordinary text only."""
+    candidate = content.strip()
+    # The message envelope uses an explicit ASK prefix before question CBit content.
+    if message.act is MessageAct.QUESTION and candidate.upper().startswith("ASK "):
+        candidate = candidate[4:].strip()
+    if candidate.startswith("(") and candidate.endswith(")"):
+        # Import locally to keep the communication schema independent at module load.
+        from eru.runtime.cbit_conversation import parse_cbit_tuple
+
+        parsed = parse_cbit_tuple(candidate)
+        if (
+            parsed.extra_value is not None
+            or parsed.extra_proposition is not None
+            or parsed.modifier is not None
+            or parsed.frequency is not None
+            or parsed.prevalence is not None
+            or parsed.data is not None
+        ):
+            raise ValueError("communication content references must be simple CBit triples")
+        return candidate
+    return _token(content)
 
 def _token(value: str) -> str:
     raw = value.strip().upper()
