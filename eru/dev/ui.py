@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import argparse
 import inspect
 import json
 import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, get_type_hints
-from urllib.parse import urlparse
 from uuid import uuid4
 
 from eru.dev.interface import CBitInput, DeveloperInterface, PropositionRecord
