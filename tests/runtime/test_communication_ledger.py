@@ -72,6 +72,18 @@ class CommunicationLedgerTests(unittest.TestCase):
         self.ledger._connection.commit()
         self.assertFalse(self.ledger.verify())
 
+    def test_hash_chain_verification_fails_closed_on_invalid_origin(self):
+        event = CommunicationEvent("GREET", "USER", "ERU",
+                                   origin=EvidenceOrigin.OBSERVED,
+                                   event_id="COMMUNICATION_1")
+        self.ledger.append_many("session-a", (event,))
+        self.ledger._connection.execute(
+            "UPDATE communication_ledger SET origin = ? WHERE event_id = ?",
+            ("NOT_AN_ORIGIN", "COMMUNICATION_1"),
+        )
+        self.ledger._connection.commit()
+        self.assertFalse(self.ledger.verify())
+
     def test_next_event_number_supports_session_resume(self):
         self.ledger.append_many("session-a", (
             CommunicationEvent("GREET", "USER", "ERU",
