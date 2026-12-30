@@ -38,3 +38,22 @@ does not decide importance, resolve conflicting accounts, summarize projects,
 or automatically feed recalled text into proposition inference. Recalled
 context is inspectable and provenance-bearing, but the reasoning engine must
 explicitly learn how to use autobiographical context in later work.
+
+
+## Project continuity
+
+An optional `ProjectMemory` can be passed to `ConversationLoop`. Without an
+explicit `project_id`, the loop may return lexical project candidates on the
+turn, but it does not attach any project's contents. Candidate matches are
+suggestions only and are recorded in the trace as unselected.
+
+A caller that has independently established the active project can pass
+`handle(message, project_id=...)`. The returned turn then exposes
+`project_context`, grouping updates, open questions, and next steps. The
+selected project's provenance-bearing records are included in the trace as
+historical context, not proof. An invalid or archived project ID raises rather
+than silently falling back to another project.
+
+When both `MemoryCore` and `ProjectMemory` are configured, they must share
+the same `LongTermMemoryStore`. This prevents project context and general
+memory retrieval from silently reading different stores.
