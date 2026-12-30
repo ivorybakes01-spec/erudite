@@ -1,9 +1,11 @@
 import unittest
+from unittest.mock import patch
 
 from eru.dev import ui
 from eru.dev import workbench_page
 from eru.dev import workbench_http
 from eru.dev import workbench_knowledge
+from eru.dev import workbench_api
 from eru.dev.interface import DeveloperInterface
 from eru.dev import workbench_serialization
 
@@ -67,6 +69,17 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
         current[0] = replacement
         self.assertIs(service.interface, replacement)
         self.assertIs(ui.WorkbenchKnowledgeService, workbench_knowledge.WorkbenchKnowledgeService)
+
+    def test_workbench_handle_delegates_to_single_api_dispatcher(self):
+        workbench = ui.DeveloperWorkbench()
+        expected = (200, {"delegated": True})
+        with patch(
+            "eru.dev.ui.handle_workbench_request",
+            return_value=expected,
+        ) as dispatcher:
+            self.assertEqual(workbench.handle("/api/example", {"x": 1}), expected)
+        dispatcher.assert_called_once_with(workbench, "/api/example", {"x": 1})
+        self.assertTrue(callable(workbench_api.handle_workbench_request))
 
 
 if __name__ == "__main__":
