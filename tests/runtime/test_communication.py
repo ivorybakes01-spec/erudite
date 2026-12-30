@@ -47,6 +47,29 @@ class CommunicationEventTests(unittest.TestCase):
         self.assertEqual(event.fourth_role, "REQUESTED_ACTION")
         self.assertIn("does not establish", event.explain())
 
+    def test_two_component_action_phrase_is_preserved_as_content(self):
+        event = CommunicationEvent.from_message(
+            ConversationMessage(MessageAct.REQUEST, "(OPEN DOOR)", "JOHN")
+        )
+        self.assertEqual(event.fourth_value, "CBIT_OPEN_DOOR")
+
+    def test_open_slot_query_is_preserved_without_strict_cbit_parse(self):
+        event = CommunicationEvent.from_message(
+            ConversationMessage(
+                MessageAct.QUESTION, "(EINSTEIN RECEIVED_NOBEL_FOR ?)", "JOHN"
+            )
+        )
+        self.assertEqual(
+            event.fourth_value,
+            "CBIT_EINSTEIN_RECEIVED_NOBEL_FOR_QUESTION_MARK",
+        )
+
+    def test_short_parenthesized_topic_is_preserved_as_content(self):
+        event = CommunicationEvent.from_message(
+            ConversationMessage(MessageAct.QUESTION, "(OBSERVATORY PROJECT)", "JOHN")
+        )
+        self.assertEqual(event.fourth_value, "CBIT_OBSERVATORY_PROJECT")
+
     def test_observation_origin_is_separate_from_content(self):
         event = CommunicationEvent.from_message(
             ConversationMessage(MessageAct.GREETING, ""), origin=EvidenceOrigin.OBSERVED)
