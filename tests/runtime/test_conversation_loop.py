@@ -21,6 +21,7 @@ class ConversationLoopTests(unittest.TestCase):
         )
 
         self.assertEqual(turn.status, "EVIDENCE_RECORDED")
+        self.assertEqual(turn.status_cbit, "(ERU DIALOGUE_STATUS EVIDENCE_RECORDED)")
         self.assertEqual(turn.response_cbit, "(DOG CAN_BARK NOTAPPLICABLEPARTCBIT)")
         self.assertEqual(
             turn.response_envelope,
