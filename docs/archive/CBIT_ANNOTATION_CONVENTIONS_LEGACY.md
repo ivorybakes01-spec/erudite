@@ -1,3 +1,9 @@
+# Legacy CBit annotation conventions
+
+> Historical annotation reference. Its component-count, modifier, frequency, prevalence, and frame rules do not define the current canonical CBit contract. Use the [current CBit rulebook](../CBIT_RULEBOOK.md) and [canonical model reference](../ERU_BETA_TRIPLES.md) for current behavior. The original text is preserved below for dataset and research history.
+
+---
+
 # CBIT Annotation Conventions and Spec Gaps
 
 ## Rules Applied

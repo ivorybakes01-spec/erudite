@@ -1,61 +1,109 @@
 # Documentation index
 
-This index separates current implementation guides from specifications and
-reports about experiments. Experimental results describe the run and data
-available when they were written; they are not guarantees about current model
-quality.
+This index is the navigation layer for the repository. The documents remain
+separate because specifications, user guides, proposals, and experiment reports
+have different authority. A report records what was tested; it does not
+automatically define current behavior.
 
 ## Start here
 
-- [Project README](../README.md): overview, launch commands, package map, and current capability boundaries.
-- [User manual](../USER_MANUAL.md): basic use, persistence, and supported CBit forms.
-- [Interactive runtime guide](INTERACTIVE_RUNTIME_GUIDE.md): shell commands, response behavior, and programmatic examples.
-- [Architecture overview](ARCHITECTURE.md): implemented subsystem ownership and data flow.
-- [Development guide](DEVELOPMENT.md): Python environment, test commands, and entry points.
-- [Developer interface](DEVELOPER_INTERFACE.md): typed Python API for CBit observations, assertions, rules, inference, explanations, hypotheses, and snapshots.
-- [Data and model artifact catalog](DATASETS.md): corpus and checkpoint locations, consumers, and provenance questions.
+- [Project README](../README.md) — project scope, quick start, and architecture.
+- [User manual](../USER_MANUAL.md) — basic use, persistence, and supported CBit forms.
+- [Interactive runtime guide](INTERACTIVE_RUNTIME_GUIDE.md) — shell commands and conversation entry points.
+- [Workbench user guide](WORKBENCH_USER_GUIDE.md) — browser workbench workflows.
+- [Architecture overview](ARCHITECTURE.md) — implemented package ownership and boundaries.
+- [Development guide](DEVELOPMENT.md) — environment, tests, and developer entry points.
+- [Developer interface](DEVELOPER_INTERFACE.md) — typed Python API and reasoning workspace.
 
-## Implemented knowledge and language specifications
+## Canonical CBit and knowledge model
 
-- [General World Knowledge Foundation](GENERAL_KNOWLEDGE.md): the curated 300+ claim reference set, import API, and evidence-status boundaries.
-- [Humanities, History, and Discoveries CBit Catalog](HUMANITIES_KNOWLEDGE.md): manually authored historical people, civilizations, scientific contributors, literary works, and testimony-only import.
-- [EPBAP-01 terminal CBit behavioral assessment](EPBAP_01.md): 40 manually authored experiments across eight assessment batteries, with isolated terminal execution.
-- [Rule-Application and Learning Lab](INFERENCE_LEARNING_LAB.md): manual CBit premises, chained deductions, proof traces, missing-premise abstention, exceptions, context isolation, and provisional-rule approval.
-- [EPBAP-02 rule learning and scale assessment](EPBAP_02.md): counterexample challenges, scope separation, evidence accounting, hypothesis supersession/rejection, candidate approval gates, and a 500-rule indexed-engine test.
-- [EPBAP-03 generalization and adversarial assessment](EPBAP_03.md): bounded generalization, local exceptions, correlation-versus-causation safeguards, counterevidence, proof-chain integrity, and a 5,000-rule mixed-workload benchmark.
-- [AI Ethics, Deliberation, Bias, and Identity](AI_ETHICS_AND_IDENTITY.md): provisional moral principles, consequence exploration, bias review, temporary persona configuration, and the unified reasoning/pre-output cycle.
-- [Output Intelligence](OUTPUT_INTELLIGENCE.md): intent recognition, proportional response scope, factual/creative boundaries, typed composition drafts, and the language-generation backend contract.
-- [Eru Language Realization](ERU_LANGUAGE_REALIZATION.md): deterministic, inspectable CBit-relation-to-English rendering with an explicit predicate lexicon and conservative handling of unknown predicates.\n- [Reasoning + Language Large-Scale Assessment](LANGUAGE_REASONING_BUNDLE.md): combined CBit inference and English-realization checks, epistemic-status preservation, predicate coverage, and a 5,000-rule benchmark.
+- [CBit rulebook](CBIT_RULEBOOK.md) — current CBit structures, roles, modifiers, and reasoning boundaries.
+- [CBit model rulebook](CBIT_MODEL_RULEBOOK.md) — model-level representation and semantics reference.
+- [CBit wiki](CBIT_WIKI.md) — CBit concepts and examples.
+- [Recursive propositions and CBits](ERU_BETA_TRIPLES.md) — canonical SemanticCore model and triple-only inference behavior.
+- [Approval and contradiction policy](APPROVAL_CONTRADICTION_POLICY.md) — approval authority and conservative conflict handling.
+- [General knowledge](GENERAL_KNOWLEDGE.md) — curated knowledge catalog and import boundaries.
+- [Humanities knowledge](HUMANITIES_KNOWLEDGE.md) — curated humanities catalog and relationship data.
+- [Datasets](DATASETS.md) — data sources, artifacts, provenance, and local indexes.
+- [Semantic dataset Phase 1](SEMANTIC_DATASET_PHASE1.md) — dataset schema and split contract.
+- [Semantic dataset Phase 2](SEMANTIC_DATASET_PHASE2.md) — generated corpus, validation, and quality limitations.
+- [EruMap design notes](erumap.md) — proposed format; no reader or writer is implemented.
 
-- [Recursive propositions and CBits](ERU_BETA_TRIPLES.md): canonical SemanticCore model, role-preserving CBits, persistence boundaries, and triple-only rule behavior.
-- [Approval and contradiction policy](APPROVAL_CONTRADICTION_POLICY.md): approval authority and conservative conflict handling.
-- [EruMap design notes](erumap.md): proposed file format and unresolved design decisions; this is not an implemented storage format.
+## Reasoning, learning, and decision systems
 
-## Deterministic English-to-CBit translation
+- [Reasoning architecture proposal](REASONING_ARCHITECTURE_PROPOSAL.md) — staged architecture proposal; distinguish proposal from implementation.
+- [General reasoning controller audit](GENERAL_REASONING_CONTROLLER_AUDIT.md) — controller coverage and known limitations.
+- [Reasoning evidence-independence design](REASONING_EVIDENCE_INDEPENDENCE_DESIGN.md) — evidence-source independence model.
+- [Reasoning evidence-independence audit](REASONING_EVIDENCE_INDEPENDENCE_AUDIT.md) — implementation audit and findings.
+- [Reasoning inference safety audit](REASONING_INFERENCE_SAFETY_AUDIT.md) — inference safety boundaries and test findings.
+- [Inductive rule lifecycle](INDUCTIVE_RULE_LIFECYCLE.md) — candidate discovery, challenge, review, and activation.
+- [Inference learning lab](INFERENCE_LEARNING_LAB.md) — manually authored rule-learning demonstrations.
+- [EPBAP-01](EPBAP_01.md) — behavioral assessment battery and scope.
+- [EPBAP-02](EPBAP_02.md) — rule discovery, evaluation, revision, and scale assessment.
+- [EPBAP-03](EPBAP_03.md) — generalization, adversarial reasoning, and proof-integrity assessment.
+- [Scientific learning](SCIENTIFIC_LEARNING.md) — scientific exploration and learning services.
+- [Outcome prediction calibration](OUTCOME_PREDICTION_CALIBRATION.md) — prediction calibration behavior and evaluation.
+- [Outcome valuation](OUTCOME_VALUATION.md) — outcome valuation model and boundaries.
+- [Action evaluation](ACTION_EVALUATION.md) — explicit action and consequence evaluation.
+- [World context and change attribution](WORLD_CONTEXT_AND_CHANGE_ATTRIBUTION.md) — action attribution and observed world changes.
+- [Backstory instances](BACKSTORY_INSTANCES.md) — instance-specific background and context.
+- [Minecraft perception](MINECRAFT_PERCEPTION.md) — Minecraft observation model and perception boundary.
 
-- [ACE/ERG translation prototype](translation/README.md): current conservative English-to-CBit transfer path, supported slice, abstention behavior, and boundaries from the existing Eru parser.
+## Language, translation, and communication
 
-## Neural translator and dataset experiments
+- [English-to-Eru IR schema audit](ENGLISH_TO_ERU_IR_SCHEMA_AUDIT.md) — audit of a proposed parser-independent intermediate representation.
+- [Earlier English-to-Eru IR design](ENGLISH_TO_ERU_INTERMEDIATE_REPRESENTATION_DESIGN.md) — retained design history; superseded by the schema audit.
+- [English-to-CBit training](ENGLISH_TO_CBIT_TRAINING.md) — translator training experiment and data contract.
+- [Neural Phase 1](NEURAL_PHASE_1.md) — initial neural language experiment.
+- [Neural Phase 2](NEURAL_PHASE_2.md) — communicative-act classifier experiment.
+- [Neural Phase 3](NEURAL_PHASE_3.md) — unknown-word preservation experiment.
+- [Massive language-boundary evaluation](NEURAL_MASSIVE_EVALUATION.md) — diagnostic translator evaluation.
+- [Eru-to-English neural realization](ERU_TO_ENGLISH_NEURAL.md) — architecture and evaluation limits.
+- [Eru-to-English variants](ERU_TO_ENGLISH_VARIANTS.md) — variant dataset schema and generation.
+- [Language realization](ERU_LANGUAGE_REALIZATION.md) — deterministic CBit-to-English realization.
+- [Output intelligence](OUTPUT_INTELLIGENCE.md) — output intent, scope, format, and composition boundaries.
+- [Language-reasoning assessment bundle](LANGUAGE_REASONING_BUNDLE.md) — combined reasoning and realization evaluation.
+- [Translation documentation](translation/README.md) — current translation experiment index and ELR references.
 
-- [Neural Phase 1](NEURAL_PHASE_1.md): initial translator experiment.
-- [Neural Phase 2](NEURAL_PHASE_2.md): controlled paraphrase classifier.
-- [Neural Phase 3](NEURAL_PHASE_3.md): unknown-word preservation experiment.
-- [Eru-to-English neural translator](ERU_TO_ENGLISH_NEURAL.md): architecture and evaluation limits.
-- [Eru-to-English variants](ERU_TO_ENGLISH_VARIANTS.md): variant dataset schema and generation.
-- [Massive language-boundary evaluation](NEURAL_MASSIVE_EVALUATION.md): diagnostic evaluation report.
-- [Semantic dataset Phase 1](SEMANTIC_DATASET_PHASE1.md): dataset contract.
-- [Semantic dataset Phase 2](SEMANTIC_DATASET_PHASE2.md): generated data and quality limits.
-- The `ERU_TO_ENGLISH_*REPORT.md` and diagnostic documents record individual investigations. The [serialization factorial report](ERU_TO_ENGLISH_SERIALIZATION_FACTORIAL_REPORT.md) and [source ablation report](ERU_TO_ENGLISH_SOURCE_ABLATION_REPORT.md) link to related runs.
+## Ethics and identity
 
-## Proposals, audits, and historical plans
+- [AI ethics and identity](AI_ETHICS_AND_IDENTITY.md) — proposed principles, deliberation, bias inspection, and persona boundaries.
 
-- [Reasoning architecture proposal](REASONING_ARCHITECTURE_PROPOSAL.md) records the approved staged design and implementation log. Several foundations, including the bounded reasoning controller, are implemented; remaining work and limitations are recorded in the document.
-- [English-to-Eru IR schema audit](ENGLISH_TO_ERU_IR_SCHEMA_AUDIT.md) records an audit and recommendation; proposed nodes and formats are not all implemented.
-- [Earlier IR design](ENGLISH_TO_ERU_INTERMEDIATE_REPRESENTATION_DESIGN.md) is explicitly superseded by the schema audit. It is retained for design history.
-- [What_To_Do.md](../What_To_Do.md) is the broader general-purpose reasoning development plan; use the proposal and implementation log above to distinguish planned work from completed foundations.
-- [annotationconventions.md](../annotationconventions.md) is an earlier annotation-convention and coverage-gap document. The maintained [CBIT Translation Rulebook](CBIT_RULEBOOK.md) is the primary guide for current translation conventions.
+## Evaluation reports and investigation records
 
-## Data and annotation files
+These documents preserve results and observations from particular investigations.
+Treat them as historical evidence, not as universal performance guarantees.
 
-- The two root-level annotation CSV filenames currently contain byte-identical copies of the same sentence set. They are retained for compatibility until their intended canonical filename and any external references are confirmed.
-- `PHASES.txt` is an empty placeholder, not a usable development plan. It is retained without being treated as an authoritative source; use the project README, this index, and the implementation-specific docs instead.
+- [CBit output evaluation](CBIT_OUTPUT_EVALUATION.md)
+- [English output evaluation](ERUDITE_ENGLISH_OUTPUT_EVALUATION.md)
+- [Eru-to-English smoke diagnostic](ERU_TO_ENGLISH_SMOKE_DIAGNOSTIC_REPORT.md)
+- [Eru-to-English diagnostic investigation](ERU_TO_ENGLISH_DIAGNOSTIC_INVESTIGATION.md)
+- [Eru-to-English alignment memorization report](ERU_TO_ENGLISH_ALIGNMENT_MEMORIZATION_REPORT.md)
+- [Eru-to-English matched-vocabulary multi-seed report](ERU_TO_ENGLISH_MATCHED_VOCAB_MULTI_SEED_REPORT.md)
+- [Eru-to-English serialization factorial report](ERU_TO_ENGLISH_SERIALIZATION_FACTORIAL_REPORT.md)
+- [Eru-to-English source ablation report](ERU_TO_ENGLISH_SOURCE_ABLATION_REPORT.md)
+- [CBit question-reasoning current state](CBIT_QUESTION_REASONING_CURRENT_STATE.md)
+- [CBit question-reasoning test campaign](cbit_question_reasoning_test_campaign.md)
+- [CBit semantic-dimensions findings](cbit_semantic_dimensions_findings.md)
+- [CBit structure exploration](cbit_structure_exploration.md)
+- [Event and situation exploration findings](event_situation_exploration_findings.md)
+- [Situation integration exploration findings](situation_integration_exploration_findings.md)
+- [CBit rulebook test script](CBIT_RULEBOOK_TESTS.py)
+
+## Archived references
+
+- [Original reasoning development plan](archive/REASONING_DEVELOPMENT_PLAN_ORIGINAL.md) — preserved planning history; not a current implementation specification.
+- [Legacy CBit annotation conventions](archive/CBIT_ANNOTATION_CONVENTIONS_LEGACY.md) — preserved dataset-era conventions; superseded by the current CBit rulebook.
+
+## Reading authority
+
+When documents disagree, use this order:
+
+1. Current implementation and its tests for what the code actually does.
+2. Current specifications and user/developer guides for intended supported behavior.
+3. Audits and experiment reports for findings limited to their stated setup.
+4. Proposals and historical design notes for ideas not yet implemented.
+
+Do not delete an experiment report merely because it is old. First preserve its
+provenance and determine whether any current implementation or decision still
+depends on it.

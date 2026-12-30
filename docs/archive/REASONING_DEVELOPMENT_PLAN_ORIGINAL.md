@@ -1,3 +1,9 @@
+# Archived reasoning development plan
+
+> Historical planning document. It records an earlier intended direction, not a statement that every listed capability is implemented. For current behavior, use the code, tests, [architecture](../ARCHITECTURE.md), and [developer interface](../DEVELOPER_INTERFACE.md).
+
+---
+
 # Erudite AI — General-Purpose Reasoning Development Plan
 
 ## 1. Project objective

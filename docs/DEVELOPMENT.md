@@ -45,11 +45,21 @@ and tests; do not add tooling dependencies as part of routine maintenance.
 
 ## Known maintenance boundaries
 
-- `eru/knowledge/core/semantic_dataset.py` and
-  `eru/knowledge/core/triple_reasoner.py` are among the largest source modules.
-  They combine related data-model and query/reasoning APIs with broad existing
-  test coverage. A future split should be planned around explicit ownership
-  boundaries and preserve compatibility imports.
+- `eru/knowledge/core/semantic_core.py`,
+  `eru/knowledge/core/reasoning_controller.py`,
+  `eru/knowledge/core/triple_reasoner.py`, and
+  `eru/knowledge/core/semantic_dataset.py` are large source modules. Their
+  size is a maintainability concern, but splitting them by line count alone
+  would create arbitrary boundaries. Future decomposition should follow
+  stable responsibilities, preserve existing import paths as compatibility
+  facades, and be accompanied by focused behavior and import tests.
+- `eru.knowledge` exposes a compatibility-preserving lazy public namespace.
+  Importing the package alone does not import every knowledge subsystem;
+  accessing a public symbol loads its owning module on demand. Keep the
+  exported names stable unless a separately reviewed API change is intended.
+- The documentation index lists current guides alongside proposals and
+  historical experiment reports. A report is not an implementation contract;
+  check the code and tests before treating old findings as current behavior.
 - `eru/tools/demo.py` is a long, executable walkthrough with embedded
   capability checks. It is not an import-safe library module. Keep it as an
   entry point unless a separate migration is planned for its demonstrations

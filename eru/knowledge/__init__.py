@@ -1,342 +1,249 @@
-from eru.knowledge.core.action_evaluation import (
-    ActionEvaluation,
-    ActionEvaluator,
-    AssessmentBasis,
-    AssessmentDirection,
-    AssessmentMagnitude,
-    ConfidenceLevel,
-    DimensionAssessment,
-    EvaluationDimension,
-    OutcomeComparisonStatus,
-    DimensionOutcomeComparison,
-    ActionOutcomeComparison,
-)
+"""Public knowledge API with lazy, compatibility-preserving exports.
 
-from eru.knowledge.core.world_context import (
-    ActionActor,
-    AttributionKind,
-    ChangeAttribution,
-    ContextChange,
-    WorldActionRecord,
-    WorldContextEngine,
-    WorldContextSnapshot,
-)
+Importing :mod:`eru.knowledge` should not import every reasoning subsystem.
+Public names are resolved from their owning modules only when requested.
+"""
 
-from eru.knowledge.core.grid_world_benchmark import (
-    GridWorldAdapter,
-    GridWorldBenchmark,
-    GridWorldEvaluationReport,
-    GridWorldPredictionCase,
-    GridWorldTrainingReport,
-)
+from __future__ import annotations
 
-from eru.knowledge.core.temporal_outcome_shift_detector import (
-    TemporalOutcomeShift,
-    TemporalOutcomeShiftDetector,
-    TemporalOutcomeShiftReport,
-)
+from importlib import import_module
+from typing import Any
 
-from eru.knowledge.core.scientific_environment import (
-    EnvironmentExperimentResult,
-    ScientificEnvironmentAdapter,
-    ScientificExperimentRunner,
-)
 
-from eru.knowledge.core.interactive_scientific_exploration import (
-    ActionPolicy,
-    InteractiveScientificEnvironmentAdapter,
-    InteractiveScientificExplorationReport,
-    InteractiveScientificExplorationSession,
-)
-
-from eru.knowledge.core.scientific_exploration_session import (
-    ScientificExplorationReport,
-    ScientificExplorationSession,
-)
-
-from eru.knowledge.core.initial_exploration_policy import (
-    InitialExplorationPolicy,
-    InitialExplorationTrial,
-)
-
-from eru.knowledge.core.scientific_learning_cycle import (
-    ScientificLearningCycle,
-    ScientificCycleReport,
-)
-
-from eru.knowledge.core.autonomous_experiment_selector import (
-    AutonomousExperimentSelector,
-    ExperimentSelectionReport,
-    SelectedExperiment,
-)
-
-from eru.knowledge.core.observation_hypothesis_generator import (
-    ExcludedObservationPattern,
-    ObservationHypothesisCandidate,
-    ObservationHypothesisGenerationReport,
-    ObservationHypothesisGenerator,
-)
-
-from eru.knowledge.core.symbolic_action_outcome_models import (
-    ActionOutcomeModel,
-    DiscriminatingExperimentFinder,
-    DiscriminatingProbe,
-    ModelPrediction,
-    SymbolicActionOutcomeModeler,
-    SymbolicPredictionEngine,
-    UNKNOWN,
-)
-
-"""Canonical and graph-based knowledge representations."""
-
-from eru.knowledge.core.action_outcome_hypothesis_generator import (
-    ActionOutcomeHypothesisGenerator,
-    ActionOutcomePattern,
-    ExcludedActionOutcomeGroup,
-    HypothesisGenerationReport,
-)
-
-from eru.knowledge.core.general_knowledge import (
-    GENERAL_KNOWLEDGE_ID,
-    GENERAL_KNOWLEDGE_SOURCE_ID,
-    GeneralKnowledgeEntry,
-    GeneralKnowledgeLoadReport,
-    apply_general_knowledge,
-    general_knowledge_v1,
-    validate_general_knowledge,
-)
-
-from eru.knowledge.core.humanities_knowledge import (
-    HUMANITIES_KNOWLEDGE_ID,
-    HUMANITIES_SOURCE_ID,
-    HumanitiesEntry,
-    HumanitiesLoadReport,
-    apply_humanities_knowledge,
-    humanities_knowledge_v1,
-    validate_humanities_knowledge,
-)
-
-from eru.knowledge.core.background_knowledge import (
-    BackgroundKnowledge,
-    BackgroundKnowledgeEntry,
-    BackgroundKnowledgeRole,
-    general_reasoning_foundations,
-)
-
-from eru.knowledge.core.scientific_learning import (
-    ExperimentDiscrimination,
-    ExperimentEvaluation,
-    ExperimentProposal,
-    HypothesisPrediction,
-    PredictionEvaluation,
-    PredictionStance,
-    ScientificLearningSystem,
-    ScientificObservation,
-)
-
-from eru.knowledge.core.state_property_analyzer import (
-    StatePropertyAnalyzer,
-    StatePropertyAssessment,
-    StatePropertyProfile,
-    StatePropertyStatus,
-)
-
-from eru.knowledge.core.scenario_reasoner import (
-    ScenarioAction,
-    ScenarioChange,
-    ScenarioChangeKind,
-    ScenarioFact,
-    ScenarioNode,
-    ScenarioOutcome,
-    ScenarioReasoner,
-    ScenarioRun,
-    ScenarioState,
-    ScenarioStatus,
-)
-from eru.knowledge.core.uncertain_decisions import (
-    DecisionContext,
-    DecisionOutcome,
-    UncertainAction,
-    UncertainActionAssessment,
-    UncertainDecision,
-    UncertainDecisionPolicy,
-    evaluate_uncertain_actions,
-)
-
-from eru.knowledge.core.minesweeper_environment import (
-    MinesweeperEnvironmentAdapter,
-    MinesweeperReasoningPolicy,
-)
-
-from eru.knowledge.core.minesweeper_reasoner import (
-    MinesweeperAnalysis,
-    MinesweeperConstraint,
-    MinesweeperDeduction,
-    MinesweeperReasoner,
-)
-from eru.knowledge.core.minesweeper_uncertainty import (
-    MineRiskEstimate,
-    MinesweeperRiskAnalysis,
-    MinesweeperRiskEstimator,
-)
-
-from eru.knowledge.core.reference_recognition import (
-    ReferenceCandidate,
-    ReferenceCatalog,
-    ReferenceEntry,
-    ReferenceRecognition,
-    ReferenceRecognizer,
-)
-from eru.knowledge.core.hypotheses import (
-    HypothesisRegistry,
-    HypothesisStatus,
-    SemanticHypothesis,
-)
-from eru.knowledge.core.acquisition_quantity_reasoner import (
-    AcquisitionQuantityReasoner,
-    AcquisitionQuantityResult,
-)
-from eru.knowledge.core.quantity_state import (
-    DerivedQuantityState,
-    QuantityChangeObservation,
-    QuantityState,
-)
-from eru.knowledge.core.quantity_difference_reasoner import (
-    QuantityDifferenceReasoner,
-    QuantityDifferenceResult,
-)
-from eru.knowledge.core.quantity_feature_comparator import (
-    ExcludedFeatureObservation,
-    QuantityFeatureComparator,
-    QuantityFeatureComparisonResult,
-    QuantityFeatureOutcome,
-)
-from eru.knowledge.core.quantity_pattern_discoverer import (
-    EventFeatureSignature,
-    ExcludedQuantityObservation,
-    QuantityChangeDirection,
-    QuantityPatternDiscovery,
-    QuantityPatternDiscoverer,
-    QuantityPatternGroup,
-)
-from eru.knowledge.core.quantity_pattern_validator import (
-    ExcludedValidationObservation,
-    QuantityPatternValidation,
-    QuantityPatternValidator,
-    QuantityValidationCase,
-    QuantityValidationStatus,
-)
-from eru.knowledge.core.relationship_pattern_discoverer import (
-    ExcludedPropertyProposition,
-    PropertyObservation,
-    PropertySignature,
-    RelationshipPattern,
-    RelationshipPatternDiscovery,
-    RelationshipPatternDiscoverer,
-)
-from eru.knowledge.core.binary_to_binary_relationship_discoverer import (
-    BinaryToBinaryDiscovery,
-    BinaryToBinaryPattern,
-    BinaryToBinaryRelationshipDiscoverer,
-)
-from eru.knowledge.core.binary_to_unary_relationship_discoverer import (
-    BinaryRelationObservation,
-    BinaryRelationSignature,
-    BinaryToUnaryDiscovery,
-    BinaryToUnaryPattern,
-    BinaryToUnaryRelationshipDiscoverer,
-    ExcludedBinaryRelationProposition,
-    ExcludedEndpointPropertyProposition,
-)
-from eru.knowledge.core.binary_to_binary_relationship_validator import (
-    BinaryToBinaryRelationshipValidator,
-    BinaryToBinaryValidation,
-    BinaryToBinaryValidationCase,
-    BinaryToBinaryValidationStatus,
-    ExcludedBinaryToBinaryBinding,
-)
-from eru.knowledge.core.binary_to_unary_relationship_validator import (
-    BinaryToUnaryRelationshipValidator,
-    BinaryToUnaryValidation,
-    BinaryToUnaryValidationCase,
-    BinaryToUnaryValidationStatus,
-    ExcludedBinaryToUnaryBinding,
-)
-from eru.knowledge.core.relationship_pattern_validator import (
-    ExcludedRelationshipValidationSubject,
-    RelationshipPatternValidation,
-    RelationshipPatternValidator,
-    RelationshipValidationCase,
-    RelationshipValidationStatus,
-)
-
-from eru.knowledge.core.arithmetic_reasoner import (
-    ArithmeticEvaluation,
-    ArithmeticInput,
-    ArithmeticReasoner,
-)
-
-from eru.knowledge.core.semantic_core import (
-    ApprovalAuthority,
-    ApprovalRecord,
-    ApprovalScenario,
-    AuthorityPolicy,
-    CBit,
-    CBitComponent,
-    CBitComponentKind,
-    CBitSize,
-    ContradictionPolicy,
-    ContradictionResolution,
-    EvidenceLifecycleAction,
-    EvidenceLifecycleEvent,
-    EvidenceOrigin,
-    EvidenceStance,
-    KnowledgeStatus,
-    PredicateApprovalScope,
-    PromotionPolicy,
-    PropositionAssessment,
-    RevisionRecord,
-    SemanticCore,
-    StatusSupportReview,
-)
-from eru.knowledge.core.triple_reasoner import (
-    ConceptDiscovery,
-    ConflictSummary,
-    CBranch,
-    CByte,
-    DerivationTrace,
-    EvidenceSummary,
-    ExplanationReport,
-    KnowledgeExpansion,
-    LearningRevision,
-    PredicateDefinition,
-    PredicateDiscovery,
-    ReasoningContext,
-    ReasoningTrace,
-    SelfEvaluation,
-    TripleInspection,
-    TripleReasoner,
-    TraversalStep,
-    TraversalVisit,
-    TripleConnection,
-    PotentialConflict,
-    RelationshipDiscovery,
-    RelationshipHypothesis,
-    PropositionComparison,
-    PropositionDifference,
-    ValidationIssue,
-    ValidationReport,
-)
-from eru.knowledge.core.triple_rules import (
-    ConditionalRule,
-    InferenceResult,
-    InferenceRun,
-    PatternMatch,
-    TriplePattern,
-    TripleRule,
-    TripleRuleEngine,
-    Variable,
-)
+_EXPORTS: dict[str, str] = {
+    "ActionEvaluation": "eru.knowledge.core.action_evaluation",
+    "ActionEvaluator": "eru.knowledge.core.action_evaluation",
+    "AssessmentBasis": "eru.knowledge.core.action_evaluation",
+    "AssessmentDirection": "eru.knowledge.core.action_evaluation",
+    "AssessmentMagnitude": "eru.knowledge.core.action_evaluation",
+    "ConfidenceLevel": "eru.knowledge.core.action_evaluation",
+    "DimensionAssessment": "eru.knowledge.core.action_evaluation",
+    "EvaluationDimension": "eru.knowledge.core.action_evaluation",
+    "OutcomeComparisonStatus": "eru.knowledge.core.action_evaluation",
+    "DimensionOutcomeComparison": "eru.knowledge.core.action_evaluation",
+    "ActionOutcomeComparison": "eru.knowledge.core.action_evaluation",
+    "ActionActor": "eru.knowledge.core.world_context",
+    "AttributionKind": "eru.knowledge.core.world_context",
+    "ChangeAttribution": "eru.knowledge.core.world_context",
+    "ContextChange": "eru.knowledge.core.world_context",
+    "WorldActionRecord": "eru.knowledge.core.world_context",
+    "WorldContextEngine": "eru.knowledge.core.world_context",
+    "WorldContextSnapshot": "eru.knowledge.core.world_context",
+    "GridWorldAdapter": "eru.knowledge.core.grid_world_benchmark",
+    "GridWorldBenchmark": "eru.knowledge.core.grid_world_benchmark",
+    "GridWorldEvaluationReport": "eru.knowledge.core.grid_world_benchmark",
+    "GridWorldPredictionCase": "eru.knowledge.core.grid_world_benchmark",
+    "GridWorldTrainingReport": "eru.knowledge.core.grid_world_benchmark",
+    "TemporalOutcomeShift": "eru.knowledge.core.temporal_outcome_shift_detector",
+    "TemporalOutcomeShiftDetector": "eru.knowledge.core.temporal_outcome_shift_detector",
+    "TemporalOutcomeShiftReport": "eru.knowledge.core.temporal_outcome_shift_detector",
+    "EnvironmentExperimentResult": "eru.knowledge.core.scientific_environment",
+    "ScientificEnvironmentAdapter": "eru.knowledge.core.scientific_environment",
+    "ScientificExperimentRunner": "eru.knowledge.core.scientific_environment",
+    "ActionPolicy": "eru.knowledge.core.interactive_scientific_exploration",
+    "InteractiveScientificEnvironmentAdapter": "eru.knowledge.core.interactive_scientific_exploration",
+    "InteractiveScientificExplorationReport": "eru.knowledge.core.interactive_scientific_exploration",
+    "InteractiveScientificExplorationSession": "eru.knowledge.core.interactive_scientific_exploration",
+    "ScientificExplorationReport": "eru.knowledge.core.scientific_exploration_session",
+    "ScientificExplorationSession": "eru.knowledge.core.scientific_exploration_session",
+    "InitialExplorationPolicy": "eru.knowledge.core.initial_exploration_policy",
+    "InitialExplorationTrial": "eru.knowledge.core.initial_exploration_policy",
+    "ScientificLearningCycle": "eru.knowledge.core.scientific_learning_cycle",
+    "ScientificCycleReport": "eru.knowledge.core.scientific_learning_cycle",
+    "AutonomousExperimentSelector": "eru.knowledge.core.autonomous_experiment_selector",
+    "ExperimentSelectionReport": "eru.knowledge.core.autonomous_experiment_selector",
+    "SelectedExperiment": "eru.knowledge.core.autonomous_experiment_selector",
+    "ExcludedObservationPattern": "eru.knowledge.core.observation_hypothesis_generator",
+    "ObservationHypothesisCandidate": "eru.knowledge.core.observation_hypothesis_generator",
+    "ObservationHypothesisGenerationReport": "eru.knowledge.core.observation_hypothesis_generator",
+    "ObservationHypothesisGenerator": "eru.knowledge.core.observation_hypothesis_generator",
+    "ActionOutcomeModel": "eru.knowledge.core.symbolic_action_outcome_models",
+    "DiscriminatingExperimentFinder": "eru.knowledge.core.symbolic_action_outcome_models",
+    "DiscriminatingProbe": "eru.knowledge.core.symbolic_action_outcome_models",
+    "ModelPrediction": "eru.knowledge.core.symbolic_action_outcome_models",
+    "SymbolicActionOutcomeModeler": "eru.knowledge.core.symbolic_action_outcome_models",
+    "SymbolicPredictionEngine": "eru.knowledge.core.symbolic_action_outcome_models",
+    "UNKNOWN": "eru.knowledge.core.symbolic_action_outcome_models",
+    "ActionOutcomeHypothesisGenerator": "eru.knowledge.core.action_outcome_hypothesis_generator",
+    "ActionOutcomePattern": "eru.knowledge.core.action_outcome_hypothesis_generator",
+    "ExcludedActionOutcomeGroup": "eru.knowledge.core.action_outcome_hypothesis_generator",
+    "HypothesisGenerationReport": "eru.knowledge.core.action_outcome_hypothesis_generator",
+    "GENERAL_KNOWLEDGE_ID": "eru.knowledge.core.general_knowledge",
+    "GENERAL_KNOWLEDGE_SOURCE_ID": "eru.knowledge.core.general_knowledge",
+    "GeneralKnowledgeEntry": "eru.knowledge.core.general_knowledge",
+    "GeneralKnowledgeLoadReport": "eru.knowledge.core.general_knowledge",
+    "apply_general_knowledge": "eru.knowledge.core.general_knowledge",
+    "general_knowledge_v1": "eru.knowledge.core.general_knowledge",
+    "validate_general_knowledge": "eru.knowledge.core.general_knowledge",
+    "HUMANITIES_KNOWLEDGE_ID": "eru.knowledge.core.humanities_knowledge",
+    "HUMANITIES_SOURCE_ID": "eru.knowledge.core.humanities_knowledge",
+    "HumanitiesEntry": "eru.knowledge.core.humanities_knowledge",
+    "HumanitiesLoadReport": "eru.knowledge.core.humanities_knowledge",
+    "apply_humanities_knowledge": "eru.knowledge.core.humanities_knowledge",
+    "humanities_knowledge_v1": "eru.knowledge.core.humanities_knowledge",
+    "validate_humanities_knowledge": "eru.knowledge.core.humanities_knowledge",
+    "BackgroundKnowledge": "eru.knowledge.core.background_knowledge",
+    "BackgroundKnowledgeEntry": "eru.knowledge.core.background_knowledge",
+    "BackgroundKnowledgeRole": "eru.knowledge.core.background_knowledge",
+    "general_reasoning_foundations": "eru.knowledge.core.background_knowledge",
+    "ExperimentDiscrimination": "eru.knowledge.core.scientific_learning",
+    "ExperimentEvaluation": "eru.knowledge.core.scientific_learning",
+    "ExperimentProposal": "eru.knowledge.core.scientific_learning",
+    "HypothesisPrediction": "eru.knowledge.core.scientific_learning",
+    "PredictionEvaluation": "eru.knowledge.core.scientific_learning",
+    "PredictionStance": "eru.knowledge.core.scientific_learning",
+    "ScientificLearningSystem": "eru.knowledge.core.scientific_learning",
+    "ScientificObservation": "eru.knowledge.core.scientific_learning",
+    "StatePropertyAnalyzer": "eru.knowledge.core.state_property_analyzer",
+    "StatePropertyAssessment": "eru.knowledge.core.state_property_analyzer",
+    "StatePropertyProfile": "eru.knowledge.core.state_property_analyzer",
+    "StatePropertyStatus": "eru.knowledge.core.state_property_analyzer",
+    "ScenarioAction": "eru.knowledge.core.scenario_reasoner",
+    "ScenarioChange": "eru.knowledge.core.scenario_reasoner",
+    "ScenarioChangeKind": "eru.knowledge.core.scenario_reasoner",
+    "ScenarioFact": "eru.knowledge.core.scenario_reasoner",
+    "ScenarioNode": "eru.knowledge.core.scenario_reasoner",
+    "ScenarioOutcome": "eru.knowledge.core.scenario_reasoner",
+    "ScenarioReasoner": "eru.knowledge.core.scenario_reasoner",
+    "ScenarioRun": "eru.knowledge.core.scenario_reasoner",
+    "ScenarioState": "eru.knowledge.core.scenario_reasoner",
+    "ScenarioStatus": "eru.knowledge.core.scenario_reasoner",
+    "DecisionContext": "eru.knowledge.core.uncertain_decisions",
+    "DecisionOutcome": "eru.knowledge.core.uncertain_decisions",
+    "UncertainAction": "eru.knowledge.core.uncertain_decisions",
+    "UncertainActionAssessment": "eru.knowledge.core.uncertain_decisions",
+    "UncertainDecision": "eru.knowledge.core.uncertain_decisions",
+    "UncertainDecisionPolicy": "eru.knowledge.core.uncertain_decisions",
+    "evaluate_uncertain_actions": "eru.knowledge.core.uncertain_decisions",
+    "MinesweeperEnvironmentAdapter": "eru.knowledge.core.minesweeper_environment",
+    "MinesweeperReasoningPolicy": "eru.knowledge.core.minesweeper_environment",
+    "MinesweeperAnalysis": "eru.knowledge.core.minesweeper_reasoner",
+    "MinesweeperConstraint": "eru.knowledge.core.minesweeper_reasoner",
+    "MinesweeperDeduction": "eru.knowledge.core.minesweeper_reasoner",
+    "MinesweeperReasoner": "eru.knowledge.core.minesweeper_reasoner",
+    "MineRiskEstimate": "eru.knowledge.core.minesweeper_uncertainty",
+    "MinesweeperRiskAnalysis": "eru.knowledge.core.minesweeper_uncertainty",
+    "MinesweeperRiskEstimator": "eru.knowledge.core.minesweeper_uncertainty",
+    "ReferenceCandidate": "eru.knowledge.core.reference_recognition",
+    "ReferenceCatalog": "eru.knowledge.core.reference_recognition",
+    "ReferenceEntry": "eru.knowledge.core.reference_recognition",
+    "ReferenceRecognition": "eru.knowledge.core.reference_recognition",
+    "ReferenceRecognizer": "eru.knowledge.core.reference_recognition",
+    "HypothesisRegistry": "eru.knowledge.core.hypotheses",
+    "HypothesisStatus": "eru.knowledge.core.hypotheses",
+    "SemanticHypothesis": "eru.knowledge.core.hypotheses",
+    "AcquisitionQuantityReasoner": "eru.knowledge.core.acquisition_quantity_reasoner",
+    "AcquisitionQuantityResult": "eru.knowledge.core.acquisition_quantity_reasoner",
+    "DerivedQuantityState": "eru.knowledge.core.quantity_state",
+    "QuantityChangeObservation": "eru.knowledge.core.quantity_state",
+    "QuantityState": "eru.knowledge.core.quantity_state",
+    "QuantityDifferenceReasoner": "eru.knowledge.core.quantity_difference_reasoner",
+    "QuantityDifferenceResult": "eru.knowledge.core.quantity_difference_reasoner",
+    "ExcludedFeatureObservation": "eru.knowledge.core.quantity_feature_comparator",
+    "QuantityFeatureComparator": "eru.knowledge.core.quantity_feature_comparator",
+    "QuantityFeatureComparisonResult": "eru.knowledge.core.quantity_feature_comparator",
+    "QuantityFeatureOutcome": "eru.knowledge.core.quantity_feature_comparator",
+    "EventFeatureSignature": "eru.knowledge.core.quantity_pattern_discoverer",
+    "ExcludedQuantityObservation": "eru.knowledge.core.quantity_pattern_discoverer",
+    "QuantityChangeDirection": "eru.knowledge.core.quantity_pattern_discoverer",
+    "QuantityPatternDiscovery": "eru.knowledge.core.quantity_pattern_discoverer",
+    "QuantityPatternDiscoverer": "eru.knowledge.core.quantity_pattern_discoverer",
+    "QuantityPatternGroup": "eru.knowledge.core.quantity_pattern_discoverer",
+    "ExcludedValidationObservation": "eru.knowledge.core.quantity_pattern_validator",
+    "QuantityPatternValidation": "eru.knowledge.core.quantity_pattern_validator",
+    "QuantityPatternValidator": "eru.knowledge.core.quantity_pattern_validator",
+    "QuantityValidationCase": "eru.knowledge.core.quantity_pattern_validator",
+    "QuantityValidationStatus": "eru.knowledge.core.quantity_pattern_validator",
+    "ExcludedPropertyProposition": "eru.knowledge.core.relationship_pattern_discoverer",
+    "PropertyObservation": "eru.knowledge.core.relationship_pattern_discoverer",
+    "PropertySignature": "eru.knowledge.core.relationship_pattern_discoverer",
+    "RelationshipPattern": "eru.knowledge.core.relationship_pattern_discoverer",
+    "RelationshipPatternDiscovery": "eru.knowledge.core.relationship_pattern_discoverer",
+    "RelationshipPatternDiscoverer": "eru.knowledge.core.relationship_pattern_discoverer",
+    "BinaryToBinaryDiscovery": "eru.knowledge.core.binary_to_binary_relationship_discoverer",
+    "BinaryToBinaryPattern": "eru.knowledge.core.binary_to_binary_relationship_discoverer",
+    "BinaryToBinaryRelationshipDiscoverer": "eru.knowledge.core.binary_to_binary_relationship_discoverer",
+    "BinaryRelationObservation": "eru.knowledge.core.binary_to_unary_relationship_discoverer",
+    "BinaryRelationSignature": "eru.knowledge.core.binary_to_unary_relationship_discoverer",
+    "BinaryToUnaryDiscovery": "eru.knowledge.core.binary_to_unary_relationship_discoverer",
+    "BinaryToUnaryPattern": "eru.knowledge.core.binary_to_unary_relationship_discoverer",
+    "BinaryToUnaryRelationshipDiscoverer": "eru.knowledge.core.binary_to_unary_relationship_discoverer",
+    "ExcludedBinaryRelationProposition": "eru.knowledge.core.binary_to_unary_relationship_discoverer",
+    "ExcludedEndpointPropertyProposition": "eru.knowledge.core.binary_to_unary_relationship_discoverer",
+    "BinaryToBinaryRelationshipValidator": "eru.knowledge.core.binary_to_binary_relationship_validator",
+    "BinaryToBinaryValidation": "eru.knowledge.core.binary_to_binary_relationship_validator",
+    "BinaryToBinaryValidationCase": "eru.knowledge.core.binary_to_binary_relationship_validator",
+    "BinaryToBinaryValidationStatus": "eru.knowledge.core.binary_to_binary_relationship_validator",
+    "ExcludedBinaryToBinaryBinding": "eru.knowledge.core.binary_to_binary_relationship_validator",
+    "BinaryToUnaryRelationshipValidator": "eru.knowledge.core.binary_to_unary_relationship_validator",
+    "BinaryToUnaryValidation": "eru.knowledge.core.binary_to_unary_relationship_validator",
+    "BinaryToUnaryValidationCase": "eru.knowledge.core.binary_to_unary_relationship_validator",
+    "BinaryToUnaryValidationStatus": "eru.knowledge.core.binary_to_unary_relationship_validator",
+    "ExcludedBinaryToUnaryBinding": "eru.knowledge.core.binary_to_unary_relationship_validator",
+    "ExcludedRelationshipValidationSubject": "eru.knowledge.core.relationship_pattern_validator",
+    "RelationshipPatternValidation": "eru.knowledge.core.relationship_pattern_validator",
+    "RelationshipPatternValidator": "eru.knowledge.core.relationship_pattern_validator",
+    "RelationshipValidationCase": "eru.knowledge.core.relationship_pattern_validator",
+    "RelationshipValidationStatus": "eru.knowledge.core.relationship_pattern_validator",
+    "ArithmeticEvaluation": "eru.knowledge.core.arithmetic_reasoner",
+    "ArithmeticInput": "eru.knowledge.core.arithmetic_reasoner",
+    "ArithmeticReasoner": "eru.knowledge.core.arithmetic_reasoner",
+    "ApprovalAuthority": "eru.knowledge.core.semantic_core",
+    "ApprovalRecord": "eru.knowledge.core.semantic_core",
+    "ApprovalScenario": "eru.knowledge.core.semantic_core",
+    "AuthorityPolicy": "eru.knowledge.core.semantic_core",
+    "CBit": "eru.knowledge.core.semantic_core",
+    "CBitComponent": "eru.knowledge.core.semantic_core",
+    "CBitComponentKind": "eru.knowledge.core.semantic_core",
+    "CBitSize": "eru.knowledge.core.semantic_core",
+    "ContradictionPolicy": "eru.knowledge.core.semantic_core",
+    "ContradictionResolution": "eru.knowledge.core.semantic_core",
+    "EvidenceLifecycleAction": "eru.knowledge.core.semantic_core",
+    "EvidenceLifecycleEvent": "eru.knowledge.core.semantic_core",
+    "EvidenceOrigin": "eru.knowledge.core.semantic_core",
+    "EvidenceStance": "eru.knowledge.core.semantic_core",
+    "KnowledgeStatus": "eru.knowledge.core.semantic_core",
+    "PredicateApprovalScope": "eru.knowledge.core.semantic_core",
+    "PromotionPolicy": "eru.knowledge.core.semantic_core",
+    "PropositionAssessment": "eru.knowledge.core.semantic_core",
+    "RevisionRecord": "eru.knowledge.core.semantic_core",
+    "SemanticCore": "eru.knowledge.core.semantic_core",
+    "StatusSupportReview": "eru.knowledge.core.semantic_core",
+    "ConceptDiscovery": "eru.knowledge.core.triple_reasoner",
+    "ConflictSummary": "eru.knowledge.core.triple_reasoner",
+    "CBranch": "eru.knowledge.core.triple_reasoner",
+    "CByte": "eru.knowledge.core.triple_reasoner",
+    "DerivationTrace": "eru.knowledge.core.triple_reasoner",
+    "EvidenceSummary": "eru.knowledge.core.triple_reasoner",
+    "ExplanationReport": "eru.knowledge.core.triple_reasoner",
+    "KnowledgeExpansion": "eru.knowledge.core.triple_reasoner",
+    "LearningRevision": "eru.knowledge.core.triple_reasoner",
+    "PredicateDefinition": "eru.knowledge.core.triple_reasoner",
+    "PredicateDiscovery": "eru.knowledge.core.triple_reasoner",
+    "ReasoningContext": "eru.knowledge.core.triple_reasoner",
+    "ReasoningTrace": "eru.knowledge.core.triple_reasoner",
+    "SelfEvaluation": "eru.knowledge.core.triple_reasoner",
+    "TripleInspection": "eru.knowledge.core.triple_reasoner",
+    "TripleReasoner": "eru.knowledge.core.triple_reasoner",
+    "TraversalStep": "eru.knowledge.core.triple_reasoner",
+    "TraversalVisit": "eru.knowledge.core.triple_reasoner",
+    "TripleConnection": "eru.knowledge.core.triple_reasoner",
+    "PotentialConflict": "eru.knowledge.core.triple_reasoner",
+    "RelationshipDiscovery": "eru.knowledge.core.triple_reasoner",
+    "RelationshipHypothesis": "eru.knowledge.core.triple_reasoner",
+    "PropositionComparison": "eru.knowledge.core.triple_reasoner",
+    "PropositionDifference": "eru.knowledge.core.triple_reasoner",
+    "ValidationIssue": "eru.knowledge.core.triple_reasoner",
+    "ValidationReport": "eru.knowledge.core.triple_reasoner",
+    "ConditionalRule": "eru.knowledge.core.triple_rules",
+    "InferenceResult": "eru.knowledge.core.triple_rules",
+    "InferenceRun": "eru.knowledge.core.triple_rules",
+    "PatternMatch": "eru.knowledge.core.triple_rules",
+    "TriplePattern": "eru.knowledge.core.triple_rules",
+    "TripleRule": "eru.knowledge.core.triple_rules",
+    "TripleRuleEngine": "eru.knowledge.core.triple_rules",
+    "Variable": "eru.knowledge.core.triple_rules",
+}
 
 __all__ = [
     "ActionEvaluation",
@@ -562,3 +469,18 @@ __all__ = [
     "ValidationReport",
     "Variable",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    """Load and cache a public symbol from its owning module on first access."""
+    module_name = _EXPORTS.get(name)
+    if module_name is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(import_module(module_name), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    """Expose lazy public names to interactive discovery and documentation tools."""
+    return sorted(set(globals()) | set(_EXPORTS))
