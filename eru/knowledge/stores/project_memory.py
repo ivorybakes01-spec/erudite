@@ -22,6 +22,7 @@ class ProjectEntryKind(str, Enum):
     UPDATE = "PROJECT_UPDATE"
     OPEN_QUESTION = "PROJECT_OPEN_QUESTION"
     NEXT_STEP = "PROJECT_NEXT_STEP"
+    CORRECTION = "PROJECT_CORRECTION"
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,7 @@ class ProjectContext:
     updates: tuple[MemoryRecord, ...]
     open_questions: tuple[MemoryRecord, ...]
     next_steps: tuple[MemoryRecord, ...]
+    corrections: tuple[MemoryRecord, ...] = ()
 
 
 class ProjectMemory:
@@ -76,18 +78,41 @@ class ProjectMemory:
         return self._add_entry(project_id, ProjectEntryKind.NEXT_STEP, content,
                                source=source, origin=origin, epistemic_status=epistemic_status)
 
+    def add_correction(
+        self, project_id: str, corrected_memory_id: str, content: str, *,
+        source: str, origin: MemoryOrigin = MemoryOrigin.TOLD,
+        epistemic_status: EpistemicStatus = EpistemicStatus.REPORTED,
+    ) -> MemoryRecord:
+        """Append a correction linked to the same project and prior entry."""
+        return self._add_entry(
+            project_id, ProjectEntryKind.CORRECTION, content,
+            source=source, origin=origin, epistemic_status=epistemic_status,
+            corrected_memory_id=corrected_memory_id,
+        )
+
     def _add_entry(
         self, project_id: str, entry_kind: ProjectEntryKind, content: str, *,
         source: str, origin: MemoryOrigin, epistemic_status: EpistemicStatus,
+        corrected_memory_id: str | None = None,
     ) -> MemoryRecord:
         project = self.store.get(project_id, include_archived=False)
         if project.kind is not MemoryKind.PROJECT or "PROJECT_ROOT" not in project.tags:
             raise ValueError("project_id must identify an active project root")
+        related_ids = [project_id]
+        tags = [entry_kind.value, f"PROJECT:{project_id}"]
+        if corrected_memory_id is not None:
+            corrected = self.store.get(corrected_memory_id, include_archived=False)
+            if (project_id not in corrected.related_ids
+                    or f"PROJECT:{project_id}" not in corrected.tags):
+                raise ValueError("corrected memory must belong to the same project")
+            if corrected_memory_id == project_id:
+                raise ValueError("a project root cannot be corrected as an entry")
+            related_ids.append(corrected_memory_id)
+            tags.append(f"CORRECTS:{corrected_memory_id}")
         entry = self.store.add(MemoryDraft(
             kind=MemoryKind.NOTE, content=content, origin=origin, source=source,
             epistemic_status=epistemic_status, importance=0.7,
-            tags=(entry_kind.value, f"PROJECT:{project_id}"),
-            related_ids=(project_id,),
+            tags=tuple(tags), related_ids=tuple(related_ids),
         ))
         self.store.revise(
             project_id, content=project.content, importance=project.importance,
@@ -128,4 +153,5 @@ class ProjectMemory:
             updates=select(ProjectEntryKind.UPDATE),
             open_questions=select(ProjectEntryKind.OPEN_QUESTION),
             next_steps=select(ProjectEntryKind.NEXT_STEP),
+            corrections=select(ProjectEntryKind.CORRECTION),
         )
