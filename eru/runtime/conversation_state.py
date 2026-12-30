@@ -5,7 +5,7 @@ reference resolution, promise fulfilment, or proposition truth from wording alon
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 
 from eru.runtime.communication import CommunicationEvent
@@ -170,8 +170,9 @@ class ConversationStateModel:
         candidates = tuple(dict.fromkeys(candidate_event_ids))
         if any(candidate not in self._events for candidate in candidates):
             raise ValueError("reference candidates must identify known events")
-        status = ReferenceStatus.UNRESOLVED if not candidates else (
-            ReferenceStatus.RESOLVED if len(candidates) == 1 else ReferenceStatus.AMBIGUOUS
+        status = (
+            ReferenceStatus.AMBIGUOUS if len(candidates) > 1
+            else ReferenceStatus.UNRESOLVED
         )
         record = ReferenceRecord(reference_id, phrase, candidates, status)
         self._references.append(record)
