@@ -52,6 +52,15 @@ rejected rather than guessed. This initial envelope version carries simple
 nested triples; extended proposition payloads require a future explicit
 reference/payload design and are not silently flattened.
 
+Eru can explicitly ask the user for clarification through
+`ConversationLoop.ask_user_cbit()`. It records a generated ERU-originated ASK
+event and returns an envelope such as
+`(ERU ASK USER FOURTH=QUESTION:(PROJECT HAS_VERSION V1))`. The user answers
+with `(USER ANSWER ERU FOURTH=ANSWERS:ERU_QUESTION_1)`; the reference must
+identify a prior ERU ASK event. The question remains open until that linked
+answer event is received. Generated questions are numbered separately from
+incoming communication events and are restored from the ledger.
+
 Eru's generated output has a CBit response envelope such as
 `(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:COMMUNICATION_1)`; when a
 supported proposition answers the request, the response CBit is returned
