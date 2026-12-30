@@ -124,6 +124,19 @@ class ConversationLoopTests(unittest.TestCase):
                 reply_to_event_id=greeting.communication_event.event_id,
             )
 
+    def test_conversation_state_keeps_generated_answer_distinct_from_answer_occurrence(self) -> None:
+        question = self.loop.handle("QUESTION: ASK (DOG CAN BARK)")
+        self.assertEqual(len(question.conversation_state.unanswered_questions), 1)
+        self.assertEqual(question.conversation_state.questions[0].status.value, "OPEN")
+
+        answer = self.loop.handle(
+            "ANSWER: (DOG CAN BARK)",
+            reply_to_event_id=question.communication_event.event_id,
+        )
+        self.assertEqual(answer.conversation_state.questions[0].status.value, "ANSWERED")
+        self.assertEqual(answer.conversation_state.questions[0].answer_event_id,
+                         answer.communication_event.event_id)
+
     def test_non_assertive_action_is_recorded_without_adding_world_facts(self) -> None:
         turn = self.loop.handle("JOKE: (DOG CAN BARK)")
         self.assertEqual(turn.status, "COMMUNICATIVE_ACT_RECORDED")
