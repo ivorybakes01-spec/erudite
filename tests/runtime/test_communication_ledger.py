@@ -1,6 +1,8 @@
 """Tests for durable communication event history and integrity."""
 from __future__ import annotations
 
+import hashlib
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -138,6 +140,72 @@ class CommunicationLedgerTests(unittest.TestCase):
                 "session-a", "ERU_GENERATION_1", "DELIVERY_CONFIRMED",
                 transport="LOCAL_UI",
             )
+
+    def test_transport_identifier_cannot_change_mid_lifecycle(self):
+        generated = CommunicationEvent.generated_response(
+            ConversationMessage(MessageAct.GREETING, "Hello.", "ERU"),
+            recipient="USER", event_id="ERU_GENERATION_1",
+        )
+        self.ledger.append_many("session-a", (generated,))
+        self.ledger.record_transport_status(
+            "session-a", "ERU_GENERATION_1", "TRANSPORT_HANDOFF",
+            transport="LOCAL_UI",
+        )
+        with self.assertRaisesRegex(ValueError, "cannot change"):
+            self.ledger.record_transport_status(
+                "session-a", "ERU_GENERATION_1", "DELIVERY_CONFIRMED",
+                transport="REMOTE_API",
+            )
+
+    def test_legacy_ledger_hashes_survive_schema_migration(self):
+        self.ledger.close()
+        connection = sqlite3.connect(self.path)
+        connection.execute("""
+            CREATE TABLE communication_ledger (
+                sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id TEXT NOT NULL,
+                event_id TEXT NOT NULL,
+                predicate TEXT NOT NULL,
+                actor TEXT NOT NULL,
+                recipient TEXT NOT NULL,
+                content TEXT,
+                fourth_role TEXT,
+                fourth_value TEXT,
+                origin TEXT NOT NULL,
+                related_event_id TEXT,
+                recorded_at TEXT NOT NULL,
+                previous_hash TEXT NOT NULL,
+                record_hash TEXT NOT NULL UNIQUE,
+                UNIQUE(session_id, event_id)
+            )
+        """)
+        recorded_at = "2026-12-30T12:00:00+00:00"
+        payload = {
+            "session_id": "legacy", "event_id": "COMMUNICATION_1",
+            "predicate": "GREET", "actor": "USER", "recipient": "ERU",
+            "content": "Hello.", "fourth_role": None, "fourth_value": None,
+            "origin": "OBSERVED", "related_event_id": None,
+            "recorded_at": recorded_at, "previous_hash": "GENESIS",
+        }
+        digest = hashlib.sha256(json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")).hexdigest()
+        connection.execute("""
+            INSERT INTO communication_ledger (
+                session_id, event_id, predicate, actor, recipient, content,
+                fourth_role, fourth_value, origin, related_event_id,
+                recorded_at, previous_hash, record_hash
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            "legacy", "COMMUNICATION_1", "GREET", "USER", "ERU", "Hello.",
+            None, None, "OBSERVED", None, recorded_at, "GENESIS", digest,
+        ))
+        connection.commit()
+        connection.close()
+        self.ledger = CommunicationLedger(self.path)
+        self.assertTrue(self.ledger.verify())
+        record = self.ledger.events("legacy")[0]
+        self.assertEqual(record.event.actor_attribution, ActorAttribution.DECLARED)
 
     def test_speaker_label_is_declared_not_verified(self):
         from eru.runtime.message import ConversationMessage, MessageAct
