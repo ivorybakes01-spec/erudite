@@ -49,6 +49,7 @@ class CommunicationLedger:
                 related_event_id TEXT,
                 actor_attribution TEXT NOT NULL DEFAULT 'DECLARED',
                 attribution_evidence_ref TEXT,
+                ledger_version INTEGER NOT NULL DEFAULT 2,
                 recorded_at TEXT NOT NULL,
                 previous_hash TEXT NOT NULL,
                 record_hash TEXT NOT NULL UNIQUE,
@@ -70,6 +71,11 @@ class CommunicationLedger:
             self._connection.execute(
                 "ALTER TABLE communication_ledger ADD COLUMN attribution_evidence_ref TEXT"
             )
+        if "ledger_version" not in columns:
+            self._connection.execute(
+                "ALTER TABLE communication_ledger ADD COLUMN ledger_version "
+                "INTEGER NOT NULL DEFAULT 1"
+            )
         self._connection.execute(
             "CREATE INDEX IF NOT EXISTS communication_ledger_session "
             "ON communication_ledger(session_id, sequence)"
@@ -78,27 +84,26 @@ class CommunicationLedger:
 
     @staticmethod
     def _payload(session_id: str, event: CommunicationEvent, recorded_at: str,
-                 previous_hash: str) -> str:
+                 previous_hash: str, *, version: int = 2) -> str:
+        payload = {
+            "session_id": session_id,
+            "event_id": event.event_id,
+            "predicate": event.predicate,
+            "actor": event.actor,
+            "recipient": event.recipient,
+            "content": event.content,
+            "fourth_role": event.fourth_role,
+            "fourth_value": event.fourth_value,
+            "origin": event.origin.value,
+            "related_event_id": event.related_event_id,
+            "recorded_at": recorded_at,
+            "previous_hash": previous_hash,
+        }
+        if version >= 2:
+            payload["actor_attribution"] = event.actor_attribution.value
+            payload["attribution_evidence_ref"] = event.attribution_evidence_ref
         return json.dumps(
-            {
-                "session_id": session_id,
-                "event_id": event.event_id,
-                "predicate": event.predicate,
-                "actor": event.actor,
-                "recipient": event.recipient,
-                "content": event.content,
-                "fourth_role": event.fourth_role,
-                "fourth_value": event.fourth_value,
-                "origin": event.origin.value,
-                "related_event_id": event.related_event_id,
-                "actor_attribution": event.actor_attribution.value,
-                "attribution_evidence_ref": event.attribution_evidence_ref,
-                "recorded_at": recorded_at,
-                "previous_hash": previous_hash,
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
         )
 
     def append_many(
@@ -126,21 +131,23 @@ class CommunicationLedger:
             previous_hash = row["record_hash"] if row else "GENESIS"
             for event in batch:
                 recorded_at = datetime.now(timezone.utc).isoformat()
-                payload = self._payload(session_id, event, recorded_at, previous_hash)
+                payload = self._payload(
+                    session_id, event, recorded_at, previous_hash, version=2
+                )
                 record_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
                 cursor = self._connection.execute(
                     """INSERT INTO communication_ledger (
                         session_id, event_id, predicate, actor, recipient, content,
                         fourth_role, fourth_value, origin, related_event_id,
-                        actor_attribution, attribution_evidence_ref,
+                        actor_attribution, attribution_evidence_ref, ledger_version,
                         recorded_at, previous_hash, record_hash
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     (
                         session_id.strip(), event.event_id, event.predicate,
                         event.actor, event.recipient, event.content,
                         event.fourth_role, event.fourth_value, event.origin.value,
                         event.related_event_id, event.actor_attribution.value,
-                        event.attribution_evidence_ref, recorded_at, previous_hash, record_hash,
+                        event.attribution_evidence_ref, 2, recorded_at, previous_hash, record_hash,
                     ),
                 )
                 records.append(CommunicationLedgerRecord(
@@ -251,7 +258,8 @@ class CommunicationLedger:
                     attribution_evidence_ref=row["attribution_evidence_ref"],
                 )
                 payload = self._payload(
-                    row["session_id"], event, row["recorded_at"], previous_hash
+                    row["session_id"], event, row["recorded_at"], previous_hash,
+                    version=row["ledger_version"],
                 )
                 expected = hashlib.sha256(payload.encode("utf-8")).hexdigest()
             except (TypeError, ValueError):
