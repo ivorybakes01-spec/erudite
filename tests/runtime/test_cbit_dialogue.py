@@ -82,6 +82,26 @@ class CBitDialogueProtocolTests(unittest.TestCase):
         )
         self.assertEqual(turn.state.active_topic.declared_content, "(PROJECT IS ERUDITE)")
 
+    def test_user_can_answer_an_explicit_eru_cbit_question(self) -> None:
+        question_event, envelope = self.protocol.ask_user(
+            "(PROJECT HAS_VERSION V1)"
+        )
+        self.assertEqual(
+            envelope,
+            "(ERU ASK USER FOURTH=QUESTION:(PROJECT HAS_VERSION V1))",
+        )
+        self.assertEqual(len(self.protocol.state.snapshot().unanswered_questions), 1)
+
+        answer = self.protocol.handle(
+            f"(USER ANSWER ERU FOURTH=ANSWERS:{question_event.event_id})"
+        )
+        self.assertEqual(answer.status, "ANSWER_REFERENCE_RECORDED")
+        self.assertEqual(self.protocol.state.snapshot().unanswered_questions, ())
+        self.assertEqual(
+            self.protocol.state.snapshot().questions[0].answer_event_id,
+            answer.incoming_event.event_id,
+        )
+
     def test_unknown_question_does_not_fabricate_a_proposition(self) -> None:
         turn = self.protocol.handle(
             "(USER ASK ERU FOURTH=QUESTION:(DOG CAN_FLY NOTAPPLICABLEPARTCBIT))"
