@@ -207,6 +207,14 @@ class CommunicationLedgerTests(unittest.TestCase):
         self.assertTrue(self.ledger.verify())
         record = self.ledger.events("legacy")[0]
         self.assertEqual(record.event.actor_attribution, ActorAttribution.DECLARED)
+        self.ledger.append_many("legacy", (
+            CommunicationEvent(
+                "THANK", "USER", "ERU", origin=EvidenceOrigin.OBSERVED,
+                event_id="COMMUNICATION_2",
+            ),
+        ))
+        self.assertTrue(self.ledger.verify())
+        self.assertEqual(len(self.ledger.events("legacy")), 2)
 
     def test_speaker_label_is_declared_not_verified(self):
         from eru.runtime.message import ConversationMessage, MessageAct
