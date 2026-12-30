@@ -62,8 +62,7 @@ from eru.runtime.counterfactual import (
     compare_assuming_absent,
     compare_assuming_replacement,
 )
-from eru.translation.enrning_gaps", "supersede_hypothesis",
-})
+from eru.translation.english_to_cbit import translate_sentence
 
 _READ_ONLY_POST_ENDPOINTS = frozenset({
     "/api/scenarios/run", "/api/lexicon/lookup", "/api/translation/english-to-cbit", "/api/native-cbit/search",
