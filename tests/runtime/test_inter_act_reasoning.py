@@ -9,9 +9,10 @@ from eru.runtime.inter_act_reasoning import InterActReasoner
 
 
 def event(event_id: str, predicate: str, *, actor: str = "USER",
-          related: str | None = None, content: str | None = None) -> CommunicationEvent:
+          recipient: str = "ERU", related: str | None = None,
+          content: str | None = None) -> CommunicationEvent:
     return CommunicationEvent(
-        predicate, actor, "ERU", content=content, event_id=event_id,
+        predicate, actor, recipient, content=content, event_id=event_id,
         related_event_id=related, origin=EvidenceOrigin.OBSERVED,
     )
 
@@ -29,7 +30,7 @@ class InterActReasonerTests(unittest.TestCase):
     def test_explicit_answer_link_becomes_answer_edge(self):
         report = self.analyze(
             event("ASK_1", "ASK", content="(DOG CAN_BARK NOTAPPLICABLEPARTCBIT)"),
-            event("ANSWER_1", "ANSWER", actor="ERU", related="ASK_1"),
+            event("ANSWER_1", "ANSWER", actor="ERU", recipient="USER", related="ASK_1"),
         )
         self.assertEqual(report.edges[0].relation, "ANSWERS")
         self.assertEqual(report.edges[0].target_event_id, "ASK_1")
