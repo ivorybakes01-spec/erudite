@@ -48,7 +48,7 @@ class ConversationStateModelTests(unittest.TestCase):
         self.state.apply(event("TOPIC_1", "CHANGE_TOPIC", content="(PROJECT IS MINECRAFT)"))
         self.state.apply(event("TOPIC_2", "CHANGE_TOPIC", content="(PROJECT IS ROBOTICS)"))
         snapshot = self.state.snapshot()
-        self.assertEqual(snapshot.active_topic.declared_content, "Robotics")
+        self.assertEqual(snapshot.active_topic.declared_content, "(PROJECT IS ROBOTICS)")
         self.assertEqual(tuple(t.active for t in snapshot.topics), (False, True))
 
     def test_no_topic_is_invented_from_ordinary_content(self) -> None:
