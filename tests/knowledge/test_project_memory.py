@@ -73,6 +73,30 @@ class ProjectMemoryTests(unittest.TestCase):
         self.assertEqual(context.updates, ())
         self.assertTrue(self.store.get(entry.id).archived)
 
+    def test_correction_preserves_original_and_links_both_records(self):
+        project = self.projects.create_project("Project", source="user")
+        original = self.projects.add_update(
+            project.id, "The device has eight sensors.", source="user"
+        )
+        correction = self.projects.add_correction(
+            project.id, original.id, "Correction: it has six sensors.", source="user"
+        )
+        self.assertEqual(original.content, "The device has eight sensors.")
+        self.assertIn(original.id, correction.related_ids)
+        self.assertIn(f"CORRECTS:{original.id}", correction.tags)
+        self.assertEqual(correction.epistemic_status, EpistemicStatus.REPORTED)
+        context = self.projects.context(project.id)
+        self.assertEqual(context.corrections, (correction,))
+
+    def test_correction_cannot_target_another_project(self):
+        first = self.projects.create_project("First", source="user")
+        second = self.projects.create_project("Second", source="user")
+        original = self.projects.add_update(second.id, "Second project detail.", source="user")
+        with self.assertRaisesRegex(ValueError, "same project"):
+            self.projects.add_correction(
+                first.id, original.id, "Correction.", source="user"
+            )
+
     def test_entry_kinds_have_distinct_explicit_tags(self):
         project = self.projects.create_project("Project", source="user")
         records = (
