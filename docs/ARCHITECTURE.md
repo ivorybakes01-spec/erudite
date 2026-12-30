@@ -89,7 +89,8 @@ The bounded reasoning controller is now decomposed by execution responsibility:
   example evaluation, related-rule replay, and feedback-rule validation.
 - `reasoning_controller.py` remains the public orchestration and compatibility
   facade: task execution, scheduling, feedback review, reporting, and legacy
-  re-exports stay there.
+  re-exports stay there. Rule-revision helpers are shared through the dedicated
+  revision module, rather than duplicated in the controller or support layer.
 
 The extraction preserves operation names and helper import paths. It does not
 change selection scores, inference budgets, evidence assessment, rule activation,

@@ -78,6 +78,37 @@ from eru.knowledge.core.reasoning_models import (
 )
 
 
+from eru.knowledge.core.reasoning_operations import (
+    EvidenceContrastOperation,
+    RegisteredRuleInferenceOperation,
+    RuleDiscoveryOperation,
+    AbductiveExplanationOperation,
+    GoalPlanningOperation,
+    QueryPatternLookupOperation,
+    _operation_applicability_diagnostic,
+)
+from eru.knowledge.core.reasoning_support import (
+    _evidence_source_profile,
+    _source_reliability_note,
+    _focused_propositions,
+    _referent_label,
+    _planning_pattern_for_goal,
+    _are_opposite_claims,
+    _has_direct_support,
+    _matching_proposition,
+    _render_proposition,
+    _find_evidence_contrasts,
+    _shared_positive_facts,
+    _rules_scoped_to,
+)
+from eru.knowledge.core.reasoning_rule_revision import (
+    _validate_feedback_rules,
+    _test_held_out_predictions,
+    _compare_related_rule_predictions,
+    _test_generated_rule_examples,
+)
+
+
 class ReasoningController:
     """Select and sequence bounded operations without owning inference logic."""
 
@@ -1446,34 +1477,3 @@ def _potential_reasoning_errors(
             )
     return tuple(findings)
 
-
-
-from eru.knowledge.core.reasoning_operations import (
-    EvidenceContrastOperation,
-    RegisteredRuleInferenceOperation,
-    RuleDiscoveryOperation,
-    AbductiveExplanationOperation,
-    GoalPlanningOperation,
-    QueryPatternLookupOperation,
-    _operation_applicability_diagnostic,
-)
-from eru.knowledge.core.reasoning_support import (
-    _evidence_source_profile,
-    _source_reliability_note,
-    _focused_propositions,
-    _referent_label,
-    _planning_pattern_for_goal,
-    _are_opposite_claims,
-    _has_direct_support,
-    _matching_proposition,
-    _render_proposition,
-    _find_evidence_contrasts,
-    _shared_positive_facts,
-    _rules_scoped_to,
-)
-from eru.knowledge.core.reasoning_rule_revision import (
-    _validate_feedback_rules,
-    _test_held_out_predictions,
-    _compare_related_rule_predictions,
-    _test_generated_rule_examples,
-)

@@ -198,57 +198,6 @@ def _validate_feedback_rules(
     return tuple(validations)
 
 
-def _are_opposite_claims(
-    candidate: Proposition,
-    predicted: Proposition,
-) -> bool:
-    return (
-        candidate.context == predicted.context
-        and candidate.predicate.casefold() == predicted.predicate.casefold()
-        and candidate.polarity is not predicted.polarity
-        and candidate.scope is predicted.scope
-        and candidate.quantification is predicted.quantification
-        and candidate.data == predicted.data
-        and tuple(
-            (argument.role, str(argument.referent))
-            for argument in candidate.arguments
-        )
-        == tuple(
-            (argument.role, str(argument.referent))
-            for argument in predicted.arguments
-        )
-    )
-
-
-def _has_direct_support(
-    core: SemanticCore,
-    proposition_id: PropositionId,
-) -> bool:
-    return any(
-        evidence.stance is EvidenceStance.SUPPORTS
-        for evidence in core.evidence_for(proposition_id)
-    )
-
-
-def _matching_proposition(
-    core: SemanticCore,
-    proposed: Proposition,
-) -> Proposition | None:
-    return next(
-        (
-            candidate
-            for candidate in core.propositions()
-            if candidate.predicate == proposed.predicate
-            and candidate.arguments == proposed.arguments
-            and candidate.polarity is proposed.polarity
-            and candidate.scope is proposed.scope
-            and candidate.quantification is proposed.quantification
-            and candidate.context == proposed.context
-            and candidate.data == proposed.data
-        ),
-        None,
-    )
-
 
 def _test_held_out_predictions(
     interface: DeveloperInterface,
