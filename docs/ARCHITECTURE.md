@@ -77,3 +77,20 @@ These are ownership boundaries, not changes to epistemic behavior. The model
 modules do not perform inference, promote evidence, mutate a knowledge
 workspace, or make decisions. Existing service entry points and record import
 paths remain supported.
+
+
+The bounded reasoning controller is now decomposed by execution responsibility:
+
+- `reasoning_operations.py` owns the six built-in operations and their
+  applicability diagnostics.
+- `reasoning_support.py` owns shared read-only evidence, referent, rendering,
+  contrast, and context-scope helpers.
+- `reasoning_rule_revision.py` owns held-out prediction checks, generated
+  example evaluation, related-rule replay, and feedback-rule validation.
+- `reasoning_controller.py` remains the public orchestration and compatibility
+  facade: task execution, scheduling, feedback review, reporting, and legacy
+  re-exports stay there.
+
+The extraction preserves operation names and helper import paths. It does not
+change selection scores, inference budgets, evidence assessment, rule activation,
+or proof construction.
