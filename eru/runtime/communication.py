@@ -112,7 +112,7 @@ class CommunicationEvent:
             raise ValueError(f"{message.act.value} requires {spec.fourth_role}")
         return cls(spec.predicate, message.speaker.upper(), recipient.upper(), content,
                    spec.fourth_role if fourth is not None else None, fourth,
-                   origin, event_id, None, actor_attribution, attribution_evidence_ref)
+                   origin, event_id, related_event_id, actor_attribution, attribution_evidence_ref)
 
     @classmethod
     def generated_response(cls, message: ConversationMessage, *, recipient: str,
