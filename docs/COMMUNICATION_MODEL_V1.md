@@ -64,6 +64,30 @@ and a global sequence. It does not write message content into the semantic
 knowledge base and does not reinterpret a communication record as proof that
 its content is true. The current actor value remains the message's declared
 speaker; authentication of that identity is a separate adapter responsibility.
+The current actor value remains the message's declared
+speaker unless an adapter explicitly supplies `ActorAttribution.VERIFIED`
+together with an authentication evidence reference. The default is
+`DECLARED`, not verified. `UNKNOWN` is available when the adapter cannot
+identify the actor; `INTERNAL` is reserved for Eru-generated and transport
+events. A speaker label is therefore not identity proof.
+
+Transport lifecycle records are distinct from response generation:
+`GENERATE_RESPONSE` means Eru composed a response; `TRANSPORT_HANDOFF`
+means a transport adapter accepted it; `DELIVERY_CONFIRMED` means that
+adapter confirmed delivery; `RECEIPT_CONFIRMED` means a receiving endpoint
+confirmed receipt; and `DELIVERY_FAILED` records a failure after handoff.
+These states are not interchangeable, and receipt does not mean a human read
+or understood the message. The ledger enforces the progression
+generated → handoff → delivered → receipt, or generated → handoff → failed.
+It rejects delivery without handoff, receipt without delivery, duplicate
+states, and transitions after failure. A transport adapter must call
+`ConversationLoop.record_transport_status()` only when it has the
+corresponding observation; the core does not invent delivery confirmations.
+
+The ledger schema is versioned for hash payloads. Existing version-1 records
+retain their original hash interpretation after the attribution columns are
+added; new records use version 2 and include attribution metadata in their
+integrity hash.
 
 Ledger rows form a SHA-256 hash chain over canonical record data. The
 `verify()` operation detects changes, removals, reordering, or insertion that
