@@ -69,6 +69,47 @@ from eru.runtime.counterfactual import (
 )
 from eru.translation.english_to_cbit import translate_sentence
 
+_TOOL_METHODS = frozenset({
+    "observe", "assert_cbit", "add_evidence", "record_belief", "record_invention",
+    "assert_text", "register_rule", "rules", "infer", "abduce", "induce_patterns",
+    "register_action", "actions", "plan", "plan_all", "create_goal", "goals",
+    "plan_goal_agenda", "evaluate_plan_risk", "evaluate_decisions", "replan",
+    "record_quantity", "quantity_measurements", "compare_quantities", "add_quantities",
+    "subtract_quantities", "ratio_quantities", "record_position", "spatial_positions",
+    "compare_positions", "record_region", "spatial_regions", "point_within_region",
+    "regions_overlap", "inspect", "evidence_summary", "uncertain_propositions",
+    "explain", "polarity_conflicts", "compare", "hypothesize", "associate_concepts",
+    "generate_ideas", "combine_concepts", "imagine", "create_design",
+    "evaluate_design", "generate_design_alternatives", "assess_innovation",
+    "recognize_intent_candidates", "record_perspective", "perspective",
+    "propose_social_inference", "record_relationship", "relationships",
+    "guide_conversation", "interpret_emotion_candidates", "remember_interaction",
+    "negotiate", "record_reputation_rating", "reputation_summary",
+    "introspect_proposition", "self_reflection_report",
+    "record_self_model_candidate", "self_model",
+    "assess_capability", "capability_assessments", "record_motivation",
+    "evaluate_own_decision", "revise_self_model", "revise_belief",
+    "record_emotional_state", "emotional_state_history", "interpret_emotional_signal",
+    "form_preference", "record_motivation_state", "develop_interest",
+    "motivation_conflicts", "suggest_emotional_regulation", "evaluate_motivated_decisions",
+    "draft_factual_response", "answer_factual_query",
+    "plan_communication",
+    "run_reasoning_task", "run_reasoning_question", "run_reasoning_pattern_query",
+    "reasoning_tasks", "reasoning_task",
+    "resume_reasoning_task", "record_reasoning_operation_outcome",
+    "communication_plan", "compare_hypotheses", "attach_hypothesis_evidence",
+    "adjudicate_hypothesis", "record_feedback", "record_decision_outcome",
+    "action_values", "recommend_action", "learn_rule_candidate", "analyze_error",
+    "propose_transfer", "learning_gaps", "supersede_hypothesis",
+})
+
+_READ_ONLY_POST_ENDPOINTS = frozenset({
+    "/api/scenarios/run", "/api/lexicon/lookup", "/api/translation/english-to-cbit", "/api/native-cbit/search",
+    "/api/native-cbit/category", "/api/native-cbit/senses", "/api/native-cbit/ask",
+    "/api/inspect", "/api/compare",
+})
+
+
 
 from eru.dev.workbench_page import PAGE as _PAGE
 from eru.dev.workbench_serialization import (
