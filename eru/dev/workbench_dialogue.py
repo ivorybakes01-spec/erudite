@@ -31,6 +31,40 @@ from eru.runtime.counterfactual import (
 )
 
 
+def _split_counterfactual_replacement(text: str) -> tuple[str, str]:
+    delimiter = " INSTEAD OF "
+    depth = 0
+    quote: str | None = None
+    escaped = False
+    for index, character in enumerate(text):
+        if quote is not None:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == quote:
+                quote = None
+            continue
+        if character in {"'", '"'}:
+            quote = character
+            continue
+        if character == "(":
+            depth += 1
+            continue
+        if character == ")":
+            depth -= 1
+            continue
+        if depth == 0 and text[index:index + len(delimiter)].upper() == delimiter:
+            replacement = text[:index].strip()
+            original = text[index + len(delimiter):].strip()
+            if replacement and original:
+                return replacement, original
+            break
+    raise ValueError(
+        "use WHAT IF <replacement CBIT> INSTEAD OF <supported CBIT>"
+    )
+
+
 class CBitDialogueService:
     """CBit command handling and evidence-preserving dialogue presentation."""
 
