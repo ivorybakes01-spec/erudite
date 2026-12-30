@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 from threading import RLock
-from typing import Any, Callable, Protocol
+from typing import Any, Callable, Protocol, runtime_checkable
 
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.reasoning_workspace import ReasoningWorkspace
 from eru.knowledge.lexical_base import OpenEnglishWordNet
 
 
+@runtime_checkable
 class LifecycleHost(Protocol):
     lexical_database: str
     workspace_path: Path | None
