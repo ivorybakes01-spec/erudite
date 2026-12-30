@@ -147,6 +147,7 @@ def _token(value: str) -> str:
     # Preserve an open query slot instead of silently deleting its marker.
     raw = raw.replace("?", "_QUESTION_MARK_")
     token = "".join(c for c in raw if c.isalnum() or c == "_")
+    token = "_".join(part for part in token.split("_") if part)
     if not token:
         raise ValueError("content cannot be represented as a CBit reference")
     return token
