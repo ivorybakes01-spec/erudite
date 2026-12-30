@@ -1,6 +1,5 @@
 """Shared read-only helpers for bounded reasoning operations and audits."""
 
-"""Bounded, inspectable orchestration of existing reasoning services."""
 
 from __future__ import annotations
 
