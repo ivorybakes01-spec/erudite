@@ -151,6 +151,13 @@ class InterActReasoner:
                         "An ANSWER link targets an event that is not ASK.",
                     ))
                     continue
+                if target.actor != event.recipient or target.recipient != event.actor:
+                    findings.append(DialogueFinding(
+                        "INVALID_ANSWER_PARTICIPANTS", (event.event_id, target_id),
+                        "The answer endpoints do not match the original question's "
+                        "actor and recipient.",
+                    ))
+                    continue
                 relation = "ANSWERS"
             elif event.predicate in self._TRANSPORT:
                 if target.predicate != "GENERATE_RESPONSE":
