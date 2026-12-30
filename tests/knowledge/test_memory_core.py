@@ -109,6 +109,30 @@ class LongTermMemoryTests(unittest.TestCase):
         self.assertEqual(second.related_ids, (first.id,))
 
 
+    def test_memory_evolution_history_preserves_prior_content(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with LongTermMemoryStore(Path(directory) / "m.sqlite") as store:
+                original = store.add(draft("The project uses a red prototype."))
+                revised = store.revise(
+                    original.id, content="The project uses a blue prototype.",
+                    epistemic_status=EpistemicStatus.ADJUDICATED)
+                store.archive(original.id)
+                store.restore(original.id)
+                events = store.events(original.id)
+        self.assertEqual([event.event_type for event in events],
+                         ["CREATED", "REVISED", "ARCHIVED", "RESTORED"])
+        self.assertEqual(events[0].content_snapshot, "The project uses a red prototype.")
+        self.assertEqual(events[0].epistemic_status, EpistemicStatus.REPORTED)
+        self.assertEqual(events[1].content_snapshot, "The project uses a blue prototype.")
+        self.assertEqual(events[1].epistemic_status, EpistemicStatus.ADJUDICATED)
+        self.assertEqual(revised.content, events[1].content_snapshot)
+
+    def test_new_memory_has_one_creation_event(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with LongTermMemoryStore(Path(directory) / "m.sqlite") as store:
+                record = store.add(draft("A new note."))
+                self.assertEqual(len(store.events(record.id)), 1)
+
     def test_contradictory_accounts_are_preserved_as_separate_memories(self):
         with tempfile.TemporaryDirectory() as directory:
             with LongTermMemoryStore(Path(directory) / "m.sqlite") as store:
