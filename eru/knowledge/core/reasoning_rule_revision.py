@@ -1,6 +1,5 @@
 """Rule-revision validation and bounded prediction comparison helpers."""
 
-"""Bounded, inspectable orchestration of existing reasoning services."""
 
 from __future__ import annotations
 
