@@ -147,3 +147,18 @@ The workbench's external knowledge operations now have a dedicated service:
 
 The service does not promote imported material to independently verified facts.
 Source attribution and evidence provenance remain intact.
+
+
+The workbench API dispatch layer now has its own module:
+
+- `eru/dev/workbench_api.py` owns endpoint-to-operation dispatch, request
+  validation, and response assembly for the workbench API.
+- `DeveloperWorkbench.handle()` is now a compatibility-preserving delegation
+  point. The dispatcher receives the workbench as an explicit collaborator and
+  calls its domain methods/services; it does not own domain state.
+- HTTP transport remains in `workbench_http.py`, while the dispatcher remains
+  independent of HTTP server classes and socket handling.
+
+This creates three explicit layers: HTTP transport, API dispatch, and domain
+operations/state. Existing endpoint paths, payload contracts, persistence
+behavior, and return shapes are intended to remain unchanged.
