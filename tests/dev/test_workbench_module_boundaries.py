@@ -6,6 +6,7 @@ from eru.dev import workbench_page
 from eru.dev import workbench_http
 from eru.dev import workbench_knowledge
 from eru.dev import workbench_api
+from eru.dev import workbench_dialogue
 from eru.dev.interface import DeveloperInterface
 from eru.dev import workbench_serialization
 
@@ -69,6 +70,35 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
         current[0] = replacement
         self.assertIs(service.interface, replacement)
         self.assertIs(ui.WorkbenchKnowledgeService, workbench_knowledge.WorkbenchKnowledgeService)
+
+    def test_cbit_dialogue_methods_delegate_to_single_service(self):
+        workbench = ui.DeveloperWorkbench()
+        self.assertIsInstance(
+            workbench.dialogue, workbench_dialogue.CBitDialogueService
+        )
+        record = workbench.interface.assert_cbit(
+            ui.CBitInput("DOG", "IS_A", "ANIMAL"),
+            source="test:dialogue-boundary",
+        )
+        expected = {"message": "delegated"}
+        with patch.object(
+            workbench.dialogue,
+            "_cbit_dialogue_result",
+            return_value=expected,
+        ) as renderer:
+            self.assertEqual(workbench._cbit_dialogue_result(record), expected)
+        renderer.assert_called_once_with(
+            record, include_explanation=False, interface=None
+        )
+        with patch.object(
+            workbench.dialogue,
+            "_handle_cbit_command",
+            return_value=expected,
+        ) as command:
+            self.assertEqual(workbench._handle_cbit_command("HELP"), expected)
+        command.assert_called_once_with("HELP")
+        self.assertTrue(callable(workbench.dialogue._dialogue_inference))
+        self.assertTrue(callable(workbench.dialogue._dialogue_referents))
 
     def test_workbench_handle_delegates_to_single_api_dispatcher(self):
         workbench = ui.DeveloperWorkbench()
