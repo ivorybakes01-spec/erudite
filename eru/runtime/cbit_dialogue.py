@@ -62,6 +62,7 @@ def parse_cbit_dialogue_frame(text: str) -> CBitDialogueFrame:
         "CORRECT": "CORRECTION", "DISAGREE": "POSITION",
         "PROMISE": "PROMISED_ACTION", "OFFER": "OFFERED_ACTION",
         "REQUEST": "REQUESTED_ACTION", "SUGGEST": "SUGGESTION",
+        "CHANGE_TOPIC": "NEW_TOPIC",
     }
     if value.predicate in content_roles:
         expected_role = content_roles[value.predicate]
@@ -124,6 +125,7 @@ class CBitDialogueProtocol:
         fourth_value = frame.related_event_id or _format_nested(frame.content_cbit)
         incoming = CommunicationEvent(
             predicate=frame.act, actor="USER", recipient="ERU",
+            content=_format_nested(frame.content_cbit),
             fourth_role=role, fourth_value=fourth_value,
             origin=EvidenceOrigin.OBSERVED, event_id=incoming_id,
             related_event_id=frame.related_event_id,
@@ -173,7 +175,7 @@ class CBitDialogueProtocol:
             actor_attribution=ActorAttribution.INTERNAL,
         )
         self._append(outgoing)
-        envelope = f"(ERU ANSWER USER FOURTH=ANSWERS:{incoming_id})"
+        envelope = f"(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:{incoming_id})"
         return CBitDialogueTurn(
             incoming, outgoing, response_cbit, envelope, status,
             self.state.snapshot(),
