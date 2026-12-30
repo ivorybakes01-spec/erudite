@@ -14,6 +14,7 @@ from eru.dev.workbench_knowledge import WorkbenchKnowledgeService
 from eru.dev.workbench_api import handle_workbench_request
 from eru.dev.workbench_tools import WorkbenchToolService, _TOOL_METHODS
 from eru.dev.workbench_state import WorkbenchStateService
+from eru.dev.workbench_lifecycle import WorkbenchLifecycleService
 from eru.dev.workbench_dialogue import (
     CBitDialogueService,
     _split_counterfactual_replacement,
@@ -101,33 +102,36 @@ class DeveloperWorkbench:
         self.workspace_path = (
             None if workspace_path is None else Path(workspace_path).expanduser()
         )
-        self.interface = interface or self._load_or_create_interface()
+        self.lock = threading.RLock()
+        self.lifecycle = WorkbenchLifecycleService(self)
+        self.interface = self.lifecycle.attach(
+            interface or self.lifecycle.load_or_create_interface()
+        )
         self.knowledge_sources = WorkbenchKnowledgeService(
             lambda: self.interface,
             lexical_database=self.lexical_database,
             native_dataset=self.native_dataset,
             conceptnet_database=self.conceptnet_database,
         )
-        self.lock = threading.RLock()
         self.dialogue = CBitDialogueService(self)
         self.tools = WorkbenchToolService(lambda: self.interface)
         self.state_service = WorkbenchStateService(self)
         self.interface.set_checkpoint_callback(self.persist)
 
     def _load_or_create_interface(self) -> DeveloperInterface:
-        if self.workspace_path is not None and self.workspace_path.is_file():
-            lexical_base = None
-            if Path(self.lexical_database).is_file():
-                lexical_base = OpenEnglishWordNet(self.lexical_database)
-            return DeveloperInterface.load(
-                str(self.workspace_path), lexical_base=lexical_base
-            )
-        return self._new_interface()
+        return self.lifecycle.load_or_create_interface()
+
+    def _new_interface(self) -> DeveloperInterface:
+        return self.lifecycle.new_interface()
 
     def persist(self) -> None:
-        with self.lock:
-            if self.workspace_path is not None:
-                self.interface.save(str(self.workspace_path))
+        self.lifecycle.persist()
+
+    def restore(self, payload: dict[str, Any]) -> DeveloperInterface:
+        return self.lifecycle.restore(payload)
+
+    def reset(self) -> DeveloperInterface:
+        return self.lifecycle.reset()
 
     def tool_catalog(self) -> list[dict[str, Any]]:
         return self.tools.tool_catalog()

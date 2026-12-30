@@ -211,3 +211,19 @@ Read-only workspace presentation now has a dedicated service:
 The extraction preserves proposition labels, evidence counts and sources,
 assessment values, rule and hypothesis summaries, persistence metadata, and
 the underlying snapshot structure. It does not mutate workspace knowledge.
+
+
+Workspace lifecycle ownership is now separated from the workbench facade:
+
+- `eru/dev/workbench_lifecycle.py` owns workspace creation, loading,
+  persistence, restore, reset, and checkpoint callback registration.
+- `WorkbenchLifecycleService` attaches the workbench persistence callback
+  whenever an interface is installed, including after restore and reset.
+- `DeveloperWorkbench` retains compatibility methods for creation and
+  persistence and exposes explicit `restore()` and `reset()` operations.
+- API restore/reset routes now use those lifecycle operations instead of
+  constructing or replacing interfaces directly.
+
+This also closes a callback-wiring gap: restored and reset interfaces receive
+the same checkpoint persistence behavior as the initial interface. Workspace
+replacement remains protected by the workbench lock.

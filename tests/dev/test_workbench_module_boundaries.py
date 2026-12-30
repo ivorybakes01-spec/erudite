@@ -9,6 +9,7 @@ from eru.dev import workbench_api
 from eru.dev import workbench_dialogue
 from eru.dev import workbench_tools
 from eru.dev import workbench_state
+from eru.dev import workbench_lifecycle
 from eru.dev.interface import DeveloperInterface
 from eru.dev import workbench_serialization
 
@@ -151,6 +152,32 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
         ) as snapshot:
             self.assertEqual(workbench.snapshot(), {"snapshot": True})
         snapshot.assert_called_once_with()
+
+    def test_workspace_lifecycle_service_owns_creation_persistence_and_replacement(self):
+        workbench = ui.DeveloperWorkbench()
+        self.assertIsInstance(
+            workbench.lifecycle, workbench_lifecycle.WorkbenchLifecycleService
+        )
+        initial = workbench.interface
+        with patch.object(
+            workbench.lifecycle, "new_interface", return_value=initial
+        ) as create:
+            self.assertIs(workbench._new_interface(), initial)
+        create.assert_called_once_with()
+
+        with patch.object(
+            workbench.lifecycle, "persist"
+        ) as persist:
+            workbench.persist()
+        persist.assert_called_once_with()
+
+        snapshot = workbench.snapshot()
+        restored = workbench.restore(snapshot)
+        self.assertIs(workbench.interface, restored)
+        self.assertIsNotNone(workbench.interface._checkpoint_callback)
+        replacement = workbench.reset()
+        self.assertIs(workbench.interface, replacement)
+        self.assertIsNotNone(workbench.interface._checkpoint_callback)
 
     def test_workbench_handle_delegates_to_single_api_dispatcher(self):
         workbench = ui.DeveloperWorkbench()

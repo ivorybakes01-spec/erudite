@@ -617,15 +617,9 @@ def handle_workbench_request(
                 str(payload.get("object_id", "")),
             )
         if path == "/api/restore":
-            lexical_base = (
-                OpenEnglishWordNet(workbench.lexical_database)
-                if Path(workbench.lexical_database).is_file()
-                else None
-            )
-            interface = DeveloperInterface.restore(payload, lexical_base=lexical_base)
-            workbench.interface = interface
+            workbench.restore(payload)
             return 200, {"restored": True, **workbench.state()}
         if path == "/api/reset":
-            workbench.interface = workbench._new_interface()
+            workbench.reset()
             return 200, {"reset": True}
         return 404, {"error": "endpoint not found"}
