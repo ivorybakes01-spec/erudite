@@ -104,6 +104,10 @@ class CBitDialogueProtocol:
                 self.state.apply(record.event)
             self._counter = ledger.next_event_number(self.session_id) - 1
 
+    @property
+    def event_counter(self) -> int:
+        return self._counter
+
     def handle(self, text: str) -> CBitDialogueTurn:
         frame = parse_cbit_dialogue_frame(text)
         if frame.actor != "USER":
