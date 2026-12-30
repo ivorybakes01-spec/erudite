@@ -29,13 +29,18 @@ Retrieval uses deterministic lexical overlap over content and tags, with
 importance as a bounded contribution. It returns matched terms and a score for
 inspection. This is a baseline retriever, not semantic search or a relevance
 guarantee. Records can be revised while preserving identity, origin, source,
-and creation time. They can be archived and restored. Related IDs link records
-without asserting that the linked records are true.
+and creation time. Every create, revise, archive, and restore operation also
+appends a historical snapshot to the memory event ledger. The current record
+remains the convenient latest view; `events(memory_id)` exposes prior content,
+provenance, epistemic status, and event order. The ledger has no public edit or
+delete operation, so ordinary lifecycle changes do not erase the earlier
+representation. Related IDs link records without asserting that the linked
+records are true.
 
 ## API
 
 - LongTermMemoryStore(path): add, get, list, search, revise, archive, restore,
-  count, close.
+  count, events, close.
 - WorkingMemory(capacity): put, get, search, rehearse, consolidate, discard, clear, ids.
 - MemoryCore(long_term, working_capacity=64): remember_now, consolidate, recall across both stores.
 
