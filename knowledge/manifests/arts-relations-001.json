@@ -1,0 +1,57 @@
+{
+  "manifest_version": 1,
+  "batch_id": "arts-relations-001",
+  "topic": "Arts — artwork-to-creator attribution relations",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-30",
+  "completed_at": "2026-12-30",
+  "scope": [
+    "Museum-catalogued visual artworks with an explicit Artist field",
+    "One creator-attribution relation per artwork",
+    "Use only the documented PAINT predicate"
+  ],
+  "exclusions": [
+    "No inference about influence, ownership, location, medium-use, or artistic movement",
+    "No independent adjudication of disputed authorship",
+    "No new predicate vocabulary"
+  ],
+  "source_ids": [
+    "src-met-portrait-man-001",
+    "src-met-dreamer-001",
+    "src-met-salvator-memling-001",
+    "src-met-maria-001",
+    "src-met-parthenon-001",
+    "src-met-penitent-magdalen-001",
+    "src-met-old-souvenirs-001",
+    "src-met-path-irises-001",
+    "src-met-female-allegorical-001",
+    "src-met-virgin-child-001"
+  ],
+  "candidate_ids": [
+    "arts-rel-001-c001",
+    "arts-rel-001-c002",
+    "arts-rel-001-c003",
+    "arts-rel-001-c004",
+    "arts-rel-001-c005",
+    "arts-rel-001-c006",
+    "arts-rel-001-c007",
+    "arts-rel-001-c008",
+    "arts-rel-001-c009",
+    "arts-rel-001-c010"
+  ],
+  "unresolved_ids": [
+    "arts-rel-001-u001"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Remote JSONL and referential-integrity checks"
+    ],
+    "results": [
+      "10 candidates; 10 sources; 10 provenance links; 1 unresolved item; 0 conflict sets; all candidate IDs and source IDs resolve; no duplicate CBit strings within batch."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
