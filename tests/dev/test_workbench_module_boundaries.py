@@ -8,6 +8,7 @@ from eru.dev import workbench_knowledge
 from eru.dev import workbench_api
 from eru.dev import workbench_dialogue
 from eru.dev import workbench_tools
+from eru.dev import workbench_state
 from eru.dev.interface import DeveloperInterface
 from eru.dev import workbench_serialization
 
@@ -134,6 +135,22 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
             payload = {"operation": "observe", "arguments": {}}
             self.assertEqual(workbench.invoke_tool(payload), {"ok": True})
         invoke.assert_called_once_with(payload)
+
+    def test_state_and_snapshot_are_owned_by_state_service(self):
+        workbench = ui.DeveloperWorkbench()
+        self.assertIsInstance(
+            workbench.state_service, workbench_state.WorkbenchStateService
+        )
+        with patch.object(
+            workbench.state_service, "state", return_value={"state": "delegated"}
+        ) as state:
+            self.assertEqual(workbench.state(), {"state": "delegated"})
+        state.assert_called_once_with()
+        with patch.object(
+            workbench.state_service, "snapshot", return_value={"snapshot": True}
+        ) as snapshot:
+            self.assertEqual(workbench.snapshot(), {"snapshot": True})
+        snapshot.assert_called_once_with()
 
     def test_workbench_handle_delegates_to_single_api_dispatcher(self):
         workbench = ui.DeveloperWorkbench()

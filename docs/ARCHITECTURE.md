@@ -196,3 +196,18 @@ The extraction preserves the operation allowlist, parameter descriptions,
 required-argument templates, type decoding, and rejection of unknown
 operations or arguments. It does not add tool permissions or widen the
 callable surface.
+
+
+Read-only workspace presentation now has a dedicated service:
+
+- `eru/dev/workbench_state.py` owns the JSON-ready workspace state view and
+  raw workspace snapshot operation.
+- `WorkbenchStateService` reads the active interface and persistence path
+  through its workbench collaborator, so replacing the interface after restore
+  is reflected immediately.
+- `DeveloperWorkbench.state()` and `snapshot()` remain stable delegation
+  points for API dispatch and existing callers.
+
+The extraction preserves proposition labels, evidence counts and sources,
+assessment values, rule and hypothesis summaries, persistence metadata, and
+the underlying snapshot structure. It does not mutate workspace knowledge.

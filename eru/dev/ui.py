@@ -13,6 +13,7 @@ from eru.dev.scenarios import list_scenarios, run_scenario
 from eru.dev.workbench_knowledge import WorkbenchKnowledgeService
 from eru.dev.workbench_api import handle_workbench_request
 from eru.dev.workbench_tools import WorkbenchToolService, _TOOL_METHODS
+from eru.dev.workbench_state import WorkbenchStateService
 from eru.dev.workbench_dialogue import (
     CBitDialogueService,
     _split_counterfactual_replacement,
@@ -110,6 +111,7 @@ class DeveloperWorkbench:
         self.lock = threading.RLock()
         self.dialogue = CBitDialogueService(self)
         self.tools = WorkbenchToolService(lambda: self.interface)
+        self.state_service = WorkbenchStateService(self)
         self.interface.set_checkpoint_callback(self.persist)
 
     def _load_or_create_interface(self) -> DeveloperInterface:
@@ -208,66 +210,10 @@ class DeveloperWorkbench:
         return DeveloperInterface(ReasoningWorkspace(lexical_base=lexical_base))
 
     def state(self) -> dict[str, Any]:
-        with self.lock:
-            core = self.interface.workspace.reasoner.core
-            propositions = []
-            for item in core.propositions():
-                def label(referent: str) -> str:
-                    resolved = core.resolve_referent(referent)
-                    value = getattr(resolved, "label", None) or str(referent)
-                    return value.rsplit(" [ConceptNet", 1)[0]
-
-                args = {argument.role: label(str(argument.referent)) for argument in item.arguments}
-                statement = f"({args.get('SUBJECT', '?')} {item.predicate} {args.get('OBJECT', '?')})"
-                display_statement = (
-                    f"{args.get('SUBJECT', '?')} — "
-                    f"{item.predicate.replace('_', ' ').lower()} → "
-                    f"{args.get('OBJECT', '?')}"
-                )
-                extra = [f"{role}={value}" for role, value in args.items() if role not in {"SUBJECT", "OBJECT"}]
-                if extra:
-                    statement = statement[:-1] + " " + " ".join(extra) + ")"
-                    display_statement += " · " + " · ".join(extra)
-                evidence = core.evidence_for(item.id)
-                propositions.append({
-                    "id": str(item.id),
-                    "statement": statement,
-                    "display_statement": display_statement,
-                    "context": item.context,
-                    "assessment": core.assessment_for(item.id).value,
-                    "evidence_count": len(evidence),
-                    "evidence_sources": sorted({record.source for record in evidence}),
-                })
-            return {
-                "propositions": propositions,
-                "rules": [rule.name for rule in self.interface.rules()],
-                "hypotheses": [
-                    {
-                        "id": item.id,
-                        "target_kind": item.target_kind,
-                        "target_id": item.target_id,
-                        "interpretation": item.interpretation,
-                        "status": item.status.value,
-                    }
-                    for item in self.interface.workspace.hypotheses.all()
-                ],
-                "persistence": {
-                    "enabled": self.workspace_path is not None,
-                    "saved": (
-                        self.workspace_path is not None
-                        and self.workspace_path.is_file()
-                    ),
-                    "path": (
-                        str(self.workspace_path)
-                        if self.workspace_path is not None
-                        else None
-                    ),
-                },
-            }
+        return self.state_service.state()
 
     def snapshot(self) -> dict[str, object]:
-        with self.lock:
-            return self.interface.snapshot()
+        return self.state_service.snapshot()
 
     def _cbit_text(
         self,
