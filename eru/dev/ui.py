@@ -116,7 +116,6 @@ class DeveloperWorkbench:
         self.dialogue = CBitDialogueService(self)
         self.tools = WorkbenchToolService(lambda: self.interface)
         self.state_service = WorkbenchStateService(self)
-        self.interface.set_checkpoint_callback(self.persist)
 
     def _load_or_create_interface(self) -> DeveloperInterface:
         return self.lifecycle.load_or_create_interface()
@@ -206,12 +205,6 @@ class DeveloperWorkbench:
     ) -> dict[str, Any]:
         return self.knowledge_sources._search_native_base(term, part_of_speech)
 
-
-    def _new_interface(self) -> DeveloperInterface:
-        lexical_base = None
-        if Path(self.lexical_database).is_file():
-            lexical_base = OpenEnglishWordNet(self.lexical_database)
-        return DeveloperInterface(ReasoningWorkspace(lexical_base=lexical_base))
 
     def state(self) -> dict[str, Any]:
         return self.state_service.state()
