@@ -169,21 +169,24 @@ class CommunicationLedger:
         ):
             if row["previous_hash"] != previous_hash:
                 return False
-            event = CommunicationEvent(
-                predicate=row["predicate"],
-                actor=row["actor"],
-                recipient=row["recipient"],
-                content=row["content"],
-                fourth_role=row["fourth_role"],
-                fourth_value=row["fourth_value"],
-                origin=EvidenceOrigin(row["origin"]),
-                event_id=row["event_id"],
-                related_event_id=row["related_event_id"],
-            )
-            payload = self._payload(
-                row["session_id"], event, row["recorded_at"], previous_hash
-            )
-            expected = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+            try:
+                event = CommunicationEvent(
+                    predicate=row["predicate"],
+                    actor=row["actor"],
+                    recipient=row["recipient"],
+                    content=row["content"],
+                    fourth_role=row["fourth_role"],
+                    fourth_value=row["fourth_value"],
+                    origin=EvidenceOrigin(row["origin"]),
+                    event_id=row["event_id"],
+                    related_event_id=row["related_event_id"],
+                )
+                payload = self._payload(
+                    row["session_id"], event, row["recorded_at"], previous_hash
+                )
+                expected = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+            except (TypeError, ValueError):
+                return False
             if expected != row["record_hash"]:
                 return False
             previous_hash = row["record_hash"]
