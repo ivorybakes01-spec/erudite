@@ -168,10 +168,13 @@ class MemoryCoreTests(unittest.TestCase):
                 core = MemoryCore(store, working_capacity=3)
                 key = core.remember_now(draft(), memory_id="project")
                 self.assertEqual(store.count(), 0)
+                self.assertEqual(core.recall("Eru memory")[0].record.id, key)
                 core.working.rehearse(key)
                 core.consolidate(key, minimum_rehearsals=1)
                 self.assertEqual(store.count(), 1)
-                self.assertEqual(core.recall("Eru memory")[0].record.id, key)
+                self.assertEqual(
+                    [item.record.id for item in core.recall("Eru memory")], [key]
+                )
 
 
 if __name__ == "__main__":
