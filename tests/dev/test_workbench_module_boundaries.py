@@ -100,6 +100,22 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
         self.assertTrue(callable(workbench.dialogue._dialogue_inference))
         self.assertTrue(callable(workbench.dialogue._dialogue_referents))
 
+    def test_counterfactual_parser_is_owned_by_dialogue_service(self):
+        self.assertIs(
+            ui._split_counterfactual_replacement,
+            workbench_dialogue._split_counterfactual_replacement,
+        )
+        self.assertEqual(
+            workbench_dialogue._split_counterfactual_replacement(
+                '(BIRD HAS_PROPERTY HOLLOW_BONES) INSTEAD OF '
+                '(BIRD HAS_PROPERTY WINGS)'
+            ),
+            (
+                '(BIRD HAS_PROPERTY HOLLOW_BONES)',
+                '(BIRD HAS_PROPERTY WINGS)',
+            ),
+        )
+
     def test_workbench_handle_delegates_to_single_api_dispatcher(self):
         workbench = ui.DeveloperWorkbench()
         expected = (200, {"delegated": True})
