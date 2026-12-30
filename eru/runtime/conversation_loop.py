@@ -53,6 +53,7 @@ class ConversationTurn:
     project_candidates: tuple[MemorySearchResult, ...] = ()
     project_context: ProjectContext | None = None
     communication_event: CommunicationEvent | None = None
+    outgoing_communication_event: CommunicationEvent | None = None
     response_to_event_id: str | None = None
 
 
@@ -151,6 +152,23 @@ class ConversationLoop:
         )
         if communication_event.event_id is not None:
             self._communication_events[communication_event.event_id] = communication_event
+        response_to_event_id = (
+            communication_event.event_id
+            if communication_event.predicate == "ASK"
+            and turn.outgoing.act is MessageAct.ANSWER
+            else None
+        )
+        outgoing_communication_event = CommunicationEvent.from_message(
+            turn.outgoing,
+            recipient=incoming.speaker,
+            origin=EvidenceOrigin.GENERATED,
+            event_id=f"ERU_COMMUNICATION_{self._communication_event_counter}",
+            related_event_id=response_to_event_id,
+        )
+        if outgoing_communication_event.event_id is not None:
+            self._communication_events[outgoing_communication_event.event_id] = (
+                outgoing_communication_event
+            )
         output_plan = self.output_planner.plan(OutputRequest(
             communication_input, incoming.act.value
         ))
@@ -166,6 +184,7 @@ class ConversationLoop:
         traced_reasoning = (
             turn.reasoning
             + "\n\n" + communication_event.explain()
+            + "\n\n" + outgoing_communication_event.explain()
             + "\n\n" + cycle.explain()
         )
         if recalled:
@@ -237,11 +256,8 @@ class ConversationLoop:
             project_candidates=project_candidates,
             project_context=project_context,
             communication_event=communication_event,
-            response_to_event_id=(
-                communication_event.event_id
-                if turn.outgoing.act is MessageAct.ANSWER
-                else None
-            ),
+            outgoing_communication_event=outgoing_communication_event,
+            response_to_event_id=response_to_event_id,
         )
 
     def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
