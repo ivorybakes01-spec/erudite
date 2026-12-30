@@ -20,6 +20,7 @@ intent classifier and not a world-truth engine.
   as proof that either proposition is true or false.
 - Response transport: generation, handoff, delivery, and receipt remain distinct.
   A generated response is not assumed to have been handed off, delivered, or read.
+  Invalid lifecycle ordering and explicit delivery failures are surfaced separately.
 - Explicit topic state: the current topic is sourced from the latest explicit
   CHANGE_TOPIC event, not guessed from ordinary content.
 
@@ -32,7 +33,8 @@ The analyzer does not:
 - treat agreement, disagreement, assertion, report, or repetition as proof;
 - infer that a promised or requested action occurred;
 - infer delivery or receipt from response generation;
-- silently repair missing, forward-pointing, or invalid event links.
+- silently repair missing, forward-pointing, or invalid event links;
+- accept a delivery or receipt event that violates transport lifecycle ordering.
 
 Malformed or missing links become findings rather than being silently accepted.
 Findings are descriptions of the communication record, not new world propositions.
