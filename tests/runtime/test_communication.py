@@ -87,13 +87,13 @@ class CommunicationEventTests(unittest.TestCase):
         self.assertIn("does not establish the truth", explanation)
 
     def test_generated_action_is_established_as_generated_not_delivered(self):
-        event = CommunicationEvent.from_message(
-            ConversationMessage(MessageAct.GREETING, "", "ERU"),
+        event = CommunicationEvent.generated_response(
+            ConversationMessage(MessageAct.GREETING, "Hello.", "ERU"),
             recipient="USER",
-            origin=EvidenceOrigin.GENERATED,
-            event_id="ERU_COMMUNICATION_1",
+            event_id="ERU_GENERATION_1",
         )
         self.assertTrue(event.occurrence_established)
+        self.assertEqual(event.to_cbit(), "(ERU GENERATE_RESPONSE USER FOURTH=INTENDED_ACT:GREET)")
         self.assertIn("ESTABLISHED AS GENERATED", event.explain())
         self.assertIn("delivery or receipt is not established", event.explain())
 
