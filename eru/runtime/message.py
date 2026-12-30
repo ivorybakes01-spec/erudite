@@ -25,6 +25,26 @@ class MessageAct(str, Enum):
     GOODBYE = "GOODBYE"
     CLARIFICATION = "CLARIFICATION"
     ANSWER = "ANSWER"
+    INFORM = "INFORM"
+    REPORT = "REPORT"
+    EXPLAIN = "EXPLAIN"
+    AGREE = "AGREE"
+    APOLOGIZE = "APOLOGIZE"
+    PROMISE = "PROMISE"
+    OFFER = "OFFER"
+    ACCEPT = "ACCEPT"
+    REFUSE = "REFUSE"
+    SUGGEST = "SUGGEST"
+    INVITE = "INVITE"
+    COMMAND = "COMMAND"
+    JOKE = "JOKE"
+    COMPLAIN = "COMPLAIN"
+    PRAISE = "PRAISE"
+    INTERRUPT = "INTERRUPT"
+    REPEAT = "REPEAT"
+    REPHRASE = "REPHRASE"
+    CHANGE_TOPIC = "CHANGE_TOPIC"
+    CORRECT = "CORRECT"
 
 
 @dataclass(frozen=True)
@@ -38,8 +58,19 @@ class ConversationMessage:
     def __post_init__(self) -> None:
         if not self.speaker.strip():
             raise ValueError("message speaker must not be empty")
-        if not self.content.strip():
-            raise ValueError("message content must not be empty")
+        if not self.content.strip() and self.act not in {
+            MessageAct.GREETING,
+            MessageAct.THANKS,
+            MessageAct.GOODBYE,
+            MessageAct.ACKNOWLEDGMENT,
+            MessageAct.APOLOGIZE,
+            MessageAct.INTERRUPT,
+            MessageAct.ACCEPT,
+            MessageAct.REFUSE,
+            MessageAct.INVITE,
+            MessageAct.CHANGE_TOPIC,
+        }:
+            raise ValueError(f"{self.act.value} message content must not be empty")
 
 
 _SIMPLE_HEADER = re.compile(r"^([A-Z][A-Z_]*)\s*:\s*(.*)$", re.IGNORECASE | re.DOTALL)

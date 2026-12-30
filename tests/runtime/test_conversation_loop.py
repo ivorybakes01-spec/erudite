@@ -55,6 +55,53 @@ class ConversationLoopTests(unittest.TestCase):
         self.assertIn("not calibrated probabilities", turn.reasoning)
         self.assertIn("none was promoted to established truth", turn.reasoning)
 
+    def test_turn_exposes_action_cbit_without_promoting_it_to_world_knowledge(self) -> None:
+        turn = self.loop.handle("GREETING:")
+        self.assertIsNotNone(turn.communication_event)
+        assert turn.communication_event is not None
+        self.assertEqual(turn.communication_event.to_cbit(), "(USER GREET ERU)")
+        self.assertEqual(turn.communication_event.origin.value, "OBSERVED")
+        self.assertIn("does not establish the truth", turn.reasoning)
+        self.assertEqual(self.interface.workspace.reasoner.core.cbits(), ())
+
+    def test_communication_event_ids_and_reply_links_are_explicit(self) -> None:
+        question = self.loop.handle("QUESTION: ASK (DOG CAN BARK)")
+        self.assertEqual(question.communication_event.event_id, "COMMUNICATION_1")
+        answer = self.loop.handle(
+            "ANSWER: (DOG CAN BARK)",
+            reply_to_event_id=question.communication_event.event_id,
+        )
+        self.assertEqual(answer.communication_event.event_id, "COMMUNICATION_2")
+        self.assertEqual(answer.communication_event.fourth_role, "ANSWERS")
+        self.assertEqual(
+            answer.communication_event.fourth_value,
+            question.communication_event.event_id,
+        )
+
+    def test_communication_history_rejects_unknown_or_non_question_reply_targets(self) -> None:
+        with self.assertRaisesRegex(ValueError, "does not identify an event"):
+            self.loop.handle("ANSWER: (DOG CAN BARK)", reply_to_event_id="MISSING")
+        greeting = self.loop.handle("GREETING: HELLO")
+        with self.assertRaisesRegex(ValueError, "prior ASK"):
+            self.loop.handle(
+                "ANSWER: (DOG CAN BARK)",
+                reply_to_event_id=greeting.communication_event.event_id,
+            )
+
+    def test_non_assertive_action_is_recorded_without_adding_world_facts(self) -> None:
+        turn = self.loop.handle("JOKE: (DOG CAN BARK)")
+        self.assertEqual(turn.status, "COMMUNICATIVE_ACT_RECORDED")
+        self.assertEqual(turn.communication_event.predicate, "JOKE")
+        self.assertEqual(self.interface.workspace.reasoner.core.cbits(), ())
+
+    def test_inform_records_reported_content_and_keeps_action_distinct(self) -> None:
+        turn = self.loop.handle("INFORM: (DOG CAN BARK)")
+        self.assertEqual(turn.status, "EVIDENCE_RECORDED")
+        self.assertIsNotNone(turn.communication_event)
+        assert turn.communication_event is not None
+        self.assertEqual(turn.communication_event.predicate, "INFORM")
+        self.assertEqual(turn.communication_event.fourth_role, "CONTENT")
+
     def test_thanks_and_goodbye_are_not_treated_as_assertions(self) -> None:
         thanks = self.loop.handle("THANKS: THANK_YOU")
         goodbye = self.loop.handle("GOODBYE: GOODBYE")
@@ -134,9 +181,10 @@ class ConversationLoopTests(unittest.TestCase):
     def test_unsupported_act_is_not_reinterpreted(self) -> None:
         turn = self.loop.handle("REQUEST: EXPLAIN (DOG CAN FLY)")
 
-        self.assertEqual(turn.status, "UNSUPPORTED_ACT")
-        self.assertEqual(turn.outgoing.act, MessageAct.CLARIFICATION)
+        self.assertEqual(turn.status, "COMMUNICATIVE_ACT_RECORDED")
+        self.assertEqual(turn.outgoing.act, MessageAct.ACKNOWLEDGMENT)
         self.assertIn("did not", turn.reasoning)
+        self.assertIsNotNone(turn.communication_event)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,119 @@
+"""Predicate-specific communicative actions; events are not truth claims."""
+from __future__ import annotations
+from dataclasses import dataclass
+from enum import Enum
+from typing import Mapping
+from eru.runtime.message import ConversationMessage, MessageAct
+
+class EvidenceOrigin(str, Enum):
+    OBSERVED = "OBSERVED"
+    REPORTED = "REPORTED"
+    INFERRED = "INFERRED"
+
+class ContentRequirement(str, Enum):
+    NONE = "NONE"
+    OPTIONAL = "OPTIONAL"
+    REQUIRED = "REQUIRED"
+
+@dataclass(frozen=True)
+class ActionSpec:
+    predicate: str
+    content: ContentRequirement
+    fourth_role: str | None = None
+    fourth_required: bool = False
+
+ACTION_SPECS: Mapping[MessageAct, ActionSpec] = {
+    MessageAct.ASSERTION: ActionSpec("ASSERT", ContentRequirement.REQUIRED, "CONTENT", True),
+    MessageAct.QUESTION: ActionSpec("ASK", ContentRequirement.REQUIRED, "QUESTION", True),
+    MessageAct.GREETING: ActionSpec("GREET", ContentRequirement.OPTIONAL),
+    MessageAct.REQUEST: ActionSpec("REQUEST", ContentRequirement.REQUIRED, "REQUESTED_ACTION", True),
+    MessageAct.DISAGREEMENT: ActionSpec("DISAGREE", ContentRequirement.REQUIRED, "POSITION", True),
+    MessageAct.ACKNOWLEDGMENT: ActionSpec("ACKNOWLEDGE", ContentRequirement.OPTIONAL, "ACKNOWLEDGED_EVENT"),
+    MessageAct.THANKS: ActionSpec("THANK", ContentRequirement.OPTIONAL),
+    MessageAct.GOODBYE: ActionSpec("FAREWELL", ContentRequirement.OPTIONAL),
+    MessageAct.CLARIFICATION: ActionSpec("CLARIFY", ContentRequirement.REQUIRED, "CLARIFIES", True),
+    MessageAct.ANSWER: ActionSpec("ANSWER", ContentRequirement.REQUIRED, "ANSWERS"),
+    MessageAct.INFORM: ActionSpec("INFORM", ContentRequirement.REQUIRED, "CONTENT", True),
+    MessageAct.REPORT: ActionSpec("REPORT", ContentRequirement.REQUIRED, "REPORTED_CONTENT", True),
+    MessageAct.EXPLAIN: ActionSpec("EXPLAIN", ContentRequirement.REQUIRED, "EXPLANATION", True),
+    MessageAct.AGREE: ActionSpec("AGREE", ContentRequirement.REQUIRED, "POSITION", True),
+    MessageAct.APOLOGIZE: ActionSpec("APOLOGIZE", ContentRequirement.OPTIONAL),
+    MessageAct.PROMISE: ActionSpec("PROMISE", ContentRequirement.REQUIRED, "PROMISED_ACTION", True),
+    MessageAct.OFFER: ActionSpec("OFFER", ContentRequirement.REQUIRED, "OFFERED_ACTION", True),
+    MessageAct.ACCEPT: ActionSpec("ACCEPT", ContentRequirement.OPTIONAL, "ACCEPTED_ITEM"),
+    MessageAct.REFUSE: ActionSpec("REFUSE", ContentRequirement.OPTIONAL, "REFUSED_ITEM"),
+    MessageAct.SUGGEST: ActionSpec("SUGGEST", ContentRequirement.REQUIRED, "SUGGESTION", True),
+    MessageAct.INVITE: ActionSpec("INVITE", ContentRequirement.OPTIONAL, "INVITATION"),
+    MessageAct.COMMAND: ActionSpec("COMMAND", ContentRequirement.REQUIRED, "COMMANDED_ACTION", True),
+    MessageAct.JOKE: ActionSpec("JOKE", ContentRequirement.REQUIRED, "JOKE_CONTENT", True),
+    MessageAct.COMPLAIN: ActionSpec("COMPLAIN", ContentRequirement.REQUIRED, "COMPLAINT", True),
+    MessageAct.PRAISE: ActionSpec("PRAISE", ContentRequirement.REQUIRED, "PRAISE_CONTENT", True),
+    MessageAct.INTERRUPT: ActionSpec("INTERRUPT", ContentRequirement.OPTIONAL),
+    MessageAct.REPEAT: ActionSpec("REPEAT", ContentRequirement.REQUIRED, "REPEATED_CONTENT", True),
+    MessageAct.REPHRASE: ActionSpec("REPHRASE", ContentRequirement.REQUIRED, "REPHRASED_CONTENT", True),
+    MessageAct.CHANGE_TOPIC: ActionSpec("CHANGE_TOPIC", ContentRequirement.OPTIONAL, "NEW_TOPIC"),
+    MessageAct.CORRECT: ActionSpec("CORRECT", ContentRequirement.REQUIRED, "CORRECTION", True),
+}
+
+@dataclass(frozen=True)
+class CommunicationEvent:
+    predicate: str
+    actor: str
+    recipient: str
+    content: str | None = None
+    fourth_role: str | None = None
+    fourth_value: str | None = None
+    origin: EvidenceOrigin = EvidenceOrigin.REPORTED
+    event_id: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("predicate", "actor", "recipient"):
+            value = getattr(self, name)
+            if not value or not value.replace("_", "").isalnum():
+                raise ValueError(f"{name} must be a non-empty CBit token")
+        if (self.fourth_role is None) != (self.fourth_value is None):
+            raise ValueError("fourth role and value must both be present or both absent")
+
+    @classmethod
+    def from_message(cls, message: ConversationMessage, *, recipient: str = "ERU",
+                     origin: EvidenceOrigin = EvidenceOrigin.REPORTED,
+                     event_id: str | None = None,
+                     related_event_id: str | None = None) -> "CommunicationEvent":
+        spec = ACTION_SPECS[message.act]
+        content = message.content.strip() or None
+        if spec.content is ContentRequirement.REQUIRED and content is None:
+            raise ValueError(f"{message.act.value} requires content")
+        if spec.content is ContentRequirement.NONE and content is not None:
+            raise ValueError(f"{message.act.value} does not accept content")
+        fourth = related_event_id if spec.fourth_role == "ANSWERS" else (
+            _token(content) if spec.fourth_role and content else None)
+        if spec.fourth_required and fourth is None:
+            raise ValueError(f"{message.act.value} requires {spec.fourth_role}")
+        return cls(spec.predicate, message.speaker.upper(), recipient.upper(), content,
+                   spec.fourth_role if fourth is not None else None, fourth,
+                   origin, event_id)
+
+    def to_cbit(self) -> str:
+        fourth = ""
+        if self.fourth_role is not None:
+            fourth = f" FOURTH={self.fourth_role}:{self.fourth_value}"
+        return f"({self.actor} {self.predicate} {self.recipient}{fourth})"
+
+    def explain(self) -> str:
+        event_id = self.event_id or "UNASSIGNED"
+        return (f"COMMUNICATION EVENT: {self.to_cbit()}\n"
+                f"EVENT_ID: {event_id}\n"
+                f"CONTENT: {self.content or 'NONE'}\nORIGIN: {self.origin.value}\n"
+                "The event records a communicative action; it does not establish "
+                "the truth of any proposition in its content.")
+
+def _token(value: str) -> str:
+    raw = value.strip().upper()
+    if raw.startswith("(") and raw.endswith(")"):
+        raw = "CBIT_" + "_".join(raw[1:-1].split())
+    else:
+        raw = "_".join(raw.split())
+    token = "".join(c for c in raw if c.isalnum() or c == "_")
+    if not token:
+        raise ValueError("content cannot be represented as a CBit reference")
+    return token

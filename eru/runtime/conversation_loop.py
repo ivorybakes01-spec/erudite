@@ -18,6 +18,7 @@ from eru.runtime.cbit_conversation import format_cbit, parse_cbit_tuple
 from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
 from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
 from eru.runtime.communicative_reasoning import CommunicativeDecision, CommunicativeReasoner
+from eru.runtime.communication import CommunicationEvent, EvidenceOrigin
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
 from eru.runtime.output_intelligence import (
     CompositionBackendUnavailable,
@@ -51,6 +52,7 @@ class ConversationTurn:
     recalled_memories: tuple[MemorySearchResult, ...] = ()
     project_candidates: tuple[MemorySearchResult, ...] = ()
     project_context: ProjectContext | None = None
+    communication_event: CommunicationEvent | None = None
 
 
 class ConversationLoop:
@@ -84,12 +86,34 @@ class ConversationLoop:
         self.output_planner = OutputPlanner()
         self.output_composer = output_composer or OutputComposer()
         self.reasoning_cycle = ReasoningCycle(interface, style_id=style_id)
+        self._communication_event_counter = 0
+        self._communication_events: dict[str, CommunicationEvent] = {}
+
+    @property
+    def communication_history(self) -> tuple[CommunicationEvent, ...]:
+        """Return this loop's ordered communication-event history."""
+        return tuple(self._communication_events.values())
 
     def handle(
-        self, message: ConversationMessage | str, *, project_id: str | None = None
+        self,
+        message: ConversationMessage | str,
+        *,
+        project_id: str | None = None,
+        reply_to_event_id: str | None = None,
     ) -> ConversationTurn:
         """Handle a message; project context is attached only by explicit ID."""
         incoming = parse_message(message) if isinstance(message, str) else message
+        communication_input = incoming.content or f"[{incoming.act.value}]"
+        if reply_to_event_id is not None:
+            if incoming.act is not MessageAct.ANSWER:
+                raise ValueError("reply_to_event_id is only valid for ANSWER messages")
+            referenced_event = self._communication_events.get(reply_to_event_id)
+            if referenced_event is None:
+                raise ValueError("reply_to_event_id does not identify an event in this conversation")
+            if referenced_event.predicate != "ASK":
+                raise ValueError("ANSWER must reference a prior ASK event")
+        self._communication_event_counter += 1
+        communication_event_id = f"COMMUNICATION_{self._communication_event_counter}"
         recalled: tuple[MemorySearchResult, ...] = ()
         project_candidates: tuple[MemorySearchResult, ...] = ()
         project_context: ProjectContext | None = None
@@ -99,17 +123,17 @@ class ConversationLoop:
             project_context = self.project_memory.context(project_id)
         elif self.project_memory is not None:
             project_candidates = self.project_memory.suggest_projects(
-                incoming.content, limit=self.memory_recall_limit
+                communication_input, limit=self.memory_recall_limit
             )
         capture_id: str | None = None
         if self.memory_core is not None:
             # Recall precedes capture so the current message cannot recall itself.
             recalled = self.memory_core.recall(
-                incoming.content, limit=self.memory_recall_limit
+                communication_input, limit=self.memory_recall_limit
             )
             capture_id = self.memory_core.remember_now(MemoryDraft(
                 kind=MemoryKind.EXPERIENCE,
-                content=incoming.content,
+                content=communication_input,
                 origin=MemoryOrigin.TOLD,
                 source=f"conversation:{incoming.speaker}",
                 epistemic_status=EpistemicStatus.REPORTED,
@@ -118,11 +142,19 @@ class ConversationLoop:
             ))
 
         turn = self._handle_message(incoming)
+        communication_event = CommunicationEvent.from_message(
+            incoming,
+            origin=EvidenceOrigin.OBSERVED,
+            event_id=communication_event_id,
+            related_event_id=reply_to_event_id,
+        )
+        if communication_event.event_id is not None:
+            self._communication_events[communication_event.event_id] = communication_event
         output_plan = self.output_planner.plan(OutputRequest(
-            incoming.content, incoming.act.value
+            communication_input, incoming.act.value
         ))
         cycle = self.reasoning_cycle.run(ReasoningCycleRequest(
-            question=incoming.content,
+            question=communication_input,
             draft=turn.english,
             upstream_status=turn.status,
             answer_basis=turn.reasoning,
@@ -130,7 +162,11 @@ class ConversationLoop:
             outgoing_act=turn.outgoing.act.value,
             output_plan=output_plan,
         ))
-        traced_reasoning = turn.reasoning + "\n\n" + cycle.explain()
+        traced_reasoning = (
+            turn.reasoning
+            + "\n\n" + communication_event.explain()
+            + "\n\n" + cycle.explain()
+        )
         if recalled:
             traced_reasoning += "\n\nRECALLED MEMORY (context, not proof)"
             for item in recalled:
@@ -199,6 +235,7 @@ class ConversationLoop:
             recalled_memories=recalled,
             project_candidates=project_candidates,
             project_context=project_context,
+            communication_event=communication_event,
         )
 
     def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
@@ -228,7 +265,7 @@ class ConversationLoop:
                 "SOCIAL_RESPONSE",
             )
 
-        if incoming.act is MessageAct.ASSERTION:
+        if incoming.act in (MessageAct.ASSERTION, MessageAct.INFORM, MessageAct.REPORT):
             return self._handle_assertion(incoming)
 
         if incoming.act is MessageAct.QUESTION:
@@ -270,13 +307,15 @@ class ConversationLoop:
 
         return self._simple_reply(
             incoming,
-            MessageAct.CLARIFICATION,
-            f"UNHANDLED_ACT_{incoming.act.value}",
-            f"I can't handle {incoming.act.value} messages yet.",
-            f"The message act is explicitly {incoming.act.value}, but this loop "
-            "does not yet have a handler for that act. I did not reinterpret it "
+            MessageAct.ACKNOWLEDGMENT,
+            f"COMMUNICATIVE_ACT_{incoming.act.value}",
+            f"I recognize this as {incoming.act.value.lower().replace('_', ' ')} communication.",
+            f"The incoming act is {incoming.act.value}. It was recorded as a "
+            "communication event. Its content was not automatically treated as "
+            "verified fact, and any requested, promised, or commanded action "
+            "was not assumed to have occurred. I did not reinterpret the act "
             "as an assertion or question.",
-            "UNSUPPORTED_ACT",
+            "COMMUNICATIVE_ACT_RECORDED",
         )
 
     def _handle_greeting(self, incoming: ConversationMessage) -> ConversationTurn:
@@ -296,7 +335,7 @@ class ConversationLoop:
         speaker = self.interface.workspace.reasoner.entity(incoming.speaker)
         intent_record = self.interface.recognize_intent_candidates(
             speaker.id,
-            incoming.content,
+            incoming.content or incoming.act.value,
             tuple(item.label for item in decision.intent_candidates),
             context=None,
         )
@@ -351,7 +390,7 @@ class ConversationLoop:
             canonical,
             "I recorded that as user-reported evidence. It is not automatically "
             "promoted to established truth.",
-            f"The message act was ASSERTION. I parsed its content as a CBit and "
+            f"The message act was {incoming.act.value}. I parsed its content as a CBit and "
             f"attached supporting evidence {evidence.id} from "
             "conversation:user-report. Evidence was recorded; truth status was "
             "not promoted.",

@@ -67,9 +67,14 @@ class ConversationMessageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "explicit act"):
             parse_message("(DOG CAN FLY)?")
 
-    def test_empty_content_is_rejected(self) -> None:
-        with self.assertRaisesRegex(ValueError, "content"):
-            parse_message("GREETING:")
+    def test_content_free_greeting_is_valid(self) -> None:
+        message = parse_message("GREETING:")
+        self.assertEqual(message.act, MessageAct.GREETING)
+        self.assertEqual(message.content, "")
+
+    def test_required_question_content_is_rejected_when_empty(self) -> None:
+        with self.assertRaisesRegex(ValueError, "QUESTION message content"):
+            parse_message("QUESTION:")
 
     def test_unknown_act_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "unsupported message act"):
