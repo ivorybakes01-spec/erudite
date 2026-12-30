@@ -75,6 +75,25 @@ class CommunicationEventTests(unittest.TestCase):
             ConversationMessage(MessageAct.GREETING, ""), origin=EvidenceOrigin.OBSERVED)
         self.assertEqual(event.origin, EvidenceOrigin.OBSERVED)
 
+    def test_observed_action_occurrence_is_established_but_content_is_not(self):
+        event = CommunicationEvent.from_message(
+            ConversationMessage(MessageAct.ASSERTION, "(DOG CAN BARK)", "USER"),
+            origin=EvidenceOrigin.OBSERVED,
+        )
+        self.assertTrue(event.occurrence_established)
+        explanation = event.explain()
+        self.assertIn("OCCURRENCE: ESTABLISHED", explanation)
+        self.assertIn("action itself occurred", explanation)
+        self.assertIn("does not establish the truth", explanation)
+
+    def test_reported_action_occurrence_is_not_treated_as_observed(self):
+        event = CommunicationEvent.from_message(
+            ConversationMessage(MessageAct.GREETING, "", "JOHN"),
+            origin=EvidenceOrigin.REPORTED,
+        )
+        self.assertFalse(event.occurrence_established)
+        self.assertIn("may be mistaken or false", event.explain())
+
     def test_every_message_act_has_a_schema(self):
         self.assertEqual(set(ACTION_SPECS), set(MessageAct))
         self.assertTrue(all(spec.predicate for spec in ACTION_SPECS.values()))
