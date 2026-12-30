@@ -15,6 +15,26 @@ class ConversationLoopTests(unittest.TestCase):
         self.interface = DeveloperInterface()
         self.loop = ConversationLoop(self.interface)
 
+    def test_cbit_only_ingress_is_available_on_conversation_loop(self) -> None:
+        turn = self.loop.handle_cbit(
+            "(USER ASSERT ERU FOURTH=CONTENT:(DOG CAN_BARK NOTAPPLICABLEPARTCBIT))"
+        )
+
+        self.assertEqual(turn.status, "EVIDENCE_RECORDED")
+        self.assertEqual(turn.response_cbit, "(DOG CAN_BARK NOTAPPLICABLEPARTCBIT)")
+        self.assertEqual(
+            turn.response_envelope,
+            "(ERU ANSWER USER FOURTH=ANSWERS:COMMUNICATION_1)",
+        )
+        self.assertEqual(
+            tuple(event.event_id for event in self.loop.communication_history),
+            ("COMMUNICATION_1", "ERU_GENERATION_1"),
+        )
+
+    def test_cbit_only_ingress_rejects_english_without_translation(self) -> None:
+        with self.assertRaises(ValueError):
+            self.loop.handle_cbit("Please tell me whether dogs can bark.")
+
     def test_greeting_produces_structured_and_english_reply(self) -> None:
         turn = self.loop.handle("GREETING: HELLO")
 
