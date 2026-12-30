@@ -75,6 +75,13 @@ class ConversationStateModelTests(unittest.TestCase):
         self.assertEqual(result.status, CommitmentStatus.FULFILLED)
         self.assertEqual(result.outcome_event_id, "EVIDENCE_1")
 
+    def test_commitment_cannot_use_its_own_event_as_fulfilment_evidence(self) -> None:
+        self.state.apply(event("PROMISE_1", "PROMISE", content="deliver report"))
+        with self.assertRaisesRegex(ValueError, "separate later evidence"):
+            self.state.record_commitment_outcome(
+                "PROMISE_1", CommitmentStatus.FULFILLED, "PROMISE_1"
+            )
+
     def test_commitment_terminal_outcome_cannot_be_rewritten(self) -> None:
         self.state.apply(event("OFFER_1", "OFFER", content="help"))
         self.state.apply(event("EVIDENCE_1", "REPORT", content="withdrawal"))
