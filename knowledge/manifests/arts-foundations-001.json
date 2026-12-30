@@ -48,7 +48,8 @@
       "8 CBit candidate strings use the documented three-component tuple form.",
       "8 candidates have exactly one provenance link each.",
       "All candidates use CANDIDATE status.",
-      "No conflict sets asserted; two scope/ambiguity records retained."
+      "No conflict sets asserted; two scope/ambiguity records retained.",
+      "2 broad Getty AAT scope mappings were downgraded to NEEDS_REVIEW because the proposed IS_A encoding may overstate the source's 'related concepts' wording."
     ],
     "tests_run": false
   },
