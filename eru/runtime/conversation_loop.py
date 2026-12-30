@@ -23,6 +23,7 @@ from eru.runtime.communication import ActorAttribution, CommunicationEvent, Evid
 from eru.runtime.communication_ledger import CommunicationLedger
 from eru.runtime.conversation_state import ConversationStateModel, ConversationStateSnapshot
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
+from eru.runtime.inter_act_reasoning import InterActAnalysis, InterActReasoner
 from eru.runtime.output_intelligence import (
     CompositionBackendUnavailable,
     CompositionDraft,
@@ -59,6 +60,7 @@ class ConversationTurn:
     outgoing_generation_event: CommunicationEvent | None = None
     response_to_event_id: str | None = None
     conversation_state: ConversationStateSnapshot | None = None
+    inter_act_analysis: InterActAnalysis | None = None
 
 
 class ConversationLoop:
@@ -109,6 +111,7 @@ class ConversationLoop:
         )
         self._communication_events: dict[str, CommunicationEvent] = {}
         self.conversation_state = ConversationStateModel()
+        self.inter_act_reasoner = InterActReasoner()
         if communication_ledger is not None and communication_session_id is not None:
             for record in communication_ledger.events(communication_session_id):
                 self._communication_events[record.event.event_id] = record.event
@@ -118,12 +121,18 @@ class ConversationLoop:
             ledger=communication_ledger,
             session_id=communication_session_id,
         )
+        self.last_inter_act_analysis = self.inter_act_reasoner.analyze(
+            self.communication_history, self.conversation_state.snapshot()
+        )
 
     def ask_user_cbit(self, question_cbit: str) -> tuple[CommunicationEvent, str]:
         """Generate one CBit question; return its event and CBit envelope."""
         event, envelope = self.cbit_dialogue.ask_user(question_cbit)
         self._communication_events[event.event_id] = event
         self.conversation_state.apply(event)
+        self.last_inter_act_analysis = self.inter_act_reasoner.analyze(
+            self.communication_history, self.conversation_state.snapshot()
+        )
         return event, envelope
 
     def handle_cbit(self, cbit_text: str) -> CBitDialogueTurn:
@@ -133,6 +142,9 @@ class ConversationLoop:
         for event in (turn.incoming_event, turn.outgoing_event):
             self._communication_events[event.event_id] = event
             self.conversation_state.apply(event)
+        self.last_inter_act_analysis = self.inter_act_reasoner.analyze(
+            self.communication_history, self.conversation_state.snapshot()
+        )
         return turn
 
     @property
@@ -151,6 +163,9 @@ class ConversationLoop:
             transport=transport,
         )
         self._communication_events[record.event.event_id] = record.event
+        self.last_inter_act_analysis = self.inter_act_reasoner.analyze(
+            self.communication_history, self.conversation_state.snapshot()
+        )
         return record.event
 
     def handle(
@@ -240,6 +255,10 @@ class ConversationLoop:
                 self.communication_session_id, (outgoing_generation_event,)
             )
         self.conversation_state.apply(outgoing_generation_event)
+        inter_act_analysis = self.inter_act_reasoner.analyze(
+            self.communication_history, self.conversation_state.snapshot()
+        )
+        self.last_inter_act_analysis = inter_act_analysis
         output_plan = self.output_planner.plan(OutputRequest(
             communication_input, incoming.act.value
         ))
@@ -258,6 +277,7 @@ class ConversationLoop:
             + "\n\n" + outgoing_generation_event.explain()
             + "\n\n" + cycle.explain()
         )
+        traced_reasoning += "\n\n" + inter_act_analysis.explain()
         if ledger_records:
             traced_reasoning += (
                 f"\n\nDURABLE COMMUNICATION LEDGER: appended "
@@ -337,6 +357,7 @@ class ConversationLoop:
             outgoing_generation_event=outgoing_generation_event,
             response_to_event_id=response_to_event_id,
             conversation_state=self.conversation_state.snapshot(),
+            inter_act_analysis=inter_act_analysis,
         )
 
     def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
