@@ -32,9 +32,11 @@ The fourth roles are predicate-specific, not interchangeable universal slots. Th
 
 ## Evidence boundary
 
-Each event has an origin: OBSERVED, REPORTED, or INFERRED. These describe how Eru knows the communication event occurred. They do not determine whether any proposition carried in its content is true.
+Each event has an origin: OBSERVED, REPORTED, or INFERRED. This origin applies to the occurrence of the communicative action itself. When Eru directly receives a user's greeting, assertion, question, or other act, the occurrence is OBSERVED and established: the action happened. It is not a tentative claim about whether the action happened.
 
-Observing an assertion event supports that the assertion act occurred in the observed interaction. It does not independently support the proposition asserted.
+When the occurrence is only REPORTED (for example, someone says that John greeted Maria), that report may be mistaken or false. An INFERRED occurrence is likewise not directly established. Attribution also remains distinct: a claim about who performed an action must be supported by the relevant source/identity mechanism.
+
+The truth of communicated content is a separate question. Observing an assertion establishes that the assertion act occurred, not that the proposition asserted is true.
 
 A request does not mean its requested action occurred. Disagreement does not prove the disputed proposition false. An answer does not become evidence for its content merely because it is an answer.
 
