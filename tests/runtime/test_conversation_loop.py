@@ -139,5 +139,30 @@ class ConversationLoopTests(unittest.TestCase):
         self.assertIn("did not", turn.reasoning)
 
 
+    def test_multi_turn_cbit_dialogue_retains_shared_reasoning_workspace(self) -> None:
+        dialogue = (
+            ("ASSERTION: (DOG CAN BARK)", "EVIDENCE_RECORDED", "(DOG CAN BARK)"),
+            ("QUESTION: ASK (DOG CAN BARK)", "ANSWERED", "(DOG CAN BARK)"),
+            ("QUESTION: ASK (DOG CAN FLY)", "UNKNOWN", None),
+            ("ASSERTION: (DOG CAN FLY)", "EVIDENCE_RECORDED", "(DOG CAN FLY)"),
+            ("QUESTION: ASK (DOG CAN FLY)", "ANSWERED", "(DOG CAN FLY)"),
+            ("QUESTION: ASK (DOG CAN BARK)", "ANSWERED", "(DOG CAN BARK)"),
+        )
+
+        turns = []
+        for message, expected_status, expected_cbit in dialogue:
+            turn = self.loop.handle(message)
+            turns.append(turn)
+            self.assertEqual(turn.status, expected_status, msg=message)
+            self.assertEqual(turn.cbit_output, expected_cbit, msg=message)
+            self.assertIsNotNone(turn.reasoning_cycle)
+
+        self.assertEqual(len(turns), 6)
+        self.assertEqual(turns[1].status, "ANSWERED")
+        self.assertEqual(turns[2].status, "UNKNOWN")
+        self.assertEqual(turns[4].status, "ANSWERED")
+        self.assertEqual(turns[5].status, "ANSWERED")
+
+
 if __name__ == "__main__":
     unittest.main()
