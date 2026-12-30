@@ -55,8 +55,9 @@ reference/payload design and are not silently flattened.
 Eru's generated output has a CBit response envelope such as
 `(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:COMMUNICATION_1)`; when a
 supported proposition answers the request, the response CBit is returned
-separately. Generation is not delivery. The internal status field is runtime
-metadata, not an English user-facing message.
+separately. Generation is not delivery. The internal status field is runtime metadata. Its CBit-facing representation
+is `(ERU DIALOGUE_STATUS STATUS_TOKEN)`; this is protocol metadata and must
+not be inserted into semantic/world knowledge as a factual proposition.
 
 The CBit protocol shares the communication ledger's `COMMUNICATION_n` and
 `ERU_GENERATION_n` event identity scheme, so resumed sessions continue their
