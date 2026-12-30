@@ -53,8 +53,11 @@ Conversation turns carry a structured communication event alongside their existi
 Each ConversationLoop assigns separate ordered IDs to incoming events (`COMMUNICATION_n`) and Eru response-generation events (`ERU_GENERATION_n`). Both are retained in the session-local history. An incoming event is OBSERVED; a response-generation event is GENERATED and uses `GENERATE_RESPONSE` with an `INTENDED_ACT` component. This does not falsely assert that Eru performed the intended act before delivery. The generation event links to an incoming ASK through separate related-event metadata. A later transport integration must record actual delivery/receipt independently. An incoming answer may supply `reply_to_event_id`; the loop verifies that the referenced event exists in that conversation and is an ASK event. Missing links are not fabricated. Without a ledger configured, this history is session-local. An optional SQLite-backed
 `CommunicationLedger` makes it durable. Configure a `CommunicationLedger`
 instance and an explicit `communication_session_id` on `ConversationLoop`.
-Each turn appends its incoming event and response-generation event together in
-one database transaction. Reopening the same session restores its prior events
+The incoming event is committed before reasoning side effects; the response-
+generation event is committed after Eru composes it. A crash between these
+points leaves an accurate partial history rather than inventing a response.
+Each individual append is transactional. Reopening the same session restores
+its prior events
 and resumes the incoming `COMMUNICATION_n` sequence; a new session ID creates
 a separate history. Event IDs are unique within a session.
 
