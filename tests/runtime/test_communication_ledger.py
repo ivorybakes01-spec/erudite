@@ -160,6 +160,7 @@ class CommunicationLedgerTests(unittest.TestCase):
     def test_legacy_ledger_hashes_survive_schema_migration(self):
         self.ledger.close()
         connection = sqlite3.connect(self.path)
+        connection.execute("DROP TABLE communication_ledger")
         connection.execute("""
             CREATE TABLE communication_ledger (
                 sequence INTEGER PRIMARY KEY AUTOINCREMENT,
