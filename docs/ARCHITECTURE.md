@@ -130,3 +130,19 @@ facade:
 
 The HTTP extraction preserves request paths, payload handling, response
 headers, error mapping, autosave behavior, and loopback-only binding.
+
+
+The workbench's external knowledge operations now have a dedicated service:
+
+- `eru/dev/workbench_knowledge.py` owns native WordNet-CBit indexing and
+  lookup, ConceptNet lookup, dataset readiness checks, and provenance-preserving
+  imports into the active workspace.
+- `WorkbenchKnowledgeService` receives an interface provider rather than a
+  fixed interface instance. This matters because workbench restore/reset
+  replaces the active `DeveloperInterface`; the service resolves the current
+  interface at operation time instead of retaining a stale reference.
+- `eru/dev/ui.py` retains its historical private method entry points as thin
+  delegates, preserving the existing workbench API and endpoint behavior.
+
+The service does not promote imported material to independently verified facts.
+Source attribution and evidence provenance remain intact.
