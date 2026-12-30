@@ -69,7 +69,7 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
             "cbit": {"tuple": "(JOHN DAXED REPO)", "components": {}},
             "warnings": [],
         }
-        with patch("eru.dev.ui.translate_sentence", return_value=simple_result) as translator:
+        with patch("eru.dev.workbench_api.translate_sentence", return_value=simple_result) as translator:
             status, simple = self.post(
                 "/api/translation/english-to-cbit",
                 {"sentence": "John daxed the repo.", "advanced": False},
@@ -79,7 +79,7 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         translator.assert_called_once_with("John daxed the repo.", include_debug=False)
 
         advanced_result = {**simple_result, "candidates": [{"parse_rank": 1}], "limitations": ["limited"]}
-        with patch("eru.dev.ui.translate_sentence", return_value=advanced_result) as translator:
+        with patch("eru.dev.workbench_api.translate_sentence", return_value=advanced_result) as translator:
             status, advanced = self.post(
                 "/api/translation/english-to-cbit",
                 {"sentence": "John daxed the repo.", "advanced": True},
