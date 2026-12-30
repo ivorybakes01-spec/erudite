@@ -108,8 +108,9 @@ API in `eru/dev/ui.py`, while separating two implementation concerns:
   JSON-template generation, and conversion of workbench values to JSON-safe
   values. The UI module re-exports these helpers so existing imports remain
   compatible.
-- `eru/dev/ui.py` remains the composition point for workbench state, domain
-  operations, API routing, and the local HTTP server.
+- `eru/dev/ui.py` remains the public composition point for workbench state,
+  CBit/dialogue operations, and API request dispatch. Dataset operations and
+  HTTP transport are delegated to their dedicated modules below.
 
 This split does not change routes, request payloads, saved workspace behavior,
 or the public workbench launcher. The static page and serialization helpers
