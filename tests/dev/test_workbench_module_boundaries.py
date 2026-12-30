@@ -23,6 +23,11 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
                     getattr(workbench_serialization, name),
                 )
 
+    def test_ui_retains_endpoint_and_tool_registries(self):
+        self.assertIn("/api/scenarios/run", ui._READ_ONLY_POST_ENDPOINTS)
+        self.assertIn("observe", ui._TOOL_METHODS)
+        self.assertIn("run_reasoning_task", ui._TOOL_METHODS)
+
     def test_serialization_helpers_preserve_basic_json_behavior(self):
         self.assertEqual(workbench_serialization._json_value({"a": (1, 2)}), {"a": [1, 2]})
         self.assertEqual(workbench_serialization._decode_tool_value("7", str), "7")
