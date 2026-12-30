@@ -1,0 +1,216 @@
+"""Evidence-linked conversational state derived from communication events.
+
+This model tracks dialogue state, not world truth. It never infers topic identity,
+reference resolution, promise fulfilment, or proposition truth from wording alone.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import Enum
+
+from eru.runtime.communication import CommunicationEvent
+
+
+class QuestionStatus(str, Enum):
+    OPEN = "OPEN"
+    ANSWERED = "ANSWERED"
+
+
+class CommitmentStatus(str, Enum):
+    PENDING = "PENDING"
+    FULFILLED = "FULFILLED"
+    WITHDRAWN = "WITHDRAWN"
+
+
+class ReferenceStatus(str, Enum):
+    UNRESOLVED = "UNRESOLVED"
+    AMBIGUOUS = "AMBIGUOUS"
+    RESOLVED = "RESOLVED"
+
+
+@dataclass(frozen=True)
+class TopicRecord:
+    topic_id: str
+    source_event_id: str
+    declared_content: str
+    active: bool = True
+
+
+@dataclass(frozen=True)
+class QuestionRecord:
+    question_id: str
+    source_event_id: str
+    asker: str
+    content: str | None
+    status: QuestionStatus = QuestionStatus.OPEN
+    answer_event_id: str | None = None
+
+
+@dataclass(frozen=True)
+class PositionRecord:
+    event_id: str
+    kind: str
+    actor: str
+    content: str | None
+    related_event_id: str | None
+
+
+@dataclass(frozen=True)
+class CommitmentRecord:
+    commitment_id: str
+    source_event_id: str
+    actor: str
+    kind: str
+    content: str | None
+    status: CommitmentStatus = CommitmentStatus.PENDING
+    outcome_event_id: str | None = None
+
+
+@dataclass(frozen=True)
+class ReferenceRecord:
+    reference_id: str
+    phrase: str
+    candidate_event_ids: tuple[str, ...]
+    status: ReferenceStatus
+    resolved_event_id: str | None = None
+
+
+@dataclass(frozen=True)
+class ConversationStateSnapshot:
+    topics: tuple[TopicRecord, ...]
+    questions: tuple[QuestionRecord, ...]
+    positions: tuple[PositionRecord, ...]
+    commitments: tuple[CommitmentRecord, ...]
+    references: tuple[ReferenceRecord, ...]
+    applied_event_ids: tuple[str, ...]
+
+    @property
+    def active_topic(self) -> TopicRecord | None:
+        return next((topic for topic in reversed(self.topics) if topic.active), None)
+
+    @property
+    def unanswered_questions(self) -> tuple[QuestionRecord, ...]:
+        return tuple(q for q in self.questions if q.status is QuestionStatus.OPEN)
+
+    @property
+    def pending_commitments(self) -> tuple[CommitmentRecord, ...]:
+        return tuple(c for c in self.commitments if c.status is CommitmentStatus.PENDING)
+
+
+class ConversationStateModel:
+    """Deterministic event reducer with explicit resolution operations."""
+
+    def __init__(self) -> None:
+        self._topics: list[TopicRecord] = []
+        self._questions: list[QuestionRecord] = []
+        self._positions: list[PositionRecord] = []
+        self._commitments: list[CommitmentRecord] = []
+        self._references: list[ReferenceRecord] = []
+        self._applied: list[str] = []
+        self._events: dict[str, CommunicationEvent] = {}
+
+    def apply(self, event: CommunicationEvent) -> ConversationStateSnapshot:
+        if not isinstance(event, CommunicationEvent):
+            raise TypeError("event must be a CommunicationEvent")
+        if not event.event_id:
+            raise ValueError("conversation state requires an event ID")
+        if event.event_id in self._events:
+            if self._events[event.event_id] != event:
+                raise ValueError("event ID collision with different event content")
+            return self.snapshot()
+        self._events[event.event_id] = event
+        self._applied.append(event.event_id)
+
+        if event.predicate == "CHANGE_TOPIC":
+            for index, topic in enumerate(self._topics):
+                if topic.active:
+                    self._topics[index] = TopicRecord(
+                        topic.topic_id, topic.source_event_id,
+                        topic.declared_content, False,
+                    )
+            if event.content:
+                self._topics.append(TopicRecord(
+                    f"TOPIC_{len(self._topics) + 1}", event.event_id,
+                    event.content, True,
+                ))
+        elif event.predicate == "ASK":
+            self._questions.append(QuestionRecord(
+                event.event_id, event.event_id, event.actor, event.content,
+            ))
+        elif event.predicate == "ANSWER":
+            target = event.related_event_id
+            if target is not None:
+                for index, question in enumerate(self._questions):
+                    if question.source_event_id == target and question.status is QuestionStatus.OPEN:
+                        self._questions[index] = QuestionRecord(
+                            question.question_id, question.source_event_id,
+                            question.asker, question.content, QuestionStatus.ANSWERED,
+                            event.event_id,
+                        )
+                        break
+        elif event.predicate in {"CORRECT", "DISAGREE", "AGREE", "RETRACT"}:
+            self._positions.append(PositionRecord(
+                event.event_id, event.predicate, event.actor,
+                event.content, event.related_event_id,
+            ))
+        elif event.predicate in {"PROMISE", "OFFER"}:
+            self._commitments.append(CommitmentRecord(
+                event.event_id, event.event_id, event.actor,
+                event.predicate, event.content,
+            ))
+        return self.snapshot()
+
+    def register_reference(
+        self, reference_id: str, phrase: str, candidate_event_ids: tuple[str, ...] = ()
+    ) -> ReferenceRecord:
+        if not reference_id or not phrase.strip():
+            raise ValueError("reference_id and phrase must be non-empty")
+        if any(item.reference_id == reference_id for item in self._references):
+            raise ValueError("reference_id already exists")
+        candidates = tuple(dict.fromkeys(candidate_event_ids))
+        if any(candidate not in self._events for candidate in candidates):
+            raise ValueError("reference candidates must identify known events")
+        status = ReferenceStatus.UNRESOLVED if not candidates else (
+            ReferenceStatus.RESOLVED if len(candidates) == 1 else ReferenceStatus.AMBIGUOUS
+        )
+        record = ReferenceRecord(reference_id, phrase, candidates, status)
+        self._references.append(record)
+        return record
+
+    def resolve_reference(self, reference_id: str, event_id: str) -> ReferenceRecord:
+        for index, item in enumerate(self._references):
+            if item.reference_id == reference_id:
+                if event_id not in item.candidate_event_ids:
+                    raise ValueError("resolution must select an existing candidate")
+                updated = ReferenceRecord(
+                    item.reference_id, item.phrase, item.candidate_event_ids,
+                    ReferenceStatus.RESOLVED, event_id,
+                )
+                self._references[index] = updated
+                return updated
+        raise KeyError(reference_id)
+
+    def record_commitment_outcome(
+        self, commitment_id: str, outcome: CommitmentStatus, evidence_event_id: str
+    ) -> CommitmentRecord:
+        if outcome is CommitmentStatus.PENDING:
+            raise ValueError("outcome must be FULFILLED or WITHDRAWN")
+        if evidence_event_id not in self._events:
+            raise ValueError("outcome requires a known evidence event")
+        for index, item in enumerate(self._commitments):
+            if item.commitment_id == commitment_id:
+                if item.status is not CommitmentStatus.PENDING:
+                    raise ValueError("commitment already has a terminal outcome")
+                updated = CommitmentRecord(
+                    item.commitment_id, item.source_event_id, item.actor,
+                    item.kind, item.content, outcome, evidence_event_id,
+                )
+                self._commitments[index] = updated
+                return updated
+        raise KeyError(commitment_id)
+
+    def snapshot(self) -> ConversationStateSnapshot:
+        return ConversationStateSnapshot(
+            tuple(self._topics), tuple(self._questions), tuple(self._positions),
+            tuple(self._commitments), tuple(self._references), tuple(self._applied),
+        )
