@@ -93,7 +93,7 @@ def _now() -> str:
 
 
 def _terms(value: str) -> set[str]:
-    return {term.casefold() for term in re.findall(r"[\\w'-]+", value) if len(term) > 1}
+    return {term.casefold() for term in re.findall(r"[\w'-]+", value) if len(term) > 1}
 
 
 class LongTermMemoryStore:
