@@ -20,6 +20,7 @@ from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
 from eru.runtime.communicative_reasoning import CommunicativeDecision, CommunicativeReasoner
 from eru.runtime.communication import ActorAttribution, CommunicationEvent, EvidenceOrigin
 from eru.runtime.communication_ledger import CommunicationLedger
+from eru.runtime.conversation_state import ConversationStateModel, ConversationStateSnapshot
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
 from eru.runtime.output_intelligence import (
     CompositionBackendUnavailable,
@@ -56,6 +57,7 @@ class ConversationTurn:
     communication_event: CommunicationEvent | None = None
     outgoing_generation_event: CommunicationEvent | None = None
     response_to_event_id: str | None = None
+    conversation_state: ConversationStateSnapshot | None = None
 
 
 class ConversationLoop:
@@ -105,9 +107,11 @@ class ConversationLoop:
             else 0
         )
         self._communication_events: dict[str, CommunicationEvent] = {}
+        self.conversation_state = ConversationStateModel()
         if communication_ledger is not None and communication_session_id is not None:
             for record in communication_ledger.events(communication_session_id):
                 self._communication_events[record.event.event_id] = record.event
+                self.conversation_state.apply(record.event)
 
     @property
     def communication_history(self) -> tuple[CommunicationEvent, ...]:
@@ -164,6 +168,7 @@ class ConversationLoop:
             )
         if communication_event.event_id is not None:
             self._communication_events[communication_event.event_id] = communication_event
+        self.conversation_state.apply(communication_event)
         recalled: tuple[MemorySearchResult, ...] = ()
         project_candidates: tuple[MemorySearchResult, ...] = ()
         project_context: ProjectContext | None = None
@@ -212,6 +217,7 @@ class ConversationLoop:
             ledger_records = ledger_records + self.communication_ledger.append_many(
                 self.communication_session_id, (outgoing_generation_event,)
             )
+        self.conversation_state.apply(outgoing_generation_event)
         output_plan = self.output_planner.plan(OutputRequest(
             communication_input, incoming.act.value
         ))
@@ -308,6 +314,7 @@ class ConversationLoop:
             communication_event=communication_event,
             outgoing_generation_event=outgoing_generation_event,
             response_to_event_id=response_to_event_id,
+            conversation_state=self.conversation_state.snapshot(),
         )
 
     def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
