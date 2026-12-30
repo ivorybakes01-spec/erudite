@@ -134,7 +134,8 @@ class CommunicationEvent:
         elif self.origin is EvidenceOrigin.GENERATED:
             occurrence = (
                 "OCCURRENCE: ESTABLISHED AS GENERATED. Eru generated this "
-                "response action. External delivery or receipt is not established."
+                "response representation. The intended communicative act was not "
+                "thereby performed; external delivery or receipt is not established."
             )
         elif self.origin is EvidenceOrigin.REPORTED:
             occurrence = (
