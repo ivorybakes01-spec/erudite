@@ -15,6 +15,7 @@ from eru.knowledge.stores.memory_core import (
     MemorySearchResult,
 )
 from eru.runtime.cbit_conversation import format_cbit, parse_cbit_tuple
+from eru.runtime.cbit_dialogue import CBitDialogueProtocol, CBitDialogueTurn
 from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
 from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
 from eru.runtime.communicative_reasoning import CommunicativeDecision, CommunicativeReasoner
@@ -112,6 +113,20 @@ class ConversationLoop:
             for record in communication_ledger.events(communication_session_id):
                 self._communication_events[record.event.event_id] = record.event
                 self.conversation_state.apply(record.event)
+        self.cbit_dialogue = CBitDialogueProtocol(
+            interface,
+            ledger=communication_ledger,
+            session_id=communication_session_id,
+        )
+
+    def handle_cbit(self, cbit_text: str) -> CBitDialogueTurn:
+        """Handle one strict CBit envelope; no natural-language parsing occurs."""
+        turn = self.cbit_dialogue.handle(cbit_text)
+        self._communication_event_counter = self.cbit_dialogue.event_counter
+        for event in (turn.incoming_event, turn.outgoing_event):
+            self._communication_events[event.event_id] = event
+            self.conversation_state.apply(event)
+        return turn
 
     @property
     def communication_history(self) -> tuple[CommunicationEvent, ...]:
