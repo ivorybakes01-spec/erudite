@@ -23,7 +23,9 @@ class WorkbenchStateService:
 
     def state(self) -> dict[str, Any]:
         with self._lock:
-            core = self._interface_provider().workspace.reasoner.core
+            interface = self._interface_provider()
+            workspace_path = self._workspace_path_provider()
+            core = interface.workspace.reasoner.core
             propositions = []
             for item in core.propositions():
                 def label(referent: str) -> str:
@@ -64,7 +66,7 @@ class WorkbenchStateService:
                 })
             return {
                 "propositions": propositions,
-                "rules": [rule.name for rule in self.workbench.interface.rules()],
+                "rules": [rule.name for rule in interface.rules()],
                 "hypotheses": [
                     {
                         "id": item.id,
@@ -73,22 +75,17 @@ class WorkbenchStateService:
                         "interpretation": item.interpretation,
                         "status": item.status.value,
                     }
-                    for item in self.workbench.interface.workspace.hypotheses.all()
+                    for item in interface.workspace.hypotheses.all()
                 ],
                 "persistence": {
-                    "enabled": self._workspace_path_provider() is not None,
+                    "enabled": workspace_path is not None,
                     "saved": (
-                        self.workbench.workspace_path is not None
-                        and self.workbench.workspace_path.is_file()
+                        workspace_path is not None and workspace_path.is_file()
                     ),
-                    "path": (
-                        str(self.workbench.workspace_path)
-                        if self.workbench.workspace_path is not None
-                        else None
-                    ),
+                    "path": str(workspace_path) if workspace_path is not None else None,
                 },
             }
 
     def snapshot(self) -> dict[str, object]:
-        with self.workbench.lock:
-            return self.workbench.interface.snapshot()
+        with self._lock:
+            return self._interface_provider().snapshot()

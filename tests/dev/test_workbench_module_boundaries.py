@@ -143,9 +143,14 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
         self.assertIsInstance(
             workbench.state_service, workbench_state.WorkbenchStateService
         )
+        self.assertFalse(hasattr(workbench.state_service, "workbench"))
         self.assertIs(workbench.state_service._interface_provider(), workbench.interface)
         self.assertIs(workbench.state_service._lock, workbench.lock)
         self.assertEqual(workbench.state_service._workspace_path_provider(), workbench.workspace_path)
+        actual_state = workbench.state()
+        self.assertEqual(actual_state["propositions"], [])
+        self.assertFalse(actual_state["persistence"]["enabled"])
+        self.assertIsInstance(workbench.snapshot(), dict)
         with patch.object(
             workbench.state_service, "state", return_value={"state": "delegated"}
         ) as state:
