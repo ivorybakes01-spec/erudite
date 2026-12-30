@@ -109,6 +109,30 @@ class LongTermMemoryTests(unittest.TestCase):
         self.assertEqual(second.related_ids, (first.id,))
 
 
+    def test_contradictory_accounts_are_preserved_as_separate_memories(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with LongTermMemoryStore(Path(directory) / "m.sqlite") as store:
+                first = store.add(MemoryDraft(
+                    MemoryKind.RELATIONSHIP, "Alex said the meeting was cancelled.",
+                    MemoryOrigin.TOLD, "Alex", EpistemicStatus.REPORTED))
+                second = store.add(MemoryDraft(
+                    MemoryKind.RELATIONSHIP, "Morgan said the meeting was still planned.",
+                    MemoryOrigin.TOLD, "Morgan", EpistemicStatus.REPORTED))
+                self.assertEqual(store.count(), 2)
+        self.assertNotEqual(first.id, second.id)
+        self.assertEqual(first.epistemic_status, EpistemicStatus.REPORTED)
+        self.assertEqual(second.epistemic_status, EpistemicStatus.REPORTED)
+
+    def test_all_planned_memory_categories_are_valid_record_types(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with LongTermMemoryStore(Path(directory) / "m.sqlite") as store:
+                records = [
+                    store.add(draft(f"Record for {kind.value}.", kind=kind))
+                    for kind in MemoryKind
+                ]
+        self.assertEqual({item.kind for item in records}, set(MemoryKind))
+
+
 class WorkingMemoryTests(unittest.TestCase):
     def test_capacity_evicts_least_recently_used_entry(self):
         memory = WorkingMemory(capacity=2)
