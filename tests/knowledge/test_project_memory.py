@@ -65,6 +65,14 @@ class ProjectMemoryTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             self.projects.context(project.id)
 
+    def test_archived_entry_is_preserved_but_hidden_from_active_context(self):
+        project = self.projects.create_project("Project", source="user")
+        entry = self.projects.add_update(project.id, "Old update.", source="user")
+        self.store.archive(entry.id)
+        context = self.projects.context(project.id)
+        self.assertEqual(context.updates, ())
+        self.assertTrue(self.store.get(entry.id).archived)
+
     def test_entry_kinds_have_distinct_explicit_tags(self):
         project = self.projects.create_project("Project", source="user")
         records = (
