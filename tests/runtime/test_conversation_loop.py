@@ -66,6 +66,39 @@ class ConversationLoopTests(unittest.TestCase):
         self.assertIn("does not establish the truth", turn.reasoning)
         self.assertEqual(self.interface.workspace.reasoner.core.cbits(), ())
 
+    def test_history_records_incoming_and_generated_outgoing_actions(self) -> None:
+        turn = self.loop.handle("GREETING: HELLO")
+
+        self.assertEqual(turn.communication_event.origin.value, "OBSERVED")
+        self.assertEqual(turn.outgoing_communication_event.origin.value, "GENERATED")
+        self.assertTrue(turn.outgoing_communication_event.occurrence_established)
+        self.assertEqual(turn.outgoing_communication_event.to_cbit(), "(ERU GREET USER)")
+        self.assertIn("delivery or receipt is not established", turn.outgoing_communication_event.explain())
+        self.assertEqual(
+            tuple(event.event_id for event in self.loop.communication_history),
+            ("COMMUNICATION_1", "ERU_COMMUNICATION_1"),
+        )
+        self.assertEqual(
+            tuple(event.predicate for event in self.loop.communication_history),
+            ("GREET", "GREET"),
+        )
+
+    def test_generated_answer_links_to_observed_question_without_claiming_delivery(self) -> None:
+        self.interface.assert_cbit(
+            parse_cbit_tuple("(DOG CAN BARK)"),
+            source="test:user-report",
+            confidence=1.0,
+        )
+        turn = self.loop.handle("QUESTION: ASK (DOG CAN BARK)")
+
+        self.assertEqual(turn.response_to_event_id, turn.communication_event.event_id)
+        self.assertEqual(turn.outgoing_communication_event.predicate, "ANSWER")
+        self.assertEqual(turn.outgoing_communication_event.fourth_role, "ANSWERS")
+        self.assertEqual(turn.outgoing_communication_event.fourth_value, turn.communication_event.event_id)
+        self.assertEqual(turn.outgoing_communication_event.origin.value, "GENERATED")
+        self.assertIn("delivery or receipt is not established", turn.outgoing_communication_event.explain())
+        self.assertEqual(len(self.loop.communication_history), 2)
+
     def test_communication_event_ids_and_reply_links_are_explicit(self) -> None:
         question = self.loop.handle("QUESTION: ASK (DOG CAN BARK)")
         self.assertEqual(question.communication_event.event_id, "COMMUNICATION_1")
