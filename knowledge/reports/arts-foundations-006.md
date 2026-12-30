@@ -26,8 +26,9 @@ This batch expands architectural classifications by function (health, education,
 ## Counts
 
 - Sources: **10**
-- Candidate CBits: **56**
-- Provenance links: **56**
+- Candidate CBits: **64**
+- Eight additional photograph subtypes added after cross-batch duplicate consolidation.
+- Provenance links: **64**
 - Unresolved items: **2**
 - Conflict sets: **0**
 - Promotion performed: **NO**
