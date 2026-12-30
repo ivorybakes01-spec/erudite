@@ -154,6 +154,53 @@ class CommunicationLedger:
             raise
         return tuple(records)
 
+    def record_transport_status(
+        self, session_id: str, generated_event_id: str, status: str,
+        *, transport: str,
+    ) -> CommunicationLedgerRecord:
+        """Append a validated handoff/delivery/receipt/failure observation."""
+        if status not in {
+            "TRANSPORT_HANDOFF", "DELIVERY_CONFIRMED",
+            "RECEIPT_CONFIRMED", "DELIVERY_FAILED",
+        }:
+            raise ValueError("unsupported transport status")
+        if not isinstance(transport, str) or not transport.strip():
+            raise ValueError("transport must be a non-empty identifier")
+        history = self.events(session_id)
+        generated = next(
+            (record.event for record in history
+             if record.event.event_id == generated_event_id),
+            None,
+        )
+        if generated is None or generated.predicate != "GENERATE_RESPONSE":
+            raise ValueError("transport status must reference a generated response")
+        prior = [
+            record.event.predicate for record in history
+            if record.event.related_event_id == generated_event_id
+            and record.event.predicate in {
+                "TRANSPORT_HANDOFF", "DELIVERY_CONFIRMED",
+                "RECEIPT_CONFIRMED", "DELIVERY_FAILED",
+            }
+        ]
+        if status in prior:
+            raise ValueError(f"{status} already recorded for this response")
+        allowed = {
+            (): {"TRANSPORT_HANDOFF"},
+            ("TRANSPORT_HANDOFF",): {"DELIVERY_CONFIRMED", "DELIVERY_FAILED"},
+            ("TRANSPORT_HANDOFF", "DELIVERY_CONFIRMED"): {"RECEIPT_CONFIRMED"},
+        }
+        state = tuple(prior)
+        if status not in allowed.get(state, set()):
+            raise ValueError(
+                f"invalid transport transition from {state or ('GENERATED',)} to {status}"
+            )
+        event = CommunicationEvent.transport_event(
+            status, related_event_id=generated_event_id,
+            recipient=transport.strip().upper(),
+            event_id=f"TRANSPORT_{max((r.sequence for r in history), default=0) + 1}",
+        )
+        return self.append_many(session_id, (event,))[0]
+
     def events(self, session_id: str) -> tuple[CommunicationLedgerRecord, ...]:
         if not isinstance(session_id, str) or not session_id.strip():
             raise ValueError("session_id must be non-empty")
