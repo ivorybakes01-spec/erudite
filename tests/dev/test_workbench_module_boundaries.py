@@ -2,6 +2,7 @@ import unittest
 
 from eru.dev import ui
 from eru.dev import workbench_page
+from eru.dev import workbench_http
 from eru.dev import workbench_serialization
 
 
@@ -32,6 +33,24 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
         self.assertEqual(workbench_serialization._json_value({"a": (1, 2)}), {"a": [1, 2]})
         self.assertEqual(workbench_serialization._decode_tool_value("7", str), "7")
         self.assertEqual(workbench_serialization._json_template(int), 0)
+
+    def test_ui_reexports_http_transport_from_single_owner(self):
+        self.assertIs(ui.make_handler, workbench_http.make_handler)
+        self.assertIs(ui.serve, workbench_http.serve)
+        self.assertIs(ui.main, workbench_http.main)
+        self.assertIs(
+            ui._is_read_only_reasoning_command,
+            workbench_http._is_read_only_reasoning_command,
+        )
+        self.assertIs(
+            ui._READ_ONLY_POST_ENDPOINTS,
+            workbench_http._READ_ONLY_POST_ENDPOINTS,
+        )
+        self.assertTrue(
+            workbench_http._is_read_only_reasoning_command(
+                "/api/cbit/talk", {"cbit": "TRACE (DOG IS_A ANIMAL)"}
+            )
+        )
 
 
 if __name__ == "__main__":
