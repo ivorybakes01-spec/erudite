@@ -202,6 +202,10 @@ class ConversationStateModel:
             if item.commitment_id == commitment_id:
                 if item.status is not CommitmentStatus.PENDING:
                     raise ValueError("commitment already has a terminal outcome")
+                if evidence_event_id == item.source_event_id:
+                    raise ValueError("commitment outcome needs separate later evidence")
+                if self._applied.index(evidence_event_id) <= self._applied.index(item.source_event_id):
+                    raise ValueError("commitment outcome evidence must follow the commitment")
                 updated = CommitmentRecord(
                     item.commitment_id, item.source_event_id, item.actor,
                     item.kind, item.content, outcome, evidence_event_id,
