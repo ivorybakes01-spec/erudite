@@ -36,7 +36,7 @@ class ConversationStateModelTests(unittest.TestCase):
         self.assertEqual(len(self.state.snapshot().unanswered_questions), 1)
 
     def test_answer_cannot_close_unrelated_question(self) -> None:
-        self.state.apply(event("ASK_1", "ASK", content="question one"))
+        self.state.apply(event("ASK_1", "ASK", content="(QUESTION_1 ABOUT DOG)"))
         self.state.apply(event("ASK_2", "ASK", content="(QUESTION_2 ABOUT CAT)"))
         self.state.apply(event("ANSWER_1", "ANSWER", actor="ERU", related="ASK_2"))
         self.assertEqual(
@@ -76,7 +76,7 @@ class ConversationStateModelTests(unittest.TestCase):
         self.assertEqual(result.outcome_event_id, "EVIDENCE_1")
 
     def test_commitment_cannot_use_its_own_event_as_fulfilment_evidence(self) -> None:
-        self.state.apply(event("PROMISE_1", "PROMISE", content="deliver report"))
+        self.state.apply(event("PROMISE_1", "PROMISE", content="(TASK_1 DELIVER REPORT_1)"))
         with self.assertRaisesRegex(ValueError, "separate later evidence"):
             self.state.record_commitment_outcome(
                 "PROMISE_1", CommitmentStatus.FULFILLED, "PROMISE_1"
@@ -102,7 +102,7 @@ class ConversationStateModelTests(unittest.TestCase):
         self.assertEqual(resolved.status, ReferenceStatus.RESOLVED)
 
     def test_multiple_reference_candidates_remain_ambiguous(self) -> None:
-        self.state.apply(event("E1", "ASK", content="first"))
+        self.state.apply(event("E1", "ASK", content="(ITEM_1 IS FIRST)"))
         self.state.apply(event("E2", "ASK", content="(ITEM_2 IS SECOND)"))
         record = self.state.register_reference("R1", "(USER REFER_TO ERU)", ("E1", "E2"))
         self.assertEqual(record.status, ReferenceStatus.AMBIGUOUS)
@@ -114,7 +114,7 @@ class ConversationStateModelTests(unittest.TestCase):
             self.state.register_reference("R1", "(USER REFER_TO ERU)", ("MISSING",))
 
     def test_reapplying_same_event_is_idempotent_but_collision_is_rejected(self) -> None:
-        first = event("E1", "ASK", content="question")
+        first = event("E1", "ASK", content="(QUESTION_1 ABOUT DOG)")
         self.state.apply(first)
         self.state.apply(first)
         self.assertEqual(len(self.state.snapshot().questions), 1)
