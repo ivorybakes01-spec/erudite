@@ -20,14 +20,11 @@ from eru.knowledge.core.inference_rules import (
 )
 from eru.knowledge.core.deliberation import deliberate_on_query
 from eru.knowledge.core.semantic_core import (
-    Argument,
     EvidenceOrigin,
     EvidenceStance,
     FrequencyQualifier,
     Polarity,
     PrevalenceQualifier,
-    ReferentId,
-    PropositionId,
     Quantification,
     Scope,
 )
@@ -35,13 +32,8 @@ from eru.knowledge.core.structured_data import (
     describe_structured_data,
     parse_structured_data,
 )
-from eru.knowledge.conceptnet_base import (
-    ConceptNetEnglish,
-    DEFAULT_DATABASE as DEFAULT_CONCEPTNET_DATABASE,
-    concept_label,
-)
+from eru.knowledge.conceptnet_base import DEFAULT_DATABASE as DEFAULT_CONCEPTNET_DATABASE
 from eru.knowledge.native_cbit_dataset import DEFAULT_OUTPUT
-from eru.knowledge.native_cbit_index import NativeCBitIndex, normalize_lexical_form
 from eru.knowledge.core.triple_rules import InferenceRun, Variable
 from eru.runtime.cbit_conversation import (
     find_explicit_causal_links,
