@@ -42,7 +42,6 @@
     "arts-002-c010",
     "arts-002-c011",
     "arts-002-c012",
-    "arts-002-c013",
     "arts-002-c014",
     "arts-002-c015",
     "arts-002-c016",
@@ -87,8 +86,9 @@
   "validation": {
     "commands": [],
     "results": [
-      "All candidate CBits are documented three-component tuples using the existing IS_A predicate.",
-      "Every candidate has one proposition-level provenance link to a registered source.",
+      "46 unique CBit candidate propositions are encoded as documented three-component tuples using the existing IS_A predicate.",
+      "47 proposition-level provenance links support the 46 candidates; PERFORMANCE_ART has two distinct source links, preserving the Getty hierarchy context.",
+      "Every candidate has at least one provenance link and every provenance link points to a registered source.",
       "Getty AAT edges are explicitly scoped to their source vocabulary hierarchy; UNESCO performing-arts and Poetry Foundation genre edges retain their source scope.",
       "No approved-store writes or promotions performed.",
       "No automated repository tests or runtime parser validation were run from this session; records require local validation before ingestion."
