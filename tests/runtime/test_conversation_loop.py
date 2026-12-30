@@ -61,6 +61,8 @@ class ConversationLoopTests(unittest.TestCase):
         assert turn.communication_event is not None
         self.assertEqual(turn.communication_event.to_cbit(), "(USER GREET ERU)")
         self.assertEqual(turn.communication_event.origin.value, "OBSERVED")
+        self.assertTrue(turn.communication_event.occurrence_established)
+        self.assertIn("OCCURRENCE: ESTABLISHED", turn.reasoning)
         self.assertIn("does not establish the truth", turn.reasoning)
         self.assertEqual(self.interface.workspace.reasoner.core.cbits(), ())
 
