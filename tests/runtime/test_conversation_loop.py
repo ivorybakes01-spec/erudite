@@ -24,7 +24,7 @@ class ConversationLoopTests(unittest.TestCase):
         self.assertEqual(turn.response_cbit, "(DOG CAN_BARK NOTAPPLICABLEPARTCBIT)")
         self.assertEqual(
             turn.response_envelope,
-            "(ERU ANSWER USER FOURTH=ANSWERS:COMMUNICATION_1)",
+            "(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:COMMUNICATION_1)",
         )
         self.assertEqual(
             tuple(event.event_id for event in self.loop.communication_history),
