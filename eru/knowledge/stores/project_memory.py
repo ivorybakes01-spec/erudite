@@ -96,6 +96,16 @@ class ProjectMemory:
         )
         return entry
 
+    def suggest_projects(self, query: str, *, limit: int = 5):
+        """Return lexical candidates only; callers must explicitly select one."""
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        candidates = self.store.search(query, kind=MemoryKind.PROJECT, limit=limit * 4)
+        return tuple(
+            item for item in candidates
+            if "PROJECT_ROOT" in item.record.tags and not item.record.archived
+        )[:limit]
+
     def context(self, project_id: str) -> ProjectContext:
         project = self.store.get(project_id, include_archived=False)
         if project.kind is not MemoryKind.PROJECT or "PROJECT_ROOT" not in project.tags:
