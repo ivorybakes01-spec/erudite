@@ -149,16 +149,17 @@ immutable snapshot on each `ConversationTurn`.
 - Promises and offers create pending commitment records. Fulfilment or
   withdrawal requires an explicit outcome operation referencing a known
   communication evidence event; making a promise is not fulfilment.
-- References such as “it” or “that” are registered with candidate event IDs.
-  A single candidate is still provisional; multiple candidates are marked
-  ambiguous. Only an explicit resolution operation selects a referent.
+- Reference identities are themselves explicit CBit triples and are registered
+  with candidate event IDs. A single candidate is still provisional; multiple
+  candidates are marked ambiguous. Only an explicit resolution operation
+  selects a referent. No English pronoun parser participates in this model.
 
 Event application is idempotent for the same event ID and same event content;
 reusing an ID for different content is rejected. State is reconstructed by
 replaying durable communication-ledger events when a loop is opened with a
 ledger. The state model itself is a projection, not an independent durable
-store. It does not infer natural-language topics or pronoun candidates, and
-does not claim that a referenced proposition is true. Transport events do not
+store. It does not infer topics or referents from natural-language phrases, and does
+not claim that a referenced proposition is true. Transport events do not
 automatically prove a person read or understood a response.
 
 ## Structured content references
