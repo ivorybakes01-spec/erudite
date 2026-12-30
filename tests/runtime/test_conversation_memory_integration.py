@@ -48,12 +48,12 @@ class ConversationMemoryIntegrationTests(unittest.TestCase):
 
     def test_relevant_prior_message_is_recalled_with_provenance(self) -> None:
         first = self.loop.handle("REQUEST: remember the observatory project")
-        second = self.loop.handle("QUESTION: ASK (STAR CAN SHINE)")
+        second = self.loop.handle("QUESTION: ASK (OBSERVATORY PROJECT)")
 
         self.assertEqual(first.recalled_memories, ())
         self.assertTrue(second.recalled_memories)
         recalled = second.recalled_memories[0].record
-        self.assertEqual(recalled.content, "ASK (STAR CAN SHINE)")
+        self.assertEqual(recalled.content, "remember the observatory project")
         self.assertEqual(recalled.origin, MemoryOrigin.TOLD)
         self.assertEqual(recalled.epistemic_status, EpistemicStatus.REPORTED)
         self.assertIn("RECALLED MEMORY", second.reasoning)
