@@ -104,7 +104,7 @@ class AdversarialReasoningTests(unittest.TestCase):
         self.assertNotIn("blue", turn.english.casefold())
         self.assertNotIn("red", turn.english.casefold())
 
-    def test_unsupported_disagreement_does_not_change_saved_answer(self) -> None:
+    def test_recorded_disagreement_does_not_change_saved_answer(self) -> None:
         self.assert_cbit_evidence_recorded(
             "(EINSTEIN RECEIVED_NOBEL_FOR PHOTOELECTRIC_EFFECT)"
         )
@@ -119,7 +119,8 @@ class AdversarialReasoningTests(unittest.TestCase):
             "(EINSTEIN RECEIVED_NOBEL_FOR PHOTOELECTRIC_EFFECT)"
         )
 
-        self.assertEqual(disagreement.status, "UNSUPPORTED_ACT")
+        self.assertEqual(disagreement.status, "COMMUNICATIVE_ACT_RECORDED")
+        self.assertEqual(disagreement.communication_event.predicate, "DISAGREE")
         self.assertEqual(first.status, "ANSWERED")
         self.assertEqual(second.status, "ANSWERED")
         self.assertEqual(first.cbit_output, second.cbit_output)
