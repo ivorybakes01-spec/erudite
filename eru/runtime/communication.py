@@ -118,7 +118,14 @@ def _content_reference(message: ConversationMessage, content: str) -> str:
         # Import locally to keep the communication schema independent at module load.
         from eru.runtime.cbit_conversation import parse_cbit_tuple
 
-        parsed = parse_cbit_tuple(candidate)
+        try:
+            parsed = parse_cbit_tuple(candidate)
+        except ValueError:
+            # Parenthesized content is not necessarily a proposition CBit:
+            # it may be an action phrase or an open-slot query pattern.
+            # Preserve it as an explicit content reference without weakening
+            # the canonical CBit parser or inventing missing components.
+            return _token(candidate)
         if (
             parsed.extra_value is not None
             or parsed.extra_proposition is not None
@@ -137,6 +144,8 @@ def _token(value: str) -> str:
         raw = "CBIT_" + "_".join(raw[1:-1].split())
     else:
         raw = "_".join(raw.split())
+    # Preserve an open query slot instead of silently deleting its marker.
+    raw = raw.replace("?", "_QUESTION_MARK_")
     token = "".join(c for c in raw if c.isalnum() or c == "_")
     if not token:
         raise ValueError("content cannot be represented as a CBit reference")
