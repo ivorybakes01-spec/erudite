@@ -27,7 +27,7 @@ The Getty AAT is treated as a controlled vocabulary with its own hierarchy, not 
 ## Candidate inventory
 
 - Registered sources: **9**
-- Candidate CBits: **47**
+- Candidate CBits: **46**
 - Proposition-level provenance links: **47**
 - Unresolved items: **3**
 - Conflict sets: **0**
@@ -52,7 +52,7 @@ The Getty AAT is treated as a controlled vocabulary with its own hierarchy, not 
 
 - Candidate syntax was authored to the documented three-component CBit form.
 - `IS_A` is an established predicate in the repository's CBit rulebook.
-- Each candidate has exactly one provenance link and every provenance link points to a registered source.
+- Each candidate has at least one provenance link and every provenance link points to a registered source.
 - All candidates use the permitted `CANDIDATE` lifecycle state.
 - Three scope items remain unresolved.
 - **Automated tests were not run.** The GitHub connector used here can commit repository files but cannot execute the local Python test suite or the runtime parser. Do not treat this as a verified ingestion pass.
