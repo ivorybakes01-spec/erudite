@@ -209,6 +209,47 @@ class ConversationLedgerIntegrationTests(unittest.TestCase):
             self.assertTrue(reopened.verify())
             reopened.close()
 
+    def test_conversation_loop_exposes_transport_lifecycle(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = CommunicationLedger(Path(directory) / "communication.sqlite3")
+            loop = ConversationLoop(
+                DeveloperInterface(), communication_ledger=ledger,
+                communication_session_id="session-a",
+            )
+            turn = loop.handle("GREETING: HELLO")
+            generated_id = turn.outgoing_generation_event.event_id
+            handoff = loop.record_transport_status(
+                generated_id, "TRANSPORT_HANDOFF", transport="LOCAL_UI"
+            )
+            delivered = loop.record_transport_status(
+                generated_id, "DELIVERY_CONFIRMED", transport="LOCAL_UI"
+            )
+            self.assertEqual(handoff.predicate, "TRANSPORT_HANDOFF")
+            self.assertEqual(delivered.predicate, "DELIVERY_CONFIRMED")
+            self.assertEqual(len(loop.communication_history), 4)
+            self.assertTrue(ledger.verify())
+            ledger.close()
+
+    def test_conversation_loop_accepts_explicit_verified_actor_attribution(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = CommunicationLedger(Path(directory) / "communication.sqlite3")
+            loop = ConversationLoop(
+                DeveloperInterface(), communication_ledger=ledger,
+                communication_session_id="session-a",
+            )
+            turn = loop.handle(
+                "GREETING: HELLO", actor_attribution=ActorAttribution.VERIFIED,
+                attribution_evidence_ref="AUTHENTICATION_42",
+            )
+            self.assertEqual(
+                turn.communication_event.actor_attribution, ActorAttribution.VERIFIED
+            )
+            self.assertEqual(
+                turn.communication_event.attribution_evidence_ref, "AUTHENTICATION_42"
+            )
+            self.assertTrue(ledger.verify())
+            ledger.close()
+
     def test_durable_ledger_requires_explicit_session_id(self):
         with tempfile.TemporaryDirectory() as directory:
             ledger = CommunicationLedger(Path(directory) / "communication.sqlite3")
