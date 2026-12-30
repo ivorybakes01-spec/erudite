@@ -111,6 +111,7 @@ class CommunicationLedger:
     ) -> tuple[CommunicationLedgerRecord, ...]:
         if not isinstance(session_id, str) or not session_id.strip():
             raise ValueError("session_id must be non-empty")
+        session_id = session_id.strip()
         batch = tuple(events)
         if not batch:
             return ()
