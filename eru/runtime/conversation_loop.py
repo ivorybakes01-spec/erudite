@@ -18,7 +18,7 @@ from eru.runtime.cbit_conversation import format_cbit, parse_cbit_tuple
 from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
 from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
 from eru.runtime.communicative_reasoning import CommunicativeDecision, CommunicativeReasoner
-from eru.runtime.communication import CommunicationEvent, EvidenceOrigin
+from eru.runtime.communication import ActorAttribution, CommunicationEvent, EvidenceOrigin
 from eru.runtime.communication_ledger import CommunicationLedger
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
 from eru.runtime.output_intelligence import (
@@ -114,12 +114,27 @@ class ConversationLoop:
         """Return this loop's ordered communication-event history."""
         return tuple(self._communication_events.values())
 
+    def record_transport_status(
+        self, generated_event_id: str, status: str, *, transport: str
+    ) -> CommunicationEvent:
+        """Record a transport observation for a previously generated response."""
+        if self.communication_ledger is None or self.communication_session_id is None:
+            raise RuntimeError("transport tracking requires a durable communication ledger")
+        record = self.communication_ledger.record_transport_status(
+            self.communication_session_id, generated_event_id, status,
+            transport=transport,
+        )
+        self._communication_events[record.event.event_id] = record.event
+        return record.event
+
     def handle(
         self,
         message: ConversationMessage | str,
         *,
         project_id: str | None = None,
         reply_to_event_id: str | None = None,
+        actor_attribution: ActorAttribution = ActorAttribution.DECLARED,
+        attribution_evidence_ref: str | None = None,
     ) -> ConversationTurn:
         """Handle a message; project context is attached only by explicit ID."""
         incoming = parse_message(message) if isinstance(message, str) else message
@@ -167,6 +182,8 @@ class ConversationLoop:
             origin=EvidenceOrigin.OBSERVED,
             event_id=communication_event_id,
             related_event_id=reply_to_event_id,
+            actor_attribution=actor_attribution,
+            attribution_evidence_ref=attribution_evidence_ref,
         )
         if communication_event.event_id is not None:
             self._communication_events[communication_event.event_id] = communication_event
