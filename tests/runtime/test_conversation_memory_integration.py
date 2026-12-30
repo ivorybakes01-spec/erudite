@@ -126,6 +126,24 @@ class ConversationMemoryIntegrationTests(unittest.TestCase):
         self.assertIn("EXPLICIT PROJECT CONTEXT", turn.reasoning)
         self.assertIn("Where should it be installed?", turn.reasoning)
 
+    def test_explicit_project_corrections_are_exposed_in_context_trace(self) -> None:
+        project = self.projects.create_project("Robot project", source="user")
+        original = self.projects.add_update(
+            project.id, "The robot uses four wheels.", source="user"
+        )
+        correction = self.projects.add_correction(
+            project.id, original.id, "Correction: the prototype uses two wheels.",
+            source="user",
+        )
+
+        turn = self.loop.handle(
+            "QUESTION: describe the robot project", project_id=project.id
+        )
+
+        self.assertEqual(turn.project_context.corrections[0].id, correction.id)
+        self.assertIn("CORRECTIONS:", turn.reasoning)
+        self.assertIn("The prototype uses two wheels.", turn.reasoning)
+
     def test_project_id_requires_project_memory_configuration(self) -> None:
         plain = ConversationLoop(DeveloperInterface())
         with self.assertRaisesRegex(ValueError, "requires project_memory"):
