@@ -55,9 +55,11 @@ class CommunicationEventTests(unittest.TestCase):
         self.assertEqual(set(ACTION_SPECS), set(MessageAct))
         self.assertTrue(all(spec.predicate for spec in ACTION_SPECS.values()))
 
-    def test_required_content_is_validated(self):
-        with self.assertRaisesRegex(ValueError, "requires content"):
-            CommunicationEvent.from_message(ConversationMessage(MessageAct.QUESTION, ""))
+    def test_message_envelope_rejects_empty_required_content(self):
+        # ConversationMessage validates required content before the event
+        # factory receives it; this is the correct layer for this failure.
+        with self.assertRaisesRegex(ValueError, "must not be empty"):
+            ConversationMessage(MessageAct.QUESTION, "")
 
     def test_greeting_content_is_optional(self):
         self.assertIs(ACTION_SPECS[MessageAct.GREETING].content, ContentRequirement.OPTIONAL)
