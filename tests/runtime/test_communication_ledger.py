@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from eru.dev.interface import DeveloperInterface
-from eru.runtime.communication import CommunicationEvent, EvidenceOrigin
+from eru.runtime.communication import ActorAttribution, CommunicationEvent, EvidenceOrigin
 from eru.runtime.communication_ledger import CommunicationLedger
 from eru.runtime.conversation_loop import ConversationLoop
 from eru.runtime.message import ConversationMessage, MessageAct
@@ -83,6 +83,92 @@ class CommunicationLedgerTests(unittest.TestCase):
         )
         self.ledger._connection.commit()
         self.assertFalse(self.ledger.verify())
+
+    def test_transport_lifecycle_requires_ordered_confirmations(self):
+        generated = CommunicationEvent.generated_response(
+            ConversationMessage(MessageAct.GREETING, "Hello.", "ERU"),
+            recipient="USER", event_id="ERU_GENERATION_1",
+        )
+        self.ledger.append_many("session-a", (generated,))
+        handoff = self.ledger.record_transport_status(
+            "session-a", "ERU_GENERATION_1", "TRANSPORT_HANDOFF",
+            transport="LOCAL_UI",
+        )
+        self.assertEqual(handoff.event.predicate, "TRANSPORT_HANDOFF")
+        delivered = self.ledger.record_transport_status(
+            "session-a", "ERU_GENERATION_1", "DELIVERY_CONFIRMED",
+            transport="LOCAL_UI",
+        )
+        self.assertEqual(delivered.event.predicate, "DELIVERY_CONFIRMED")
+        received = self.ledger.record_transport_status(
+            "session-a", "ERU_GENERATION_1", "RECEIPT_CONFIRMED",
+            transport="LOCAL_UI",
+        )
+        self.assertEqual(received.event.predicate, "RECEIPT_CONFIRMED")
+        self.assertTrue(self.ledger.verify())
+
+    def test_transport_lifecycle_rejects_delivery_without_handoff(self):
+        generated = CommunicationEvent.generated_response(
+            ConversationMessage(MessageAct.GREETING, "Hello.", "ERU"),
+            recipient="USER", event_id="ERU_GENERATION_1",
+        )
+        self.ledger.append_many("session-a", (generated,))
+        with self.assertRaisesRegex(ValueError, "invalid transport transition"):
+            self.ledger.record_transport_status(
+                "session-a", "ERU_GENERATION_1", "DELIVERY_CONFIRMED",
+                transport="LOCAL_UI",
+            )
+
+    def test_failed_delivery_is_terminal(self):
+        generated = CommunicationEvent.generated_response(
+            ConversationMessage(MessageAct.GREETING, "Hello.", "ERU"),
+            recipient="USER", event_id="ERU_GENERATION_1",
+        )
+        self.ledger.append_many("session-a", (generated,))
+        self.ledger.record_transport_status(
+            "session-a", "ERU_GENERATION_1", "TRANSPORT_HANDOFF",
+            transport="LOCAL_UI",
+        )
+        self.ledger.record_transport_status(
+            "session-a", "ERU_GENERATION_1", "DELIVERY_FAILED",
+            transport="LOCAL_UI",
+        )
+        with self.assertRaisesRegex(ValueError, "invalid transport transition"):
+            self.ledger.record_transport_status(
+                "session-a", "ERU_GENERATION_1", "DELIVERY_CONFIRMED",
+                transport="LOCAL_UI",
+            )
+
+    def test_speaker_label_is_declared_not_verified(self):
+        from eru.runtime.message import ConversationMessage, MessageAct
+        event = CommunicationEvent.from_message(
+            ConversationMessage(MessageAct.GREETING, "Hello.", "ALICE"),
+            origin=EvidenceOrigin.OBSERVED,
+            event_id="COMMUNICATION_1",
+        )
+        self.assertEqual(event.actor, "ALICE")
+        self.assertEqual(event.actor_attribution, ActorAttribution.DECLARED)
+        self.assertTrue(event.occurrence_established)
+
+    def test_verified_actor_requires_provenance_reference(self):
+        with self.assertRaisesRegex(ValueError, "requires an evidence reference"):
+            CommunicationEvent(
+                "GREET", "ALICE", "ERU", origin=EvidenceOrigin.OBSERVED,
+                event_id="COMMUNICATION_1",
+                actor_attribution=ActorAttribution.VERIFIED,
+            )
+        verified = CommunicationEvent(
+            "GREET", "ALICE", "ERU", origin=EvidenceOrigin.OBSERVED,
+            event_id="COMMUNICATION_1",
+            actor_attribution=ActorAttribution.VERIFIED,
+            attribution_evidence_ref="AUTHENTICATION_42",
+        )
+        self.ledger.append_many("session-a", (verified,))
+        self.assertEqual(
+            self.ledger.events("session-a")[0].event.attribution_evidence_ref,
+            "AUTHENTICATION_42",
+        )
+        self.assertTrue(self.ledger.verify())
 
     def test_next_event_number_supports_session_resume(self):
         self.ledger.append_many("session-a", (
