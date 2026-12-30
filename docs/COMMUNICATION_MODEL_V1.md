@@ -30,6 +30,40 @@ An answer may reference the question it answers:
 
 The fourth roles are predicate-specific, not interchangeable universal slots. The fourth component is omitted when it is not applicable. No placeholder is inserted.
 
+## CBit-only dialogue protocol
+
+The user-facing CBit ingress is `ConversationLoop.handle_cbit()`, backed by
+`CBitDialogueProtocol`. It accepts one explicit communication envelope and
+does not parse, translate, or infer intent from free-form English.
+
+Examples:
+
+```text
+(USER ASSERT ERU FOURTH=CONTENT:(DOG CAN_BARK NOTAPPLICABLEPARTCBIT))
+(USER ASK ERU FOURTH=QUESTION:(DOG CAN_BARK NOTAPPLICABLEPARTCBIT))
+(USER ANSWER ERU FOURTH=ANSWERS:COMMUNICATION_1)
+(USER CHANGE_TOPIC ERU FOURTH=NEW_TOPIC:(PROJECT IS ERUDITE))
+```
+
+Content-bearing acts require their predicate-specific fourth role and a nested
+simple CBit triple. Event references use explicit communication event IDs.
+Unsupported shapes, unknown endpoints, wrong roles, and non-CBit text are
+rejected rather than guessed. This initial envelope version carries simple
+nested triples; extended proposition payloads require a future explicit
+reference/payload design and are not silently flattened.
+
+Eru's generated output has a CBit response envelope such as
+`(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:COMMUNICATION_1)`; when a
+supported proposition answers the request, the response CBit is returned
+separately. Generation is not delivery. The internal status field is runtime
+metadata, not an English user-facing message.
+
+The CBit protocol shares the communication ledger's `COMMUNICATION_n` and
+`ERU_GENERATION_n` event identity scheme, so resumed sessions continue their
+event numbering. The older typed-message `handle()` path remains available
+for compatibility and internal tests; direct CBit interaction should use
+`handle_cbit()`.
+
 ## Evidence boundary
 
 Each event has an origin: OBSERVED, GENERATED, REPORTED, or INFERRED. This origin applies to the occurrence of the communicative action itself. When Eru directly receives a user's greeting, assertion, question, or other act, the occurrence is OBSERVED and established: the action happened. It is not a tentative claim about whether the action happened. When Eru constructs an outgoing response, the established event is GENERATE_RESPONSE with an INTENDED_ACT component. This records composition, not performance of the intended communicative act; it does not establish external delivery or receipt.
