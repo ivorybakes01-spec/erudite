@@ -1,0 +1,388 @@
+"""Inspectable autobiographical memory with separate working and long-term stores.
+
+Memories preserve what Eru was told, observed, inferred, or explicitly confirmed.
+A stored memory is a record of an experience or representation, not automatic proof
+that the represented claim is true. Long-term storage is persistent; working memory
+is bounded and intentionally disposable.
+"""
+from __future__ import annotations
+from collections import OrderedDict
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from enum import Enum
+import json
+import re
+import sqlite3
+from pathlib import Path
+from typing import Iterable
+from uuid import uuid4
+
+
+class MemoryKind(str, Enum):
+    PROJECT = "PROJECT"
+    GOAL = "GOAL"
+    RELATIONSHIP = "RELATIONSHIP"
+    EXPERIENCE = "EXPERIENCE"
+    CONCEPT = "CONCEPT"
+    ATTITUDE = "ATTITUDE"
+    WAYPOINT = "WAYPOINT"
+    NOTE = "NOTE"
+
+
+class MemoryOrigin(str, Enum):
+    OBSERVED = "OBSERVED"
+    TOLD = "TOLD"
+    INFERRED = "INFERRED"
+    SELF_RECORDED = "SELF_RECORDED"
+    USER_CONFIRMED = "USER_CONFIRMED"
+
+
+class EpistemicStatus(str, Enum):
+    REPORTED = "REPORTED"
+    OBSERVED = "OBSERVED"
+    INFERRED = "INFERRED"
+    ADJUDICATED = "ADJUDICATED"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(frozen=True)
+class MemoryDraft:
+    kind: MemoryKind
+    content: str
+    origin: MemoryOrigin
+    source: str
+    epistemic_status: EpistemicStatus = EpistemicStatus.UNKNOWN
+    importance: float = 0.5
+    tags: tuple[str, ...] = ()
+    related_ids: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class MemoryRecord:
+    id: str
+    kind: MemoryKind
+    content: str
+    origin: MemoryOrigin
+    source: str
+    epistemic_status: EpistemicStatus
+    importance: float
+    tags: tuple[str, ...]
+    related_ids: tuple[str, ...]
+    created_at: str
+    updated_at: str
+    archived: bool = False
+
+
+@dataclass(frozen=True)
+class MemorySearchResult:
+    record: MemoryRecord
+    score: float
+    matched_terms: tuple[str, ...]
+
+
+@dataclass
+class _WorkingEntry:
+    draft: MemoryDraft
+    memory_id: str
+    created_at: str
+    rehearsals: int = 0
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _terms(value: str) -> set[str]:
+    return {term.casefold() for term in re.findall(r"[\\w'-]+", value) if len(term) > 1}
+
+
+class LongTermMemoryStore:
+    """SQLite-backed memory records; no record is promoted into world truth."""
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = str(path)
+        self._connection = sqlite3.connect(self.path)
+        self._connection.row_factory = sqlite3.Row
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS memory_records (
+                id TEXT PRIMARY KEY,
+                kind TEXT NOT NULL,
+                content TEXT NOT NULL,
+                origin TEXT NOT NULL,
+                source TEXT NOT NULL,
+                epistemic_status TEXT NOT NULL,
+                importance REAL NOT NULL CHECK (importance >= 0 AND importance <= 1),
+                tags_json TEXT NOT NULL,
+                related_ids_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1))
+            )
+            """
+        )
+        self._connection.execute(
+            "CREATE INDEX IF NOT EXISTS memory_kind_status ON memory_records(kind, archived)"
+        )
+        self._connection.execute(
+            "CREATE INDEX IF NOT EXISTS memory_updated ON memory_records(updated_at)"
+        )
+        self._connection.commit()
+
+    @staticmethod
+    def _validate_draft(draft: MemoryDraft) -> None:
+        if not isinstance(draft, MemoryDraft):
+            raise TypeError("draft must be a MemoryDraft")
+        if not isinstance(draft.kind, MemoryKind):
+            raise TypeError("kind must be a MemoryKind")
+        if not isinstance(draft.origin, MemoryOrigin):
+            raise TypeError("origin must be a MemoryOrigin")
+        if not isinstance(draft.epistemic_status, EpistemicStatus):
+            raise TypeError("epistemic_status must be an EpistemicStatus")
+        if not isinstance(draft.content, str) or not draft.content.strip():
+            raise ValueError("memory content must be non-empty")
+        if not isinstance(draft.source, str) or not draft.source.strip():
+            raise ValueError("memory source must be non-empty")
+        if not 0.0 <= float(draft.importance) <= 1.0:
+            raise ValueError("importance must be between 0 and 1")
+        if any(not isinstance(tag, str) or not tag.strip() for tag in draft.tags):
+            raise ValueError("memory tags must be non-empty strings")
+        if any(not isinstance(item, str) or not item.strip() for item in draft.related_ids):
+            raise ValueError("related memory IDs must be non-empty strings")
+
+    def add(self, draft: MemoryDraft, *, memory_id: str | None = None) -> MemoryRecord:
+        self._validate_draft(draft)
+        identifier = (memory_id or str(uuid4())).strip()
+        if not identifier:
+            raise ValueError("memory_id must be non-empty")
+        timestamp = _now()
+        try:
+            self._connection.execute(
+                """INSERT INTO memory_records (
+                    id, kind, content, origin, source, epistemic_status, importance,
+                    tags_json, related_ids_json, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (identifier, draft.kind.value, draft.content.strip(), draft.origin.value,
+                 draft.source.strip(), draft.epistemic_status.value, float(draft.importance),
+                 json.dumps(tuple(dict.fromkeys(draft.tags))),
+                 json.dumps(tuple(dict.fromkeys(draft.related_ids))), timestamp, timestamp),
+            )
+            self._connection.commit()
+        except sqlite3.IntegrityError as error:
+            raise ValueError(f"memory ID already exists: {identifier}") from error
+        return self.get(identifier)
+
+    def revise(
+        self, memory_id: str, *, content: str, importance: float | None = None,
+        tags: Iterable[str] | None = None, related_ids: Iterable[str] | None = None,
+        epistemic_status: EpistemicStatus | None = None,
+    ) -> MemoryRecord:
+        current = self.get(memory_id)
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("memory content must be non-empty")
+        new_importance = current.importance if importance is None else float(importance)
+        if not 0.0 <= new_importance <= 1.0:
+            raise ValueError("importance must be between 0 and 1")
+        new_tags = current.tags if tags is None else tuple(tags)
+        new_related = current.related_ids if related_ids is None else tuple(related_ids)
+        if any(not isinstance(item, str) or not item.strip() for item in (*new_tags, *new_related)):
+            raise ValueError("tags and related IDs must be non-empty strings")
+        status = current.epistemic_status if epistemic_status is None else epistemic_status
+        if not isinstance(status, EpistemicStatus):
+            raise TypeError("epistemic_status must be an EpistemicStatus")
+        self._connection.execute(
+            """UPDATE memory_records SET content=?, importance=?, tags_json=?,
+               related_ids_json=?, epistemic_status=?, updated_at=? WHERE id=?""",
+            (content.strip(), new_importance, json.dumps(tuple(dict.fromkeys(new_tags))),
+             json.dumps(tuple(dict.fromkeys(new_related))), status.value, _now(), memory_id),
+        )
+        self._connection.commit()
+        return self.get(memory_id)
+
+    def get(self, memory_id: str, *, include_archived: bool = True) -> MemoryRecord:
+        row = self._connection.execute(
+            "SELECT * FROM memory_records WHERE id=?", (memory_id,)
+        ).fetchone()
+        if row is None or (row["archived"] and not include_archived):
+            raise KeyError(f"unknown memory ID: {memory_id}")
+        return self._from_row(row)
+
+    def list(
+        self, *, kind: MemoryKind | None = None, include_archived: bool = False,
+        limit: int = 100,
+    ) -> tuple[MemoryRecord, ...]:
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        clauses: list[str] = []
+        values: list[object] = []
+        if kind is not None:
+            if not isinstance(kind, MemoryKind):
+                raise TypeError("kind must be a MemoryKind")
+            clauses.append("kind=?")
+            values.append(kind.value)
+        if not include_archived:
+            clauses.append("archived=0")
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        rows = self._connection.execute(
+            f"SELECT * FROM memory_records{where} ORDER BY updated_at DESC, id LIMIT ?",
+            (*values, limit),
+        ).fetchall()
+        return tuple(self._from_row(row) for row in rows)
+
+    def search(
+        self, query: str, *, kind: MemoryKind | None = None,
+        include_archived: bool = False, limit: int = 20,
+    ) -> tuple[MemorySearchResult, ...]:
+        if not isinstance(query, str):
+            raise TypeError("query must be a string")
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        query_terms = _terms(query)
+        candidates = self.list(kind=kind, include_archived=include_archived, limit=10000)
+        results: list[MemorySearchResult] = []
+        for record in candidates:
+            searchable = _terms(record.content) | _terms(" ".join(record.tags))
+            matched = tuple(sorted(query_terms & searchable))
+            if query_terms and not matched:
+                continue
+            coverage = len(matched) / max(1, len(query_terms))
+            score = 0.75 * coverage + 0.25 * record.importance if query_terms else record.importance
+            results.append(MemorySearchResult(record, score, matched))
+        results.sort(key=lambda item: (-item.score, item.record.id))
+        return tuple(results[:limit])
+
+    def archive(self, memory_id: str) -> MemoryRecord:
+        self.get(memory_id)
+        self._connection.execute(
+            "UPDATE memory_records SET archived=1, updated_at=? WHERE id=?",
+            (_now(), memory_id),
+        )
+        self._connection.commit()
+        return self.get(memory_id)
+
+    def restore(self, memory_id: str) -> MemoryRecord:
+        self.get(memory_id)
+        self._connection.execute(
+            "UPDATE memory_records SET archived=0, updated_at=? WHERE id=?",
+            (_now(), memory_id),
+        )
+        self._connection.commit()
+        return self.get(memory_id)
+
+    def count(self, *, include_archived: bool = True) -> int:
+        where = "" if include_archived else " WHERE archived=0"
+        return int(self._connection.execute(
+            f"SELECT COUNT(*) FROM memory_records{where}"
+        ).fetchone()[0])
+
+    def close(self) -> None:
+        self._connection.close()
+
+    def __enter__(self) -> "LongTermMemoryStore":
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+    @staticmethod
+    def _from_row(row: sqlite3.Row) -> MemoryRecord:
+        return MemoryRecord(
+            id=row["id"], kind=MemoryKind(row["kind"]), content=row["content"],
+            origin=MemoryOrigin(row["origin"]), source=row["source"],
+            epistemic_status=EpistemicStatus(row["epistemic_status"]),
+            importance=float(row["importance"]), tags=tuple(json.loads(row["tags_json"])),
+            related_ids=tuple(json.loads(row["related_ids_json"])),
+            created_at=row["created_at"], updated_at=row["updated_at"],
+            archived=bool(row["archived"]),
+        )
+
+
+class WorkingMemory:
+    """Bounded, session-local LRU memory. It never writes to disk by itself."""
+
+    def __init__(self, capacity: int = 64) -> None:
+        if capacity < 1:
+            raise ValueError("working-memory capacity must be at least 1")
+        self.capacity = capacity
+        self._entries: OrderedDict[str, _WorkingEntry] = OrderedDict()
+
+    def put(self, draft: MemoryDraft, *, memory_id: str | None = None) -> str:
+        LongTermMemoryStore._validate_draft(draft)
+        identifier = (memory_id or str(uuid4())).strip()
+        if not identifier:
+            raise ValueError("memory_id must be non-empty")
+        if identifier in self._entries:
+            raise ValueError(f"working-memory ID already exists: {identifier}")
+        self._entries[identifier] = _WorkingEntry(draft, identifier, _now())
+        while len(self._entries) > self.capacity:
+            self._entries.popitem(last=False)
+        return identifier
+
+    def get(self, memory_id: str) -> MemoryDraft:
+        try:
+            entry = self._entries.pop(memory_id)
+        except KeyError as error:
+            raise KeyError(f"unknown working-memory ID: {memory_id}") from error
+        self._entries[memory_id] = entry
+        return entry.draft
+
+    def rehearse(self, memory_id: str) -> int:
+        try:
+            entry = self._entries[memory_id]
+        except KeyError as error:
+            raise KeyError(f"unknown working-memory ID: {memory_id}") from error
+        entry.rehearsals += 1
+        self._entries.move_to_end(memory_id)
+        return entry.rehearsals
+
+    def consolidate(
+        self, memory_id: str, store: LongTermMemoryStore, *,
+        minimum_rehearsals: int = 2,
+    ) -> MemoryRecord:
+        if minimum_rehearsals < 1:
+            raise ValueError("minimum_rehearsals must be at least 1")
+        try:
+            entry = self._entries[memory_id]
+        except KeyError as error:
+            raise KeyError(f"unknown working-memory ID: {memory_id}") from error
+        if entry.rehearsals < minimum_rehearsals:
+            raise ValueError("memory has not met the consolidation threshold")
+        return store.add(entry.draft, memory_id=memory_id)
+
+    def discard(self, memory_id: str) -> None:
+        try:
+            del self._entries[memory_id]
+        except KeyError as error:
+            raise KeyError(f"unknown working-memory ID: {memory_id}") from error
+
+    def clear(self) -> None:
+        self._entries.clear()
+
+    def ids(self) -> tuple[str, ...]:
+        return tuple(self._entries)
+
+    def __len__(self) -> int:
+        return len(self._entries)
+
+
+class MemoryCore:
+    """Coordinates separate working and persistent autobiographical memory."""
+
+    def __init__(self, long_term: LongTermMemoryStore, *, working_capacity: int = 64) -> None:
+        if not isinstance(long_term, LongTermMemoryStore):
+            raise TypeError("long_term must be a LongTermMemoryStore")
+        self.long_term = long_term
+        self.working = WorkingMemory(working_capacity)
+
+    def remember_now(self, draft: MemoryDraft, *, memory_id: str | None = None) -> str:
+        return self.working.put(draft, memory_id=memory_id)
+
+    def consolidate(self, memory_id: str, *, minimum_rehearsals: int = 2) -> MemoryRecord:
+        return self.working.consolidate(
+            memory_id, self.long_term, minimum_rehearsals=minimum_rehearsals
+        )
+
+    def recall(
+        self, query: str, *, kind: MemoryKind | None = None, limit: int = 20
+    ) -> tuple[MemorySearchResult, ...]:
+        return self.long_term.search(query, kind=kind, limit=limit)
