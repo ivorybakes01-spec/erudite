@@ -13,7 +13,10 @@ from eru.dev.interface import CBitInput, DeveloperInterface, PropositionRecord
 from eru.dev.scenarios import list_scenarios, run_scenario
 from eru.dev.workbench_knowledge import WorkbenchKnowledgeService
 from eru.dev.workbench_api import handle_workbench_request
-from eru.dev.workbench_dialogue import CBitDialogueService
+from eru.dev.workbench_dialogue import (
+    CBitDialogueService,
+    _split_counterfactual_replacement,
+)
 from eru.knowledge.core.reasoning_workspace import ReasoningWorkspace
 from eru.knowledge.lexical_base import DEFAULT_DATABASE, OpenEnglishWordNet
 from eru.knowledge.core.inference_rules import (
@@ -110,40 +113,6 @@ from eru.dev.workbench_serialization import (
     _json_value,
     _type_name,
 )
-
-def _split_counterfactual_replacement(text: str) -> tuple[str, str]:
-    delimiter = " INSTEAD OF "
-    depth = 0
-    quote: str | None = None
-    escaped = False
-    for index, character in enumerate(text):
-        if quote is not None:
-            if escaped:
-                escaped = False
-            elif character == "\\":
-                escaped = True
-            elif character == quote:
-                quote = None
-            continue
-        if character in {"'", '"'}:
-            quote = character
-            continue
-        if character == "(":
-            depth += 1
-            continue
-        if character == ")":
-            depth -= 1
-            continue
-        if depth == 0 and text[index:index + len(delimiter)].upper() == delimiter:
-            replacement = text[:index].strip()
-            original = text[index + len(delimiter):].strip()
-            if replacement and original:
-                return replacement, original
-            break
-    raise ValueError(
-        "use WHAT IF <replacement CBIT> INSTEAD OF <supported CBIT>"
-    )
-
 
 class DeveloperWorkbench:
     """Request-level actions for the local development workbench."""
