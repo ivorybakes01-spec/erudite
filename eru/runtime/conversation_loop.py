@@ -176,7 +176,6 @@ class ConversationLoop:
                 tags=(f"ACT:{incoming.act.value}", f"SPEAKER:{incoming.speaker}"),
             ))
 
-        turn = self._handle_message(incoming)
         communication_event = CommunicationEvent.from_message(
             incoming,
             origin=EvidenceOrigin.OBSERVED,
@@ -187,6 +186,12 @@ class ConversationLoop:
         )
         if communication_event.event_id is not None:
             self._communication_events[communication_event.event_id] = communication_event
+        ledger_records = ()
+        if self.communication_ledger is not None:
+            ledger_records = self.communication_ledger.append_many(
+                self.communication_session_id, (communication_event,)
+            )
+        turn = self._handle_message(incoming)
         response_to_event_id = (
             communication_event.event_id
             if communication_event.predicate == "ASK"
@@ -203,11 +208,9 @@ class ConversationLoop:
             self._communication_events[outgoing_generation_event.event_id] = (
                 outgoing_generation_event
             )
-        ledger_records = ()
         if self.communication_ledger is not None:
-            ledger_records = self.communication_ledger.append_many(
-                self.communication_session_id,
-                (communication_event, outgoing_generation_event),
+            ledger_records = ledger_records + self.communication_ledger.append_many(
+                self.communication_session_id, (outgoing_generation_event,)
             )
         output_plan = self.output_planner.plan(OutputRequest(
             communication_input, incoming.act.value
