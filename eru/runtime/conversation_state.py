@@ -194,7 +194,7 @@ class ConversationStateModel:
     def record_commitment_outcome(
         self, commitment_id: str, outcome: CommitmentStatus, evidence_event_id: str
     ) -> CommitmentRecord:
-        if outcome is CommitmentStatus.PENDING:
+        if not isinstance(outcome, CommitmentStatus) or outcome is CommitmentStatus.PENDING:
             raise ValueError("outcome must be FULFILLED or WITHDRAWN")
         if evidence_event_id not in self._events:
             raise ValueError("outcome requires a known evidence event")
