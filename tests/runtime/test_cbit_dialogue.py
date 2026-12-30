@@ -87,14 +87,21 @@ class CBitDialogueProtocolTests(unittest.TestCase):
             "(USER ASK ERU FOURTH=QUESTION:(DOG CAN_FLY NOTAPPLICABLEPARTCBIT))"
         )
         self.assertEqual(turn.status, "UNKNOWN")
+        self.assertEqual(turn.status_cbit, "(ERU DIALOGUE_STATUS UNKNOWN)")
         self.assertIsNone(turn.response_cbit)
 
     def test_answer_reference_is_validated_before_event_is_recorded(self) -> None:
-        with self.assertRaisesRegex(ValueError, "prior ASK"):
+        with self.assertRaisesRegex(ValueError, "prior ERU ASK"):
             self.protocol.handle(
                 "(USER ANSWER ERU FOURTH=ANSWERS:COMMUNICATION_999)"
             )
         self.assertEqual(self.protocol.state.snapshot().applied_event_ids, ())
+
+    def test_non_cbit_reference_identity_is_rejected(self) -> None:
+        from eru.runtime.conversation_state import ConversationStateModel
+        state = ConversationStateModel()
+        with self.assertRaises(ValueError):
+            state.register_reference("R1", "that")
 
     def test_eruness_cannot_be_forged_on_ingress(self) -> None:
         with self.assertRaisesRegex(ValueError, "USER-originated"):
