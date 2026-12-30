@@ -105,6 +105,30 @@ class InterActReasonerTests(unittest.TestCase):
         self.assertNotIn("DELIVERY_UNCONFIRMED", codes)
         self.assertNotIn("RECEIPT_UNCONFIRMED", codes)
 
+    def test_failed_delivery_is_preserved_as_a_terminal_finding(self):
+        generated = CommunicationEvent(
+            "GENERATE_RESPONSE", "ERU", "USER", event_id="GEN_1",
+            origin=EvidenceOrigin.GENERATED,
+        )
+        handoff = event("HANDOFF_1", "TRANSPORT_HANDOFF", actor="ERU", related="GEN_1")
+        failed = event("FAILED_1", "DELIVERY_FAILED", actor="ERU", related="GEN_1")
+        report = self.analyze(generated, handoff, failed)
+        self.assertIn("DELIVERY_FAILED", tuple(x.code for x in report.findings))
+        self.assertNotIn("RECEIPT_UNCONFIRMED", tuple(x.code for x in report.findings))
+
+    def test_invalid_transport_order_is_not_accepted(self):
+        generated = CommunicationEvent(
+            "GENERATE_RESPONSE", "ERU", "USER", event_id="GEN_1",
+            origin=EvidenceOrigin.GENERATED,
+        )
+        delivered_without_handoff = event(
+            "DELIVERY_1", "DELIVERY_CONFIRMED", actor="ERU", related="GEN_1"
+        )
+        report = self.analyze(generated, delivered_without_handoff)
+        self.assertIn(
+            "INVALID_TRANSPORT_SEQUENCE", tuple(x.code for x in report.findings)
+        )
+
     def test_pending_commitment_and_unresolved_reference_are_surfaced(self):
         self.state.apply(event("PROMISE_1", "PROMISE", content="(ERU COMPLETE TASK_1)"))
         self.state.apply(event("ASK_1", "ASK"))
