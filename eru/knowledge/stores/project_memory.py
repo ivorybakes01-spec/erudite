@@ -15,6 +15,7 @@ from eru.knowledge.stores.memory_core import (
     MemoryKind,
     MemoryOrigin,
     MemoryRecord,
+    MemorySearchResult,
 )
 
 
@@ -121,7 +122,9 @@ class ProjectMemory:
         )
         return entry
 
-    def suggest_projects(self, query: str, *, limit: int = 5):
+    def suggest_projects(
+        self, query: str, *, limit: int = 5
+    ) -> tuple[MemorySearchResult, ...]:
         """Return lexical candidates only; callers must explicitly select one."""
         if limit < 1:
             raise ValueError("limit must be positive")
