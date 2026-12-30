@@ -3,6 +3,8 @@ import unittest
 from eru.dev import ui
 from eru.dev import workbench_page
 from eru.dev import workbench_http
+from eru.dev import workbench_knowledge
+from eru.dev.interface import DeveloperInterface
 from eru.dev import workbench_serialization
 
 
@@ -51,6 +53,20 @@ class WorkbenchModuleBoundaryTests(unittest.TestCase):
                 "/api/cbit/talk", {"cbit": "TRACE (DOG IS_A ANIMAL)"}
             )
         )
+
+    def test_knowledge_service_resolves_current_interface_after_restore_or_reset(self):
+        current = [DeveloperInterface()]
+        service = workbench_knowledge.WorkbenchKnowledgeService(
+            lambda: current[0],
+            lexical_database="lexical.sqlite3",
+            native_dataset="native.json.gz",
+            conceptnet_database="conceptnet.sqlite3",
+        )
+        self.assertIs(service.interface, current[0])
+        replacement = DeveloperInterface()
+        current[0] = replacement
+        self.assertIs(service.interface, replacement)
+        self.assertIs(ui.WorkbenchKnowledgeService, workbench_knowledge.WorkbenchKnowledgeService)
 
 
 if __name__ == "__main__":
