@@ -50,7 +50,27 @@ Each action declares its own content requirement and optional/required fourth ro
 
 Conversation turns carry a structured communication event alongside their existing response, trace, and evidence results. The existing question and assertion reasoning paths remain in place. INFORM and REPORT use the existing evidence-recording path while retaining distinct communicative predicates in the event record.
 
-Each ConversationLoop assigns separate ordered IDs to incoming events (`COMMUNICATION_n`) and Eru response-generation events (`ERU_GENERATION_n`). Both are retained in the session-local history. An incoming event is OBSERVED; a response-generation event is GENERATED and uses `GENERATE_RESPONSE` with an `INTENDED_ACT` component. This does not falsely assert that Eru performed the intended act before delivery. The generation event links to an incoming ASK through separate related-event metadata. A later transport integration must record actual delivery/receipt independently. An incoming answer may supply `reply_to_event_id`; the loop verifies that the referenced event exists in that conversation and is an ASK event. Missing links are not fabricated. This history is session-local and is not yet a durable event ledger.
+Each ConversationLoop assigns separate ordered IDs to incoming events (`COMMUNICATION_n`) and Eru response-generation events (`ERU_GENERATION_n`). Both are retained in the session-local history. An incoming event is OBSERVED; a response-generation event is GENERATED and uses `GENERATE_RESPONSE` with an `INTENDED_ACT` component. This does not falsely assert that Eru performed the intended act before delivery. The generation event links to an incoming ASK through separate related-event metadata. A later transport integration must record actual delivery/receipt independently. An incoming answer may supply `reply_to_event_id`; the loop verifies that the referenced event exists in that conversation and is an ASK event. Missing links are not fabricated. Without a ledger configured, this history is session-local. An optional SQLite-backed
+`CommunicationLedger` makes it durable. Configure a `CommunicationLedger`
+instance and an explicit `communication_session_id` on `ConversationLoop`.
+Each turn appends its incoming event and response-generation event together in
+one database transaction. Reopening the same session restores its prior events
+and resumes the incoming `COMMUNICATION_n` sequence; a new session ID creates
+a separate history. Event IDs are unique within a session.
+
+The ledger stores action predicate, actor label, recipient, original content,
+predicate-specific fourth component, origin, related event ID, recording time,
+and a global sequence. It does not write message content into the semantic
+knowledge base and does not reinterpret a communication record as proof that
+its content is true. The current actor value remains the message's declared
+speaker; authentication of that identity is a separate adapter responsibility.
+
+Ledger rows form a SHA-256 hash chain over canonical record data. The
+`verify()` operation detects changes, removals, reordering, or insertion that
+break the recorded chain. This is tamper evidence, not cryptographic
+authentication or protection against an operator who can rewrite the database
+and recompute the chain. The ledger is append-only through its public API;
+direct database access can still alter storage.
 
 ## Structured content references
 
