@@ -349,6 +349,38 @@ class WorkingMemory:
             raise ValueError("memory has not met the consolidation threshold")
         return store.add(entry.draft, memory_id=memory_id)
 
+    def search(
+        self, query: str, *, kind: MemoryKind | None = None, limit: int = 20
+    ) -> tuple[MemorySearchResult, ...]:
+        if not isinstance(query, str):
+            raise TypeError("query must be a string")
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        query_terms = _terms(query)
+        results: list[MemorySearchResult] = []
+        for entry in self._entries.values():
+            item = entry.draft
+            if kind is not None and item.kind is not kind:
+                continue
+            matched = tuple(sorted(query_terms & (
+                _terms(item.content) | _terms(" ".join(item.tags))
+            )))
+            if query_terms and not matched:
+                continue
+            coverage = len(matched) / max(1, len(query_terms))
+            score = 0.75 * coverage + 0.25 * item.importance if query_terms else item.importance
+            record = MemoryRecord(
+                id=entry.memory_id, kind=item.kind, content=item.content,
+                origin=item.origin, source=item.source,
+                epistemic_status=item.epistemic_status, importance=item.importance,
+                tags=item.tags, related_ids=item.related_ids,
+                created_at=entry.created_at, updated_at=entry.created_at,
+                archived=False,
+            )
+            results.append(MemorySearchResult(record, score, matched))
+        results.sort(key=lambda item: (-item.score, item.record.id))
+        return tuple(results[:limit])
+
     def discard(self, memory_id: str) -> None:
         try:
             del self._entries[memory_id]
@@ -392,28 +424,9 @@ class MemoryCore:
         results = {item.record.id: item for item in self.long_term.search(
             query, kind=kind, limit=10000
         )}
-        query_terms = _terms(query)
-        for memory_id in self.working.ids():
-            entry = self.working._entries[memory_id]
-            item = entry.draft
-            if kind is not None and item.kind is not kind:
-                continue
-            searchable = _terms(item.content) | _terms(" ".join(item.tags))
-            matched = tuple(sorted(query_terms & searchable))
-            if query_terms and not matched:
-                continue
-            coverage = len(matched) / max(1, len(query_terms))
-            score = 0.75 * coverage + 0.25 * item.importance if query_terms else item.importance
-            record = MemoryRecord(
-                id=memory_id, kind=item.kind, content=item.content,
-                origin=item.origin, source=item.source,
-                epistemic_status=item.epistemic_status, importance=item.importance,
-                tags=item.tags, related_ids=item.related_ids,
-                created_at=entry.created_at, updated_at=entry.created_at,
-                archived=False,
-            )
+        for item in self.working.search(query, kind=kind, limit=10000):
             # A persisted copy is authoritative for retrieval; don't duplicate it.
-            if memory_id not in results:
-                results[memory_id] = MemorySearchResult(record, score, matched)
+            if item.record.id not in results:
+                results[item.record.id] = item
         ordered = sorted(results.values(), key=lambda item: (-item.score, item.record.id))
         return tuple(ordered[:limit])
