@@ -142,6 +142,8 @@ class MemoryStructureStore:
     def __init__(self, memory: LongTermMemoryStore) -> None:
         if not isinstance(memory, LongTermMemoryStore):
             raise TypeError("memory must be a LongTermMemoryStore")
+        if memory.path == ":memory:":
+            raise ValueError("MemoryStructureStore requires a file-backed LongTermMemoryStore")
         self.memory = memory
         self._connection = sqlite3.connect(memory.path)
         self._connection.row_factory = sqlite3.Row
