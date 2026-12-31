@@ -233,8 +233,16 @@ def _qeq_label(mrs: Any, handle: str) -> str | None:
 
 
 def _embedded_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
-    """Find an event selected by an event-valued handle argument."""
-    if not isinstance(value, str) or not value.startswith("h"):
+    """Resolve an embedded event from a direct event variable or qeq handle."""
+    if not isinstance(value, str):
+        return None
+    direct = [
+        ep for ep in events
+        if ep.args.get("ARG0") == value
+    ]
+    if direct:
+        return direct[0] if len(direct) == 1 else None
+    if not value.startswith("h"):
         return None
     label = _qeq_label(mrs, value)
     if label is None:
@@ -439,7 +447,10 @@ def _event_by_label(label: str, events: list[Any]) -> Any | None:
     return matches[0] if len(matches) == 1 else None
 
 def _temporal_endpoint_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
-    """Resolve an event endpoint directly or through ERG nominalization."""
+    """Resolve an event endpoint directly, through qeq, or via nominalization."""
+    direct = _embedded_event(mrs, value, events)
+    if direct is not None:
+        return direct
     if isinstance(value, str) and value.startswith("h"):
         label = _qeq_label(mrs, value)
         return _event_by_label(label, events) if label else None
