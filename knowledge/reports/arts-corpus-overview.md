@@ -9,14 +9,14 @@
 
 | Measure | Total |
 |---|---:|
-| Candidate proposition records | **963** |
+| Candidate proposition records | **987** |
 | Corpus-wide unique CBits | **Not certified; duplicate scan pending** |
-| Registered source records | **192** |
-| Proposition-level provenance links | **972** |
-| Unresolved scope/ambiguity items | **78** |
+| Registered source records | **199** |
+| Proposition-level provenance links | **996** |
+| Unresolved scope/ambiguity items | **82** |
 | Conflict sets | **0** |
 | CANDIDATE lifecycle records | **711** |
-| DRAFT lifecycle records | **107** |
+| DRAFT lifecycle records | **131** |
 | NEEDS_REVIEW lifecycle records | **145** |
 | Promotions | **0** |
 
@@ -54,6 +54,7 @@
 | `commonsense-rat-liver-anatomy-016` | Rat liver gross and microscopic anatomical structures (`HAS_PART`) | 26 | 2 | 26 | 4 |
 | `commonsense-rodent-adrenal-anatomy-017` | Rodent adrenal-gland capsule, cortex/zones, and selected cortical/medullary cell structures (`HAS_PART`) | 42 | 2 | 42 | 4 |
 | `commonsense-everyday-routines-018` | Everyday actions: handwashing, food handling, recycling, and package preparation (`DOES`) | 39 | 4 | 39 | 4 |
+| `commonsense-physical-interactions-019` | Force categories, motion effects, and everyday push/pull examples (`IS_A`, `CAUSES`, `DOES`) | 24 | 7 | 24 | 4 |
 | **Total** |  | **963** | **192** | **972** | **78** |
 
 ## Encoding decisions
@@ -133,3 +134,6 @@
 
 - Common Sense Everyday Routines 018 is the first intentional pivot from anatomy/taxonomy to practical everyday actions. It adds 39 source-backed action types from CDC, FoodSafety.gov, EPA, and USPS guidance: handwashing, kitchen cleaning and food handling, recycling preparation, and domestic package preparation. All candidates use registered `DOES` and retain recommendation/procedural modality, KIND scope, GENERIC quantification, and NOT_ADJUDICATED status. The candidates remain DRAFT pending canonical parser/runtime acceptance. Four unresolved items preserve procedural encoding gaps and local/service scope. No anatomy claims were added and no approved-store writes were made.
 - Updated recorded corpus totals after batch 018: **963 proposition records**, **192 sources**, **972 provenance links**, and **78 unresolved items**; **711 CANDIDATE**, **107 DRAFT**, **145 NEEDS_REVIEW**. Corpus-wide duplicate scan and canonical parser/runtime validation remain outstanding; unique-CBit count is not certified. Zero conflict sets and zero promotions.
+
+- Common Sense Physical Interactions 019 adds 24 source-backed candidates on force categories, friction, motion/shape effects, gravity, magnetism, and familiar push/pull examples. It uses only existing relations (`IS_A`, `CAUSES`, `DOES`). Source-specific taxonomy differences and causal boundary conditions are retained as unresolved; all records remain DRAFT pending canonical parser acceptance and source-rights review.
+- Updated recorded corpus totals after batch 019: **987 proposition records**, **199 sources**, **996 provenance links**, and **82 unresolved items**; **711 CANDIDATE**, **131 DRAFT**, **145 NEEDS_REVIEW**. Corpus-wide duplicate scan and canonical parser/runtime validation remain outstanding. Zero conflict sets and zero promotions.
