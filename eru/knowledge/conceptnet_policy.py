@@ -41,6 +41,8 @@ _POLICIES = {
 
 def _normalize_relation(value: str) -> str:
     name = value.rsplit("/", 1)[-1]
+    if "_" in name:
+        return name.upper()
     out = []
     for char in name:
         if char.isupper() and out:
