@@ -68,8 +68,12 @@ class GoalRecord:
             raise TypeError("priority must be numeric")
         if not 0.0 <= float(self.priority) <= 1.0:
             raise ValueError("priority must be between 0 and 1")
-        if self.origin is GoalOrigin.SELF_PROPOSED and self.status is not GoalStatus.PROPOSED:
-            raise ValueError("self-proposed goals must remain PROPOSED until reviewed")
+        if (
+            self.origin is GoalOrigin.SELF_PROPOSED
+            and self.status is not GoalStatus.PROPOSED
+            and self.review_event_id is None
+        ):
+            raise ValueError("changing a self-proposed goal requires a review event ID")
         for name in ("source_event_id", "review_event_id"):
             value = getattr(self, name)
             if value is not None and (not isinstance(value, str) or not value.strip()):
@@ -258,7 +262,7 @@ class AgencyPolicy:
 class ActionReview:
     status: ProposalStatus
     blockers: tuple[str, ...]
-    approved_capabilities: tuple[str, ...]
+    validated_capabilities: tuple[str, ...]
 
     @property
     def may_submit_to_adapter(self) -> bool:
@@ -322,4 +326,4 @@ class AgencyCoordinator:
             approved.append(capability_id)
 
         status = ProposalStatus.BLOCKED if blockers else ProposalStatus.APPROVED_FOR_ADAPTER
-        return ActionReview(status, tuple(blockers), tuple(approved))
+        return ActionReview(status, tuple(blockers), tuple(approved) if not blockers else ())
