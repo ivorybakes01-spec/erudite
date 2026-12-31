@@ -22,6 +22,24 @@ Reviewed adjective values are transferred as separate property frames linked to 
 
 The translator reads sentence force from the MRS `SF` feature. `prop` becomes `ACT: ASSERTION` and `ques` becomes `ACT: QUESTION`. `comm` (command/imperative) currently causes NEEDS_REVIEW because COMMAND is not in the approved CBit ACT vocabulary. The semantic frames are retained in diagnostic candidates for review, but the result is not reported as a completed translation or silently mislabeled as an assertion. Predicate-specific ARG3 transfer is reviewed for GIVE, SEND, and TELL recipients, and BORROW sources; argument position alone is never treated as a universal role mapping.
 
+A useful diagnostic example is `Send me the file now.`. ERG supplies a second-person subject, a first-person recipient, a file object, and an explicit NOW adjunct. The transfer candidate therefore preserves `HEARER`, `SPEAKER`, `FILE`, and a linked `TIME NOW` frame. Because ERG marks the sentence as `SF=comm` and COMMAND is not in the approved ACT vocabulary, this remains a review candidate rather than a completed translation. The `--debug` output retains those semantic frames instead of discarding them.
+
+```text
+ACT:
+UNSUPPORTED_COMMAND
+
+FRAMES:
+FRAME 1
+(HEARER SEND FILE FOURTH=RECIPIENT:SPEAKER MODIFIER=NOTAPPLICABLEPARTCBIT)
+FRAME 2
+(HEARER TIME NOW FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=NOTAPPLICABLEPARTCBIT)
+
+CONNECTIONS:
+FROM=FRAME 2
+ROLE=TIME
+TO=FRAME 1
+```
+
 Use --debug to inspect candidate parses, MRS, DMRS, and transfer warnings. Use --json PATH to save the structured diagnostic output. The preferred ACE parse is used only when it transfers successfully and no other successful parse among the returned candidates produces a different CBit meaning. Conflicting successful parses cause NEEDS_REVIEW instead of silent selection.
 
 ## Relationship to existing Eru language code
