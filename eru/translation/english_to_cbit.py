@@ -600,6 +600,7 @@ def _predicative_property_draft(
 
     property_claims: list[tuple[str, str, str]] = []
     participant_vars: set[str] = set()
+    property_values: dict[tuple[str, str], str] = {}
     for adjective in property_eps:
         variable = adjective.args.get("ARG1")
         if not isinstance(variable, str):
@@ -610,6 +611,14 @@ def _predicative_property_draft(
         property_name, property_value = _adjective_property(adjective) or ("", "")
         if not property_name or not property_value:
             return None, ["Predicative adjective mapping is incomplete; review required."]
+        key = (variable, property_name)
+        previous = property_values.get(key)
+        if previous is not None and previous != property_value:
+            return None, [
+                f"Conflicting {property_name} values for predicated entity {entity}: "
+                f"{previous} and {property_value}; review required."
+            ]
+        property_values[key] = property_value
         property_claims.append((variable, property_name, property_value))
         participant_vars.add(variable)
 
@@ -651,9 +660,13 @@ def _predicative_property_draft(
             continue
         seen_claims.add(claim)
         frame_id = len(frames) + 1
+        property_cbit = CBit(entity, property_name, property_value)
+        errors = property_cbit.validate()
+        if errors:
+            return None, errors
         frames.append({
             "frame": frame_id,
-            "cbit": CBit(entity, property_name, property_value),
+            "cbit": property_cbit,
             "proposition": {"polarity": "POSITIVE"},
         })
         if frame_id > 1:
