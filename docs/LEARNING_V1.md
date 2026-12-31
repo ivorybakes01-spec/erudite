@@ -105,6 +105,35 @@ missing-information question is generated. That case requires evidence review,
 not a question that hides what Eru already knows. An explicit negative
 consequent is therefore retained as a counterexample, not treated as missing.
 
+## Resolving a learning question with evidence
+
+A question can be resolved after the caller records an answer as a canonical
+unary proposition and attaches direct supporting evidence:
+
+```python
+resolution = learning.resolve_question(question, answer_proposition.id)
+print(resolution.disposition)
+print(resolution.evidence_ids)
+print(resolution.explanation)
+```
+
+The question retains the expected polarity. Resolution checks the exact subject,
+predicate, scope, quantification, and context. The answer must have explicit
+positive or negative polarity, active direct supporting evidence, no active
+challenging evidence, and a current SUPPORTED assessment.
+
+- MATCH: the observed polarity agrees with the provisional association.
+- COUNTEREXAMPLE: the observed polarity differs and its evidence is attached
+  to the hypothesis as challenging evidence.
+
+The evidence IDs are linked to the existing HypothesisRegistry entry, so its
+evidence list and revision history explain why its status changed. A match does
+not confirm the hypothesis; a counterexample does not automatically reject it.
+Conflicted or unsupported answers are refused until their evidence is reviewed.
+The method does not create propositions or evidence and does not send a question
+to a user. It closes the evidence-linking part of the cycle after an external
+CBit-capable interaction has supplied the answer.
+
 ## Boundaries
 
 - This is evidence-based observational learning, not causal discovery.
@@ -118,8 +147,9 @@ consequent is therefore retained as a counterexample, not treated as missing.
 - The scientific environment-learning cycle remains a separate tool for
   state/action/outcome experiments. Its adapter must supply visible states and
   execute any selected experiment.
-- Questions are suggestions for resolving missing information. The coordinator
-  does not send messages or alter the knowledge base to answer them.
+- Questions are structured query suggestions, not automatically delivered messages.
+  resolve_question links a caller-recorded, evidence-backed answer to its
+  provisional hypothesis without creating evidence or adjudicating truth.
 - All hypothesis adjudication and rule activation remain explicit operations.
 
 ## Tests
