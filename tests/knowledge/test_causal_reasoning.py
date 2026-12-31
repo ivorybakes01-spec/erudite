@@ -21,6 +21,15 @@ class CausalReasoningTests(unittest.TestCase):
         self.cause = self.core.create_triple(self.a.id, "OCCURS", self.b.id)
         self.effect = self.core.create_triple(self.b.id, "CHANGES", self.a.id)
 
+    def temporal_evidence(self):
+        first = self.core.create_evidence(
+            self.cause.id, EvidenceStance.SUPPORTS, "cause observer", .9,
+        )
+        second = self.core.create_evidence(
+            self.effect.id, EvidenceStance.SUPPORTS, "effect observer", .9,
+        )
+        return (str(first.id), str(second.id))
+
     def proposition(self, predicate="CONDITION", context=None):
         return self.core.create_proposition(
             predicate,
@@ -33,6 +42,7 @@ class CausalReasoningTests(unittest.TestCase):
         result = assess_causality(
             self.core, self.cause.id, self.effect.id,
             cause_observed_at=T0, effect_observed_at=T0 + timedelta(seconds=1),
+            temporal_evidence_ids=self.temporal_evidence(),
         )
         self.assertEqual(result.kind, CausalAssessmentKind.TEMPORAL_PRECEDENCE_ONLY)
         self.assertFalse(result.causal_conclusion_established)
@@ -42,6 +52,7 @@ class CausalReasoningTests(unittest.TestCase):
         result = assess_causality(
             self.core, self.cause.id, self.effect.id,
             cause_observed_at=T0 + timedelta(seconds=2), effect_observed_at=T0,
+            temporal_evidence_ids=self.temporal_evidence(),
         )
         self.assertEqual(result.kind, CausalAssessmentKind.INSUFFICIENT)
         self.assertEqual(result.temporal_order, "EFFECT_PRECEDES_CAUSE")
@@ -50,6 +61,7 @@ class CausalReasoningTests(unittest.TestCase):
         result = assess_causality(
             self.core, self.cause.id, self.effect.id,
             cause_observed_at=T0, effect_observed_at=T0,
+            temporal_evidence_ids=self.temporal_evidence(),
         )
         self.assertEqual(result.kind, CausalAssessmentKind.INSUFFICIENT)
         self.assertIn("TEMPORAL_RESOLUTION_DOES_NOT_ESTABLISH_ORDER", result.gaps)
