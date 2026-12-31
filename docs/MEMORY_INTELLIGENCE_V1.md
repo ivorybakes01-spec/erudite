@@ -1,4 +1,4 @@
-# Memory Intelligence v1
+# Memory Intelligence v1 and v2
 
 Memory Intelligence v1 adds a read-only reasoning and review layer over the
 existing long-term and episodic memory stores. It does not replace Memory Core,
@@ -62,6 +62,27 @@ measurements made by the module.
   uses existing store APIs to add a typed link, revise a record, or supersede it.
 - Episodic and long-term records remain distinct in retrieval results.
 - Repetition is not treated as proof and no content is promoted to world truth.
+
+## Memory Intelligence v2
+
+V2 adds four review capabilities on top of the V1 foundation:
+
+- **Entity-label candidates:** groups identical normalized labels found in
+  explicit long-term tags and episodic participants. It preserves each record's
+  origin, epistemic status, source, and ID. This is not entity identity
+  resolution: names can collide, and no records are merged.
+- **Experience-pattern summaries:** groups repeated actor/action/target tuples
+  across episodes and reports recorded results and attribution counts. Repetition
+  is not a causal rule and does not establish that an action produced an outcome.
+- **Goal-aware retrieval:** reranks retrieved records using lexical overlap with
+  a caller-selected GOAL memory. It does not infer the user's current goal or
+  automatically activate goals.
+- **Significance assessment:** produces an explainable review-priority heuristic
+  from stored importance, memory kind, epistemic status, and origin. This is
+  not an estimate of personal value, emotional importance, or truth.
+
+Revision review now also exposes possible polarity and temporal-difference
+signals. These are textual cues for inspection, not contradiction verdicts.
 
 ## Current limits
 
