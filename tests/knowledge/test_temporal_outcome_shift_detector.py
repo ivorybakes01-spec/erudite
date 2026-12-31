@@ -113,6 +113,30 @@ class TemporalOutcomeShiftDetectorTests(unittest.TestCase):
         )
         self.assertEqual(len(shift.confirmation_observation_ids), 2)
 
+
+    def test_unstable_confirmation_evidence_is_preserved(self):
+        observations = self._observations([
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "silent"),
+            ({"surface": "rough"}, "sample", "silent"),
+            ({"surface": "rough"}, "sample", "unknown"),
+            ({"surface": "rough"}, "sample", "silent"),
+        ])
+        report = TemporalOutcomeShiftDetector.analyze(
+            observations, environment_id="drift-lab", action="sample"
+        )
+        shift = next(
+            item for item in report.shifts
+            if item.previous_outcome == "resonant"
+            and item.recent_outcome == "silent"
+        )
+        self.assertEqual(
+            shift.classification,
+            TemporalShiftClassification.UNCONFIRMED,
+        )
+        self.assertEqual(len(shift.confirmation_observation_ids), 2)
+
     def test_unstable_windows_do_not_trigger_shift(self):
         observations = self._observations([
             ({"surface": "rough"}, "sample", "resonant"),
