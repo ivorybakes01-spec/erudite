@@ -117,6 +117,14 @@ class ConceptNetEnglish:
                 "`.venv/bin/python -m eru.knowledge.conceptnet_base import-tsv "
                 "--source PATH_TO_CONCEPTNET_GZ`."
             )
+        version = self.metadata().get("version")
+        if version != str(self.VERSION):
+            raise ValueError(
+                f"unsupported ConceptNet index version {version!r}; expected "
+                f"{self.VERSION}. Rebuild from the original dump with "
+                "`.venv/bin/python -m eru.knowledge.conceptnet_base import-tsv "
+                "--source PATH_TO_CONCEPTNET_GZ --replace-existing`."
+            )
 
     @classmethod
     def import_tsv(
