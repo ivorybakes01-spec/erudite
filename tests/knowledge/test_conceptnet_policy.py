@@ -59,5 +59,9 @@ class ConceptNetPolicyTests(unittest.TestCase):
         self.assertEqual(result["source_metadata"]["license"], "cc:by-sa/4.0")
         self.assertEqual(result["truth_status"], "NOT_ADJUDICATED")
 
+    def test_exact_source_relation_uri_is_preserved(self):
+        result = review_assertion(self.assertion())
+        self.assertEqual(result["source_relation_uri"], "/r/IsA")
+
 if __name__ == "__main__":
     unittest.main()
