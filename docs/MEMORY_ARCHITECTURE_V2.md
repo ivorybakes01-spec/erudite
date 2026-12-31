@@ -32,6 +32,47 @@ utility may expire. It is not a durable autobiography.
 A caller decides what to consolidate. Rehearsal is a deterministic policy gate,
 not a claim that repeated information is true or important.
 
+## Short-term working context
+
+Working Context Memory is a separate, bounded in-memory store for current
+environment and task snapshots. Each snapshot has an environment ID, a
+caller-defined scope, key/value observations, source, observation timestamp,
+and optional references to long-term memories. Scopes can describe LOCAL_AREA,
+INVENTORY, PATHFINDING, ACTIVE_TASK, or another adapter-defined context without
+making the memory core dependent on a particular environment.
+
+~~~python
+from eru.knowledge.stores.memory_structure import WorkingContextMemory
+
+working = WorkingContextMemory(capacity=64)
+
+working.put(
+    "environment-session-1",
+    "LOCAL_AREA",
+    (("north", "wall"), ("east", "open")),
+    source="perception adapter",
+)
+
+working.put(
+    "environment-session-1",
+    "INVENTORY",
+    (("selected_item", "map"), ("free_slots", "12")),
+    source="inventory adapter",
+)
+
+area = working.latest(
+    environment_id="environment-session-1",
+    scope="LOCAL_AREA",
+)
+print(area.values)
+~~~
+
+These frames are not persisted. They are evicted by bounded LRU capacity or
+removed explicitly with expire_before/clear. A new WorkingContextMemory starts
+empty. This is suitable for temporary surroundings and active task state; it
+must not be used as the only record of a durable project, relationship, goal,
+or important experience.
+
 ## Why typed links exist
 
 A list of related IDs says that records are associated, but it does not explain
@@ -252,7 +293,7 @@ store uses the same database file and can be closed independently.
 - Due timestamps must include a timezone offset.
 - Archiving a memory record does not delete its links or waypoint history.
   Archived records are excluded from active traversal and waypoint listings.
-- This layer does not decide what is personally important, infer feelings,
+- Working context is volatile and never writes to SQLite.\n- Scope names and observation values are supplied by adapters; this layer does not interpret them.\n- This layer does not decide what is personally important, infer feelings,
   resolve contradictory accounts, or autonomously choose a goal.
 
 ## Verification
