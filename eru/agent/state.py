@@ -502,3 +502,107 @@ class AgencyStateStore:
 
     def __exit__(self, *_: object) -> None:
         self.close()
+
+
+@dataclass(frozen=True)
+class AgentStateCBitTurn:
+    """A strict CBit request and its CBit-only state response."""
+
+    request_cbit: str
+    response_cbits: tuple[str, ...]
+    status_cbit: str
+    result_id: str | None = None
+
+
+class AgentStateCBitProtocol:
+    """CBit-only goal inspection and review over the persistent agency store."""
+
+    def __init__(self, store: AgencyStateStore) -> None:
+        if not isinstance(store, AgencyStateStore):
+            raise TypeError("store must be an AgencyStateStore")
+        self.store = store
+
+    def handle(
+        self, request_cbit: str, *, source_event_id: str | None = None
+    ) -> AgentStateCBitTurn:
+        value = parse_cbit_tuple(request_cbit)
+        if value.context is not None or value.modifier is not None or value.data is not None:
+            raise ValueError("agent state operations do not accept context, modifier, or DATA")
+        if value.frequency is not None or value.prevalence is not None:
+            raise ValueError("agent state operations do not accept frequency or prevalence")
+        if value.subject != "USER":
+            raise ValueError("agent state operations require USER as subject")
+        if value.predicate == "PROPOSE_GOAL":
+            if value.extra_role != "GOAL" or value.extra_proposition is None:
+                raise ValueError("PROPOSE_GOAL requires FOURTH=GOAL:(CBIT)")
+            if source_event_id is None or not source_event_id.strip():
+                raise ValueError("PROPOSE_GOAL requires a source communication event ID")
+            goal = GoalRecord(
+                value.object,
+                f"({' '.join(value.extra_proposition)})",
+                GoalOrigin.USER_ASSIGNED,
+                GoalStatus.PROPOSED,
+                source_event_id=source_event_id,
+            )
+            self.store.propose_goal(goal)
+            return AgentStateCBitTurn(
+                request_cbit,
+                (
+                    f"(ERU GOAL_STATUS {goal.goal_id} FOURTH=STATUS:PROPOSED)",
+                    f"(ERU HAS_GOAL {goal.goal_id} FOURTH=CONTENT:({ ' '.join(value.extra_proposition) }))",
+                ),
+                "(ERU DIALOGUE_STATUS GOAL_PROPOSED)",
+                goal.goal_id,
+            )
+        if value.predicate == "REVIEW_GOAL":
+            if value.extra_role != "STATUS" or value.extra_value is None:
+                raise ValueError("REVIEW_GOAL requires FOURTH=STATUS:STATUS_LABEL")
+            if source_event_id is None or not source_event_id.strip():
+                raise ValueError("REVIEW_GOAL requires a source communication event ID")
+            try:
+                status = GoalStatus(value.extra_value)
+            except ValueError as error:
+                raise ValueError("unsupported goal review status") from error
+            goal = self.store.review_goal(
+                value.object, status, review_event_id=source_event_id,
+            )
+            return AgentStateCBitTurn(
+                request_cbit,
+                (f"(ERU GOAL_STATUS {goal.goal_id} FOURTH=STATUS:{goal.status.value})",),
+                "(ERU DIALOGUE_STATUS GOAL_REVIEWED)",
+                goal.goal_id,
+            )
+        if value.predicate == "INSPECT_GOAL":
+            if value.extra_role is not None or value.extra_value is not None:
+                raise ValueError("INSPECT_GOAL does not accept a fourth component")
+            goal = self.store.get_goal(value.object)
+            response = [
+                f"(ERU GOAL_STATUS {goal.goal_id} FOURTH=STATUS:{goal.status.value})",
+                f"(ERU HAS_GOAL {goal.goal_id} FOURTH=CONTENT:({goal.cbit[1:-1]}))",
+                f"(ERU GOAL_ORIGIN {goal.goal_id} FOURTH=ORIGIN:{goal.origin.value})",
+            ]
+            if goal.source_event_id is not None:
+                response.append(
+                    f"(ERU GOAL_SOURCE {goal.goal_id} FOURTH=SOURCE_EVENT:{goal.source_event_id})"
+                )
+            if goal.review_event_id is not None:
+                response.append(
+                    f"(ERU GOAL_REVIEW {goal.goal_id} FOURTH=REVIEW_EVENT:{goal.review_event_id})"
+                )
+            return AgentStateCBitTurn(
+                request_cbit, tuple(response),
+                "(ERU DIALOGUE_STATUS GOAL_INSPECTED)", goal.goal_id,
+            )
+        if value.predicate == "INSPECT_GOALS":
+            if value.object != "ALL" or value.extra_role is not None:
+                raise ValueError("INSPECT_GOALS requires ALL and no fourth component")
+            goals = self.store.goals()
+            response = tuple(
+                f"(ERU GOAL_STATUS {goal.goal_id} FOURTH=STATUS:{goal.status.value})"
+                for goal in goals
+            )
+            return AgentStateCBitTurn(
+                request_cbit, response,
+                "(ERU DIALOGUE_STATUS GOALS_INSPECTED)",
+            )
+        raise ValueError("unsupported agent state CBit operation")
