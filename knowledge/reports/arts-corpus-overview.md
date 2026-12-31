@@ -9,12 +9,12 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **339** |
-| Registered source records | **113** |
-| Proposition-level provenance links | **348** |
+| Unique candidate CBits | **359** |
+| Registered source records | **117** |
+| Proposition-level provenance links | **368** |
 | Unresolved scope/ambiguity items | **15** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **336** |
+| CANDIDATE lifecycle records | **356** |
 | NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
@@ -33,7 +33,8 @@
 | `arts-relations-003` | Drawing creation (`DRAW`) and explicit depicted subjects (`DEPICTS`) | 17 | 14 | 17 | 0 |
 | `film-photo-anime-001` | Photography processes, film language, Japanese animation, and Studio Ghibli catalogue works | 58 | 8 | 58 | 1 |
 | `film-photo-anime-002` | Film sound technologies and Studio Ghibli personnel-role classifications | 26 | 3 | 26 | 0 |
-| **Total** |  | **339** | **113** | **348** | **15** |
+| `film-photo-anime-003` | Animation-production vocabulary and foundational photographic camera concepts | 20 | 4 | 20 | 0 |
+| **Total** |  | **359** | **117** | **368** | **15** |
 
 ## Encoding decisions
 
@@ -44,6 +45,7 @@
 5. Repeated propositions are consolidated onto canonical candidate IDs; additional sources remain provenance, not duplicate propositions.
 6. Film/photo/anime batch 001 adds photography processes, film-language classifications, Japanese animation/studio classifications, and 24 titles listed in Studio Ghibli's official works catalogue. The Nausicaä entry preserves the official note that Topcraft produced it; catalogue listing is not equated with Studio Ghibli production.
 7. Film/photo/anime batch 002 adds 12 BFI-sourced film-sound classifications and 14 Studio Ghibli personnel-role classifications from official credits/history. These are person-to-role classifications only; no director/producer/composer/voice-actor-to-film relation is asserted.
+8. Film/photo/anime batch 003 adds 14 animation-production classifications from BFI and National Film Board educational glossaries, plus 6 camera/photography classifications from National Gallery glossaries. All remain source-defined classifications.
 
 ## Validation performed
 
@@ -53,8 +55,9 @@
 - Arts Relations 003: **17 candidates**, **14 sources**, **17 provenance links**.
 - Film/photo/anime 001: **58 candidates**, **8 sources**, **58 provenance links**, **1 unresolved encoding gap**.
 - Film/photo/anime 002: **26 candidates**, **3 sources**, **26 provenance links**; all candidates use documented `IS_A`, and all batch-local references resolve.
-- The prior ten batches contain **313 candidates**; this batch adds 26 distinct CBit strings, for a corpus total of **339 candidate records**.
-- All eleven manifests and conflict files are recorded as structurally checked; no conflict records and no promotions are present.
+- Film/photo/anime 003: **20 candidates**, **4 sources**, **20 provenance links**; all candidates use documented `IS_A`, and all batch-local references resolve.
+- The prior eleven batches contained **339 candidates**; batch 003 adds 20 distinct CBit strings, for a corpus total of **359 unique candidate records**.
+- All twelve manifests and conflict files are recorded; cross-batch validation found no duplicate candidate IDs or CBit strings, no dangling candidate provenance, and no promotions.
 
 ### Validation not performed
 
