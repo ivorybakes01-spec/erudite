@@ -52,7 +52,8 @@
   ],
   "unresolved_ids": [
     "commonsense-human-heart-anatomy-011-u001",
-    "commonsense-human-heart-anatomy-011-u002"
+    "commonsense-human-heart-anatomy-011-u002",
+    "commonsense-human-heart-anatomy-011-u003"
   ],
   "conflict_ids": [],
   "candidate_envelope_path": "knowledge/candidates/commonsense-human-heart-anatomy-011/candidate_envelopes.jsonl",
@@ -67,7 +68,8 @@
       "All envelopes preserve the candidate CBit and NOT_ADJUDICATED truth status.",
       "2 scope/ambiguity records; no conflict sets or promotions.",
       "Cross-batch duplicate scan and local parser/runtime tests not run.",
-      "Envelope quantification is UNRESOLVED rather than EVERY: the source describes typical human-heart anatomy but does not adjudicate universal invariance across individual anatomical variation."
+      "Envelope quantification is UNRESOLVED rather than EVERY: the source describes typical human-heart anatomy but does not adjudicate universal invariance across individual anatomical variation.",
+      "RIGHTS HOLD: 26 OpenStax-derived candidate records are set to NEEDS_REVIEW pending written-permission confirmation or source replacement. No LLM ingestion clearance is inferred."
     ],
     "tests_run": false
   },
