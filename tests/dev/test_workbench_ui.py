@@ -239,6 +239,19 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
             before,
         )
 
+    def test_visual_cbit_foundry_graph_is_served_and_linked(self) -> None:
+        status, headers, body = self.get("/foundry/graph")
+        self.assertEqual(status, 200)
+        self.assertIn("text/html", headers["Content-Type"])
+        self.assertIn(b"Visual Graph", body)
+        self.assertIn(b"Connect selected nodes", body)
+        self.assertIn(b"Connect selected frames", body)
+        self.assertIn(b"/api/cbit/validate", body)
+        self.assertIn(b"LOCAL_DRAFT_NOT_ASSERTED", body)
+        foundry_status, _, foundry = self.get("/foundry")
+        self.assertEqual(foundry_status, 200)
+        self.assertIn(b"/foundry/graph", foundry)
+
     def test_cbit_foundry_page_is_served_and_linked(self) -> None:
         status, headers, body = self.get("/foundry")
         self.assertEqual(status, 200)
