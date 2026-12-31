@@ -11,6 +11,7 @@ from enum import Enum
 
 from eru.knowledge.core.semantic_core import (
     Evidence,
+    EvidenceStance,
     PropositionAssessment,
     PropositionId,
     SemanticCore,
@@ -130,7 +131,12 @@ def assess_causality(
         else:
             temporal_records = _active_evidence(core, temporal_evidence_ids)
             evidence_ids.extend(str(item.id) for item in temporal_records)
-            observed_proposition_ids = {item.proposition_id for item in temporal_records}
+            observed_proposition_ids = {
+                item.proposition_id for item in temporal_records
+                if item.stance is EvidenceStance.SUPPORTS
+            }
+            if len(observed_proposition_ids) < 2:
+                gaps.append("TEMPORAL_EVIDENCE_MUST_SUPPORT_BOTH_ENDPOINTS")
             if cause_id not in observed_proposition_ids:
                 gaps.append("CAUSE_TEMPORAL_EVIDENCE_MISSING")
             if effect_id not in observed_proposition_ids:
@@ -198,7 +204,7 @@ def assess_causality(
             raise ValueError("reported causal claim must reference both causal endpoints")
         active = tuple(
             item for item in core.active_evidence_for(reported_claim_id)
-            if item.stance.value == "SUPPORTS"
+            if item.stance is EvidenceStance.SUPPORTS
         )
         if active:
             evidence_ids.extend(str(item.id) for item in active)
@@ -214,7 +220,7 @@ def assess_causality(
     if co_observation_evidence_ids:
         active = _active_evidence(core, co_observation_evidence_ids)
         evidence_ids.extend(str(item.id) for item in active)
-        if len(active) >= 2:
+        if len(active) >= 2 and all(item.stance is EvidenceStance.SUPPORTS for item in active):
             return CausalAssessment(
                 CausalAssessmentKind.CO_OCCURRENCE_ONLY, cause_id, effect_id,
                 temporal_order, tuple(dict.fromkeys(evidence_ids)), (), alternatives,
@@ -222,7 +228,10 @@ def assess_causality(
                 "The supplied records are identified as co-observations. Co-occurrence "
                 "does not identify a causal direction or rule out confounders.",
             )
-        gaps.append("CO_OCCURRENCE_REQUIRES_AT_LEAST_TWO_EVIDENCE_RECORDS")
+        if len(active) < 2:
+            gaps.append("CO_OCCURRENCE_REQUIRES_AT_LEAST_TWO_EVIDENCE_RECORDS")
+        else:
+            gaps.append("CO_OCCURRENCE_REQUIRES_SUPPORTING_EVIDENCE")
 
     if temporal_order == "CAUSE_PRECEDES_EFFECT" and temporal_evidence_valid:
         return CausalAssessment(
