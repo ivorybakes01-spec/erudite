@@ -294,6 +294,8 @@ PREDICATE_ARGUMENT_ROLES: dict[str, dict[str, str]] = {
     # Reviewed predicate-specific mappings; ARG3 is not a universal role.
     "GIVE": {"ARG3": "RECIPIENT"},
     "SEND": {"ARG3": "RECIPIENT"},
+    "TELL": {"ARG3": "RECIPIENT"},
+    "BORROW": {"ARG3": "SOURCE"},
 }
 
 
@@ -561,6 +563,12 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         if target is None or event_variables.count(target) != 1:
             return None, ["Negation relation is not attached to exactly one event; review required."]
     for event in events:
+        object_value = event.args.get("ARG2")
+        if isinstance(object_value, str) and object_value.startswith("h"):
+            if _embedded_event(mrs, object_value, events) is None:
+                return None, warnings + [
+                    "An event-valued ARG2 could not be resolved to an embedded event; content would otherwise be lost."
+                ]
         participant_roles = ("ARG1", "ARG2", *_predicate_argument_roles(event).keys())
         for role in participant_roles:
             value = event.args.get(role)
@@ -717,7 +725,6 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
                 "to": target_frame,
                 "to_endpoint": target_endpoint,
             })
-
     all_frames = event_frames + relationship_frames
     # Frames must form one connected acyclic graph. Multiple property frames
     # may independently point to the same event participant endpoint.
@@ -777,7 +784,6 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     )
     if completeness_warnings:
         return None, warnings + completeness_warnings
-
     frame_lines = []
     for frame in all_frames:
         frame_lines.extend([f"FRAME {frame['frame']}", frame["cbit"].render()])
