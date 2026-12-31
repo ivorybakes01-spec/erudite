@@ -1034,6 +1034,28 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertNotIn("RuntimeWarning", result.stderr)
         self.assertIn("ERG grammar file not found", result.stderr)
 
+
+    def test_multiple_endpoint_links_between_same_frames_do_not_fake_cycle(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_chase_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_red_a_1", {"ARG0": "e2", "ARG1": "x1"}),
+        ]
+        mrs.variables = {
+            "e1": {"SF": "prop", "TENSE": "past"},
+            "e2": {"TENSE": "untensed"},
+        }
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["components"]["connections"],
+            [
+                {"from": 2, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT"},
+                {"from": 2, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "OBJECT"},
+            ],
+        )
+
 if __name__ == "__main__":
     unittest.main()
 
