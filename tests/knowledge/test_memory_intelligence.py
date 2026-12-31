@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from eru.knowledge.stores.episodic_memory import (
-    EpisodeDraft, EpisodicMemoryStore,
+    ActionAttribution, EpisodeDraft, EpisodeStepDraft, EpisodicMemoryStore,
 )
 from eru.knowledge.stores.memory_core import (
     EpistemicStatus, LongTermMemoryStore, MemoryDraft, MemoryKind, MemoryOrigin,
