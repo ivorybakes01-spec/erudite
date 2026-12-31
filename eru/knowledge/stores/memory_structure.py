@@ -552,6 +552,7 @@ class MemoryStructureStore:
             raise TypeError("status must be a WaypointStatus")
         if not isinstance(note, str) or not note.strip():
             raise ValueError("a non-empty transition note is required")
+        self._active_record(memory_id)
         current = self.get_waypoint(memory_id)
         if status not in _WAYPOINT_TRANSITIONS[current.status]:
             raise ValueError(
