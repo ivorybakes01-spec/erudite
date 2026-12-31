@@ -36,7 +36,7 @@ Baseline result: **33 TRANSLATED, 87 NEEDS_REVIEW**. A `NEEDS_REVIEW` CLI exit s
 
 ## Work applied on `translation/acceptance-corpus-hardening`
 
-- Replaced the blanket `udef_q` → `INDEFINITE` mapping. A plural `udef_q` binder is now treated as grammatical only when the noun variable is explicitly plural; other unsupported uses remain review cases.
+- Removed the blanket `udef_q` → `INDEFINITE` mapping. `udef_q` remains a review case because its quantifier/genericity contribution is not represented; the translator no longer emits a false indefinite claim for bare plurals.
 - Deduplicated determiner claims by entity variable and reject conflicting determiner values instead of silently choosing one.
 - Deduplicated repeated adjective claims and reject contradictory values in the same property category.
 - Corrected frame-graph cycle accounting so multiple endpoint links between the same pair of frames count as one graph edge rather than a false cycle.
@@ -44,7 +44,7 @@ Baseline result: **33 TRANSLATED, 87 NEEDS_REVIEW**. A `NEEDS_REVIEW` CLI exit s
 - Added an entity-centred property-frame path for predicative adjectives, preserving determiner and plural claims as linked property frames. Added reviewed lexical category mappings for BEAUTIFUL, BRIGHT, HEAVY, METAL, WET, and TIRED.
 - Resolved event relationship endpoints through either direct event variables or qeq-scoped handles, rather than assuming every relationship argument is a handle.
 - Changed the translation package to lazy-load its public symbols, avoiding eager CLI import during `python -m` execution.
-- Added regression tests for duplicate determiners, bare plural `udef_q`, conflicting determiners, predicative adjective properties, negation through qeq handles, duplicate/conflicting adjective claims, multiple endpoint links, direct event-variable coordination, and the `python -m` startup warning.
+- Added regression tests for duplicate determiners, bare plural `udef_q` abstention, conflicting determiners, predicative adjective properties, negation through qeq handles, duplicate/conflicting adjective claims, multiple endpoint links, direct event-variable coordination, and the `python -m` startup warning.
 - Added `scripts/translation_acceptance.py`, which reruns the 120 real-parser cases and saves full MRS/DMRS evidence for up to five parses per case. Run it from the repository root with `python scripts/translation_acceptance.py`; it writes `/tmp/eru-translation-acceptance.json` by default.
 
 ## Not yet established
