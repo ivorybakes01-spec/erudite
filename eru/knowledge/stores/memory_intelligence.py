@@ -8,10 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import re
-from typing import TYPE_CHECKING
-
 from eru.knowledge.stores.memory_core import (
-    EpistemicStatus, LongTermMemoryStore, MemoryDraft, MemoryRecord, MemoryKind,
+    LongTermMemoryStore, MemoryDraft, MemoryRecord, MemoryKind,
 )
 from eru.knowledge.stores.memory_formation import (
     MemoryFormationAssessment, MemoryFormationPolicy,
@@ -19,9 +17,6 @@ from eru.knowledge.stores.memory_formation import (
 from eru.knowledge.stores.episodic_memory import (
     Episode, EpisodicMemoryStore,
 )
-
-if TYPE_CHECKING:
-    from eru.knowledge.stores.memory_structure import MemoryStructureStore
 
 
 def _terms(value: str) -> frozenset[str]:
