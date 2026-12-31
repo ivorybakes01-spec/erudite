@@ -7,11 +7,13 @@ automatic proof of the propositions described by their endpoints.
 """
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
 import sqlite3
 from typing import Iterable
+from uuid import uuid4
 
 from eru.knowledge.stores.memory_core import (
     EpistemicStatus,
@@ -20,6 +22,142 @@ from eru.knowledge.stores.memory_core import (
     MemoryRecord,
     MemoryKind,
 )
+
+
+
+@dataclass(frozen=True)
+class WorkingContextSnapshot:
+    """One ephemeral, scoped observation snapshot; never persisted implicitly."""
+
+    id: str
+    environment_id: str
+    scope: str
+    values: tuple[tuple[str, str], ...]
+    source: str
+    observed_at: str
+    related_memory_ids: tuple[str, ...] = ()
+
+
+class WorkingContextMemory:
+    """Bounded in-memory context for the current environment and active task.
+
+    Scopes are caller-defined (for example LOCAL_AREA, INVENTORY, PATHFINDING,
+    or ACTIVE_TASK). The class does not assume Minecraft or any other adapter.
+    """
+
+    def __init__(self, capacity: int = 64) -> None:
+        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 1:
+            raise ValueError("working-context capacity must be a positive integer")
+        self.capacity = capacity
+        self._frames: OrderedDict[str, WorkingContextSnapshot] = OrderedDict()
+
+    def put(
+        self,
+        environment_id: str,
+        scope: str,
+        values: Iterable[tuple[str, str]],
+        *,
+        source: str,
+        observed_at: str | None = None,
+        related_memory_ids: Iterable[str] = (),
+        snapshot_id: str | None = None,
+    ) -> WorkingContextSnapshot:
+        if not isinstance(environment_id, str) or not environment_id.strip():
+            raise ValueError("environment_id must be non-empty")
+        if not isinstance(scope, str) or not scope.strip():
+            raise ValueError("scope must be non-empty")
+        if not isinstance(source, str) or not source.strip():
+            raise ValueError("source must be non-empty")
+        pairs = tuple(values)
+        if any(
+            not isinstance(pair, (tuple, list)) or len(pair) != 2
+            or not all(isinstance(part, str) and part.strip() for part in pair)
+            for pair in pairs
+        ):
+            raise ValueError("context values must be non-empty string key/value pairs")
+        keys = [pair[0] for pair in pairs]
+        if len(keys) != len(set(keys)):
+            raise ValueError("context value keys must be unique")
+        related = tuple(related_memory_ids)
+        if any(not isinstance(item, str) or not item.strip() for item in related):
+            raise ValueError("related memory IDs must be non-empty strings")
+        timestamp = observed_at or _now()
+        try:
+            parsed = datetime.fromisoformat(timestamp)
+        except (TypeError, ValueError) as error:
+            raise ValueError("observed_at must be a timezone-aware ISO-8601 timestamp") from error
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError("observed_at must include a timezone offset")
+        identifier = snapshot_id or str(uuid4())
+        if not isinstance(identifier, str) or not identifier.strip():
+            raise ValueError("snapshot_id must be non-empty")
+        if identifier in self._frames:
+            raise ValueError(f"working-context snapshot already exists: {identifier}")
+        frame = WorkingContextSnapshot(
+            identifier, environment_id.strip(), scope.strip(),
+            tuple((key.strip(), value.strip()) for key, value in pairs),
+            source.strip(), timestamp, tuple(dict.fromkeys(related)),
+        )
+        self._frames[identifier] = frame
+        while len(self._frames) > self.capacity:
+            self._frames.popitem(last=False)
+        return frame
+
+    def get(self, snapshot_id: str) -> WorkingContextSnapshot:
+        try:
+            frame = self._frames.pop(snapshot_id)
+        except KeyError as error:
+            raise KeyError(f"unknown working-context snapshot: {snapshot_id}") from error
+        self._frames[snapshot_id] = frame
+        return frame
+
+    def latest(
+        self, *, environment_id: str | None = None, scope: str | None = None
+    ) -> WorkingContextSnapshot | None:
+        for frame in reversed(self._frames.values()):
+            if environment_id is not None and frame.environment_id != environment_id:
+                continue
+            if scope is not None and frame.scope != scope:
+                continue
+            return frame
+        return None
+
+    def recent(
+        self, *, environment_id: str | None = None, scope: str | None = None,
+        limit: int = 10,
+    ) -> tuple[WorkingContextSnapshot, ...]:
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        frames = [
+            frame for frame in reversed(self._frames.values())
+            if (environment_id is None or frame.environment_id == environment_id)
+            and (scope is None or frame.scope == scope)
+        ]
+        return tuple(frames[:limit])
+
+    def expire_before(self, timestamp: str) -> tuple[str, ...]:
+        try:
+            cutoff = datetime.fromisoformat(timestamp)
+        except (TypeError, ValueError) as error:
+            raise ValueError("timestamp must be a timezone-aware ISO-8601 timestamp") from error
+        if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+            raise ValueError("timestamp must include a timezone offset")
+        expired = []
+        for identifier, frame in tuple(self._frames.items()):
+            observed = datetime.fromisoformat(frame.observed_at)
+            if observed < cutoff:
+                expired.append(identifier)
+                del self._frames[identifier]
+        return tuple(expired)
+
+    def clear(self) -> None:
+        self._frames.clear()
+
+    def ids(self) -> tuple[str, ...]:
+        return tuple(self._frames)
+
+    def __len__(self) -> int:
+        return len(self._frames)
 
 
 class MemoryRelationKind(str, Enum):
