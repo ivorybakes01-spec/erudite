@@ -81,6 +81,22 @@ class SpatialConstraintTests(unittest.TestCase):
         result = point_in_region(self.pos(5, 5, 5), box)
         self.assertEqual(result.relation, SpatialRelation.INSIDE)
 
+    def test_point_region_rejects_different_frames(self):
+        box = self.region((0, 0, 0), (10, 10, 10), frame="ROOM_A")
+        with self.assertRaises(ValueError):
+            point_in_region(self.pos(1, 1, 1, frame="ROOM_B"), box)
+
+    def test_point_region_rejects_different_dimensions(self):
+        box = self.region((0, 0), (10, 10))
+        with self.assertRaises(ValueError):
+            point_in_region(self.pos(1, 1, 1), box)
+
+    def test_region_comparison_rejects_different_dimensions(self):
+        first = self.region((0, 0), (2, 2))
+        other = self.region((0, 0, 0), (2, 2, 2), p=P3, e=E3)
+        with self.assertRaises(ValueError):
+            compare_regions(first, other)
+
     def test_region_overlap_includes_shared_boundary(self):
         first = self.region((0, 0, 0), (2, 2, 2))
         touching = self.region((2, 0, 0), (4, 2, 2), p=P3, e=E3)
