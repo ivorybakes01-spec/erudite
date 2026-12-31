@@ -158,7 +158,8 @@ class TranslationTransferTests(unittest.TestCase):
             [{"from": 2, "role": "BEFORE", "to": 1}],
         )
 
-    def test_after_operator_links_adjunct_event_before_matrix_event(self):        mrs = FakeMRS()
+    def test_after_operator_links_adjunct_event_before_matrix_event(self):
+        mrs = FakeMRS()
         mrs.rels = [
             FakeEP("_move_v_cause", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h20"}),
             FakeEP("_open_v_1", {"ARG0": "e2", "ARG1": "x1", "ARG2": "x3", "LBL": "h10"}),
@@ -187,7 +188,8 @@ class TranslationTransferTests(unittest.TestCase):
             FakeEP("_door_n_1", {"ARG0": "x3"}),
             FakeEP("pron", {"ARG0": "x2"}),
             FakeEP("pronoun_q", {"ARG0": "x2"}),
-        ]        mrs.hcons = []
+        ]
+        mrs.hcons = []
         mrs.variables = {"e1": {"TENSE": "past"}, "e2": {"TENSE": "past"}}
 
         draft, warnings = make_draft_cbit(mrs)
@@ -317,7 +319,8 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNotNone(draft, warnings)
         self.assertEqual(draft["tuple"], f"(DOG CHASE CAT FOURTH={PAD} MODIFIER=PAST)")
         self.assertEqual(draft["proposition"], {"polarity": "NEGATIVE"})
-        self.assertEqual(event_polarity(mrs, mrs.rels[0]), ("NEGATIVE", []))        self.assertNotIn("NEGATIVE", draft["tuple"])
+        self.assertEqual(event_polarity(mrs, mrs.rels[0]), ("NEGATIVE", []))
+        self.assertNotIn("NEGATIVE", draft["tuple"])
 
     def test_unattached_negation_is_rejected(self):
         mrs = FakeMRS()
@@ -365,7 +368,8 @@ class TranslationTransferTests(unittest.TestCase):
     def test_give_event_maps_arg3_to_predicate_specific_recipient(self):
         mrs = FakeMRS()
         mrs.rels = [
-            FakeEP("_give_v_1", {                "ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "ARG3": "x3"
+            FakeEP("_give_v_1", {
+                "ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "ARG3": "x3"
             }),
             FakeEP("named", {"ARG0": "x1", "CARG": "Asgore"}),
             FakeEP("_flower_n_1", {"ARG0": "x2"}),
@@ -444,28 +448,6 @@ class TranslationTransferTests(unittest.TestCase):
             f"(HEARER SEND FILE FOURTH=RECIPIENT:SPEAKER MODIFIER={PAD})",
         )
 
-    def test_conflicting_successful_parse_candidates_require_review(self):
-        first = FakeMRS()
-        second = FakeMRS()
-        second.rels[0] = FakeEP(
-            "_feed_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}
-        )
-        draft, warnings, selected_rank = select_parse_candidate([
-            FakeResult(first), FakeResult(second)
-        ])
-        self.assertIsNone(draft)
-        self.assertIsNone(selected_rank)
-        self.assertTrue(any("different CBit meanings" in warning for warning in warnings))
-
-    def test_equivalent_successful_parse_candidates_can_be_used(self):
-        first = FakeMRS()
-        second = FakeMRS()
-        draft, warnings, selected_rank = select_parse_candidate([
-            FakeResult(first), FakeResult(second)
-        ])
-        self.assertIsNotNone(draft, warnings)
-        self.assertEqual(selected_rank, 1)
-
     def test_now_temporal_adjunct_becomes_linked_time_frame(self):
         mrs = FakeMRS()
         mrs.rels = [
@@ -503,8 +485,6 @@ class TranslationTransferTests(unittest.TestCase):
             [{"from": 2, "role": "TIME", "to": 1}],
         )
 
-
-
     def test_question_sentence_force_is_preserved(self):
         mrs = FakeMRS()
         mrs.variables["e1"]["SF"] = "ques"
@@ -518,6 +498,28 @@ class TranslationTransferTests(unittest.TestCase):
         act, warnings = sentence_act(mrs, [mrs.rels[0]])
         self.assertIsNone(act)
         self.assertTrue(any("COMMAND is not" in warning for warning in warnings))
+
+    def test_conflicting_successful_parse_candidates_require_review(self):
+        first = FakeMRS()
+        second = FakeMRS()
+        second.rels[0] = FakeEP(
+            "_feed_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}
+        )
+        draft, warnings, selected_rank = select_parse_candidate([
+            FakeResult(first), FakeResult(second)
+        ])
+        self.assertIsNone(draft)
+        self.assertIsNone(selected_rank)
+        self.assertTrue(any("different CBit meanings" in warning for warning in warnings))
+
+    def test_equivalent_successful_parse_candidates_can_be_used(self):
+        first = FakeMRS()
+        second = FakeMRS()
+        draft, warnings, selected_rank = select_parse_candidate([
+            FakeResult(first), FakeResult(second)
+        ])
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(selected_rank, 1)
 
 
 
