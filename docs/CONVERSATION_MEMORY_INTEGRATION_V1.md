@@ -5,10 +5,10 @@ each incoming message is captured in bounded working memory as a reported
 conversation experience. The record preserves the speaker and explicit message
 act in its source/tags.
 
-Before capture, the loop performs lexical retrieval against existing working
-and long-term memories. Retrieved records are attached to the resulting
-`ConversationTurn` and included in the reasoning trace with their provenance,
-epistemic status, and retrieval score.
+Before capture, the loop performs lexical retrieval against existing working and
+long-term memories, and separately searches prior episodes. Retrieved records
+are attached to the resulting `ConversationTurn` and included in the reasoning
+trace with their provenance, epistemic status, and retrieval score.
 
 ## Safeguards
 
@@ -21,8 +21,9 @@ epistemic status, and retrieval score.
   `MemoryCore.consolidate` policy gate.
 - Recalled memories are exposed as historical context and do not alter the
   existing symbolic answer path or override current evidence.
-- Eru's generated replies are not captured by this integration, avoiding
-  automatic self-reinforcement of its own outputs.
+- Eru's generated replies are captured only as SELF_RECORDED / UNKNOWN episode
+  steps, distinct from incoming TOLD / REPORTED steps. They are not inserted as
+  semantic facts and cannot validate their own contents.
 
 ## API
 
@@ -57,3 +58,16 @@ than silently falling back to another project.
 When both `MemoryCore` and `ProjectMemory` are configured, they must share
 the same `LongTermMemoryStore`. This prevents project context and general
 memory retrieval from silently reading different stores.
+
+
+## Episodic records
+
+When MemoryCore is configured, each handled turn creates an episode in the
+same SQLite database file, in separate episodic tables. The episode contains
+two ordered steps: the incoming speaker's message and Eru's generated response.
+The returned turn exposes `episode_id` and `recalled_episodes`. Prior episodes
+are searched before the current episode is written, preventing self-recall.
+
+ConversationLoop owns a separate episodic SQLite connection. Call
+`loop.episodic_memory.close()` when the loop is no longer needed. The capture
+is persistent and distinct from the volatile working-memory capture.
