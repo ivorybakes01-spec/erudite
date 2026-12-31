@@ -1,0 +1,71 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-rat-liver-anatomy-016",
+  "topic": "Source-defined rat liver gross and microscopic anatomical components",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "26 selected rat liver whole-to-component relationships from the NTP Rodent Ultrastructure Atlas",
+    "Liver capsule and lobular architecture; portal triad components; hepatocyte organelles and surface structures; sinusoidal, arterial, venous, and biliary lining structures; selected hepatic stellate and Kupffer cell components",
+    "Rat-specific scope retained; registered HAS_PART used only where source wording supports a component relation"
+  ],
+  "exclusions": [
+    "No human or all-mammal generalization",
+    "No liver function, bile production, metabolism, detoxification, disease, toxicology, diagnosis, or treatment claims",
+    "No location/occupancy relations forced into HAS_PART",
+    "No claim that a portal triad contains the central vein; caption ambiguity is unresolved",
+    "No conditional glycogen accumulation claim or exhaustive anatomy inventory"
+  ],
+  "source_ids": [
+    "commonsense-rat-liver-anatomy-016-s001",
+    "commonsense-rat-liver-anatomy-016-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-rat-liver-anatomy-016-c001",
+    "commonsense-rat-liver-anatomy-016-c002",
+    "commonsense-rat-liver-anatomy-016-c003",
+    "commonsense-rat-liver-anatomy-016-c004",
+    "commonsense-rat-liver-anatomy-016-c005",
+    "commonsense-rat-liver-anatomy-016-c006",
+    "commonsense-rat-liver-anatomy-016-c007",
+    "commonsense-rat-liver-anatomy-016-c008",
+    "commonsense-rat-liver-anatomy-016-c009",
+    "commonsense-rat-liver-anatomy-016-c010",
+    "commonsense-rat-liver-anatomy-016-c011",
+    "commonsense-rat-liver-anatomy-016-c012",
+    "commonsense-rat-liver-anatomy-016-c013",
+    "commonsense-rat-liver-anatomy-016-c014",
+    "commonsense-rat-liver-anatomy-016-c015",
+    "commonsense-rat-liver-anatomy-016-c016",
+    "commonsense-rat-liver-anatomy-016-c017",
+    "commonsense-rat-liver-anatomy-016-c018",
+    "commonsense-rat-liver-anatomy-016-c019",
+    "commonsense-rat-liver-anatomy-016-c020",
+    "commonsense-rat-liver-anatomy-016-c021",
+    "commonsense-rat-liver-anatomy-016-c022",
+    "commonsense-rat-liver-anatomy-016-c023",
+    "commonsense-rat-liver-anatomy-016-c024",
+    "commonsense-rat-liver-anatomy-016-c025",
+    "commonsense-rat-liver-anatomy-016-c026"
+  ],
+  "unresolved_ids": [
+    "commonsense-rat-liver-anatomy-016-u001",
+    "commonsense-rat-liver-anatomy-016-u002",
+    "commonsense-rat-liver-anatomy-016-u003",
+    "commonsense-rat-liver-anatomy-016-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-rat-liver-anatomy-016/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local remote structural validation: parse every JSONL record; verify unique candidate IDs and CBits; align candidate and envelope IDs/CBits; resolve candidate provenance references to provenance records and source records; check three-field HAS_PART tuple shape; verify lifecycle states, NOT_ADJUDICATED truth status, UNRESOLVED quantification, manifest references, and no promotion."
+    ],
+    "results": [
+      "Pending final post-write structural validation."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
