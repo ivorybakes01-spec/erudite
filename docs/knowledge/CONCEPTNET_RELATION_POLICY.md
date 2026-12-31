@@ -25,7 +25,7 @@ Only a narrow relation set is eligible for transcription. Unknown relations defa
 
 ## Candidate eligibility requirements
 
-An assertion is only marked candidate-eligible when its relation has an explicit reviewed mapping, its assertion URI and both endpoint URIs are present, and source metadata identifies a source list or dataset. The audit output preserves the assertion URI, endpoint URIs, source metadata, source weight, and source relation identity when available. It remains NOT_ADJUDICATED.
+An assertion is only marked candidate-eligible when its relation has an explicit reviewed mapping, its assertion URI and both endpoint URIs are present, and source metadata identifies a source list or dataset. The v2 ConceptNet index now stores the exact relation URI alongside the normalized predicate. The audit output preserves the assertion URI, exact relation URI, endpoint URIs, source metadata, and source weight. It remains NOT_ADJUDICATED.
 
 This gate does not itself create a candidate CBit. The candidate-record contract currently stores a CBit string but does not yet carry canonical SemanticCore fields (polarity, scope, quantification, context) as required structured data. Therefore IsA eligibility is only mapping eligibility, not permission to import until the candidate envelope preserves those fields and the actual parser/schema accepts the result.
 
@@ -45,14 +45,16 @@ Defeasible reasoning is exception-permitting: a conclusion may be supported by t
 
 ## Implementation
 
+- `eru/knowledge/candidate_envelope.py` defines strict envelope version 2; it preserves semantic qualifiers and source identity without assigning truth.
+- `eru/knowledge/conceptnet_base.py` uses index version 2 and stores the exact `/r/...` relation URI in addition to its normalized predicate.
+
 - eru/knowledge/conceptnet_policy.py contains the explicit relation gate.
 - tests/knowledge/test_conceptnet_policy.py tests direction, unknown relations, genericity safeguards, and provenance retention.
 - review_assertion() emits an audit record only. It does not write candidates, approved knowledge, or beliefs.
 
 ## Next required engineering work
 
-1. Version the candidate proposition envelope to include canonical semantic fields alongside the display CBit.
-2. Validate that envelope through the actual SemanticCore constructor and CBit parser.
-3. Add source relation URI retention to the ConceptNet index if relation URI is not available from the indexed record.
-4. Add a bounded topic query/export command that emits audit records, not approved knowledge.
-5. Only then transcribe high-quality candidate batches, starting with physical objects and everyday activities.
+1. Validate envelope/CBit correspondence through the actual parser and SemanticCore constructor.
+2. Add a bounded topic query/export command that emits audit records, not approved knowledge.
+3. Acquire/index the source dump and run a small, audited pilot.
+4. Only then transcribe high-quality candidate batches, starting with physical objects and everyday activities.
