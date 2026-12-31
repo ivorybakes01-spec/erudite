@@ -197,8 +197,7 @@ def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str
         return None, [f"Multiple lexical anchors for {variable}: {', '.join(unique)}"]
 
     if has_pronoun:
-        deictic = _deictic_person_label(mrs, variable)        if deictic is not None:
-            return deictic, []
+        deictic = _deictic_person_label(mrs, variable)        if deictic is not None:            return deictic, []
         person = str(_variable_properties(mrs, variable).get("PERS", "")).strip()
         if person == "3":
             return None, ["Third-person reference requires a discourse antecedent or explicit user resolution."]
@@ -397,8 +396,7 @@ def _temporal_endpoint_event(mrs: Any, value: Any, events: list[Any]) -> Any | N
             return None
         embedded = nominalizations[0].args.get("ARG1")
         if not isinstance(embedded, str) or not embedded.startswith("h"):            return None
-        label = _qeq_label(mrs, embedded)
-        return _event_by_label(label, events) if label else None
+        label = _qeq_label(mrs, embedded)        return _event_by_label(label, events) if label else None
     return None
 
 
@@ -422,6 +420,8 @@ def _audit_multi_event_semantics(
         if ep in events or ep in relationship_operators or is_safe_ignored_quantifier(ep):
             continue
         if _is_supported_deictic_pronoun(ep, mrs, participant_vars):
+            continue
+        if str(ep.predicate).lower() in {"time_n", "time_n_rel"}:
             continue
         if any(is_entity_anchor(ep, variable) for variable in participant_vars):
             continue
@@ -585,6 +585,11 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             frame_id = len(events) + len(relationship_frames) + 1
             time_cbit = CBit(event_subject_by_variable[event_variable], "TIME", time_label)
             relationship_frames.append({"frame": frame_id, "cbit": time_cbit})
+            relationship_ops.extend(
+                ep for ep in mrs.rels
+                if ep.args.get("ARG1") == time_variable
+                and label_from_predicate(str(ep.predicate)) == time_label
+            )
             connections.append({
                 "from": frame_id,
                 "role": "TIME",
@@ -597,8 +602,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     # for structures such as IF -> CONDITION/RESULT.
     if len(all_frames) > 1:
         frame_ids = {frame["frame"] for frame in all_frames}
-        connected_children = {connection["to"] for connection in connections}
-        root_ids = frame_ids - connected_children
+        connected_children = {connection["to"] for connection in connections}        root_ids = frame_ids - connected_children
         parent_counts: dict[int, int] = {}
         for connection in connections:
             parent_counts[connection["to"]] = parent_counts.get(connection["to"], 0) + 1
@@ -797,8 +801,7 @@ def translate_sentence(
         "limitations": [
             "First- and second-person pronouns map to discourse roles SPEAKER and HEARER; they do not identify real-world people.",
             "Third-person pronouns require a discourse antecedent or explicit resolution.",
-            "The preferred ERG parse is rejected when another successful parse yields a different CBit meaning.",
-            "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
+            "The preferred ERG parse is rejected when another successful parse yields a different CBit meaning.",            "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
             "Past and future tense are transferred as MODIFIER=PAST and MODIFIER=FUTURE; present tense is unmarked.",
             "Explicit event-scoped negation is retained as proposition.polarity; quantifier scope and aspect remain unsupported.",
             "Predicate-specific fourth-role transfer is limited to reviewed mappings (currently GIVE and SEND recipient roles).",
