@@ -2,7 +2,7 @@
 
 - **Branch:** `knowledge/transcriber-protocol-v1`
 - **Date:** 2026-12-31
-- **Status:** Isolated candidate knowledge only; no promotion or approved-store write.
+- **Status:** Isolated candidate knowledge only; all OpenStax-derived records are NEEDS_REVIEW pending source-rights review; no promotion or approved-store write.
 
 ## Scope and counts
 
@@ -16,6 +16,7 @@ This batch transcribes 47 selected source-explicit structural relationships from
 | Provenance links | 47 |
 | Unresolved items | 3 |
 | Conflict sets | 0 |
+| NEEDS_REVIEW lifecycle records | 47 |
 | Promotions | 0 |
 
 ## Sources
@@ -44,3 +45,8 @@ This batch transcribes 47 selected source-explicit structural relationships from
 - **Not run:** cross-batch duplicate scan, local Python tests, canonical CBit parser/runtime ingestion tests, or factual adjudication.
 
 **Approved knowledge was not modified.**
+
+
+## Source-rights hold
+
+OpenStax's page notice states that its material may not be used to train language models or ingested into LLM offerings without prior written permission. All 47 candidates in this batch were derived from OpenStax and have been moved to `NEEDS_REVIEW`. This is a precautionary source-rights hold, not a factual rejection. These candidates must not be promoted or ingested until written permission is confirmed or their provenance is replaced with sources whose terms permit Erudite's intended use. See unresolved item `commonsense-human-digestive-anatomy-013-u004`.
