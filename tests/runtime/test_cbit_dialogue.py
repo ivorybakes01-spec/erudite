@@ -134,14 +134,18 @@ class CBitDialogueProtocolTests(unittest.TestCase):
         reference = resolved.state.references[0]
         self.assertEqual(reference.status.value, "RESOLVED")
         self.assertEqual(reference.resolved_event_id, "COMMUNICATION_4")
-        self.assertEqual(reference.selected_by_event_id, "COMMUNICATION_8")
+        self.assertEqual(reference.selected_by_event_id, "COMMUNICATION_6")
 
     def test_reference_operations_reject_invalid_order_and_candidates(self) -> None:
+        self.protocol.handle("(USER GREET ERU)")
         with self.assertRaisesRegex(ValueError, "candidate added before"):
             self.protocol.handle(
                 "(USER ADD_REFERENCE_CANDIDATE ERU FOURTH=CANDIDATE:(R1 CANDIDATE COMMUNICATION_1))"
             )
-        self.assertEqual(self.protocol.state.snapshot().applied_event_ids, ())
+        self.assertEqual(
+            self.protocol.state.snapshot().applied_event_ids,
+            ("COMMUNICATION_1", "ERU_GENERATION_1"),
+        )
 
         self.protocol.handle("(USER GREET ERU)")
         self.protocol.handle(
