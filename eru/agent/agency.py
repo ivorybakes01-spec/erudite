@@ -169,6 +169,180 @@ class CapabilitySpec:
         object.__setattr__(self, "required_observations", observations)
 
 
+@dataclass(frozen=True)
+class ActionSpec:
+    """One concrete operation composed from an adapter capability."""
+
+    action_id: str
+    capability_id: str
+    environment: EnvironmentScope
+
+    def __post_init__(self) -> None:
+        for name in ("action_id", "capability_id"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be non-empty")
+        if not isinstance(self.environment, EnvironmentScope):
+            raise TypeError("environment must be an EnvironmentScope")
+
+
+@dataclass(frozen=True)
+class CommandSpec:
+    """A task-level operation composed from ordered primitive action IDs."""
+
+    command_id: str
+    environment: EnvironmentScope
+    action_ids: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.command_id, str) or not self.command_id.strip():
+            raise ValueError("command_id must be non-empty")
+        if not isinstance(self.environment, EnvironmentScope):
+            raise TypeError("environment must be an EnvironmentScope")
+        actions = tuple(self.action_ids)
+        if not actions or any(not isinstance(item, str) or not item.strip() for item in actions):
+            raise ValueError("a command requires non-empty action IDs")
+        if len(actions) != len(set(actions)):
+            raise ValueError("command action IDs must be unique")
+        object.__setattr__(self, "action_ids", actions)
+
+
+class ActionRegistry:
+    """Explicit catalog of concrete action definitions."""
+
+    def __init__(self, actions: tuple[ActionSpec, ...] = ()) -> None:
+        self._actions: dict[str, ActionSpec] = {}
+        for action in actions:
+            self.register(action)
+
+    def register(self, action: ActionSpec) -> None:
+        if not isinstance(action, ActionSpec):
+            raise TypeError("action must be an ActionSpec")
+        if action.action_id in self._actions:
+            raise ValueError(f"duplicate action: {action.action_id}")
+        self._actions[action.action_id] = action
+
+    def get(self, action_id: str) -> ActionSpec:
+        try:
+            return self._actions[action_id]
+        except KeyError as error:
+            raise KeyError(f"unknown action: {action_id}") from error
+
+
+class CommandRegistry:
+    """Catalog of task-level commands; commands do not execute themselves."""
+
+    def __init__(self, commands: tuple[CommandSpec, ...] = ()) -> None:
+        self._commands: dict[str, CommandSpec] = {}
+        for command in commands:
+            self.register(command)
+
+    def register(self, command: CommandSpec) -> None:
+        if not isinstance(command, CommandSpec):
+            raise TypeError("command must be a CommandSpec")
+        if command.command_id in self._commands:
+            raise ValueError(f"duplicate command: {command.command_id}")
+        self._commands[command.command_id] = command
+
+    def get(self, command_id: str) -> CommandSpec:
+        try:
+            return self._commands[command_id]
+        except KeyError as error:
+            raise KeyError(f"unknown command: {command_id}") from error
+
+
+class CommandReviewStatus(str, Enum):
+    READY_FOR_ACTION_REVIEW = "READY_FOR_ACTION_REVIEW"
+    BLOCKED = "BLOCKED"
+
+
+@dataclass(frozen=True)
+class CommandReview:
+    status: CommandReviewStatus
+    action_ids: tuple[str, ...]
+    blockers: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class CommandProposal:
+    command_id: str
+    environment: EnvironmentScope
+    authorized: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.command_id, str) or not self.command_id.strip():
+            raise ValueError("command_id must be non-empty")
+        if not isinstance(self.environment, EnvironmentScope):
+            raise TypeError("environment must be an EnvironmentScope")
+        if not isinstance(self.authorized, bool):
+            raise TypeError("authorized must be bool")
+
+
+class CommandCoordinator:
+    """Validate command decomposition before each primitive action is reviewed."""
+
+    def review(
+        self,
+        proposal: CommandProposal,
+        commands: CommandRegistry,
+        actions: ActionRegistry,
+        capabilities: "CapabilityRegistry",
+        policy: "AgencyPolicy",
+    ) -> CommandReview:
+        if not isinstance(proposal, CommandProposal):
+            raise TypeError("proposal must be a CommandProposal")
+        blockers: list[str] = []
+        try:
+            command = commands.get(proposal.command_id)
+        except KeyError:
+            return CommandReview(
+                CommandReviewStatus.BLOCKED, (),
+                (f"Command is not registered: {proposal.command_id}.",),
+            )
+        if proposal.environment is not policy.environment or command.environment is not policy.environment:
+            blockers.append("Command environment does not match the active policy.")
+        if not proposal.authorized:
+            blockers.append("Explicit command authorization is missing.")
+        resolved_actions: list[str] = []
+        for action_id in command.action_ids:
+            try:
+                action = actions.get(action_id)
+            except KeyError:
+                blockers.append(f"Command requires an unknown action: {action_id}.")
+                continue
+            if action.environment is not command.environment:
+                blockers.append(f"Action has the wrong environment scope: {action_id}.")
+                continue
+            try:
+                capability = capabilities.get(action.capability_id)
+            except KeyError:
+                blockers.append(
+                    f"Action capability is unavailable: {action.capability_id}."
+                )
+                continue
+            if capability.environment is not command.environment:
+                blockers.append(
+                    f"Action capability has the wrong environment scope: {action.capability_id}."
+                )
+                continue
+            if capability.risk_class > policy.max_risk_class:
+                blockers.append(
+                    f"Action capability exceeds the active risk policy: {action.capability_id}."
+                )
+                continue
+            if not capability.reversible and not policy.allow_irreversible:
+                blockers.append(
+                    f"Action capability is irreversible under this policy: {action.capability_id}."
+                )
+                continue
+            resolved_actions.append(action_id)
+        status = (
+            CommandReviewStatus.BLOCKED if blockers
+            else CommandReviewStatus.READY_FOR_ACTION_REVIEW
+        )
+        return CommandReview(status, tuple(resolved_actions) if not blockers else (), tuple(blockers))
+
+
 class CapabilityRegistry:
     """Explicit allowlist of capabilities advertised by one environment adapter."""
 
