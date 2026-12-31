@@ -6,6 +6,9 @@ from dataclasses import dataclass, replace
 
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.stores.project_memory import ProjectContext, ProjectMemory
+from eru.knowledge.stores.episodic_memory import (
+    ActionAttribution, EpisodeDraft, EpisodeStepDraft, EpisodicMemoryStore,
+)
 from eru.knowledge.stores.memory_core import (
     EpistemicStatus,
     MemoryCore,
@@ -48,6 +51,7 @@ class ConversationTurn:
     output_plan: OutputPlan | None = None
     composition_draft: CompositionDraft | None = None
     memory_capture_id: str | None = None
+    episode_id: str | None = None
     recalled_memories: tuple[MemorySearchResult, ...] = ()
     project_candidates: tuple[MemorySearchResult, ...] = ()
     project_context: ProjectContext | None = None
@@ -78,6 +82,10 @@ class ConversationLoop:
         self.interface = interface
         self.style_id = style_id
         self.memory_core = memory_core
+        self.episodic_memory = (
+            EpisodicMemoryStore(memory_core.long_term.path)
+            if memory_core is not None else None
+        )
         self.memory_recall_limit = memory_recall_limit
         self.project_memory = project_memory
         self.communicative_reasoner = CommunicativeReasoner()
@@ -102,6 +110,7 @@ class ConversationLoop:
                 incoming.content, limit=self.memory_recall_limit
             )
         capture_id: str | None = None
+        episode_id: str | None = None
         if self.memory_core is not None:
             # Recall precedes capture so the current message cannot recall itself.
             recalled = self.memory_core.recall(
@@ -183,6 +192,46 @@ class ConversationLoop:
                 "\nThis context was attached by explicit project ID. "
                 "Its records remain historical memory, not proof of current claims."
             )
+        if self.episodic_memory is not None:
+            episode = self.episodic_memory.record(
+                EpisodeDraft(
+                    title=f"Conversation turn with {incoming.speaker}",
+                    summary=f"{incoming.speaker} sent: {incoming.content}. "
+                            f"Eru replied: {turn.english}",
+                    source="conversation_loop",
+                    origin=MemoryOrigin.TOLD,
+                    epistemic_status=EpistemicStatus.REPORTED,
+                    importance=0.3,
+                    tags=("conversation", f"ACT:{incoming.act.value}"),
+                    participants=(incoming.speaker, "ERU"),
+                ),
+                (
+                    EpisodeStepDraft(
+                        actor=incoming.speaker,
+                        action=f"sent {incoming.act.value.lower()} message",
+                        result=incoming.content,
+                        source=f"conversation:{incoming.speaker}",
+                        origin=MemoryOrigin.TOLD,
+                        epistemic_status=EpistemicStatus.REPORTED,
+                        attribution=ActionAttribution.EXTERNAL,
+                    ),
+                    EpisodeStepDraft(
+                        actor="ERU",
+                        action=f"produced {turn.outgoing.act.value.lower()} response",
+                        result=turn.english,
+                        source="conversation_loop",
+                        origin=MemoryOrigin.SELF_RECORDED,
+                        epistemic_status=EpistemicStatus.UNKNOWN,
+                        attribution=ActionAttribution.SELF,
+                    ),
+                ),
+            )
+            episode_id = episode.id
+            traced_reasoning += (
+                f"\\n\\nEPISODIC RECORD: {episode_id}; incoming and outgoing "
+                "steps were stored separately with their own provenance. "
+                "The generated reply is recorded as Eru's output, not as verified truth."
+            )
         if capture_id is not None:
             traced_reasoning += (
                 f"\n\nMEMORY CAPTURE: {capture_id} stored in working memory "
@@ -196,6 +245,7 @@ class ConversationLoop:
             reasoning_cycle=cycle,
             output_plan=output_plan,
             memory_capture_id=capture_id,
+            episode_id=episode_id,
             recalled_memories=recalled,
             project_candidates=project_candidates,
             project_context=project_context,
