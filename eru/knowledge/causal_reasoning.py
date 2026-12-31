@@ -97,6 +97,7 @@ def assess_causality(
     *,
     cause_observed_at: datetime | None = None,
     effect_observed_at: datetime | None = None,
+    temporal_evidence_ids: tuple[str, ...] = (),
     co_observation_evidence_ids: tuple[str, ...] = (),
     reported_claim_id: PropositionId | None = None,
     mechanism: CausalMechanism | None = None,
@@ -118,7 +119,15 @@ def assess_causality(
     effect_time = _aware(effect_observed_at, "effect_observed_at")
     temporal_order = "UNKNOWN"
     gaps: list[str] = []
+    temporal_records: tuple[Evidence, ...] = ()
     if cause_time is not None and effect_time is not None:
+        if len(temporal_evidence_ids) < 2:
+            gaps.append("TEMPORAL_ORDER_REQUIRES_EVIDENCE_FOR_BOTH_ENDPOINTS")
+        else:
+            temporal_records = _active_evidence(core, temporal_evidence_ids)
+            if len(temporal_records) < 2:
+                gaps.append("TEMPORAL_ORDER_REQUIRES_EVIDENCE_FOR_BOTH_ENDPOINTS")
+            evidence_ids = [str(item.id) for item in temporal_records]
         if effect_time > cause_time:
             temporal_order = "CAUSE_PRECEDES_EFFECT"
         elif effect_time < cause_time:
@@ -178,7 +187,10 @@ def assess_causality(
         referents = {argument.referent for argument in claim.arguments}
         if cause_id not in referents or effect_id not in referents:
             raise ValueError("reported causal claim must reference both causal endpoints")
-        active = core.active_evidence_for(reported_claim_id)
+        active = tuple(
+            item for item in core.active_evidence_for(reported_claim_id)
+            if item.stance.value == "SUPPORTS"
+        )
         if active:
             evidence_ids.extend(str(item.id) for item in active)
             return CausalAssessment(
@@ -188,7 +200,7 @@ def assess_causality(
                 "An active evidence record supports an explicit causal attribution. "
                 "The system preserves it as a report, not as verified causation.",
             )
-        gaps.append("REPORTED_CAUSAL_CLAIM_HAS_NO_ACTIVE_EVIDENCE")
+        gaps.append("REPORTED_CAUSAL_CLAIM_HAS_NO_ACTIVE_SUPPORTING_EVIDENCE")
 
     if co_observation_evidence_ids:
         active = _active_evidence(core, co_observation_evidence_ids)
@@ -203,7 +215,7 @@ def assess_causality(
             )
         gaps.append("CO_OCCURRENCE_REQUIRES_AT_LEAST_TWO_EVIDENCE_RECORDS")
 
-    if temporal_order == "CAUSE_PRECEDES_EFFECT":
+    if temporal_order == "CAUSE_PRECEDES_EFFECT" and len(temporal_records) >= 2:
         return CausalAssessment(
             CausalAssessmentKind.TEMPORAL_PRECEDENCE_ONLY, cause_id, effect_id,
             temporal_order, tuple(dict.fromkeys(evidence_ids)), (), alternatives,
