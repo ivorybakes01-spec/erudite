@@ -44,7 +44,53 @@ no sign-in or access control; do not expose it through a public interface,
 port-forward, or non-loopback proxy. Requests are handled on this computer.
 Do not put secrets or sensitive personal information in the workspace.
 
-## 2. Choose a comfortable view
+## 2. Navigate by task
+
+The workbench has a fixed navigation bar beneath the header. Choose a section
+instead of scrolling through every tool:
+
+- **Home** — the overview and quick-start material.
+- **Create CBit** — the guided statement builder and advanced structured fields.
+- **Talk to Eru** — send CBits and ask questions.
+- **Explore knowledge** — dictionary senses, contributed connections, and the
+  native CBit database.
+- **Reasoning tools** — examples, explicit rules, inference, hypotheses, and
+  typed reasoning operations.
+- **Knowledge & memory** — saved propositions, review candidates, results, and
+  workspace backups.
+
+Only the selected section's tools are shown. The navigation stays available
+while you work, and the header's Simple view / More tools switch still controls
+the amount of technical detail shown within a section.
+
+## 3. Create a CBit without knowing CBit syntax
+
+Open **Create CBit**. The main fields ask ordinary questions:
+
+1. **Who or what is doing it?** — the subject or first participant.
+2. **What are they doing, or what is happening?** — the action, relationship,
+   or state (the predicate).
+3. **To whom or what is it happening?** — the object or second participant.
+4. **Where or in what situation?** — optional context.
+5. **What other detail is relevant?** — an optional named role and its value.
+6. **Time or other modifier** — optional temporal or other modification.
+
+For example, to describe Alice chasing a cat, enter ALICE, CHASE, and CAT.
+The builder prepares the underlying CBit; you do not need to type parentheses
+or know the tuple layout.
+
+Use **Preview my statement** before saving. Read the generated structure and
+the validation message. If a field is unclear, do not force a guess: leave an
+optional detail blank or revise the statement. The interface cannot infer
+every predicate's intended role from a generic question, so check that the
+predicate and any additional role express what you mean.
+
+After reviewing, choose whether to observe the structure or assert it with a
+named evidence source. Observing structure is not the same as claiming the
+statement is true. An assertion records supporting evidence attributed to its
+source; it is not independent verification.
+
+## 4. Choose a comfortable view
 
 The page opens in **Simple view**. This view keeps the common tasks visible:
 
