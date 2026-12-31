@@ -298,7 +298,6 @@ PREDICATE_ARGUMENT_ROLES: dict[str, dict[str, str]] = {
     "BORROW": {"ARG3": "SOURCE"},
 }
 
-
 def _predicate_argument_roles(event: Any) -> dict[str, str]:
     return PREDICATE_ARGUMENT_ROLES.get(
         label_from_predicate(str(event.predicate)), {}
@@ -370,6 +369,11 @@ def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | Non
     if errors:
         return None, warnings + errors, object_var
     return cbit, warnings, object_var
+
+
+def _coordination_operator(ep: Any) -> bool:
+    """Recognize the binary ERG conjunction operator for event coordination."""
+    return str(ep.predicate).lower() in {"and", "and_c", "_and_c"}
 
 
 def _conditional_operator(ep: Any) -> bool:
@@ -531,6 +535,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     """Translate supported event and conditional structures into CBit frames."""
     events = [ep for ep in mrs.rels if is_likely_event(ep)]
     conditional_ops = [ep for ep in mrs.rels if _conditional_operator(ep)]
+    coordination_ops = [ep for ep in mrs.rels if _coordination_operator(ep)]
     causal_ops = [ep for ep in mrs.rels if _causal_operator(ep)]
     temporal_ops = [ep for ep in mrs.rels if _temporal_operator(ep)]
     time_ops = [ep for ep in mrs.rels if _time_operator(ep)]
@@ -540,7 +545,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         if str(ep.predicate).lower() in {"nominalization", "nominalization_rel"}
     ]
     negation_eps = [ep for ep in mrs.rels if _negation_operator(ep)]
-    relationship_ops = conditional_ops + causal_ops + temporal_ops + time_ops + property_eps + nominalization_eps + negation_eps
+    relationship_ops = conditional_ops + coordination_ops + causal_ops + temporal_ops + time_ops + property_eps + nominalization_eps + negation_eps
     if not events:
         return None, ["No clear lexical event predicate was found."]
     act, act_warnings = sentence_act(mrs, events)
@@ -548,6 +553,8 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         return None, [f"Found {len(events)} event predicates; the current frame limit is four."]
     if len(conditional_ops) > 1:
         return None, ["Multiple conditional operators were found; nested/compound conditionals need review."]
+    if len(coordination_ops) > 1:
+        return None, ["Multiple coordination operators were found; nested/compound coordination needs review."]
     if len(causal_ops) > 1:
         return None, ["Multiple causal operators were found; nested/compound causal structures need review."]
     if len(temporal_ops) > 1:
@@ -597,6 +604,19 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
                 "role": "CONTENT",
                 "to": event_ids[id(child)],
             })
+    if coordination_ops:
+        operator = coordination_ops[0]
+        left_event = _embedded_event(mrs, operator.args.get("ARG1"), events)
+        right_event = _embedded_event(mrs, operator.args.get("ARG2"), events)
+        if left_event is None or right_event is None or left_event is right_event:
+            return None, warnings + [
+                "Conjunction arguments could not be resolved to two distinct event frames."
+            ]
+        connections.append({
+            "from": event_ids[id(left_event)],
+            "role": "COORDINATION",
+            "to": event_ids[id(right_event)],
+        })
 
     relationship_frames: list[dict[str, Any]] = []
     if conditional_ops:
