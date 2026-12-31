@@ -71,6 +71,12 @@ def review_assertion(assertion: Mapping[str, Any]) -> dict[str, Any]:
         and bool(assertion.get("end_uri"))
         and has_source
     )
+    decision = (
+        ReviewDecision.CANDIDATE_ELIGIBLE if eligible
+        else ReviewDecision.HOLD_FOR_SCHEMA_REVIEW
+        if policy.decision is ReviewDecision.CANDIDATE_ELIGIBLE
+        else policy.decision
+    )
     return {
         "record_type": "conceptnet_assertion_review",
         "assertion_uri": assertion.get("assertion_uri"),
@@ -82,11 +88,11 @@ def review_assertion(assertion: Mapping[str, Any]) -> dict[str, Any]:
         "end_term": assertion.get("end_term"),
         "source_weight": assertion.get("weight"),
         "source_metadata": metadata,
-        "decision": ReviewDecision.CANDIDATE_ELIGIBLE.value if eligible else policy.decision.value,
+        "decision": decision.value,
         "eru_predicate": policy.eru_predicate if eligible else None,
         "direction": policy.direction,
         "scope": policy.scope if eligible else None,
         "quantification": policy.quantification if eligible else None,
-        "rationale": policy.rationale,
+        "rationale": policy.rationale if eligible or policy.decision is not ReviewDecision.CANDIDATE_ELIGIBLE else "Required assertion identifiers or source metadata are missing.",
         "truth_status": "NOT_ADJUDICATED",
     }
