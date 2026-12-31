@@ -51,3 +51,11 @@ are personally significant, resolve contradictory memories, summarize projects,
 or forget records. It does not yet wire into the conversation runtime. Those
 integrations need explicit policies and tests so memory does not quietly become
 belief or rewrite the user's history.
+
+
+## Memory Architecture v2 additions
+
+See [Memory Architecture v2](MEMORY_ARCHITECTURE_V2.md) for the additional
+typed relationship graph, provenance-bearing links, append-only link history,
+durable waypoint lifecycle, and bounded ephemeral working-context snapshots.
+These capabilities extend Memory Core without changing its existing record API.
