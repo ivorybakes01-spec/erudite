@@ -15,11 +15,20 @@ PAGE = r"""<!doctype html>
     button,.button{border:1px solid #43618c;background:#29436b;color:#f3f7ff;border-radius:7px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button:hover,.button:hover{background:#34547f}button.secondary,.button.secondary{background:var(--panel2);border-color:var(--line);color:var(--text)}button.warn{background:#493b27;border-color:#705b36}.actions{display:flex;gap:8px;flex-wrap:wrap}.rule-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.rule-list{color:var(--muted);font-size:12px;margin-top:10px}.rule-list span{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:3px 7px;margin:3px 4px 0 0}
     .table-wrap{overflow:auto;max-height:420px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--panel)}td code{font-size:11px;color:#526171}.status{color:var(--green)}.unknown{color:var(--amber)}.empty{color:var(--muted);padding:15px 4px;text-align:center}.event{border:1px solid var(--line);background:#f8fafc;border-radius:8px;padding:10px;margin-top:8px}.event strong{color:var(--accent)}.readable{line-height:1.6}.readable p{margin:8px 0}.readable h3{font-size:13px;margin:14px 0 4px;color:var(--accent)}.readable ul,.readable ol{margin:5px 0;padding-left:22px}.readable li{margin:3px 0}.readable details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}.readable summary{cursor:pointer;color:var(--muted);font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;color:#364657;font-size:12px;max-height:350px;overflow:auto}.id{font:11px ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted);margin-top:8px}.notice{position:fixed;bottom:18px;right:18px;max-width:min(440px,calc(100vw - 36px));padding:11px 15px;border:1px solid var(--line);background:#fff;border-radius:8px;box-shadow:0 8px 30px #0002;display:none}.notice.error{border-color:#885454;color:#a62828}
     .mode-switch{display:flex;gap:4px;padding:4px;background:var(--panel2);border:1px solid var(--line);border-radius:9px}.mode-switch button{background:transparent;color:var(--text);border-color:transparent}.mode-switch button[aria-pressed=true]{background:#fff;border-color:var(--line);color:var(--accent)}.welcome{background:#edf5ff;border-color:#c5dcf5}.welcome h2{font-size:22px}.welcome p{max-width:760px}.quick-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.dataset-status{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.dataset-pill{display:inline-flex;padding:5px 9px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--muted)}.dataset-pill.ready{color:var(--green);border-color:#b9d8c6}.dataset-pill.missing{color:var(--amber);border-color:#e5d4ac}.simple-help{padding:10px 12px;border-left:3px solid var(--accent);background:#f5f8fb;color:var(--muted);font-size:13px;margin:10px 0}.assertion-card{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;background:#fff}.assertion-card p{margin:0 0 8px}.simple-mode .advanced-only{display:none!important}.simple-mode .layout{grid-template-columns:1fr;max-width:900px;margin:0 auto}.simple-mode #hypotheses-card,.simple-mode #snapshot-card{display:none}.simple-mode .readable details{display:none}.simple-mode #conceptnet-form [name=relation],.simple-mode #conceptnet-form [name=limit]{display:none}.simple-mode #conceptnet-form label[for=relation],.simple-mode #conceptnet-form label[for=limit]{display:none}.simple-mode #facts th:last-child,.simple-mode #facts td:last-child{display:none}.simple-mode #facts .statement-cell{font-weight:600}
+    .tool-nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:8px max(14px,calc((100vw - 1440px)/2));display:flex;gap:6px;overflow-x:auto;box-shadow:0 3px 10px #0000000a}.tool-nav button{white-space:nowrap;background:var(--panel2);border-color:var(--line);color:var(--text)}.tool-nav button[aria-current=page]{background:#29436b;color:#fff;border-color:#29436b}.tool-section-hidden{display:none!important}.guided-intro{background:#edf5ff;border:1px solid #c5dcf5;border-radius:8px;padding:12px;margin:8px 0 14px}.guided-intro p{margin:4px 0;color:var(--muted)}.guided-field label{font-weight:700}.guided-field .hint{margin:0 0 3px}.guided-preview{border-left:3px solid var(--accent);padding:10px 12px;background:#f5f8fb;margin:10px 0}.guided-preview code{font-size:13px;overflow-wrap:anywhere}
     @media(max-width:900px){.layout{grid-template-columns:1fr}header{padding:18px 22px}}@media(max-width:560px){main{padding:14px}.grid2{grid-template-columns:1fr}.card{padding:14px}header{align-items:flex-start;flex-direction:column}}
   </style>
 </head>
 <body>
 <header><div><h1>Erudite</h1><p>A place to explore word meanings, browse ideas, and decide what to save.</p></div><div class="top-actions"><div class="mode-switch" role="group" aria-label="Choose page detail"><button type="button" id="simple-mode-button" aria-pressed="true">Simple view</button><button type="button" id="advanced-mode-button" aria-pressed="false">More tools</button></div><a class="button secondary" href="/guide">Help and examples</a><span class="badge">PRIVATE · THIS COMPUTER</span></div></header>
+<nav class="tool-nav" aria-label="Workbench sections">
+  <button type="button" data-tool-section="home" aria-current="page">Home</button>
+  <button type="button" data-tool-section="create">Create CBit</button>
+  <button type="button" data-tool-section="talk">Talk to Eru</button>
+  <button type="button" data-tool-section="explore">Explore knowledge</button>
+  <button type="button" data-tool-section="reason">Reasoning tools</button>
+  <button type="button" data-tool-section="memory">Knowledge & memory</button>
+</nav>
 <main class="simple-mode">
   <section class="card welcome simple-card">
     <h2 id="welcome-heading">What would you like to do?</h2>
@@ -69,18 +78,19 @@ PAGE = r"""<!doctype html>
         <form id="native-category-form" style="margin-top:14px"><div class="grid2"><div class="field"><label>Subject word</label><input name="term" required placeholder="dog, run, red"><button type="button" class="secondary" data-load-senses="term">Find senses</button><select name="subject_sense" aria-label="Choose the subject sense" disabled><option value="">Choose a sense</option></select></div><div class="field"><label>Object word</label><input name="category" required placeholder="animal, move, blue"><button type="button" class="secondary" data-load-senses="category">Find senses</button><select name="category_sense" aria-label="Choose the object sense" disabled><option value="">Choose a sense</option></select></div></div><div class="field"><label>Predicate</label><input name="predicate" required value="IS_A" placeholder="IS_A"></div><div class="actions"><button type="submit" name="action" value="ask">Ask about this CBit</button><button type="submit" class="secondary" name="action" value="tell">Tell workspace</button></div><p class="hint">Choose a sense for each word, set the predicate, then ask the native database or add the CBit to your current workspace as user-provided evidence. IS_A follows stored taxonomy links; other predicates check for an exact stored CBit.</p></form>
       </article>
       <article class="card advanced-only">
-        <h2>Observe or assert a CBit</h2><p class="sub">Observation keeps structure without evidence. Assertion records supporting evidence from a named source.</p>
+        <h2>Create a CBit</h2><p class="sub">Describe the situation in ordinary terms. You do not need to know CBit syntax.</p>
+        <div class="guided-intro"><strong>Build a statement by answering the questions.</strong><p>Start with who or what is involved, what happens, and who or what it happens to. Add details only when they matter. The technical representation is handled by Eru.</p></div>
         <form id="cbit-form">
-          <div class="grid2"><div class="field"><label>Subject</label><input name="subject" required placeholder="ALICE"></div><div class="field"><label>Predicate</label><input name="predicate" required placeholder="GLORP"></div></div>
-          <div class="grid2"><div class="field"><label>Object</label><input name="object" required placeholder="BOOK_SPECIFIC"></div><div class="field"><label>Context (optional)</label><input name="context" placeholder="story-17"></div></div>
-          <div class="grid2"><div class="field"><label>Extra role (optional)</label><input name="extra_role" placeholder="PARTNER"></div><div class="field"><label>Extra value (optional)</label><input name="extra_value" placeholder="CAROL"></div></div>
-          <div class="field"><label>Modifier (optional)</label><input name="modifier" placeholder="PAST"></div>
+          <div class="grid2"><div class="field"><label>Who or what is doing it?</label><input name="subject" required placeholder="e.g. ALICE, THE_DOG, RAIN"><p class="hint">The person, object, place, or thing the statement is about.</p></div><div class="field"><label>What are they doing, or what is happening?</label><input name="predicate" required placeholder="e.g. CHASE, FALL, CONTAIN"><p class="hint">Describe the action, relationship, or state. Use a concise uppercase concept.</p></div></div>
+          <div class="grid2"><div class="field"><label>To whom or what is it happening?</label><input name="object" required placeholder="e.g. THE_CAT, THE_GROUND, WATER"><p class="hint">The target, recipient, or related thing. For predicates without a natural target, use the applicable CBit placeholder.</p></div><div class="field"><label>Where or in what situation? (optional)</label><input name="context" placeholder="e.g. EXPERIMENT_2, STORY_17"></div></div>
+          <div class="grid2"><div class="field"><label>What other detail is relevant? (optional role)</label><input name="extra_role" placeholder="e.g. LOCATION, INSTRUMENT, RECIPIENT"></div><div class="field"><label>Value for that detail</label><input name="extra_value" placeholder="e.g. SCHOOL, HAMMER, CAROL"></div></div>
+          <div class="field"><label>Time or other modifier (optional)</label><input name="modifier" placeholder="e.g. PAST, FUTURE"></div>
           <div class="grid2"><div class="field"><label>Frequency (optional)</label><select name="frequency"><option value="">Not specified</option><option>SOMETIMES</option><option>OCCASIONALLY</option><option>RARELY</option><option>OFTEN</option><option>FREQUENTLY</option><option>USUALLY</option><option>ALWAYS</option><option>NEVER</option></select></div><div class="field"><label>Prevalence (optional)</label><select name="prevalence"><option value="">Not specified</option><option>MOSTLY</option><option>MAINLY</option><option>PREDOMINANTLY</option></select></div></div>
           <div class="grid2"><div class="field"><label>Typed data kind (optional)</label><input name="data_kind" placeholder="NUMBER, EQUATION, POINT, MATRIX"></div><div class="field"><label>Typed data value</label><textarea name="data_value" rows="2" placeholder='42, 2 * 2 = 4, or JSON such as {"frame":"MAP","coordinates":[3,4],"unit":"M"}'></textarea></div></div>
           <p class="hint">Frequency (such as SOMETIMES) describes how often an event occurs; prevalence (such as MOSTLY) describes a majority within the relevant group. They are separate from tense and do not imply exact percentages.</p>
           <label class="check"><input type="checkbox" name="asserted"> Add as a supported assertion</label>
           <div id="assertion-fields" class="grid2" hidden><div class="field"><label>Evidence source</label><input name="source" placeholder="experiment:sample-1"></div><div class="field"><label>Evidence confidence</label><input name="confidence" type="number" min="0" max="1" step="0.05" value="1"></div></div>
-          <div class="actions"><button type="button" id="validate-cbit-button" class="secondary">Preview and validate</button><button type="submit">Store CBit</button></div>
+          <div class="actions"><button type="button" id="validate-cbit-button" class="secondary">Preview my statement</button><button type="submit">Store CBit</button></div>
           <div id="cbit-preview" class="event" aria-live="polite" hidden></div>
         </form>
       </article>
@@ -243,6 +253,43 @@ async function loadNativeSenses(termName){const form=$('#native-category-form');
 document.querySelectorAll('[data-load-senses]').forEach(button=>button.addEventListener('click',()=>loadNativeSenses(button.dataset.loadSenses)));
 ['term','category'].forEach(name=>$('#native-category-form').elements[name].addEventListener('change',()=>loadNativeSenses(name)));
 $('#native-category-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const action=e.submitter?.value||'ask';const subject=form.elements.subject_sense.selectedOptions[0]?.dataset.label||form.elements.term.value.trim();const object=form.elements.category_sense.selectedOptions[0]?.dataset.label||form.elements.category.value.trim();const predicate=form.elements.predicate.value.trim();try{if(action==='tell'){const result=await request('/api/assert-cbit',{subject,predicate,object,source:'developer-workbench:user-entered-cbit',confidence:1});showResult('CBit added to your session workspace',result);await refresh();return}const result=await request('/api/native-cbit/ask',{subject_id:form.elements.subject_sense.value,object_id:form.elements.category_sense.value,predicate});showResult('Native CBit database answer',result)}catch(error){showNotice(error.message,true)}});
+function setupToolNavigation(){
+  const groups={
+    create:['cbit-form'],
+    talk:['cbit-talk-card'],
+    explore:['lexicon-card','conceptnet-card','native-category-form'],
+    reason:['scenarios-card','rule-form','inspect-button','hypothesis-form','tool-catalog'],
+    memory:['knowledge-card','hypotheses-card','snapshot-card','output-card']
+  };
+  const cards=[...document.querySelectorAll('main article.card')];
+  cards.forEach(card=>{
+    const id=card.id;
+    const form=card.querySelector('form');
+    let section='home';
+    for(const [name,selectors] of Object.entries(groups)){
+      if(selectors.some(selector=>id===selector||form?.id===selector||card.querySelector('#'+CSS.escape(selector)))){section=name;break}
+    }
+    if(card.querySelector('#cbit-form')) section='create';
+    if(card.querySelector('#cbit-talk-card')) section='talk';
+    card.dataset.toolSection=section;
+  });
+  const welcome=document.querySelector('.welcome');
+  if(welcome) welcome.dataset.toolSection='home';
+  const output=document.querySelector('#output-card');
+  if(output) output.dataset.toolSection='memory';
+  const nav=[...document.querySelectorAll('[data-tool-section]')];
+  function activate(section){
+    nav.forEach(button=>button.setAttribute('aria-current',String(button.dataset.toolSection===section?'page':'false')));
+    cards.forEach(card=>card.classList.toggle('tool-section-hidden',card.dataset.toolSection!==section&&card.dataset.toolSection!=='home'));
+    if(section!=='home'&&welcome) welcome.classList.add('tool-section-hidden');
+    else if(welcome) welcome.classList.remove('tool-section-hidden');
+    if(section==='home') cards.forEach(card=>card.classList.remove('tool-section-hidden'));
+    const target=document.querySelector('main');
+    if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  nav.forEach(button=>button.addEventListener('click',()=>activate(button.dataset.toolSection)));
+  activate('home');
+}
 function cbitLabel(value){return String(value||'').trim().toUpperCase().replace(/\\s+/g,'_')}
 function buildCbitDraft(form){
   const v=values(form);
@@ -336,6 +383,7 @@ loadDatasetStatus();
 $('#simple-mode-button').addEventListener('click',()=>setPageMode('simple'));
 $('#advanced-mode-button').addEventListener('click',()=>setPageMode('advanced'));
 loadPageMode();
+setupToolNavigation();
 </script>
 </body>
 </html>"""
