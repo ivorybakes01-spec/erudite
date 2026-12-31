@@ -836,8 +836,11 @@ class TranslationTransferTests(unittest.TestCase):
         mrs.hcons = []
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNotNone(draft, warnings)
-        self.assertEqual(len(draft["components"]["frames"]), 1)
-        self.assertEqual(draft["components"]["connections"], [])
+        self.assertEqual(
+            draft["components"],
+            CBit("ZOR", "OPEN", "DOOR", modifier="PAST").__dict__,
+        )
+        self.assertNotIn("frames", draft["components"])
 
     def test_adjective_pos_is_transferred_as_property_frame(self):
         mrs = FakeMRS()
