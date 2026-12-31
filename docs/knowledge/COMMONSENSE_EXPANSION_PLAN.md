@@ -148,6 +148,14 @@ For each batch:
 A commonsense candidate means that a source asserts or records a proposition. It does not mean that Eru should universally believe it. Preserve exceptions, context, source identity, uncertainty, and the distinction between what is possible, typical, necessary, and actually observed.
 
 
+## Progress update — source-preserving audit pipeline
+
+The ConceptNet index is now schema version 2 and stores the exact source relation URI separately from the normalized relation name. The reader rejects older index versions with explicit rebuild guidance. A version-2 candidate semantic envelope now preserves polarity, scope, quantification, semantic status, context, modality, qualifiers, source assertion identity, relation URI, weight, and complete source metadata. Its truth status is fixed to NOT_ADJUDICATED, and unresolved semantic values remain unresolved.
+
+A bounded, deduplicating JSONL review exporter now queries exact English terms and emits audit records only. It creates no candidate or approved records and blocks output paths under an approved directory. Focused tests have been added for index URI retention, relation policy, envelope round-tripping, and export safeguards.
+
+**Validation status:** 22 focused tests are authored but have not been executed in this remote GitHub-editing session. The exporter has not been run against a real ConceptNet index. No ConceptNet dump has been downloaded or indexed here, and no common-sense proposition candidates have been added. The envelope still needs parser/schema-backed CBit correspondence validation before candidate ingestion.
+
 ## Progress update — relation gate implemented
 
 A conservative ConceptNet relation review gate now exists in `eru/knowledge/conceptnet_policy.py`, with focused tests in `tests/knowledge/test_conceptnet_policy.py` and its policy documented in `docs/knowledge/CONCEPTNET_RELATION_POLICY.md`.
