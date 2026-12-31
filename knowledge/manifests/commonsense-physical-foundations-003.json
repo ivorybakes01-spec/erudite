@@ -47,11 +47,8 @@
     "commonsense-physical-003-c022",
     "commonsense-physical-003-c023",
     "commonsense-physical-003-c024",
-    "commonsense-physical-003-c025",
     "commonsense-physical-003-c026",
     "commonsense-physical-003-c027",
-    "commonsense-physical-003-c028",
-    "commonsense-physical-003-c029",
     "commonsense-physical-003-c030",
     "commonsense-physical-003-c031",
     "commonsense-physical-003-c032",
@@ -76,16 +73,18 @@
   "validation": {
     "commands": [
       "Manual transcription and referential-integrity review",
-      "Cross-check of candidate/envelope/provenance/source identifiers"
+      "Cross-check of candidate/envelope/provenance/source identifiers",
+      "Cross-batch exact CBit comparison against the existing 14 batches; removed 3 duplicate precipitation classifications"
     ],
     "results": [
-      "41 manually authored candidate propositions",
+      "38 manually authored candidate propositions after cross-batch duplicate removal",
       "4 source records",
-      "41 provenance links",
-      "41 CandidateEnvelope v2 records",
+      "38 provenance links",
+      "38 CandidateEnvelope v2 records",
       "CAUSES candidates use KIND + GENERIC; IS_A classifications use KIND + EVERY",
       "All candidates use predicates documented in the rulebook (IS_A, CAUSES)",
       "Every candidate has exactly one provenance link resolving to a registered source",
+      "Cross-batch duplicate classifications already present in Common Sense Foundations 001 were omitted",
       "4 explicit unresolved scope/encoding items"
     ],
     "tests_run": false
