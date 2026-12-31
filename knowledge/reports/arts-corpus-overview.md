@@ -14,7 +14,8 @@
 | Proposition-level provenance links | **891** |
 | Unresolved scope/ambiguity items | **70** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **737** |
+| CANDIDATE lifecycle records | **711** |
+| DRAFT lifecycle records | **26** |
 | NEEDS_REVIEW lifecycle records | **145** |
 | Promotions | **0** |
 
