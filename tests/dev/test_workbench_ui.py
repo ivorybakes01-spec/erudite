@@ -271,6 +271,8 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn(b"ABDUCE (RAIN CAUSES FLOOD)", page)
         self.assertIn(b"Candidates", page)
         self.assertIn(b"Observe or assert a CBit", page)
+        self.assertIn(b"Preview and validate", page)
+        self.assertIn(b"cbit-preview", page)
         self.assertIn(b"Frequency (optional)", page)
         self.assertIn(b"Prevalence (optional)", page)
         self.assertIn(b"Typed data kind", page)
