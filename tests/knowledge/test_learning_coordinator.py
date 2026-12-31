@@ -4,6 +4,7 @@ import unittest
 
 from eru.dev import DeveloperInterface
 from eru.knowledge.core.learning import (
+    LearningAnswerDisposition,
     LearningCoordinator,
     LearningDisposition,
 )
@@ -209,6 +210,97 @@ class LearningCoordinatorTests(unittest.TestCase):
               item.disposition) for item in second.candidate_reviews],
         )
         self.assertEqual(first.questions, second.questions)
+
+
+    def _unanswered_question(self):
+        self._sample("metal-a")
+        self._sample("metal-b")
+        unknown = self._sample("metal-unknown", include_conductivity=False)
+        report = self.learning.review()
+        question = next(
+            item for item in report.questions if item.subject_id == unknown.id
+            and item.predicate == "conductive"
+            and item.expected_polarity is Polarity.POSITIVE
+        )
+        return unknown, question
+
+    def test_answer_resolution_links_matching_evidence_without_confirmation(self):
+        subject, question = self._unanswered_question()
+        proposition, evidence = self._property(subject, "CONDUCTIVE")
+
+        resolution = self.learning.resolve_question(question, proposition.id)
+
+        self.assertEqual(resolution.disposition, LearningAnswerDisposition.MATCH)
+        self.assertEqual(resolution.evidence_ids, (str(evidence.id),))
+        self.assertEqual(resolution.expected_polarity, Polarity.POSITIVE)
+        self.assertEqual(resolution.observed_polarity, Polarity.POSITIVE)
+        hypothesis = self.interface.workspace.hypotheses.get(question.hypothesis_id)
+        self.assertEqual(hypothesis.status.value, "SUPPORTED")
+        self.assertIn(
+            (str(evidence.id), "SUPPORTS"),
+            tuple((item.evidence_id, item.stance) for item in hypothesis.evidence),
+        )
+        self.assertNotEqual(hypothesis.status.value, "CONFIRMED")
+
+    def test_answer_resolution_records_negative_exception_as_challenge(self):
+        subject, question = self._unanswered_question()
+        proposition, evidence = self._property(
+            subject, "CONDUCTIVE", polarity=Polarity.NEGATIVE
+        )
+
+        resolution = self.learning.resolve_question(question, proposition.id)
+
+        self.assertEqual(
+            resolution.disposition, LearningAnswerDisposition.COUNTEREXAMPLE
+        )
+        self.assertEqual(resolution.evidence_ids, (str(evidence.id),))
+        hypothesis = self.interface.workspace.hypotheses.get(question.hypothesis_id)
+        self.assertEqual(hypothesis.status.value, "CHALLENGED")
+        self.assertIn(
+            (str(evidence.id), "CHALLENGES"),
+            tuple((item.evidence_id, item.stance) for item in hypothesis.evidence),
+        )
+
+    def test_answer_resolution_rejects_wrong_subject_and_scope(self):
+        subject, question = self._unanswered_question()
+        other = self.core.create_concept(label="different-subject")
+        wrong_subject, _ = self._property(other, "CONDUCTIVE")
+        with self.assertRaises(ValueError):
+            self.learning.resolve_question(question, wrong_subject.id)
+
+        wrong_scope = self.core.create_proposition(
+            "CONDUCTIVE",
+            (Argument("SUBJECT", subject.id),),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.GENERIC,
+            context="materials-lab",
+        )
+        self.core.create_evidence(
+            wrong_scope.id, EvidenceStance.SUPPORTS, "sensor", 1.0
+        )
+        with self.assertRaises(ValueError):
+            self.learning.resolve_question(question, wrong_scope.id)
+
+    def test_answer_resolution_rejects_missing_or_conflicted_evidence(self):
+        subject, question = self._unanswered_question()
+        unsupported = self.core.create_proposition(
+            "CONDUCTIVE",
+            (Argument("SUBJECT", subject.id),),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.KIND,
+            quantification=Quantification.GENERIC,
+            context="materials-lab",
+        )
+        with self.assertRaises(ValueError):
+            self.learning.resolve_question(question, unsupported.id)
+
+        conflicted, _ = self._property(subject, "CONDUCTIVE")
+        self.core.create_evidence(
+            conflicted.id, EvidenceStance.CHALLENGES, "reviewer", 1.0
+        )
+        with self.assertRaises(ValueError):
+            self.learning.resolve_question(question, conflicted.id)
 
     def test_invalid_limits_are_rejected(self):
         with self.assertRaises(ValueError):
