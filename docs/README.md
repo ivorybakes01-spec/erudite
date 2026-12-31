@@ -1,4 +1,5 @@
 # Documentation index
+- [Workbench User Guide](./WORKBENCH_USER_GUIDE.md) — includes the CBit Foundry authoring and review workflow.
 
 This index is the navigation layer for the repository. The documents remain
 separate because specifications, user guides, proposals, and experiment reports
