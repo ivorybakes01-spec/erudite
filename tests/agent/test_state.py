@@ -12,6 +12,7 @@ from eru.agent.agency import (
     GoalRecord,
     GoalStatus,
 )
+from eru.runtime.cbit_conversation import parse_cbit_tuple
 from eru.agent.state import (
     AgencyEventType,
     AgencyStateStore,
@@ -78,6 +79,12 @@ class AgencyStateStoreTests(unittest.TestCase):
         self.store.review_goal("G1", GoalStatus.REJECTED, review_event_id="R1")
         with self.assertRaises(ValueError):
             self.store.review_goal("G1", GoalStatus.ACTIVE, review_event_id="R2")
+
+    def test_goal_store_rejects_non_simple_cbit(self) -> None:
+        with self.assertRaises(ValueError):
+            self.store.propose_goal(GoalRecord(
+                "G1", "(ERU EXPLORE AREA MODIFIER=PAST)", GoalOrigin.USER_ASSIGNED,
+            ))
 
     def test_goal_proposal_and_review_are_audited(self) -> None:
         self.store.propose_goal(GoalRecord(
@@ -155,6 +162,13 @@ class AgencyStateStoreTests(unittest.TestCase):
         self.assertFalse(hasattr(stored, "safe"))
         self.assertFalse(hasattr(stored, "reachable"))
 
+    def test_waypoint_rejects_non_finite_coordinates(self) -> None:
+        with self.assertRaises(ValueError):
+            WaypointRecord(
+                "W1", "Invalid", "MINECRAFT", "world:overworld",
+                float("nan"), 64, 0, "Test", "OBS_1", "OBSERVED",
+            )
+
     def test_waypoint_coordinates_must_be_complete(self) -> None:
         with self.assertRaises(ValueError):
             WaypointRecord(
@@ -212,11 +226,20 @@ class AgentStateCBitProtocolTests(unittest.TestCase):
         self.assertEqual(turn.status_cbit, "(ERU DIALOGUE_STATUS GOAL_PROPOSED)")
         self.assertEqual(self.store.get_goal("G1").status, GoalStatus.PROPOSED)
         self.assertIn("(ERU HAS_GOAL G1 FOURTH=CONTENT:(ERU EXPLORE AREA))", turn.response_cbits)
+        for response in turn.response_cbits:
+            parse_cbit_tuple(response)
 
     def test_goal_proposal_requires_source_event(self) -> None:
         with self.assertRaises(ValueError):
             self.protocol.handle(
                 "(USER PROPOSE_GOAL G1 FOURTH=GOAL:(ERU EXPLORE AREA))"
+            )
+
+    def test_source_event_id_must_be_a_cbit_label(self) -> None:
+        with self.assertRaises(ValueError):
+            self.protocol.handle(
+                "(USER PROPOSE_GOAL G1 FOURTH=GOAL:(ERU EXPLORE AREA))",
+                source_event_id="not-valid",
             )
 
     def test_user_can_review_goal_in_cbit(self) -> None:
@@ -232,6 +255,8 @@ class AgentStateCBitProtocolTests(unittest.TestCase):
             "(ERU GOAL_STATUS G1 FOURTH=STATUS:ACTIVE)",
         ))
         self.assertEqual(self.store.get_goal("G1").status, GoalStatus.ACTIVE)
+        for response in turn.response_cbits:
+            parse_cbit_tuple(response)
 
     def test_user_can_inspect_goal_in_cbit(self) -> None:
         self.protocol.handle(
@@ -321,6 +346,10 @@ class SituationBufferTests(unittest.TestCase):
         decoded = item.payload
         decoded["health"] = 0
         self.assertEqual(item.payload["health"], 20)
+
+    def test_observation_rejects_non_finite_timestamp(self) -> None:
+        with self.assertRaises(ValueError):
+            SituationObservation.create(1, "MINECRAFT", float("nan"), {"health": 20})
 
     def test_observation_rejects_non_json_values(self) -> None:
         with self.assertRaises(ValueError):
