@@ -76,6 +76,35 @@ class SituationSnapshotTests(unittest.TestCase):
         self.assertIn(evidence.id, later.observations[0].active_evidence_ids)
         self.assertEqual(self.core.status_for(self.proposition.id), KnowledgeStatus.UNKNOWN)
 
+    def test_retracted_support_is_no_longer_supported_not_false(self):
+        evidence = self.core.create_evidence(
+            self.proposition.id, EvidenceStance.SUPPORTS, "sensor", 0.9,
+            origin=EvidenceOrigin.OBSERVATION,
+        )
+        earlier = self.snapshot(T0)
+        self.core.retract_evidence(
+            evidence.id, actor="test", reason="sensor calibration invalid",
+        )
+        later = self.snapshot(T0 + timedelta(seconds=1))
+        result = compare_situations(earlier, later)
+        self.assertEqual(result.changes[0].kind, ChangeKind.NO_LONGER_SUPPORTED)
+        self.assertIn("does not prove", result.changes[0].explanation)
+
+    def test_argument_role_change_is_reported_as_relationship_change(self):
+        earlier = self.snapshot(T0)
+        changed = self.core.create_proposition(
+            "LOCATED_AT",
+            (Argument("SUBJECT", self.obj.id), Argument("LOCATION", self.subject.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        later = self.snapshot(T0 + timedelta(seconds=1), ids=[changed.id])
+        result = compare_situations(earlier, later)
+        self.assertEqual(result.changes[0].kind, ChangeKind.RELATION_CHANGED)
+        self.assertEqual(result.unobserved_earlier_ids, ())
+        self.assertEqual(result.unobserved_later_ids, ())
+
     def test_time_order_is_required(self):
         with self.assertRaises(ValueError):
             compare_situations(self.snapshot(T0), self.snapshot(T0))
