@@ -11,6 +11,8 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from enum import Enum
 import json
+import math
+import re
 import sqlite3
 from pathlib import Path
 from typing import Any, Mapping
@@ -91,10 +93,16 @@ class WaypointRecord:
                 isinstance(value, bool) or not isinstance(value, (int, float))
             ):
                 raise TypeError("waypoint coordinates must be numeric or None")
-        if any(not isinstance(item, str) or not item.strip() for item in self.related_goal_ids):
+            if value is not None and not math.isfinite(float(value)):
+                raise ValueError("waypoint coordinates must be finite")
+        related = tuple(self.related_goal_ids)
+        if any(not isinstance(item, str) or not item.strip() for item in related):
             raise ValueError("related goal IDs must be non-empty strings")
+        object.__setattr__(self, "related_goal_ids", related)
         if not isinstance(self.notes, str):
             raise TypeError("notes must be text")
+        if not isinstance(self.created_at, str):
+            raise TypeError("created_at must be text")
 
 
 @dataclass(frozen=True)
@@ -124,8 +132,8 @@ class SituationObservation:
             raise ValueError("environment must be non-empty text")
         if isinstance(self.observed_at, bool) or not isinstance(self.observed_at, (int, float)):
             raise TypeError("observed_at must be numeric")
-        if self.observed_at < 0:
-            raise ValueError("observed_at must be non-negative")
+        if not math.isfinite(float(self.observed_at)) or self.observed_at < 0:
+            raise ValueError("observed_at must be finite and non-negative")
         try:
             decoded = json.loads(self.payload_json)
         except (TypeError, json.JSONDecodeError) as error:
@@ -150,8 +158,8 @@ class SituationBuffer:
             raise ValueError("capacity must be a positive integer")
         if isinstance(max_age_seconds, bool) or not isinstance(max_age_seconds, (int, float)):
             raise TypeError("max_age_seconds must be numeric")
-        if max_age_seconds <= 0:
-            raise ValueError("max_age_seconds must be positive")
+        if not math.isfinite(float(max_age_seconds)) or max_age_seconds <= 0:
+            raise ValueError("max_age_seconds must be finite and positive")
         self.capacity = capacity
         self.max_age_seconds = float(max_age_seconds)
         self._observations: deque[SituationObservation] = deque(maxlen=capacity)
@@ -288,6 +296,14 @@ class AgencyStateStore:
             raise TypeError("goal must be a GoalRecord")
         if goal.status is not GoalStatus.PROPOSED:
             raise ValueError("new goals must begin as PROPOSED")
+        parsed_goal = parse_cbit_tuple(goal.cbit)
+        if any((
+            parsed_goal.extra_role is not None, parsed_goal.extra_value is not None,
+            parsed_goal.extra_proposition is not None, parsed_goal.modifier is not None,
+            parsed_goal.data is not None, parsed_goal.frequency is not None,
+            parsed_goal.prevalence is not None, parsed_goal.context is not None,
+        )):
+            raise ValueError("goal CBit must be one simple triple")
         timestamp = _now()
         payload = {
             "goal_id": goal.goal_id, "cbit": goal.cbit, "origin": goal.origin.value,
@@ -535,8 +551,11 @@ class AgentStateCBitProtocol:
         if value.predicate == "PROPOSE_GOAL":
             if value.extra_role != "GOAL" or value.extra_proposition is None:
                 raise ValueError("PROPOSE_GOAL requires FOURTH=GOAL:(CBIT)")
-            if source_event_id is None or not source_event_id.strip():
-                raise ValueError("PROPOSE_GOAL requires a source communication event ID")
+            if (
+                not isinstance(source_event_id, str)
+                or re.fullmatch(r"[A-Z][A-Z0-9_]*", source_event_id) is None
+            ):
+                raise ValueError("PROPOSE_GOAL requires a valid source communication event ID")
             goal = GoalRecord(
                 value.object,
                 f"({' '.join(value.extra_proposition)})",
@@ -557,8 +576,11 @@ class AgentStateCBitProtocol:
         if value.predicate == "REVIEW_GOAL":
             if value.extra_role != "STATUS" or value.extra_value is None:
                 raise ValueError("REVIEW_GOAL requires FOURTH=STATUS:STATUS_LABEL")
-            if source_event_id is None or not source_event_id.strip():
-                raise ValueError("REVIEW_GOAL requires a source communication event ID")
+            if (
+                not isinstance(source_event_id, str)
+                or re.fullmatch(r"[A-Z][A-Z0-9_]*", source_event_id) is None
+            ):
+                raise ValueError("REVIEW_GOAL requires a valid source communication event ID")
             try:
                 status = GoalStatus(value.extra_value)
             except ValueError as error:
@@ -573,7 +595,7 @@ class AgentStateCBitProtocol:
                 goal.goal_id,
             )
         if value.predicate == "INSPECT_GOAL":
-            if value.extra_role is not None or value.extra_value is not None:
+            if any((value.extra_role is not None, value.extra_value is not None, value.extra_proposition is not None)):
                 raise ValueError("INSPECT_GOAL does not accept a fourth component")
             goal = self.store.get_goal(value.object)
             response = [
@@ -594,7 +616,10 @@ class AgentStateCBitProtocol:
                 "(ERU DIALOGUE_STATUS GOAL_INSPECTED)", goal.goal_id,
             )
         if value.predicate == "INSPECT_GOALS":
-            if value.object != "ALL" or value.extra_role is not None:
+            if value.object != "ALL" or any((
+                value.extra_role is not None, value.extra_value is not None,
+                value.extra_proposition is not None,
+            )):
                 raise ValueError("INSPECT_GOALS requires ALL and no fourth component")
             goals = self.store.goals()
             response = tuple(
