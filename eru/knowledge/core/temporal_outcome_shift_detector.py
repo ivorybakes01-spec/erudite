@@ -1,9 +1,9 @@
-"""Detect simple temporal outcome shifts in repeated visible conditions.
+"""Detect and cautiously classify temporal outcome shifts.
 
-This detector is intentionally conservative: it compares adjacent, fixed-size
-windows for the same exact visible state and action. It reports a suspected
-change only when each window is internally consistent and their outcomes differ.
-It does not infer the cause or exact change point.
+The detector compares adjacent stable windows for the same exact visible state
+and action, then uses one later confirmation window to distinguish a persistent
+new outcome from a temporary return to the previous outcome. It does not infer
+the cause or exact change point.
 """
 from __future__ import annotations
 
