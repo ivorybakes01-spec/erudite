@@ -129,7 +129,7 @@ class LearningDialogueBridgeTests(unittest.TestCase):
             self.coordinator, self.database, session_id="s1"
         ) as bridge:
             issued = bridge.issue(question, event_id="ERU_QUESTION_1")
-            with self.assertRaises(ValueError):
+            with self.assertRaises(KeyError):
                 bridge.handle_answer(
                     "(USER ANSWER ERU FOURTH=ANSWERS:LEARNING_QUESTION_"
                     + "0" * 64 + ")",
