@@ -161,6 +161,12 @@ def main() -> int:
     parser.add_argument("--ace", default=None, help="ACE executable path.")
     parser.add_argument("--top", type=int, default=5, help="Parse candidates to preserve (default: 5).")
     parser.add_argument(
+        "--case",
+        action="append",
+        dest="case_ids",
+        help="Run only this case ID; may be supplied more than once (for example --case N01 --case A08).",
+    )
+    parser.add_argument(
         "--output",
         default="/tmp/eru-translation-acceptance.json",
         help="JSON evidence output path (default: /tmp/eru-translation-acceptance.json).",
@@ -169,9 +175,21 @@ def main() -> int:
     if args.top < 1:
         parser.error("--top must be at least 1")
 
+    selected_cases = CASES
+    if args.case_ids:
+        requested = set(args.case_ids)
+        known = {case_id for case_id, _sentence in CASES}
+        unknown = requested - known
+        if unknown:
+            parser.error("unknown case ID(s): " + ", ".join(sorted(unknown)))
+        selected_cases = tuple(
+            (case_id, sentence) for case_id, sentence in CASES
+            if case_id in requested
+        )
+
     results: list[dict[str, Any]] = []
     counts: Counter[str] = Counter()
-    for case_id, sentence in CASES:
+    for case_id, sentence in selected_cases:
         kwargs: dict[str, Any] = {"include_debug": True, "top": args.top}
         if args.grammar:
             kwargs["grammar"] = args.grammar
@@ -200,7 +218,7 @@ def main() -> int:
 
     payload = {
         "corpus": "ERUDITE translator acceptance corpus",
-        "case_count": len(CASES),
+        "case_count": len(selected_cases),
         "counts": dict(sorted(counts.items())),
         "results": results,
     }
