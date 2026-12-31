@@ -47,6 +47,7 @@ Defeasible reasoning is exception-permitting: a conclusion may be supported by t
 
 - `eru/knowledge/candidate_envelope.py` defines strict envelope version 2; it preserves semantic qualifiers and source identity without assigning truth.
 - `eru/knowledge/conceptnet_base.py` uses index version 2 and stores the exact `/r/...` relation URI in addition to its normalized predicate.
+- `eru/knowledge/conceptnet_review_export.py` exports bounded, deduplicated JSONL audit records. It creates zero candidate and approved records.
 
 - eru/knowledge/conceptnet_policy.py contains the explicit relation gate.
 - tests/knowledge/test_conceptnet_policy.py tests direction, unknown relations, genericity safeguards, and provenance retention.
@@ -55,6 +56,7 @@ Defeasible reasoning is exception-permitting: a conclusion may be supported by t
 ## Next required engineering work
 
 1. Validate envelope/CBit correspondence through the actual parser and SemanticCore constructor.
-2. Add a bounded topic query/export command that emits audit records, not approved knowledge.
+2. Run the bounded exporter against a locally imported index and review its source/provenance output.
 3. Acquire/index the source dump and run a small, audited pilot.
-4. Only then transcribe high-quality candidate batches, starting with physical objects and everyday activities.
+4. Implement parser/schema-backed candidate validation before writing any candidate batch.
+5. Only then transcribe high-quality candidate batches, starting with physical objects and everyday activities.
