@@ -102,6 +102,99 @@ class CBitDialogueProtocolTests(unittest.TestCase):
             answer.incoming_event.event_id,
         )
 
+    def test_reference_lifecycle_requires_explicit_selection(self) -> None:
+        self.protocol.handle("(USER GREET ERU)")
+        registered = self.protocol.handle(
+            "(USER REGISTER_REFERENCE ERU FOURTH=REFERENCE:(R1 REFERS_TO OBJECT))"
+        )
+        self.assertEqual(registered.status, "REFERENCE_REGISTERED")
+        self.assertEqual(registered.state.references[0].status.value, "UNRESOLVED")
+
+        self.protocol.handle(
+            "(USER ADD_REFERENCE_CANDIDATE ERU FOURTH=CANDIDATE:(R1 CANDIDATE COMMUNICATION_1))"
+        )
+        self.assertEqual(
+            self.protocol.state.snapshot().references[0].status.value, "UNRESOLVED"
+        )
+        self.protocol.handle("(USER THANK ERU)")
+        ambiguous = self.protocol.handle(
+            "(USER ADD_REFERENCE_CANDIDATE ERU FOURTH=CANDIDATE:(R1 CANDIDATE COMMUNICATION_4))"
+        )
+        reference = ambiguous.state.references[0]
+        self.assertEqual(reference.status.value, "AMBIGUOUS")
+        self.assertIsNone(reference.resolved_event_id)
+        self.assertTrue(any(
+            event.predicate == "ASK" and event.related_event_id == "COMMUNICATION_5"
+            for event in self.protocol._events.values()
+        ))
+
+        resolved = self.protocol.handle(
+            "(USER SELECT_REFERENCE ERU FOURTH=SELECTION:(R1 SELECTS COMMUNICATION_4))"
+        )
+        reference = resolved.state.references[0]
+        self.assertEqual(reference.status.value, "RESOLVED")
+        self.assertEqual(reference.resolved_event_id, "COMMUNICATION_4")
+        self.assertEqual(reference.selected_by_event_id, "COMMUNICATION_8")
+
+    def test_reference_operations_reject_invalid_order_and_candidates(self) -> None:
+        with self.assertRaisesRegex(ValueError, "candidate added before"):
+            self.protocol.handle(
+                "(USER ADD_REFERENCE_CANDIDATE ERU FOURTH=CANDIDATE:(R1 CANDIDATE COMMUNICATION_1))"
+            )
+        self.assertEqual(self.protocol.state.snapshot().applied_event_ids, ())
+
+        self.protocol.handle("(USER GREET ERU)")
+        self.protocol.handle(
+            "(USER REGISTER_REFERENCE ERU FOURTH=REFERENCE:(R1 REFERS_TO OBJECT))"
+        )
+        with self.assertRaisesRegex(ValueError, "prior known event"):
+            self.protocol.handle(
+                "(USER ADD_REFERENCE_CANDIDATE ERU FOURTH=CANDIDATE:(R1 CANDIDATE COMMUNICATION_999))"
+            )
+        self.assertEqual(len(self.protocol.state.snapshot().references), 1)
+
+    def test_reference_resolution_replays_from_ledger(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = CommunicationLedger(f"{directory}/references.sqlite")
+            first = CBitDialogueProtocol(
+                DeveloperInterface(), ledger=ledger, session_id="reference-session"
+            )
+            first.handle("(USER GREET ERU)")
+            first.handle(
+                "(USER REGISTER_REFERENCE ERU FOURTH=REFERENCE:(R1 REFERS_TO OBJECT))"
+            )
+            first.handle(
+                "(USER ADD_REFERENCE_CANDIDATE ERU FOURTH=CANDIDATE:(R1 CANDIDATE COMMUNICATION_1))"
+            )
+            first.handle(
+                "(USER SELECT_REFERENCE ERU FOURTH=SELECTION:(R1 SELECTS COMMUNICATION_1))"
+            )
+            resumed = CBitDialogueProtocol(
+                DeveloperInterface(), ledger=ledger, session_id="reference-session"
+            )
+            reference = resumed.state.snapshot().references[0]
+            self.assertEqual(reference.status.value, "RESOLVED")
+            self.assertEqual(reference.resolved_event_id, "COMMUNICATION_1")
+            self.assertIsNotNone(reference.selected_by_event_id)
+            self.assertTrue(ledger.verify())
+            ledger.close()
+
+    def test_reference_selection_cannot_change_after_resolution(self) -> None:
+        self.protocol.handle("(USER GREET ERU)")
+        self.protocol.handle(
+            "(USER REGISTER_REFERENCE ERU FOURTH=REFERENCE:(R1 REFERS_TO OBJECT))"
+        )
+        self.protocol.handle(
+            "(USER ADD_REFERENCE_CANDIDATE ERU FOURTH=CANDIDATE:(R1 CANDIDATE COMMUNICATION_1))"
+        )
+        self.protocol.handle(
+            "(USER SELECT_REFERENCE ERU FOURTH=SELECTION:(R1 SELECTS COMMUNICATION_1))"
+        )
+        with self.assertRaisesRegex(ValueError, "already resolved"):
+            self.protocol.handle(
+                "(USER SELECT_REFERENCE ERU FOURTH=SELECTION:(R1 SELECTS COMMUNICATION_1))"
+            )
+
     def test_unknown_question_does_not_fabricate_a_proposition(self) -> None:
         turn = self.protocol.handle(
             "(USER ASK ERU FOURTH=QUESTION:(DOG CAN_FLY NOTAPPLICABLEPARTCBIT))"
