@@ -298,7 +298,9 @@ def compare_situations(
         later.captured_at,
         tuple(changes),
         tuple(item.proposition.id for item in earlier.observations
-              if _semantic_key(item) not in new_keys),
+              if _semantic_key(item) not in new_keys
+              and _semantic_key(item) not in paired_old),
         tuple(item.proposition.id for item in later.observations
-              if _semantic_key(item) not in old_keys),
+              if _semantic_key(item) not in old_keys
+              and _semantic_key(item) not in paired_new),
     )
