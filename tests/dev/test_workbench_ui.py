@@ -248,6 +248,8 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn(b"Connect selected frames", body)
         self.assertIn(b"/api/cbit/validate", body)
         self.assertIn(b"LOCAL_DRAFT_NOT_ASSERTED", body)
+        self.assertIn(b"shift-click", body)
+        self.assertIn(b"Connect selected frames", body)
         foundry_status, _, foundry = self.get("/foundry")
         self.assertEqual(foundry_status, 200)
         self.assertIn(b"/foundry/graph", foundry)
@@ -258,6 +260,8 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn("text/html", headers["Content-Type"])
         self.assertIn(b"CBit Foundry", body)
         self.assertIn(b"Candidate review shelf", body)
+        self.assertIn(b"candidate-audit", body)
+        self.assertIn(b"Exact duplicate candidate", body)
         self.assertIn(b"/api/cbit/validate", body)
         self.assertIn(b"CANDIDATE_ONLY_NOT_IMPORTED", body)
         before = self.get("/api/state")[2]
