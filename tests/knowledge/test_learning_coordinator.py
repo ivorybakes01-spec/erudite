@@ -302,6 +302,37 @@ class LearningCoordinatorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.learning.resolve_question(question, conflicted.id)
 
+    def test_question_rejects_retracted_antecedent_evidence(self):
+        subject, question = self._unanswered_question()
+        evidence_id = question.antecedent_evidence_ids[0]
+        evidence = next(
+            item for item in self.core.evidences()
+            if str(item.id) == evidence_id
+        )
+        self.core.retract_evidence(
+            evidence.id, actor="reviewer", reason="source withdrawn"
+        )
+        proposition, _ = self._property(subject, "CONDUCTIVE")
+        with self.assertRaises(ValueError):
+            self.learning.resolve_question(question, proposition.id)
+
+    def test_question_rejects_hypothesis_with_different_target(self):
+        from dataclasses import replace
+
+        subject, question = self._unanswered_question()
+        unrelated = self.interface.workspace.hypotheses.propose(
+            "PROPERTY_ASSOCIATION",
+            "unrelated-target",
+            "unrelated interpretation",
+            context=self.interface.workspace.hypotheses.get(
+                question.hypothesis_id
+            ).context,
+        )
+        forged = replace(question, hypothesis_id=unrelated.id)
+        proposition, _ = self._property(subject, "CONDUCTIVE")
+        with self.assertRaises(ValueError):
+            self.learning.resolve_question(forged, proposition.id)
+
     def test_invalid_limits_are_rejected(self):
         with self.assertRaises(ValueError):
             self.learning.review(minimum_examples=1)
