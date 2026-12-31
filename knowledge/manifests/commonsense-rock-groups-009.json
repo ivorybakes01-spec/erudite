@@ -1,0 +1,87 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-rock-groups-009",
+  "topic": "Source-scoped geological rock-group, igneous-composition, sedimentary-class, and metamorphic-class classifications",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "Three major rock groups",
+    "Intrusive and extrusive igneous groups",
+    "Mafic, intermediate, and silicic igneous composition classes",
+    "Selected intrusive and extrusive igneous rock names",
+    "Clastic, chemical, and biologic sedimentary classes and selected examples",
+    "Foliated and non-foliated metamorphic classes and selected examples"
+  ],
+  "exclusions": [
+    "No HAS_PART, HAS_SUBSTANCE, or HAS_ATTRIBUTE claims",
+    "No causal rock-cycle transitions",
+    "No numerical composition, grain-size, temperature, or pressure properties",
+    "No universal taxonomy beyond the cited classification systems"
+  ],
+  "source_ids": [
+    "commonsense-rock-groups-009-s001",
+    "commonsense-rock-groups-009-s002",
+    "commonsense-rock-groups-009-s003",
+    "commonsense-rock-groups-009-s004",
+    "commonsense-rock-groups-009-s005"
+  ],
+  "candidate_ids": [
+    "commonsense-rock-groups-009-c001",
+    "commonsense-rock-groups-009-c002",
+    "commonsense-rock-groups-009-c003",
+    "commonsense-rock-groups-009-c004",
+    "commonsense-rock-groups-009-c005",
+    "commonsense-rock-groups-009-c006",
+    "commonsense-rock-groups-009-c007",
+    "commonsense-rock-groups-009-c008",
+    "commonsense-rock-groups-009-c009",
+    "commonsense-rock-groups-009-c010",
+    "commonsense-rock-groups-009-c011",
+    "commonsense-rock-groups-009-c012",
+    "commonsense-rock-groups-009-c013",
+    "commonsense-rock-groups-009-c014",
+    "commonsense-rock-groups-009-c015",
+    "commonsense-rock-groups-009-c016",
+    "commonsense-rock-groups-009-c017",
+    "commonsense-rock-groups-009-c018",
+    "commonsense-rock-groups-009-c019",
+    "commonsense-rock-groups-009-c020",
+    "commonsense-rock-groups-009-c021",
+    "commonsense-rock-groups-009-c022",
+    "commonsense-rock-groups-009-c023",
+    "commonsense-rock-groups-009-c024",
+    "commonsense-rock-groups-009-c025",
+    "commonsense-rock-groups-009-c026",
+    "commonsense-rock-groups-009-c027",
+    "commonsense-rock-groups-009-c028",
+    "commonsense-rock-groups-009-c029",
+    "commonsense-rock-groups-009-c030",
+    "commonsense-rock-groups-009-c031",
+    "commonsense-rock-groups-009-c032",
+    "commonsense-rock-groups-009-c033",
+    "commonsense-rock-groups-009-c034"
+  ],
+  "unresolved_ids": [
+    "commonsense-rock-groups-009-u001",
+    "commonsense-rock-groups-009-u002",
+    "commonsense-rock-groups-009-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-rock-groups-009/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote structural validation of generated JSONL records, ID uniqueness, candidate/envelope alignment, provenance resolution, source resolution, documented IS_A triple shape, and manifest references"
+    ],
+    "results": [
+      "33 candidate propositions and 33 matching CandidateEnvelope v2 records prepared.",
+      "5 source records and 33 provenance links; all source and candidate references generated deterministically.",
+      "All candidate CBits are three-component IS_A classifications; all envelopes use KIND + EVERY and NOT_ADJUDICATED.",
+      "3 unresolved relation-semantic gaps retained; 0 conflict sets.",
+      "Cross-batch exact duplicate scan and local parser/runtime tests not run."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
