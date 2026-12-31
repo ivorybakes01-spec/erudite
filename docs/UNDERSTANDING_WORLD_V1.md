@@ -354,3 +354,76 @@ Implemented and committed on `reasoning/world-understanding-v3`. The user has
 not yet confirmed local execution of the WU-03 tests. No causal inference,
 coordinate-frame conversion, canonical proposition creation, or automatic
 promotion is included.
+
+
+### WU-04 — Causal assessment (implemented; local validation pending)
+
+Implemented in `eru/knowledge/causal_reasoning.py`.
+
+Public API:
+
+- `CausalMechanism`: an explicitly reviewed mechanism proposal with exact
+  cause/effect proposition IDs, named rule, description, required premise IDs,
+  reviewer, reason, and optional context.
+- `assess_causality(...)`: returns a `CausalAssessment` with a conservative
+  classification, endpoint IDs, temporal ordering, evidence and premise IDs,
+  alternative causes, gaps, and explanation.
+
+Classifications:
+
+- `INSUFFICIENT`
+- `TEMPORAL_PRECEDENCE_ONLY`
+- `CO_OCCURRENCE_ONLY`
+- `REPORTED_ATTRIBUTION`
+- `MECHANISM_BACKED_CANDIDATE`
+
+A mechanism candidate is returned only when its endpoints and context match
+and every declared premise has active evidence and a current SUPPORTED
+assessment. This is still a candidate, never an established causal fact.
+Reported claims remain reports. Co-observation and temporal precedence remain
+non-causal evidence. Alternatives are retained. Naive timestamps, unknown
+records, inactive evidence, invalid endpoints, and unsupported premises are
+rejected or explicitly reported. No causal proposition, evidence, derivation,
+or status is written to SemanticCore.
+
+Focused tests: `tests/knowledge/test_causal_reasoning.py` contains 13 cases
+covering temporal order, reversed/equal/naive times, co-occurrence, reported
+attribution, endpoint validation, mechanism premise and context checks,
+alternative causes, inactive evidence, and read-only behavior.
+
+### WU-05 — Learning from new experiences (implemented; local validation pending)
+
+Implemented in `eru/knowledge/world_learning.py`.
+
+`WorldExperienceLearner.review(core, earlier, later)` builds an immutable
+`ExperienceReviewPacket`. It uses the existing situation comparison and
+canonical evidence records to identify candidate support changes, withdrawn
+support, explicit contradictions, value/relationship changes, unresolved
+changes, and new evidence without a detected state change.
+
+Each `ExperienceRevisionCandidate` preserves previous and newly observed
+evidence IDs, provenance-independence assessment, warnings, and the requirement
+for adjudication. Independence is never inferred from different source labels
+or separate evidence records: it remains UNKNOWN unless explicitly supported
+by a provenance relation. Shared origins and explicit duplicate/derivation
+relations are flagged as possibly dependent.
+
+The review operation is read-only. It does not promote claims, create
+propositions, rewrite historical observations, or mutate SemanticCore.
+`adjudicate_status(...)` is a separate explicit operation that requires
+actor="user" and a non-empty reason, then delegates to SemanticCore's audited
+status-revision API. This preserves the existing authority boundary.
+
+Focused tests: `tests/knowledge/test_world_learning.py` contains 10 cases
+covering new support, shared-origin dependence, explicit independence,
+unknown independence, challenge/withdrawal, omitted observations, incompatible
+scopes, explicit user adjudication, reason validation, and evidence retention.
+
+## World-understanding completion status
+
+WU-01 through WU-05 are implemented on
+`reasoning/world-understanding-v4`. WU-01, WU-02, and WU-03 were reported by
+the user as passing in local focused/subsystem/full-suite runs. WU-04 and WU-05
+have focused test modules committed, but their execution and the final full
+suite remain pending local validation. Do not treat implementation or test
+presence as a passing test result.
