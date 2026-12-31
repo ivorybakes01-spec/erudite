@@ -18,6 +18,8 @@ Unsupported tense/aspect combinations, unresolved third-person references, extra
 
 Explicit non-spatial time adjuncts represented by ERG's `loc_nonsp` relation are transferred as a separate TIME frame when the event endpoint and a reviewed lexical time value (currently NOW, TODAY, YESTERDAY, TOMORROW, or SUNRISE) are unambiguous. The time frame is connected to its event with the TIME link. Unknown or ambiguous time expressions still cause NEEDS_REVIEW; they are not dropped.
 
+Reviewed adjective values are transferred as separate property frames linked to the exact event participant endpoint. The current mapping covers common color, size, material, state, age, and construction values; it does not treat every adjective as a property automatically. Multiple property frames may describe the same participant. An unmapped adjective, or an adjective whose attachment cannot be tied to exactly one event participant, causes NEEDS_REVIEW.
+
 The translator reads sentence force from the MRS `SF` feature. `prop` becomes `ACT: ASSERTION` and `ques` becomes `ACT: QUESTION`. `comm` (command/imperative) currently causes NEEDS_REVIEW because COMMAND is not in the approved CBit ACT vocabulary. It is not silently mislabeled as an assertion. Predicate-specific ARG3 recipient transfer is reviewed for GIVE and SEND; argument position alone is never treated as a universal role mapping.
 
 Use --debug to inspect candidate parses, MRS, DMRS, and transfer warnings. Use --json PATH to save the structured diagnostic output. The preferred ACE parse is used only when it transfers successfully and no other successful parse among the returned candidates produces a different CBit meaning. Conflicting successful parses cause NEEDS_REVIEW instead of silent selection.
