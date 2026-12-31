@@ -68,6 +68,5 @@ two ordered steps: the incoming speaker's message and Eru's generated response.
 The returned turn exposes `episode_id` and `recalled_episodes`. Prior episodes
 are searched before the current episode is written, preventing self-recall.
 
-ConversationLoop owns a separate episodic SQLite connection. Call
-`loop.episodic_memory.close()` when the loop is no longer needed. The capture
+ConversationLoop owns a separate episodic SQLite connection. Call `loop.close()` when the loop is no longer needed. The capture
 is persistent and distinct from the volatile working-memory capture.
