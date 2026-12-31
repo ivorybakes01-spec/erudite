@@ -173,6 +173,17 @@ def _semantic_key(item: SituationObservation) -> tuple[object, ...]:
     )
 
 
+def _participant_key(item: SituationObservation) -> tuple[object, ...]:
+    proposition = item.proposition
+    return (
+        proposition.predicate,
+        tuple(sorted(str(argument.referent) for argument in proposition.arguments)),
+        proposition.scope,
+        proposition.quantification,
+        proposition.context,
+    )
+
+
 def _supported(item: SituationObservation) -> bool:
     return item.assessment is PropositionAssessment.SUPPORTED
 
@@ -243,14 +254,39 @@ def compare_situations(
                 "The proposition's structured content and support assessment are unchanged.",
             ))
 
-    for key in sorted(new_keys - old_keys, key=repr):
+    # Same participants and predicate with changed argument-role bindings is
+    # a changed relationship, not an unrelated new fact.
+    old_unmatched = {key: old_by_key[key] for key in old_keys - new_keys}
+    new_unmatched = {key: new_by_key[key] for key in new_keys - old_keys}
+    old_by_participants: dict[tuple[object, ...], list[tuple[object, ...]]] = {}
+    new_by_participants: dict[tuple[object, ...], list[tuple[object, ...]]] = {}
+    for key, item in old_unmatched.items():
+        old_by_participants.setdefault(_participant_key(item), []).append(key)
+    for key, item in new_unmatched.items():
+        new_by_participants.setdefault(_participant_key(item), []).append(key)
+    paired_old: set[tuple[object, ...]] = set()
+    paired_new: set[tuple[object, ...]] = set()
+    for participant_key in set(old_by_participants) & set(new_by_participants):
+        old_keys_for_pair = old_by_participants[participant_key]
+        new_keys_for_pair = new_by_participants[participant_key]
+        if len(old_keys_for_pair) == len(new_keys_for_pair) == 1:
+            old_key, new_key = old_keys_for_pair[0], new_keys_for_pair[0]
+            old, new = old_unmatched[old_key], new_unmatched[new_key]
+            changes.append(SituationChange(
+                ChangeKind.RELATION_CHANGED, old, new,
+                "The predicate and participants match, but argument-role bindings differ.",
+            ))
+            paired_old.add(old_key)
+            paired_new.add(new_key)
+
+    for key in sorted((new_keys - old_keys) - paired_new, key=repr):
         item = new_by_key[key]
         kind = ChangeKind.NEWLY_SUPPORTED if _supported(item) else ChangeKind.UNRESOLVED
         changes.append(SituationChange(
             kind, None, item,
             "This proposition appears in the later explicit observation set; absence from the earlier set is not evidence it was false then.",
         ))
-    for key in sorted(old_keys - new_keys, key=repr):
+    for key in sorted((old_keys - new_keys) - paired_old, key=repr):
         item = old_by_key[key]
         changes.append(SituationChange(
             ChangeKind.NOT_COMPARABLE, item, None,
