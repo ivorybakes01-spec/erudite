@@ -54,6 +54,14 @@ def _safe_target(root: Path, relative: str) -> Path:
 
 
 def prepare_changes(root: Path, bundle: dict[str, Any], overwrite: bool = False):
+    """Validate a bundle and resolve its proposed file changes."""
+    if not isinstance(bundle, dict) or set(bundle) != {"format", "files"}:
+        raise PatchError("bundle must contain exactly 'format' and 'files'")
+    if bundle["format"] != "erudite-file-bundle-v1":
+        raise PatchError("unsupported bundle format; expected erudite-file-bundle-v1")
+    if not isinstance(bundle["files"], list) or not bundle["files"]:
+        raise PatchError("'files' must be a non-empty list")
+
     root = root.resolve()
     changes = []
     seen = set()
