@@ -1109,3 +1109,35 @@ scenario to review the intended pattern.
 - [CBIT rulebook](./CBIT_RULEBOOK.md)
 - [Reasoning architecture proposal](./REASONING_ARCHITECTURE_PROPOSAL.md)
 - [Project overview](../README.md)
+
+
+## CBit Foundry
+
+Open **CBit Foundry** from the Workbench header or visit `/foundry` while
+the local server is running.
+
+The Foundry contains five work areas:
+
+- **Composer:** build a CBit tuple from explicit subject, predicate, object,
+  context, predicate-specific role, modifier, frequency, prevalence, and typed
+  data fields. Preview and validate the tuple using Eru's existing parser.
+  Parser acceptance checks syntax only; it does not prove that a predicate,
+  role, or proposition is semantically appropriate or true.
+- **Relationship workshop:** inspect predicates already present in the current
+  workspace, with examples, contexts, and evidence-source labels. This is an
+  observed-usage index, not a canonical predicate ontology.
+- **Multi-CBit builder:** validate multiple tuples independently. It does not
+  infer connections. Represent every intended connection as its own explicit
+  CBit.
+- **Research desk:** search the installed native CBit dataset and ConceptNet.
+  These are reference results, not automatically accepted facts.
+- **Review and export:** stage authored tuples or selected reference results
+  in a browser-local candidate shelf and export a JSON candidate package.
+
+The candidate shelf is deliberately separate from Eru's reasoning workspace.
+Staging and exporting do not assert, promote, or persist claims in Eru's
+knowledge base. Browser-local shelf data is stored in that browser's local
+storage; export a package if it needs to be retained or transferred. Research
+results should be checked against their source and provenance before any
+separate, deliberate submission to Eru.
+
