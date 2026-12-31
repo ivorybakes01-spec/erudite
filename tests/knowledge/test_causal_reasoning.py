@@ -48,6 +48,14 @@ class CausalReasoningTests(unittest.TestCase):
         self.assertFalse(result.causal_conclusion_established)
         self.assertIn("TEMPORAL_PRECEDENCE_IS_NOT_CAUSATION", result.gaps)
 
+    def test_temporal_order_without_endpoint_evidence_is_insufficient(self):
+        result = assess_causality(
+            self.core, self.cause.id, self.effect.id,
+            cause_observed_at=T0, effect_observed_at=T0 + timedelta(seconds=1),
+        )
+        self.assertEqual(result.kind, CausalAssessmentKind.INSUFFICIENT)
+        self.assertIn("TEMPORAL_ORDER_REQUIRES_EVIDENCE_FOR_BOTH_ENDPOINTS", result.gaps)
+
     def test_effect_before_cause_is_not_relabelled_as_cause_precedence(self):
         result = assess_causality(
             self.core, self.cause.id, self.effect.id,
@@ -132,6 +140,13 @@ class CausalReasoningTests(unittest.TestCase):
         result = assess_causality(self.core, self.cause.id, self.effect.id, mechanism=mechanism)
         self.assertEqual(result.kind, CausalAssessmentKind.INSUFFICIENT)
         self.assertTrue(any("MECHANISM_PREMISE_NOT_SUPPORTED" in gap for gap in result.gaps))
+
+    def test_causal_endpoint_cannot_be_its_own_mechanism_premise(self):
+        with self.assertRaisesRegex(ValueError, "cannot be their own"):
+            CausalMechanism(
+                "M-CYCLE", self.cause.id, self.effect.id, "RULE",
+                "circular premise", (self.cause.id,), "reviewer", "reviewed",
+            )
 
     def test_supported_mechanism_is_candidate_not_established_fact(self):
         premise = self.proposition("MECHANISM_CONDITION")
