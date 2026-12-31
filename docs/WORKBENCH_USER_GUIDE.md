@@ -1123,7 +1123,8 @@ The graph is a visual authoring surface:
 3. Enter a predicate and connect them. The directed connection represents
    one explicit CBit proposition.
 4. Optionally add a modifier and context to that connection.
-5. Select entity nodes and group them into a named frame.
+5. Select entity nodes and group them into a named frame. The canvas draws a
+   labelled boundary around the member nodes so the subgraph is visible.
 6. Select two frames and connect them with a higher-level predicate. This
    creates a separate CBit whose subject and object are the frame labels; it
    does not merge their contents or infer relationships between their members.
