@@ -226,7 +226,7 @@ class MemoryIntelligence:
 
     @staticmethod
     def _normalize_label(value: str) -> str:
-        return " ".join(re.findall(r"[\\w'-]+", value.casefold()))
+        return " ".join(re.findall(r"[\w'-]+", value.casefold()))
 
     def propose_entity_resolution(self, *, minimum_records: int = 2, limit: int = 50):
         """Group exact normalized explicit labels; never merge entity records."""
