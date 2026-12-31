@@ -5,6 +5,7 @@ import unittest
 from eru.knowledge.core.scientific_learning import ScientificLearningSystem
 from eru.knowledge.core.temporal_outcome_shift_detector import (
     TemporalOutcomeShiftDetector,
+    TemporalShiftClassification,
 )
 
 
@@ -34,6 +35,8 @@ class TemporalOutcomeShiftDetectorTests(unittest.TestCase):
         self.assertEqual(shift.recent_outcome, "silent")
         self.assertEqual(len(shift.previous_observation_ids), 2)
         self.assertEqual(len(shift.recent_observation_ids), 2)
+        self.assertEqual(shift.classification, TemporalShiftClassification.UNCONFIRMED)
+        self.assertEqual(shift.confirmation_observation_ids, ())
         print(
             "\nTEMPORAL CHANGE REPORT TOS01\n"
             "GIVEN: The same visible state/action yields two stable outcomes in sequence.\n"
@@ -58,6 +61,57 @@ class TemporalOutcomeShiftDetectorTests(unittest.TestCase):
         self.assertEqual(report.detected_count, 1)
         self.assertEqual(report.shifts[0].previous_outcome, "resonant")
         self.assertEqual(report.shifts[0].recent_outcome, "silent")
+        self.assertEqual(report.shifts[0].classification, TemporalShiftClassification.PERSISTENT)
+        self.assertEqual(len(report.shifts[0].confirmation_observation_ids), 2)
+
+
+    def test_temporary_anomaly_is_distinguished_from_persistent_change(self):
+        observations = self._observations([
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "silent"),
+            ({"surface": "rough"}, "sample", "silent"),
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "resonant"),
+        ])
+        report = TemporalOutcomeShiftDetector.analyze(
+            observations, environment_id="drift-lab", action="sample"
+        )
+
+        temporary = [
+            shift for shift in report.shifts
+            if shift.previous_outcome == "resonant"
+            and shift.recent_outcome == "silent"
+        ]
+        self.assertEqual(len(temporary), 1)
+        self.assertEqual(
+            temporary[0].classification,
+            TemporalShiftClassification.TEMPORARY,
+        )
+        self.assertEqual(len(temporary[0].confirmation_observation_ids), 2)
+
+    def test_third_outcome_does_not_confirm_either_regime(self):
+        observations = self._observations([
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "resonant"),
+            ({"surface": "rough"}, "sample", "silent"),
+            ({"surface": "rough"}, "sample", "silent"),
+            ({"surface": "rough"}, "sample", "unknown"),
+            ({"surface": "rough"}, "sample", "unknown"),
+        ])
+        report = TemporalOutcomeShiftDetector.analyze(
+            observations, environment_id="drift-lab", action="sample"
+        )
+        shift = next(
+            item for item in report.shifts
+            if item.previous_outcome == "resonant"
+            and item.recent_outcome == "silent"
+        )
+        self.assertEqual(
+            shift.classification,
+            TemporalShiftClassification.UNCONFIRMED,
+        )
+        self.assertEqual(len(shift.confirmation_observation_ids), 2)
 
     def test_unstable_windows_do_not_trigger_shift(self):
         observations = self._observations([
