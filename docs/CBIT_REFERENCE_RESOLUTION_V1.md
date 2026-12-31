@@ -78,6 +78,18 @@ Replay reconstructs the same reference records from the ledger. Invalid event or
 - Verify hash-chain integrity after the full lifecycle.
 - Verify that replaying the same events is deterministic and event-ID collisions fail closed.
 
-## Implementation boundary
+## Implementation status
 
-This document defines the protocol contract. The next code batch must implement the event parser, event reducer, protocol integration, and tests together. Do not expose a partially working API that mutates `ConversationStateModel` without ledger events.
+Implemented in the CBit dialogue protocol:
+
+- The three operation predicates are accepted only with their exact predicate-specific fourth roles.
+- Each operation is persisted as a normal communication event and applied by the deterministic state reducer.
+- Candidate events must already exist earlier in the same session.
+- One candidate remains unresolved; two or more candidates become ambiguous.
+- A generated clarification ASK is emitted when a second distinct candidate makes the reference ambiguous. This ASK is a prompt only and does not resolve the reference.
+- Only an explicit SELECT_REFERENCE event can resolve the reference.
+- The reducer records the selected event and the selecting event ID.
+- Before an event is appended, the protocol validates the state transition against a replayed preview. Invalid operations therefore do not enter the durable ledger.
+- Ledger reconstruction replays the same operations and restores reference state.
+
+The implementation intentionally does not infer reference candidates from English, rank candidates, or modify semantic knowledge. Reference identity and proposition truth remain separate.
