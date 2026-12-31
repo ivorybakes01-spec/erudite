@@ -48,7 +48,6 @@ class FakeMRS:
         self.variables = {"e1": {"TENSE": "past"}}
         self.hcons = []
 
-
 class TranslationTransferTests(unittest.TestCase):
     def test_predicate_label_removes_erg_morphology(self):
         self.assertEqual(label_from_predicate('"_chase_v_1_rel"'), "CHASE")
@@ -312,15 +311,15 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertEqual(draft["components"]["object"], "DAX")
 
 
-    def test_event_scoped_negation_is_preserved_as_proposition_metadata(self):
+    def test_event_scoped_negation_is_preserved_in_modifier(self):
         mrs = FakeMRS()
+        mrs.variables["e1"]["TENSE"] = "pres"
         mrs.rels.append(FakeEP("neg", {"ARG0": "e1"}))
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNotNone(draft, warnings)
-        self.assertEqual(draft["tuple"], f"(DOG CHASE CAT FOURTH={PAD} MODIFIER=PAST)")
+        self.assertEqual(draft["tuple"], f"(DOG CHASE CAT FOURTH={PAD} MODIFIER=NEGATED)")
         self.assertEqual(draft["proposition"], {"polarity": "NEGATIVE"})
         self.assertEqual(event_polarity(mrs, mrs.rels[0]), ("NEGATIVE", []))
-        self.assertNotIn("NEGATIVE", draft["tuple"])
 
     def test_unattached_negation_is_rejected(self):
         mrs = FakeMRS()
@@ -331,6 +330,7 @@ class TranslationTransferTests(unittest.TestCase):
 
     def test_negation_alias_is_transferred(self):
         mrs = FakeMRS()
+        mrs.variables["e1"]["TENSE"] = "pres"
         mrs.rels.append(FakeEP("neg_rel", {"ARG0": "e1"}))
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNotNone(draft, warnings)
@@ -520,6 +520,36 @@ class TranslationTransferTests(unittest.TestCase):
         ])
         self.assertIsNotNone(draft, warnings)
         self.assertEqual(selected_rank, 1)
+
+
+
+    def test_progressive_aspect_maps_to_modifier(self):
+        mrs = FakeMRS()
+        mrs.variables["e1"].update({"TENSE": "pres", "PROG": "+"})
+        modifier, warnings = event_modifier(mrs, mrs.rels[0])
+        self.assertEqual(modifier, "PROGRESSIVE")
+        self.assertEqual(warnings, [])
+
+    def test_past_progressive_requires_review(self):
+        mrs = FakeMRS()
+        mrs.variables["e1"].update({"TENSE": "past", "PROG": "+"})
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("cannot fit the single modifier slot" in warning for warning in warnings))
+
+    def test_perfect_aspect_requires_review(self):
+        mrs = FakeMRS()
+        mrs.variables["e1"]["PERF"] = "+"
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("Perfect aspect is not represented" in warning for warning in warnings))
+
+    def test_negation_and_past_requires_review(self):
+        mrs = FakeMRS()
+        mrs.rels.append(FakeEP("neg", {"ARG0": "e1"}))
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("Negation combined with tense/aspect" in warning for warning in warnings))
 
 
 
