@@ -267,7 +267,7 @@ geometric calculations over the supplied records, not independent proof that
 the measurements describe the real world. Their output is an assessment only,
 not a proposition or promotion.
 
-Focused tests: `tests/knowledge/test_world_constraints.py` contains 12 cases
+Focused tests: `tests/knowledge/test_world_constraints.py` contains 15 cases
 covering compatible and incompatible quantity units, unit conversion, spatial
 distance, frame and dimensionality rejection, inside/outside/boundary,
 region overlap/disjoint, and provenance retention. Local execution remains
