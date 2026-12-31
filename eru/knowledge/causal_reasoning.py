@@ -47,6 +47,8 @@ class CausalMechanism:
             raise ValueError("a causal mechanism requires at least one premise")
         if len(set(self.required_premise_ids)) != len(self.required_premise_ids):
             raise ValueError("causal mechanism premises must be unique")
+        if self.cause_id in self.required_premise_ids or self.effect_id in self.required_premise_ids:
+            raise ValueError("causal endpoints cannot be their own mechanism premises")
         if self.cause_id == self.effect_id:
             raise ValueError("cause and effect must be different propositions")
 
