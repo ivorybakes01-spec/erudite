@@ -235,6 +235,16 @@ class MemoryStructureTests(unittest.TestCase):
             [second.id],
         )
 
+
+    def test_archived_waypoint_cannot_be_transitioned(self):
+        waypoint_memory = add_record(self.memory, MemoryKind.WAYPOINT, "Archived waypoint")
+        self.structure.create_waypoint(waypoint_memory.id)
+        self.memory.archive(waypoint_memory.id)
+        with self.assertRaises(KeyError):
+            self.structure.transition_waypoint(
+                waypoint_memory.id, WaypointStatus.ACTIVE, note="Should be blocked"
+            )
+
     def test_waypoint_target_must_exist_and_not_be_self(self):
         waypoint_memory = add_record(self.memory, MemoryKind.WAYPOINT, "A waypoint")
         with self.assertRaises(KeyError):
