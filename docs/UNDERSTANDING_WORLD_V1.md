@@ -194,16 +194,37 @@ Acceptance:
 
 ### WU-02 — Observation and temporal situation model
 
-Add explicit time-scoped observation/situation records, using existing
-proposition/evidence identities. Compare snapshots without treating missing
-evidence as negation.
+**Implemented in `eru/knowledge/situation_model.py`.** The public API provides:
 
-Acceptance:
-- distinguish observation time from event time;
-- detect value and relationship changes;
-- distinguish unsupported-now from false;
-- reject comparisons across incompatible time/coordinate scopes;
-- preserve old snapshots and evidence.
+- `SituationObservation`: immutable proposition snapshot with separate
+  `observed_at`, optional `event_at`, optional valid-time interval, captured
+  knowledge status/assessment, and active evidence IDs.
+- `SituationSnapshot.capture(...)`: caller-scoped capture of selected canonical
+  propositions. It does not modify SemanticCore. Omitted propositions are
+  explicitly unobserved, not false.
+- `compare_situations(earlier, later)`: conservative comparison producing
+  `SituationChange` records and retaining both observation records.
+- `ChangeKind`: NEWLY_SUPPORTED, NO_LONGER_SUPPORTED, CONTRADICTED,
+  VALUE_CHANGED, RELATION_CHANGED, UNRESOLVED, NOT_COMPARABLE, UNCHANGED.
+
+Snapshots require timezone-aware timestamps and preserve observation time,
+event time, and validity intervals separately. Different declared snapshot
+scopes are rejected as NOT_COMPARABLE. A proposition missing from a later
+snapshot is NOT_COMPARABLE, never treated as false or as proof of disappearance.
+NO_LONGER_SUPPORTED means only that the later evidence assessment is no longer
+SUPPORTED; it is not a negation or a claim that the world changed. CONTRADICTED
+is reserved for an explicit canonical CONTRADICTED status. New support does not
+promote a proposition or change its knowledge status.
+
+A snapshot rejects duplicate proposition identities and competing values for
+the same proposition signature rather than silently overwriting one. The
+service is read-only and keeps evidence IDs linked to the canonical core.
+
+Focused tests: `tests/knowledge/test_situation_model.py` covers timestamp
+separation, timezone validation, unknown IDs, omission semantics, newly
+supported evidence, ordering, incompatible scopes, read-only behavior, and
+explicit contradiction. Local execution is still required before this batch
+can be marked validated.
 
 ### WU-03 — Spatial and quantitative constraints
 
@@ -283,3 +304,10 @@ evidence, read-only behavior, and unknown identities.
 The code has been reviewed against the current SemanticCore API, but tests have
 not yet been executed in the user's local environment. WU-01 is therefore
 implemented but not yet marked validated.
+
+
+### WU-02 implementation status
+
+Implemented and committed on `reasoning/world-understanding-v2`. The API is
+available from `eru.knowledge`. No automatic status transitions, proposition
+promotion, event-occurrence inference, or writes to SemanticCore are performed.
