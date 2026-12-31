@@ -110,3 +110,5 @@ When documents disagree, use this order:
 Do not delete an experiment report merely because it is old. First preserve its
 provenance and determine whether any current implementation or decision still
 depends on it.
+
+- [Agent State v1](AGENT_STATE_V1.md) — persistent goal lifecycle, affect-signal history, reflection records, structured waypoints, short-term situation buffer, and strict CBit goal operations.
