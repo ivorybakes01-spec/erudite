@@ -15,6 +15,7 @@ from eru.agent.agency import (
 from eru.agent.state import (
     AgencyEventType,
     AgencyStateStore,
+    AgentStateCBitProtocol,
     ReflectionRecord,
     SituationBuffer,
     SituationObservation,
@@ -190,6 +191,74 @@ class AgencyStateStoreTests(unittest.TestCase):
         events = self.store.events()
         self.assertEqual(tuple(item.event_id for item in events), (1, 2))
         self.assertEqual(events[1].event_type, AgencyEventType.AFFECT_SIGNAL_RECORDED)
+
+
+
+class AgentStateCBitProtocolTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = AgencyStateStore(Path(self.temp.name) / "agency.sqlite3")
+        self.protocol = AgentStateCBitProtocol(self.store)
+
+    def tearDown(self) -> None:
+        self.store.close()
+        self.temp.cleanup()
+
+    def test_user_can_propose_goal_in_cbit(self) -> None:
+        turn = self.protocol.handle(
+            "(USER PROPOSE_GOAL G1 FOURTH=GOAL:(ERU EXPLORE AREA))",
+            source_event_id="COMMUNICATION_1",
+        )
+        self.assertEqual(turn.status_cbit, "(ERU DIALOGUE_STATUS GOAL_PROPOSED)")
+        self.assertEqual(self.store.get_goal("G1").status, GoalStatus.PROPOSED)
+        self.assertIn("(ERU HAS_GOAL G1 FOURTH=CONTENT:(ERU EXPLORE AREA))", turn.response_cbits)
+
+    def test_goal_proposal_requires_source_event(self) -> None:
+        with self.assertRaises(ValueError):
+            self.protocol.handle(
+                "(USER PROPOSE_GOAL G1 FOURTH=GOAL:(ERU EXPLORE AREA))"
+            )
+
+    def test_user_can_review_goal_in_cbit(self) -> None:
+        self.protocol.handle(
+            "(USER PROPOSE_GOAL G1 FOURTH=GOAL:(ERU EXPLORE AREA))",
+            source_event_id="COMMUNICATION_1",
+        )
+        turn = self.protocol.handle(
+            "(USER REVIEW_GOAL G1 FOURTH=STATUS:ACTIVE)",
+            source_event_id="COMMUNICATION_2",
+        )
+        self.assertEqual(turn.response_cbits, (
+            "(ERU GOAL_STATUS G1 FOURTH=STATUS:ACTIVE)",
+        ))
+        self.assertEqual(self.store.get_goal("G1").status, GoalStatus.ACTIVE)
+
+    def test_user_can_inspect_goal_in_cbit(self) -> None:
+        self.protocol.handle(
+            "(USER PROPOSE_GOAL G1 FOURTH=GOAL:(ERU EXPLORE AREA))",
+            source_event_id="COMMUNICATION_1",
+        )
+        turn = self.protocol.handle("(USER INSPECT_GOAL G1)")
+        self.assertIn(
+            "(ERU GOAL_STATUS G1 FOURTH=STATUS:PROPOSED)",
+            turn.response_cbits,
+        )
+
+    def test_user_can_list_goals_in_cbit(self) -> None:
+        self.protocol.handle(
+            "(USER PROPOSE_GOAL G1 FOURTH=GOAL:(ERU EXPLORE AREA))",
+            source_event_id="COMMUNICATION_1",
+        )
+        turn = self.protocol.handle("(USER INSPECT_GOALS ALL)")
+        self.assertEqual(turn.response_cbits, (
+            "(ERU GOAL_STATUS G1 FOURTH=STATUS:PROPOSED)",
+        ))
+
+    def test_non_user_or_unknown_operations_are_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            self.protocol.handle("(ERU INSPECT_GOALS ALL)")
+        with self.assertRaises(ValueError):
+            self.protocol.handle("(USER DELETE_GOAL G1)")
 
 
 class SituationBufferTests(unittest.TestCase):
