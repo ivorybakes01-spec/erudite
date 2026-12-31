@@ -78,19 +78,19 @@ PAGE = r"""<!doctype html>
         <form id="native-category-form" style="margin-top:14px"><div class="grid2"><div class="field"><label>Subject word</label><input name="term" required placeholder="dog, run, red"><button type="button" class="secondary" data-load-senses="term">Find senses</button><select name="subject_sense" aria-label="Choose the subject sense" disabled><option value="">Choose a sense</option></select></div><div class="field"><label>Object word</label><input name="category" required placeholder="animal, move, blue"><button type="button" class="secondary" data-load-senses="category">Find senses</button><select name="category_sense" aria-label="Choose the object sense" disabled><option value="">Choose a sense</option></select></div></div><div class="field"><label>Predicate</label><input name="predicate" required value="IS_A" placeholder="IS_A"></div><div class="actions"><button type="submit" name="action" value="ask">Ask about this CBit</button><button type="submit" class="secondary" name="action" value="tell">Tell workspace</button></div><p class="hint">Choose a sense for each word, set the predicate, then ask the native database or add the CBit to your current workspace as user-provided evidence. IS_A follows stored taxonomy links; other predicates check for an exact stored CBit.</p></form>
       </article>
       <article class="card simple-card" id="create-cbit-card">
-        <h2>Create a CBit</h2><p class="sub">Describe the situation in ordinary terms. You do not need to know CBit syntax.</p>
-        <div class="guided-intro"><strong>Build a statement by answering the questions.</strong><p>Start with who or what is involved, what happens, and who or what it happens to. Add details only when they matter. The technical representation is handled by Eru.</p></div>
+        <h2>Create a CBit</h2><p class="sub">Answer the questions as if you were explaining the event to another person. You do not need to write CBit syntax.</p>
+        <div class="guided-intro"><strong>Describe what happened.</strong><p>Who was involved? What happened? Who or what was affected? Add any other details that matter. Eru will prepare the structured statement for you to review.</p></div>
         <form id="cbit-form">
           <div class="grid2"><div class="field"><label>Who or what is doing it?</label><input name="subject" required placeholder="e.g. ALICE, THE_DOG, RAIN"><p class="hint">The person, object, place, or thing the statement is about.</p></div><div class="field"><label>What are they doing, or what is happening?</label><input name="predicate" required placeholder="e.g. CHASE, FALL, CONTAIN"><p class="hint">Describe the action, relationship, or state. Use a concise uppercase concept.</p></div></div>
-          <div class="grid2"><div class="field"><label>To whom or what is it happening?</label><input name="object" required placeholder="e.g. THE_CAT, THE_GROUND, WATER"><label class="check"><input type="checkbox" name="no_object"> There is no target or second thing involved</label><p class="hint">Choose this when the action does not involve a second participant. Eru will use the appropriate not-applicable marker.</p></div><div class="field"><label>Where or in what situation? (optional)</label><input name="context" placeholder="e.g. EXPERIMENT_2, STORY_17"></div></div>
-          <div class="grid2"><div class="field"><label>What kind of extra detail? (optional)</label><input name="extra_role" placeholder="e.g. LOCATION, INSTRUMENT, RECIPIENT"><p class="hint">Name the kind of detail, such as where it happened or what was used.</p></div><div class="field"><label>Value for that detail</label><input name="extra_value" placeholder="e.g. SCHOOL, HAMMER, CAROL"></div></div>
-          <div class="field"><label>Time or other modifier (optional)</label><input name="modifier" placeholder="e.g. PAST, FUTURE"></div>
+          <div class="grid2"><div class="field"><label>Who or what is affected?</label><input name="object" required placeholder="e.g. THE_CAT, THE_GROUND, WATER"><label class="check"><input type="checkbox" name="no_object"> There is no target or second thing involved</label><p class="hint">Choose this when the action does not involve a second participant. Eru will use the appropriate not-applicable marker.</p></div><div class="field"><label>Where or in what situation? (optional)</label><input name="context" placeholder="e.g. EXPERIMENT_2, STORY_17"></div></div>
+          <div class="grid2"><div class="field"><label>Other information (optional)</label><input name="extra_role" placeholder="e.g. LOCATION, INSTRUMENT, RECIPIENT"><p class="hint">For example, where it happened, what was used, or another participant. Add the detail type and its value below.</p></div><div class="field"><label>What is that detail?</label><input name="extra_value" placeholder="e.g. SCHOOL, HAMMER, CAROL"></div></div>
+          <div class="field"><label>When or how did it happen? (optional)</label><input name="modifier" placeholder="e.g. PAST, FUTURE"></div>
           <div class="grid2"><div class="field"><label>Frequency (optional)</label><select name="frequency"><option value="">Not specified</option><option>SOMETIMES</option><option>OCCASIONALLY</option><option>RARELY</option><option>OFTEN</option><option>FREQUENTLY</option><option>USUALLY</option><option>ALWAYS</option><option>NEVER</option></select></div><div class="field"><label>Prevalence (optional)</label><select name="prevalence"><option value="">Not specified</option><option>MOSTLY</option><option>MAINLY</option><option>PREDOMINANTLY</option></select></div></div>
           <div class="grid2"><div class="field"><label>Typed data kind (optional)</label><input name="data_kind" placeholder="NUMBER, EQUATION, POINT, MATRIX"></div><div class="field"><label>Typed data value</label><textarea name="data_value" rows="2" placeholder='42, 2 * 2 = 4, or JSON such as {"frame":"MAP","coordinates":[3,4],"unit":"M"}'></textarea></div></div>
           <p class="hint">Frequency (such as SOMETIMES) describes how often an event occurs; prevalence (such as MOSTLY) describes a majority within the relevant group. They are separate from tense and do not imply exact percentages.</p>
           <label class="check"><input type="checkbox" name="asserted"> Add as a supported assertion</label>
           <div id="assertion-fields" class="grid2" hidden><div class="field"><label>Evidence source</label><input name="source" placeholder="experiment:sample-1"></div><div class="field"><label>Evidence confidence</label><input name="confidence" type="number" min="0" max="1" step="0.05" value="1"></div></div>
-          <div class="actions"><button type="button" id="validate-cbit-button" class="secondary">Preview my statement</button><button type="submit">Store CBit</button></div>
+          <div class="actions"><button type="button" id="validate-cbit-button" class="secondary">Preview what Eru understood</button><button type="submit">Store CBit</button></div>
           <div id="cbit-preview" class="event" aria-live="polite" hidden></div>
         </form>
       </article>
@@ -280,12 +280,12 @@ function setupToolNavigation(){
   const nav=[...document.querySelectorAll('[data-tool-section]')];
   function activate(section){
     nav.forEach(button=>button.setAttribute('aria-current',String(button.dataset.toolSection===section?'page':'false')));
-    cards.forEach(card=>card.classList.toggle('tool-section-hidden',section!=='home'&&card.dataset.toolSection!==section));
-    if(section!=='home'&&welcome) welcome.classList.add('tool-section-hidden');
-    else if(welcome) welcome.classList.remove('tool-section-hidden');
-    if(section==='home') cards.forEach(card=>card.classList.remove('tool-section-hidden'));
+    // Each tab is a workspace. Home is a dashboard, not a shortcut to every
+    // tool on one long page.
+    cards.forEach(card=>card.classList.toggle('tool-section-hidden',card.dataset.toolSection!==section));
+    if(welcome) welcome.classList.toggle('tool-section-hidden',section!=='home');
     const target=document.querySelector('main');
-    if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+    if(target) target.scrollIntoView({behavior:'auto',block:'start'});
   }
   nav.forEach(button=>button.addEventListener('click',()=>activate(button.dataset.toolSection)));
   activate('home');
