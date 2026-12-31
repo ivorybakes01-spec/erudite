@@ -378,7 +378,8 @@ Classifications:
 - `MECHANISM_BACKED_CANDIDATE`
 
 Temporal precedence requires timezone-aware timestamps plus active evidence
-records for both endpoint observations. Timestamps without those records remain
+records attached to both endpoint propositions. Evidence for only one endpoint
+does not establish temporal ordering. Timestamps without those records remain
 insufficient. A mechanism candidate is returned only when its endpoints and
 context match and every declared premise has active evidence and a current
 SUPPORTED assessment. This is still a candidate, never an established causal fact.
@@ -392,7 +393,7 @@ Temporal precedence is only classified when the caller supplies active evidence
 for both endpoint observations; timestamps without endpoint evidence remain
 insufficient. Mechanism endpoints cannot be reused as their own premises.
 
-Focused tests: `tests/knowledge/test_causal_reasoning.py` contains 16 cases
+Focused tests: `tests/knowledge/test_causal_reasoning.py` contains 17 cases
 covering temporal order, reversed/equal/naive times, co-occurrence, reported
 attribution, endpoint validation, mechanism premise and context checks,
 alternative causes, inactive evidence, and read-only behavior.
