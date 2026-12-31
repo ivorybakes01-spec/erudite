@@ -146,3 +146,14 @@ For each batch:
 ## 10. Non-negotiable boundary
 
 A commonsense candidate means that a source asserts or records a proposition. It does not mean that Eru should universally believe it. Preserve exceptions, context, source identity, uncertainty, and the distinction between what is possible, typical, necessary, and actually observed.
+
+
+## Progress update — relation gate implemented
+
+A conservative ConceptNet relation review gate now exists in `eru/knowledge/conceptnet_policy.py`, with focused tests in `tests/knowledge/test_conceptnet_policy.py` and its policy documented in `docs/knowledge/CONCEPTNET_RELATION_POLICY.md`.
+
+The gate currently marks only ConceptNet IsA as mapping-eligible, with direction preserved and semantic fields KIND + EVERY. It holds typical capability, typical causation, typical/inherent location, purpose, property, prerequisite, event-subpart, creator, and mixed possession/part relations for schema review. Unknown relations are held by default. Missing source metadata blocks eligibility. Audit records preserve source metadata and weight while marking truth status NOT_ADJUDICATED.
+
+This is deliberately not yet a bulk importer. The candidate record contract still needs a versioned canonical semantic envelope for polarity, scope, quantification, and context before generic assertions can be safely serialized. The ConceptNet index also currently normalizes the relation name and does not retain the exact relation URI in its indexed row; source URI retention is a follow-up requirement.
+
+**Validation status:** focused unit tests have been authored but not executed in this remote GitHub-editing session. No ConceptNet dump has been downloaded or indexed here, and no commonsense proposition candidates have been added by this engineering change.
