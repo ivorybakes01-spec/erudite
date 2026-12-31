@@ -1,0 +1,79 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-physical-interactions-019",
+  "topic": "Everyday physical interactions: force categories, motion effects, and familiar push/pull examples",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "23 source-backed propositions using existing IS_A, CAUSES, and DOES relations",
+    "Basic force categories; friction subtypes; effects of forces; common push/pull, rolling, and falling examples"
+  ],
+  "exclusions": [
+    "No object-purpose or USED_FOR claims; the relation is not registered",
+    "No spatial relations or object containment claims in this batch",
+    "No unsupported force taxonomy unification",
+    "No claim that every example is universal; generic scope and source context retained",
+    "No exact numeric physical constants or hazardous activity instructions"
+  ],
+  "source_ids": [
+    "commonsense-physical-interactions-019-s001",
+    "commonsense-physical-interactions-019-s002",
+    "commonsense-physical-interactions-019-s003",
+    "commonsense-physical-interactions-019-s004",
+    "commonsense-physical-interactions-019-s005",
+    "commonsense-physical-interactions-019-s006",
+    "commonsense-physical-interactions-019-s007"
+  ],
+  "candidate_ids": [
+    "commonsense-physical-interactions-019-c001",
+    "commonsense-physical-interactions-019-c002",
+    "commonsense-physical-interactions-019-c003",
+    "commonsense-physical-interactions-019-c004",
+    "commonsense-physical-interactions-019-c005",
+    "commonsense-physical-interactions-019-c006",
+    "commonsense-physical-interactions-019-c007",
+    "commonsense-physical-interactions-019-c008",
+    "commonsense-physical-interactions-019-c009",
+    "commonsense-physical-interactions-019-c010",
+    "commonsense-physical-interactions-019-c011",
+    "commonsense-physical-interactions-019-c012",
+    "commonsense-physical-interactions-019-c013",
+    "commonsense-physical-interactions-019-c014",
+    "commonsense-physical-interactions-019-c015",
+    "commonsense-physical-interactions-019-c016",
+    "commonsense-physical-interactions-019-c017",
+    "commonsense-physical-interactions-019-c018",
+    "commonsense-physical-interactions-019-c019",
+    "commonsense-physical-interactions-019-c020",
+    "commonsense-physical-interactions-019-c021",
+    "commonsense-physical-interactions-019-c022",
+    "commonsense-physical-interactions-019-c023",
+    "commonsense-physical-interactions-019-c024"
+  ],
+  "unresolved_ids": [
+    "commonsense-physical-interactions-019-u001",
+    "commonsense-physical-interactions-019-u002",
+    "commonsense-physical-interactions-019-u003",
+    "commonsense-physical-interactions-019-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-physical-interactions-019/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural inspection: parse JSONL; check unique candidate IDs/CBits; candidate/envelope alignment; registered relation names from relation registry; three-field CBit shape; provenance/source resolution; DRAFT lifecycle; manifest consistency; no promotion."
+    ],
+    "results": [
+      "PASS: 23 candidate records, 23 envelopes, 7 sources, 23 provenance links, 4 unresolved records, and 0 conflicts are structurally present.",
+      "PASS: candidate IDs and CBit strings are unique within this batch; candidate/envelope IDs and CBits align.",
+      "PASS: every CBit is a three-field tuple and uses an existing relation name (IS_A, CAUSES, or DOES) from the repository relation registry.",
+      "PASS: every candidate has one provenance link; all candidate/source references resolve.",
+      "PASS: all envelopes retain KIND scope, GENERIC quantification, and NOT_ADJUDICATED truth status.",
+      "PASS: all candidates remain DRAFT; no promotion performed.",
+      "NOT RUN: canonical CBit parser acceptance, local Python test suite, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
