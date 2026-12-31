@@ -208,7 +208,10 @@ class EpisodicMemoryStore:
             raise TypeError("step epistemic_status must be an EpistemicStatus")
         if not isinstance(step.attribution, ActionAttribution):
             raise TypeError("step attribution must be an ActionAttribution")
-        for name in ("result", "target"):\n            if not isinstance(getattr(step, name), str):\n                raise TypeError(f"step {name} must be a string")\n        _timestamp(step.occurred_at, "step occurred_at")
+        for name in ("result", "target"):
+            if not isinstance(getattr(step, name), str):
+                raise TypeError(f"step {name} must be a string")
+        _timestamp(step.occurred_at, "step occurred_at")
 
     def record(self, draft: EpisodeDraft, steps: Iterable[EpisodeStepDraft] = (),
                *, episode_id: str | None = None) -> Episode:
