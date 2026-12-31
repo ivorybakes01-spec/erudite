@@ -9,12 +9,12 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **210** |
-| Registered source records | **60** |
-| Proposition-level provenance links | **219** |
+| Unique candidate CBits | **238** |
+| Registered source records | **88** |
+| Proposition-level provenance links | **247** |
 | Unresolved scope/ambiguity items | **14** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **207** |
+| CANDIDATE lifecycle records | **235** |
 | NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
@@ -28,13 +28,14 @@
 | `arts-foundations-004` | Painting subtypes, print processes, instruments, built works | 25 | 7 | 31 | 2 |
 | `arts-foundations-005` | Mosaics, enamelware, architectural/building classifications | 23 | 10 | 23 | 2 |
 | `arts-foundations-006` | Building functions, instrument/photo/print/sculpture subtypes | 64 | 10 | 64 | 2 |
-| `arts-relations-001` | Artwork-to-creator attribution relations (`PAINT`) | 10 | 10 | 10 | 1 |
-| **Total** |  | **210** | **60** | **219** | **14** |
+| `arts-relations-001` | Initial artwork-to-creator attribution relations (`PAINT`) | 10 | 10 | 10 | 1 |
+| `arts-relations-002` | Expanded museum-catalogued painting attributions (`PAINT`) | 28 | 28 | 28 | 0 |
+| **Total** |  | **238** | **88** | **247** | **14** |
 
 ## Encoding decisions
 
 1. The six foundations batches use the existing three-component CBit pattern with the established `IS_A` predicate for source-backed category membership.
-2. The relational batch uses the documented `PAINT` predicate for museum-catalogued creator-to-work attributions; catalogue attribution is not treated as independent proof of authorship.
+2. The two relational batches use the documented `PAINT` predicate for museum-catalogued creator-to-work attributions; catalogue attribution is not treated as independent proof of authorship.
 3. Getty AAT hierarchies remain source-scoped controlled-vocabulary classifications; they are not promoted into a universal ontology.
 4. UNESCO performing-arts classifications, Getty visual-arts classifications, literary genres, and building/instrument cataloguing categories remain distinct frameworks.
 5. Repeated propositions across batches were consolidated onto canonical candidate IDs. Additional independent source links were retained as provenance, not duplicated as extra propositions.
@@ -43,10 +44,12 @@
 ## Validation performed
 
 - The six foundations batches were structurally checked remotely: **200 candidate records**, **50 sources**, and **209 provenance links**.
-- The relational batch was structurally checked remotely: **10 candidate records**, **10 sources**, and **10 provenance links**; all references resolved, no duplicate CBits within the batch, and the documented `PAINT` predicate was used.
-- Across the full corpus: **210 candidate records**, **60 source IDs**, and **219 provenance links**.
-- Checked all seven manifests against their candidate and unresolved record counts.
-- Checked all seven conflict files: **0 conflict records**.
+- Arts Relations 001 was structurally checked remotely: **10 candidates**, **10 sources**, and **10 provenance links**.
+- Arts Relations 002 was structurally checked remotely: **28 candidates**, **28 sources**, and **28 provenance links**; all source URLs, candidate/provenance references, and documented `PAINT` tuple patterns passed checks.
+- Across all eight batches: **238 candidate records**, **88 source IDs**, and **247 provenance links**.
+- Confirmed **238 unique CBit strings** across all eight candidate batches; no cross-batch duplicates.
+- Checked all eight manifests against their candidate and unresolved record counts.
+- Checked all eight conflict files: **0 conflict records**.
 - Confirmed all manifests state `promotion_performed: false`.
 
 ### Validation not performed
