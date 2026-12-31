@@ -1,0 +1,76 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-information-exchange-026",
+  "topic": "Conversation information exchange: question actions, clarification, confirmation, and information receipt",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "18 DRAFT propositions using registered three-component IS_A classifications",
+    "Information-seeking, information requests, confirmation requests, and repair initiation",
+    "Open/closed clarification requests and selected question-form categories",
+    "Vocal/embodied and token/phrasal information-receipt practices, newsmarks, and continuers"
+  ],
+  "exclusions": [
+    "No new predicates or relation semantics introduced",
+    "No speaker intention inferred from grammatical question form alone",
+    "Receipt is not equated with agreement, acceptance, comprehension, or belief",
+    "No event-level correction or response-role assertions encoded",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-information-exchange-026-s001",
+    "commonsense-information-exchange-026-s002",
+    "commonsense-information-exchange-026-s003",
+    "commonsense-information-exchange-026-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-information-exchange-026-c001",
+    "commonsense-information-exchange-026-c002",
+    "commonsense-information-exchange-026-c003",
+    "commonsense-information-exchange-026-c004",
+    "commonsense-information-exchange-026-c005",
+    "commonsense-information-exchange-026-c006",
+    "commonsense-information-exchange-026-c007",
+    "commonsense-information-exchange-026-c008",
+    "commonsense-information-exchange-026-c009",
+    "commonsense-information-exchange-026-c010",
+    "commonsense-information-exchange-026-c011",
+    "commonsense-information-exchange-026-c012",
+    "commonsense-information-exchange-026-c013",
+    "commonsense-information-exchange-026-c014",
+    "commonsense-information-exchange-026-c015",
+    "commonsense-information-exchange-026-c016",
+    "commonsense-information-exchange-026-c017",
+    "commonsense-information-exchange-026-c018"
+  ],
+  "unresolved_ids": [
+    "commonsense-information-exchange-026-u001",
+    "commonsense-information-exchange-026-u002",
+    "commonsense-information-exchange-026-u003",
+    "commonsense-information-exchange-026-u004",
+    "commonsense-information-exchange-026-u005",
+    "commonsense-information-exchange-026-u006"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-information-exchange-026/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural inspection: JSONL parsing, unique IDs, candidate-envelope alignment, registered IS_A relation, three-field tuple shape, provenance/source resolution, DRAFT lifecycle, manifest consistency."
+    ],
+    "results": [
+      "PASS: unique candidate IDs.",
+      "PASS: unique provenance IDs.",
+      "PASS: all candidates use registered IS_A with 3 fields.",
+      "PASS: candidate-envelope one-to-one alignment.",
+      "PASS: all provenance resolves to candidate/source.",
+      "PASS: all candidates DRAFT and envelopes NOT_ADJUDICATED.",
+      "PASS: all unresolved IDs unique and manifest aligned.",
+      "PASS: no conflicts or promotions.",
+      "NOT RUN: canonical CBit parser acceptance, local Python tests, cross-batch duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
