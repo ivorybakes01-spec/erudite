@@ -139,7 +139,10 @@ class WorldExperienceLearnerTests(unittest.TestCase):
             self.core, candidate, KnowledgeStatus.OBSERVED,
             actor="user", reason="reviewed the evidence",
         )
-        self.assertEqual(revision.current, KnowledgeStatus.OBSERVED)
+        self.assertEqual(revision.new_status, KnowledgeStatus.OBSERVED)
+        self.assertIsNone(revision.previous_status)
+        self.assertEqual(revision.actor, "user")
+        self.assertEqual(revision.reason, "reviewed the evidence")
         self.assertEqual(self.core.status_for(self.proposition.id), KnowledgeStatus.OBSERVED)
 
     def test_adjudication_requires_reason(self):
