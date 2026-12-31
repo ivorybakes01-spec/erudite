@@ -1056,6 +1056,27 @@ class TranslationTransferTests(unittest.TestCase):
             ],
         )
 
+
+    def test_predicative_adjective_question_preserves_question_force(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_open_a_1", {"ARG0": "e2", "ARG1": "x1"}),
+            FakeEP("_door_n_1", {"ARG0": "x1"}),
+            FakeEP("_the_q", {"ARG0": "x1"}),
+        ]
+        mrs.index = "e2"
+        mrs.variables = {
+            "e2": {"SF": "ques"},
+            "x1": {"PERS": "3", "NUM": "sg"},
+        }
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["act"], "QUESTION")
+        self.assertEqual(
+            draft["components"]["frames"][0]["cbit"],
+            CBit("DOOR", "STATE", "OPEN").__dict__,
+        )
+
 if __name__ == "__main__":
     unittest.main()
 
