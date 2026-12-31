@@ -288,10 +288,20 @@ class CommandCoordinator:
         actions: ActionRegistry,
         capabilities: "CapabilityRegistry",
         policy: "AgencyPolicy",
+        *,
+        emergency_stop: bool = False,
     ) -> CommandReview:
         if not isinstance(proposal, CommandProposal):
             raise TypeError("proposal must be a CommandProposal")
+        if not isinstance(commands, CommandRegistry) or not isinstance(actions, ActionRegistry):
+            raise TypeError("commands and actions must be their registry types")
+        if not isinstance(capabilities, CapabilityRegistry) or not isinstance(policy, AgencyPolicy):
+            raise TypeError("capabilities and policy must be their declared types")
+        if not isinstance(emergency_stop, bool):
+            raise TypeError("emergency_stop must be bool")
         blockers: list[str] = []
+        if emergency_stop:
+            blockers.append("Emergency stop is active.")
         try:
             command = commands.get(proposal.command_id)
         except KeyError:
