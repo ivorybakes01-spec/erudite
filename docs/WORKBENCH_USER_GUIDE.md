@@ -83,6 +83,36 @@ Use **Help and examples** in the header to open this guide. A search that
 doesn't find anything does not mean the opposite is true; it may simply be
 absent from the selected dataset.
 
+### Draft and validate a CBit
+
+In **More tools**, use **Observe or assert a CBit** as a structured draft
+composer. Fill in the subject, predicate, and object first. Add a context when
+the proposition belongs to a particular story, experiment, project, or other
+scope. Optional fields are separate: the fourth component is a
+predicate-dependent semantic role, the modifier describes the proposition's
+modification, and frequency and prevalence remain distinct qualifiers.
+
+Select **Preview and validate** before storing. The workbench constructs the
+tuple and sends it through the same strict CBit parser used by the runtime.
+A successful result confirms syntax and reports whether that predicate has
+appeared in this workspace and whether an exact matching CBit is already
+present. Validation is read-only: it does not create concepts, propositions,
+evidence, or saved facts. Invalid tuples return the parser's error.
+
+A green-light syntax result is deliberately limited. It does **not** prove
+that the predicate is meaningful, that a fourth role is appropriate for that
+predicate, that the chosen concepts are the intended ones, or that the
+proposition is true. A predicate not previously seen in the workspace is
+reported as new to this workspace, not rejected and not endorsed. Check the
+CBit rulebook and source material when semantic correctness matters.
+
+After review, choose **Store CBit** to observe its structure without adding
+supporting evidence, or select **Add as a supported assertion** and provide an
+evidence source and confidence before storing. An assertion records that the
+named source supports the claim; it is not independent verification. Keep
+candidate research separate from approved knowledge and preserve source
+provenance.
+
 ### Talk in CBIT
 
 Enter a tuple such as `(DOG IS_A ANIMAL)` and select **Send CBIT**. A complete
