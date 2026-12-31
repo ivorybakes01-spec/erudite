@@ -9,13 +9,13 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **882** |
-| Registered source records | **186** |
-| Proposition-level provenance links | **891** |
-| Unresolved scope/ambiguity items | **70** |
+| Unique candidate CBits | **924** |
+| Registered source records | **188** |
+| Proposition-level provenance links | **933** |
+| Unresolved scope/ambiguity items | **74** |
 | Conflict sets | **0** |
 | CANDIDATE lifecycle records | **711** |
-| DRAFT lifecycle records | **26** |
+| DRAFT lifecycle records | **68** |
 | NEEDS_REVIEW lifecycle records | **145** |
 | Promotions | **0** |
 
@@ -51,6 +51,7 @@
 | `commonsense-human-urinary-anatomy-014` | Selected urinary-tract and nephron structures (`HAS_PART`) | 11 | 4 | 11 | 3 |
 | `commonsense-rodent-kidney-anatomy-015` | Rodent kidney gross and microscopic anatomical structures (`HAS_PART`) | 25 | 2 | 25 | 3 |
 | `commonsense-rat-liver-anatomy-016` | Rat liver gross and microscopic anatomical structures (`HAS_PART`) | 26 | 2 | 26 | 4 |
+| `commonsense-rodent-adrenal-anatomy-017` | Rodent adrenal-gland capsule, cortex/zones, and selected cortical/medullary cell structures (`HAS_PART`) | 42 | 2 | 42 | 4 |
 | **Total** |  | **882** | **186** | **891** | **70** |
 
 ## Encoding decisions
@@ -124,3 +125,6 @@
 - Updated corpus totals after batch 014: **831 candidate IDs and CBit strings**, **182 source records**, **840 provenance links**, and **59 unresolved/scope items**. Candidate lifecycle counts: **828 CANDIDATE**, **3 NEEDS_REVIEW**. Zero conflict sets and zero promotions.
 - Common Sense Rodent Kidney Anatomy 015: **25 candidates**, **25 matching CandidateEnvelope v2 records**, **2 sources**, **25 provenance links**, and **3 unresolved scope/terminology items**. All tuples use registered HAS_PART in whole-to-component direction; quantification remains UNRESOLVED. Batch-local structural checks passed; cross-batch duplicate scan and local parser/runtime tests were not run.
 - Updated corpus totals after batch 015: **856 candidate IDs and CBit strings**, **184 source records**, **865 provenance links**, and **62 unresolved/scope items**. Candidate lifecycle counts: **711 CANDIDATE**, **145 NEEDS_REVIEW**. Zero conflict sets and zero promotions.
+
+- Common Sense Rodent Adrenal Anatomy 017 adds 42 selected whole-to-component relations from the NTP Rodent Ultrastructure Atlas adrenal-gland page. The batch covers capsule, cortex, medulla, three cortical zones, selected cortical-cell organelles/surface structures, and selected medullary cell structures. The page is rodent-focused but does not identify one species for every detail, so species-level generalization is avoided. All candidates remain DRAFT pending canonical parser acceptance; 4 scope/encoding notes are unresolved. No images were copied and no approved-store writes were made.
+- Updated recorded corpus totals after batch 017: **924 candidate proposition records**, **188 source records**, **933 provenance links**, and **74 unresolved items**. Lifecycle counts: **711 CANDIDATE**, **68 DRAFT**, **145 NEEDS_REVIEW**. Corpus-wide duplicate scan and canonical parser/runtime validation remain outstanding; therefore corpus-wide unique-CBit count is not newly certified. Zero conflict sets and zero promotions.
