@@ -179,7 +179,7 @@ def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str
             continue
         unknown = unknown_predicate_parts(pred)
         if ((unknown and unknown[1].startswith("NN")) or "_n_" in low
-                or re.search(r"(?:^|_)n_\\d+(?:_rel)?$", low)):
+                or re.search(r"(?:^|_)n_\d+(?:_rel)?$", low)):
             matches.append(label_from_predicate(pred))
         elif "pron" in low:
             has_pronoun = True
@@ -260,12 +260,25 @@ def event_polarity(mrs: Any, event: Any) -> tuple[str, list[str]]:
 
 
 def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
-    """Transfer past/future tense; present and untensed events remain unmarked."""
+    """Transfer only modifiers representable by the single current modifier slot."""
     event_var = event.args.get("ARG0")
-    variables = getattr(mrs, "variables", {}) or {}
-    properties = variables.get(event_var, {}) if event_var else {}
-    tense = str(properties.get("TENSE", "")).lower() if isinstance(properties, dict) else ""
+    properties = _variable_properties(mrs, event_var)
+    tense = str(properties.get("TENSE", "")).lower()
+    progressive = str(properties.get("PROG", "-")).lower()
+    perfect = str(properties.get("PERF", "-")).lower()
 
+    if progressive not in {"-", "+", "", "false", "true"}:
+        return PAD, [f"Event progressive feature {progressive!r} is not mapped; review required."]
+    if perfect not in {"-", "", "false"}:
+        return PAD, ["Perfect aspect is not represented by the current CBit modifier transfer."]
+    if progressive in {"+", "true"}:
+        if tense in {"past", "fut", "future"}:
+            return PAD, [
+                "Progressive aspect combined with past/future tense cannot fit the single modifier slot; review required."
+            ]
+        if tense not in {"pres", "present", "untensed", "tensed", ""}:
+            return PAD, [f"Event tense {tense!r} is not mapped; review required."]
+        return "PROGRESSIVE", []
     if tense == "past":
         return "PAST", []
     if tense in {"fut", "future"}:
@@ -333,6 +346,16 @@ def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | Non
     warnings.extend(modifier_warnings)
     if modifier_warnings:
         return None, warnings, object_var
+    polarity, polarity_warnings = event_polarity(mrs, event)
+    warnings.extend(polarity_warnings)
+    if polarity_warnings:
+        return None, warnings, object_var
+    if polarity == "NEGATIVE":
+        if modifier != PAD:
+            return None, warnings + [
+                "Negation combined with tense/aspect cannot fit the single CBit modifier slot; review required."
+            ], object_var
+        modifier = "NEGATED"
 
     cbit = CBit(
         subject=subject,
@@ -477,7 +500,6 @@ def _audit_multi_event_semantics(
         if unmapped:
             return ["Event has additional argument role(s) not mapped yet: " + ", ".join(sorted(unmapped))]
     return []
-
 
 def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     """Translate supported event and conditional structures into CBit frames."""
