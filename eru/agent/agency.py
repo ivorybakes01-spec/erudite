@@ -203,6 +203,7 @@ class ActionProposal:
     required_capabilities: tuple[str, ...]
     observation_sequence: int
     current_sequence: int
+    available_observations: tuple[str, ...]
     preconditions_met: bool
     authorized: bool
     risk_class: int
@@ -227,6 +228,12 @@ class ActionProposal:
             raise ValueError("observation sequences must be non-negative")
         if self.observation_sequence > self.current_sequence:
             raise ValueError("observation sequence cannot be in the future")
+        observations = tuple(self.available_observations)
+        if any(not isinstance(item, str) or not item.strip() for item in observations):
+            raise ValueError("available observations must be non-empty strings")
+        if len(observations) != len(set(observations)):
+            raise ValueError("available observations must be unique")
+        object.__setattr__(self, "available_observations", observations)
         if not 0 <= self.risk_class <= 5:
             raise ValueError("risk_class must be between 0 and 5")
         if not isinstance(self.preconditions_met, bool) or not isinstance(self.authorized, bool):
@@ -317,6 +324,16 @@ class AgencyCoordinator:
             if capability.environment is not proposal.environment:
                 blockers.append(f"Capability has the wrong environment scope: {capability_id}.")
                 continue
+            missing_observations = set(capability.required_observations) - set(proposal.available_observations)
+            if missing_observations:
+                blockers.append(
+                    f"Required observations are missing for {capability_id}: "
+                    + ", ".join(sorted(missing_observations)) + "."
+                )
+            if capability.risk_class > proposal.risk_class:
+                blockers.append(f"Proposal understates capability risk: {capability_id}.")
+            if not capability.reversible and proposal.reversible:
+                blockers.append(f"Proposal overstates capability reversibility: {capability_id}.")
             if capability.risk_class > policy.max_risk_class:
                 blockers.append(f"Capability risk class exceeds policy: {capability_id}.")
                 continue
