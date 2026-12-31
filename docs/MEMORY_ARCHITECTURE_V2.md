@@ -293,7 +293,7 @@ store uses the same database file and can be closed independently.
 - Due timestamps must include a timezone offset.
 - Archiving a memory record does not delete its links or waypoint history.
   Archived records are excluded from active traversal and waypoint listings.
-- Working context is volatile and never writes to SQLite.\n- Scope names and observation values are supplied by adapters; this layer does not interpret them.\n- This layer does not decide what is personally important, infer feelings,
+- Working context is volatile and never writes to SQLite.\n- Scope names and observation values are supplied by adapters; this layer does not interpret them.\n- ProjectMemory v1 still records project membership through its existing related-ID links. It is not silently mirrored into the typed-link table; callers add typed links explicitly.\n- The conversation runtime's existing MemoryCore integration remains opt-in. WorkingContextMemory is available to environment adapters but is not automatically populated by EYES.\n- This layer does not decide what is personally important, infer feelings,
   resolve contradictory accounts, or autonomously choose a goal.
 
 ## Verification
