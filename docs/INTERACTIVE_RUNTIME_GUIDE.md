@@ -1,5 +1,7 @@
 # Quick User Manual
 
+> For the practical CBit-first walkthrough, start with [How to have a conversation with Eru](HOW_TO_TALK_TO_ERU.md). This page remains the broader reference for the interactive shell, including older command paths and developer-oriented examples.
+
 This project is a small, inspectable language and knowledge prototype. It
 does not use an LLM. It turns simple language into structured facts, stores
 those facts, checks bounded proof patterns, and produces cautious responses.
