@@ -247,6 +247,14 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn(b"Candidate review shelf", body)
         self.assertIn(b"/api/cbit/validate", body)
         self.assertIn(b"CANDIDATE_ONLY_NOT_IMPORTED", body)
+        before = self.get("/api/state")[2]
+        validation_status, validation = self.post(
+            "/api/cbit/validate", {"cbit": "(DOG IS_A ANIMAL)"}
+        )
+        self.assertEqual(validation_status, 200, validation)
+        self.assertEqual(validation["syntax_status"], "VALID")
+        self.assertFalse(validation["storage_changed"])
+        self.assertEqual(before, self.get("/api/state")[2])
         home_status, _, home = self.get("/")
         self.assertEqual(home_status, 200)
         self.assertIn(b'href="/foundry"', home)
