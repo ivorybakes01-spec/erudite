@@ -1116,6 +1116,8 @@ scenario to review the intended pattern.
 Open **Visual Node Graph** from the CBit Foundry page or visit
 `/foundry/graph`.
 
+The visual graph and classic Composer now include a grouped **Common predicate options** picker. It offers reusable labels for classification, parts and properties, location/time, actions, causation/dependency, and general relations. For category membership, prefer `IS_A` (for example, `(DOG IS_A ANIMAL)`) rather than the vague `IS`. The picker fills an editable predicate field; it does not lock the user to the list. These are curated starter suggestions, not a complete or formally approved semantic registry. Some labels may need domain-specific role constraints or refinement. Parser acceptance still checks syntax only; it does not certify the chosen predicate's meaning or appropriateness. In particular, do not treat `IS_A`, `PART_OF`, and `INSTANCE_OF` as interchangeable.
+
 The graph is a visual authoring surface:
 
 1. Add entity nodes and label them with the participants or concepts.
