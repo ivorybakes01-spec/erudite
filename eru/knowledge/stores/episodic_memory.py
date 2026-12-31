@@ -99,7 +99,7 @@ class EpisodeSearchResult:
 
 
 def _terms(value: str) -> set[str]:
-    return {part.casefold() for part in re.findall(r"[\\w'-]+", value) if len(part) > 1}
+    return {part.casefold() for part in re.findall(r"[\w'-]+", value) if len(part) > 1}
 
 
 def _timestamp(value: str | None, field: str) -> str | None:
