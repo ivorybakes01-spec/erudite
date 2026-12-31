@@ -95,6 +95,8 @@ class WaypointRecord:
                 raise TypeError("waypoint coordinates must be numeric or None")
             if value is not None and not math.isfinite(float(value)):
                 raise ValueError("waypoint coordinates must be finite")
+        if not isinstance(self.related_goal_ids, (tuple, list)):
+            raise TypeError("related_goal_ids must be a tuple or list")
         related = tuple(self.related_goal_ids)
         if any(not isinstance(item, str) or not item.strip() for item in related):
             raise ValueError("related goal IDs must be non-empty strings")
@@ -692,6 +694,10 @@ class AgentStateCBitProtocol:
             allowed = required | {"x", "y", "z", "related_goal_ids", "notes"}
             if set(payload) - allowed:
                 raise ValueError("waypoint DATA contains unsupported fields")
+            if "related_goal_ids" in payload and not isinstance(payload["related_goal_ids"], list):
+                raise ValueError("related_goal_ids must be a JSON array")
+            if "notes" in payload and not isinstance(payload["notes"], str):
+                raise ValueError("waypoint notes must be text")
             waypoint = WaypointRecord(
                 value.object, payload["label"], payload["environment"],
                 payload["world_id"], payload.get("x"), payload.get("y"), payload.get("z"),
