@@ -2,6 +2,8 @@
 
 from eru.knowledge.core.abduction import AbductiveCandidate
 from eru.knowledge.core.learning import (
+    LearningAnswerDisposition,
+    LearningAnswerResolution,
     LearningCandidateReview,
     LearningCoordinator,
     LearningDisposition,
