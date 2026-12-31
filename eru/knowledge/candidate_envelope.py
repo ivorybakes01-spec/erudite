@@ -40,6 +40,14 @@ class CandidateEnvelope:
     def __post_init__(self) -> None:
         if not isinstance(self.cbit, str) or not self.cbit.strip():
             raise ValueError("cbit must be a non-empty canonical CBit string")
+        if not isinstance(self.semantic_status, SemanticStatus):
+            raise TypeError("semantic_status must be a SemanticStatus")
+        if not isinstance(self.polarity, SemanticPolarity):
+            raise TypeError("polarity must be a SemanticPolarity")
+        if not isinstance(self.scope, SemanticScope):
+            raise TypeError("scope must be a SemanticScope")
+        if not isinstance(self.quantification, SemanticQuantification):
+            raise TypeError("quantification must be a SemanticQuantification")
         if self.source_weight is not None:
             if isinstance(self.source_weight, bool) or not isinstance(
                 self.source_weight, (int, float)
