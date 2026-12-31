@@ -915,6 +915,8 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
                 if isinstance(variable, str) and variable.startswith("x"):
                     participant_locations.setdefault(variable, []).append((frame_id, "FOURTH"))
 
+        seen_property_claims: set[tuple[str, str, str]] = set()
+        property_values: dict[tuple[str, str], str] = {}
         for adjective in property_eps:
             variable = adjective.args.get("ARG1")
             locations = list(dict.fromkeys(participant_locations.get(variable, [])))
@@ -931,6 +933,18 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             property_name, property_value = _adjective_property(adjective) or ("", "")
             if not property_name or not property_value:
                 return None, warnings + ["Property adjective mapping is incomplete; review required."]
+            claim = (variable, property_name, property_value)
+            property_key = (variable, property_name)
+            previous_value = property_values.get(property_key)
+            if previous_value is not None and previous_value != property_value:
+                return None, warnings + [
+                    f"Conflicting {property_name} values for entity {entity}: "
+                    f"{previous_value} and {property_value}; review required."
+                ]
+            property_values[property_key] = property_value
+            if claim in seen_property_claims:
+                continue
+            seen_property_claims.add(claim)
             frame_id = len(events) + len(relationship_frames) + 1
             property_cbit = CBit(entity, property_name, property_value)
             relationship_frames.append({"frame": frame_id, "cbit": property_cbit})
