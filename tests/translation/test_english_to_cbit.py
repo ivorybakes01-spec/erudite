@@ -360,7 +360,7 @@ class TranslationTransferTests(unittest.TestCase):
         frames = draft["components"]["frames"]
         self.assertEqual(frames[0]["proposition"], {"polarity": "POSITIVE"})
         self.assertEqual(frames[1]["proposition"], {"polarity": "NEGATIVE"})
-        self.assertEqual(frames[1]["cbit"]["modifier"], "NEGATED")
+        self.assertEqual(frames[1]["cbit"]["modifier"], PAD)
 
     def test_give_event_maps_arg3_to_predicate_specific_recipient(self):
         mrs = FakeMRS()
