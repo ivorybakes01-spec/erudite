@@ -358,12 +358,13 @@ class TranslationTransferTests(unittest.TestCase):
         mrs.rels[0].label = "h1"
         mrs.rels[1].label = "h10"
         mrs.hcons = [FakeHCons("h9", "qeq", "h10")]
-        mrs.variables = {"e1": {"TENSE": "pres"}, "e2": {"TENSE": "past"}}
+        mrs.variables = {"e1": {"TENSE": "pres"}, "e2": {"TENSE": "pres"}}
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNotNone(draft, warnings)
         frames = draft["components"]["frames"]
         self.assertEqual(frames[0]["proposition"], {"polarity": "POSITIVE"})
         self.assertEqual(frames[1]["proposition"], {"polarity": "NEGATIVE"})
+        self.assertEqual(frames[1]["cbit"]["modifier"], "NEGATED")
 
     def test_give_event_maps_arg3_to_predicate_specific_recipient(self):
         mrs = FakeMRS()
