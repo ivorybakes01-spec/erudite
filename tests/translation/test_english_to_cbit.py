@@ -11,6 +11,7 @@ from eru.translation.english_to_cbit import (
     make_draft_cbit,
     resolve_entity,
     select_parse_candidate,
+    sentence_act,
 )
 
 
@@ -480,7 +481,7 @@ class TranslationTransferTests(unittest.TestCase):
             FakeEP("_now_a_1", {"ARG0": "e25", "ARG1": "x20"}),
         ]
         mrs.variables = {
-            "e2": {"SF": "comm", "TENSE": "tensed"},
+            "e2": {"SF": "prop", "TENSE": "tensed"},
             "x3": {"PERS": "2", "PT": "zero"},
             "x8": {"PERS": "3", "NUM": "sg"},
             "x9": {"PERS": "1", "NUM": "sg", "PT": "std"},
@@ -501,6 +502,22 @@ class TranslationTransferTests(unittest.TestCase):
             draft["components"]["connections"],
             [{"from": 2, "role": "TIME", "to": 1}],
         )
+
+
+
+    def test_question_sentence_force_is_preserved(self):
+        mrs = FakeMRS()
+        mrs.variables["e1"]["SF"] = "ques"
+        act, warnings = sentence_act(mrs, [mrs.rels[0]])
+        self.assertEqual(act, "QUESTION")
+        self.assertEqual(warnings, [])
+
+    def test_command_sentence_force_is_not_mislabeled_as_assertion(self):
+        mrs = FakeMRS()
+        mrs.variables["e1"]["SF"] = "comm"
+        act, warnings = sentence_act(mrs, [mrs.rels[0]])
+        self.assertIsNone(act)
+        self.assertTrue(any("COMMAND is not" in warning for warning in warnings))
 
 
 
