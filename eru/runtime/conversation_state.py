@@ -74,6 +74,7 @@ class ReferenceRecord:
     candidate_event_ids: tuple[str, ...]
     status: ReferenceStatus
     resolved_event_id: str | None = None
+    selected_by_event_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -135,7 +136,66 @@ class ConversationStateModel:
         self._events[event.event_id] = event
         self._applied.append(event.event_id)
 
-        if event.predicate == "CHANGE_TOPIC":
+        if event.predicate == "REGISTER_REFERENCE":
+            if event.fourth_role != "REFERENCE" or not event.content:
+                raise ValueError("REGISTER_REFERENCE requires REFERENCE CBit content")
+            reference_id, relation, _ = _reference_payload(event.content, "REFERS_TO")
+            if relation != "REFERS_TO":
+                raise ValueError("invalid reference registration payload")
+            if any(item.reference_id == reference_id for item in self._references):
+                raise ValueError("reference_id already exists")
+            self._references.append(ReferenceRecord(
+                reference_id, event.content, (), ReferenceStatus.UNRESOLVED
+            ))
+        elif event.predicate == "ADD_REFERENCE_CANDIDATE":
+            if event.fourth_role != "CANDIDATE" or not event.content:
+                raise ValueError("ADD_REFERENCE_CANDIDATE requires CANDIDATE CBit content")
+            reference_id, relation, candidate_id = _reference_payload(
+                event.content, "CANDIDATE"
+            )
+            if relation != "CANDIDATE":
+                raise ValueError("invalid candidate payload")
+            if candidate_id not in self._events or candidate_id == event.event_id:
+                raise ValueError("reference candidate must identify a prior known event")
+            if self._applied.index(candidate_id) >= self._applied.index(event.event_id):
+                raise ValueError("reference candidate must precede candidate event")
+            index = next((i for i, item in enumerate(self._references)
+                          if item.reference_id == reference_id), None)
+            if index is None:
+                raise ValueError("candidate added before reference registration")
+            current = self._references[index]
+            if current.status is ReferenceStatus.RESOLVED:
+                raise ValueError("cannot add candidates to a resolved reference")
+            if candidate_id in current.candidate_event_ids:
+                raise ValueError("duplicate reference candidate")
+            candidates = current.candidate_event_ids + (candidate_id,)
+            status = ReferenceStatus.AMBIGUOUS if len(candidates) > 1 else ReferenceStatus.UNRESOLVED
+            self._references[index] = ReferenceRecord(
+                current.reference_id, current.reference_cbit, candidates, status
+            )
+        elif event.predicate == "SELECT_REFERENCE":
+            if event.fourth_role != "SELECTION" or not event.content:
+                raise ValueError("SELECT_REFERENCE requires SELECTION CBit content")
+            reference_id, relation, selected_id = _reference_payload(
+                event.content, "SELECTS"
+            )
+            if relation != "SELECTS":
+                raise ValueError("invalid selection payload")
+            index = next((i for i, item in enumerate(self._references)
+                          if item.reference_id == reference_id), None)
+            if index is None:
+                raise ValueError("selection for unknown reference")
+            current = self._references[index]
+            if current.status is ReferenceStatus.RESOLVED:
+                raise ValueError("reference is already resolved")
+            if selected_id not in current.candidate_event_ids:
+                raise ValueError("selection must choose an existing candidate")
+            self._references[index] = ReferenceRecord(
+                current.reference_id, current.reference_cbit,
+                current.candidate_event_ids, ReferenceStatus.RESOLVED,
+                selected_id, event.event_id,
+            )
+        elif event.predicate == "CHANGE_TOPIC":
             for index, topic in enumerate(self._topics):
                 if topic.active:
                     self._topics[index] = TopicRecord(
@@ -243,3 +303,16 @@ class ConversationStateModel:
             tuple(self._topics), tuple(self._questions), tuple(self._positions),
             tuple(self._commitments), tuple(self._references), tuple(self._applied),
         )
+
+
+def _reference_payload(content: str, expected_relation: str) -> tuple[str, str, str]:
+    parsed = parse_cbit_tuple(content)
+    if (
+        parsed.extra_role is not None or parsed.modifier is not None
+        or parsed.data is not None or parsed.frequency is not None
+        or parsed.prevalence is not None
+    ):
+        raise ValueError("reference operation payload must be one simple CBit triple")
+    if parsed.predicate != expected_relation:
+        raise ValueError(f"reference operation requires {expected_relation}")
+    return parsed.subject, parsed.predicate, parsed.object
