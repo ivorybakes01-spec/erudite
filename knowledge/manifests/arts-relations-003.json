@@ -64,10 +64,11 @@
     ],
     "results": [
       "17 candidate propositions: 13 DRAW and 4 DEPICTS.",
-      "17 source records? No: 14 primary source records (13 NGA object records and 1 Met article); 17 proposition-level provenance links.",
+      "14 source records: 13 National Gallery of Art object records and 1 Metropolitan Museum of Art article; 17 proposition-level provenance links.",
       "All candidate IDs, source IDs, and provenance IDs are unique within this batch; all references resolve.",
       "All predicates are documented in the CBit rulebook.",
-      "No AI-generated visual descriptions were used as evidence; no subject was inferred from a title alone."
+      "No AI-generated visual descriptions were used as evidence; no subject was inferred from a title alone.",
+      "Cross-batch comparison against all nine Arts candidate batches: 255 candidate IDs and 255 CBit strings are unique; no duplicate proposition strings were found."
     ],
     "tests_run": false
   },
