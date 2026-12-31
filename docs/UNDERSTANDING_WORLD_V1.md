@@ -226,8 +226,8 @@ Focused tests: `tests/knowledge/test_situation_model.py` contains 12 cases
 covering timestamp separation, timezone validation, unknown IDs, omission
 semantics, newly supported evidence, withdrawn support, structured value
 changes, argument-role changes, ordering, incompatible scopes, read-only
-behavior, and explicit contradiction. Local execution is still required before this batch
-can be marked validated.
+behavior, and explicit contradiction. The user confirmed the focused, knowledge-subsystem, and full-project test
+runs passed. WU-02 is marked validated.
 
 ### WU-03 — Spatial and quantitative constraints
 
@@ -239,6 +239,39 @@ Acceptance:
 - reject incompatible units and frames;
 - boundary/overlap tests for supported region geometry;
 - no unsupported spatial conclusion from absent coordinates.
+
+### WU-03 — Spatial and quantitative constraint reasoning
+
+**Implemented in `eru/knowledge/world_constraints.py`.** This layer consumes
+existing evidence-linked `QuantityMeasurement`, `SpatialPosition`, and
+`SpatialRegion` records. It never creates canonical propositions or evidence.
+
+Public operations:
+
+- `compare_quantities(left, right)`: verifies matching physical dimensions,
+  converts the right value into the left unit, and returns LESS_THAN, EQUAL,
+  or GREATER_THAN.
+- `distance_between(first, second)`: computes Euclidean distance for points
+  with matching dimensionality and the exact same named coordinate frame.
+  Compatible length units are converted into the first point's unit.
+- `point_in_region(point, region)`: classifies a point as INSIDE, OUTSIDE,
+  or BOUNDARY against an axis-aligned 2D/3D region.
+- `compare_regions(first, second)`: classifies axis-aligned regions as
+  OVERLAPS or DISJOINT. Touching faces/edges count as OVERLAPS.
+
+Every result retains the source proposition/evidence IDs, calculation rule,
+and relevant unit/frame. Unsupported units, incompatible dimensions,
+different coordinate frames, and different spatial dimensionalities raise
+explicit errors. No coordinate-frame transformation is guessed. These are
+geometric calculations over the supplied records, not independent proof that
+the measurements describe the real world. Their output is an assessment only,
+not a proposition or promotion.
+
+Focused tests: `tests/knowledge/test_world_constraints.py` contains 12 cases
+covering compatible and incompatible quantity units, unit conversion, spatial
+distance, frame and dimensionality rejection, inside/outside/boundary,
+region overlap/disjoint, and provenance retention. Local execution remains
+required before WU-03 can be marked validated.
 
 ### WU-04 — Causal reasoning boundary
 
@@ -283,7 +316,7 @@ review alone is not a passing test result.
 
 ## Implementation status
 
-### WU-01 — Read-only inspection layer (implemented; local validation pending)
+### WU-01 — Read-only inspection layer (implemented; user-confirmed tests pass)
 
 Added `eru.knowledge.world_understanding.WorldUnderstanding` with:
 
@@ -304,9 +337,8 @@ A focused test module was added at
 role preservation, event-frame caution, inventory gaps, active/retracted
 evidence, read-only behavior, and unknown identities.
 
-The code has been reviewed against the current SemanticCore API, but tests have
-not yet been executed in the user's local environment. WU-01 is therefore
-implemented but not yet marked validated.
+The user confirmed the focused, knowledge-subsystem, and full-project test
+runs passed. WU-01 is marked validated.
 
 
 ### WU-02 implementation status
@@ -314,3 +346,11 @@ implemented but not yet marked validated.
 Implemented and committed on `reasoning/world-understanding-v2`. The API is
 available from `eru.knowledge`. No automatic status transitions, proposition
 promotion, event-occurrence inference, or writes to SemanticCore are performed.
+
+
+### WU-03 implementation status
+
+Implemented and committed on `reasoning/world-understanding-v3`. The user has
+not yet confirmed local execution of the WU-03 tests. No causal inference,
+coordinate-frame conversion, canonical proposition creation, or automatic
+promotion is included.
