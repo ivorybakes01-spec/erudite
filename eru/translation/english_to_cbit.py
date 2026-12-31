@@ -208,7 +208,6 @@ def is_likely_event(ep: Any) -> bool:
     unknown = unknown_predicate_parts(p)
     return (unknown is not None and unknown[1].startswith("VB")) or "_v_" in p or p.endswith("_v_rel")
 
-
 def is_entity_anchor(ep: Any, variable: str | None) -> bool:
     """Whether an EP is one of the noun/name anchors used by a frame argument."""
     if not variable or ep.args.get("ARG0") != variable:
@@ -970,11 +969,13 @@ def translate_sentence(
             "First- and second-person pronouns map to SPEAKER and HEARER; third-person references require context.",
             "Conflicting successful ERG parses cause NEEDS_REVIEW.",
             "Explicit supported time adjuncts are represented as linked TIME frames.",
+            "Reviewed adjectives are represented as linked property frames; unmapped adjectives cause NEEDS_REVIEW.",
+            "Binary event conjunction is represented with a COORDINATION link.",
             "Sentence force is read from MRS; unsupported commands cause NEEDS_REVIEW rather than being labelled assertions.",
             "The translator supports one event or a structurally linked set of up to four events.",
-            "Past and future tense are transferred as MODIFIER=PAST and MODIFIER=FUTURE; present tense is unmarked.",
-            "Explicit event-scoped negation is transferred as proposition.polarity; quantifier scope and aspect remain unsupported.",
-            "Predicate-specific fourth-role transfer is limited to reviewed mappings (currently GIVE and SEND recipient roles).",
+            "Past/future tense and standalone progressive aspect are transferred; perfect and incompatible tense/aspect combinations cause NEEDS_REVIEW.",
+            "Negation is encoded as MODIFIER=NEGATED when no other modifier is required; quantifier scope and perfect aspect remain unsupported.",
+            "Predicate-specific fourth-role transfer is limited to reviewed mappings (GIVE/SEND/TELL recipients and BORROW source).",
             "Only supported adjunct and relationship operators are transferred; unhandled semantic relations cause NEEDS_REVIEW.",
             "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
         ],
@@ -1081,11 +1082,13 @@ def main() -> int:
             "First- and second-person pronouns map to SPEAKER and HEARER; third-person references require context.",
             "Conflicting successful ERG parses cause NEEDS_REVIEW.",
             "Explicit supported time adjuncts are represented as linked TIME frames.",
+            "Reviewed adjectives are represented as linked property frames; unmapped adjectives cause NEEDS_REVIEW.",
+            "Binary event conjunction is represented with a COORDINATION link.",
             "Unsupported sentence forces cause NEEDS_REVIEW rather than being mislabelled.",
             "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
-            "Past tense is transferred as MODIFIER=PAST; present tense is unmarked.",
-            "Explicit event-scoped negation is transferred as proposition.polarity; quantifier scope and aspect remain unsupported.",
-            "Predicate-specific fourth-role transfer is limited to reviewed mappings (currently GIVE and SEND recipient roles).",
+            "Past/future tense and standalone progressive aspect are transferred; perfect and incompatible tense/aspect combinations cause NEEDS_REVIEW.",
+            "Negation is encoded as MODIFIER=NEGATED when no other modifier is required; quantifier scope and perfect aspect remain unsupported.",
+            "Predicate-specific fourth-role transfer is limited to reviewed mappings (GIVE/SEND/TELL recipients and BORROW source).",
             "Only supported adjunct and relationship operators are transferred; unhandled semantic relations cause NEEDS_REVIEW.",
             "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
             "Hold-out dataset rows must not be used to create or tune transfer rules.",
@@ -1100,3 +1103,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
