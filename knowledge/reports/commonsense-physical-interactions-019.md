@@ -12,10 +12,10 @@ A first move into practical physical-world common sense: what pushes and pulls a
 
 | Record | Count |
 |---|---:|
-| Candidate propositions (DRAFT) | 23 |
-| CandidateEnvelope v2 records | 23 |
+| Candidate propositions (DRAFT) | 24 |
+| CandidateEnvelope v2 records | 24 |
 | Sources | 7 |
-| Provenance links | 23 |
+| Provenance links | 24 |
 | Unresolved items | 4 |
 | Conflict sets | 0 |
 | Promotions | 0 |
@@ -41,7 +41,7 @@ A first move into practical physical-world common sense: what pushes and pulls a
 
 ## Validation
 
-- Batch-local structural inspection: 23 candidates, 23 envelopes, 7 sources, 23 provenance links, 4 unresolved items, 0 conflicts.
+- Batch-local structural inspection: 24 candidates, 24 envelopes, 7 sources, 24 provenance links, 4 unresolved items, 0 conflicts.
 - Unique candidate IDs/CBits, candidate-envelope alignment, three-field tuple shape, registered relation names, and provenance references checked.
 - All candidates remain DRAFT because canonical parser acceptance was not run.
 - **Not run:** canonical parser acceptance, local Python tests, corpus-wide duplicate scan, factual adjudication, source-rights clearance.
