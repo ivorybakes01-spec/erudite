@@ -24,7 +24,6 @@ from eru.agent.agency import (
     GoalRecord,
     GoalStatus,
 )
-from eru.runtime.cbit_conversation import parse_cbit_tuple
 
 
 def _now() -> str:
@@ -302,6 +301,8 @@ class AgencyStateStore:
             raise TypeError("goal must be a GoalRecord")
         if goal.status is not GoalStatus.PROPOSED:
             raise ValueError("new goals must begin as PROPOSED")
+        from eru.runtime.cbit_conversation import parse_cbit_tuple
+
         parsed_goal = parse_cbit_tuple(goal.cbit)
         if any((
             parsed_goal.extra_role is not None, parsed_goal.extra_value is not None,
@@ -552,6 +553,8 @@ class AgentStateCBitProtocol:
     def handle(
         self, request_cbit: str, *, source_event_id: str | None = None
     ) -> AgentStateCBitTurn:
+        from eru.runtime.cbit_conversation import parse_cbit_tuple
+
         value = parse_cbit_tuple(request_cbit)
         if value.context is not None or value.modifier is not None:
             raise ValueError("agent state operations do not accept context or modifier")
