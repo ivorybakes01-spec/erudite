@@ -30,6 +30,7 @@ This batch transcribes 26 explicit whole-to-component relationships from OpenSta
 - Auricles are attached to their respective atria, following the source's description of each as a superficial extension of an atrium.
 - Ventricular trabeculae carneae, moderator band, and papillary muscles are scoped to the ventricles in which the source identifies them.
 - Generic valve-leaflet and semilunar-cusp component classes are used without inventing named cusp identities or exact counts.
+- Envelope quantification is deliberately `UNRESOLVED`: the textbook describes typical human-heart anatomy but does not adjudicate universal invariance across individual anatomical variation.
 - Pericardial structures, major vessels, coronary circulation, blood-flow sequences, physiology, pathology, and medical conclusions are excluded.
 - The source does not provide an exhaustive inventory; the batch makes no completeness claim.
 
