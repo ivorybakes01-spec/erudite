@@ -125,17 +125,21 @@ def is_quantifier_or_grammatical(ep: Any) -> bool:
     )
 
 
-def is_safe_ignored_quantifier(ep: Any) -> bool:
+def is_safe_ignored_quantifier(ep: Any, mrs: Any | None = None) -> bool:
     """
-    Only grammatical binders without separately transferred lexical content.
+    Ignore only binders whose semantic contribution is represented elsewhere.
 
-    Articles are represented by _determiner_value() as property frames.
-    Quantifiers with scope/quantity meaning remain unhandled and force review.
+    Bare plural nouns are represented by NUMBER=PLURAL. Their ERG udef_q
+    binder is grammatical and must not be mistaken for an indefinite article.
+    Other udef_q uses remain unsupported and force review.
     """
     p = str(ep.predicate).lower()
-    return p in {
-        "def_implicit_q", "proper_q", "pronoun_q",
-    }
+    if p in {"def_implicit_q", "proper_q", "pronoun_q"}:
+        return True
+    if p == "udef_q" and mrs is not None:
+        variable = ep.args.get("ARG0")
+        return str(_variable_properties(mrs, variable).get("NUM", "")).lower() == "pl"
+    return False
 
 
 def _variable_properties(mrs: Any, variable: str | None) -> dict[str, Any]:
@@ -240,17 +244,50 @@ def _embedded_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
 
 
 def _negation_operator(ep: Any) -> bool:
-    """Recognize the narrow ERG event-scoped negation relation."""
+    """Recognize ERG negation EPs without assuming their ARG0 is the negated event."""
     return str(ep.predicate).lower() in {"neg", "neg_rel"}
 
 
+def _negated_event_variables(mrs: Any, events: list[Any]) -> tuple[set[str], list[str]]:
+    """Resolve negation through direct event arguments or qeq-scoped handles."""
+    event_by_variable = {
+        ep.args.get("ARG0"): ep for ep in events
+        if isinstance(ep.args.get("ARG0"), str)
+    }
+    targets: set[str] = set()
+    for negation in (ep for ep in mrs.rels if _negation_operator(ep)):
+        resolved: set[str] = set()
+        for role, value in negation.args.items():
+            if role == "ARG0" or not isinstance(value, str):
+                continue
+            if value in event_by_variable:
+                resolved.add(value)
+            elif value.startswith("h"):
+                label = _qeq_label(mrs, value)
+                if label is not None:
+                    for event in events:
+                        event_label = str(getattr(event, "label", event.args.get("LBL", "")))
+                        if event_label == label and isinstance(event.args.get("ARG0"), str):
+                            resolved.add(event.args["ARG0"])
+        if len(resolved) != 1:
+            return set(), [
+                "Negation target could not be resolved to exactly one event through "
+                "the available MRS arguments and handle constraints; review required."
+            ]
+        target = next(iter(resolved))
+        if target in targets:
+            return set(), [f"Multiple negation relations target event {target!r}; review required."]
+        targets.add(target)
+    return targets, []
+
+
 def event_polarity(mrs: Any, event: Any) -> tuple[str, list[str]]:
-    """Transfer explicit negation as proposition metadata, never as a CBit slot."""
-    event_var = event.args.get("ARG0")
-    negations = [ep for ep in mrs.rels if _negation_operator(ep) and ep.args.get("ARG0") == event_var]
-    if len(negations) > 1:
-        return "UNRESOLVED", [f"Multiple negation relations target event {event_var!r}; review required."]
-    return ("NEGATIVE" if negations else "POSITIVE"), []
+    """Transfer explicit negation as proposition metadata."""
+    events = [ep for ep in mrs.rels if is_likely_event(ep)]
+    targets, warnings = _negated_event_variables(mrs, events)
+    if warnings:
+        return "UNRESOLVED", warnings
+    return ("NEGATIVE" if event.args.get("ARG0") in targets else "POSITIVE"), []
 
 
 def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
@@ -479,12 +516,12 @@ ADJECTIVE_PROPERTY_MAP: dict[str, str] = {
     "CLEAN": "STATE", "DIRTY": "STATE", "FULL": "STATE", "EMPTY": "STATE",
     "YOUNG": "AGE", "OLD": "AGE", "NEW": "AGE", "ANCIENT": "AGE", "MODERN": "AGE",
     "WOVEN": "CONSTRUCTION", "CARVED": "CONSTRUCTION",
+    "BEAUTIFUL": "QUALITY", "BRIGHT": "BRIGHTNESS", "HEAVY": "WEIGHT",
 }
 
 DETERMINER_MAP: dict[str, str] = {
     "_the_q": "DEFINITE", "the_q": "DEFINITE", "def_explicit_q": "DEFINITE",
     "_a_q": "INDEFINITE", "_an_q": "INDEFINITE", "a_q": "INDEFINITE",
-    "udef_q": "INDEFINITE",
 }
 
 
@@ -516,7 +553,7 @@ def _audit_multi_event_semantics(
     """Reject semantic relations not represented by a frame or its arguments."""
     unhandled: list[str] = []
     for ep in mrs.rels:
-        if ep in events or ep in relationship_operators or is_safe_ignored_quantifier(ep):
+        if ep in events or ep in relationship_operators or is_safe_ignored_quantifier(ep, mrs):
             continue
         if _is_supported_deictic_pronoun(ep, mrs, participant_vars):
             continue
@@ -578,11 +615,9 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     event_ids = {id(ep): index + 1 for index, ep in enumerate(events)}
     participant_vars: set[str] = set()
     warnings: list[str] = list(act_warnings)
-    event_variables = [event.args.get("ARG0") for event in events]
-    for negation in negation_eps:
-        target = negation.args.get("ARG0")
-        if target is None or event_variables.count(target) != 1:
-            return None, ["Negation relation is not attached to exactly one event; review required."]
+    _negated_variables, negation_warnings = _negated_event_variables(mrs, events)
+    if negation_warnings:
+        return None, warnings + negation_warnings
     for event in events:
         object_value = event.args.get("ARG2")
         if isinstance(object_value, str) and object_value.startswith("h"):
@@ -760,9 +795,23 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
                     "to_endpoint": target_endpoint,
                 })
 
-        # Preserve explicit articles as typed noun-property frames.
+        # Preserve one determiner claim per entity variable. ERG may emit
+        # duplicate determiner EPs when a participant is shared across events.
+        determiner_values: dict[str, str] = {}
         for determiner in determiner_eps:
             variable = determiner.args.get("ARG0")
+            value = _determiner_value(determiner)
+            if not isinstance(variable, str) or value is None:
+                return None, warnings + ["Determiner mapping or entity variable is incomplete; review required."]
+            previous = determiner_values.get(variable)
+            if previous is not None and previous != value:
+                return None, warnings + [
+                    f"Conflicting determiner values for entity variable {variable}: "
+                    f"{previous} and {value}; review required."
+                ]
+            determiner_values[variable] = value
+
+        for variable, value in determiner_values.items():
             locations = list(dict.fromkeys(participant_locations.get(variable, [])))
             if not locations:
                 return None, warnings + [
@@ -774,9 +823,6 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
                 return None, warnings + [
                     "The entity modified by a determiner could not be resolved; review required."
                 ]
-            value = _determiner_value(determiner)
-            if value is None:
-                return None, warnings + ["Determiner mapping is incomplete; review required."]
             frame_id = len(events) + len(relationship_frames) + 1
             relationship_frames.append({
                 "frame": frame_id,
