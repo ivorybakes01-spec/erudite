@@ -257,6 +257,9 @@ def _role_for(predicate: str) -> str:
         "PROMISE": "PROMISED_ACTION", "OFFER": "OFFERED_ACTION",
         "REQUEST": "REQUESTED_ACTION", "SUGGEST": "SUGGESTION",
         "CHANGE_TOPIC": "NEW_TOPIC",
+        "REGISTER_REFERENCE": "REFERENCE",
+        "ADD_REFERENCE_CANDIDATE": "CANDIDATE",
+        "SELECT_REFERENCE": "SELECTION",
     }[predicate]
 
 
