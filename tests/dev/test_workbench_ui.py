@@ -200,6 +200,45 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
             len(self.workbench.interface.reasoning_task(task_id)["runs"]), 2
         )
 
+    def test_cbit_validation_is_non_mutating_and_reports_exact_matches(self) -> None:
+        before = len(self.workbench.interface.workspace.reasoner.core.propositions())
+        status, result = self.post(
+            "/api/cbit/validate", {"cbit": "(DOG IS_A ANIMAL)"}
+        )
+        self.assertEqual(status, 200, result)
+        self.assertEqual(result["syntax_status"], "VALID")
+        self.assertEqual(result["components"]["subject"], "DOG")
+        self.assertFalse(result["predicate_seen_in_workspace"])
+        self.assertEqual(result["exact_matches"], 0)
+        self.assertFalse(result["storage_changed"])
+        self.assertEqual(
+            len(self.workbench.interface.workspace.reasoner.core.propositions()),
+            before,
+        )
+
+        self.workbench.interface.assert_cbit(
+            CBitInput("DOG", "IS_A", "ANIMAL"),
+            source="fixture:cbit-validation",
+        )
+        status, result = self.post(
+            "/api/cbit/validate", {"cbit": "(DOG IS_A ANIMAL)"}
+        )
+        self.assertEqual(status, 200, result)
+        self.assertTrue(result["predicate_seen_in_workspace"])
+        self.assertEqual(result["exact_matches"], 1)
+
+    def test_cbit_validation_rejects_invalid_tuple_without_mutation(self) -> None:
+        before = len(self.workbench.interface.workspace.reasoner.core.propositions())
+        status, result = self.post(
+            "/api/cbit/validate", {"cbit": "(dog IS_A ANIMAL)"}
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("uppercase", result["error"])
+        self.assertEqual(
+            len(self.workbench.interface.workspace.reasoner.core.propositions()),
+            before,
+        )
+
     def test_workbench_page_and_observation_endpoint(self) -> None:
         status, headers, page = self.get("/")
         self.assertEqual(status, 200)
