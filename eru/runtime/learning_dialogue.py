@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
@@ -142,6 +143,28 @@ class LearningDialogueBridge:
         envelope = f"(ERU ASK USER FOURTH=QUESTION:{question_id})"
         return LearningDialogueQuestion(question_id, question, event_id, envelope)
 
+    def handle_answer(
+        self,
+        envelope: str,
+        *,
+        answer_event_id: str,
+        proposition_id: str,
+    ) -> LearningDialogueAnswer:
+        """Validate a strict USER ANSWER envelope and resolve its bound proposition."""
+        if not isinstance(envelope, str):
+            raise TypeError("answer envelope must be text")
+        match = re.fullmatch(
+            r"\\(USER ANSWER ERU FOURTH=ANSWERS:(LEARNING_QUESTION_[A-F0-9]{64})\\)",
+            envelope.strip(),
+        )
+        if match is None:
+            raise ValueError("answer must reference one issued learning question")
+        return self.answer(
+            question_id=match.group(1),
+            answer_event_id=answer_event_id,
+            proposition_id=proposition_id,
+        )
+
     def answer(
         self,
         *,
@@ -149,7 +172,7 @@ class LearningDialogueBridge:
         answer_event_id: str,
         proposition_id: str,
     ) -> LearningDialogueAnswer:
-        """Resolve a CBit ANSWER reference against its canonical unary proposition."""
+        """Resolve a validated CBit ANSWER reference against its canonical unary proposition."""
         if not all(isinstance(item, str) and item.strip() for item in (
             question_id, answer_event_id, proposition_id
         )):
