@@ -20,7 +20,7 @@ PAGE = r"""<!doctype html>
   </style>
 </head>
 <body>
-<header><div><h1>Erudite</h1><p>A place to explore word meanings, browse ideas, and decide what to save.</p></div><div class="top-actions"><div class="mode-switch" role="group" aria-label="Choose page detail"><button type="button" id="simple-mode-button" aria-pressed="true">Simple view</button><button type="button" id="advanced-mode-button" aria-pressed="false">More tools</button></div><a class="button secondary" href="/guide">Help and examples</a><span class="badge">PRIVATE · THIS COMPUTER</span></div></header>
+<header><div><h1>Erudite</h1><p>A place to explore word meanings, browse ideas, and decide what to save.</p></div><div class="top-actions"><div class="mode-switch" role="group" aria-label="Choose page detail"><button type="button" id="simple-mode-button" aria-pressed="true">Simple view</button><button type="button" id="advanced-mode-button" aria-pressed="false">More tools</button></div><a class="button secondary" href="/foundry">Open CBit Foundry</a><a class="button secondary" href="/guide">Help and examples</a><span class="badge">PRIVATE · THIS COMPUTER</span></div></header>
 <nav class="tool-nav" aria-label="Workbench sections">
   <button type="button" data-tool-section="home" aria-current="page">Home</button>
   <button type="button" data-tool-section="create">Create CBit</button>
