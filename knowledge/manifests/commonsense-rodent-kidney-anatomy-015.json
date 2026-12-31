@@ -1,0 +1,73 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-rodent-kidney-anatomy-015",
+  "topic": "Source-defined rodent kidney gross and microscopic anatomical components",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "25 selected whole-to-component relationships from the U.S. National Toxicology Program rodent kidney atlases",
+    "Gross kidney landmarks, medullary regions, nephron segments, glomerular microstructures, proximal tubule microvilli, renal-pelvis folds and lining, and papillary structures",
+    "Rodent-only scope retained explicitly; HAS_PART used in whole-to-component direction"
+  ],
+  "exclusions": [
+    "No human-specific or all-mammal generalization",
+    "No toxicology, lesion, disease, diagnosis, treatment, or medical-risk claims",
+    "No nephron/collecting-duct boundary claim",
+    "No exhaustive anatomical inventory, exact universal counts, or exact boundaries for indistinct medullary landmarks"
+  ],
+  "source_ids": [
+    "commonsense-rodent-kidney-anatomy-015-s001",
+    "commonsense-rodent-kidney-anatomy-015-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-rodent-kidney-anatomy-015-c001",
+    "commonsense-rodent-kidney-anatomy-015-c002",
+    "commonsense-rodent-kidney-anatomy-015-c003",
+    "commonsense-rodent-kidney-anatomy-015-c004",
+    "commonsense-rodent-kidney-anatomy-015-c005",
+    "commonsense-rodent-kidney-anatomy-015-c006",
+    "commonsense-rodent-kidney-anatomy-015-c007",
+    "commonsense-rodent-kidney-anatomy-015-c008",
+    "commonsense-rodent-kidney-anatomy-015-c009",
+    "commonsense-rodent-kidney-anatomy-015-c010",
+    "commonsense-rodent-kidney-anatomy-015-c011",
+    "commonsense-rodent-kidney-anatomy-015-c012",
+    "commonsense-rodent-kidney-anatomy-015-c013",
+    "commonsense-rodent-kidney-anatomy-015-c014",
+    "commonsense-rodent-kidney-anatomy-015-c015",
+    "commonsense-rodent-kidney-anatomy-015-c016",
+    "commonsense-rodent-kidney-anatomy-015-c017",
+    "commonsense-rodent-kidney-anatomy-015-c018",
+    "commonsense-rodent-kidney-anatomy-015-c019",
+    "commonsense-rodent-kidney-anatomy-015-c020",
+    "commonsense-rodent-kidney-anatomy-015-c021",
+    "commonsense-rodent-kidney-anatomy-015-c022",
+    "commonsense-rodent-kidney-anatomy-015-c023",
+    "commonsense-rodent-kidney-anatomy-015-c024",
+    "commonsense-rodent-kidney-anatomy-015-c025"
+  ],
+  "unresolved_ids": [
+    "commonsense-rodent-kidney-anatomy-015-u001",
+    "commonsense-rodent-kidney-anatomy-015-u002",
+    "commonsense-rodent-kidney-anatomy-015-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-rodent-kidney-anatomy-015/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural validation after final edits: parse all JSONL records; check unique candidate IDs/CBits, candidate-envelope alignment, source/provenance resolution, three-field HAS_PART shape, lifecycle and semantic-envelope values, manifest references, and no promotion."
+    ],
+    "results": [
+      "25 candidate propositions and matching CandidateEnvelope v2 records generated.",
+      "2 source records and 25 proposition-level provenance links generated.",
+      "All CBits use three-field HAS_PART tuples in whole-to-component direction.",
+      "All envelopes preserve NOT_ADJUDICATED truth status and UNRESOLVED quantification.",
+      "3 rodent-scope/terminology notes; no conflict sets or promotions.",
+      "Cross-batch duplicate scan and local parser/runtime tests not run."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
