@@ -2,6 +2,8 @@
 
 from eru.agent.agency import (
     ActionProposal,
+    ActionRegistry,
+    ActionSpec,
     ActionReview,
     AffectDimension,
     AffectSignal,
@@ -9,6 +11,12 @@ from eru.agent.agency import (
     AgencyCoordinator,
     AgencyPolicy,
     CapabilityRegistry,
+    CommandCoordinator,
+    CommandProposal,
+    CommandRegistry,
+    CommandReview,
+    CommandReviewStatus,
+    CommandSpec,
     CapabilitySpec,
     EnvironmentScope,
     GoalOrigin,
@@ -18,8 +26,10 @@ from eru.agent.agency import (
 )
 
 __all__ = [
-    "ActionProposal", "ActionReview", "AffectDimension", "AffectSignal",
+    "ActionProposal", "ActionRegistry", "ActionSpec", "ActionReview", "AffectDimension", "AffectSignal",
     "AffectState", "AgencyCoordinator", "AgencyPolicy", "CapabilityRegistry",
+    "CommandCoordinator", "CommandProposal", "CommandRegistry", "CommandReview",
+    "CommandReviewStatus", "CommandSpec",
     "CapabilitySpec", "EnvironmentScope", "GoalOrigin", "GoalRecord",
     "GoalStatus", "ProposalStatus",
 ]
