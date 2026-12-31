@@ -296,7 +296,7 @@ function buildCbitDraft(form){
   const noObject=form.elements.no_object.checked;
   const required=noObject?[v.subject,v.predicate]:[v.subject,v.predicate,v.object];
   if(required.some(item=>!String(item||'').trim())) throw new Error('Subject, predicate, and object are required.');
-  const noObject=form.elements.no_object.checked;\n  const fields=[cbitLabel(v.subject),cbitLabel(v.predicate),noObject?'NOTAPPLICABLEPARTCBIT':cbitLabel(v.object)];
+  const fields=[cbitLabel(v.subject),cbitLabel(v.predicate),noObject?'NOTAPPLICABLEPARTCBIT':cbitLabel(v.object)];
   if(v.extra_role||v.extra_value){
     if(!v.extra_role||!v.extra_value) throw new Error('Enter both the extra role and extra value, or leave both blank.');
     fields.push('FOURTH='+cbitLabel(v.extra_role)+':'+cbitLabel(v.extra_value));
