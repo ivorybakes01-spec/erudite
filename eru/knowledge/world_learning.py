@@ -95,7 +95,7 @@ class WorldExperienceLearner:
                 kind = ExperienceRevisionKind.NEW_EVIDENCE_NO_STATE_CHANGE
             else:
                 continue
-            independence, warnings = _independence_review(core, tuple(added))
+            independence, warnings = _independence_review(core, tuple(dict.fromkeys((*old_ids, *added))))
             candidates.append(ExperienceRevisionCandidate(
                 proposition_id, kind, tuple(old_ids), added, independence, warnings,
             ))
@@ -136,7 +136,7 @@ def _independence_review(
     core: SemanticCore,
     evidence_ids: tuple[EvidenceId, ...],
 ) -> tuple[ProvenanceIndependence, tuple[str, ...]]:
-    if not evidence_ids:
+    if len(evidence_ids) < 2:
         return ProvenanceIndependence.NOT_APPLICABLE, ()
     records = []
     for evidence_id in evidence_ids:
@@ -158,8 +158,6 @@ def _independence_review(
     known_sources = [value for value in sources if value is not None]
     if len(known_sources) != len(set(known_sources)):
         warnings.append("MULTIPLE_RECORDS_SHARE_A_SOURCE")
-    relation_ids = {str(item.id) for item in records}
-    del relation_ids
     relation_kinds = set()
     for relation in core.provenance_relations():
         if (
