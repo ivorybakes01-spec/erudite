@@ -9,6 +9,8 @@ from eru.translation.english_to_cbit import (
     event_polarity,
     label_from_predicate,
     make_draft_cbit,
+    resolve_entity,
+    select_parse_candidate,
 )
 
 
@@ -24,6 +26,14 @@ class FakeHCons:
         self.hi = hi
         self.relation = relation
         self.lo = lo
+
+
+class FakeResult:
+    def __init__(self, mrs: "FakeMRS"):
+        self._mrs = mrs
+
+    def mrs(self):
+        return self._mrs
 
 
 class FakeMRS:
@@ -177,8 +187,7 @@ class TranslationTransferTests(unittest.TestCase):
             FakeEP("_door_n_1", {"ARG0": "x3"}),
             FakeEP("pron", {"ARG0": "x2"}),
             FakeEP("pronoun_q", {"ARG0": "x2"}),
-        ]
-        mrs.hcons = []
+        ]        mrs.hcons = []
         mrs.variables = {"e1": {"TENSE": "past"}, "e2": {"TENSE": "past"}}
 
         draft, warnings = make_draft_cbit(mrs)
@@ -357,8 +366,7 @@ class TranslationTransferTests(unittest.TestCase):
     def test_give_event_maps_arg3_to_predicate_specific_recipient(self):
         mrs = FakeMRS()
         mrs.rels = [
-            FakeEP("_give_v_1", {
-                "ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "ARG3": "x3"
+            FakeEP("_give_v_1", {                "ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "ARG3": "x3"
             }),
             FakeEP("named", {"ARG0": "x1", "CARG": "Asgore"}),
             FakeEP("_flower_n_1", {"ARG0": "x2"}),
@@ -391,6 +399,73 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertEqual(draft["components"]["modifier"], "FUTURE")
         self.assertEqual(len(warnings), 1)
         self.assertIn("LIMITED TRANSFER", warnings[0])
+
+
+    def test_first_person_pronoun_resolves_to_speaker_role(self):
+        mrs = FakeMRS()
+        mrs.rels = [FakeEP("pron", {"ARG0": "x9"})]
+        mrs.variables = {"x9": {"PERS": "1", "NUM": "sg", "PT": "std"}}
+        self.assertEqual(resolve_entity(mrs, "x9"), ("SPEAKER", []))
+
+    def test_second_person_pronoun_resolves_to_hearer_role(self):
+        mrs = FakeMRS()
+        mrs.rels = [FakeEP("pron", {"ARG0": "x3"})]
+        mrs.variables = {"x3": {"PERS": "2", "PT": "zero"}}
+        self.assertEqual(resolve_entity(mrs, "x3"), ("HEARER", []))
+
+    def test_third_person_pronoun_is_not_guessed(self):
+        mrs = FakeMRS()
+        mrs.rels = [FakeEP("pron", {"ARG0": "x4"})]
+        mrs.variables = {"x4": {"PERS": "3", "NUM": "sg"}}
+        entity, warnings = resolve_entity(mrs, "x4")
+        self.assertIsNone(entity)
+        self.assertTrue(any("Third-person reference" in warning for warning in warnings))
+
+    def test_send_maps_arg3_to_recipient_and_preserves_deixis(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_send_v_1", {
+                "ARG0": "e1", "ARG1": "x3", "ARG2": "x8", "ARG3": "x9"
+            }),
+            FakeEP("pron", {"ARG0": "x3"}),
+            FakeEP("pron", {"ARG0": "x9"}),
+            FakeEP("_file_n_of", {"ARG0": "x8"}),
+        ]
+        mrs.variables = {
+            "e1": {"TENSE": "tensed"},
+            "x3": {"PERS": "2", "PT": "zero"},
+            "x8": {"PERS": "3", "NUM": "sg"},
+            "x9": {"PERS": "1", "NUM": "sg", "PT": "std"},
+        }
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["tuple"],
+            f"(HEARER SEND FILE FOURTH=RECIPIENT:SPEAKER MODIFIER={PAD})",
+        )
+
+    def test_conflicting_successful_parse_candidates_require_review(self):
+        first = FakeMRS()
+        second = FakeMRS()
+        second.rels[0] = FakeEP(
+            "_feed_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}
+        )
+        draft, warnings, selected_rank = select_parse_candidate([
+            FakeResult(first), FakeResult(second)
+        ])
+        self.assertIsNone(draft)
+        self.assertIsNone(selected_rank)
+        self.assertTrue(any("different CBit meanings" in warning for warning in warnings))
+
+    def test_equivalent_successful_parse_candidates_can_be_used(self):
+        first = FakeMRS()
+        second = FakeMRS()
+        draft, warnings, selected_rank = select_parse_candidate([
+            FakeResult(first), FakeResult(second)
+        ])
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(selected_rank, 1)
 
 
 if __name__ == "__main__":
