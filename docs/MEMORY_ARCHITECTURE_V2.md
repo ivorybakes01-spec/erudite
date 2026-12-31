@@ -392,3 +392,36 @@ This is a first usable episodic store and conversation capture path. It is not
 yet an autonomous salience/consolidation policy, semantic event understanding,
 or a causal attribution engine. Those require later reasoning and environment
 adapter work.
+
+
+## Memory formation review gate
+
+`MemoryFormationPolicy` provides an inspectable first-pass retention assessment.
+It considers only signals explicitly supplied by the caller: importance,
+rehearsal count, explicit keep instruction, future relevance, consequence and
+origin. It returns one of:
+
+- WORKING_ONLY: no strong retention signal was supplied;
+- REVIEW_REQUIRED: a signal warrants deliberate review;
+- PERSISTENT_CANDIDATE: the supplied signals meet a persistent-candidate rule.
+
+The policy never writes, consolidates, archives or changes a memory. It does
+not infer personal significance from text, and it does not treat repetition as
+proof. An explicit keep instruction creates a candidate, not a truth assertion.
+The caller must separately decide whether to call MemoryCore.consolidate or
+LongTermMemoryStore.add. This keeps retention decisions inspectable and avoids
+silently promoting every conversational message into permanent memory.
+
+Example:
+
+```python
+from eru.knowledge.stores.memory_formation import MemoryFormationPolicy
+
+assessment = MemoryFormationPolicy().assess(
+    draft,
+    rehearsals=3,
+    future_relevance=0.8,
+)
+print(assessment.recommendation)
+print(assessment.reasons)
+```
