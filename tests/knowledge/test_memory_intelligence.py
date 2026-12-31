@@ -113,5 +113,94 @@ class MemoryIntelligenceTests(unittest.TestCase):
             self.intelligence.review_revisions(first.id, minimum_similarity=1.1)
 
 
+    def test_entity_resolution_uses_explicit_labels_and_preserves_evidence(self):
+        first = self.add("Project note", tags=("Eru Core",))
+        second = self.add("Another note", tags=("eru core",))
+        proposal = self.intelligence.propose_entity_resolution()[0]
+        self.assertEqual(proposal.normalized_label, "eru core")
+        self.assertEqual({item.record_id for item in proposal.evidence}, {first.id, second.id})
+        self.assertIn("adjudication", proposal.reason)
+
+    def test_entity_resolution_does_not_merge_or_modify_records(self):
+        first = self.add("First", tags=("Alex",))
+        second = self.add("Second", tags=("alex",))
+        before = self.memory.events(first.id)
+        self.intelligence.propose_entity_resolution()
+        self.assertEqual(self.memory.events(first.id), before)
+        self.assertEqual(self.memory.get(second.id).content, "Second")
+
+    def test_episode_participants_can_support_entity_candidate(self):
+        self.add("User note", tags=("Ruqi",))
+        self.episodes.record(EpisodeDraft(
+            "Meeting", "A meeting was recorded", "test", MemoryOrigin.TOLD,
+            participants=("ruqi",),
+        ))
+        proposals = self.intelligence.propose_entity_resolution()
+        self.assertEqual(proposals[0].normalized_label, "ruqi")
+        self.assertEqual({item.source_type for item in proposals[0].evidence},
+                         {"LONG_TERM", "EPISODIC"})
+
+    def test_experience_patterns_require_recurrence_across_episodes(self):
+        for index in range(2):
+            self.episodes.record(
+                EpisodeDraft(f"Trial {index}", "Repeated action", "test", MemoryOrigin.OBSERVED),
+                (EpisodeStepDraft(
+                    "Eru", "inspect", "found clue", "board",
+                    origin=MemoryOrigin.OBSERVED,
+                    epistemic_status=EpistemicStatus.OBSERVED,
+                    attribution=ActionAttribution.SELF,
+                ),),
+            )
+        patterns = self.intelligence.experience_patterns()
+        self.assertEqual(len(patterns), 1)
+        self.assertEqual(len(patterns[0].episode_ids), 2)
+        self.assertIn(("SELF", 2), patterns[0].attribution_counts)
+        self.assertIn("does not establish causation", patterns[0].reason)
+
+    def test_experience_patterns_do_not_report_single_episode(self):
+        self.episodes.record(
+            EpisodeDraft("One", "Single action", "test", MemoryOrigin.TOLD),
+            (EpisodeStepDraft("Eru", "inspect", target="board"),),
+        )
+        self.assertEqual(self.intelligence.experience_patterns(), ())
+
+    def test_goal_aware_retrieval_ranks_goal_relevant_records(self):
+        goal = self.add("Build Eru memory intelligence", kind=MemoryKind.GOAL)
+        relevant = self.add("Eru memory intelligence improves retrieval")
+        unrelated = self.add("Garden plants need sunlight")
+        results = self.intelligence.retrieve_for_goal(goal.id, "retrieval")
+        self.assertEqual(results[0].result.record.id, relevant.id)
+        self.assertIn("memory", results[0].goal_overlap)
+        self.assertNotEqual(results[0].result.record.id, unrelated.id)
+
+    def test_goal_retrieval_requires_goal_record(self):
+        note = self.add("Just a note")
+        with self.assertRaises(ValueError):
+            self.intelligence.retrieve_for_goal(note.id, "note")
+
+    def test_significance_assessment_is_explainable_and_read_only(self):
+        goal = self.add("Complete the project", kind=MemoryKind.GOAL,
+                        status=EpistemicStatus.ADJUDICATED)
+        before = self.memory.events(goal.id)
+        assessment = self.intelligence.assess_significance(goal.id)
+        self.assertGreater(assessment.score, 0.0)
+        self.assertTrue(any("GOAL" in reason for reason in assessment.reasons))
+        self.assertTrue(assessment.limitations)
+        self.assertEqual(self.memory.events(goal.id), before)
+
+    def test_revision_review_reports_polarity_signal_without_claiming_conflict(self):
+        first = self.add("The workshop is open")
+        self.add("The workshop is not open")
+        reviews = self.intelligence.review_revisions(first.id, minimum_similarity=0.5)
+        self.assertIn("POSSIBLE_POLARITY_DIFFERENCE", reviews[0].signals)
+        self.assertIn("adjudication required", reviews[0].reason)
+
+    def test_revision_review_reports_temporal_signal(self):
+        first = self.add("The project is currently active")
+        self.add("The project was formerly active")
+        reviews = self.intelligence.review_revisions(first.id, minimum_similarity=0.3)
+        self.assertIn("POSSIBLE_TEMPORAL_DIFFERENCE", reviews[0].signals)
+
+
 if __name__ == "__main__":
     unittest.main()
