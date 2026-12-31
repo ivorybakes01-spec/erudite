@@ -47,8 +47,11 @@ class ConceptNetPolicyTests(unittest.TestCase):
         assertion = self.assertion()
         assertion["metadata"] = {}
         result = review_assertion(assertion)
-        self.assertEqual(result["decision"], ReviewDecision.CANDIDATE_ELIGIBLE.value)
+        self.assertEqual(result["decision"], ReviewDecision.HOLD_FOR_SCHEMA_REVIEW.value)
         self.assertIsNone(result["eru_predicate"])
+
+    def test_uppercase_snake_case_relation_normalizes_correctly(self):
+        self.assertEqual(relation_policy("IS_A").decision, ReviewDecision.CANDIDATE_ELIGIBLE)
 
     def test_source_weight_and_metadata_are_preserved(self):
         result = review_assertion(self.assertion())
