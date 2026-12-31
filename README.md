@@ -124,6 +124,7 @@ Start with the [documentation index](docs/README.md). It separates current
 implementation guides and specifications from proposals, audits, and
 historical experiment reports.
 
+- [Conversation guide](docs/HOW_TO_TALK_TO_ERU.md) — practical CBit-first instructions for talking to Eru.
 - [User manual](USER_MANUAL.md)
 - [Interactive runtime guide](docs/INTERACTIVE_RUNTIME_GUIDE.md)
 - [Workbench guide](docs/WORKBENCH_USER_GUIDE.md)
