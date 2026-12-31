@@ -144,22 +144,25 @@ def assess_causality(
     if mechanism is not None:
         if mechanism.cause_id != cause_id or mechanism.effect_id != effect_id:
             raise ValueError("mechanism endpoints do not match the assessed cause and effect")
+        mechanism_valid = True
         if mechanism.context != core.get_proposition(cause_id).context or mechanism.context != core.get_proposition(effect_id).context:
             gaps.append("MECHANISM_CONTEXT_DOES_NOT_MATCH_BOTH_ENDPOINTS")
-        else:
-            premises = mechanism.required_premise_ids
-            for premise_id in premises:
-                if core.get_proposition(premise_id) is None:
-                    raise KeyError(f"unknown mechanism premise: {premise_id}")
-                if core.assessment_for(premise_id) is not PropositionAssessment.SUPPORTED:
-                    gaps.append(f"MECHANISM_PREMISE_NOT_SUPPORTED:{premise_id}")
-                active = core.active_evidence_for(premise_id)
-                if not active:
-                    gaps.append(f"MECHANISM_PREMISE_HAS_NO_ACTIVE_EVIDENCE:{premise_id}")
-                evidence_ids.extend(str(item.id) for item in active)
-            if not any(item.startswith("MECHANISM_PREMISE_") for item in gaps):
-                mechanism_id = mechanism.mechanism_id
-                return CausalAssessment(
+            mechanism_valid = False
+        premises = mechanism.required_premise_ids
+        for premise_id in premises:
+            if core.get_proposition(premise_id) is None:
+                raise KeyError(f"unknown mechanism premise: {premise_id}")
+            if core.assessment_for(premise_id) is not PropositionAssessment.SUPPORTED:
+                gaps.append(f"MECHANISM_PREMISE_NOT_SUPPORTED:{premise_id}")
+                mechanism_valid = False
+            active = core.active_evidence_for(premise_id)
+            if not active:
+                gaps.append(f"MECHANISM_PREMISE_HAS_NO_ACTIVE_EVIDENCE:{premise_id}")
+                mechanism_valid = False
+            evidence_ids.extend(str(item.id) for item in active)
+        if mechanism_valid:
+            mechanism_id = mechanism.mechanism_id
+            return CausalAssessment(
                     CausalAssessmentKind.MECHANISM_BACKED_CANDIDATE,
                     cause_id, effect_id, temporal_order, tuple(dict.fromkeys(evidence_ids)),
                     premises, alternatives, mechanism_id,
