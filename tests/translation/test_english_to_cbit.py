@@ -307,13 +307,13 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertEqual(draft["components"]["object"], "DAX")
 
 
-    def test_event_scoped_negation_is_preserved_in_modifier(self):
+    def test_event_scoped_negation_is_preserved_in_proposition_metadata(self):
         mrs = FakeMRS()
         mrs.variables["e1"]["TENSE"] = "pres"
         mrs.rels.append(FakeEP("neg", {"ARG0": "e1"}))
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNotNone(draft, warnings)
-        self.assertEqual(draft["tuple"], f"(DOG CHASE CAT FOURTH={PAD} MODIFIER=NEGATED)")
+        self.assertEqual(draft["tuple"], f"(DOG CHASE CAT FOURTH={PAD} MODIFIER={PAD})")
         self.assertEqual(draft["proposition"], {"polarity": "NEGATIVE"})
         self.assertEqual(event_polarity(mrs, mrs.rels[0]), ("NEGATIVE", []))
 
@@ -540,12 +540,14 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNone(draft)
         self.assertTrue(any("Perfect aspect is not represented" in warning for warning in warnings))
 
-    def test_negation_and_past_requires_review(self):
+    def test_negation_and_past_are_preserved_in_separate_fields(self):
         mrs = FakeMRS()
+        mrs.variables["e1"]["TENSE"] = "past"
         mrs.rels.append(FakeEP("neg", {"ARG0": "e1"}))
         draft, warnings = make_draft_cbit(mrs)
-        self.assertIsNone(draft)
-        self.assertTrue(any("Negation combined with tense/aspect" in warning for warning in warnings))
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["components"]["modifier"], "PAST")
+        self.assertEqual(draft["proposition"], {"polarity": "NEGATIVE"})
 
 
 
@@ -974,7 +976,7 @@ class TranslationTransferTests(unittest.TestCase):
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNotNone(draft, warnings)
         self.assertEqual(draft["proposition"], {"polarity": "NEGATIVE"})
-        self.assertEqual(draft["components"]["modifier"], "NEGATED")
+        self.assertEqual(draft["components"]["modifier"], PAD)
 
     def test_duplicate_property_ep_is_deduplicated(self):
         mrs = FakeMRS()
