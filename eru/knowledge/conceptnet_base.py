@@ -92,6 +92,7 @@ def _edge_rows(path: Path) -> Iterator[tuple[Any, ...]]:
                 )
             yield (
                 assertion_uri,
+                relation_uri,
                 _relation_predicate(relation_uri),
                 start_uri,
                 start[0],
@@ -106,7 +107,7 @@ class ConceptNetEnglish:
     """Read an indexed local copy of English ConceptNet assertions."""
 
     FORMAT = "eru.conceptnet-english-index"
-    VERSION = 1
+    VERSION = 2
 
     def __init__(self, database: str | Path = DEFAULT_DATABASE) -> None:
         self.database = Path(database)
@@ -154,6 +155,7 @@ class ConceptNetEnglish:
                 CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
                 CREATE TABLE assertions (
                     assertion_uri TEXT PRIMARY KEY,
+                    relation_uri TEXT NOT NULL,
                     predicate TEXT NOT NULL,
                     start_uri TEXT NOT NULL,
                     start_term TEXT NOT NULL,
@@ -173,13 +175,13 @@ class ConceptNetEnglish:
                 batch.append(row)
                 if len(batch) >= batch_size:
                     connection.executemany(
-                        "INSERT INTO assertions VALUES (?, ?, ?, ?, ?, ?, ?, ?)", batch
+                        "INSERT INTO assertions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", batch
                     )
                     total += len(batch)
                     batch.clear()
             if batch:
                 connection.executemany(
-                    "INSERT INTO assertions VALUES (?, ?, ?, ?, ?, ?, ?, ?)", batch
+                    "INSERT INTO assertions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", batch
                 )
                 total += len(batch)
             metadata = {
@@ -228,7 +230,7 @@ class ConceptNetEnglish:
         if limit is not None and not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000, or None for all")
         query = """
-            SELECT assertion_uri, predicate, start_uri, start_term, end_uri,
+            SELECT assertion_uri, relation_uri, predicate, start_uri, start_term, end_uri,
                    end_term, weight, metadata_json
             FROM assertions
             WHERE (start_term = ? COLLATE NOCASE OR end_term = ? COLLATE NOCASE)
@@ -245,13 +247,14 @@ class ConceptNetEnglish:
             rows = connection.execute(query, parameters).fetchall()
         return tuple({
             "assertion_uri": row[0],
-            "predicate": row[1],
-            "start_uri": row[2],
-            "start_term": row[3],
-            "end_uri": row[4],
-            "end_term": row[5],
-            "weight": row[6],
-            "metadata": json.loads(row[7]),
+            "relation_uri": row[1],
+            "predicate": row[2],
+            "start_uri": row[3],
+            "start_term": row[4],
+            "end_uri": row[5],
+            "end_term": row[6],
+            "weight": row[7],
+            "metadata": json.loads(row[8]),
         } for row in rows)
 
     def count_for_term(
@@ -276,7 +279,7 @@ class ConceptNetEnglish:
         """Fetch one source assertion by its canonical source URI."""
         with closing(self._connect()) as connection:
             row = connection.execute(
-                "SELECT assertion_uri, predicate, start_uri, start_term, end_uri, "
+                "SELECT assertion_uri, relation_uri, predicate, start_uri, start_term, end_uri, "
                 "end_term, weight, metadata_json FROM assertions WHERE assertion_uri = ?",
                 (assertion_uri,),
             ).fetchone()
