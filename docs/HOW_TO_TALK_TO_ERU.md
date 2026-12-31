@@ -370,7 +370,32 @@ it. Use separate files for unrelated projects or experiments.
 The older `save` and `load` commands belong to a different legacy
 interactive-memory path. They do not replace `cbitsave` and `cbitload`.
 
-## 12. What to do when Eru does not understand
+## 12. Correcting a mistaken assertion
+
+The current CBit terminal shell has commands to observe, assert, and query
+CBit propositions, but it does not expose a dedicated user-facing
+`challengecbit`, `retractcbit`, or edit command for correcting a previously
+asserted CBit. Do not assume that the legacy `retract` command changes the
+canonical CBit workspace; it belongs to a separate older memory path.
+
+If you asserted the wrong proposition:
+
+1. Stop and keep the exact proposition ID and evidence ID printed by Eru.
+2. Preserve a copy of the current workspace before attempting any repair.
+3. If you have a known-good snapshot from before the mistaken assertion, use
+   `cbitload path/to/known-good.json` to restore that snapshot. Loading
+   replaces the current CBit workspace.
+4. If no suitable snapshot exists, do not invent a correction command or
+   silently overwrite the proposition. The current shell does not provide a
+   safe direct correction workflow for this case; the evidence lifecycle
+   needs to be handled through the supported developer interface.
+
+This limitation is intentional to document rather than hide. A correction
+should preserve what was asserted, who supplied it, and why it was challenged.
+A new contradictory assertion is not automatically a clean correction and
+may leave the proposition in a conflicting state.
+
+## 13. What to do when Eru does not understand
 
 Do not respond to an unknown or malformed result by adding increasingly
 complicated guesses. Work through this checklist:
@@ -398,7 +423,7 @@ Useful error-handling habits:
 - Do not treat a syntactically accepted tuple as a true proposition.
 - Do not treat an inferred candidate as approved knowledge.
 
-## 13. Current limits and important distinctions
+## 14. Current limits and important distinctions
 
 The current terminal shell is a structured workbench. It is not yet a
 free-form conversational agent that can safely resolve every reference,
@@ -428,7 +453,7 @@ In particular:
 When in doubt, preserve the exact structure, provenance, and uncertainty.
 A careful UNKNOWN is better than an invented answer.
 
-## 14. Related documentation
+## 15. Related documentation
 
 - [CBit rulebook](CBIT_RULEBOOK.md) — complete tuple structure and semantics.
 - [Interactive runtime guide](INTERACTIVE_RUNTIME_GUIDE.md) — broader command
