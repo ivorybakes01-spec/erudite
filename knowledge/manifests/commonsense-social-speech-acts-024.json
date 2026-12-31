@@ -63,7 +63,7 @@
       "Remote batch-local structural inspection: JSONL parsing, unique IDs/CBits, candidate-envelope alignment, registered IS_A relation, three-field tuple shape, provenance/source resolution, DRAFT lifecycle, manifest consistency."
     ],
     "results": [
-      "PASS: 24 candidate propositions and 23 CandidateEnvelope v2 records generated and aligned.",
+      "PASS: 24 candidate propositions and 24 CandidateEnvelope v2 records generated and aligned.",
       "PASS: all 24 CBits use registered IS_A with three-component tuple shape.",
       "PASS: all candidate records remain DRAFT; all envelopes retain KIND + GENERIC and NOT_ADJUDICATED.",
       "PASS: 29 provenance links resolve to 24 candidates and 3 registered sources; 5 unresolved items recorded.",
