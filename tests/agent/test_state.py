@@ -307,6 +307,12 @@ class SituationBufferTests(unittest.TestCase):
         buffer.add(self.observation(1, 10))
         self.assertIsNone(buffer.latest(now=16))
 
+    def test_non_finite_query_time_is_rejected(self) -> None:
+        buffer = SituationBuffer()
+        buffer.add(self.observation(1, 10))
+        with self.assertRaises(ValueError):
+            buffer.latest(now=float("nan"))
+
     def test_future_dated_observation_is_not_current(self) -> None:
         buffer = SituationBuffer(max_age_seconds=5)
         buffer.add(self.observation(1, 10))
