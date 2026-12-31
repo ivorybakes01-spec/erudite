@@ -82,8 +82,8 @@ PAGE = r"""<!doctype html>
         <div class="guided-intro"><strong>Build a statement by answering the questions.</strong><p>Start with who or what is involved, what happens, and who or what it happens to. Add details only when they matter. The technical representation is handled by Eru.</p></div>
         <form id="cbit-form">
           <div class="grid2"><div class="field"><label>Who or what is doing it?</label><input name="subject" required placeholder="e.g. ALICE, THE_DOG, RAIN"><p class="hint">The person, object, place, or thing the statement is about.</p></div><div class="field"><label>What are they doing, or what is happening?</label><input name="predicate" required placeholder="e.g. CHASE, FALL, CONTAIN"><p class="hint">Describe the action, relationship, or state. Use a concise uppercase concept.</p></div></div>
-          <div class="grid2"><div class="field"><label>To whom or what is it happening?</label><input name="object" required placeholder="e.g. THE_CAT, THE_GROUND, WATER"><p class="hint">The target, recipient, or related thing. For predicates without a natural target, use the applicable CBit placeholder.</p></div><div class="field"><label>Where or in what situation? (optional)</label><input name="context" placeholder="e.g. EXPERIMENT_2, STORY_17"></div></div>
-          <div class="grid2"><div class="field"><label>What other detail is relevant? (optional role)</label><input name="extra_role" placeholder="e.g. LOCATION, INSTRUMENT, RECIPIENT"></div><div class="field"><label>Value for that detail</label><input name="extra_value" placeholder="e.g. SCHOOL, HAMMER, CAROL"></div></div>
+          <div class="grid2"><div class="field"><label>To whom or what is it happening?</label><input name="object" required placeholder="e.g. THE_CAT, THE_GROUND, WATER"><label class="check"><input type="checkbox" name="no_object"> There is no target or second thing involved</label><p class="hint">Choose this when the action does not involve a second participant. Eru will use the appropriate not-applicable marker.</p></div><div class="field"><label>Where or in what situation? (optional)</label><input name="context" placeholder="e.g. EXPERIMENT_2, STORY_17"></div></div>
+          <div class="grid2"><div class="field"><label>What kind of extra detail? (optional)</label><input name="extra_role" placeholder="e.g. LOCATION, INSTRUMENT, RECIPIENT"><p class="hint">Name the kind of detail, such as where it happened or what was used.</p></div><div class="field"><label>Value for that detail</label><input name="extra_value" placeholder="e.g. SCHOOL, HAMMER, CAROL"></div></div>
           <div class="field"><label>Time or other modifier (optional)</label><input name="modifier" placeholder="e.g. PAST, FUTURE"></div>
           <div class="grid2"><div class="field"><label>Frequency (optional)</label><select name="frequency"><option value="">Not specified</option><option>SOMETIMES</option><option>OCCASIONALLY</option><option>RARELY</option><option>OFTEN</option><option>FREQUENTLY</option><option>USUALLY</option><option>ALWAYS</option><option>NEVER</option></select></div><div class="field"><label>Prevalence (optional)</label><select name="prevalence"><option value="">Not specified</option><option>MOSTLY</option><option>MAINLY</option><option>PREDOMINANTLY</option></select></div></div>
           <div class="grid2"><div class="field"><label>Typed data kind (optional)</label><input name="data_kind" placeholder="NUMBER, EQUATION, POINT, MATRIX"></div><div class="field"><label>Typed data value</label><textarea name="data_value" rows="2" placeholder='42, 2 * 2 = 4, or JSON such as {"frame":"MAP","coordinates":[3,4],"unit":"M"}'></textarea></div></div>
@@ -259,7 +259,7 @@ function setupToolNavigation(){
     talk:['cbit-talk-card'],
     explore:['lexicon-card','conceptnet-card','native-category-form','native-base-form'],
     reason:['scenarios-card','rule-form','inspect-button','hypothesis-form','tool-form'],
-    memory:['knowledge-card','hypotheses-card','snapshot-card','output-card']
+    memory:['knowledge-card','hypotheses-card','snapshot-card','output-card','snapshot-input']
   };
   const cards=[...document.querySelectorAll('main article.card')];
   cards.forEach(card=>{
@@ -295,7 +295,7 @@ function buildCbitDraft(form){
   const v=values(form);
   const required=[v.subject,v.predicate,v.object];
   if(required.some(item=>!String(item||'').trim())) throw new Error('Subject, predicate, and object are required.');
-  const fields=[cbitLabel(v.subject),cbitLabel(v.predicate),cbitLabel(v.object)];
+  const noObject=form.elements.no_object.checked;\n  const fields=[cbitLabel(v.subject),cbitLabel(v.predicate),noObject?'NOTAPPLICABLEPARTCBIT':cbitLabel(v.object)];
   if(v.extra_role||v.extra_value){
     if(!v.extra_role||!v.extra_value) throw new Error('Enter both the extra role and extra value, or leave both blank.');
     fields.push('FOURTH='+cbitLabel(v.extra_role)+':'+cbitLabel(v.extra_value));
@@ -326,8 +326,9 @@ $('#validate-cbit-button').addEventListener('click',async()=>{
     const caveat=document.createElement('p');caveat.textContent=result.interpretation;box.append(caveat);
   }catch(error){box.textContent=error.message;showNotice(error.message,true)}
 });
+$('#cbit-form [name=no_object]').addEventListener('change',e=>{const field=$('#cbit-form [name=object]');field.disabled=e.target.checked;field.required=!e.target.checked;field.value=e.target.checked?'NOTAPPLICABLEPARTCBIT':'';});
 $('#cbit-form [name=asserted]').addEventListener('change',e=>$('#assertion-fields').hidden=!e.target.checked);
-$('#cbit-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;const v=values(f);const asserted=f.elements.asserted.checked;const payload={subject:v.subject,predicate:v.predicate,object:v.object,context:v.context||null,extra_role:v.extra_role||null,extra_value:v.extra_value||null,modifier:v.modifier||null,frequency:v.frequency||null,prevalence:v.prevalence||null,data_kind:v.data_kind||null,data_value:v.data_value||null};try{const result=await request(asserted?'/api/assert-cbit':'/api/observe',{...payload,source:v.source||'developer-workbench',confidence:Number(v.confidence||1)});showResult(asserted?'Assertion recorded':'Structure observed',result);await refresh()}catch(err){showNotice(err.message,true)}});
+$('#cbit-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;const v=values(f);const asserted=f.elements.asserted.checked;const payload={subject:v.subject,predicate:v.predicate,object:f.elements.no_object.checked?'NOTAPPLICABLEPARTCBIT':v.object,context:v.context||null,extra_role:v.extra_role||null,extra_value:v.extra_value||null,modifier:v.modifier||null,frequency:v.frequency||null,prevalence:v.prevalence||null,data_kind:v.data_kind||null,data_value:v.data_value||null};try{const result=await request(asserted?'/api/assert-cbit':'/api/observe',{...payload,source:v.source||'developer-workbench',confidence:Number(v.confidence||1)});showResult(asserted?'Assertion recorded':'Structure observed',result);await refresh()}catch(err){showNotice(err.message,true)}});
 $('#text-form').addEventListener('submit',async e=>{e.preventDefault();try{const result=await request('/api/assert-text',values(e.currentTarget));showResult('Text promotion result',result);await refresh()}catch(err){showNotice(err.message,true)}});
 $('#rule-form').addEventListener('submit',async e=>{e.preventDefault();try{const result=await request('/api/register-category-rule',values(e.currentTarget));showResult('Rule registered',result);await refresh()}catch(err){showNotice(err.message,true)}});
 $('#infer-button').onclick=async()=>{try{const result=await request('/api/infer',{max_inferences:Number($('#budget').value||1000)});showResult(result.converged?'Inference converged':'Inference stopped: '+result.stopped_reason,result);await refresh()}catch(err){showNotice(err.message,true)}};
