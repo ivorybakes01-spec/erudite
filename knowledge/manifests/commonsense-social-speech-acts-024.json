@@ -7,7 +7,7 @@
   "started_at": "2026-12-31",
   "completed_at": "2026-12-31",
   "scope": [
-    "23 DRAFT propositions using registered three-component IS_A classifications",
+    "24 DRAFT propositions using registered three-component IS_A classifications",
     "Searle's five illocutionary categories and selected source-listed examples",
     "Framework-specific taxonomy only; no inferred intent from surface form"
   ],
@@ -63,10 +63,10 @@
       "Remote batch-local structural inspection: JSONL parsing, unique IDs/CBits, candidate-envelope alignment, registered IS_A relation, three-field tuple shape, provenance/source resolution, DRAFT lifecycle, manifest consistency."
     ],
     "results": [
-      "PASS: 23 candidate propositions and 23 CandidateEnvelope v2 records generated and aligned.",
-      "PASS: all 23 CBits use registered IS_A with three-component tuple shape.",
+      "PASS: 24 candidate propositions and 23 CandidateEnvelope v2 records generated and aligned.",
+      "PASS: all 24 CBits use registered IS_A with three-component tuple shape.",
       "PASS: all candidate records remain DRAFT; all envelopes retain KIND + GENERIC and NOT_ADJUDICATED.",
-      "PASS: 28 provenance links resolve to 23 candidates and 3 registered sources; 5 unresolved items recorded.",
+      "PASS: 29 provenance links resolve to 24 candidates and 3 registered sources; 5 unresolved items recorded.",
       "NOT RUN: canonical CBit parser acceptance, local Python tests, cross-batch duplicate scan, factual adjudication, and source-rights clearance."
     ],
     "tests_run": false
