@@ -466,7 +466,7 @@ keeps the visible exchange in the browser until it is reloaded; assertions,
 registered rules/actions, candidates, and derived CBits are saved in the
 workspace. Erudite does not enable these rules or tools unless you ask it to.
 
-## 3. Understand the basic knowledge model
+## 5. Understand the basic knowledge model
 
 ### CBits, propositions, evidence, and context
 
@@ -505,7 +505,7 @@ hypothesis IDs, design IDs, and plan IDs. Copy the exact returned ID into
 subsequent operations. Do not substitute a display label for an ID unless that
 operation's parameter explicitly accepts a label/string.
 
-## 4. Guided scenarios
+## 6. Guided scenarios
 
 Each **Run scenario** uses a fresh, isolated interface. The output begins with
 a plain-language takeaway and ordered steps; expand **Technical details
@@ -535,7 +535,7 @@ The included scenarios are:
 Use the scenarios to see the project's intended semantics before adding your
 own claims or rules.
 
-## 5. More tools: Base lexicon lookup
+## 7. More tools: Base lexicon lookup
 
 This card searches the Open English WordNet local index. It returns senses,
 definitions, examples, lexical relations, and (for noun senses) a bounded
@@ -562,7 +562,7 @@ the site reports that it is unavailable. Build it once from the project root:
 The generated index is `data/knowledge/open_english_wordnet.sqlite3`. This is
 separate from the compiled native CBit database in the next section.
 
-## 6. More tools: Native CBit database
+## 8. More tools: Native CBit database
 
 The native database is a separate, read-only lexical workspace. It keeps word
 senses distinct across all common POS categories and contains stored
@@ -634,7 +634,7 @@ verified fact. The downloaded dump and generated 1.8 GB SQLite index are local
 ignored files. Build instructions, attribution, and the CC BY-SA 4.0 terms are
 in [DATASETS.md](DATASETS.md) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
-## 7. Observe or assert a CBit
+## 9. Observe or assert a CBit
 
 Use this card to enter structure directly, including unfamiliar predicates.
 
@@ -666,7 +666,7 @@ This form records supporting evidence. To add challenging evidence to an
 existing proposition, use `add_evidence` in **All reasoning APIs** with
 `stance: "CHALLENGES"`.
 
-## 8. Assert parsed text
+## 10. Assert parsed text
 
 This card attempts to parse supported English into a semantic claim.
 
@@ -682,7 +682,7 @@ when you need exact roles, contexts, or a predicate the parser does not cover.
 The source is attached to the parsed assertion; it should describe where the
 assertion came from.
 
-## 9. Rules and inference
+## 11. Rules and inference
 
 No predicate is treated as transitive just because two matching CBits exist.
 Rules must be explicitly registered.
@@ -718,7 +718,7 @@ The generic API explorer also offers `register_rule` and `register_action`
 for typed rule/action objects. Use their generated argument templates and the
 project's rule semantics; registering a rule is an explicit opt-in.
 
-## 10. Inspect and compare
+## 12. Inspect and compare
 
 ### Inspect and explain a proposition
 
@@ -739,7 +739,7 @@ the trace available in the workspace.
 3. Read the structural comparison. Similarity does not establish that two
    claims have identical meaning or truth.
 
-## 11. Hypothesis lab
+## 13. Hypothesis lab
 
 Use **Hypothesis lab** to record a possible interpretation without turning it
 into an asserted proposition.
@@ -759,7 +759,7 @@ evidence attachment, adjudication, comparison, or supersession, use
 Adjudication requires an explicit status and reason. A candidate remains
 separate from established knowledge.
 
-## 12. All reasoning APIs
+## 14. All reasoning APIs
 
 This searchable explorer exposes 92 allow-listed methods from the same
 `DeveloperInterface` used by Python callers. It is how to use the project's
@@ -978,7 +978,7 @@ generate/rewrite text, verify draft semantics, send a message, or schedule
 delivery. Deceptive communication is blocked; fiction/humor require explicit
 labels.
 
-## 13. Result display and errors
+## 15. Result display and errors
 
 Successful results appear in **Workbench output** as formatted JSON or
 structured text. Copy IDs from the result before continuing. Some operations
@@ -1000,7 +1000,7 @@ Correct the input and retry. A failed operation is not a successful result.
 For unexpected server errors, keep the full message and check the terminal
 where the local server was started.
 
-## 14. Workspace knowledge table and limitations
+## 16. Workspace knowledge table and limitations
 
 The Knowledge base table is a concise proposition index for the current
 workspace. It shows a display statement, context, assessment, and clickable
@@ -1025,7 +1025,7 @@ Several project boundaries are intentional:
 - no conversion of confidence/rating/reward values into a calibrated
   probability.
 
-## 15. Autosave, download, restore, reset, and backup
+## 17. Autosave, download, restore, reset, and backup
 
 ### Autosave behavior
 
@@ -1076,7 +1076,7 @@ Copy the configured JSON file while the server is stopped, or use
 **Download JSON snapshot**. The default autosave is local and Git-ignored; it
 is not an archival or version-history system.
 
-## 16. Quick end-to-end walkthrough
+## 18. Quick end-to-end walkthrough
 
 This workflow demonstrates direct assertions, an explicit rule, inference,
 inspection, and persistence:
@@ -1100,7 +1100,7 @@ directly with the CBit form and explicit scope/quantification through a
 supported typed API or use the isolated **Universal category transitivity**
 scenario to review the intended pattern.
 
-## 17. Related references
+## 19. Related references
 
 - [Developer interface reference](./DEVELOPER_INTERFACE.md)
 - [Interactive runtime guide](./INTERACTIVE_RUNTIME_GUIDE.md)
