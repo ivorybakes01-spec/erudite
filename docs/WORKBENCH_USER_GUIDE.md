@@ -131,14 +131,14 @@ absent from the selected dataset.
 
 ### Draft and validate a CBit
 
-In **More tools**, use **Observe or assert a CBit** as a structured draft
-composer. Fill in the subject, predicate, and object first. Add a context when
+In **Create CBit**, use the guided statement builder. Fill in who or what is
+involved, what happens, and the participant or thing it happens to. Add a context when
 the proposition belongs to a particular story, experiment, project, or other
 scope. Optional fields are separate: the fourth component is a
 predicate-dependent semantic role, the modifier describes the proposition's
 modification, and frequency and prevalence remain distinct qualifiers.
 
-Select **Preview and validate** before storing. The workbench constructs the
+Select **Preview my statement** before storing. The workbench constructs the
 tuple and sends it through the same strict CBit parser used by the runtime.
 A successful result confirms syntax and reports whether that predicate has
 appeared in this workspace and whether an exact matching CBit is already
@@ -206,7 +206,7 @@ group:
 
 Frequency values include `SOMETIMES`, `OCCASIONALLY`, `RARELY`, `OFTEN`,
 `FREQUENTLY`, `USUALLY`, `ALWAYS`, and `NEVER`; prevalence values include
-`MOSTLY`, `MAINLY`, and `PREDOMINANTLY`. The **Observe or assert a CBit** form
+`MOSTLY`, `MAINLY`, and `PREDOMINANTLY`. The guided CBit builder
 also has separate selectors for these. They are qualitative labels, not
 confidence scores or exact percentages. The system keeps each qualified CBit
 distinct and does not infer that it holds without the qualifier (or that one
