@@ -34,6 +34,7 @@ from eru.knowledge.core.temporal_outcome_shift_detector import (
     TemporalOutcomeShift,
     TemporalOutcomeShiftDetector,
     TemporalOutcomeShiftReport,
+    TemporalShiftClassification,
 )
 
 from eru.knowledge.core.scientific_environment import (
@@ -355,6 +356,7 @@ __all__ = [
     "TemporalOutcomeShift",
     "TemporalOutcomeShiftDetector",
     "TemporalOutcomeShiftReport",
+    "TemporalShiftClassification",
     "ScientificLearningCycle",
     "ScientificCycleReport",
     "ActionPolicy",
