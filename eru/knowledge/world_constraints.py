@@ -191,7 +191,7 @@ def point_in_region(
     Boundary is distinct from strict interior. A point outside any one axis
     is OUTSIDE; coordinate-frame conversion is deliberately unsupported.
     """
-    coordinates = _validate_spatial_pair(
+    _validate_spatial_pair(
         point.frame, point.coordinates, point.unit,
         region.frame, region.minimum, region.unit,
     )
