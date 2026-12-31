@@ -21,6 +21,8 @@ from eru.knowledge.stores.memory_structure import (
     WaypointEvent,
     WaypointRecord,
     WaypointStatus,
+    WorkingContextMemory,
+    WorkingContextSnapshot,
 )
 
 __all__ = [
@@ -42,4 +44,6 @@ __all__ = [
     "WaypointEvent",
     "WaypointRecord",
     "WaypointStatus",
+    "WorkingContextMemory",
+    "WorkingContextSnapshot",
 ]
