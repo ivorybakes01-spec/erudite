@@ -57,7 +57,7 @@ class ReflectionRecord:
     discrepancy: str
     challenged_assumption: str
     proposed_adjustment: str
-    created_at: str
+    created_at: str = ""
 
 
 @dataclass(frozen=True)
