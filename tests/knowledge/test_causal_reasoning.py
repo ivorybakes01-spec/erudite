@@ -56,6 +56,21 @@ class CausalReasoningTests(unittest.TestCase):
         self.assertEqual(result.kind, CausalAssessmentKind.INSUFFICIENT)
         self.assertIn("TEMPORAL_ORDER_REQUIRES_EVIDENCE_FOR_BOTH_ENDPOINTS", result.gaps)
 
+    def test_temporal_evidence_must_cover_both_endpoint_propositions(self):
+        first = self.core.create_evidence(
+            self.cause.id, EvidenceStance.SUPPORTS, "observer one", .9,
+        )
+        second = self.core.create_evidence(
+            self.cause.id, EvidenceStance.SUPPORTS, "observer two", .9,
+        )
+        result = assess_causality(
+            self.core, self.cause.id, self.effect.id,
+            cause_observed_at=T0, effect_observed_at=T0 + timedelta(seconds=1),
+            temporal_evidence_ids=(str(first.id), str(second.id)),
+        )
+        self.assertEqual(result.kind, CausalAssessmentKind.INSUFFICIENT)
+        self.assertIn("EFFECT_TEMPORAL_EVIDENCE_MISSING", result.gaps)
+
     def test_effect_before_cause_is_not_relabelled_as_cause_precedence(self):
         result = assess_causality(
             self.core, self.cause.id, self.effect.id,
