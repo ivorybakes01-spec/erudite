@@ -9,13 +9,14 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **924** |
-| Registered source records | **188** |
-| Proposition-level provenance links | **933** |
-| Unresolved scope/ambiguity items | **74** |
+| Candidate proposition records | **963** |
+| Corpus-wide unique CBits | **Not certified; duplicate scan pending** |
+| Registered source records | **192** |
+| Proposition-level provenance links | **972** |
+| Unresolved scope/ambiguity items | **78** |
 | Conflict sets | **0** |
 | CANDIDATE lifecycle records | **711** |
-| DRAFT lifecycle records | **68** |
+| DRAFT lifecycle records | **107** |
 | NEEDS_REVIEW lifecycle records | **145** |
 | Promotions | **0** |
 
@@ -52,7 +53,8 @@
 | `commonsense-rodent-kidney-anatomy-015` | Rodent kidney gross and microscopic anatomical structures (`HAS_PART`) | 25 | 2 | 25 | 3 |
 | `commonsense-rat-liver-anatomy-016` | Rat liver gross and microscopic anatomical structures (`HAS_PART`) | 26 | 2 | 26 | 4 |
 | `commonsense-rodent-adrenal-anatomy-017` | Rodent adrenal-gland capsule, cortex/zones, and selected cortical/medullary cell structures (`HAS_PART`) | 42 | 2 | 42 | 4 |
-| **Total** |  | **882** | **186** | **891** | **70** |
+| `commonsense-everyday-routines-018` | Everyday actions: handwashing, food handling, recycling, and package preparation (`DOES`) | 39 | 4 | 39 | 4 |
+| **Total** |  | **963** | **192** | **972** | **78** |
 
 ## Encoding decisions
 
@@ -128,3 +130,6 @@
 
 - Common Sense Rodent Adrenal Anatomy 017 adds 42 selected whole-to-component relations from the NTP Rodent Ultrastructure Atlas adrenal-gland page. The batch covers capsule, cortex, medulla, three cortical zones, selected cortical-cell organelles/surface structures, and selected medullary cell structures. The page is rodent-focused but does not identify one species for every detail, so species-level generalization is avoided. All candidates remain DRAFT pending canonical parser acceptance; 4 scope/encoding notes are unresolved. No images were copied and no approved-store writes were made.
 - Updated recorded corpus totals after batch 017: **924 candidate proposition records**, **188 source records**, **933 provenance links**, and **74 unresolved items**. Lifecycle counts: **711 CANDIDATE**, **68 DRAFT**, **145 NEEDS_REVIEW**. Corpus-wide duplicate scan and canonical parser/runtime validation remain outstanding; therefore corpus-wide unique-CBit count is not newly certified. Zero conflict sets and zero promotions.
+
+- Common Sense Everyday Routines 018 is the first intentional pivot from anatomy/taxonomy to practical everyday actions. It adds 39 source-backed action types from CDC, FoodSafety.gov, EPA, and USPS guidance: handwashing, kitchen cleaning and food handling, recycling preparation, and domestic package preparation. All candidates use registered `DOES` and retain recommendation/procedural modality, KIND scope, GENERIC quantification, and NOT_ADJUDICATED status. The candidates remain DRAFT pending canonical parser/runtime acceptance. Four unresolved items preserve procedural encoding gaps and local/service scope. No anatomy claims were added and no approved-store writes were made.
+- Updated recorded corpus totals after batch 018: **963 proposition records**, **192 sources**, **972 provenance links**, and **78 unresolved items**; **711 CANDIDATE**, **107 DRAFT**, **145 NEEDS_REVIEW**. Corpus-wide duplicate scan and canonical parser/runtime validation remain outstanding; unique-CBit count is not certified. Zero conflict sets and zero promotions.
