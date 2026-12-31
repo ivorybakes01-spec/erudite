@@ -64,7 +64,8 @@
   ],
   "unresolved_ids": [
     "commonsense-human-organ-systems-010-u001",
-    "commonsense-human-organ-systems-010-u002"
+    "commonsense-human-organ-systems-010-u002",
+    "commonsense-human-organ-systems-010-u003"
   ],
   "conflict_ids": [],
   "candidate_envelope_path": "knowledge/candidates/commonsense-human-organ-systems-010/candidate_envelopes.jsonl",
@@ -78,7 +79,8 @@
       "All 38 CBits use registered HAS_PART with whole system as subject and listed component as object.",
       "All envelopes use ASSERTED, POSITIVE, KIND, EVERY, source-defined context, and NOT_ADJUDICATED.",
       "2 non-conflict scope notes preserve overlapping system membership and non-exhaustive figure scope.",
-      "Cross-batch duplicate scan and local parser/runtime tests not run."
+      "Cross-batch duplicate scan and local parser/runtime tests not run.",
+      "RIGHTS HOLD: 38 OpenStax-derived candidate records are set to NEEDS_REVIEW pending written-permission confirmation or source replacement. No LLM ingestion clearance is inferred."
     ],
     "tests_run": false
   },
