@@ -549,13 +549,15 @@ class AgentStateCBitProtocol:
         self, request_cbit: str, *, source_event_id: str | None = None
     ) -> AgentStateCBitTurn:
         value = parse_cbit_tuple(request_cbit)
-        if value.context is not None or value.modifier is not None or value.data is not None:
-            raise ValueError("agent state operations do not accept context, modifier, or DATA")
+        if value.context is not None or value.modifier is not None:
+            raise ValueError("agent state operations do not accept context or modifier")
         if value.frequency is not None or value.prevalence is not None:
             raise ValueError("agent state operations do not accept frequency or prevalence")
         if value.subject != "USER":
             raise ValueError("agent state operations require USER as subject")
         if value.predicate == "PROPOSE_GOAL":
+            if value.data is not None:
+                raise ValueError("PROPOSE_GOAL does not accept DATA")
             if value.extra_role != "GOAL" or value.extra_proposition is None:
                 raise ValueError("PROPOSE_GOAL requires FOURTH=GOAL:(CBIT)")
             if (
@@ -581,6 +583,8 @@ class AgentStateCBitProtocol:
                 goal.goal_id,
             )
         if value.predicate == "REVIEW_GOAL":
+            if value.data is not None:
+                raise ValueError("REVIEW_GOAL does not accept DATA")
             if value.extra_role != "STATUS" or value.extra_value is None:
                 raise ValueError("REVIEW_GOAL requires FOURTH=STATUS:STATUS_LABEL")
             if (
@@ -602,6 +606,8 @@ class AgentStateCBitProtocol:
                 goal.goal_id,
             )
         if value.predicate == "INSPECT_GOAL":
+            if value.data is not None:
+                raise ValueError("INSPECT_GOAL does not accept DATA")
             if any((value.extra_role is not None, value.extra_value is not None, value.extra_proposition is not None)):
                 raise ValueError("INSPECT_GOAL does not accept a fourth component")
             goal = self.store.get_goal(value.object)
@@ -623,6 +629,8 @@ class AgentStateCBitProtocol:
                 "(ERU DIALOGUE_STATUS GOAL_INSPECTED)", goal.goal_id,
             )
         if value.predicate == "INSPECT_GOALS":
+            if value.data is not None:
+                raise ValueError("INSPECT_GOALS does not accept DATA")
             if value.object != "ALL" or any((
                 value.extra_role is not None, value.extra_value is not None,
                 value.extra_proposition is not None,
@@ -637,4 +645,103 @@ class AgentStateCBitProtocol:
                 request_cbit, response,
                 "(ERU DIALOGUE_STATUS GOALS_INSPECTED)",
             )
+
+        if value.predicate == "INSPECT_AFFECT":
+            if value.object != "ALL" or any((
+                value.extra_role is not None, value.extra_value is not None,
+                value.extra_proposition is not None, value.data is not None,
+            )):
+                raise ValueError("INSPECT_AFFECT requires ALL and no optional components")
+            state = self.store.affect_state()
+            response = tuple(
+                f"(ERU AFFECT_LEVEL {dimension} DATA=NUMBER:{format(getattr(state, dimension.casefold()), '.8g')})"
+                for dimension in (
+                    "CURIOSITY", "CAUTION", "FRUSTRATION",
+                    "PROGRESS_SATISFACTION", "SIGNIFICANCE",
+                )
+            )
+            return AgentStateCBitTurn(
+                request_cbit, response,
+                "(ERU DIALOGUE_STATUS AFFECT_INSPECTED)",
+            )
+        if value.predicate == "RECORD_WAYPOINT":
+            if (
+                value.extra_role != "WAYPOINT"
+                or value.extra_proposition is None
+                or value.data is None
+                or value.data.kind != "JSON"
+            ):
+                raise ValueError("RECORD_WAYPOINT requires FOURTH=WAYPOINT:(ID LOCATED_IN WORLD) and DATA=JSON")
+            if (
+                value.extra_proposition[0] != value.object
+                or value.extra_proposition[1] != "LOCATED_IN"
+                or value.extra_proposition[2] != "WORLD"
+            ):
+                raise ValueError("waypoint proposition must be (WAYPOINT_ID LOCATED_IN WORLD)")
+            if (
+                not isinstance(source_event_id, str)
+                or re.fullmatch(r"[A-Z][A-Z0-9_]*", source_event_id) is None
+            ):
+                raise ValueError("RECORD_WAYPOINT requires a valid source communication event ID")
+            payload = json.loads(value.data.value)
+            if not isinstance(payload, dict):
+                raise ValueError("waypoint DATA must be a JSON object")
+            required = {"label", "environment", "world_id", "purpose", "epistemic_status"}
+            if not required.issubset(payload):
+                raise ValueError("waypoint DATA is missing required fields")
+            allowed = required | {"x", "y", "z", "related_goal_ids", "notes"}
+            if set(payload) - allowed:
+                raise ValueError("waypoint DATA contains unsupported fields")
+            waypoint = WaypointRecord(
+                value.object, payload["label"], payload["environment"],
+                payload["world_id"], payload.get("x"), payload.get("y"), payload.get("z"),
+                payload["purpose"], source_event_id, payload["epistemic_status"],
+                tuple(payload.get("related_goal_ids", ())), payload.get("notes", ""),
+            )
+            self.store.add_waypoint(waypoint)
+            return AgentStateCBitTurn(
+                request_cbit,
+                (self._waypoint_cbit(waypoint),),
+                "(ERU DIALOGUE_STATUS WAYPOINT_RECORDED)",
+                waypoint.waypoint_id,
+            )
+        if value.predicate == "INSPECT_WAYPOINT":
+            if value.extra_role is not None or value.extra_value is not None or value.extra_proposition is not None or value.data is not None:
+                raise ValueError("INSPECT_WAYPOINT accepts only a waypoint ID")
+            waypoint = self.store.get_waypoint(value.object)
+            return AgentStateCBitTurn(
+                request_cbit, (self._waypoint_cbit(waypoint),),
+                "(ERU DIALOGUE_STATUS WAYPOINT_INSPECTED)", waypoint.waypoint_id,
+            )
+        if value.predicate == "INSPECT_WAYPOINTS":
+            if value.object != "ALL" or any((
+                value.extra_role is not None, value.extra_value is not None,
+                value.extra_proposition is not None, value.data is not None,
+            )):
+                raise ValueError("INSPECT_WAYPOINTS requires ALL and no optional components")
+            response = tuple(
+                self._waypoint_cbit(waypoint)
+                for waypoint in self.store.waypoints()
+            )
+            return AgentStateCBitTurn(
+                request_cbit, response,
+                "(ERU DIALOGUE_STATUS WAYPOINTS_INSPECTED)",
+            )
+
         raise ValueError("unsupported agent state CBit operation")
+
+    @staticmethod
+    def _waypoint_cbit(waypoint: WaypointRecord) -> str:
+        payload = {
+            "label": waypoint.label,
+            "environment": waypoint.environment,
+            "world_id": waypoint.world_id,
+            "x": waypoint.x, "y": waypoint.y, "z": waypoint.z,
+            "purpose": waypoint.purpose,
+            "source_event_id": waypoint.source_event_id,
+            "epistemic_status": waypoint.epistemic_status,
+            "related_goal_ids": waypoint.related_goal_ids,
+            "notes": waypoint.notes,
+        }
+        encoded = json.dumps(json.dumps(payload, sort_keys=True, separators=(",", ":")))
+        return f"(ERU WAYPOINT_DETAILS {waypoint.waypoint_id} DATA=JSON:{encoded})"
