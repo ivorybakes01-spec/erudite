@@ -123,6 +123,7 @@ class LearningDialogueBridge:
         """Persist and return an explicit CBit ASK reference envelope."""
         if not isinstance(event_id, str) or not event_id.strip():
             raise ValueError("event_id must be non-empty")
+        self.coordinator.validate_question(question)
         question_id = self.question_id(question)
         raw = self._encode(question)
         existing = self._db.execute(
@@ -193,6 +194,8 @@ class LearningDialogueBridge:
                 self._decode_resolution(row[3]),
             )
         question = self._decode(row[0])
+        if self.question_id(question) != question_id:
+            raise ValueError("stored learning question failed its identity-integrity check")
         resolution = self.coordinator.resolve_question(question, proposition_id)
         encoded = json.dumps({
             "question_id": resolution.question_id,
