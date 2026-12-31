@@ -1,0 +1,75 @@
+{
+  "manifest_version": 1,
+  "batch_id": "arts-relations-003",
+  "topic": "Arts — drawing creation and explicitly described depicted subjects",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-30",
+  "completed_at": "2026-12-30",
+  "scope": [
+    "13 National Gallery of Art collection records describing a work as a drawing and identifying an artist",
+    "4 explicitly stated depicted-subject relations from The Metropolitan Museum of Art's description of Degas's The Dance Class",
+    "Documented predicates DRAW and DEPICTS only"
+  ],
+  "exclusions": [
+    "No AI-generated visual descriptions used as evidence for this batch",
+    "No subject inferred from artwork titles alone",
+    "No claims about influence, style, school, intention, or authorship beyond catalogue attribution",
+    "No new predicate vocabulary",
+    "No candidate promotion"
+  ],
+  "source_ids": [
+    "src-nga-in_the_studio-r003",
+    "src-nga-the_artists_studio-r003",
+    "src-nga-march_drawing-r003",
+    "src-nga-no_2_special-r003",
+    "src-nga-sketching_from_nature-r003",
+    "src-nga-musician_and_his_lady-r003",
+    "src-nga-right_hand_holding_short_rod-r003",
+    "src-nga-opening_national_gallery_of_art-r003",
+    "src-nga-gleaners-r003",
+    "src-nga-tracings_of_classical_subjects-r003",
+    "src-nga-figure_studies_recto-r003",
+    "src-nga-description_of_the_building-r003",
+    "src-nga-america-r003",
+    "src-met-dance-class-description-r003"
+  ],
+  "candidate_ids": [
+    "arts-rel-003-c001",
+    "arts-rel-003-c002",
+    "arts-rel-003-c003",
+    "arts-rel-003-c004",
+    "arts-rel-003-c005",
+    "arts-rel-003-c006",
+    "arts-rel-003-c007",
+    "arts-rel-003-c008",
+    "arts-rel-003-c009",
+    "arts-rel-003-c010",
+    "arts-rel-003-c011",
+    "arts-rel-003-c012",
+    "arts-rel-003-c013",
+    "arts-rel-003-c014",
+    "arts-rel-003-c015",
+    "arts-rel-003-c016",
+    "arts-rel-003-c017"
+  ],
+  "unresolved_ids": [],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Remote JSONL parsing and structural validation",
+      "Candidate/source/provenance referential-integrity checks",
+      "Predicate check against docs/CBIT_MODEL_RULEBOOK.md",
+      "Duplicate proposition check against existing Arts corpus"
+    ],
+    "results": [
+      "17 candidate propositions: 13 DRAW and 4 DEPICTS.",
+      "17 source records? No: 14 primary source records (13 NGA object records and 1 Met article); 17 proposition-level provenance links.",
+      "All candidate IDs, source IDs, and provenance IDs are unique within this batch; all references resolve.",
+      "All predicates are documented in the CBit rulebook.",
+      "No AI-generated visual descriptions were used as evidence; no subject was inferred from a title alone."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
