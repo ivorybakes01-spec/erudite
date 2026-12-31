@@ -51,7 +51,8 @@ def parse_cbit_dialogue_frame(text: str) -> CBitDialogueFrame:
         "ASSERT", "INFORM", "REPORT", "ASK", "ANSWER", "ACKNOWLEDGE",
         "REQUEST", "PROMISE", "OFFER", "ACCEPT", "REFUSE", "SUGGEST",
         "AGREE", "DISAGREE", "CORRECT", "RETRACT", "CHANGE_TOPIC",
-        "GREET", "THANK", "FAREWELL",
+        "GREET", "THANK", "FAREWELL", "REGISTER_REFERENCE",
+        "ADD_REFERENCE_CANDIDATE", "SELECT_REFERENCE",
     }
     if value.predicate not in allowed:
         raise ValueError("unsupported CBit dialogue predicate")
@@ -64,6 +65,12 @@ def parse_cbit_dialogue_frame(text: str) -> CBitDialogueFrame:
         "PROMISE": "PROMISED_ACTION", "OFFER": "OFFERED_ACTION",
         "REQUEST": "REQUESTED_ACTION", "SUGGEST": "SUGGESTION",
         "CHANGE_TOPIC": "NEW_TOPIC",
+        "REGISTER_REFERENCE": "REFERENCE",
+        "ADD_REFERENCE_CANDIDATE": "CANDIDATE",
+        "SELECT_REFERENCE": "SELECTION",
+        "REGISTER_REFERENCE": "REFERENCE",
+        "ADD_REFERENCE_CANDIDATE": "CANDIDATE",
+        "SELECT_REFERENCE": "SELECTION",
     }
     if value.predicate in content_roles:
         expected_role = content_roles[value.predicate]
@@ -116,7 +123,9 @@ class CBitDialogueProtocol:
     def event_counter(self) -> int:
         return self._counter
 
-    def ask_user(self, question_cbit: str) -> tuple[CommunicationEvent, str]:
+    def ask_user(
+        self, question_cbit: str, *, related_event_id: str | None = None
+    ) -> tuple[CommunicationEvent, str]:
         """Generate an explicit CBit question for the user."""
         value = parse_cbit_tuple(question_cbit)
         if (
@@ -132,6 +141,7 @@ class CBitDialogueProtocol:
             predicate="ASK", actor="ERU", recipient="USER",
             content=nested, fourth_role="QUESTION", fourth_value=nested,
             origin=EvidenceOrigin.GENERATED, event_id=event_id,
+            related_event_id=related_event_id,
             actor_attribution=ActorAttribution.INTERNAL,
         )
         self._append(event)
@@ -197,6 +207,18 @@ class CBitDialogueProtocol:
                     )
         elif frame.act == "ANSWER":
             status = "ANSWER_REFERENCE_RECORDED"
+        elif frame.act in {"REGISTER_REFERENCE", "ADD_REFERENCE_CANDIDATE", "SELECT_REFERENCE"}:
+            status = {
+                "REGISTER_REFERENCE": "REFERENCE_REGISTERED",
+                "ADD_REFERENCE_CANDIDATE": "REFERENCE_CANDIDATE_ADDED",
+                "SELECT_REFERENCE": "REFERENCE_RESOLVED",
+            }[frame.act]
+            record = self.state.snapshot().references[-1]
+            if frame.act == "ADD_REFERENCE_CANDIDATE" and record.status.value == "AMBIGUOUS":
+                clarification = (
+                    f"({record.reference_id} REQUIRES_SELECTION USER)"
+                )
+                self.ask_user(clarification, related_event_id=incoming_id)
 
         outgoing = CommunicationEvent(
             predicate="GENERATE_RESPONSE", actor="ERU", recipient="USER",
