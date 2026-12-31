@@ -75,11 +75,12 @@ class CausalReasoningTests(unittest.TestCase):
     def test_cooccurrence_requires_two_active_evidence_records(self):
         p = self.proposition()
         evidence = self.core.create_evidence(p.id, EvidenceStance.SUPPORTS, "sensor", .9)
-        with self.assertRaisesRegex(ValueError, "at least two"):
-            assess_causality(
-                self.core, self.cause.id, self.effect.id,
-                co_observation_evidence_ids=(str(evidence.id),),
-            )
+        result = assess_causality(
+            self.core, self.cause.id, self.effect.id,
+            co_observation_evidence_ids=(str(evidence.id),),
+        )
+        self.assertEqual(result.kind, CausalAssessmentKind.INSUFFICIENT)
+        self.assertIn("CO_OCCURRENCE_REQUIRES_AT_LEAST_TWO_EVIDENCE_RECORDS", result.gaps)
 
     def test_reported_causal_attribution_remains_a_report(self):
         claim = self.core.create_proposition(
