@@ -42,8 +42,11 @@ class QuantityConstraintTests(unittest.TestCase):
 
 
 class SpatialConstraintTests(unittest.TestCase):
-    def pos(self, x, y, z=0, *, frame="WORLD", unit="M", p=P1, e=E1):
-        return SpatialPosition(p, e, frame, tuple(map(Decimal, (str(x), str(y), str(z)))), unit)
+    def pos(self, x, y, z=None, *, frame="WORLD", unit="M", p=P1, e=E1):
+        coordinates = (x, y) if z is None else (x, y, z)
+        return SpatialPosition(
+            p, e, frame, tuple(map(Decimal, map(str, coordinates))), unit
+        )
 
     def region(self, low, high, *, frame="WORLD", unit="M", p=P2, e=E2):
         return SpatialRegion(
