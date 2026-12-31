@@ -894,7 +894,7 @@ class TranslationTransferTests(unittest.TestCase):
             1,
         )
 
-    def test_bare_plural_udef_binder_is_not_misread_as_indefinite_article(self):
+    def test_bare_plural_udef_scope_requires_review_instead_of_false_indefinite(self):
         mrs = FakeMRS()
         mrs.rels = [
             FakeEP("_bark_v_1", {"ARG0": "e1", "ARG1": "x1"}),
@@ -906,16 +906,9 @@ class TranslationTransferTests(unittest.TestCase):
             "x1": {"PERS": "3", "NUM": "pl"},
         }
         draft, warnings = make_draft_cbit(mrs)
-        self.assertIsNotNone(draft, warnings)
-        predicates = [
-            frame["cbit"]["predicate"]
-            for frame in draft["components"]["frames"]
-        ]
-        self.assertEqual(predicates, ["BARK", "NUMBER"])
-        self.assertEqual(
-            draft["components"]["frames"][1]["cbit"]["object"],
-            "PLURAL",
-        )
+        self.assertIsNone(draft)
+        self.assertTrue(any("udef_q" in warning for warning in warnings))
+        self.assertFalse(any("INDEFINITE" in warning for warning in warnings))
 
     def test_conflicting_determiners_for_one_entity_require_review(self):
         mrs = FakeMRS()
