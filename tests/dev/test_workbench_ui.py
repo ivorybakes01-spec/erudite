@@ -246,7 +246,7 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn(b"CBit Foundry", body)
         self.assertIn(b"Candidate review shelf", body)
         self.assertIn(b"/api/cbit/validate", body)
-        self.assertIn(b"candidate-only", body.lower())
+        self.assertIn(b"CANDIDATE_ONLY_NOT_IMPORTED", body)
         home_status, _, home = self.get("/")
         self.assertEqual(home_status, 200)
         self.assertIn(b'href="/foundry"', home)
