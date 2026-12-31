@@ -22,7 +22,8 @@
     "commonsense-001-s002",
     "commonsense-001-s003",
     "commonsense-001-s004",
-    "commonsense-001-s005"
+    "commonsense-001-s005",
+    "commonsense-001-s006"
   ],
   "candidate_ids": [
     "commonsense-001-c001",
@@ -75,18 +76,22 @@
   "conflict_ids": [],
   "validation": {
     "commands": [
-      "Manual record construction and referential-integrity review in GitHub-backed workspace"
+      "Manual record construction and referential-integrity review in GitHub-backed workspace",
+      "Manual envelope review against CandidateEnvelope v2 field contract; runtime from_dict/parser tests not run"
     ],
     "results": [
-      "41 manually authored candidate propositions",
-      "5 source records",
-      "41 proposition-level provenance links",
+      "40 manually authored candidate propositions",
+      "6 source records",
+      "40 proposition-level provenance links",
+      "40 version-2 candidate semantic envelopes preserving POSITIVE polarity, KIND scope, EVERY quantification, and NOT_ADJUDICATED truth status",
       "4 explicit encoding gaps",
       "0 conflict records",
       "All candidates use documented IS_A triples",
-      "All candidates have exactly one provenance link resolving to a registered source"
+      "All candidates have exactly one provenance link resolving to a registered source",
+      "All candidate IDs have one matching semantic envelope"
     ],
     "tests_run": false
   },
-  "promotion_performed": false
+  "promotion_performed": false,
+  "candidate_envelope_path": "knowledge/candidates/commonsense-foundations-001/candidate_envelopes.jsonl"
 }
