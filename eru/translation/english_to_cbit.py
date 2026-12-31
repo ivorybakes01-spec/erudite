@@ -720,9 +720,8 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             })
 
     all_frames = event_frames + relationship_frames
-    # Every frame in a multi-frame transfer must belong to one explicit,
-    # unambiguous connection tree. Relationship operators provide the root
-    # for structures such as IF -> CONDITION/RESULT.
+    # Frames must form one connected acyclic graph. Multiple property frames
+    # may independently point to the same event participant endpoint.
     if len(all_frames) > 1:
         frame_ids = {frame["frame"] for frame in all_frames}
         adjacency: dict[int, set[int]] = {frame_id: set() for frame_id in frame_ids}
