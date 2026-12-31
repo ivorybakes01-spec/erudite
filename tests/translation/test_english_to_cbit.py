@@ -157,8 +157,7 @@ class TranslationTransferTests(unittest.TestCase):
             [{"from": 2, "role": "BEFORE", "to": 1}],
         )
 
-    def test_after_operator_links_adjunct_event_before_matrix_event(self):
-        mrs = FakeMRS()
+    def test_after_operator_links_adjunct_event_before_matrix_event(self):        mrs = FakeMRS()
         mrs.rels = [
             FakeEP("_move_v_cause", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h20"}),
             FakeEP("_open_v_1", {"ARG0": "e2", "ARG1": "x1", "ARG2": "x3", "LBL": "h10"}),
@@ -192,7 +191,7 @@ class TranslationTransferTests(unittest.TestCase):
 
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNone(draft)
-        self.assertTrue(any("Pronoun antecedent is unresolved" in warning for warning in warnings))
+        self.assertTrue(any("Pronoun reference is unresolved" in warning for warning in warnings))
 
     def test_because_operator_links_cause_to_effect(self):
         mrs = FakeMRS()
@@ -317,8 +316,7 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNotNone(draft, warnings)
         self.assertEqual(draft["tuple"], f"(DOG CHASE CAT FOURTH={PAD} MODIFIER=PAST)")
         self.assertEqual(draft["proposition"], {"polarity": "NEGATIVE"})
-        self.assertEqual(event_polarity(mrs, mrs.rels[0]), ("NEGATIVE", []))
-        self.assertNotIn("NEGATIVE", draft["tuple"])
+        self.assertEqual(event_polarity(mrs, mrs.rels[0]), ("NEGATIVE", []))        self.assertNotIn("NEGATIVE", draft["tuple"])
 
     def test_unattached_negation_is_rejected(self):
         mrs = FakeMRS()
@@ -466,6 +464,44 @@ class TranslationTransferTests(unittest.TestCase):
         ])
         self.assertIsNotNone(draft, warnings)
         self.assertEqual(selected_rank, 1)
+
+    def test_now_temporal_adjunct_becomes_linked_time_frame(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_send_v_1", {
+                "ARG0": "e2", "ARG1": "x3", "ARG2": "x8", "ARG3": "x9"
+            }),
+            FakeEP("pron", {"ARG0": "x3"}),
+            FakeEP("pron", {"ARG0": "x9"}),
+            FakeEP("_file_n_of", {"ARG0": "x8"}),
+            FakeEP("loc_nonsp", {"ARG0": "e19", "ARG1": "e2", "ARG2": "x20"}),
+            FakeEP("time_n", {"ARG0": "x20"}),
+            FakeEP("def_implicit_q", {"ARG0": "x20"}),
+            FakeEP("_now_a_1", {"ARG0": "e25", "ARG1": "x20"}),
+        ]
+        mrs.variables = {
+            "e2": {"SF": "comm", "TENSE": "tensed"},
+            "x3": {"PERS": "2", "PT": "zero"},
+            "x8": {"PERS": "3", "NUM": "sg"},
+            "x9": {"PERS": "1", "NUM": "sg", "PT": "std"},
+            "x20": {"PERS": "3", "NUM": "sg"},
+        }
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["components"]["frames"][0]["cbit"]["subject"],
+            "HEARER",
+        )
+        self.assertEqual(
+            draft["components"]["frames"][1]["cbit"],
+            CBit("HEARER", "TIME", "NOW").__dict__,
+        )
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 2, "role": "TIME", "to": 1}],
+        )
+
 
 
 if __name__ == "__main__":
