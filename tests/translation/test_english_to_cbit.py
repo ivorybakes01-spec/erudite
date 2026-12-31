@@ -865,6 +865,66 @@ class TranslationTransferTests(unittest.TestCase):
 
 
 
+
+    def test_duplicate_determiner_ep_for_shared_participant_is_deduplicated(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_chase_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h1"}),
+            FakeEP("_run_v_1", {"ARG0": "e2", "ARG1": "x2", "LBL": "h2"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_cat_n_1", {"ARG0": "x2"}),
+            FakeEP("_the_q", {"ARG0": "x1"}),
+            FakeEP("_the_q", {"ARG0": "x2"}),
+            FakeEP("_the_q", {"ARG0": "x2"}),
+            FakeEP("_because_x", {"ARG0": "e3", "ARG1": "h1", "ARG2": "h2"}),
+        ]
+        mrs.hcons = [FakeHCons("h1", "qeq", "h1"), FakeHCons("h2", "qeq", "h2")]
+        mrs.variables = {"e1": {"TENSE": "past"}, "e2": {"TENSE": "past"}}
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        determiner_frames = [
+            frame for frame in draft["components"]["frames"]
+            if frame["cbit"]["predicate"] == "DETERMINER"
+        ]
+        self.assertEqual(len(determiner_frames), 2)
+        self.assertEqual(
+            sum(frame["cbit"]["subject"] == "CAT" for frame in determiner_frames),
+            1,
+        )
+
+    def test_bare_plural_udef_binder_is_not_misread_as_indefinite_article(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_bark_v_1", {"ARG0": "e1", "ARG1": "x1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("udef_q", {"ARG0": "x1"}),
+        ]
+        mrs.variables = {
+            "e1": {"SF": "prop", "TENSE": "pres"},
+            "x1": {"PERS": "3", "NUM": "pl"},
+        }
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        predicates = [
+            frame["cbit"]["predicate"]
+            for frame in draft["components"]["frames"]
+        ]
+        self.assertEqual(predicates, ["BARK", "NUMBER"])
+        self.assertEqual(
+            draft["components"]["frames"][1]["cbit"]["object"],
+            "PLURAL",
+        )
+
+    def test_conflicting_determiners_for_one_entity_require_review(self):
+        mrs = FakeMRS()
+        mrs.rels.extend([
+            FakeEP("_the_q", {"ARG0": "x1"}),
+            FakeEP("_a_q", {"ARG0": "x1"}),
+        ])
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("Conflicting determiner values" in warning for warning in warnings))
+
 if __name__ == "__main__":
     unittest.main()
 
