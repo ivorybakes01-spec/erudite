@@ -1111,6 +1111,41 @@ scenario to review the intended pattern.
 - [Project overview](../README.md)
 
 
+### Visual node graph
+
+Open **Visual Node Graph** from the CBit Foundry page or visit
+`/foundry/graph`.
+
+The graph is a visual authoring surface:
+
+1. Add entity nodes and label them with the participants or concepts.
+2. Shift-click two entity nodes to select a pair.
+3. Enter a predicate and connect them. The directed connection represents
+   one explicit CBit proposition.
+4. Optionally add a modifier and context to that connection.
+5. Select entity nodes and group them into a named frame.
+6. Select two frames and connect them with a higher-level predicate. This
+   creates a separate CBit whose subject and object are the frame labels; it
+   does not merge their contents or infer relationships between their members.
+7. Validate the graph. Each connection is sent to Eru's existing CBit parser.
+8. Stage valid tuples as candidates or export the graph JSON for backup.
+
+Nodes can be dragged around the canvas. The graph draft is saved in the
+browser's local storage. Use **Export JSON** to preserve or transfer it.
+Staging does not assert a proposition or change Eru's knowledge.
+
+The current graph model deliberately uses directed entity-to-entity predicate
+connections for proposition construction. Predicate labels belong to edges,
+not free-floating nodes. Frame links are higher-level propositions, not
+automatic semantic aggregation. Validation checks syntax only. It does not
+confirm that a predicate is appropriate, that a frame summary is true, or that
+the connected propositions are supported by evidence.
+
+The candidate shelf also flags exact duplicate CBit strings and groups with
+the same core subject-predicate-object triple for human inspection. These are
+review prompts, not contradiction detection: differing context, modifier,
+roles, or evidence can make two records meaningfully distinct.
+
 ## CBit Foundry
 
 Open **CBit Foundry** from the Workbench header or visit `/foundry` while
