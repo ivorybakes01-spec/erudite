@@ -20,9 +20,11 @@ from typing import Any, Mapping
 from eru.agent.agency import (
     AffectSignal,
     AffectState,
+    GoalOrigin,
     GoalRecord,
     GoalStatus,
 )
+from eru.runtime.cbit_conversation import parse_cbit_tuple
 
 
 def _now() -> str:
