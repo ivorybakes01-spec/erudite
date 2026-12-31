@@ -2,7 +2,7 @@
 
 - **Branch:** `knowledge/transcriber-protocol-v1`
 - **Date:** 2026-12-31
-- **Status:** Isolated candidate knowledge only; no promotion or approved-store write.
+- **Status:** Isolated candidate knowledge only; all OpenStax-derived records are NEEDS_REVIEW pending source-rights review; no promotion or approved-store write.
 
 ## Scope and counts
 
@@ -16,6 +16,7 @@ This batch transcribes 26 explicit whole-to-component relationships from OpenSta
 | Provenance links | 26 |
 | Unresolved items | 2 |
 | Conflict sets | 0 |
+| NEEDS_REVIEW lifecycle records | 26 |
 | Promotions | 0 |
 
 ## Sources
@@ -44,3 +45,8 @@ This batch transcribes 26 explicit whole-to-component relationships from OpenSta
 - **Not run:** cross-batch duplicate scan, local Python tests, canonical CBit parser/runtime ingestion tests, or factual adjudication.
 
 **Approved knowledge was not modified.**
+
+
+## Source-rights hold
+
+OpenStax's page notice states that its material may not be used to train language models or ingested into LLM offerings without prior written permission. All 26 candidates in this batch were derived from an OpenStax source and have been moved to `NEEDS_REVIEW`. This is a precautionary source-rights hold, not a factual rejection. The affected candidates must not be promoted or ingested until written permission is confirmed or their provenance is replaced with sources whose terms permit Erudite's intended use. See unresolved item `commonsense-human-heart-anatomy-011-u003`.
