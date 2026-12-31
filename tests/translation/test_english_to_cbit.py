@@ -775,5 +775,30 @@ class TranslationTransferTests(unittest.TestCase):
 
 
 
+    def test_plural_noun_number_is_preserved_as_property_frame(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_bark_v_1", {"ARG0": "e1", "ARG1": "x1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_the_q", {"ARG0": "x1"}),
+        ]
+        mrs.variables = {
+            "e1": {"SF": "prop", "TENSE": "pres"},
+            "x1": {"PERS": "3", "NUM": "pl"},
+        }
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["components"]["frames"][1]["cbit"],
+            CBit("DOG", "NUMBER", "PLURAL").__dict__,
+        )
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 2, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT"}],
+        )
+
+
+
 if __name__ == "__main__":
     unittest.main()
