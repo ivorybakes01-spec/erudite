@@ -5,6 +5,7 @@ baseline remains complete, uniquely addressable, and grouped consistently.
 """
 from __future__ import annotations
 
+import re
 import unittest
 
 from scripts.translation_acceptance import CASES
@@ -16,7 +17,10 @@ class TranslationAcceptanceCorpusTests(unittest.TestCase):
         prefixes = ("B", "P", "Q", "N", "R", "PR", "QN", "S", "M", "T", "C", "A")
         ids = [case_id for case_id, _sentence in CASES]
         for prefix in prefixes:
-            group = [case_id for case_id in ids if case_id.startswith(prefix)]
+            group = [
+                case_id for case_id in ids
+                if re.fullmatch(re.escape(prefix) + r"\d{2}", case_id)
+            ]
             self.assertEqual(len(group), 10, prefix)
             self.assertEqual(
                 set(group),
