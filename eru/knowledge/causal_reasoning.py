@@ -168,7 +168,9 @@ def assess_causality(
     if mechanism is not None:
         if mechanism.cause_id != cause_id or mechanism.effect_id != effect_id:
             raise ValueError("mechanism endpoints do not match the assessed cause and effect")
-        mechanism_valid = True
+        mechanism_valid = temporal_order != "EFFECT_PRECEDES_CAUSE"
+        if not mechanism_valid:
+            gaps.append("TEMPORAL_EVIDENCE_CONFLICTS_WITH_PROPOSED_CAUSAL_DIRECTION")
         if mechanism.context != core.get_proposition(cause_id).context or mechanism.context != core.get_proposition(effect_id).context:
             gaps.append("MECHANISM_CONTEXT_DOES_NOT_MATCH_BOTH_ENDPOINTS")
             mechanism_valid = False
