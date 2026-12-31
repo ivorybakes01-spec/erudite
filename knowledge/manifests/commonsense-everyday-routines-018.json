@@ -1,0 +1,93 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-everyday-routines-018",
+  "topic": "Everyday routine actions across hand hygiene, household food handling, recycling, and mailing packages",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "40 source-backed everyday action types from CDC, FoodSafety.gov, EPA, and USPS public guidance",
+    "Routine handwashing steps; common kitchen cleaning/food-handling actions; household recycling preparation; domestic package preparation and labeling"
+  ],
+  "exclusions": [
+    "No anatomy or biological taxonomy expansion",
+    "No medical diagnosis, treatment, health outcome, or food-safety threshold propositions",
+    "No claim that every person performs the actions; recommendation/procedural modality retained in CandidateEnvelope",
+    "No universal recycling rules across local jurisdictions",
+    "No generalization from USPS to other carriers",
+    "No hazardous-material shipping details, prohibited-item catalog, or dangerous goods instructions"
+  ],
+  "source_ids": [
+    "commonsense-everyday-routines-018-s001",
+    "commonsense-everyday-routines-018-s002",
+    "commonsense-everyday-routines-018-s003",
+    "commonsense-everyday-routines-018-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-everyday-routines-018-c001",
+    "commonsense-everyday-routines-018-c002",
+    "commonsense-everyday-routines-018-c003",
+    "commonsense-everyday-routines-018-c004",
+    "commonsense-everyday-routines-018-c005",
+    "commonsense-everyday-routines-018-c006",
+    "commonsense-everyday-routines-018-c007",
+    "commonsense-everyday-routines-018-c008",
+    "commonsense-everyday-routines-018-c009",
+    "commonsense-everyday-routines-018-c010",
+    "commonsense-everyday-routines-018-c011",
+    "commonsense-everyday-routines-018-c012",
+    "commonsense-everyday-routines-018-c013",
+    "commonsense-everyday-routines-018-c014",
+    "commonsense-everyday-routines-018-c015",
+    "commonsense-everyday-routines-018-c016",
+    "commonsense-everyday-routines-018-c017",
+    "commonsense-everyday-routines-018-c018",
+    "commonsense-everyday-routines-018-c019",
+    "commonsense-everyday-routines-018-c020",
+    "commonsense-everyday-routines-018-c021",
+    "commonsense-everyday-routines-018-c022",
+    "commonsense-everyday-routines-018-c023",
+    "commonsense-everyday-routines-018-c024",
+    "commonsense-everyday-routines-018-c025",
+    "commonsense-everyday-routines-018-c026",
+    "commonsense-everyday-routines-018-c027",
+    "commonsense-everyday-routines-018-c028",
+    "commonsense-everyday-routines-018-c029",
+    "commonsense-everyday-routines-018-c030",
+    "commonsense-everyday-routines-018-c031",
+    "commonsense-everyday-routines-018-c032",
+    "commonsense-everyday-routines-018-c033",
+    "commonsense-everyday-routines-018-c034",
+    "commonsense-everyday-routines-018-c035",
+    "commonsense-everyday-routines-018-c036",
+    "commonsense-everyday-routines-018-c037",
+    "commonsense-everyday-routines-018-c038",
+    "commonsense-everyday-routines-018-c039"
+  ],
+  "unresolved_ids": [
+    "commonsense-everyday-routines-018-u001",
+    "commonsense-everyday-routines-018-u002",
+    "commonsense-everyday-routines-018-u003",
+    "commonsense-everyday-routines-018-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-everyday-routines-018/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural validation: parse JSONL; verify unique IDs/CBits; align candidate/envelope IDs and CBits; resolve source/provenance references; check three-field DOES tuple shape; verify DRAFT lifecycle, NOT_ADJUDICATED truth status, GENERIC quantification, manifest references, and no promotion."
+    ],
+    "results": [
+      "PASS: all 40 candidate records and 40 envelope records are well-formed JSON objects.",
+      "PASS: 40 candidate IDs and CBit strings are unique within the batch; candidate/envelope IDs and CBits align.",
+      "PASS: all 40 tuples have three fields and use the registered DOES relation.",
+      "PASS: all 40 provenance links resolve to exactly one candidate and one registered source.",
+      "PASS: all envelopes retain GENERIC quantification, source-procedure context, and NOT_ADJUDICATED truth status.",
+      "PASS: all records remain DRAFT because the canonical CBit parser/runtime acceptance was not run.",
+      "PASS: manifest references align; promotion_performed is false; approved store untouched.",
+      "NOT RUN: local Python tests, canonical parser/runtime acceptance, corpus-wide duplicate scan, factual adjudication."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
