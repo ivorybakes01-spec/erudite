@@ -297,7 +297,6 @@ def _predicate_argument_roles(event: Any) -> dict[str, str]:
         label_from_predicate(str(event.predicate)), {}
     )
 
-
 def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | None]:
     """Build one event CBit using only reviewed predicate-specific argument roles."""
     args = event.args
@@ -493,11 +492,22 @@ def _determiner_value(ep: Any) -> str | None:
     return DETERMINER_MAP.get(str(ep.predicate).lower())
 
 
+def _is_adjective_predicate(predicate: str) -> bool:
+    """Require ERG adjective POS evidence before treating a lexical form as a property."""
+    unknown = unknown_predicate_parts(predicate)
+    if unknown is not None:
+        return unknown[1].startswith("JJ")
+    cleaned = str(predicate).strip('"').removesuffix("_rel")
+    return bool(re.search(r"(?:^|_)a_(?:[A-Za-z0-9]+)$", cleaned))
+
+
 def _adjective_property(ep: Any) -> tuple[str, str] | None:
-    value = label_from_predicate(str(ep.predicate))
+    predicate = str(ep.predicate)
+    if not _is_adjective_predicate(predicate):
+        return None
+    value = label_from_predicate(predicate)
     property_name = ADJECTIVE_PROPERTY_MAP.get(value)
     return (property_name, value) if property_name else None
-
 
 def _audit_multi_event_semantics(
     mrs: Any, events: list[Any], participant_vars: set[str],
@@ -1170,3 +1180,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
