@@ -46,7 +46,10 @@ automatically define current behavior.
 - [Outcome valuation](OUTCOME_VALUATION.md) — outcome valuation model and boundaries.
 - [Action evaluation](ACTION_EVALUATION.md) — explicit action and consequence evaluation.
 - [World context and change attribution](WORLD_CONTEXT_AND_CHANGE_ATTRIBUTION.md) — action attribution and observed world changes.
-- [Memory Core v1](MEMORY_CORE_V1.md) — typed autobiographical memory, working/long-term separation, provenance, retrieval, and consolidation.\n- [Project Memory v1](PROJECT_MEMORY_V1.md) — explicit project links, updates, unresolved questions, and next steps.
+- [Memory Core v1](MEMORY_CORE_V1.md) — typed autobiographical memory, working/long-term separation, provenance, retrieval, and consolidation.
+- [Memory Architecture v2](MEMORY_ARCHITECTURE_V2.md) — typed memory relationships, waypoint lifecycle, and volatile scoped working context.
+- [Temporal reasoning](TEMPORAL_REASONING.md) — conservative classification of persistent, temporary, and unconfirmed outcome shifts.
+- [Project Memory v1](PROJECT_MEMORY_V1.md) — explicit project links, updates, unresolved questions, and next steps.
 - [Backstory instances](BACKSTORY_INSTANCES.md) — instance-specific background and context.
 - [Minecraft perception](MINECRAFT_PERCEPTION.md) — Minecraft observation model and perception boundary.
 
