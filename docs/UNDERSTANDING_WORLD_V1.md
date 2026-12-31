@@ -255,3 +255,31 @@ Each implementation batch must include focused tests, integration tests for the
 existing SemanticCore and memory interfaces, and documentation of what is and
 is not established. Test counts must be reported from actual execution; code
 review alone is not a passing test result.
+
+
+## Implementation status
+
+### WU-01 — Read-only inspection layer (implemented; local validation pending)
+
+Added `eru.knowledge.world_understanding.WorldUnderstanding` with:
+
+- `inspect_entity(concept_id)`: role-preserving relationships, proposition
+  assessment/status, active evidence, derivations, typed quantity/spatial data,
+  participating event frames, and explicit gaps.
+- `inspect_proposition(proposition_id)`: evidence-preserving proposition view.
+- `inventory()`: counts and lists for disconnected entities, propositions
+  without active evidence, and unresolved propositions.
+
+The service reads through SemanticCore APIs and does not write to the core,
+promote claims, infer event occurrence, merge entities, or turn missing evidence
+into negative evidence. Retracted evidence remains in the canonical history but
+is omitted from active evidence views.
+
+A focused test module was added at
+`tests/knowledge/test_world_understanding.py`. It covers empty entities,
+role preservation, event-frame caution, inventory gaps, active/retracted
+evidence, read-only behavior, and unknown identities.
+
+The code has been reviewed against the current SemanticCore API, but tests have
+not yet been executed in the user's local environment. WU-01 is therefore
+implemented but not yet marked validated.
