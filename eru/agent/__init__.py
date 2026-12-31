@@ -37,6 +37,8 @@ __all__ = [
 from eru.agent.state import (
     AgencyEvent,
     AgencyEventType,
+    AgentStateCBitProtocol,
+    AgentStateCBitTurn,
     AgencyStateStore,
     ReflectionRecord,
     SituationBuffer,
@@ -45,6 +47,7 @@ from eru.agent.state import (
 )
 
 __all__ += [
-    "AgencyEvent", "AgencyEventType", "AgencyStateStore", "ReflectionRecord",
+    "AgencyEvent", "AgencyEventType", "AgencyStateStore", "AgentStateCBitProtocol",
+    "AgentStateCBitTurn", "ReflectionRecord",
     "SituationBuffer", "SituationObservation", "WaypointRecord",
 ]
