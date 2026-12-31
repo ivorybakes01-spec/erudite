@@ -9,6 +9,7 @@ from eru.knowledge.stores.memory_core import (
 )
 from eru.knowledge.stores.memory_structure import (
     MemoryRelationKind, MemoryStructureStore, WaypointStatus,
+    WorkingContextMemory,
 )
 
 
@@ -259,6 +260,78 @@ class MemoryStructureTests(unittest.TestCase):
             self.structure.get_waypoint(waypoint_memory.id).status,
             WaypointStatus.PLANNED,
         )
+
+
+
+class WorkingContextMemoryTests(unittest.TestCase):
+    def test_scoped_snapshots_keep_environment_and_source(self):
+        memory = WorkingContextMemory()
+        frame = memory.put(
+            "simulator-a", "LOCAL_AREA",
+            (("north", "wall"), ("east", "open")),
+            source="perception adapter",
+            related_memory_ids=("project-1",),
+            snapshot_id="area-1",
+        )
+        self.assertEqual(frame.environment_id, "simulator-a")
+        self.assertEqual(frame.scope, "LOCAL_AREA")
+        self.assertEqual(frame.source, "perception adapter")
+        self.assertEqual(frame.related_memory_ids, ("project-1",))
+        self.assertEqual(memory.latest(scope="LOCAL_AREA"), frame)
+
+    def test_latest_and_recent_filter_by_environment_and_scope(self):
+        memory = WorkingContextMemory()
+        memory.put("a", "INVENTORY", (("item", "map"),), source="eyes", snapshot_id="a1")
+        memory.put("a", "LOCAL_AREA", (("block", "stone"),), source="eyes", snapshot_id="a2")
+        memory.put("b", "INVENTORY", (("item", "key"),), source="eyes", snapshot_id="b1")
+        latest = memory.latest(environment_id="a", scope="INVENTORY")
+        self.assertEqual(latest.id, "a1")
+        self.assertEqual(
+            [item.id for item in memory.recent(environment_id="a")],
+            ["a2", "a1"],
+        )
+
+    def test_capacity_uses_lru_eviction(self):
+        memory = WorkingContextMemory(capacity=2)
+        memory.put("a", "TASK", (("step", "one"),), source="test", snapshot_id="one")
+        memory.put("a", "TASK", (("step", "two"),), source="test", snapshot_id="two")
+        memory.get("one")
+        memory.put("a", "TASK", (("step", "three"),), source="test", snapshot_id="three")
+        self.assertEqual(memory.ids(), ("one", "three"))
+        with self.assertRaises(KeyError):
+            memory.get("two")
+
+    def test_context_memory_is_ephemeral(self):
+        first = WorkingContextMemory()
+        first.put("a", "INVENTORY", (("item", "map"),), source="test")
+        second = WorkingContextMemory()
+        self.assertEqual(len(second), 0)
+
+    def test_expire_before_removes_old_frames_and_preserves_newer(self):
+        memory = WorkingContextMemory()
+        memory.put(
+            "a", "TASK", (("step", "old"),), source="test",
+            observed_at="2026-12-30T10:00:00+00:00", snapshot_id="old",
+        )
+        memory.put(
+            "a", "TASK", (("step", "new"),), source="test",
+            observed_at="2026-12-31T10:00:00+00:00", snapshot_id="new",
+        )
+        self.assertEqual(
+            memory.expire_before("2026-12-31T00:00:00+00:00"), ("old",)
+        )
+        self.assertEqual(memory.ids(), ("new",))
+
+    def test_invalid_context_values_and_timestamps_are_rejected(self):
+        memory = WorkingContextMemory()
+        with self.assertRaises(ValueError):
+            memory.put("a", "TASK", (("x", "1"), ("x", "2")), source="test")
+        with self.assertRaises(ValueError):
+            memory.put("a", "TASK", (("x", "1"),), source="test",
+                       observed_at="2026-12-31T10:00:00")
+        with self.assertRaises(ValueError):
+            memory.put("a", "TASK", (("x", "1"),), source="test",
+                       observed_at="not-a-date")
 
 
 if __name__ == "__main__":
