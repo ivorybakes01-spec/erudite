@@ -47,7 +47,7 @@ This is a generic situation container. It does not yet parse EYES JSON or infer 
 (USER INSPECT_WAYPOINTS ALL)
 ```
 
-The caller supplies the source communication event ID for proposal and review operations. There is no English parsing or implicit goal activation. Responses are CBit tuples and a CBit dialogue status. This protocol is a tested component API; it is not yet routed through `ConversationLoop.handle_cbit`, so the main dialogue loop does not expose these operations yet.
+The caller supplies the source communication event ID for goal proposals, goal reviews, and waypoint recording. There is no English parsing or implicit goal activation. Responses are CBit tuples and a CBit dialogue status. This protocol is a tested component API; it is not yet routed through `ConversationLoop.handle_cbit`, so the main dialogue loop does not expose these operations yet.
 
 ## Boundaries
 
