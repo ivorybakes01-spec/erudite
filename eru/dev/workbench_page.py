@@ -262,6 +262,7 @@ function setupToolNavigation(){
     memory:['knowledge-card','hypotheses-card','snapshot-card','output-card','snapshot-input']
   };
   const cards=[...document.querySelectorAll('main article.card')];
+  const translationCard=document.querySelector('#english-translation-card');
   cards.forEach(card=>{
     const id=card.id;
     const form=card.querySelector('form');
@@ -271,6 +272,8 @@ function setupToolNavigation(){
     }
     if(card.querySelector('#cbit-form')) section='create';
     if(card.querySelector('#cbit-talk-card')) section='talk';
+    if(card.id==='tell-card') section='reason';
+    if(card.querySelector('#snapshot-input')) section='memory';
     card.dataset.toolSection=section;
   });
   const welcome=document.querySelector('.welcome');
@@ -284,6 +287,7 @@ function setupToolNavigation(){
     // tool on one long page.
     cards.forEach(card=>card.classList.toggle('tool-section-hidden',card.dataset.toolSection!==section));
     if(welcome) welcome.classList.toggle('tool-section-hidden',section!=='home');
+    if(translationCard) translationCard.classList.toggle('tool-section-hidden',section!=='reason');
     const target=document.querySelector('main');
     if(target) target.scrollIntoView({behavior:'auto',block:'start'});
   }
