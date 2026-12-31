@@ -127,14 +127,12 @@ def is_quantifier_or_grammatical(ep: Any) -> bool:
 
 def is_safe_ignored_quantifier(ep: Any) -> bool:
     """
-    Determiners tolerated by this narrow transfer slice.
+    Only grammatical binders without separately transferred lexical content.
 
-    Quantifiers with scope/quantity meaning (e.g. every_q) are not ignored:
-    they must be represented by CBit before a translation can be called complete.
+    Articles are represented by _determiner_value() as property frames.
+    Quantifiers with scope/quantity meaning remain unhandled and force review.
     """
     p = str(ep.predicate).lower()
-    # ERG versions may lexicalize ordinary articles as _the_q / _a_q
-    # rather than the generic quantifier names.
     return p in {
         "def_implicit_q", "proper_q", "pronoun_q",
     }
@@ -197,7 +195,6 @@ def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str
         if person == "3":
             return None, ["Third-person reference requires a discourse antecedent or explicit resolution."]
         return None, ["Pronoun reference is unresolved; no supported discourse anchor is available."]
-
     deictic = _deictic_person_label(mrs, variable)
     if deictic is not None:
         return deictic, []
@@ -397,7 +394,6 @@ def _event_by_label(label: str, events: list[Any]) -> Any | None:
         if str(getattr(ep, "label", ep.args.get("LBL", ""))) == label
     ]
     return matches[0] if len(matches) == 1 else None
-
 
 def _temporal_endpoint_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
     """Resolve an event endpoint directly or through ERG nominalization."""
