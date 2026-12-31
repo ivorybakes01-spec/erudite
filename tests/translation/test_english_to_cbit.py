@@ -1077,6 +1077,27 @@ class TranslationTransferTests(unittest.TestCase):
             CBit("DOOR", "STATE", "OPEN").__dict__,
         )
 
+
+    def test_conjunction_resolves_direct_event_variable_arguments(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_run_v_1", {"ARG0": "e1", "ARG1": "x1"}),
+            FakeEP("_walk_v_1", {"ARG0": "e2", "ARG1": "x2"}),
+            FakeEP("and", {"ARG0": "e3", "ARG1": "e1", "ARG2": "e2"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "John"}),
+            FakeEP("named", {"ARG0": "x2", "CARG": "Mary"}),
+        ]
+        mrs.variables = {
+            "e1": {"TENSE": "past"},
+            "e2": {"TENSE": "past"},
+        }
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 1, "role": "COORDINATION", "to": 2}],
+        )
+
 if __name__ == "__main__":
     unittest.main()
 
