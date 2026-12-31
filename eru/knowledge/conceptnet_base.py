@@ -286,10 +286,10 @@ class ConceptNetEnglish:
         if row is None:
             return None
         return {
-            "assertion_uri": row[0], "predicate": row[1],
-            "start_uri": row[2], "start_term": row[3],
-            "end_uri": row[4], "end_term": row[5],
-            "weight": row[6], "metadata": json.loads(row[7]),
+            "assertion_uri": row[0], "relation_uri": row[1], "predicate": row[2],
+            "start_uri": row[3], "start_term": row[4],
+            "end_uri": row[5], "end_term": row[6],
+            "weight": row[7], "metadata": json.loads(row[8]),
         }
 
     def _connect(self) -> sqlite3.Connection:
