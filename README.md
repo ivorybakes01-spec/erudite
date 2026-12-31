@@ -1,23 +1,26 @@
 # Eru
 
-Eru is an inspectable symbolic-reasoning prototype. It represents claims,
+Eru is an inspectable symbolic-reasoning project. It represents claims,
 evidence, rules, uncertainty, and derivations explicitly so that conclusions
 can be examined rather than accepted as opaque predictions.
 
-The repository contains several related but distinct systems: the canonical
-knowledge model, graph and SQLite knowledge paths, language and semantic
-experiments, optional neural language experiments, and runtime interfaces.
-They are not all wired into one unrestricted natural-language assistant.
+The repository contains related systems at different stages of integration.
+Passing component tests does not mean every component is available through one
+finished end-user application.
 
-## Quick start
+## Quick start — current demonstrations
 
-Run the basic demonstrations from the repository root:
+Run the existing repository demonstrations from the root:
 
 ```bash
 python demo.py
 python interactive.py
 python conversation_demo.py
 ```
+
+These are legacy demonstrations of different project paths. They are not the
+finished ERUDITE-ver-B1 application, and some accept ordinary English input.
+The intended B1 user communication protocol is CBit-only.
 
 Launch the local reasoning workbench:
 
@@ -38,102 +41,40 @@ Run the test suite:
 See [the development guide](docs/DEVELOPMENT.md) for environment setup,
 optional dependencies, and focused test commands.
 
-## Architecture at a glance
+## Documentation
 
-```text
-language input
-  -> language analysis / translation experiment
-  -> semantic interpretation
-  -> explicit adapter boundary
-  -> knowledge and evidence
-  -> bounded reasoning and retrieval
-  -> runtime response / interface
-```
+**General users should start here:**
 
-Main package ownership:
+- [General User Manual](USER_MANUAL.md) — plain-language explanations, rules,
+  examples, FAQ, and troubleshooting.
+- [Everyday Examples](docs/USER_EXAMPLES.md) — practical CBit examples.
+- [B1 Readiness Audit](docs/B1_READINESS_AUDIT.md) — implemented components
+  and integration gaps.
 
-| Package | Responsibility |
-| --- | --- |
-| `eru/language` | Grammar, lexical learning, morphology, and language structure |
-| `eru/semantics` | Semantic interpretation and composition |
-| `eru/translation` | Separate ACE/ERG-to-CBit transfer experiment |
-| `eru/adapters` | Explicit conversions between representations |
-| `eru/knowledge/core` | Canonical SemanticCore and reasoning services |
-| `eru/knowledge/graph` | Graph-backed facts and bounded inference |
-| `eru/knowledge/stores` | SQLite-backed knowledge and history |
-| `eru/retrieval` | Indexes, proof retrieval, and query evaluation |
-| `eru/runtime` | Discourse, reasoning orchestration, responses, and interfaces |
-| `eru/neural` | Optional neural experiments; not the authority for canonical truth |
-| `eru/tools` | Demonstrations, diagnostics, and benchmarks |
+**Developers and contributors:**
 
-For the detailed package relationships and known dependency seams, see
-[Architecture](docs/ARCHITECTURE.md).
+- [Documentation index](docs/README.md)
+- [CBit rulebook](docs/CBIT_RULEBOOK.md)
+- [CBit dialogue protocol](docs/CBIT_DIALOGUE_PROTOCOL_V1.md)
+- [Development and testing](docs/DEVELOPMENT.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Developer interface](docs/DEVELOPER_INTERFACE.md)
 
 ## Important reasoning boundaries
 
-- Evidence is not automatically truth. Claims, evidence, derivations,
-  challenges, approvals, and revisions remain separately inspectable.
-- Unknown, incomplete, ambiguous, and contradicted states are not interchangeable.
-- A CBit is one proposition with role-preserving arguments. TRIPLE, QUAD, and
-  PENTA structures are not silently projected into one another.
-- The canonical SemanticCore, graph-backed runtime, and SQLite proof-query
-  store are distinct knowledge paths. They must not be treated as aliases.
-- Rules are explicit. Co-occurrence, temporal order, or structural discovery
-  does not silently establish a causal or general rule.
-- Learned patterns and hypotheses remain provisional until the required
-  review and approval steps occur.
-- Planning and scenario exploration are proposal-only unless an explicitly
-  authorized environment adapter is used. Hypothetical effects are not stored
-  as observed facts.
-- Language interpretation and reasoning are separate responsibilities.
-  Translation output is not evidence of truth and must cross a validated
-  adapter boundary before it can affect canonical knowledge.
-
-The canonical CBit model and supported inference behavior are described in
-[the CBit rulebook](docs/CBIT_RULEBOOK.md) and
-[the recursive-propositions reference](docs/ERU_BETA_TRIPLES.md).
-
-## Optional components
-
-Build the local Open English WordNet index:
-
-```bash
-.venv/bin/python -m eru.knowledge.lexical_base import-json
-```
-
-The workbench can also use an optional ConceptNet assertion index. Dataset
-sources, setup, and provenance are documented in
-[Datasets](docs/DATASETS.md).
-
-The optional neural translator experiments can be run separately:
-
-```bash
-python -m eru.neural.test
-python -m eru.neural.unknown_evaluation
-python -m eru.neural.massive_evaluation
-```
-
-The optional ACE/ERG transfer prototype has its own dependencies and external
-grammar requirements. It is not the same pipeline as the existing
-`eru.language` / `eru.semantics` path. See
-[the translation documentation](docs/translation/README.md).
-
-## Documentation
-
-Start with the [documentation index](docs/README.md). It separates current
-implementation guides and specifications from proposals, audits, and
-historical experiment reports.
-
-- [User manual](USER_MANUAL.md)
-- [Interactive runtime guide](docs/INTERACTIVE_RUNTIME_GUIDE.md)
-- [Workbench guide](docs/WORKBENCH_USER_GUIDE.md)
-- [Developer interface](docs/DEVELOPER_INTERFACE.md)
-- [Development and testing](docs/DEVELOPMENT.md)
-- [Architecture](docs/ARCHITECTURE.md)
+- Evidence is not automatically truth.
+- Unknown, incomplete, ambiguous, and contradicted states are distinct.
+- CBit structures retain their role-bearing components; no silent projection.
+- Rules are explicit. Co-occurrence or temporal order does not silently
+  establish causation or a universal rule.
+- Hypotheses remain provisional until the required review and approval steps.
+- Memory preserves provenance and does not automatically establish truth.
+- Planning is proposal-only unless an explicitly authorised adapter is used.
+- The core agent must remain independent of any one environment.
 
 ## Scope
 
-Eru is a constrained prototype, not a general English parser or unrestricted
-reasoner. Grammar coverage, knowledge sources, and proof patterns have defined
-limits. Unsupported or ambiguous input should remain unresolved rather than
-being converted into a confident claim.
+Eru is an evolving system, not yet a finished unrestricted assistant. The B1
+release goal is one coherent, documented application that communicates through
+CBit, integrates the core reasoning and memory systems, and exposes supported
+agent capabilities with clear boundaries. See the [B1 readiness audit](docs/B1_READINESS_AUDIT.md).
