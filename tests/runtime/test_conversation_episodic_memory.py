@@ -41,6 +41,14 @@ class ConversationEpisodicMemoryTests(unittest.TestCase):
         self.assertEqual(steps[1].origin, MemoryOrigin.SELF_RECORDED)
         self.assertEqual(steps[1].attribution, ActionAttribution.SELF)
 
+    def test_prior_episode_is_recalled_on_a_later_turn(self):
+        first = self.loop.handle("REQUEST: remember the observatory project")
+        second = self.loop.handle("QUESTION: tell me about the observatory project")
+        self.assertEqual(first.recalled_episodes, ())
+        self.assertTrue(second.recalled_episodes)
+        self.assertEqual(second.recalled_episodes[0].episode.id, first.episode_id)
+        self.assertIn("RECALLED EPISODES", second.reasoning)
+
     def test_generated_reply_is_not_marked_as_verified_truth(self):
         turn = self.loop.handle("QUESTION: ASK (STAR CAN SHINE)")
         step = self.loop.episodic_memory.steps(turn.episode_id)[1]
