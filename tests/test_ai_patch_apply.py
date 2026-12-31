@@ -90,6 +90,16 @@ class ApplyAIPatchTests(unittest.TestCase):
                 {"path": "x", "content": "y"}
             ]})
 
+    def test_rejects_missing_bundle_fields(self):
+        with self.assertRaisesRegex(PatchError, "exactly 'format' and 'files'"):
+            prepare_changes(self.root, {"files": [
+                {"path": "x", "content": "y"}
+            ]})
+
+    def test_rejects_empty_file_list(self):
+        with self.assertRaisesRegex(PatchError, "non-empty list"):
+            prepare_changes(self.root, self.bundle([]))
+
     def test_loads_json_bundle(self):
         path = self.root / "bundle.json"
         path.write_text(json.dumps(self.bundle([
