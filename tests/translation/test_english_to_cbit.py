@@ -537,7 +537,6 @@ class TranslationTransferTests(unittest.TestCase):
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNone(draft)
         self.assertTrue(any("cannot fit the single modifier slot" in warning for warning in warnings))
-
     def test_perfect_aspect_requires_review(self):
         mrs = FakeMRS()
         mrs.variables["e1"]["PERF"] = "+"
@@ -745,6 +744,34 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNone(selected)
         self.assertIsNone(rank)
         self.assertTrue(any("semantic frames are retained" in warning for warning in selection_warnings))
+
+
+
+    def test_binary_event_conjunction_becomes_coordination_link(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_run_v_1", {"ARG0": "e1", "ARG1": "x1", "LBL": "h10"}),
+            FakeEP("_walk_v_1", {"ARG0": "e2", "ARG1": "x2", "LBL": "h20"}),
+            FakeEP("and", {"ARG0": "e3", "ARG1": "h4", "ARG2": "h5"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "John"}),
+            FakeEP("named", {"ARG0": "x2", "CARG": "Mary"}),
+        ]
+        mrs.rels[0].label = "h10"
+        mrs.rels[1].label = "h20"
+        mrs.hcons = [
+            FakeHCons("h4", "qeq", "h10"),
+            FakeHCons("h5", "qeq", "h20"),
+        ]
+        mrs.variables = {
+            "e1": {"SF": "prop", "TENSE": "past"},
+            "e2": {"SF": "prop", "TENSE": "past"},
+        }
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 1, "role": "COORDINATION", "to": 2}],
+        )
 
 
 
