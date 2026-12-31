@@ -2,19 +2,19 @@
 
 - **Branch:** `knowledge/transcriber-protocol-v1`
 - **Protocol:** Transcriber Protocol v1
-- **Date:** 2026-12-30
+- **Date:** 2026-12-31
 - **Status:** Candidate knowledge only; nothing approved or promoted.
 
 ## Corpus totals
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **716** |
-| Registered source records | **170** |
-| Proposition-level provenance links | **725** |
-| Unresolved scope/ambiguity items | **49** |
+| Unique candidate CBits | **742** |
+| Registered source records | **172** |
+| Proposition-level provenance links | **751** |
+| Unresolved scope/ambiguity items | **51** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **713** |
+| CANDIDATE lifecycle records | **739** |
 | NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
@@ -44,7 +44,8 @@
 | `commonsense-fungi-groups-008` | Updated fungal phyla and source-defined fungal forms/examples | 32 | 4 | 32 | 5 |
 | `commonsense-rock-groups-009` | Geological rock-group and rock-type classifications | 34 | 5 | 34 | 2 |
 | `commonsense-human-organ-systems-010` | Human organ-system component relations (`HAS_PART`) | 38 | 2 | 38 | 2 |
-| **Total** |  | **716** | **170** | **725** | **49** |
+| `commonsense-human-heart-anatomy-011` | Selected internal human-heart anatomical components (`HAS_PART`) | 26 | 2 | 26 | 2 |
+| **Total** |  | **742** | **172** | **751** | **51** |
 
 ## Encoding decisions
 
@@ -66,6 +67,7 @@
 16. Common Sense Fungi Groups 008 adds 32 candidates: the 19 fungal phyla listed in a 2024 phylogenomic review, plus selected source-defined fungal forms and examples. It explicitly avoids treating Zygomycota and Deuteromycota as current phyla and preserves the growth-form and lichen-composition distinctions.
 17. Common Sense Rock Groups 009 adds 34 source-scoped geological classifications from NPS, USGS, USDA NRCS, and Arkansas Geological Survey references. It covers major rock groups, igneous subdivisions, selected sedimentary classes/examples, and foliated/non-foliated metamorphic groups. It deliberately excludes composition, causal, and property claims pending exact predicate mapping; a later audit confirmed the registered HAS_PART direction.
 18. Common Sense Human Organ Systems 010 adds 38 source-backed whole-to-component relations from OpenStax Figures 1.4 and 1.5, covering listed components across eleven human organ systems. It uses registered HAS_PART only, preserves overlapping organ memberships, and does not claim the figure lists are exhaustive.
+19. Common Sense Human Heart Anatomy 011 adds 26 selected whole-to-component relations from OpenStax Anatomy and Physiology 2e section 19.1, covering heart chambers, wall layers, septa, valves, auricles, selected ventricular structures, and generic valve components. It avoids physiology, blood-flow, medical, and exhaustive-inventory claims.
 
 ## Validation performed
 
@@ -100,3 +102,5 @@
 - Updated corpus totals after batch 009: **678 unique candidate IDs and CBit strings**, **168 source records**, **687 provenance links**, and **47 unresolved items**. Candidate lifecycle counts: **675 CANDIDATE**, **3 NEEDS_REVIEW**. No conflicts or promotions were added.
 - Common Sense Human Organ Systems 010: **38 candidates**, **2 sources**, **38 provenance links**, **38 semantic envelopes**, **2 scope notes**; all use registered HAS_PART in the documented whole-to-component direction. No parser/runtime tests or cross-batch duplicate scan were run for this batch.
 - Updated corpus totals after batch 010: **716 unique candidate IDs and CBit strings**, **170 source records**, **725 provenance links**, and **49 unresolved/scope items**. Candidate lifecycle counts: **713 CANDIDATE**, **3 NEEDS_REVIEW**. No conflicts or promotions were added.
+- Common Sense Human Heart Anatomy 011: **26 candidates**, **26 matching CandidateEnvelope v2 records**, **2 sources**, **26 provenance links**, and **2 scope/ambiguity records**. All tuples use registered HAS_PART in whole-to-component direction. Batch-local structural checks passed; cross-batch duplicate scan and local parser/runtime tests were not run.
+- Updated corpus totals after batch 011: **742 unique candidate IDs and CBit strings**, **172 source records**, **751 provenance links**, and **51 unresolved/scope items**. Candidate lifecycle counts: **739 CANDIDATE**, **3 NEEDS_REVIEW**. Zero conflict sets and zero promotions.
