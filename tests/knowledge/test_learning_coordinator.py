@@ -135,7 +135,7 @@ class LearningCoordinatorTests(unittest.TestCase):
         self.assertEqual(candidate.validation.mismatch_count, 0)
         self.assertEqual(report.questions, ())
         self.assertTrue(any(
-            item.subject_id == exception.id
+            item == str(exception.id)
             for item in candidate.pattern.challenging_subject_ids
         ))
 
