@@ -377,9 +377,11 @@ Classifications:
 - `REPORTED_ATTRIBUTION`
 - `MECHANISM_BACKED_CANDIDATE`
 
-A mechanism candidate is returned only when its endpoints and context match
-and every declared premise has active evidence and a current SUPPORTED
-assessment. This is still a candidate, never an established causal fact.
+Temporal precedence requires timezone-aware timestamps plus active evidence
+records for both endpoint observations. Timestamps without those records remain
+insufficient. A mechanism candidate is returned only when its endpoints and
+context match and every declared premise has active evidence and a current
+SUPPORTED assessment. This is still a candidate, never an established causal fact.
 Reported claims remain reports. Co-observation and temporal precedence remain
 non-causal evidence. Alternatives are retained. Naive timestamps, unknown
 records, inactive evidence, invalid endpoints, and unsupported premises are
