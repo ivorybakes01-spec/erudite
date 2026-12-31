@@ -1,0 +1,66 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-storage-and-containment-023",
+  "topic": "Everyday storage, containment, and refrigerator organization",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "18 DRAFT propositions using registered LOCATED_IN, HAS_PART, and CAN relations",
+    "Book storage support, food storage placements, refrigerator features, and compartment capabilities"
+  ],
+  "exclusions": [
+    "No new predicates introduced",
+    "No electrical, food preparation, or hazardous handling instructions",
+    "No universal refrigerator configuration claims",
+    "No assertion that recommended storage placement is always observed",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-storage-and-containment-023-s001",
+    "commonsense-storage-and-containment-023-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-storage-and-containment-023-c001",
+    "commonsense-storage-and-containment-023-c002",
+    "commonsense-storage-and-containment-023-c003",
+    "commonsense-storage-and-containment-023-c004",
+    "commonsense-storage-and-containment-023-c005",
+    "commonsense-storage-and-containment-023-c006",
+    "commonsense-storage-and-containment-023-c007",
+    "commonsense-storage-and-containment-023-c008",
+    "commonsense-storage-and-containment-023-c009",
+    "commonsense-storage-and-containment-023-c010",
+    "commonsense-storage-and-containment-023-c011",
+    "commonsense-storage-and-containment-023-c012",
+    "commonsense-storage-and-containment-023-c013",
+    "commonsense-storage-and-containment-023-c014",
+    "commonsense-storage-and-containment-023-c015",
+    "commonsense-storage-and-containment-023-c016",
+    "commonsense-storage-and-containment-023-c017",
+    "commonsense-storage-and-containment-023-c018"
+  ],
+  "unresolved_ids": [
+    "commonsense-storage-and-containment-023-u001",
+    "commonsense-storage-and-containment-023-u002",
+    "commonsense-storage-and-containment-023-u003",
+    "commonsense-storage-and-containment-023-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-storage-and-containment-023/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural inspection: JSONL parsing, uniqueness, candidate-envelope alignment, registered relation names, three-field tuple shape, provenance/source resolution, DRAFT lifecycle, manifest consistency."
+    ],
+    "results": [
+      "PASS: 18 candidate records, 18 envelopes, 2 sources, 18 provenance links, 4 unresolved items, and 0 conflict sets generated and aligned.",
+      "PASS: all CBits use registered LOCATED_IN, HAS_PART, or CAN relations with three-field tuple shape.",
+      "PASS: envelopes preserve KIND scope, GENERIC quantification, NOT_ADJUDICATED truth status, and recommended-practice modality where applicable.",
+      "PASS: all provenance/source references resolve; all candidates remain DRAFT; no promotion performed.",
+      "NOT RUN: canonical CBit parser acceptance, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
