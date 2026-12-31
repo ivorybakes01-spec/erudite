@@ -37,8 +37,10 @@ class LearningDialogueBridgeTests(unittest.TestCase):
         return proposition, evidence
 
     def _question(self) -> LearningQuestion:
-        self._property(self.core.create_concept(label="metal-a"), "METALLIC")
-        self._property(self.core.create_concept(label="metal-b"), "METALLIC")
+        for label in ("metal-a", "metal-b"):
+            known = self.core.create_concept(label=label)
+            self._property(known, "METALLIC")
+            self._property(known, "CONDUCTIVE")
         unknown = self.core.create_concept(label="metal-unknown")
         self._property(unknown, "METALLIC")
         report = self.coordinator.review()
