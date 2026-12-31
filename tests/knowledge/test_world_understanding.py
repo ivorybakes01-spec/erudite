@@ -67,7 +67,7 @@ class WorldUnderstandingInspectionTests(unittest.TestCase):
         object_ = self.core.create_concept(label="object")
         proposition = self.proposition(owner, object_)
         evidence = self.core.create_evidence(
-            proposition.id, EvidenceStance.SUPPORT, "sensor", 0.8,
+            proposition.id, EvidenceStance.SUPPORTS, "sensor", 0.8,
             content="sensor reports ownership",
         )
         before_status = self.core.status_for(proposition.id)
@@ -82,9 +82,9 @@ class WorldUnderstandingInspectionTests(unittest.TestCase):
         object_ = self.core.create_concept(label="object")
         proposition = self.proposition(owner, object_)
         evidence = self.core.create_evidence(
-            proposition.id, EvidenceStance.SUPPORT, "sensor", 0.8,
+            proposition.id, EvidenceStance.SUPPORTS, "sensor", 0.8,
         )
-        self.core.retract_evidence(evidence.id, reason="sensor fault", recorded_by="test")
+        self.core.retract_evidence(evidence.id, reason="sensor fault", actor="test")
         view = self.world.inspect_entity(owner.id)
         self.assertEqual(view.relationships[0].evidence, ())
         self.assertIn(str(proposition.id), self.world.inventory().propositions_without_active_evidence)
@@ -94,7 +94,7 @@ class WorldUnderstandingInspectionTests(unittest.TestCase):
         object_ = self.core.create_concept(label="object")
         proposition = self.proposition(owner, object_)
         evidence = self.core.create_evidence(
-            proposition.id, EvidenceStance.SUPPORT, "sensor", 0.8,
+            proposition.id, EvidenceStance.SUPPORTS, "sensor", 0.8,
         )
         before = (self.core.to_dict(), self.core.revisions_for(proposition.id))
         self.world.inspect_entity(owner.id)
