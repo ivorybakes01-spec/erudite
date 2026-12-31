@@ -709,8 +709,8 @@ def _predicative_property_draft(
             f"ROLE={connection['role']}",
             f"TO=FRAME {connection['to']}.{connection['to_endpoint']}",
         ])
-    rendered = "ACT:\\n" + act + "\\n\\nFRAMES:\\n" + "\\n".join(frame_lines)
-    rendered += "\\n\\nCONNECTIONS:\\n" + "\\n".join(connection_lines)
+    rendered = "ACT:\n" + act + "\n\nFRAMES:\n" + "\n".join(frame_lines)
+    rendered += "\n\nCONNECTIONS:\n" + "\n".join(connection_lines)
     return {
         "tuple": rendered,
         "act": act,
