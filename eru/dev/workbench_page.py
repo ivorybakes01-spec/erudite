@@ -257,8 +257,8 @@ function setupToolNavigation(){
   const groups={
     create:['cbit-form'],
     talk:['cbit-talk-card'],
-    explore:['lexicon-card','conceptnet-card','native-category-form'],
-    reason:['scenarios-card','rule-form','inspect-button','hypothesis-form','tool-catalog'],
+    explore:['lexicon-card','conceptnet-card','native-category-form','native-base-form'],
+    reason:['scenarios-card','rule-form','inspect-button','hypothesis-form','tool-form'],
     memory:['knowledge-card','hypotheses-card','snapshot-card','output-card']
   };
   const cards=[...document.querySelectorAll('main article.card')];
