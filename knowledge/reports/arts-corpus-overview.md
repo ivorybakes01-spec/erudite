@@ -9,12 +9,12 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **313** |
-| Registered source records | **110** |
-| Proposition-level provenance links | **322** |
+| Unique candidate CBits | **339** |
+| Registered source records | **113** |
+| Proposition-level provenance links | **348** |
 | Unresolved scope/ambiguity items | **15** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **310** |
+| CANDIDATE lifecycle records | **336** |
 | NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
@@ -32,36 +32,34 @@
 | `arts-relations-002` | Expanded museum-catalogued painting attributions (`PAINT`) | 28 | 28 | 28 | 0 |
 | `arts-relations-003` | Drawing creation (`DRAW`) and explicit depicted subjects (`DEPICTS`) | 17 | 14 | 17 | 0 |
 | `film-photo-anime-001` | Photography processes, film language, Japanese animation, and Studio Ghibli catalogue works | 58 | 8 | 58 | 1 |
-| **Total** |  | **313** | **110** | **322** | **15** |
+| `film-photo-anime-002` | Film sound technologies and Studio Ghibli personnel-role classifications | 26 | 3 | 26 | 0 |
+| **Total** |  | **339** | **113** | **348** | **15** |
 
 ## Encoding decisions
 
-1. The six foundations batches use the existing three-component CBit pattern with the established `IS_A` predicate for source-backed category membership.
-2. Arts Relations 001–002 use the documented `PAINT` predicate for museum-catalogued creator-to-work attributions; catalogue attribution is not treated as independent proof of authorship.
-3. Arts Relations 003 adds 13 documented `DRAW` creator-to-drawing candidates and 4 `DEPICTS` subject relations grounded in a Met-authored description. No AI-generated visual descriptions or title-only subject guesses were used.
-4. Getty AAT hierarchies remain source-scoped controlled-vocabulary classifications; they are not promoted into a universal ontology.
-5. UNESCO performing-arts classifications, Getty visual-arts classifications, literary genres, and building/instrument cataloguing categories remain distinct frameworks.
-6. Repeated propositions across batches were consolidated onto canonical candidate IDs. Additional independent source links were retained as provenance, not duplicated as extra propositions.
-7. Entity labels distinguish buildings from institutions and work objects from processes where the source requires that distinction.
-8. Film, photography, Japanese animation, and Studio Ghibli batch 001 adds 19 photography classifications, 9 film-language classifications, 6 anime/studio classifications, and 24 titles listed in Studio Ghibli's official works catalogue. The Nausicaä entry is explicitly noted as a Topcraft production; catalogue listing is not equated with Studio Ghibli production. The Ghibli candidates mean catalogue listing only; they do not assert sole production or authorship. A missing creator/work predicate vocabulary is explicitly recorded as unresolved.
+1. The six foundations batches use the established `IS_A` pattern for source-backed category membership.
+2. Arts Relations 001–002 use documented `PAINT`; Arts Relations 003 uses documented `DRAW` and `DEPICTS`.
+3. Getty AAT hierarchies remain source-scoped controlled-vocabulary classifications; they are not a universal ontology.
+4. UNESCO performing-arts classifications, Getty visual-arts classifications, literary genres, and building/instrument cataloguing categories remain distinct frameworks.
+5. Repeated propositions are consolidated onto canonical candidate IDs; additional sources remain provenance, not duplicate propositions.
+6. Film/photo/anime batch 001 adds photography processes, film-language classifications, Japanese animation/studio classifications, and 24 titles listed in Studio Ghibli's official works catalogue. The Nausicaä entry preserves the official note that Topcraft produced it; catalogue listing is not equated with Studio Ghibli production.
+7. Film/photo/anime batch 002 adds 12 BFI-sourced film-sound classifications and 14 Studio Ghibli personnel-role classifications from official credits/history. These are person-to-role classifications only; no director/producer/composer/voice-actor-to-film relation is asserted.
 
 ## Validation performed
 
-- The six foundations batches were structurally checked remotely: **200 candidate records**, **50 sources**, and **209 provenance links**.
-- Arts Relations 001 was structurally checked remotely: **10 candidates**, **10 sources**, and **10 provenance links**.
-- Arts Relations 002 was structurally checked remotely: **28 candidates**, **28 sources**, and **28 provenance links**; all source URLs, candidate/provenance references, and documented `PAINT` tuple patterns passed checks.
-- Arts Relations 003 was structurally checked remotely: **17 candidates**, **14 sources**, and **17 provenance links**; all candidate/source/provenance references resolve, and all predicates (`DRAW`, `DEPICTS`) are documented.
-- Film, Photography, Anime & Studio Ghibli 001 was structurally checked remotely: **58 candidates**, **8 sources**, **58 provenance links**, and **1 unresolved encoding gap**. All candidates use documented `IS_A`; all references resolve.
-- Across all ten batches: **313 candidate records**, **110 source IDs**, and **322 provenance links**.
-- Confirmed **313 unique CBit strings** across all ten candidate batches; no cross-batch duplicates.
-- Checked all ten manifests against their candidate and unresolved record counts.
-- Checked all ten conflict files: **0 conflict records**.
-- Confirmed all manifests state `promotion_performed: false`.
+- The six foundations batches: **200 candidates**, **50 sources**, **209 provenance links**.
+- Arts Relations 001: **10 candidates**, **10 sources**, **10 provenance links**.
+- Arts Relations 002: **28 candidates**, **28 sources**, **28 provenance links**.
+- Arts Relations 003: **17 candidates**, **14 sources**, **17 provenance links**.
+- Film/photo/anime 001: **58 candidates**, **8 sources**, **58 provenance links**, **1 unresolved encoding gap**.
+- Film/photo/anime 002: **26 candidates**, **3 sources**, **26 provenance links**; all candidates use documented `IS_A`, and all batch-local references resolve.
+- The prior ten batches contain **313 candidates**; this batch adds 26 distinct CBit strings, for a corpus total of **339 candidate records**.
+- All eleven manifests and conflict files are recorded as structurally checked; no conflict records and no promotions are present.
 
 ### Validation not performed
 
 - No local Python test suite was executed.
 - No runtime ingestion/parser validation was executed from this remote repository session.
-- The structural checks establish record shape and referential integrity, not factual truth or final runtime acceptance.
+- Structural checks establish record shape and referential integrity, not factual truth or final runtime acceptance.
 
 **No candidate has been written to the approved knowledge store.** Human adjudication remains separate from transcription.
