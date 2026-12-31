@@ -1054,8 +1054,11 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             target_id = connection["to"]
             if source_id not in frame_ids or target_id not in frame_ids:
                 return None, warnings + ["A frame connection references an unknown frame."]
-            adjacency[source_id].add(target_id)
-            indegree[target_id] += 1
+            # Multiple endpoint links can connect the same pair of frames.
+            # The graph edge is unique even when its endpoint metadata differs.
+            if target_id not in adjacency[source_id]:
+                adjacency[source_id].add(target_id)
+                indegree[target_id] += 1
 
         if not connections:
             return None, warnings + [
