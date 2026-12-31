@@ -59,9 +59,10 @@ instead of scrolling through every tool:
 - **Knowledge & memory** — saved propositions, review candidates, results, and
   workspace backups.
 
-Only the selected section's tools are shown. The navigation stays available
-while you work, and the header's Simple view / More tools switch still controls
-the amount of technical detail shown within a section.
+Only the selected section's tools are shown; Home is an overview, not a page
+that expands every tool underneath it. The navigation stays available while
+you work, and the header's Simple view / More tools switch still controls the
+amount of technical detail shown within a section.
 
 ## 3. Create a CBit without knowing CBit syntax
 
@@ -70,16 +71,17 @@ Open **Create CBit**. The main fields ask ordinary questions:
 1. **Who or what is doing it?** — the subject or first participant.
 2. **What are they doing, or what is happening?** — the action, relationship,
    or state (the predicate).
-3. **To whom or what is it happening?** — the object or second participant.
+3. **Who or what is affected?** — the object or second participant.
 4. **Where or in what situation?** — optional context.
-5. **What other detail is relevant?** — an optional named role and its value.
-6. **Time or other modifier** — optional temporal or other modification.
+5. **Other information** — an optional detail, such as where it happened,
+   what was used, or another participant. Give the kind of detail and its value.
+6. **When or how did it happen?** — an optional modifier.
 
 For example, to describe Alice chasing a cat, enter ALICE, CHASE, and CAT.
 The builder prepares the underlying CBit; you do not need to type parentheses
 or know the tuple layout.
 
-Use **Preview my statement** before saving. Read the generated structure and
+Use **Preview what Eru understood** before saving. Read the generated structure and
 the validation message. If a field is unclear, do not force a guess: leave an
 optional detail blank or revise the statement. The interface cannot infer
 every predicate's intended role from a generic question, so check that the
