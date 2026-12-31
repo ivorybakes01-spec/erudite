@@ -13,6 +13,7 @@ from enum import Enum
 
 from eru.knowledge.core.adaptation import LearningGap
 from eru.knowledge.core.induction import InductiveCandidate
+from eru.knowledge.core.hypotheses import HypothesisStatus
 from eru.knowledge.core.relationship_pattern_discoverer import (
     RelationshipPattern,
     RelationshipPatternDiscovery,
@@ -53,6 +54,7 @@ class LearningQuestion:
     scope: Scope
     quantification: Quantification
     context: str | None
+    expected_polarity: Polarity
     hypothesis_id: str
     antecedent_evidence_ids: tuple[str, ...]
     reason: str
@@ -65,6 +67,27 @@ class LearningQuestion:
     @property
     def proposition_shape(self) -> str:
         return "UNARY_PROPERTY_QUERY"
+
+
+class LearningAnswerDisposition(str, Enum):
+    MATCH = "MATCH"
+    COUNTEREXAMPLE = "COUNTEREXAMPLE"
+
+
+@dataclass(frozen=True)
+class LearningAnswerResolution:
+    """Evidence-checked resolution of one previously issued learning question."""
+
+    question_id: str
+    hypothesis_id: str
+    proposition_id: str
+    evidence_ids: tuple[str, ...]
+    expected_polarity: Polarity
+    observed_polarity: Polarity
+    disposition: LearningAnswerDisposition
+    previous_hypothesis_status: HypothesisStatus
+    current_hypothesis_status: HypothesisStatus
+    explanation: str
 
 
 @dataclass(frozen=True)
@@ -226,6 +249,90 @@ class LearningCoordinator:
             discovery, tuple(reviews), structural, tuple(questions), tuple(gaps)
         )
 
+    def resolve_question(
+        self,
+        question: LearningQuestion,
+        proposition_id,
+    ) -> LearningAnswerResolution:
+        """Link a directly evidenced answer to the question's provisional hypothesis.
+
+        The caller must first record the answer as a canonical unary proposition
+        with direct evidence. This method validates exact subject, predicate,
+        scope, quantification, and context before attaching that evidence to the
+        existing hypothesis. It never creates evidence or confirms a hypothesis.
+        """
+        from eru.knowledge.core.semantic_core import PropositionId
+
+        if not isinstance(question, LearningQuestion):
+            raise TypeError("question must be a LearningQuestion")
+        core = self.interface.workspace.reasoner.core
+        proposition = core.get_proposition(PropositionId(str(proposition_id)))
+        if proposition is None:
+            raise KeyError(f"unknown answer proposition: {proposition_id}")
+        if proposition.arguments != (Argument("SUBJECT", question.subject_id),):
+            raise ValueError("answer proposition does not match the question subject or unary shape")
+        if (
+            proposition.predicate.casefold() != question.predicate.casefold()
+            or proposition.scope is not question.scope
+            or proposition.quantification is not question.quantification
+            or proposition.context != question.context
+        ):
+            raise ValueError("answer proposition does not match the question's predicate or scope")
+        if proposition.polarity not in {Polarity.POSITIVE, Polarity.NEGATIVE}:
+            raise ValueError("answer proposition must have explicit positive or negative polarity")
+
+        active = core.active_evidence_for(proposition.id)
+        supporting = tuple(
+            item for item in active if item.stance is EvidenceStance.SUPPORTS
+        )
+        challenging = tuple(
+            item for item in active if item.stance is EvidenceStance.CHALLENGES
+        )
+        if not supporting:
+            raise ValueError("answer proposition has no active direct supporting evidence")
+        if challenging:
+            raise ValueError("answer proposition has active challenging evidence; resolve the evidence conflict first")
+        if core.assessment_for(proposition.id) is not PropositionAssessment.SUPPORTED:
+            raise ValueError("answer proposition is not currently assessed as supported")
+
+        registry = self.interface.workspace.hypotheses
+        hypothesis = registry.get(question.hypothesis_id)
+        if hypothesis.target_kind != "PROPERTY_ASSOCIATION":
+            raise ValueError("question does not reference a property-association hypothesis")
+        if hypothesis.status in {HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED}:
+            raise ValueError("terminal hypotheses cannot receive a learning answer")
+
+        matches = proposition.polarity is question.expected_polarity
+        before = hypothesis.status
+        evidence_ids = tuple(sorted(str(item.id) for item in supporting))
+        for evidence_id in evidence_ids:
+            registry.attach_evidence(
+                question.hypothesis_id, evidence_id, supports=matches
+            )
+        after = registry.get(question.hypothesis_id).status
+        disposition = (
+            LearningAnswerDisposition.MATCH
+            if matches else LearningAnswerDisposition.COUNTEREXAMPLE
+        )
+        return LearningAnswerResolution(
+            self._question_id(question),
+            question.hypothesis_id,
+            str(proposition.id),
+            evidence_ids,
+            question.expected_polarity,
+            proposition.polarity,
+            disposition,
+            before,
+            after,
+            (
+                "Direct evidence matched the provisional association; the evidence "
+                "was linked to its hypothesis without confirming it."
+                if matches else
+                "Direct evidence supplied an explicit counterexample; the evidence "
+                "was linked as a challenge without automatically rejecting the hypothesis."
+            ),
+        )
+
     def _questions_for_pattern(
         self,
         pattern: RelationshipPattern,
@@ -285,6 +392,7 @@ class LearningCoordinator:
                 pattern.consequent.scope,
                 pattern.consequent.quantification,
                 pattern.consequent.context,
+                pattern.expected_polarity,
                 pattern.hypotheses[0].id,
                 evidence_ids,
                 (
@@ -307,5 +415,6 @@ class LearningCoordinator:
             question.scope.value,
             question.quantification.value,
             question.context or "",
+            question.expected_polarity.value,
             question.hypothesis_id,
         ))
