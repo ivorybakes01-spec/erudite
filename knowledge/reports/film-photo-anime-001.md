@@ -37,7 +37,7 @@ The sources also give us useful named creator-to-work facts: directors, producer
 - Candidate/source/provenance records were structurally checked remotely.
 - All candidate records have a provenance link; all source and provenance references resolve.
 - All CBits use the documented `IS_A` predicate.
-- Cross-batch duplicate comparison is pending final validation after commit.
+- Cross-batch duplicate check against all ten candidate batches: **312 unique candidate IDs and 312 unique CBit strings**; no duplicate propositions or IDs were found.
 - **No local Python tests or runtime ingestion/parser tests were run.**
 
 **All records remain CANDIDATE. No approved knowledge was modified.**
