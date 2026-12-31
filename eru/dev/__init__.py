@@ -1,6 +1,13 @@
 """Stable developer-facing APIs for Eru's semantic reasoning services."""
 
 from eru.knowledge.core.abduction import AbductiveCandidate
+from eru.knowledge.core.learning import (
+    LearningCandidateReview,
+    LearningCoordinator,
+    LearningDisposition,
+    LearningQuestion,
+    LearningReview,
+)
 from eru.dev.interface import (
     CBitInput,
     DeveloperInterface,
@@ -141,6 +148,11 @@ from eru.knowledge.core.semantic_core import (
 
 __all__ = [
     "AbductiveCandidate",
+    "LearningCandidateReview",
+    "LearningCoordinator",
+    "LearningDisposition",
+    "LearningQuestion",
+    "LearningReview",
     "CriterionPredictionError",
     "OutcomePredictionError",
     "OutcomeValuation",
