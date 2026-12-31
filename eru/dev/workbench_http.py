@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 from eru.dev.scenarios import list_scenarios
 from eru.dev.workbench_page import PAGE as _PAGE
 from eru.dev.cbit_foundry_page import PAGE as _FOUNDRY_PAGE
+from eru.dev.cbit_foundry_graph_page import PAGE as _FOUNDRY_GRAPH_PAGE
 from eru.dev.workbench_serialization import _json_value
 
 _READ_ONLY_POST_ENDPOINTS = frozenset({
@@ -60,6 +61,9 @@ def make_handler(workbench: DeveloperWorkbench):
                 return
             if path == "/foundry":
                 self._send(200, _FOUNDRY_PAGE.encode("utf-8"), "text/html; charset=utf-8")
+                return
+            if path == "/foundry/graph":
+                self._send(200, _FOUNDRY_GRAPH_PAGE.encode("utf-8"), "text/html; charset=utf-8")
                 return
             if path == "/guide":
                 guide_path = Path(__file__).resolve().parents[2] / "docs" / "WORKBENCH_USER_GUIDE.md"
