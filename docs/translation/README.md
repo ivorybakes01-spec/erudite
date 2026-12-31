@@ -18,7 +18,7 @@ Unsupported tense/aspect combinations, unresolved third-person references, extra
 
 Explicit non-spatial time adjuncts represented by ERG's `loc_nonsp` relation are transferred as a separate TIME frame when the event endpoint and a reviewed lexical time value (currently NOW, TODAY, YESTERDAY, TOMORROW, or SUNRISE) are unambiguous. The time frame is connected to its event with the TIME link. Unknown or ambiguous time expressions still cause NEEDS_REVIEW; they are not dropped.
 
-Overt plural marking on lexical nouns is retained as a `NUMBER PLURAL` property frame; grammatical number on pronouns and names is not converted into an entity-number claim. Singular number remains unmarked. Reviewed adjective values are transferred as separate property frames linked to the exact event participant endpoint. The current mapping covers common color, size, material, state, age, and construction values; it does not treat every adjective as a property automatically. Multiple property frames may describe the same participant. An unmapped adjective, or an adjective whose attachment cannot be tied to exactly one event participant, causes NEEDS_REVIEW.
+Overt plural marking on lexical nouns is retained as a `NUMBER PLURAL` property frame; grammatical number on pronouns and names is not converted into an entity-number claim. Singular number remains unmarked. Definite and indefinite articles (`the`/`a`/`an`, plus the corresponding ERG quantifier forms) are retained as `DETERMINER DEFINITE` or `DETERMINER INDEFINITE` property frames. Other quantifiers such as `every`, `some`, and `no` are not flattened into these categories; they still require review. Reviewed adjective values are transferred as separate property frames linked to the exact event participant endpoint. The current mapping covers common color, size, material, state, age, and construction values; it does not treat every adjective as a property automatically. Multiple property frames may describe the same participant. An unmapped adjective, or an adjective whose attachment cannot be tied to exactly one event participant, causes NEEDS_REVIEW.
 
 The translator reads sentence force from the MRS `SF` feature. `prop` becomes `ACT: ASSERTION` and `ques` becomes `ACT: QUESTION`. `comm` (command/imperative) currently causes NEEDS_REVIEW because COMMAND is not in the approved CBit ACT vocabulary. The semantic frames are retained in diagnostic candidates for review, but the result is not reported as a completed translation or silently mislabeled as an assertion. Predicate-specific ARG3 transfer is reviewed for GIVE, SEND, and TELL recipients, and BORROW sources; argument position alone is never treated as a universal role mapping.
 
@@ -33,11 +33,16 @@ FRAME 1
 (HEARER SEND FILE FOURTH=RECIPIENT:SPEAKER MODIFIER=NOTAPPLICABLEPARTCBIT)
 FRAME 2
 (HEARER TIME NOW FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=NOTAPPLICABLEPARTCBIT)
+FRAME 3
+(FILE DETERMINER DEFINITE FOURTH=NOTAPPLICABLEPARTCBIT MODIFIER=NOTAPPLICABLEPARTCBIT)
 
 CONNECTIONS:
 FROM=FRAME 2
 ROLE=TIME
 TO=FRAME 1
+FROM=FRAME 3
+ROLE=PROPERTY_OF
+TO=FRAME 1.OBJECT
 ```
 
 Use --debug to inspect candidate parses, MRS, DMRS, and transfer warnings. Use --json PATH to save the structured diagnostic output. The preferred ACE parse is used only when it transfers successfully and no other successful parse among the returned candidates produces a different CBit meaning. Conflicting successful parses cause NEEDS_REVIEW instead of silent selection.
