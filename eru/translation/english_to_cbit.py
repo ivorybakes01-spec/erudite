@@ -197,8 +197,7 @@ def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str
         return None, [f"Multiple lexical anchors for {variable}: {', '.join(unique)}"]
 
     if has_pronoun:
-        deictic = _deictic_person_label(mrs, variable)        if deictic is not None:            return deictic, []
-        person = str(_variable_properties(mrs, variable).get("PERS", "")).strip()
+        deictic = _deictic_person_label(mrs, variable)        if deictic is not None:            return deictic, []        person = str(_variable_properties(mrs, variable).get("PERS", "")).strip()
         if person == "3":
             return None, ["Third-person reference requires a discourse antecedent or explicit user resolution."]
         return None, ["Pronoun reference is unresolved; no supported discourse anchor is available."]
@@ -399,7 +398,6 @@ def _temporal_endpoint_event(mrs: Any, value: Any, events: list[Any]) -> Any | N
         label = _qeq_label(mrs, embedded)        return _event_by_label(label, events) if label else None
     return None
 
-
 def _is_supported_deictic_pronoun(ep: Any, mrs: Any, participant_vars: set[str]) -> bool:
     """Whether a first/second-person pronoun is represented by a discourse role."""
     if "pron" not in str(ep.predicate).lower():
@@ -446,6 +444,26 @@ def _audit_multi_event_semantics(
     return []
 
 
+def sentence_act(mrs: Any, events: list[Any]) -> tuple[str | None, list[str]]:
+    """Map only sentence forces represented by the current ACT vocabulary."""
+    variables = getattr(mrs, "variables", {}) or {}
+    index = getattr(mrs, "index", None)
+    properties = variables.get(index, {}) if isinstance(variables, dict) else {}
+    if not properties and events:
+        event_var = events[0].args.get("ARG0")
+        properties = variables.get(event_var, {}) if isinstance(variables, dict) else {}
+    force = str(properties.get("SF", "")).lower() if isinstance(properties, dict) else ""
+    if force in {"", "prop", "prop-or-ques"}:
+        return "ASSERTION", []
+    if force in {"ques", "question"}:
+        return "QUESTION", []
+    if force in {"comm", "command"}:
+        return None, [
+            "The ERG parse marks this as a command/imperative, but COMMAND is not "
+            "currently in the approved CBit ACT vocabulary; refusing to mislabel it as ASSERTION."
+        ]
+    return None, [f"Sentence force {force!r} is not mapped to the current CBit ACT vocabulary."]
+
 def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     """Translate supported event and conditional structures into CBit frames."""
     events = [ep for ep in mrs.rels if is_likely_event(ep)]
@@ -461,6 +479,9 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     relationship_ops = conditional_ops + causal_ops + temporal_ops + time_ops + nominalization_eps + negation_eps
     if not events:
         return None, ["No clear lexical event predicate was found."]
+    act, act_warnings = sentence_act(mrs, events)
+    if act is None:
+        return None, act_warnings
     if len(events) > 4:
         return None, [f"Found {len(events)} event predicates; the current frame limit is four."]
     if len(conditional_ops) > 1:
@@ -597,8 +618,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             })
 
     all_frames = event_frames + relationship_frames
-    # Every frame in a multi-frame transfer must belong to one explicit,
-    # unambiguous connection tree. Relationship operators provide the root
+    # Every frame in a multi-frame transfer must belong to one explicit,    # unambiguous connection tree. Relationship operators provide the root
     # for structures such as IF -> CONDITION/RESULT.
     if len(all_frames) > 1:
         frame_ids = {frame["frame"] for frame in all_frames}
@@ -643,7 +663,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             f"FROM=FRAME {connection['from']}",
             f"ROLE={connection['role']}",
             f"TO=FRAME {connection['to']}",
-        ])    output = "ACT:\nASSERTION\n\nFRAMES:\n" + "\n".join(frame_lines)
+        ])    output = "ACT:\n" + act + "\n\nFRAMES:\n" + "\n".join(frame_lines)
     output += "\n\nCONNECTIONS:\n" + "\n".join(connection_lines)
 
     if len(all_frames) == 1:
@@ -797,8 +817,7 @@ def translate_sentence(
             candidate_debug_record(result, rank, True)
             for rank, result in enumerate(results[:top], start=1)
         ],
-        "warnings": warnings,
-        "limitations": [
+        "warnings": warnings,        "limitations": [
             "First- and second-person pronouns map to discourse roles SPEAKER and HEARER; they do not identify real-world people.",
             "Third-person pronouns require a discourse antecedent or explicit resolution.",
             "The preferred ERG parse is rejected when another successful parse yields a different CBit meaning.",            "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
