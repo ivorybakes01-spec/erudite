@@ -16,6 +16,7 @@ from eru.knowledge.core.semantic_core_models import (
     Evidence,
     KnowledgeStatus,
     Proposition,
+    PropositionId,
     PropositionAssessment,
     QuantityMeasurement,
     SpatialPosition,
@@ -52,11 +53,11 @@ class EntityWorldView:
     gaps: tuple[str, ...]
 
     @property
-    def has_observed_existence(self) -> bool:
-        """Whether any active evidence is attached to a proposition involving it.
+    def has_active_relationship_evidence(self) -> bool:
+        """Whether any relationship involving this identity has active evidence.
 
-        This is intentionally not an existence verdict: evidence may concern a
-        property or relation and its stance/status still needs inspection.
+        This is not an existence verdict: evidence may concern a property or
+        relation and its stance/status still needs inspection.
         """
         return any(view.evidence for view in self.relationships)
 
@@ -129,7 +130,7 @@ class WorldUnderstanding:
             gaps=tuple(gaps),
         )
 
-    def inspect_proposition(self, proposition_id: str) -> PropositionWorldView:
+    def inspect_proposition(self, proposition_id: PropositionId) -> PropositionWorldView:
         proposition = self._core.get_proposition(proposition_id)
         if proposition is None:
             raise KeyError(f"unknown proposition: {proposition_id}")
