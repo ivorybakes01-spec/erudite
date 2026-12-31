@@ -8,8 +8,17 @@ It does not infer the cause or exact change point.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 
 from eru.knowledge.core.scientific_learning import ScientificObservation
+
+
+class TemporalShiftClassification(str, Enum):
+    """What the first post-shift confirmation window indicates."""
+
+    PERSISTENT = "PERSISTENT"
+    TEMPORARY = "TEMPORARY"
+    UNCONFIRMED = "UNCONFIRMED"
 
 
 @dataclass(frozen=True)
@@ -21,6 +30,8 @@ class TemporalOutcomeShift:
     recent_outcome: str
     previous_observation_ids: tuple[str, ...]
     recent_observation_ids: tuple[str, ...]
+    classification: TemporalShiftClassification
+    confirmation_observation_ids: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -79,6 +90,19 @@ class TemporalOutcomeShiftDetector:
                 recent_outcome = next(iter(recent_outcomes))
                 if previous_outcome == recent_outcome:
                     continue
+
+                confirmation = trials[end:end + window_size]
+                confirmation_outcomes = {item.outcome for item in confirmation}
+                confirmation_ids: tuple[str, ...] = ()
+                classification = TemporalShiftClassification.UNCONFIRMED
+                if len(confirmation) == window_size and len(confirmation_outcomes) == 1:
+                    confirmation_ids = tuple(item.id for item in confirmation)
+                    confirmation_outcome = next(iter(confirmation_outcomes))
+                    if confirmation_outcome == recent_outcome:
+                        classification = TemporalShiftClassification.PERSISTENT
+                    elif confirmation_outcome == previous_outcome:
+                        classification = TemporalShiftClassification.TEMPORARY
+
                 shifts.append(TemporalOutcomeShift(
                     environment_id=environment_id,
                     action=action,
@@ -87,6 +111,8 @@ class TemporalOutcomeShiftDetector:
                     recent_outcome=recent_outcome,
                     previous_observation_ids=tuple(item.id for item in previous),
                     recent_observation_ids=tuple(item.id for item in recent),
+                    classification=classification,
+                    confirmation_observation_ids=confirmation_ids,
                 ))
 
         shifts.sort(key=lambda item: (item.state_before, item.previous_outcome, item.recent_outcome))
