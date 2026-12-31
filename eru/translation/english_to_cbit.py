@@ -207,7 +207,6 @@ def is_likely_event(ep: Any) -> bool:
     p = str(ep.predicate).lower()
     unknown = unknown_predicate_parts(p)
     return (unknown is not None and unknown[1].startswith("VB")) or "_v_" in p or p.endswith("_v_rel")
-
 def is_entity_anchor(ep: Any, variable: str | None) -> bool:
     """Whether an EP is one of the noun/name anchors used by a frame argument."""
     if not variable or ep.args.get("ARG0") != variable:
@@ -488,7 +487,6 @@ ADJECTIVE_PROPERTY_MAP: dict[str, str] = {
     "WOVEN": "CONSTRUCTION", "CARVED": "CONSTRUCTION",
 }
 
-
 def _adjective_property(ep: Any) -> tuple[str, str] | None:
     value = label_from_predicate(str(ep.predicate))
     property_name = ADJECTIVE_PROPERTY_MAP.get(value)
@@ -705,7 +703,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
                 "to": event_frame_by_variable[event_variable],
             })
 
-    if property_eps:
+    if property_eps or events:
         participant_locations: dict[str, list[tuple[int, str]]] = {}
         for event in events:
             frame_id = event_ids[id(event)]
@@ -720,10 +718,10 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
 
         for adjective in property_eps:
             variable = adjective.args.get("ARG1")
-            locations = participant_locations.get(variable, [])
-            if len(locations) != 1:
+            locations = list(dict.fromkeys(participant_locations.get(variable, [])))
+            if not locations:
                 return None, warnings + [
-                    "A supported adjective does not attach to exactly one event participant; review required."
+                    "A supported adjective does not attach to an event participant; review required."
                 ]
             entity, entity_warnings = resolve_entity(mrs, variable)
             warnings.extend(entity_warnings)
@@ -737,13 +735,46 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             frame_id = len(events) + len(relationship_frames) + 1
             property_cbit = CBit(entity, property_name, property_value)
             relationship_frames.append({"frame": frame_id, "cbit": property_cbit})
-            target_frame, target_endpoint = locations[0]
-            connections.append({
-                "from": frame_id,
-                "role": "PROPERTY_OF",
-                "to": target_frame,
-                "to_endpoint": target_endpoint,
+            for target_frame, target_endpoint in locations:
+                connections.append({
+                    "from": frame_id,
+                    "role": "PROPERTY_OF",
+                    "to": target_frame,
+                    "to_endpoint": target_endpoint,
+                })
+
+        # Preserve overt plural marking on lexical nouns. Pronouns and names
+        # are excluded because their grammatical number is not a noun-property claim.
+        for variable, locations in participant_locations.items():
+            number = str(_variable_properties(mrs, variable).get("NUM", "")).lower()
+            if number != "pl":
+                continue
+            has_noun_anchor = any(
+                ep.args.get("ARG0") == variable
+                and "named" not in str(ep.predicate).lower()
+                and is_entity_anchor(ep, variable)
+                for ep in mrs.rels
+            )
+            if not has_noun_anchor:
+                continue
+            entity, entity_warnings = resolve_entity(mrs, variable)
+            warnings.extend(entity_warnings)
+            if entity is None:
+                return None, warnings + [
+                    "A plural noun participant could not be resolved; review required."
+                ]
+            frame_id = len(events) + len(relationship_frames) + 1
+            relationship_frames.append({
+                "frame": frame_id,
+                "cbit": CBit(entity, "NUMBER", "PLURAL"),
             })
+            for target_frame, target_endpoint in list(dict.fromkeys(locations)):
+                connections.append({
+                    "from": frame_id,
+                    "role": "PROPERTY_OF",
+                    "to": target_frame,
+                    "to_endpoint": target_endpoint,
+                })
     all_frames = event_frames + relationship_frames
     # Frames must form one connected acyclic graph. Multiple property frames
     # may independently point to the same event participant endpoint.
