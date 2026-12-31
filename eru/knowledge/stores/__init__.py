@@ -1,5 +1,13 @@
 """Persistent and history-oriented knowledge stores."""
 
+from eru.knowledge.stores.memory_intelligence import (
+    AssociationProposal,
+    MemoryIntelligence,
+    MemoryReviewReport,
+    RevisionReview,
+    UnifiedMemoryResult,
+)
+
 from eru.knowledge.stores.episodic_memory import (
     ActionAttribution,
     Episode,
@@ -40,6 +48,11 @@ from eru.knowledge.stores.memory_structure import (
 )
 
 __all__ = [
+    "AssociationProposal",
+    "MemoryIntelligence",
+    "MemoryReviewReport",
+    "RevisionReview",
+    "UnifiedMemoryResult",
     "ActionAttribution",
     "Episode",
     "EpisodeDraft",
