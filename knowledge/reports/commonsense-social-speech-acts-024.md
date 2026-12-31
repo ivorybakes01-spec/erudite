@@ -12,10 +12,10 @@ Add source-backed candidate knowledge for common conversational acts. The batch 
 
 | Record | Count |
 |---|---:|
-| Candidate propositions (DRAFT) | 23 |
-| CandidateEnvelope v2 records | 23 |
+| Candidate propositions (DRAFT) | 24 |
+| CandidateEnvelope v2 records | 24 |
 | Sources | 3 |
-| Provenance links | 28 |
+| Provenance links | 29 |
 | Unresolved items | 5 |
 | Conflict sets | 0 |
 | Promotions | 0 |
