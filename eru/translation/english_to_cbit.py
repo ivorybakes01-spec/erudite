@@ -136,8 +136,7 @@ def is_safe_ignored_quantifier(ep: Any) -> bool:
     # ERG versions may lexicalize ordinary articles as _the_q / _a_q
     # rather than the generic quantifier names.
     return p in {
-        "udef_q", "def_explicit_q", "def_implicit_q", "proper_q", "pronoun_q",
-        "_the_q", "_a_q", "the_q", "a_q",
+        "def_implicit_q", "proper_q", "pronoun_q",
     }
 
 
@@ -487,6 +486,17 @@ ADJECTIVE_PROPERTY_MAP: dict[str, str] = {
     "WOVEN": "CONSTRUCTION", "CARVED": "CONSTRUCTION",
 }
 
+DETERMINER_MAP: dict[str, str] = {
+    "_the_q": "DEFINITE", "the_q": "DEFINITE", "def_explicit_q": "DEFINITE",
+    "_a_q": "INDEFINITE", "_an_q": "INDEFINITE", "a_q": "INDEFINITE",
+    "udef_q": "INDEFINITE",
+}
+
+
+def _determiner_value(ep: Any) -> str | None:
+    return DETERMINER_MAP.get(str(ep.predicate).lower())
+
+
 def _adjective_property(ep: Any) -> tuple[str, str] | None:
     value = label_from_predicate(str(ep.predicate))
     property_name = ADJECTIVE_PROPERTY_MAP.get(value)
@@ -537,12 +547,13 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     temporal_ops = [ep for ep in mrs.rels if _temporal_operator(ep)]
     time_ops = [ep for ep in mrs.rels if _time_operator(ep)]
     property_eps = [ep for ep in mrs.rels if _adjective_property(ep) is not None]
+    determiner_eps = [ep for ep in mrs.rels if _determiner_value(ep) is not None]
     nominalization_eps = [
         ep for ep in mrs.rels
         if str(ep.predicate).lower() in {"nominalization", "nominalization_rel"}
     ]
     negation_eps = [ep for ep in mrs.rels if _negation_operator(ep)]
-    relationship_ops = conditional_ops + coordination_ops + causal_ops + temporal_ops + time_ops + property_eps + nominalization_eps + negation_eps
+    relationship_ops = conditional_ops + coordination_ops + causal_ops + temporal_ops + time_ops + property_eps + determiner_eps + nominalization_eps + negation_eps
     if not events:
         return None, ["No clear lexical event predicate was found."]
     act, act_warnings = sentence_act(mrs, events)
@@ -743,6 +754,36 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
                     "to_endpoint": target_endpoint,
                 })
 
+        # Preserve explicit articles as typed noun-property frames.
+        for determiner in determiner_eps:
+            variable = determiner.args.get("ARG0")
+            locations = list(dict.fromkeys(participant_locations.get(variable, [])))
+            if not locations:
+                return None, warnings + [
+                    "A determiner does not attach to an event participant; review required."
+                ]
+            entity, entity_warnings = resolve_entity(mrs, variable)
+            warnings.extend(entity_warnings)
+            if entity is None:
+                return None, warnings + [
+                    "The entity modified by a determiner could not be resolved; review required."
+                ]
+            value = _determiner_value(determiner)
+            if value is None:
+                return None, warnings + ["Determiner mapping is incomplete; review required."]
+            frame_id = len(events) + len(relationship_frames) + 1
+            relationship_frames.append({
+                "frame": frame_id,
+                "cbit": CBit(entity, "DETERMINER", value),
+            })
+            for target_frame, target_endpoint in locations:
+                connections.append({
+                    "from": frame_id,
+                    "role": "PROPERTY_OF",
+                    "to": target_frame,
+                    "to_endpoint": target_endpoint,
+                })
+
         # Preserve overt plural marking on lexical nouns. Pronouns and names
         # are excluded because their grammatical number is not a noun-property claim.
         for variable, locations in participant_locations.items():
@@ -907,7 +948,6 @@ def select_parse_candidate(results: list[Any]) -> tuple[dict[str, Any] | None, l
 def dmrs_summary(mrs: Any) -> dict[str, Any] | None:
     try:
         from delphin import dmrs
-
         graph = dmrs.from_mrs(mrs)
         return {
             "top": getattr(graph, "top", None),
@@ -1134,4 +1174,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
