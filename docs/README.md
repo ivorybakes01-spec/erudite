@@ -55,11 +55,9 @@ This index separates general user guidance from developer references, specificat
 - [Backstory instances](BACKSTORY_INSTANCES.md)
 - [Minecraft perception](MINECRAFT_PERCEPTION.md)
 
-## Language, translation, and communication — developer references
+## Communication, language, and translation — developer references
 
-- [CBit dialogue protocol](CBIT_DIALOGUE_PROTOCOL_V1.md) — strict CBit message envelopes and communication event handling.
-- [Communication model](COMMUNICATION_MODEL_V1.md) — communication acts, provenance, and transport lifecycle.
-- [Conversation state](CONVERSATION_STATE_MODEL_V1.md) — deterministic conversation-state reconstruction.
+- [Communication Model v1](COMMUNICATION_MODEL_V1.md) — communication acts, provenance, and transport lifecycle.
 - [English-to-Eru IR schema audit](ENGLISH_TO_ERU_IR_SCHEMA_AUDIT.md)
 - [Earlier English-to-Eru IR design](ENGLISH_TO_ERU_INTERMEDIATE_REPRESENTATION_DESIGN.md)
 - [English-to-CBit training](ENGLISH_TO_CBIT_TRAINING.md)
