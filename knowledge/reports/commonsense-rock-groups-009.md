@@ -14,7 +14,7 @@ This batch records 34 geological rock classifications from NPS, USGS, USDA NRCS,
 | CandidateEnvelope v2 records | 34 |
 | Sources | 5 |
 | Provenance links | 34 |
-| Unresolved items | 3 |
+| Unresolved items | 2 |
 | Conflict sets | 0 |
 | Promotions | 0 |
 
@@ -31,7 +31,7 @@ This batch records 34 geological rock classifications from NPS, USGS, USDA NRCS,
 - All candidates use documented `IS_A` triples only.
 - All envelopes preserve POSITIVE, ASSERTED, KIND, EVERY, source-scoped context, and `NOT_ADJUDICATED` truth status.
 - Taxonomic labels are retained as source-defined geological classifications; no material composition, part-whole, causal, or property relations are inferred.
-- Three unresolved items explicitly track the need to audit `HAS_PART`, `HAS_SUBSTANCE`, and `HAS_ATTRIBUTE` before those relation families can be used.
+- The schema audit confirms `HAS_PART` is registered as a whole-to-component relation with inverse `PART_OF`; no part-whole claims were included here. Two unresolved items remain: `HAS_SUBSTANCE` is not registered in the graph relation ontology (although the WordNet compiler maps a lexical relation to it), and `HAS_ATTRIBUTE` is not registered; the system instead exposes `HAS_PROPERTY` and specific property predicates.
 - Rock taxonomy may vary in specialist contexts; these candidates are not asserted to be an exhaustive universal ontology.
 
 ## Validation
@@ -41,5 +41,12 @@ This batch records 34 geological rock classifications from NPS, USGS, USDA NRCS,
 - All tuples have the documented three-component `IS_A` form.
 - All envelopes have the same CBit as their candidate record and truth status `NOT_ADJUDICATED`.
 - **Not run:** cross-batch exact duplicate scan, local Python tests, canonical CBit parser/runtime ingestion tests, or factual adjudication.
+
+### Predicate audit
+
+- `eru/knowledge/graph/relations.py` defines `HAS_PART` as whole-to-component and pairs it with inverse `PART_OF`.
+- `eru/knowledge/native_cbit_dataset.py` maps WordNet `mero_substance` to `HAS_SUBSTANCE`, but the graph relation registry does not define `HAS_SUBSTANCE`.
+- The graph registry defines `HAS_PROPERTY`, `HAS_COLOR`, `HAS_SIZE`, `HAS_AGE_STATE`, and `HAS_QUANTITY`; `docs/CBIT_RULEBOOK.md` also illustrates `MATERIAL` property frames linked with `PROPERTY_OF`. The exact `HAS_ATTRIBUTE` label is absent.
+- This is a schema audit, not a factual claim or a change to the predicate ontology.
 
 **Approved knowledge was not modified.**

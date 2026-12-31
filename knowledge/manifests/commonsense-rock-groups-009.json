@@ -64,7 +64,6 @@
     "commonsense-rock-groups-009-c034"
   ],
   "unresolved_ids": [
-    "commonsense-rock-groups-009-u001",
     "commonsense-rock-groups-009-u002",
     "commonsense-rock-groups-009-u003"
   ],
@@ -75,11 +74,12 @@
       "Remote structural validation of generated JSONL records, ID uniqueness, candidate/envelope alignment, provenance resolution, source resolution, documented IS_A triple shape, and manifest references"
     ],
     "results": [
-      "33 candidate propositions and 33 matching CandidateEnvelope v2 records prepared.",
-      "5 source records and 33 provenance links; all source and candidate references generated deterministically.",
+      "34 candidate propositions and 34 matching CandidateEnvelope v2 records prepared.",
+      "5 source records and 34 provenance links; all source and candidate references resolve.",
       "All candidate CBits are three-component IS_A classifications; all envelopes use KIND + EVERY and NOT_ADJUDICATED.",
-      "3 unresolved relation-semantic gaps retained; 0 conflict sets.",
-      "Cross-batch exact duplicate scan and local parser/runtime tests not run."
+      "2 unresolved relation-family questions remain: HAS_SUBSTANCE is absent from the graph relation registry (despite a WordNet compiler mapping); HAS_ATTRIBUTE is absent, while HAS_PROPERTY and specific property predicates are registered.",
+      "Schema audit confirms HAS_PART is registered as whole-to-component, inverse to PART_OF. No part-whole candidates were included in this batch.",
+      "0 conflict sets. Cross-batch exact duplicate scan and local parser/runtime tests not run."
     ],
     "tests_run": false
   },
