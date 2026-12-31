@@ -7,7 +7,7 @@
   "started_at": "2026-12-31",
   "completed_at": "2026-12-31",
   "scope": [
-    "23 source-backed propositions using existing IS_A, CAUSES, and DOES relations",
+    "24 source-backed propositions using existing IS_A, CAUSES, and DOES relations",
     "Basic force categories; friction subtypes; effects of forces; common push/pull, rolling, and falling examples"
   ],
   "exclusions": [
@@ -65,7 +65,7 @@
       "Remote batch-local structural inspection: parse JSONL; check unique candidate IDs/CBits; candidate/envelope alignment; registered relation names from relation registry; three-field CBit shape; provenance/source resolution; DRAFT lifecycle; manifest consistency; no promotion."
     ],
     "results": [
-      "PASS: 23 candidate records, 23 envelopes, 7 sources, 23 provenance links, 4 unresolved records, and 0 conflicts are structurally present.",
+      "PASS: 24 candidate records, 24 envelopes, 7 sources, 24 provenance links, 4 unresolved records, and 0 conflicts are structurally present.",
       "PASS: candidate IDs and CBit strings are unique within this batch; candidate/envelope IDs and CBits align.",
       "PASS: every CBit is a three-field tuple and uses an existing relation name (IS_A, CAUSES, or DOES) from the repository relation registry.",
       "PASS: every candidate has one provenance link; all candidate/source references resolve.",
