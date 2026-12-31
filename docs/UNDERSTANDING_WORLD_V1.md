@@ -393,7 +393,7 @@ Temporal precedence is only classified when the caller supplies active evidence
 for both endpoint observations; timestamps without endpoint evidence remain
 insufficient. Mechanism endpoints cannot be reused as their own premises.
 
-Focused tests: `tests/knowledge/test_causal_reasoning.py` contains 18 cases
+Focused tests: `tests/knowledge/test_causal_reasoning.py` contains 19 cases
 covering temporal order, reversed/equal/naive times, co-occurrence, reported
 attribution, endpoint validation, mechanism premise and context checks,
 alternative causes, inactive evidence, and read-only behavior.
