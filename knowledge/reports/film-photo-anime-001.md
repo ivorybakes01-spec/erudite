@@ -2,9 +2,9 @@
 
 ## Summary
 
-- **57 candidate CBits**
+- **58 candidate CBits**
 - **8 source records**
-- **57 proposition-level provenance links**
+- **58 proposition-level provenance links**
 - **1 unresolved encoding gap**
 - **0 conflict records**
 - **0 promotions**
@@ -16,7 +16,7 @@
 | Photography | 19 | Historical processes, print types, techniques, and documented roles of photography |
 | Film | 9 | Cinematography, editing, transitions, sound categories, screenwriting |
 | Anime and studios | 6 | Japanese animation history and animation-studio classifications |
-| Studio Ghibli catalogue | 23 | Officially catalogued titles, with a deliberately narrow meaning |
+| Studio Ghibli catalogue | 24 | Officially catalogued titles, with a deliberately narrow meaning |
 
 ## Important encoding decisions
 
@@ -26,7 +26,7 @@
 - Japanese animation history is sourced from the Japan Agency for Cultural Affairs.
 - Studio Ghibli's official history supports its classification as an animation studio.
 - The Ghibli title candidates mean only that the title appears in the official Studio Ghibli works catalogue. They do **not** claim sole production, ownership, or authorship. This distinction matters for co-productions and works whose production history is more complicated.
-- The pre-Ghibli `Nausicaä of the Valley of the Wind` is deliberately excluded from the Ghibli catalogue-work candidate list here because the studio's own history says it preceded the studio's establishment and was produced by Topcraft.
+- `Nausicaä of the Valley of the Wind` is included because it appears in the official catalogue, but its candidate note and provenance explicitly preserve the official page's statement that it was produced by Topcraft. Catalogue listing is not equated with production by Studio Ghibli.
 
 ## Deliberately not encoded
 
@@ -37,7 +37,7 @@ The sources also give us useful named creator-to-work facts: directors, producer
 - Candidate/source/provenance records were structurally checked remotely.
 - All candidate records have a provenance link; all source and provenance references resolve.
 - All CBits use the documented `IS_A` predicate.
-- Cross-batch duplicate check against all ten candidate batches: **312 unique candidate IDs and 312 unique CBit strings**; no duplicate propositions or IDs were found.
+- Cross-batch duplicate check against all ten candidate batches: **313 unique candidate IDs and 313 unique CBit strings**; no duplicate propositions or IDs were found.
 - **No local Python tests or runtime ingestion/parser tests were run.**
 
 **All records remain CANDIDATE. No approved knowledge was modified.**
