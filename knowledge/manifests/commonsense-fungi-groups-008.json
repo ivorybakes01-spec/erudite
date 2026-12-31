@@ -1,0 +1,87 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-fungi-groups-008",
+  "topic": "Updated fungal phylum classification and selected source-defined fungal forms/examples",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "Nineteen fungal phyla recognized in the 2024 phylogenomic review",
+    "Source-defined fungal growth forms: yeasts, molds, and black mold",
+    "Selected phylum common names and examples: sac fungi, club fungi, chytrids, glomeromycetes, shelf fungi, rusts, smuts, Aspergillus niger"
+  ],
+  "exclusions": [
+    "No Zygomycota or Deuteromycota candidate as current taxa",
+    "No assumption that yeast or mold maps to one exclusive phylum",
+    "No lichen IS_A claim because lichens are composite symbiotic associations",
+    "No reproductive, ecological, pathogenic, or biochemical properties encoded"
+  ],
+  "source_ids": [
+    "commonsense-fungi-groups-008-s001",
+    "commonsense-fungi-groups-008-s002",
+    "commonsense-fungi-groups-008-s003",
+    "commonsense-fungi-groups-008-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-fungi-groups-008-c001",
+    "commonsense-fungi-groups-008-c002",
+    "commonsense-fungi-groups-008-c003",
+    "commonsense-fungi-groups-008-c004",
+    "commonsense-fungi-groups-008-c005",
+    "commonsense-fungi-groups-008-c006",
+    "commonsense-fungi-groups-008-c007",
+    "commonsense-fungi-groups-008-c008",
+    "commonsense-fungi-groups-008-c009",
+    "commonsense-fungi-groups-008-c010",
+    "commonsense-fungi-groups-008-c011",
+    "commonsense-fungi-groups-008-c012",
+    "commonsense-fungi-groups-008-c013",
+    "commonsense-fungi-groups-008-c014",
+    "commonsense-fungi-groups-008-c015",
+    "commonsense-fungi-groups-008-c016",
+    "commonsense-fungi-groups-008-c017",
+    "commonsense-fungi-groups-008-c018",
+    "commonsense-fungi-groups-008-c019",
+    "commonsense-fungi-groups-008-c020",
+    "commonsense-fungi-groups-008-c021",
+    "commonsense-fungi-groups-008-c022",
+    "commonsense-fungi-groups-008-c023",
+    "commonsense-fungi-groups-008-c024",
+    "commonsense-fungi-groups-008-c025",
+    "commonsense-fungi-groups-008-c026",
+    "commonsense-fungi-groups-008-c027",
+    "commonsense-fungi-groups-008-c028",
+    "commonsense-fungi-groups-008-c029",
+    "commonsense-fungi-groups-008-c030",
+    "commonsense-fungi-groups-008-c031",
+    "commonsense-fungi-groups-008-c032"
+  ],
+  "unresolved_ids": [
+    "commonsense-fungi-groups-008-u001",
+    "commonsense-fungi-groups-008-u002",
+    "commonsense-fungi-groups-008-u003",
+    "commonsense-fungi-groups-008-u004",
+    "commonsense-fungi-groups-008-u005"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-fungi-groups-008/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Cross-batch exact-CBit comparison against all prior candidate files",
+      "JSON parse and record-shape checks for candidate, envelope, source, provenance, unresolved, conflict, and manifest",
+      "Candidate/envelope CBit correspondence and source/provenance referential-integrity checks",
+      "CBit triple-shape and documented IS_A predicate review against docs/CBIT_MODEL_RULEBOOK.md"
+    ],
+    "results": [
+      "32 candidate propositions prepared; prior corpus contained only the broad FUNGI IS_A EUKARYOTE classification and no exact duplicates",
+      "32 matching CandidateEnvelope v2 records; all truth_status values NOT_ADJUDICATED",
+      "4 source records and 32 provenance links",
+      "All candidates use documented IS_A with three-component tuples",
+      "5 taxonomy/growth-form/composite-organism items preserved as unresolved; 0 conflict sets",
+      "No local Python tests or canonical parser/runtime ingestion tests executed"
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
