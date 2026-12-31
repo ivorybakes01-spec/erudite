@@ -77,7 +77,7 @@ active goals or the full current situation.
 Run:
 
 ```bash
-python -m unittest tests.knowledge.test_memory_intelligence -v
+python -m unittest discover -s tests/knowledge -p 'test_memory_intelligence.py' -v
 python -m unittest discover -s tests/knowledge -v
 ```
 
