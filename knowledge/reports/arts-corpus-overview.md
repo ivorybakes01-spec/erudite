@@ -9,12 +9,12 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **437** |
-| Registered source records | **126** |
-| Proposition-level provenance links | **446** |
-| Unresolved scope/ambiguity items | **23** |
+| Unique candidate CBits | **475** |
+| Registered source records | **130** |
+| Proposition-level provenance links | **484** |
+| Unresolved scope/ambiguity items | **27** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **434** |
+| CANDIDATE lifecycle records | **472** |
 | NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
@@ -36,7 +36,8 @@
 | `film-photo-anime-003` | Animation-production vocabulary and foundational photographic camera concepts | 20 | 4 | 20 | 0 |
 | `commonsense-foundations-001` | Manually transcribed biological, water-cycle, solar-system, and MyPlate classifications | 40 | 6 | 40 | 4 |
 | `commonsense-foundations-002` | Manually transcribed furniture, vehicle, and transportation-mode classifications | 38 | 3 | 38 | 4 |
-| **Total** |  | **437** | **126** | **446** | **23** |
+| `commonsense-physical-foundations-003` | Matter classifications, water phase-change concepts and causal relations, living-things needs and adaptation | 38 | 4 | 38 | 4 |
+| **Total** |  | **475** | **130** | **484** | **27** |
 
 ## Encoding decisions
 
@@ -50,6 +51,7 @@
 8. Film/photo/anime batch 003 adds 14 animation-production classifications from BFI and National Film Board educational glossaries, plus 6 camera/photography classifications from National Gallery glossaries. All remain source-defined classifications.
 9. Common Sense Foundations 001 adds 40 individually authored, source-backed classifications from OpenStax, USGS, NOAA, NASA, and USDA. Every proposition has a matching version-2 semantic envelope preserving KIND + EVERY, positive polarity, source scope, and NOT_ADJUDICATED truth status. Four relational claims are explicitly unresolved rather than forced into IS_A.
 10. Common Sense Foundations 002 adds 38 manually transcribed furniture, vehicle, and transportation-mode classifications from NCERT/PSSCIVE and an academic transportation terminology paper. Four further gaps are held: furniture purpose, furniture materials, vehicle transport function, and typical light/heavy vehicle grouping. The typical groupings were not encoded as universal IS_A claims.
+11. Common Sense Physical Foundations 003 adds 38 individually transcribed candidates from OpenStax, USGS, and NPS: states and classifications of matter, water states and phase-change categories, source-explicit water-cycle causal statements, precipitation vocabulary, survival needs, habitat, and adaptation categories. It uses only documented IS_A and CAUSES predicates. Causal statements carry KIND + GENERIC; classification statements carry KIND + EVERY. Four property/state-transition/scope gaps remain unresolved. Three precipitation classifications already present in batch 001 were removed during cross-batch duplicate review.
 
 ## Validation performed
 
@@ -60,11 +62,12 @@
 - Film/photo/anime 001: **58 candidates**, **8 sources**, **58 provenance links**, **1 unresolved encoding gap**.
 - Film/photo/anime 002: **26 candidates**, **3 sources**, **26 provenance links**; all candidates use documented `IS_A`, and all batch-local references resolve.
 - Film/photo/anime 003: **20 candidates**, **4 sources**, **20 provenance links**; all candidates use documented `IS_A`, and all batch-local references resolve.
-- The prior twelve arts/media batches contained **359 candidates**; Common Sense Foundations 001 adds 40 and Common Sense Foundations 002 adds 38 distinct CBit strings, for a corpus total of **437 unique candidate records**.
+- The prior twelve arts/media batches contained **359 candidates**; Common Sense Foundations 001 adds 40 and Common Sense Foundations 002 adds 38 and Common Sense Physical Foundations 003 adds 38 distinct CBit strings, for a corpus total of **475 unique candidate records**.
 - Common Sense Foundations 001: **40 candidates**, **6 sources**, **40 provenance links**, **40 semantic envelopes**, **4 unresolved encoding gaps**.
 - Common Sense Foundations 002: **38 candidates**, **3 sources**, **38 provenance links**, **38 semantic envelopes**, **4 unresolved encoding/scope gaps**.
-- All fourteen manifests and conflict files are recorded; cross-batch validation found no duplicate candidate IDs or CBit strings, no dangling candidate provenance, and no promotions.
-- Common Sense Foundations 001 and 002 were manually checked for candidate/envelope ID alignment, source/provenance resolution, and the documented IS_A triple shape. The full corpus contains 437 unique candidate IDs and CBit strings, 126 unique source IDs, and 446 unique provenance IDs. Local parser and runtime validation were not run.
+- Common Sense Physical Foundations 003: **38 candidates**, **4 sources**, **38 provenance links**, **38 semantic envelopes**, **4 unresolved items**; the batch uses only documented IS_A and CAUSES predicates.
+- All fifteen manifests and conflict files are recorded; cross-batch validation found no duplicate candidate IDs or CBit strings, no dangling candidate provenance, and no promotions.
+- Common Sense Foundations 001–002 and Common Sense Physical Foundations 003 were manually checked for candidate/envelope ID alignment, source/provenance resolution, and documented predicate usage. Batch 003 has 38 matching envelopes, 38 provenance links, 4 sources, no dangling references, and no duplicate CBits. The full corpus contains 475 unique candidate IDs and CBit strings, 130 source records, and 484 provenance links. Local parser and runtime validation were not run.
 
 ### Validation not performed
 
