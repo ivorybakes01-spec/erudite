@@ -81,14 +81,14 @@ class WorkingContextMemory:
         related = tuple(related_memory_ids)
         if any(not isinstance(item, str) or not item.strip() for item in related):
             raise ValueError("related memory IDs must be non-empty strings")
-        timestamp = observed_at or _now()
+        timestamp = _now() if observed_at is None else observed_at
         try:
             parsed = datetime.fromisoformat(timestamp)
         except (TypeError, ValueError) as error:
             raise ValueError("observed_at must be a timezone-aware ISO-8601 timestamp") from error
         if parsed.tzinfo is None or parsed.utcoffset() is None:
             raise ValueError("observed_at must include a timezone offset")
-        identifier = snapshot_id or str(uuid4())
+        identifier = str(uuid4()) if snapshot_id is None else snapshot_id
         if not isinstance(identifier, str) or not identifier.strip():
             raise ValueError("snapshot_id must be non-empty")
         if identifier in self._frames:
