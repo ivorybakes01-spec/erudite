@@ -7,7 +7,7 @@
   "started_at": "2026-12-31",
   "completed_at": "2026-12-31",
   "scope": [
-    "40 source-backed everyday action types from CDC, FoodSafety.gov, EPA, and USPS public guidance",
+    "39 source-backed everyday action types from CDC, FoodSafety.gov, EPA, and USPS public guidance",
     "Routine handwashing steps; common kitchen cleaning/food-handling actions; household recycling preparation; domestic package preparation and labeling"
   ],
   "exclusions": [
@@ -78,10 +78,10 @@
       "Remote batch-local structural validation: parse JSONL; verify unique IDs/CBits; align candidate/envelope IDs and CBits; resolve source/provenance references; check three-field DOES tuple shape; verify DRAFT lifecycle, NOT_ADJUDICATED truth status, GENERIC quantification, manifest references, and no promotion."
     ],
     "results": [
-      "PASS: all 40 candidate records and 40 envelope records are well-formed JSON objects.",
-      "PASS: 40 candidate IDs and CBit strings are unique within the batch; candidate/envelope IDs and CBits align.",
-      "PASS: all 40 tuples have three fields and use the registered DOES relation.",
-      "PASS: all 40 provenance links resolve to exactly one candidate and one registered source.",
+      "PASS: all 39 candidate records and 39 envelope records are well-formed JSON objects.",
+      "PASS: 39 candidate IDs and CBit strings are unique within the batch; candidate/envelope IDs and CBits align.",
+      "PASS: all 39 tuples have three fields and use the registered DOES relation.",
+      "PASS: all 39 provenance links resolve to exactly one candidate and one registered source.",
       "PASS: all envelopes retain GENERIC quantification, source-procedure context, and NOT_ADJUDICATED truth status.",
       "PASS: all records remain DRAFT because the canonical CBit parser/runtime acceptance was not run.",
       "PASS: manifest references align; promotion_performed is false; approved store untouched.",
