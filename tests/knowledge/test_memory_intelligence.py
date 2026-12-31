@@ -11,7 +11,7 @@ from eru.knowledge.stores.memory_core import (
     EpistemicStatus, LongTermMemoryStore, MemoryDraft, MemoryKind, MemoryOrigin,
 )
 from eru.knowledge.stores.memory_intelligence import MemoryIntelligence
-from eru.knowledge.stores.memory_structure import MemoryStructureStore, MemoryRelationKind
+from eru.knowledge.stores.memory_structure import MemoryStructureStore
 
 
 class MemoryIntelligenceTests(unittest.TestCase):
