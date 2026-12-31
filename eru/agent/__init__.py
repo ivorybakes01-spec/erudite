@@ -1,4 +1,4 @@
-"""Environment-independent agent identity and agency contracts."""
+"""Environment-independent agent identity, agency, and state contracts."""
 
 from eru.agent.agency import (
     ActionProposal,
@@ -32,4 +32,19 @@ __all__ = [
     "CommandReviewStatus", "CommandSpec",
     "CapabilitySpec", "EnvironmentScope", "GoalOrigin", "GoalRecord",
     "GoalStatus", "ProposalStatus",
+]
+
+from eru.agent.state import (
+    AgencyEvent,
+    AgencyEventType,
+    AgencyStateStore,
+    ReflectionRecord,
+    SituationBuffer,
+    SituationObservation,
+    WaypointRecord,
+)
+
+__all__ += [
+    "AgencyEvent", "AgencyEventType", "AgencyStateStore", "ReflectionRecord",
+    "SituationBuffer", "SituationObservation", "WaypointRecord",
 ]
