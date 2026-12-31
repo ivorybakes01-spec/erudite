@@ -1,0 +1,75 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-repair-and-grounding-027",
+  "topic": "Conversational repair, correction, misunderstanding displays, and grounding",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "18 DRAFT propositions using registered three-component IS_A classifications",
+    "Repair components, initiation and resolution types, and the four initiator/resolver combinations",
+    "Self-correction, other-correction, and third-position repair",
+    "Grounding, presentation phase, and acceptance phase"
+  ],
+  "exclusions": [
+    "No new predicates or relation semantics introduced",
+    "No private mental-state or objective-error claim inferred from interactional display",
+    "No event-level role, correction-payload, or outcome assertions encoded",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-repair-and-grounding-027-s001",
+    "commonsense-repair-and-grounding-027-s002",
+    "commonsense-repair-and-grounding-027-s003",
+    "commonsense-repair-and-grounding-027-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-repair-and-grounding-027-c001",
+    "commonsense-repair-and-grounding-027-c002",
+    "commonsense-repair-and-grounding-027-c003",
+    "commonsense-repair-and-grounding-027-c004",
+    "commonsense-repair-and-grounding-027-c005",
+    "commonsense-repair-and-grounding-027-c006",
+    "commonsense-repair-and-grounding-027-c007",
+    "commonsense-repair-and-grounding-027-c008",
+    "commonsense-repair-and-grounding-027-c009",
+    "commonsense-repair-and-grounding-027-c010",
+    "commonsense-repair-and-grounding-027-c011",
+    "commonsense-repair-and-grounding-027-c012",
+    "commonsense-repair-and-grounding-027-c013",
+    "commonsense-repair-and-grounding-027-c014",
+    "commonsense-repair-and-grounding-027-c015",
+    "commonsense-repair-and-grounding-027-c016",
+    "commonsense-repair-and-grounding-027-c017",
+    "commonsense-repair-and-grounding-027-c018"
+  ],
+  "unresolved_ids": [
+    "commonsense-repair-and-grounding-027-u001",
+    "commonsense-repair-and-grounding-027-u002",
+    "commonsense-repair-and-grounding-027-u003",
+    "commonsense-repair-and-grounding-027-u004",
+    "commonsense-repair-and-grounding-027-u005",
+    "commonsense-repair-and-grounding-027-u006"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-repair-and-grounding-027/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural inspection: JSONL parsing, unique IDs/CBits, candidate-envelope alignment, registered relation names, three-field tuple shape, provenance/source resolution, DRAFT lifecycle, manifest consistency."
+    ],
+    "results": [
+      "PASS: unique candidate IDs and CBits.",
+      "PASS: 18 candidates and 18 matching envelopes.",
+      "PASS: all tuples registered three-part IS_A.",
+      "PASS: 18 provenance links resolve to candidate/source.",
+      "PASS: 4 source records resolve.",
+      "PASS: all candidates DRAFT and envelopes NOT_ADJUDICATED.",
+      "PASS: 6 unresolved records uniquely identified.",
+      "PASS: zero conflict sets and promotions.",
+      "NOT RUN: canonical CBit parser acceptance, local Python tests, cross-batch duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
