@@ -10,12 +10,12 @@
 | Area | Candidates |
 |---|---:|
 | States and composition-based classifications of matter | 8 |
-| Water states, phase-change categories, causal descriptions, precipitation | 21 |
+| Water states, phase-change categories, causal descriptions, precipitation | 18 |
 | Living-things needs, habitat, adaptation, environmental factors | 12 |
-| **Total** | **41** |
+| **Total** | **38** |
 
 - Sources: **4**
-- Provenance links: **41**
+- Provenance links: **38**
 - CandidateEnvelope v2 records: **41**
 - Unresolved items: **4**
 - Conflict sets: **0**
@@ -31,6 +31,7 @@
 ## Predicate and semantic decisions
 
 - The batch uses only documented predicates: `IS_A` and `CAUSES`.
+- Three precipitation classifications already present in Common Sense Foundations 001 were detected during cross-batch comparison and omitted here to avoid duplicate CBits.
 - Category-membership candidates use KIND + EVERY.
 - General causal descriptions use KIND + GENERIC. This preserves defeasible/general causal wording rather than making it exceptionless.
 - Every candidate has a matching envelope with POSITIVE polarity and NOT_ADJUDICATED truth status.
@@ -50,6 +51,7 @@
 - Every candidate has one provenance link.
 - Every provenance link resolves to a registered source and candidate.
 - Every candidate has one matching CandidateEnvelope v2 record.
+- The cloud-droplet causal label was normalized to the single token `CLOUD_DROPLET_GROWTH` to preserve the CBit label grammar.
 - All predicates are documented in the rulebook.
 - Causal candidates use GENERIC quantification; classifications use EVERY.
 - No conflict, promotion, or approved-store write occurred.
