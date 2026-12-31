@@ -222,6 +222,8 @@ class EpisodicMemoryStore:
         created = _now()
         started = _timestamp(draft.started_at, "started_at") or created
         ended = _timestamp(draft.ended_at, "ended_at")
+        if ended is not None and datetime.fromisoformat(ended) < datetime.fromisoformat(started):
+            raise ValueError("ended_at cannot precede started_at")
         try:
             with self._connection:
                 self._connection.execute("""
