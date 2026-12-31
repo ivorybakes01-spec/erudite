@@ -57,7 +57,8 @@
   ],
   "unresolved_ids": [
     "commonsense-human-respiratory-anatomy-012-u001",
-    "commonsense-human-respiratory-anatomy-012-u002"
+    "commonsense-human-respiratory-anatomy-012-u002",
+    "commonsense-human-respiratory-anatomy-012-u003"
   ],
   "conflict_ids": [],
   "candidate_envelope_path": "knowledge/candidates/commonsense-human-respiratory-anatomy-012/candidate_envelopes.jsonl",
@@ -71,7 +72,8 @@
       "All CBits use three-field HAS_PART tuples in whole-to-component direction.",
       "All envelopes preserve NOT_ADJUDICATED truth status and UNRESOLVED quantification.",
       "2 scope/ambiguity records; no conflict sets or promotions.",
-      "Cross-batch duplicate scan and local parser/runtime tests not run."
+      "Cross-batch duplicate scan and local parser/runtime tests not run.",
+      "RIGHTS HOLD: 31 OpenStax-derived candidate records are set to NEEDS_REVIEW pending written-permission confirmation or source replacement. No LLM ingestion clearance is inferred."
     ],
     "tests_run": false
   },
