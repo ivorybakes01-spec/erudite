@@ -127,19 +127,15 @@ def is_quantifier_or_grammatical(ep: Any) -> bool:
 
 def is_safe_ignored_quantifier(ep: Any, mrs: Any | None = None) -> bool:
     """
-    Ignore only binders whose semantic contribution is represented elsewhere.
+    Ignore only grammatical binders whose contribution is represented elsewhere.
 
-    Bare plural nouns are represented by NUMBER=PLURAL. Their ERG udef_q
-    binder is grammatical and must not be mistaken for an indefinite article.
-    Other udef_q uses remain unsupported and force review.
+    In particular, udef_q is not assumed to mean an indefinite article or to
+    be semantically empty for bare plurals. It remains unhandled until its
+    scope/genericity is represented explicitly.
     """
-    p = str(ep.predicate).lower()
-    if p in {"def_implicit_q", "proper_q", "pronoun_q"}:
-        return True
-    if p == "udef_q" and mrs is not None:
-        variable = ep.args.get("ARG0")
-        return str(_variable_properties(mrs, variable).get("NUM", "")).lower() == "pl"
-    return False
+    return str(ep.predicate).lower() in {
+        "def_implicit_q", "proper_q", "pronoun_q",
+    }
 
 
 def _variable_properties(mrs: Any, variable: str | None) -> dict[str, Any]:
