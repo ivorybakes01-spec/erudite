@@ -180,6 +180,30 @@ class LearningDialogueBridgeTests(unittest.TestCase):
                 )
             self.assertEqual(len(bridge.open_questions()), 1)
 
+    def test_issued_question_becomes_unanswerable_when_antecedent_evidence_is_retracted(self):
+        question = self._question()
+        subject = self.core.get_concept(question.subject_id)
+        proposition, _ = self._property(subject, "CONDUCTIVE")
+        antecedent_id = question.antecedent_evidence_ids[0]
+        antecedent = next(
+            item for item in self.core.evidences()
+            if str(item.id) == antecedent_id
+        )
+        with LearningDialogueBridge(
+            self.coordinator, self.database, session_id="s1"
+        ) as bridge:
+            issued = bridge.issue(question, event_id="ERU_QUESTION_1")
+            self.core.retract_evidence(
+                antecedent.id, actor="reviewer", reason="source withdrawn"
+            )
+            with self.assertRaises(ValueError):
+                bridge.handle_answer(
+                    f"(USER ANSWER ERU FOURTH=ANSWERS:{issued.question_id})",
+                    answer_event_id="COMMUNICATION_2",
+                    proposition_id=str(proposition.id),
+                )
+            self.assertEqual(len(bridge.open_questions()), 1)
+
     def test_answer_with_wrong_semantic_scope_is_rejected_without_closing_question(self):
         question = self._question()
         subject = self.core.get_concept(question.subject_id)
