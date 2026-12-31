@@ -62,6 +62,19 @@ python scripts/translation_acceptance.py \
 The script uses the default local ACE and ERG paths documented by the
 translator. Override them with `--ace` and `--grammar` if necessary.
 
+## Polarity and modifier separation
+
+Negation is represented in the proposition metadata as
+`{"polarity": "NEGATIVE"}`. Tense and supported aspect values are represented
+in the CBit `MODIFIER` slot. These are separate semantic dimensions in the
+draft representation, so a negative past-tense event must retain both rather
+than being rejected because the modifier slot cannot contain two values.
+The transfer must not encode negation a second time as `MODIFIER=NEGATED`.
+
+This does not relax other limits: combinations of tense and progressive aspect
+still require review until the approved CBit representation can preserve both
+without overloading a single modifier field.
+
 ## Result interpretation
 
 - `TRANSLATED`: the selected parse was transferred into the current CBit
