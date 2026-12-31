@@ -6,17 +6,20 @@ proposition, referenced by ID by the trusted ingress adapter.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 
 from eru.knowledge.core.learning import (
+    LearningAnswerDisposition,
     LearningAnswerResolution,
     LearningCoordinator,
     LearningQuestion,
 )
-from eru.knowledge.core.semantic_core import Polarity, Quantification, Scope
+from eru.knowledge.core.hypotheses import HypothesisStatus
+from eru.knowledge.core.semantic_core import ConceptId, Polarity, Quantification, Scope
 
 
 @dataclass(frozen=True)
@@ -79,12 +82,10 @@ class LearningDialogueBridge:
         if not isinstance(question, LearningQuestion):
             raise TypeError("question must be a LearningQuestion")
         # Length-prefixing avoids delimiter collisions in context or IDs.
-        parts = (
-            str(question.subject_id), question.predicate, question.scope.value,
-            question.quantification.value, question.context or "",
-            question.expected_polarity.value, question.hypothesis_id,
-        )
-        return "".join(f"{len(part)}:{part}" for part in parts)
+        canonical = LearningDialogueBridge._encode(question).encode("utf-8")
+        digest = hashlib.sha256(canonical).hexdigest().upper()
+        # CBit labels permit uppercase letters, digits, and underscores only.
+        return f"LEARNING_QUESTION_{digest}"
 
     @staticmethod
     def _encode(question: LearningQuestion) -> str:
@@ -105,7 +106,7 @@ class LearningDialogueBridge:
     def _decode(raw: str) -> LearningQuestion:
         value = json.loads(raw)
         return LearningQuestion(
-            subject_id=value["subject_id"],
+            subject_id=ConceptId(value["subject_id"]),
             predicate=value["predicate"],
             scope=Scope(value["scope"]),
             quantification=Quantification(value["quantification"]),
@@ -163,11 +164,10 @@ class LearningDialogueBridge:
         if row[1] is not None:
             if row[1] != answer_event_id or row[2] != proposition_id:
                 raise ValueError("learning question already has a different answer")
-            # Do not attach the same evidence twice on retry; return the saved result.
-            saved = json.loads(row[3])
-            raise ValueError(
-                "answer was already resolved; retrieve its stored resolution with "
-                "answer_record()"
+            # Return the exact prior resolution; never attach evidence twice.
+            return LearningDialogueAnswer(
+                question_id, answer_event_id, proposition_id,
+                self._decode_resolution(row[3]),
             )
         question = self._decode(row[0])
         resolution = self.coordinator.resolve_question(question, proposition_id)
@@ -190,6 +190,26 @@ class LearningDialogueBridge:
         )
         self._db.commit()
         return LearningDialogueAnswer(question_id, answer_event_id, proposition_id, resolution)
+
+    @staticmethod
+    def _decode_resolution(raw: str) -> LearningAnswerResolution:
+        value = json.loads(raw)
+        return LearningAnswerResolution(
+            question_id=value["question_id"],
+            hypothesis_id=value["hypothesis_id"],
+            proposition_id=value["proposition_id"],
+            evidence_ids=tuple(value["evidence_ids"]),
+            expected_polarity=Polarity(value["expected_polarity"]),
+            observed_polarity=Polarity(value["observed_polarity"]),
+            disposition=LearningAnswerDisposition(value["disposition"]),
+            previous_hypothesis_status=HypothesisStatus(
+                value["previous_hypothesis_status"]
+            ),
+            current_hypothesis_status=HypothesisStatus(
+                value["current_hypothesis_status"]
+            ),
+            explanation=value["explanation"],
+        )
 
     def open_questions(self) -> tuple[LearningDialogueQuestion, ...]:
         rows = self._db.execute(
