@@ -280,7 +280,7 @@ function setupToolNavigation(){
   const nav=[...document.querySelectorAll('[data-tool-section]')];
   function activate(section){
     nav.forEach(button=>button.setAttribute('aria-current',String(button.dataset.toolSection===section?'page':'false')));
-    cards.forEach(card=>card.classList.toggle('tool-section-hidden',card.dataset.toolSection!==section&&card.dataset.toolSection!=='home'));
+    cards.forEach(card=>card.classList.toggle('tool-section-hidden',section!=='home'&&card.dataset.toolSection!==section));
     if(section!=='home'&&welcome) welcome.classList.add('tool-section-hidden');
     else if(welcome) welcome.classList.remove('tool-section-hidden');
     if(section==='home') cards.forEach(card=>card.classList.remove('tool-section-hidden'));
