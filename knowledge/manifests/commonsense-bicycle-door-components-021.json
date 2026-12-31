@@ -1,0 +1,75 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-bicycle-door-components-021",
+  "topic": "Common bicycle and door components, with source-described mechanical capabilities",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "26 DRAFT propositions using registered HAS_PART and CAN relations",
+    "Bicycle structural/safety components and their described capabilities",
+    "Conventional hinged-door and lockset components and their described capabilities"
+  ],
+  "exclusions": [
+    "No new predicates introduced",
+    "No USED_FOR or exclusive-purpose claims",
+    "No claim that all bicycles or doors contain every listed component",
+    "No universal design assumptions; source-specific variation recorded",
+    "No approved-store writes or promotions"
+  ],
+  "source_ids": [
+    "commonsense-bicycle-door-components-021-s001",
+    "commonsense-bicycle-door-components-021-s002",
+    "commonsense-bicycle-door-components-021-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-bicycle-door-components-021-c001",
+    "commonsense-bicycle-door-components-021-c002",
+    "commonsense-bicycle-door-components-021-c003",
+    "commonsense-bicycle-door-components-021-c004",
+    "commonsense-bicycle-door-components-021-c005",
+    "commonsense-bicycle-door-components-021-c006",
+    "commonsense-bicycle-door-components-021-c007",
+    "commonsense-bicycle-door-components-021-c008",
+    "commonsense-bicycle-door-components-021-c009",
+    "commonsense-bicycle-door-components-021-c010",
+    "commonsense-bicycle-door-components-021-c011",
+    "commonsense-bicycle-door-components-021-c012",
+    "commonsense-bicycle-door-components-021-c013",
+    "commonsense-bicycle-door-components-021-c014",
+    "commonsense-bicycle-door-components-021-c015",
+    "commonsense-bicycle-door-components-021-c016",
+    "commonsense-bicycle-door-components-021-c017",
+    "commonsense-bicycle-door-components-021-c018",
+    "commonsense-bicycle-door-components-021-c019",
+    "commonsense-bicycle-door-components-021-c020",
+    "commonsense-bicycle-door-components-021-c021",
+    "commonsense-bicycle-door-components-021-c022",
+    "commonsense-bicycle-door-components-021-c023",
+    "commonsense-bicycle-door-components-021-c024",
+    "commonsense-bicycle-door-components-021-c025",
+    "commonsense-bicycle-door-components-021-c026"
+  ],
+  "unresolved_ids": [
+    "commonsense-bicycle-door-components-021-u001",
+    "commonsense-bicycle-door-components-021-u002",
+    "commonsense-bicycle-door-components-021-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-bicycle-door-components-021/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural inspection: JSONL parse, uniqueness, envelope alignment, registered relation names, three-field tuple shape, provenance/source resolution, DRAFT lifecycle, manifest consistency."
+    ],
+    "results": [
+      "PASS: 26 candidate records, 26 envelopes, 3 sources, 26 provenance links, 3 unresolved records, and 0 conflict sets were generated and internally aligned.",
+      "PASS: all candidate CBits use only registered HAS_PART or CAN relations and three-field tuple shape.",
+      "PASS: all envelopes retain KIND scope, GENERIC quantification, and NOT_ADJUDICATED truth status.",
+      "PASS: all candidates remain DRAFT; no promotion performed.",
+      "NOT RUN: canonical parser acceptance, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
