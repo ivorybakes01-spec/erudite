@@ -42,8 +42,9 @@ Baseline result: **33 TRANSLATED, 87 NEEDS_REVIEW**. A `NEEDS_REVIEW` CLI exit s
 - Corrected frame-graph cycle accounting so multiple endpoint links between the same pair of frames count as one graph edge rather than a false cycle.
 - Added a structural negation resolver that checks non-ARG0 event arguments and qeq-scoped handles. Direct ARG0 target support is retained only for normalized/synthetic records where ARG0 is the sole argument. Unresolved or multiply targeted negation still abstains.
 - Added an entity-centred property-frame path for predicative adjectives, preserving determiner and plural claims as linked property frames. Added reviewed lexical category mappings for BEAUTIFUL, BRIGHT, HEAVY, METAL, WET, and TIRED.
+- Resolved event relationship endpoints through either direct event variables or qeq-scoped handles, rather than assuming every relationship argument is a handle.
 - Changed the translation package to lazy-load its public symbols, avoiding eager CLI import during `python -m` execution.
-- Added regression tests for duplicate determiners, bare plural `udef_q`, conflicting determiners, predicative adjective properties, negation through qeq handles, duplicate/conflicting adjective claims, multiple endpoint links, and the `python -m` startup warning.
+- Added regression tests for duplicate determiners, bare plural `udef_q`, conflicting determiners, predicative adjective properties, negation through qeq handles, duplicate/conflicting adjective claims, multiple endpoint links, direct event-variable coordination, and the `python -m` startup warning.
 - Added `scripts/translation_acceptance.py`, which reruns the 120 real-parser cases and saves full MRS/DMRS evidence for up to five parses per case. Run it from the repository root with `python scripts/translation_acceptance.py`; it writes `/tmp/eru-translation-acceptance.json` by default.
 
 ## Not yet established
