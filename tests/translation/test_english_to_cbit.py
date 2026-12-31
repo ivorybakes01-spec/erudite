@@ -43,7 +43,6 @@ class FakeMRS:
             FakeEP("_chase_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}),
             FakeEP("_dog_n_1", {"ARG0": "x1"}),
             FakeEP("_cat_n_1", {"ARG0": "x2"}),
-            FakeEP("def_explicit_q", {"ARG0": "x1"}),
         ]
         self.variables = {"e1": {"TENSE": "past"}}
         self.hcons = []
@@ -73,7 +72,6 @@ class TranslationTransferTests(unittest.TestCase):
             FakeEP("_move_v_cause", {"ARG0": "e2", "ARG1": "x1", "ARG2": "x2", "LBL": "h10"}),
             FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
             FakeEP("_box_n_of", {"ARG0": "x2"}),
-            FakeEP("_the_q", {"ARG0": "x2"}),
         ]
         mrs.rels[0].label = "h1"
         mrs.rels[1].label = "h10"
@@ -103,8 +101,6 @@ class TranslationTransferTests(unittest.TestCase):
             FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
             FakeEP("_box_n_of", {"ARG0": "x2"}),
             FakeEP("_door_n_1", {"ARG0": "x3"}),
-            FakeEP("_the_q", {"ARG0": "x2"}),
-            FakeEP("_the_q", {"ARG0": "x3"}),
         ]
         mrs.hcons = [
             FakeHCons("h4", "qeq", "h20"),
@@ -458,6 +454,7 @@ class TranslationTransferTests(unittest.TestCase):
             FakeEP("pron", {"ARG0": "x3"}),
             FakeEP("pron", {"ARG0": "x9"}),
             FakeEP("_file_n_of", {"ARG0": "x8"}),
+            FakeEP("_the_q", {"ARG0": "x8"}),
             FakeEP("loc_nonsp", {"ARG0": "e19", "ARG1": "e2", "ARG2": "x20"}),
             FakeEP("time_n", {"ARG0": "x20"}),
             FakeEP("def_implicit_q", {"ARG0": "x20"}),
@@ -697,7 +694,6 @@ class TranslationTransferTests(unittest.TestCase):
             draft["components"]["connections"],
             [{"from": 1, "role": "CONTENT", "to": 2}],
         )
-
     def test_unresolved_embedded_content_is_not_dropped(self):
         mrs = FakeMRS()
         mrs.rels[0].args["ARG2"] = "h99"
@@ -739,6 +735,10 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertEqual(
             draft["components"]["frames"][1]["cbit"],
             CBit("HEARER", "TIME", "NOW").__dict__,
+        )
+        self.assertEqual(
+            draft["components"]["frames"][2]["cbit"],
+            CBit("FILE", "DETERMINER", "DEFINITE").__dict__,
         )
         selected, selection_warnings, rank = select_parse_candidate([FakeResult(mrs)])
         self.assertIsNone(selected)
@@ -791,11 +791,39 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNotNone(draft, warnings)
         self.assertEqual(
             draft["components"]["frames"][1]["cbit"],
+            CBit("DOG", "DETERMINER", "DEFINITE").__dict__,
+        )
+        self.assertEqual(
+            draft["components"]["frames"][2]["cbit"],
             CBit("DOG", "NUMBER", "PLURAL").__dict__,
         )
         self.assertEqual(
             draft["components"]["connections"],
-            [{"from": 2, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT"}],
+            [
+                {"from": 2, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT"},
+                {"from": 3, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT"},
+            ],
+        )
+
+
+
+    def test_indefinite_article_is_preserved_as_property_frame(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_bark_v_1", {"ARG0": "e1", "ARG1": "x1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_a_q", {"ARG0": "x1"}),
+        ]
+        mrs.variables = {
+            "e1": {"SF": "prop", "TENSE": "pres"},
+            "x1": {"PERS": "3", "NUM": "sg"},
+        }
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["components"]["frames"][1]["cbit"],
+            CBit("DOG", "DETERMINER", "INDEFINITE").__dict__,
         )
 
 
