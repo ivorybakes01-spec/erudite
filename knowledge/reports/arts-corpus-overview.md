@@ -9,12 +9,12 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **773** |
-| Registered source records | **174** |
-| Proposition-level provenance links | **782** |
-| Unresolved scope/ambiguity items | **53** |
+| Unique candidate CBits | **820** |
+| Registered source records | **178** |
+| Proposition-level provenance links | **829** |
+| Unresolved scope/ambiguity items | **56** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **770** |
+| CANDIDATE lifecycle records | **817** |
 | NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
@@ -46,7 +46,8 @@
 | `commonsense-human-organ-systems-010` | Human organ-system component relations (`HAS_PART`) | 38 | 2 | 38 | 2 |
 | `commonsense-human-heart-anatomy-011` | Selected internal human-heart anatomical components (`HAS_PART`) | 26 | 2 | 26 | 2 |
 | `commonsense-human-respiratory-anatomy-012` | Respiratory-system anatomical components (`HAS_PART`) | 31 | 2 | 31 | 2 |
-| **Total** |  | **773** | **174** | **782** | **53** |
+| `commonsense-human-digestive-anatomy-013` | Selected digestive-system anatomical components (`HAS_PART`) | 47 | 4 | 47 | 3 |
+| **Total** |  | **820** | **178** | **829** | **56** |
 
 ## Encoding decisions
 
@@ -70,6 +71,7 @@
 18. Common Sense Human Organ Systems 010 adds 38 source-backed whole-to-component relations from OpenStax Figures 1.4 and 1.5, covering listed components across eleven human organ systems. It uses registered HAS_PART only, preserves overlapping organ memberships, and does not claim the figure lists are exhaustive.
 19. Common Sense Human Heart Anatomy 011 adds 26 selected whole-to-component relations from OpenStax Anatomy and Physiology 2e section 19.1, covering heart chambers, wall layers, septa, valves, auricles, selected ventricular structures, and generic valve components. It avoids physiology, blood-flow, medical, and exhaustive-inventory claims.
 20. Common Sense Human Respiratory Anatomy 012 adds 31 selected whole-to-component relations from OpenStax Anatomy and Physiology 2e sections 22.1 and 22.2, covering nasal cavity and pharyngeal structures, tracheal structures, lung lobes and subdivisions, pleural layers, and alveolar structures. It preserves generic source-level anatomy and avoids airflow, physiology, blood-supply, innervation, medical, and exhaustive-inventory claims.
+21. Common Sense Human Digestive Anatomy 013 adds 47 selected whole-to-component relations from OpenStax Anatomy and Physiology 2e sections 23.3–23.6, covering oral-cavity and tongue structures, major salivary glands, tooth components, esophageal sphincters, stomach regions and selected mucosal structures, intestinal subdivisions, and selected liver structures. Optional quadrate/caudate liver-lobe nomenclature remains unresolved; function, digestion, secretion, absorption, and process claims are excluded.
 
 ## Validation performed
 
@@ -108,3 +110,5 @@
 - Updated corpus totals after batch 011: **742 unique candidate IDs and CBit strings**, **172 source records**, **751 provenance links**, and **51 unresolved/scope items**. Candidate lifecycle counts: **739 CANDIDATE**, **3 NEEDS_REVIEW**. Zero conflict sets and zero promotions.
 - Common Sense Human Respiratory Anatomy 012: **31 candidates**, **31 matching CandidateEnvelope v2 records**, **2 sources**, **31 provenance links**, and **2 scope/ambiguity records**. All tuples use registered HAS_PART in whole-to-component direction; quantification remains UNRESOLVED. Batch-local structural checks passed; cross-batch duplicate scan and local parser/runtime tests were not run.
 - Updated corpus totals after batch 012: **773 unique candidate IDs and CBit strings**, **174 source records**, **782 provenance links**, and **53 unresolved/scope items**. Candidate lifecycle counts: **770 CANDIDATE**, **3 NEEDS_REVIEW**. Zero conflict sets and zero promotions.
+- Common Sense Human Digestive Anatomy 013: **47 candidates**, **47 matching CandidateEnvelope v2 records**, **4 sources**, **47 provenance links**, and **3 unresolved scope/encoding items**. All tuples use registered HAS_PART in whole-to-component direction; quantification remains UNRESOLVED. Batch-local structural checks passed; cross-batch duplicate scan and local parser/runtime tests were not run.
+- Updated corpus totals after batch 013: **820 candidate IDs and CBit strings**, **178 source records**, **829 provenance links**, and **56 unresolved/scope items**. Candidate lifecycle counts: **817 CANDIDATE**, **3 NEEDS_REVIEW**. Zero conflict sets and zero promotions.
