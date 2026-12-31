@@ -119,6 +119,7 @@ def assess_causality(
     effect_time = _aware(effect_observed_at, "effect_observed_at")
     temporal_order = "UNKNOWN"
     gaps: list[str] = []
+    evidence_ids: list[str] = []
     temporal_records: tuple[Evidence, ...] = ()
     if cause_time is not None and effect_time is not None:
         if len(temporal_evidence_ids) < 2:
@@ -127,7 +128,7 @@ def assess_causality(
             temporal_records = _active_evidence(core, temporal_evidence_ids)
             if len(temporal_records) < 2:
                 gaps.append("TEMPORAL_ORDER_REQUIRES_EVIDENCE_FOR_BOTH_ENDPOINTS")
-            evidence_ids = [str(item.id) for item in temporal_records]
+            evidence_ids.extend(str(item.id) for item in temporal_records)
         if effect_time > cause_time:
             temporal_order = "CAUSE_PRECEDES_EFFECT"
         elif effect_time < cause_time:
@@ -146,7 +147,6 @@ def assess_causality(
     if cause_id in alternatives or effect_id in alternatives:
         raise ValueError("alternative causes must be distinct from the primary endpoints")
 
-    evidence_ids: list[str] = []
     premises: tuple[PropositionId, ...] = ()
     mechanism_id: str | None = None
 
