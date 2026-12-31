@@ -1,332 +1,349 @@
-# Eru User Manual
+# Eru — General User Manual
 
-This guide explains how to use Eru in simple English. Eru is an experimental knowledge system. It does not use a chatbot language model. It reads a small set of sentence patterns, stores facts, and answers only when it has proof.
+**Edition:** ERUDITE-ver-B1 working manual  
+**Audience:** People using Eru, not people developing it.
 
-## Before you start
+This manual explains Eru in everyday language. You do not need to know how Eru is programmed or how CBit is implemented to understand the guidance here.
 
-Open a terminal in this project folder.
+> **Important status note:** This is the B1 user manual being developed alongside the beta. The repository already contains tested reasoning, memory, communication, and agent-state components, but they are not yet all connected to one finished end-user application. Where a feature is not yet available through a supported user interface, this manual says so instead of pretending it works. See [B1 readiness](docs/B1_READINESS_AUDIT.md).
 
-On Linux, use the project Python environment:
+## 1. What is Eru?
 
-```bash
-./.venv/bin/python demo.py
-```
+Eru is being built as an inspectable reasoning agent. Its purpose is to work with structured information, evidence, knowledge, goals, memory, and eventually connected environments.
 
-You can also use your system's `python3` command if it has the project's
-dependencies installed.
+Eru is designed around a few important ideas:
 
-## Run the three main programs
+- An assertion is not automatically a verified fact.
+- Information should retain where it came from.
+- A conclusion should have a reason that can be inspected.
+- Not knowing something is different from knowing it is false.
+- A remembered statement is context, not proof.
+- Eru should be able to question assumptions instead of automatically agreeing.
+- Actions require suitable information and permission; discussing an action is not the same as performing it.
 
-### 1. See a fixed demonstration
+Eru is not yet a finished general-purpose assistant. Its supported abilities depend on which application entry point and components are connected.
 
-```bash
-./.venv/bin/python demo.py
-```
+## 2. Getting started
 
-This program runs a prepared example. It shows how Eru processes sentences and answers questions. It is the easiest way to see what the project can do.
+### Current repository demonstrations
 
-### 2. Open the interactive shell
-
-```bash
-./.venv/bin/python interactive.py
-```
-
-The prompt looks like this:
-
-```text
->
-```
-
-Type `help` to see the commands. Type `quit` to leave.
-
-### 3. Have a proof-based conversation
+From the project folder, the repository currently provides several demonstrations:
 
 ```bash
-./.venv/bin/python conversation_demo.py
+python demo.py
+python interactive.py
+python conversation_demo.py
 ```
 
-Eru then waits for your text:
+These are legacy demonstrations of different parts of the project. They are not one unified B1 application, and some accept ordinary English input. They should not be confused with the strict CBit dialogue protocol described below.
 
-```text
-> A dog is an animal.
-Okay. A dog is an animal.
-> An animal can breathe.
-Okay. An animal can breathe.
-> Can a dog breathe?
-Yes. A dog can breathe because a dog is an animal, and an animal can breathe.
-```
-
-Type `quit` or `exit` to leave.
-
-By default, facts are saved in `conversation.sqlite`. To use another file:
+If the project uses a virtual environment, run the commands with its Python executable, for example:
 
 ```bash
-./.venv/bin/python conversation_demo.py --database my_facts.sqlite
+.venv/bin/python interactive.py
 ```
 
-## Conversation context
-
-Eru has two different kinds of memory:
-
-- **Saved knowledge** stores facts taught by the user. It can remain after the program closes.
-- **Temporary conversation context** remembers people, things, and facts only while a passage is being discussed. It can be reset and does not become permanent knowledge.
-
-The simple `conversation_demo.py` program saves facts, but it does not currently resolve pronouns such as "he", "she", "it", or "they" across separate lines of conversation. For example, it cannot yet understand this as a continued conversation by itself:
-
-```text
-A dog entered the house.
-It was hungry.
-```
-
-Eru's interactive shell has a temporary context feature. Use several sentences in one `discourse` command:
-
-```text
-discourse A dog entered the house. The dog was hungry. It ate some food.
-```
-
-The shell explains which things or facts were resolved from the context. This context lasts in the current interactive session and can be cleared:
-
-```text
-discourse reset
-```
-
-More conversational context can be added in the future. The main rule is already built into Eru: context should be separate from permanent facts, and temporary references should not silently become world knowledge.
-
-## Deterministic English-to-CBit prototype
-
-A separate ACE/ERG-backed English-to-CBit prototype is available through
-`eru.translation.english_to_cbit` and the compatibility launcher:
+To run the project's tests:
 
 ```bash
-python eru_translate.py "The dog chased the cat." --grammar /path/to/erg.dat
+.venv/bin/python -m pytest -q
 ```
 
-This path requires PyDelphin, an ACE executable, and a separately compiled
-English Resource Grammar image. It is not the same as the existing interactive
-parser or the optional neural experiments. It currently supports only a narrow
-set of event structures and returns `NEEDS_REVIEW` when it cannot account for
-the sentence's meaning. Its padded draft CBit is not the canonical
-role-bearing SemanticCore CBit and must not be treated as stored knowledge.
-See [the translation prototype guide](docs/translation/README.md) for setup,
-supported constructions, diagnostics, and boundaries.
+### The B1 interface
 
-## CBits and neural translation
+The intended Eru user interface communicates through CBit. The strict CBit dialogue protocol exists as a software component, but a polished, general-user application and complete onboarding flow are still B1 integration work. Do not assume that launching one of the legacy demonstrations opens the finished B1 experience.
 
-An experimental supervised English-to-CBit sequence translator is available
-separately from the normal interactive parser. It trains from paired examples
-in `data/english_to_cbit_corpus/` (50,475 generated examples) and writes its
-checkpoint under `eru/neural/checkpoints/`. Setup, the corpus generator, data
-format, and commands are documented in
-[the English-to-CBit training guide](docs/ENGLISH_TO_CBIT_TRAINING.md). Its
-outputs are candidate interpretations that need review; syntactic validation
-does not mean the meaning is correct or that a statement is true.
+## 3. Communicating with Eru
 
-Eru's canonical semantic core supports three CBit sizes. All begin with an
-entity, predicate, and entity:
+Eru's communication format is called CBit. Think of it as a precise way to express a statement, question, or instruction so that Eru does not have to guess what you mean.
+
+You do not need to learn the developer internals to understand the basic idea:
+
+- A statement gives Eru a proposition.
+- A question asks Eru to examine a proposition.
+- A correction tells Eru that an earlier interpretation or record needs review.
+- A reference connects a mention to a particular thing or earlier message.
+- A response reports what Eru did with the request.
+
+The examples below show the current CBit dialogue envelope style. They are examples of the protocol, not claims that every command is available from a finished graphical interface.
+
+### Example: give Eru information
 
 ```text
-TRIPLE: ENTITY PREDICATE ENTITY
-QUAD:   ENTITY PREDICATE ENTITY FOURTH
-PENTA:  ENTITY PREDICATE ENTITY FOURTH MODIFIER
+(USER ASSERT ERU FOURTH=CONTENT:(DOG CAN BARK))
 ```
 
-The fourth component is either one predicate-dependent semantic value or one
-modifier. A PENTA requires both the predicate-dependent component and a
-modifier, in that order. A modifier-only QUAD is valid; missing components are
-never padded. For example:
+This records the proposition as information reported by the user. It does **not** independently prove that the proposition is true.
+
+A successful response includes a generated-response envelope and a status indicating that evidence was recorded.
+
+### Example: ask a question
 
 ```text
-(ALICE BORROW BOOK_SPECIFIC)
-(ALICE BORROW BOOK_SPECIFIC MODIFIER=PAST)
-(ALICE PAINT CANVAS_SPECIFIC FOURTH=RESULT_COLOR:BLUE)
-(ALICE PAINT CANVAS_SPECIFIC FOURTH=RESULT_COLOR:BLUE MODIFIER=PAST)
-(ALICE BORROW BOOK_SPECIFIC FOURTH=SOURCE:CAROL MODIFIER=PAST)
+(USER ASK ERU FOURTH=QUESTION:(DOG CAN BARK))
 ```
 
-The role of the fourth component depends on its predicate: `PAINT` can use it
-for a result color, while `BORROW` can use it for a source/participant. A
-registered predicate definition may specify that role. If no role is known,
-Eru preserves the value as `PREDICATE_DEPENDENT` and marks it ambiguous instead
-of interpreting it as an entity or silently guessing.
+Eru checks the available knowledge for the requested proposition.
 
-CBits are not the only information the network may need to provide. Some
-sentences need more information, including:
+Possible outcomes include:
 
-- whether the sentence is an assertion, question, correction, or explanation;
-- positive or negative polarity;
-- subject, verb, object, and other argument roles;
-- whether the statement is about one thing, some things, or every member of a group;
-- unresolved words that need to stay separate from resolved concepts;
-- confidence and provenance;
-- context, time, and other validity information;
-- nested statements, such as a statement quoted inside another statement.
+- **ANSWERED:** Eru found supported or inferred information for the question.
+- **UNKNOWN:** Eru could not establish an answer from the available information.
+- **NEEDS_REVIEW:** The request could not be safely interpreted or handled.
 
-The translator contract accepts legacy graph edges such as
-`(DOG)-[:CAN]->(BARK)` and role-typed `CBITS` records. The deterministic English
-parser also emits the supported BORROW and PAINT event patterns as complete
-TRIPLE/QUAD/PENTA representations. These records are syntax, not truth claims.
-The canonical SemanticCore stores them as one proposition with named argument
-roles; it does not split a PENTA into unrelated triples.
+An unknown answer does not mean the proposition is false.
 
-A normal fact may use the simple path:
+### Example: answer a question from Eru
+
+When Eru asks a question, it gives that question an event identifier, such as `ERU_QUESTION_1`. The response must refer to that exact question:
 
 ```text
-Natural English
-→ parsed or neural translation output
-→ validated TRIPLE / QUAD / PENTA CBit
-→ resolved referents
-→ evidence and approval checks
-→ stored knowledge
+(USER ANSWER ERU FOURTH=ANSWERS:ERU_QUESTION_1)
 ```
 
-The graph-backed teaching path and SQLite store preserve CBit components, and
-the history-oriented MemoryStore replays their source sentences. Existing
-triple-pattern query and inference APIs intentionally match only TRIPLEs;
-use the explicit `query_cbit()` / `lookup_cbits()` APIs or role-specific
-`InformationNeed` fields to retrieve a QUAD or PENTA. The SemanticCore remains
-a separate knowledge model and is not wired into the interactive entry
-points. Translation alone does not make a statement true; evidence, context,
-and approval remain separate from CBit content.
+This records which question the answer responds to. It does not, by itself, establish the truth of every proposition mentioned in the answer.
 
-## Teach the interactive shell facts
+### Example: register a reference
 
-Start the interactive shell, then use `teach`:
+A reference can be registered when a conversation needs to keep track of what a label refers to:
 
 ```text
-teach A dog is an animal.
-teach An animal can breathe.
-teach A dog can bark.
+(USER REGISTER_REFERENCE ERU FOURTH=REFERENCE:(R1 REFERS_TO OBJECT))
 ```
 
-Eru stores these statements as short triples such as:
+A candidate can then be associated with that reference:
 
 ```text
-DOG IS_A ANIMAL
-ANIMAL CAN BREATHE
-DOG CAN BARK
+(USER ADD_REFERENCE_CANDIDATE ERU FOURTH=CANDIDATE:(R1 CANDIDATE COMMUNICATION_3))
 ```
 
-## Ask a fact question
-
-Use a complete statement with the triple command:
+If more than one candidate exists, Eru should not silently guess which one is correct. An explicit selection is required:
 
 ```text
-ask DOG CAN BARK
+(USER SELECT_REFERENCE ERU FOURTH=SELECTION:(R1 SELECTS COMMUNICATION_3))
 ```
 
-You can also use:
+The candidate must be a valid earlier communication event in the same conversation.
 
-```text
-answer DOG CAN BARK
-infer DOG CAN BARK
-```
+## 4. Understanding Eru's responses
 
-`ask` asks Eru what it currently believes. `answer` combines available direct and inferred evidence. `infer` checks the bounded inference rules without saving anything new.
+Eru's response status describes what happened to the request. It is not a universal confidence score.
 
-## Useful interactive commands
-
-The interactive shell automatically loads the packaged noun CBit dataset when
-it starts. Use `base dog` to inspect matching word forms, separate noun senses,
-and their direct CBit links. This is a read-only view into the native CBit
-workspace; the `teach`, `learn`, and `ask` commands still use the separate
-legacy interactive memory.
-
-| Command | What it does |
+| Status | Plain-language meaning |
 |---|---|
-| `base <word>` | Searches the packaged native CBit dataset and shows matching concepts and links. |
-| `teach <sentence>` | Adds a fact to the graph. |
-| `learn <sentence>` | Teaches the fact and also updates language learning. |
-| `ask <sentence or triple>` | Checks whether Eru knows or can prove something. |
-| `answer <SUBJECT> <RELATION> <OBJECT>` | Checks direct and inferred evidence. |
-| `why <SUBJECT> <RELATION> <OBJECT>` | Shows why Eru reached its answer. |
-| `memory <word>` | Shows direct, inferred, and uncertain memories for a concept. |
-| `concept <word>` | Shows what Eru knows about a word. |
-| `similar <sentence> || <sentence>` | Compares how similar two sentences are. |
-| `consistent <sentence> || <sentence>` | Checks whether two readings conflict. |
-| `conflicts [word]` | Lists competing claims. |
-| `retract <SUBJECT> <RELATION> <OBJECT>` | Withdraws a previously taught claim. |
-| `dump` | Prints the current session state. |
-| `save [path]` | Saves the memory log to a JSON file. |
-| `load [path]` | Loads a previously saved memory log. |
-| `history <word>` | Shows changes to a concept's memory. |
-| `help` | Lists all commands. |
-| `quit` | Leaves the shell. |
+| `EVIDENCE_RECORDED` | The supplied proposition was recorded as reported evidence. |
+| `ANSWERED` | The question received a supported answer. |
+| `UNKNOWN` | Available information did not establish an answer. |
+| `NEEDS_REVIEW` | The request needs clarification or is outside the supported format. |
+| `REFERENCE_REGISTERED` | A reference was created. |
+| `REFERENCE_CANDIDATE_ADDED` | A possible referent was recorded. |
+| `REFERENCE_RESOLVED` | An explicit valid selection resolved the reference. |
 
-A sentence with `||` compares two parts, for example:
+A response envelope such as:
 
 ```text
-similar A dog can bark. || A dog is able to bark.
-consistent The car is red. || The car is not red.
+(ERU GENERATE_RESPONSE USER FOURTH=RESPONDS_TO:COMMUNICATION_1)
 ```
 
-## Save and load facts
+means Eru generated a response associated with the identified communication event. It does not prove that an external application delivered the response or that a human read it.
 
-To save the interactive shell's current memory:
+## 5. Memory: what Eru remembers
+
+Eru has several memory-related components with different jobs.
+
+- **Working memory** holds recent information temporarily.
+- **Long-term memory** stores selected information across sessions.
+- **Project memory** organises updates, open questions, corrections, and next steps for a project.
+- **Agent state** stores operational information such as goals, reflections, and waypoints.
+- **Situation memory** holds a limited recent history of observations from an environment.
+
+These systems are not all exposed through one unified user interface yet.
+
+### Important memory rules
+
+1. A memory records that information was supplied or observed; it does not automatically make the information true.
+2. A reported statement should remain identified as reported.
+3. Conflicting reports can be retained rather than silently overwriting one another.
+4. A correction should preserve the history of what was corrected.
+5. Short-term observations should not automatically become permanent knowledge.
+6. Recalling a memory does not make it proof of a current situation.
+
+### Example: correcting a remembered project detail
+
+A good correction should identify the project and the earlier detail, then state the replacement information clearly. Eru's project-memory component supports explicit correction records, but the complete user-facing correction workflow is still part of B1 integration.
+
+## 6. Goals and progress
+
+Eru's agent-state component supports a goal lifecycle. A goal can be proposed, reviewed, activated, paused, completed, rejected, or retired, subject to permitted transitions.
+
+The important distinction is that **proposing a goal does not activate it**.
+
+For example, the current state component supports requests in this form:
 
 ```text
-save
+(USER PROPOSE_GOAL G1 FOURTH=GOAL:(ERU EXPLORE AREA))
 ```
 
-The default file is `memory.json`. To choose another file:
+A proposal starts in the proposed state. A separate review is required before it can become active:
 
 ```text
-save erudite_memory.json
+(USER REVIEW_GOAL G1 FOURTH=STATUS:ACTIVE)
 ```
 
-To replace the current session with the saved memory:
+The software component requires the relevant source communication-event identifier for operations that need provenance. This is currently a component API, not yet a complete general-user workflow.
 
-```text
-load erudite_memory.json
-```
+## 7. Knowledge, evidence, and uncertainty
 
-This is not a backup format for every possible Eru file. It saves the actions Eru can replay in the interactive shell.
+Eru is intended to keep several things separate:
 
-## Check answers carefully
+- **A proposition:** what is being claimed.
+- **Evidence:** information offered in support of or against a proposition.
+- **A conclusion:** what follows from the available evidence and rules.
+- **A hypothesis:** a possible explanation that has not been established.
+- **A contradiction:** information that conflicts with another claim.
+- **An unknown:** a question for which the available information is insufficient.
 
-The answer may be:
+### Example
 
-- **SUPPORTED**: Eru found direct or sufficient proof.
-- **NOT supported or unknown**: Eru does not have enough proof.
-- **No**: Eru has explicit negative evidence.
+Suppose a user reports that a particular dog can bark.
 
-`Unknown` does not mean that a statement is false. It only means Eru cannot prove it from the knowledge it has now.
+Eru can record that report. It should not describe the report as independent verification. If the user later asks whether the dog can bark, Eru's answer should preserve the source and status of the information.
 
-## Keep your statements simple
+### Why Eru may disagree
 
-Good examples include:
+Eru should not agree merely because a user states something confidently. It may identify missing evidence, conflicting information, an invalid inference, or an assumption that has not been established.
 
-```text
-A dog is an animal.
-A dog can bark.
-An animal can breathe.
-Can a dog breathe?
-A dog cannot fly.
-```
+A disagreement should be explainable. It should not be treated as proof that the opposite claim is true.
 
-Avoid long, unusual, or poetic sentences. This is a prototype with a limited grammar. If a sentence is not understood, try breaking it into one short fact per line or sentence.
+## 8. Projects and ongoing work
 
-## Run tests
+Project memory is intended to help Eru preserve continuity across work sessions. A project can have:
 
-From the project folder:
+- A description.
+- Progress updates.
+- Open questions.
+- Next steps.
+- Corrections.
+- Links to related memories.
 
-```bash
-./.venv/bin/python -m pytest -q
-```
+Project suggestions are not the same as selecting a project. Context should be attached deliberately so that Eru does not silently mix unrelated work.
 
-To run the older unittest suite:
+The project-memory storage component exists. A unified user-facing project manager remains part of the B1 integration work.
 
-```bash
-./.venv/bin/python -m unittest discover -q
-```
+## 9. Connected environments
 
-## What Eru does not do
+Eru's core is intended to work independently of any one environment. An adapter connects it to a particular environment and translates observations and permitted actions into the environment-neutral interface.
 
-Eru is not a general chat assistant. It cannot:
+Minecraft is the first planned demonstration environment.
 
-- understand every English sentence;
-- prove facts outside its limited knowledge rules;
-- browse the internet;
-- generate opinions or verified current information; or
-- replace an LLM for creative writing.
+The intended cycle is:
 
-Its purpose is to keep the meaning, evidence, uncertainty, and answer visible.
+1. Observe the environment.
+2. Build a current situation from those observations.
+3. Consider the goal and relevant knowledge.
+4. Propose an action.
+5. Check whether the action is permitted and sufficiently grounded.
+6. Execute only through an authorised adapter.
+7. Observe the result.
+8. Compare the result with the expectation.
+
+An observation can become stale. A location remembered earlier may no longer be safe or reachable. Eru should not treat an old observation as proof of the current state.
+
+The full EYES-to-agent runtime and reliable task execution are still integration goals; this manual does not claim they are complete.
+
+## 10. User-facing rules
+
+These are the expectations the B1 product should uphold:
+
+1. **Eru can be wrong.** Inspect important conclusions.
+2. **Eru should show its basis.** Ask what evidence or reasoning supports a conclusion.
+3. **Unknown is not false.** Lack of proof is not proof of the opposite.
+4. **A report is not independent verification.** Eru should preserve who or what supplied information.
+5. **Memory is not automatically truth.** Remembered information can be incomplete or outdated.
+6. **Eru may ask questions.** Clarification is better than silently guessing.
+7. **Eru may disagree.** It should explain why, not simply mirror the user's position.
+8. **Goals require review.** A proposed objective is not automatically active.
+9. **Actions require permission.** A plan or suggestion is not an executed action.
+10. **Old observations can become stale.** Current actions need current information.
+11. **Corrections should be traceable.** Changing a record should not erase the history of the correction.
+12. **Unsupported requests should remain unresolved.** Eru should not invent an answer to appear capable.
+
+## 11. Frequently asked questions
+
+### Does Eru know everything?
+
+No. Eru can only reason over the information, rules, and capabilities available to it. Missing knowledge should remain missing until suitable information is supplied and evaluated.
+
+### If Eru says UNKNOWN, does that mean the answer is no?
+
+No. It means Eru could not establish the answer from the information available.
+
+### Does telling Eru something make it a fact?
+
+No. A user report can be recorded as evidence with its source. It is not automatically independently verified or promoted to established truth.
+
+### Can Eru remember things after it closes?
+
+Persistent memory components exist, but persistence depends on which store and runtime are configured. Not every demonstration uses every memory component.
+
+### Can Eru remember a project?
+
+Project memory storage exists. The complete, unified user-facing project workflow is still being integrated for B1.
+
+### Can Eru set its own goals?
+
+Eru can propose goals in the agent-state model. Proposals require review before activation. A proposal is not permission to take real-world action.
+
+### Can Eru control Minecraft?
+
+Minecraft integration is a development target. The repository contains a separate Minecraft runtime project, but this general manual does not promise that the complete B1 application currently provides reliable autonomous Minecraft operation.
+
+### Why does Eru sometimes ask for clarification?
+
+The request may be ambiguous, incomplete, unsupported, or refer to something that has not been resolved. Asking is safer than silently choosing an interpretation.
+
+### Does Eru's memory prove something happened?
+
+No. Memory preserves records and their provenance. A remembered report remains a report unless separate evidence and review establish more.
+
+### Is every feature in this manual already available?
+
+No. This is the working B1 manual and it explicitly distinguishes implemented components from unfinished integration. The B1 release manual must be checked against the final shipped application before release.
+
+## 12. Troubleshooting
+
+### Eru does not accept my CBit
+
+Check that the request uses one supported dialogue form, that the actor is `USER`, that the recipient is `ERU`, and that any required fourth component has the correct role. Do not add unsupported context, modifiers, or extra data to dialogue envelopes.
+
+### Eru says the request needs review
+
+The proposition may be malformed, the operation may be unsupported, or a required reference may be missing. Simplify the request and check that its components are complete.
+
+### Eru returns UNKNOWN
+
+This is not necessarily an error. It may mean the current knowledge base has no sufficient supporting information. Supply relevant evidence through a supported workflow or leave the question unresolved.
+
+### A reference remains unresolved
+
+One candidate is not automatically enough to establish the referent. Add valid candidates and make an explicit selection when the intended referent is known.
+
+### A goal cannot be activated
+
+Check its current status and whether the transition is allowed. A proposed goal needs an explicit review event before activation.
+
+### An environment action is refused
+
+The observation may be stale, required information may be missing, or the action may not be authorised. Do not bypass a safety refusal by reusing old observations.
+
+### A demonstration behaves differently from this manual
+
+The repository has multiple experimental entry points. Check which program you launched. The B1 release should provide one clearly documented primary entry point; until then, a demonstration should not be assumed to expose the entire system.
+
+## 13. Where to go next
+
+- [B1 readiness audit](docs/B1_READINESS_AUDIT.md) — what is implemented and what still needs integration.
+- [Documentation index](docs/README.md) — guides and technical references.
+- [Project README](README.md) — repository overview and development commands.
+
+The CBit rulebook and developer references are intended for people extending Eru. They are not prerequisites for understanding this manual.
