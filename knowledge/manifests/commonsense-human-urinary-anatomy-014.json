@@ -1,0 +1,61 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-human-urinary-anatomy-014",
+  "topic": "Selected urinary-tract and nephron structural components from U.S. government and NLM sources",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "11 selected structural relationships from NIDDK, MedlinePlus, and NLM MeSH",
+    "Urinary-tract organ membership, kidney/nephron membership, and source-defined nephron/tubule terminology",
+    "HAS_PART used in registered whole-to-component direction; quantification left unresolved"
+  ],
+  "exclusions": [
+    "No urine formation, filtration, reabsorption, secretion, or other physiological process claims",
+    "No blood-flow, hormone, disease, diagnosis, treatment, or medical-risk claims",
+    "No exhaustive human kidney anatomy inventory or exact universal counts implied",
+    "Collecting-duct inclusion in the nephron/tubule boundary held unresolved"
+  ],
+  "source_ids": [
+    "commonsense-human-urinary-anatomy-014-s001",
+    "commonsense-human-urinary-anatomy-014-s002",
+    "commonsense-human-urinary-anatomy-014-s003",
+    "commonsense-human-urinary-anatomy-014-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-human-urinary-anatomy-014-c001",
+    "commonsense-human-urinary-anatomy-014-c002",
+    "commonsense-human-urinary-anatomy-014-c003",
+    "commonsense-human-urinary-anatomy-014-c004",
+    "commonsense-human-urinary-anatomy-014-c005",
+    "commonsense-human-urinary-anatomy-014-c006",
+    "commonsense-human-urinary-anatomy-014-c007",
+    "commonsense-human-urinary-anatomy-014-c008",
+    "commonsense-human-urinary-anatomy-014-c009",
+    "commonsense-human-urinary-anatomy-014-c010",
+    "commonsense-human-urinary-anatomy-014-c011"
+  ],
+  "unresolved_ids": [
+    "commonsense-human-urinary-anatomy-014-u001",
+    "commonsense-human-urinary-anatomy-014-u002",
+    "commonsense-human-urinary-anatomy-014-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-human-urinary-anatomy-014/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural validation after final edits: parse all JSONL records; check unique candidate IDs/CBits, candidate-envelope alignment, source/provenance resolution, three-field HAS_PART shape, lifecycle and semantic-envelope values, manifest references, and no promotion."
+    ],
+    "results": [
+      "11 candidate propositions and matching CandidateEnvelope v2 records generated.",
+      "4 source records and 11 proposition-level provenance links generated.",
+      "All CBits use three-field HAS_PART tuples in whole-to-component direction.",
+      "All envelopes preserve NOT_ADJUDICATED truth status and UNRESOLVED quantification.",
+      "3 scope/terminology notes; no conflict sets or promotions.",
+      "Cross-batch duplicate scan and local parser/runtime tests not run."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
