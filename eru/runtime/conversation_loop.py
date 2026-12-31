@@ -273,6 +273,18 @@ class ConversationLoop:
             project_context=project_context,
         )
 
+    def close(self) -> None:
+        """Release the episodic database connection owned by this loop."""
+        if self.episodic_memory is not None:
+            self.episodic_memory.close()
+            self.episodic_memory = None
+
+    def __enter__(self) -> "ConversationLoop":
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
     def _handle_message(self, message: ConversationMessage) -> ConversationTurn:
         incoming = message
 
