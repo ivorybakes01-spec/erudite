@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.stores.project_memory import ProjectContext, ProjectMemory
 from eru.knowledge.stores.episodic_memory import (
-    ActionAttribution, EpisodeDraft, EpisodeStepDraft, EpisodicMemoryStore,
+    ActionAttribution, EpisodeDraft, EpisodeSearchResult, EpisodeStepDraft, EpisodicMemoryStore,
 )
 from eru.knowledge.stores.memory_core import (
     EpistemicStatus,
@@ -52,6 +52,7 @@ class ConversationTurn:
     composition_draft: CompositionDraft | None = None
     memory_capture_id: str | None = None
     episode_id: str | None = None
+    recalled_episodes: tuple[EpisodeSearchResult, ...] = ()
     recalled_memories: tuple[MemorySearchResult, ...] = ()
     project_candidates: tuple[MemorySearchResult, ...] = ()
     project_context: ProjectContext | None = None
@@ -99,6 +100,7 @@ class ConversationLoop:
         """Handle a message; project context is attached only by explicit ID."""
         incoming = parse_message(message) if isinstance(message, str) else message
         recalled: tuple[MemorySearchResult, ...] = ()
+        recalled_episodes: tuple[EpisodeSearchResult, ...] = ()
         project_candidates: tuple[MemorySearchResult, ...] = ()
         project_context: ProjectContext | None = None
         if project_id is not None:
@@ -111,6 +113,11 @@ class ConversationLoop:
             )
         capture_id: str | None = None
         episode_id: str | None = None
+        if self.episodic_memory is not None:
+            # Episodic recall precedes writing this turn, preventing self-recall.
+            recalled_episodes = self.episodic_memory.search(
+                incoming.content, limit=self.memory_recall_limit
+            )
         if self.memory_core is not None:
             # Recall precedes capture so the current message cannot recall itself.
             recalled = self.memory_core.recall(
@@ -153,6 +160,20 @@ class ConversationLoop:
             traced_reasoning += (
                 "\nThese records are historical context only. They were not "
                 "promoted to facts or used to override current evidence."
+            )
+        if recalled_episodes:
+            traced_reasoning += "\n\nRECALLED EPISODES (historical context, not proof)"
+            for item in recalled_episodes:
+                episode = item.episode
+                traced_reasoning += (
+                    f"\n- [{episode.id}] {episode.title}: {episode.summary} "
+                    f"(origin={episode.origin.value}, "
+                    f"status={episode.epistemic_status.value}, "
+                    f"source={episode.source}, score={item.score:.3f})"
+                )
+            traced_reasoning += (
+                "\nEpisode steps preserve their own actors, attribution and provenance. "
+                "Recall does not establish that the recorded account is true."
             )
         if project_candidates:
             traced_reasoning += "\n\nPROJECT CANDIDATES (not selected):"
@@ -246,6 +267,7 @@ class ConversationLoop:
             output_plan=output_plan,
             memory_capture_id=capture_id,
             episode_id=episode_id,
+            recalled_episodes=recalled_episodes,
             recalled_memories=recalled,
             project_candidates=project_candidates,
             project_context=project_context,
