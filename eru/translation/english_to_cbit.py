@@ -258,7 +258,14 @@ def _negated_event_variables(mrs: Any, events: list[Any]) -> tuple[set[str], lis
     for negation in (ep for ep in mrs.rels if _negation_operator(ep)):
         resolved: set[str] = set()
         for role, value in negation.args.items():
-            if role == "ARG0" or not isinstance(value, str):
+            if not isinstance(value, str):
+                continue
+            if role == "ARG0":
+                # Some normalized/synthetic MRS inputs encode the target event
+                # directly in ARG0. Accept this only when no other argument
+                # competes for target interpretation.
+                if value in event_by_variable and len(negation.args) == 1:
+                    resolved.add(value)
                 continue
             if value in event_by_variable:
                 resolved.add(value)
@@ -271,8 +278,8 @@ def _negated_event_variables(mrs: Any, events: list[Any]) -> tuple[set[str], lis
                             resolved.add(event.args["ARG0"])
         if len(resolved) != 1:
             return set(), [
-                "Negation target could not be resolved to exactly one event through "
-                "the available MRS arguments and handle constraints; review required."
+                "Negation is not attached to exactly one event through the available "
+                "MRS arguments and handle constraints; review required."
             ]
         target = next(iter(resolved))
         if target in targets:
