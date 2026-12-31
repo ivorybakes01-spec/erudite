@@ -93,10 +93,12 @@ class TemporalOutcomeShiftDetector:
 
                 confirmation = trials[end:end + window_size]
                 confirmation_outcomes = {item.outcome for item in confirmation}
-                confirmation_ids: tuple[str, ...] = ()
+                confirmation_ids: tuple[str, ...] = (
+                    tuple(item.id for item in confirmation)
+                    if len(confirmation) == window_size else ()
+                )
                 classification = TemporalShiftClassification.UNCONFIRMED
                 if len(confirmation) == window_size and len(confirmation_outcomes) == 1:
-                    confirmation_ids = tuple(item.id for item in confirmation)
                     confirmation_outcome = next(iter(confirmation_outcomes))
                     if confirmation_outcome == recent_outcome:
                         classification = TemporalShiftClassification.PERSISTENT
