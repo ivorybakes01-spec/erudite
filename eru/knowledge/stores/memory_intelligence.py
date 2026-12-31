@@ -7,9 +7,10 @@ not proof of identity, contradiction, causation, or truth.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from collections import Counter, defaultdict
 import re
 from eru.knowledge.stores.memory_core import (
-    LongTermMemoryStore, MemoryDraft, MemoryRecord, MemoryKind,
+    EpistemicStatus, LongTermMemoryStore, MemoryDraft, MemoryRecord, MemoryKind, MemoryOrigin,
 )
 from eru.knowledge.stores.memory_formation import (
     MemoryFormationAssessment, MemoryFormationPolicy,
@@ -54,6 +55,50 @@ class RevisionReview:
     shared_terms: tuple[str, ...]
     similarity: float
     reason: str
+
+
+@dataclass(frozen=True)
+class EntityEvidence:
+    source_type: str
+    record_id: str
+    label: str
+    origin: str
+    epistemic_status: str
+    source: str
+
+
+@dataclass(frozen=True)
+class EntityResolutionProposal:
+    normalized_label: str
+    evidence: tuple[EntityEvidence, ...]
+    reason: str
+
+
+@dataclass(frozen=True)
+class ExperiencePattern:
+    actor: str
+    action: str
+    target: str
+    episode_ids: tuple[str, ...]
+    results: tuple[str, ...]
+    attribution_counts: tuple[tuple[str, int], ...]
+    reason: str
+
+
+@dataclass(frozen=True)
+class GoalRetrievalResult:
+    result: UnifiedMemoryResult
+    goal_memory_id: str
+    goal_overlap: tuple[str, ...]
+    combined_score: float
+
+
+@dataclass(frozen=True)
+class SignificanceAssessment:
+    memory_id: str
+    score: float
+    reasons: tuple[str, ...]
+    limitations: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -166,6 +211,110 @@ class MemoryIntelligence:
             ))
         candidates.sort(key=lambda item: (-item.similarity, item.second_memory_id))
         return tuple(candidates[:limit])
+
+    @staticmethod
+    def _normalize_label(value: str) -> str:
+        return " ".join(re.findall(r"[\\w'-]+", value.casefold()))
+
+    def propose_entity_resolution(self, *, minimum_records: int = 2, limit: int = 50):
+        """Group exact normalized explicit labels; never merge entity records."""
+        if minimum_records < 2 or limit < 1:
+            raise ValueError("minimum_records must be at least 2 and limit positive")
+        grouped = defaultdict(list)
+        for record in self.long_term.list(limit=10000):
+            for label in record.tags:
+                normalized = self._normalize_label(label)
+                if normalized:
+                    grouped[normalized].append(EntityEvidence(
+                        "LONG_TERM", record.id, label, record.origin.value,
+                        record.epistemic_status.value, record.source))
+        if self.episodic is not None:
+            for episode in self.episodic.list(limit=10000):
+                for label in episode.participants:
+                    normalized = self._normalize_label(label)
+                    if normalized:
+                        grouped[normalized].append(EntityEvidence(
+                            "EPISODIC", episode.id, label, episode.origin.value,
+                            episode.epistemic_status.value, episode.source))
+        proposals = []
+        for label, evidence in grouped.items():
+            unique = {(item.source_type, item.record_id) for item in evidence}
+            if len(unique) >= minimum_records:
+                proposals.append(EntityResolutionProposal(
+                    label, tuple(evidence),
+                    "The same normalized label appears in multiple records; identity still requires adjudication."))
+        proposals.sort(key=lambda item: (-len(item.evidence), item.normalized_label))
+        return tuple(proposals[:limit])
+
+    def experience_patterns(self, *, minimum_episodes: int = 2, limit: int = 50):
+        """Summarize repeated recorded actor/action/target tuples, not causal rules."""
+        if self.episodic is None:
+            return ()
+        if minimum_episodes < 2 or limit < 1:
+            raise ValueError("minimum_episodes must be at least 2 and limit positive")
+        groups = defaultdict(list)
+        for episode in self.episodic.list(limit=10000):
+            for step in self.episodic.steps(episode.id):
+                key = tuple(self._normalize_label(value) for value in
+                            (step.actor, step.action, step.target))
+                if all(key):
+                    groups[key].append((episode.id, step))
+        patterns = []
+        for (actor, action, target), observations in groups.items():
+            ids = tuple(sorted({episode_id for episode_id, _ in observations}))
+            if len(ids) < minimum_episodes:
+                continue
+            counts = Counter(step.attribution.value for _, step in observations)
+            results = tuple(sorted({step.result for _, step in observations if step.result}))
+            patterns.append(ExperiencePattern(
+                actor, action, target, ids, results, tuple(sorted(counts.items())),
+                "This action tuple recurs in recorded episodes; recurrence does not establish causation or a general rule."))
+        patterns.sort(key=lambda item: (-len(item.episode_ids), item.actor, item.action, item.target))
+        return tuple(patterns[:limit])
+
+    def retrieve_for_goal(self, goal_memory_id: str, query: str, *, limit: int = 20):
+        """Rank retrieval using query score and lexical overlap with a stored goal."""
+        goal = self.long_term.get(goal_memory_id, include_archived=False)
+        if goal.kind is not MemoryKind.GOAL:
+            raise ValueError("goal_memory_id must identify a GOAL memory")
+        goal_terms = _terms(goal.content) | _terms(" ".join(goal.tags))
+        results = []
+        for item in self.retrieve(query, limit=limit * 4):
+            if isinstance(item.record, MemoryRecord):
+                content = item.record.content
+            else:
+                content = item.record.title + " " + item.record.summary + " " + " ".join(item.record.tags + item.record.participants)
+            overlap = tuple(sorted(goal_terms & _terms(content)))
+            coverage = len(overlap) / max(1, len(goal_terms))
+            results.append(GoalRetrievalResult(item, goal.id, overlap, 0.65 * item.score + 0.35 * coverage))
+        results.sort(key=lambda item: (-item.combined_score, item.result.record.id))
+        return tuple(results[:limit])
+
+    def assess_significance(self, memory_id: str) -> SignificanceAssessment:
+        """Rank review priority from metadata, not personal value or truth."""
+        record = self.long_term.get(memory_id, include_archived=False)
+        reasons = [f"Stored importance rating: {record.importance:.2f}."]
+        score = 0.65 * record.importance
+        weights = {MemoryKind.GOAL: 0.20, MemoryKind.PROJECT: 0.15,
+                   MemoryKind.RELATIONSHIP: 0.15, MemoryKind.EXPERIENCE: 0.10,
+                   MemoryKind.WAYPOINT: 0.10}
+        weight = weights.get(record.kind, 0.0)
+        score += weight
+        if weight:
+            reasons.append(f"Memory kind {record.kind.value} contributes a review-priority signal.")
+        if record.epistemic_status is EpistemicStatus.ADJUDICATED:
+            score += 0.10
+            reasons.append("Adjudicated status contributes review priority; it does not prove truth.")
+        if record.origin is MemoryOrigin.USER_CONFIRMED:
+            score += 0.05
+            reasons.append("User-confirmed origin contributes a review-priority signal.")
+        if record.tags:
+            reasons.append(f"{len(record.tags)} explicit tags provide retrieval context.")
+        return SignificanceAssessment(
+            record.id, min(1.0, score), tuple(reasons),
+            ("This ranks review priority from stored metadata, not actual personal importance.",
+             "The score is not a probability, truth estimate, or emotional judgement.",
+             "No memory is modified or automatically retained because of this score."))
 
     def review(
         self, memory_id: str, *, rehearsals: int = 0,
