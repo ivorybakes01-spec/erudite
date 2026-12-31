@@ -237,6 +237,12 @@ class CBitDialogueProtocol:
         )
 
     def _append(self, event: CommunicationEvent) -> None:
+        # Validate the reducer transition before durable append. A malformed
+        # operation must never poison the ledger and make future replay fail.
+        preview = ConversationStateModel()
+        for prior in self._events.values():
+            preview.apply(prior)
+        preview.apply(event)
         if self.ledger is not None and self.session_id is not None:
             self.ledger.append_many(self.session_id, (event,))
         self._events[event.event_id] = event
