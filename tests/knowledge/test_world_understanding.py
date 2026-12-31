@@ -30,7 +30,7 @@ class WorldUnderstandingInspectionTests(unittest.TestCase):
         view = self.world.inspect_entity(entity.id)
         self.assertEqual(view.relationships, ())
         self.assertIn("NO_RECORDED_RELATIONSHIPS", view.gaps)
-        self.assertFalse(view.has_observed_existence)
+        self.assertFalse(view.has_active_relationship_evidence)
         self.assertIsNotNone(view.concept)
 
     def test_relationship_preserves_all_argument_roles(self):
