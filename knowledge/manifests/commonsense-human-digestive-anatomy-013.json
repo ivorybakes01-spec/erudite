@@ -82,15 +82,18 @@
   "candidate_envelope_path": "knowledge/candidates/commonsense-human-digestive-anatomy-013/candidate_envelopes.jsonl",
   "validation": {
     "commands": [
-      "Remote batch-local structural validation of JSONL syntax, unique candidate IDs and CBits, candidate/envelope alignment, provenance/source resolution, three-field HAS_PART shape/direction, and manifest references"
+      "Remote batch-local validation after final edits: parse every JSONL record; check unique candidate IDs and CBits; verify candidate/envelope CBit and ID alignment; resolve all candidate provenance IDs to provenance records and source IDs; check every CBit is a three-field HAS_PART tuple; verify allowed lifecycle state, NOT_ADJUDICATED truth status, UNRESOLVED quantification, manifest references, and no promotion."
     ],
     "results": [
-      "47 candidate propositions and matching CandidateEnvelope v2 records generated.",
-      "4 source records and 47 proposition-level provenance links generated.",
-      "All CBits use three-field HAS_PART tuples in whole-to-component direction.",
-      "All envelopes preserve NOT_ADJUDICATED truth status and UNRESOLVED quantification.",
-      "3 scope/encoding notes; no conflict sets or promotions.",
-      "Cross-batch duplicate scan and local parser/runtime tests not run."
+      "PASS: 47 candidate JSONL records, 47 envelope JSONL records, 4 source JSONL records, 47 provenance JSONL records, 3 unresolved records, and 0 conflict records parsed successfully.",
+      "PASS: candidate IDs and CBit strings are unique within the batch.",
+      "PASS: all 47 candidate IDs and CBit strings align exactly with the 47 CandidateEnvelope v2 records.",
+      "PASS: all 47 CBits match the three-field HAS_PART whole-to-component tuple shape.",
+      "PASS: all 47 candidates have provenance; all provenance candidate and source references resolve.",
+      "PASS: all candidate lifecycle states are CANDIDATE; all envelopes retain NOT_ADJUDICATED and UNRESOLVED quantification.",
+      "PASS: manifest candidate/source/unresolved/conflict references match the corresponding batch records.",
+      "PASS: promotion_performed is false; no approved-store writes were made.",
+      "NOT RUN: cross-batch duplicate scan, local Python test suite, canonical CBit parser/runtime ingestion tests, and factual adjudication."
     ],
     "tests_run": false
   },
