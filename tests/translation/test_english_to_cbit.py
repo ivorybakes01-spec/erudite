@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import unittest
+import subprocess
+import sys
 
 from eru.translation.english_to_cbit import (
     CBit,
@@ -964,6 +966,73 @@ class TranslationTransferTests(unittest.TestCase):
             draft["components"]["frames"][0]["cbit"],
             CBit("FLOWER", "QUALITY", "BEAUTIFUL").__dict__,
         )
+
+
+    def test_negation_target_resolves_through_qeq_handle(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_chase_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "LBL": "h10"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_cat_n_1", {"ARG0": "x2"}),
+            FakeEP("neg", {"ARG0": "e9", "ARG1": "h9"}),
+        ]
+        mrs.variables = {"e1": {"TENSE": "pres"}, "e9": {}}
+        mrs.hcons = [FakeHCons("h9", "qeq", "h10")]
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["proposition"], {"polarity": "NEGATIVE"})
+        self.assertEqual(draft["components"]["modifier"], "NEGATED")
+
+    def test_duplicate_property_ep_is_deduplicated(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_roll_v_1", {"ARG0": "e1", "ARG1": "x1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_red_a_1", {"ARG0": "e2", "ARG1": "x1"}),
+            FakeEP("_red_a_1", {"ARG0": "e3", "ARG1": "x1"}),
+        ]
+        mrs.variables = {
+            "e1": {"SF": "prop", "TENSE": "past"},
+            "e2": {"TENSE": "untensed"},
+            "e3": {"TENSE": "untensed"},
+        }
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        property_frames = [
+            frame for frame in draft["components"]["frames"]
+            if frame["cbit"]["predicate"] == "COLOR"
+        ]
+        self.assertEqual(len(property_frames), 1)
+
+    def test_conflicting_property_values_require_review(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_roll_v_1", {"ARG0": "e1", "ARG1": "x1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_red_a_1", {"ARG0": "e2", "ARG1": "x1"}),
+            FakeEP("_blue_a_1", {"ARG0": "e3", "ARG1": "x1"}),
+        ]
+        mrs.variables = {
+            "e1": {"SF": "prop", "TENSE": "past"},
+            "e2": {"TENSE": "untensed"},
+            "e3": {"TENSE": "untensed"},
+        }
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("Conflicting COLOR values" in warning for warning in warnings))
+
+    def test_python_module_execution_has_no_eager_import_warning(self):
+        result = subprocess.run(
+            [
+                sys.executable, "-m", "eru.translation.english_to_cbit",
+                "--grammar", "/definitely/missing/erg.dat", "The dog chased the cat.",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotIn("RuntimeWarning", result.stderr)
+        self.assertIn("ERG grammar file not found", result.stderr)
 
 if __name__ == "__main__":
     unittest.main()
