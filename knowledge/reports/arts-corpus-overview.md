@@ -9,12 +9,12 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **475** |
-| Registered source records | **130** |
-| Proposition-level provenance links | **484** |
-| Unresolved scope/ambiguity items | **27** |
+| Unique candidate CBits | **495** |
+| Registered source records | **135** |
+| Proposition-level provenance links | **504** |
+| Unresolved scope/ambiguity items | **30** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **472** |
+| CANDIDATE lifecycle records | **492** |
 | NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
@@ -37,7 +37,8 @@
 | `commonsense-foundations-001` | Manually transcribed biological, water-cycle, solar-system, and MyPlate classifications | 40 | 6 | 40 | 4 |
 | `commonsense-foundations-002` | Manually transcribed furniture, vehicle, and transportation-mode classifications | 38 | 3 | 38 | 4 |
 | `commonsense-physical-foundations-003` | Matter classifications, water phase-change concepts and causal relations, living-things needs and adaptation | 38 | 4 | 38 | 4 |
-| **Total** |  | **475** | **130** | **484** | **27** |
+| `commonsense-earthsystems-004` | NOAA cloud types and USGS watersheds, freshwater features, groundwater, and aquifers | 20 | 5 | 20 | 3 |
+| **Total** |  | **495** | **135** | **504** | **30** |
 
 ## Encoding decisions
 
@@ -62,12 +63,13 @@
 - Film/photo/anime 001: **58 candidates**, **8 sources**, **58 provenance links**, **1 unresolved encoding gap**.
 - Film/photo/anime 002: **26 candidates**, **3 sources**, **26 provenance links**; all candidates use documented `IS_A`, and all batch-local references resolve.
 - Film/photo/anime 003: **20 candidates**, **4 sources**, **20 provenance links**; all candidates use documented `IS_A`, and all batch-local references resolve.
-- The prior twelve arts/media batches contained **359 candidates**; Common Sense Foundations 001 adds 40 and Common Sense Foundations 002 adds 38 and Common Sense Physical Foundations 003 adds 38 distinct CBit strings, for a corpus total of **475 unique candidate records**.
+- The prior twelve arts/media batches contained **359 candidates**; Common Sense Foundations 001 adds 40 and Common Sense Foundations 002 adds 38 and Common Sense Physical Foundations 003 adds 38 distinct CBit strings; Common Sense Earth Systems 004 adds 20 distinct CBit strings, for a corpus total of **495 unique candidate records**.
 - Common Sense Foundations 001: **40 candidates**, **6 sources**, **40 provenance links**, **40 semantic envelopes**, **4 unresolved encoding gaps**.
 - Common Sense Foundations 002: **38 candidates**, **3 sources**, **38 provenance links**, **38 semantic envelopes**, **4 unresolved encoding/scope gaps**.
 - Common Sense Physical Foundations 003: **38 candidates**, **4 sources**, **38 provenance links**, **38 semantic envelopes**, **4 unresolved items**; the batch uses only documented IS_A and CAUSES predicates.
-- All fifteen manifests and conflict files are recorded; cross-batch validation found no duplicate candidate IDs or CBit strings, no dangling candidate provenance, and no promotions.
-- Common Sense Foundations 001–002 and Common Sense Physical Foundations 003 were manually checked for candidate/envelope ID alignment, source/provenance resolution, and documented predicate usage. Batch 003 has 38 matching envelopes, 38 provenance links, 4 sources, no dangling references, and no duplicate CBits. The full corpus contains 475 unique candidate IDs and CBit strings, 130 source records, and 484 provenance links. Local parser and runtime validation were not run.
+- Common Sense Earth Systems 004: **20 candidates**, **5 sources**, **20 provenance links**, **20 semantic envelopes**, **3 unresolved items**; all candidates use documented IS_A classifications from NOAA and USGS sources.
+- All sixteen manifests and conflict files are recorded; cross-batch validation found no duplicate candidate IDs or CBit strings, no dangling candidate provenance, and no promotions.
+- Common Sense Foundations 001–002 and Common Sense Physical Foundations 003 were manually checked for candidate/envelope ID alignment, source/provenance resolution, and documented predicate usage. Batch 003 has 38 matching envelopes, 38 provenance links, 4 sources, no dangling references, and no duplicate CBits. The full corpus contains 495 unique candidate IDs and CBit strings, 135 source records, and 504 provenance links. Local parser and runtime validation were not run.
 
 ### Validation not performed
 
