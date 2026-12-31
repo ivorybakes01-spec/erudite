@@ -386,7 +386,11 @@ records, inactive evidence, invalid endpoints, and unsupported premises are
 rejected or explicitly reported. No causal proposition, evidence, derivation,
 or status is written to SemanticCore.
 
-Focused tests: `tests/knowledge/test_causal_reasoning.py` contains 13 cases
+Temporal precedence is only classified when the caller supplies active evidence
+for both endpoint observations; timestamps without endpoint evidence remain
+insufficient. Mechanism endpoints cannot be reused as their own premises.
+
+Focused tests: `tests/knowledge/test_causal_reasoning.py` contains 16 cases
 covering temporal order, reversed/equal/naive times, co-occurrence, reported
 attribution, endpoint validation, mechanism premise and context checks,
 alternative causes, inactive evidence, and read-only behavior.
@@ -404,8 +408,8 @@ changes, and new evidence without a detected state change.
 Each `ExperienceRevisionCandidate` preserves previous and newly observed
 evidence IDs, provenance-independence assessment, warnings, and the requirement
 for adjudication. Independence is never inferred from different source labels
-or separate evidence records: it remains UNKNOWN unless explicitly supported
-by a provenance relation. Shared origins and explicit duplicate/derivation
+or separate evidence records: it remains UNKNOWN unless every evidence pair
+has an explicit INDEPENDENCE_SUPPORTED provenance relation. Shared origins and explicit duplicate/derivation
 relations are flagged as possibly dependent.
 
 The review operation is read-only. It does not promote claims, create
