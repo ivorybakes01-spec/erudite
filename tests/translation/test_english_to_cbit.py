@@ -651,5 +651,61 @@ class TranslationTransferTests(unittest.TestCase):
 
 
 
+    def test_borrow_maps_arg3_to_predicate_specific_source(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_borrow_v_1", {
+                "ARG0": "e1", "ARG1": "x1", "ARG2": "x2", "ARG3": "x3"
+            }),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Tarin"}),
+            FakeEP("_key_n_1", {"ARG0": "x2"}),
+            FakeEP("named", {"ARG0": "x3", "CARG": "Ivo"}),
+        ]
+        mrs.variables = {"e1": {"TENSE": "past"}}
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["tuple"],
+            f"(TARIN BORROW KEY FOURTH=SOURCE:IVO MODIFIER=PAST)",
+        )
+
+    def test_tell_preserves_recipient_and_embedded_content(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_tell_v_1", {
+                "ARG0": "e1", "ARG1": "x1", "ARG2": "h9", "ARG3": "x3", "LBL": "h1"
+            }),
+            FakeEP("_leave_v_1", {"ARG0": "e2", "ARG1": "x1", "LBL": "h10"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "John"}),
+            FakeEP("named", {"ARG0": "x3", "CARG": "Mary"}),
+        ]
+        mrs.rels[0].label = "h1"
+        mrs.rels[1].label = "h10"
+        mrs.hcons = [FakeHCons("h9", "qeq", "h10")]
+        mrs.variables = {
+            "e1": {"TENSE": "past"},
+            "e2": {"TENSE": "untensed"},
+        }
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["components"]["frames"][0]["cbit"]["fourth"],
+            "RECIPIENT:MARY",
+        )
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 1, "role": "CONTENT", "to": 2}],
+        )
+
+    def test_unresolved_embedded_content_is_not_dropped(self):
+        mrs = FakeMRS()
+        mrs.rels[0].args["ARG2"] = "h99"
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("content would otherwise be lost" in warning for warning in warnings))
+
+
+
 if __name__ == "__main__":
     unittest.main()
