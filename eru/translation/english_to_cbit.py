@@ -1040,7 +1040,7 @@ def translate_sentence(
             "First- and second-person pronouns map to SPEAKER and HEARER; third-person references require context.",
             "Conflicting successful ERG parses cause NEEDS_REVIEW.",
             "Explicit supported time adjuncts are represented as linked TIME frames.",
-            "Reviewed adjectives are represented as linked property frames; unmapped adjectives cause NEEDS_REVIEW.",
+            "Reviewed adjectives, definite/indefinite determiners, and overt plural noun number are represented as linked property frames; unsupported quantifiers cause NEEDS_REVIEW.",
             "Binary event conjunction is represented with a COORDINATION link.",
             "Sentence force is read from MRS; unsupported commands cause NEEDS_REVIEW rather than being labelled assertions.",
             "The translator supports one event or a structurally linked set of up to four events.",
