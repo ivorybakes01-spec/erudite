@@ -524,6 +524,7 @@ ADJECTIVE_PROPERTY_MAP: dict[str, str] = {
     "YOUNG": "AGE", "OLD": "AGE", "NEW": "AGE", "ANCIENT": "AGE", "MODERN": "AGE",
     "WOVEN": "CONSTRUCTION", "CARVED": "CONSTRUCTION",
     "BEAUTIFUL": "QUALITY", "BRIGHT": "BRIGHTNESS", "HEAVY": "WEIGHT",
+    "METAL": "MATERIAL",
 }
 
 DETERMINER_MAP: dict[str, str] = {
@@ -588,6 +589,145 @@ def _audit_multi_event_semantics(
             return ["Event has additional argument role(s) not mapped yet: " + ", ".join(sorted(unmapped))]
     return []
 
+def _predicative_property_draft(
+    mrs: Any,
+    property_eps: list[Any],
+    determiner_eps: list[Any],
+) -> tuple[dict[str, Any] | None, list[str]]:
+    """Transfer an entity-centred adjective predication without inventing a verb."""
+    if not property_eps:
+        return None, ["No clear lexical event predicate or supported predicative adjective was found."]
+
+    property_claims: list[tuple[str, str, str]] = []
+    participant_vars: set[str] = set()
+    for adjective in property_eps:
+        variable = adjective.args.get("ARG1")
+        if not isinstance(variable, str):
+            return None, ["Predicative adjective has no resolvable entity argument; review required."]
+        entity, entity_warnings = resolve_entity(mrs, variable)
+        if entity is None:
+            return None, entity_warnings + ["Predicative adjective target could not be resolved; review required."]
+        property_name, property_value = _adjective_property(adjective) or ("", "")
+        if not property_name or not property_value:
+            return None, ["Predicative adjective mapping is incomplete; review required."]
+        property_claims.append((variable, property_name, property_value))
+        participant_vars.add(variable)
+
+    entities = {resolve_entity(mrs, variable)[0] for variable in participant_vars}
+    if len(entities) != 1:
+        return None, ["Predicative adjective claims do not identify one shared entity; review required."]
+    entity = next(iter(entities))
+    if entity is None:
+        return None, ["Predicative adjective entity is unresolved; review required."]
+
+    # Reject unsupported semantic relations before constructing output.
+    unhandled: list[str] = []
+    for ep in mrs.rels:
+        if ep in property_eps or ep in determiner_eps:
+            continue
+        if is_safe_ignored_quantifier(ep, mrs):
+            continue
+        if any(is_entity_anchor(ep, variable) for variable in participant_vars):
+            continue
+        unhandled.append(str(ep.predicate))
+    if unhandled:
+        return None, [
+            "Predicative adjective sentence contains semantic relations not represented "
+            "by the property transfer: " + ", ".join(dict.fromkeys(unhandled))
+        ]
+
+    act, act_warnings = sentence_act(mrs, [])
+    if act is None or act_warnings:
+        return None, act_warnings or ["Sentence force could not be resolved; review required."]
+    if act == "UNSUPPORTED_COMMAND":
+        return None, act_warnings
+
+    frames: list[dict[str, Any]] = []
+    connections: list[dict[str, Any]] = []
+    seen_claims: set[tuple[str, str, str]] = set()
+    for variable, property_name, property_value in property_claims:
+        claim = (variable, property_name, property_value)
+        if claim in seen_claims:
+            continue
+        seen_claims.add(claim)
+        frame_id = len(frames) + 1
+        frames.append({
+            "frame": frame_id,
+            "cbit": CBit(entity, property_name, property_value),
+            "proposition": {"polarity": "POSITIVE"},
+        })
+        if frame_id > 1:
+            connections.append({
+                "from": frame_id,
+                "role": "PROPERTY_OF",
+                "to": 1,
+                "to_endpoint": "SUBJECT",
+            })
+
+    determiner_values: dict[str, str] = {}
+    for determiner in determiner_eps:
+        variable = determiner.args.get("ARG0")
+        value = _determiner_value(determiner)
+        if variable not in participant_vars or value is None:
+            return None, ["A determiner cannot be safely attached to the predicated entity; review required."]
+        previous = determiner_values.get(variable)
+        if previous is not None and previous != value:
+            return None, ["Conflicting determiner values for the predicated entity; review required."]
+        determiner_values[variable] = value
+
+    # The property frames are entity-centred; determiner/number claims attach
+    # to the subject endpoint of the first property frame.
+    for variable, value in determiner_values.items():
+        frame_id = len(frames) + 1
+        frames.append({
+            "frame": frame_id,
+            "cbit": CBit(entity, "DETERMINER", value),
+        })
+        connections.append({
+            "from": frame_id, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT",
+        })
+
+    for variable in participant_vars:
+        number = str(_variable_properties(mrs, variable).get("NUM", "")).lower()
+        if number == "pl":
+            frame_id = len(frames) + 1
+            frames.append({
+                "frame": frame_id,
+                "cbit": CBit(entity, "NUMBER", "PLURAL"),
+            })
+            connections.append({
+                "from": frame_id, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT",
+            })
+
+    frame_lines: list[str] = []
+    for frame in frames:
+        frame_lines.extend([f"FRAME {frame['frame']}", frame["cbit"].render()])
+    connection_lines: list[str] = []
+    for connection in connections:
+        connection_lines.extend([
+            f"FROM=FRAME {connection['from']}",
+            f"ROLE={connection['role']}",
+            f"TO=FRAME {connection['to']}.{connection['to_endpoint']}",
+        ])
+    rendered = "ACT:\\n" + act + "\\n\\nFRAMES:\\n" + "\\n".join(frame_lines)
+    rendered += "\\n\\nCONNECTIONS:\\n" + "\\n".join(connection_lines)
+    return {
+        "tuple": rendered,
+        "act": act,
+        "components": {
+            "frames": [
+                {
+                    "frame": frame["frame"],
+                    "cbit": asdict(frame["cbit"]),
+                    **({"proposition": frame["proposition"]} if "proposition" in frame else {}),
+                }
+                for frame in frames
+            ],
+            "connections": connections,
+        },
+    }, []
+
+
 def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     """Translate supported event and conditional structures into CBit frames."""
     events = [ep for ep in mrs.rels if is_likely_event(ep)]
@@ -605,7 +745,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     negation_eps = [ep for ep in mrs.rels if _negation_operator(ep)]
     relationship_ops = conditional_ops + coordination_ops + causal_ops + temporal_ops + time_ops + property_eps + determiner_eps + nominalization_eps + negation_eps
     if not events:
-        return None, ["No clear lexical event predicate was found."]
+        return _predicative_property_draft(mrs, property_eps, determiner_eps)
     act, act_warnings = sentence_act(mrs, events)
     if len(events) > 4:
         return None, [f"Found {len(events)} event predicates; the current frame limit is four."]
