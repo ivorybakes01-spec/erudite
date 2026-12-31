@@ -553,5 +553,89 @@ class TranslationTransferTests(unittest.TestCase):
 
 
 
+    def test_supported_adjective_becomes_property_frame_with_subject_endpoint(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_roll_v_1", {"ARG0": "e1", "ARG1": "x1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_red_a_1", {"ARG0": "e2", "ARG1": "x1"}),
+        ]
+        mrs.variables = {
+            "e1": {"SF": "prop", "TENSE": "past"},
+            "e2": {"SF": "prop", "TENSE": "untensed"},
+        }
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["components"]["frames"][1]["cbit"], {
+            "subject": "DOG", "predicate": "COLOR", "object": "RED",
+            "fourth": PAD, "modifier": PAD, "frequency": None,
+            "prevalence": None, "modality": None,
+        })
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 2, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT"}],
+        )
+        self.assertIn("TO=FRAME 1.SUBJECT", draft["tuple"])
+
+    def test_multiple_property_frames_can_share_one_participant(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_roll_v_1", {"ARG0": "e1", "ARG1": "x1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_red_a_1", {"ARG0": "e2", "ARG1": "x1"}),
+            FakeEP("_small_a_1", {"ARG0": "e3", "ARG1": "x1"}),
+        ]
+        mrs.variables = {
+            "e1": {"SF": "prop", "TENSE": "past"},
+            "e2": {"TENSE": "untensed"},
+            "e3": {"TENSE": "untensed"},
+        }
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(len(draft["components"]["frames"]), 3)
+        self.assertEqual(
+            draft["components"]["connections"],
+            [
+                {"from": 2, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT"},
+                {"from": 3, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT"},
+            ],
+        )
+
+    def test_object_adjective_links_to_object_endpoint(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_push_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_ball_n_1", {"ARG0": "x2"}),
+            FakeEP("_blue_a_1", {"ARG0": "e2", "ARG1": "x2"}),
+        ]
+        mrs.variables = {
+            "e1": {"SF": "prop", "TENSE": "past"},
+            "e2": {"TENSE": "untensed"},
+        }
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 2, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "OBJECT"}],
+        )
+
+    def test_unreviewed_adjective_is_not_silently_dropped(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_roll_v_1", {"ARG0": "e1", "ARG1": "x1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_mysterious_a_1", {"ARG0": "e2", "ARG1": "x1"}),
+        ]
+        mrs.variables = {"e1": {"SF": "prop", "TENSE": "past"}, "e2": {}}
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNone(draft)
+        self.assertTrue(any("_mysterious_a_1" in warning for warning in warnings))
+
+
+
 if __name__ == "__main__":
     unittest.main()
