@@ -98,7 +98,7 @@ class RecoverableLearningDialogue:
         if not isinstance(envelope, str):
             raise TypeError("answer envelope must be text")
         match = re.fullmatch(
-            r"\\(USER ANSWER ERU FOURTH=ANSWERS:(LEARNING_QUESTION_[A-F0-9]{64})\\)",
+            r"\(USER ANSWER ERU FOURTH=ANSWERS:(LEARNING_QUESTION_[A-F0-9]{64})\)",
             envelope.strip(),
         )
         if match is None:
