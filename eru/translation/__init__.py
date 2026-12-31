@@ -1,5 +1,1 @@
-"""Translation interfaces and transfer rules for Eru."""
-
-from .english_to_cbit import CBit, make_draft_cbit
-
-__all__ = ["CBit", "make_draft_cbit"]
+"""Translation interfaces and transfer rules for Eru.\n\nThe CLI module is intentionally imported lazily: eager imports trigger a\nrunpy warning when users execute the english_to_cbit module with -m.\n"""\n\n__all__ = ["CBit", "make_draft_cbit"]\n\n\ndef __getattr__(name: str):\n    if name in __all__:\n        from . import english_to_cbit\n        return getattr(english_to_cbit, name)\n    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")\n
