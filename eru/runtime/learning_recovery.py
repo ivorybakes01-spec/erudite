@@ -34,7 +34,11 @@ class RecoverableLearningDialogue:
         if not isinstance(bridge, LearningDialogueBridge):
             raise TypeError("bridge must be a LearningDialogueBridge")
         self.bridge = bridge
-        self._db = sqlite3.connect(str(database_path), timeout=30)
+        requested_path = Path(database_path).expanduser().resolve()
+        bridge_path = Path(bridge._db.execute("PRAGMA database_list").fetchone()[2]).resolve()
+        if requested_path != bridge_path:
+            raise ValueError("recovery journal must share the bridge SQLite database")
+        self._db = sqlite3.connect(str(requested_path), timeout=30)
         self._db.execute("PRAGMA busy_timeout = 30000")
         self._db.execute("""
             CREATE TABLE IF NOT EXISTS learning_answer_intents (
