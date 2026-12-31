@@ -6,7 +6,7 @@ It is a candidate record contract, never an approval or truth mechanism.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from math import isfinite
 from typing import Any, Mapping
 
