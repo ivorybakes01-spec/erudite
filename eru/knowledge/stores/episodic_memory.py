@@ -37,7 +37,7 @@ class EpisodeStepDraft:
     result: str = ""
     target: str = ""
     source: str = "unspecified"
-    origin: MemoryOrigin = MemoryOrigin.UNKNOWN if hasattr(MemoryOrigin, "UNKNOWN") else MemoryOrigin.TOLD
+    origin: MemoryOrigin = MemoryOrigin.TOLD
     epistemic_status: EpistemicStatus = EpistemicStatus.UNKNOWN
     attribution: ActionAttribution = ActionAttribution.UNKNOWN
     occurred_at: str | None = None
@@ -208,7 +208,7 @@ class EpisodicMemoryStore:
             raise TypeError("step epistemic_status must be an EpistemicStatus")
         if not isinstance(step.attribution, ActionAttribution):
             raise TypeError("step attribution must be an ActionAttribution")
-        _timestamp(step.occurred_at, "step occurred_at")
+        for name in ("result", "target"):\n            if not isinstance(getattr(step, name), str):\n                raise TypeError(f"step {name} must be a string")\n        _timestamp(step.occurred_at, "step occurred_at")
 
     def record(self, draft: EpisodeDraft, steps: Iterable[EpisodeStepDraft] = (),
                *, episode_id: str | None = None) -> Episode:
