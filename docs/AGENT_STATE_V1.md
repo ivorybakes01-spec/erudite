@@ -43,7 +43,7 @@ This is a generic situation container. It does not yet parse EYES JSON or infer 
 (USER INSPECT_GOALS ALL)
 ```
 
-The caller supplies the source communication event ID for proposal and review operations. There is no English parsing or implicit goal activation. Responses are CBit tuples and a CBit dialogue status.
+The caller supplies the source communication event ID for proposal and review operations. There is no English parsing or implicit goal activation. Responses are CBit tuples and a CBit dialogue status. This protocol is a tested component API; it is not yet routed through `ConversationLoop.handle_cbit`, so the main dialogue loop does not expose these operations yet.
 
 ## Boundaries
 
@@ -65,6 +65,6 @@ These stores are related but not yet unified behind one retrieval/indexing layer
 
 ## Verification
 
-Tests are in `tests/agent/test_state.py`. They cover persistence across restart, lifecycle validation, audit ordering, affect replay, reflection isolation, waypoint scoping, CBit-only goal operations, sequence monotonicity, expiry, environment changes and bounded capacity.
+Tests are in `tests/agent/test_state.py` (37 cases). They cover persistence across restart, lifecycle validation, audit ordering, affect replay, reflection isolation, waypoint scoping, CBit-only goal operations, sequence monotonicity, expiry, environment changes and bounded capacity.
 
 The tests have been authored but have not been executed in the user's local environment. Treat them as unverified until the local focused and full test suites pass.
