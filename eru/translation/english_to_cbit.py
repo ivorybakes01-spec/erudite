@@ -141,12 +141,36 @@ def is_safe_ignored_quantifier(ep: Any) -> bool:
     }
 
 
+def _variable_properties(mrs: Any, variable: str | None) -> dict[str, Any]:
+    """Return the parser's properties for a variable without guessing defaults."""
+    if not variable:
+        return {}
+    variables = getattr(mrs, "variables", {}) or {}
+    properties = variables.get(variable, {})
+    return properties if isinstance(properties, dict) else {}
+
+
+def _deictic_person_label(mrs: Any, variable: str) -> str | None:
+    """Resolve grammatical first/second person to discourse roles, not identities.
+
+    SPEAKER and HEARER are local discourse roles. They must never be treated as
+    real-world identities or as third-person coreference candidates.
+    """
+    person = str(_variable_properties(mrs, variable).get("PERS", "")).strip()
+    if person == "1":
+        return "SPEAKER"
+    if person == "2":
+        return "HEARER"
+    return None
+
+
 def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str]]:
-    """Resolve an individual variable to one unambiguous noun/name anchor."""
+    """Resolve a variable to a lexical anchor or a first/second-person role."""
     if not variable:
         return None, ["No variable supplied for this argument."]
 
     matches: list[str] = []
+    has_pronoun = False
     for ep in mrs.rels:
         if ep.args.get("ARG0") != variable or is_quantifier_or_grammatical(ep):
             continue
@@ -160,23 +184,33 @@ def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str
                 matches.append(str(name).upper().replace(" ", "_"))
             continue
 
-        # Unknown nouns are still lexical anchors: preserve their surface form.
         unknown = unknown_predicate_parts(pred)
-        if (unknown and unknown[1].startswith("NN")) or "_n_" in low or re.search(r"(?:^|_)n_\d+(?:_rel)?$", low):
+        if (unknown and unknown[1].startswith("NN")) or "_n_" in low or re.search(r"(?:^|_)n_\\d+(?:_rel)?$", low):
             matches.append(label_from_predicate(pred))
         elif "pron" in low:
-            matches.append("PRONOUN")
+            has_pronoun = True
 
     unique = list(dict.fromkeys(matches))
     if len(unique) == 1:
-        if unique[0] == "PRONOUN":
-            return None, ["Pronoun antecedent is unresolved."]
         return unique[0], []
     if len(unique) > 1:
         return None, [f"Multiple lexical anchors for {variable}: {', '.join(unique)}"]
+
+    if has_pronoun:
+        deictic = _deictic_person_label(mrs, variable)
+        if deictic is not None:
+            return deictic, []
+        person = str(_variable_properties(mrs, variable).get("PERS", "")).strip()
+        if person == "3":
+            return None, ["Third-person reference requires a discourse antecedent or explicit user resolution."]
+        return None, ["Pronoun reference is unresolved; no supported discourse anchor is available."]
+
+    # ERG may encode an implicit imperative subject as a variable with person
+    # features even when the overt pronoun EP is absent.
+    deictic = _deictic_person_label(mrs, variable)
+    if deictic is not None:
+        return deictic, []
     return None, [f"Could not resolve lexical label for variable {variable}."]
-
-
 def is_likely_event(ep: Any) -> bool:
     p = str(ep.predicate).lower()
     unknown = unknown_predicate_parts(p)
@@ -219,7 +253,6 @@ def _embedded_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
     matches = [ep for ep in events if str(getattr(ep, "label", ep.args.get("LBL", ""))) == label]
     return matches[0] if len(matches) == 1 else None
 
-
 def _negation_operator(ep: Any) -> bool:
     """Recognize the narrow ERG event-scoped negation relation."""
     return str(ep.predicate).lower() in {"neg", "neg_rel"}
@@ -253,7 +286,10 @@ def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
 # Only predicate/role pairs reviewed against the ERG argument structure belong here.
 # Do not infer a role from argument position for predicates absent from this map.
 PREDICATE_ARGUMENT_ROLES: dict[str, dict[str, str]] = {
+    # These are reviewed predicate-specific mappings, not a universal rule
+    # that ARG3 always means recipient.
     "GIVE": {"ARG3": "RECIPIENT"},
+    "SEND": {"ARG3": "RECIPIENT"},
 }
 
 
@@ -437,8 +473,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         for role in participant_roles:
             value = event.args.get(role)
             if isinstance(value, str) and value.startswith("x"):
-                participant_vars.add(value)
-        cbit, frame_warnings, _object_var = _event_cbit(mrs, event)
+                participant_vars.add(value)        cbit, frame_warnings, _object_var = _event_cbit(mrs, event)
         warnings.extend(frame_warnings)
         if cbit is None:
             return None, warnings
@@ -593,6 +628,39 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         },
     }, warnings
 
+
+def select_parse_candidate(results: list[Any]) -> tuple[dict[str, Any] | None, list[str], int | None]:
+    """Use the highest-ranked parse only when no successful alternative conflicts.
+
+    A failed lower-ranked parse does not override the parser's preferred parse.
+    Two successful parses with different transferred meanings do force review.
+    """
+    if not results:
+        return None, ["ACE/ERG returned no parse for this sentence."], None
+
+    evaluated: list[tuple[int, dict[str, Any] | None, list[str]]] = []
+    for rank, result in enumerate(results, start=1):
+        draft, warnings = make_draft_cbit(result.mrs())
+        evaluated.append((rank, draft, warnings))
+
+    best_rank, best_draft, best_warnings = evaluated[0]
+    if best_draft is None:
+        return None, best_warnings, None
+
+    best_signature = json.dumps(best_draft, sort_keys=True, ensure_ascii=False, default=str)
+    conflicting = [
+        rank for rank, draft, _warnings in evaluated[1:]
+        if draft is not None
+        and json.dumps(draft, sort_keys=True, ensure_ascii=False, default=str) != best_signature
+    ]
+    if conflicting:
+        return None, [
+            "Multiple successful ERG parses produce different CBit meanings "
+            f"(preferred parse {best_rank}; conflicting parse(s) {', '.join(map(str, conflicting))}). "
+            "Translation requires review."
+        ], None
+    return best_draft, best_warnings, best_rank
+
 def dmrs_summary(mrs: Any) -> dict[str, Any] | None:
     try:
         from delphin import dmrs
@@ -665,14 +733,7 @@ def translate_sentence(
         raise RuntimeError("PyDelphin is missing; install pydelphin in this environment") from error
     response = ace.parse(str(grammar_path), sentence, executable=str(ace_path))
     results = response.results()
-    if not results:
-        return {
-            "input": sentence,
-            "translation_status": "NEEDS_REVIEW",
-            "cbit": None,
-            "warnings": ["ACE/ERG returned no parse for this sentence."],
-        }
-    draft, warnings = make_draft_cbit(results[0].mrs())
+    draft, warnings, selected_rank = select_parse_candidate(results)
     if not include_debug:
         return {
             "input": sentence,
@@ -683,7 +744,7 @@ def translate_sentence(
     return {
         "input": sentence,
         "parser": "ACE + ERG via PyDelphin",
-        "selected_parse_rank": 1,
+        "selected_parse_rank": selected_rank,
         "parse_count": len(results),
         "translation_status": "TRANSLATED" if draft else "NEEDS_REVIEW",
         "cbit": draft,
@@ -693,16 +754,17 @@ def translate_sentence(
         ],
         "warnings": warnings,
         "limitations": [
-            "Only the highest-ranked ACE parse is considered for default translation.",
+            "First- and second-person pronouns map to discourse roles SPEAKER and HEARER; they do not identify real-world people.",
+            "Third-person pronouns require a discourse antecedent or explicit resolution.",
+            "The preferred ERG parse is rejected when another successful parse yields a different CBit meaning.",
             "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
             "Past and future tense are transferred as MODIFIER=PAST and MODIFIER=FUTURE; present tense is unmarked.",
-            "Explicit event-scoped negation is transferred as proposition.polarity; quantifier scope and aspect remain unsupported.",
-            "Predicate-specific fourth-role transfer is limited to reviewed mappings (currently GIVE/RECIPIENT).",
+            "Explicit event-scoped negation is retained as proposition.polarity; quantifier scope and aspect remain unsupported.",
+            "Predicate-specific fourth-role transfer is limited to reviewed mappings (currently GIVE and SEND recipient roles).",
             "Only supported adjunct and relationship operators are transferred; unhandled semantic relations cause NEEDS_REVIEW.",
             "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
         ],
     }
-
 
 def main() -> int:
     ap = argparse.ArgumentParser(
@@ -778,11 +840,7 @@ def main() -> int:
         print("NEEDS_REVIEW: ACE/ERG returned no parse for this sentence.")
         return 1
 
-    # Do not silently choose a lower-ranked interpretation if ACE's best parse
-    # cannot be transferred. The user can inspect alternatives with --debug.
-    best_result = results[0]
-    best_mrs = best_result.mrs()
-    draft, warnings = make_draft_cbit(best_mrs)
+    draft, warnings, selected_rank = select_parse_candidate(results)
 
     if not args.debug:
         if draft is None:
@@ -799,17 +857,18 @@ def main() -> int:
     output: dict[str, Any] = {
         "input": args.sentence,
         "parser": "ACE + ERG via PyDelphin",
-        "selected_parse_rank": 1,
+        "selected_parse_rank": selected_rank,
         "parse_count": len(results),
         "translation_status": "TRANSLATED" if draft else "NEEDS_REVIEW",
         "cbit": draft,
         "candidates": candidates,
         "limitations": [
-            "Only the highest-ranked ACE parse is considered for default translation.",
+            "First- and second-person pronouns map to SPEAKER and HEARER discourse roles; third-person references remain unresolved without context.",
+            "Conflicting successful ERG parses cause NEEDS_REVIEW rather than silent selection.",
             "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
             "Past tense is transferred as MODIFIER=PAST; present tense is unmarked.",
             "Explicit event-scoped negation is transferred as proposition.polarity; quantifier scope and aspect remain unsupported.",
-            "Predicate-specific fourth-role transfer is limited to reviewed mappings (currently GIVE/RECIPIENT).",
+            "Predicate-specific fourth-role transfer is limited to reviewed mappings (currently GIVE and SEND recipient roles).",
             "Only supported adjunct and relationship operators are transferred; unhandled semantic relations cause NEEDS_REVIEW.",
             "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
             "Hold-out dataset rows must not be used to create or tune transfer rules.",
