@@ -17,7 +17,7 @@ from eru.dev.workbench_serialization import _json_value
 _READ_ONLY_POST_ENDPOINTS = frozenset({
     "/api/scenarios/run", "/api/lexicon/lookup", "/api/translation/english-to-cbit", "/api/native-cbit/search",
     "/api/native-cbit/category", "/api/native-cbit/senses", "/api/native-cbit/ask",
-    "/api/inspect", "/api/compare",
+    "/api/inspect", "/api/compare", "/api/cbit/validate", "/api/conceptnet/search",
 })
 
 
