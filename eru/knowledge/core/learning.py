@@ -194,6 +194,7 @@ class LearningCoordinator:
                     question.scope,
                     question.quantification,
                     question.context,
+                    question.expected_polarity,
                     question.hypothesis_id,
                 )
                 if key in seen_questions:
@@ -243,7 +244,8 @@ class LearningCoordinator:
             item.pattern.hypotheses[0].id if item.pattern.hypotheses else "",
         ))
         questions.sort(key=lambda item: (
-            str(item.subject_id), item.predicate, item.context or "", item.hypothesis_id
+            str(item.subject_id), item.predicate, item.context or "",
+            item.expected_polarity.value, item.hypothesis_id
         ))
         return LearningReview(
             discovery, tuple(reviews), structural, tuple(questions), tuple(gaps)
