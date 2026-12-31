@@ -12,10 +12,10 @@
 | Unique candidate CBits | **856** |
 | Registered source records | **184** |
 | Proposition-level provenance links | **865** |
-| Unresolved scope/ambiguity items | **62** |
+| Unresolved scope/ambiguity items | **66** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **853** |
-| NEEDS_REVIEW lifecycle records | **3** |
+| CANDIDATE lifecycle records | **711** |
+| NEEDS_REVIEW lifecycle records | **145** |
 | Promotions | **0** |
 
 ## Batch breakdown
@@ -43,13 +43,13 @@
 | `commonsense-plant-groups-007` | Land-plant divisions, bryophytes, seedless vascular plants, gymnosperms, and angiosperm groups | 46 | 7 | 46 | 4 |
 | `commonsense-fungi-groups-008` | Updated fungal phyla and source-defined fungal forms/examples | 32 | 4 | 32 | 5 |
 | `commonsense-rock-groups-009` | Geological rock-group and rock-type classifications | 34 | 5 | 34 | 2 |
-| `commonsense-human-organ-systems-010` | Human organ-system component relations (`HAS_PART`) | 38 | 2 | 38 | 2 |
-| `commonsense-human-heart-anatomy-011` | Selected internal human-heart anatomical components (`HAS_PART`) | 26 | 2 | 26 | 2 |
-| `commonsense-human-respiratory-anatomy-012` | Respiratory-system anatomical components (`HAS_PART`) | 31 | 2 | 31 | 2 |
-| `commonsense-human-digestive-anatomy-013` | Selected digestive-system anatomical components (`HAS_PART`) | 47 | 4 | 47 | 3 |
+| `commonsense-human-organ-systems-010` | Human organ-system component relations (`HAS_PART`); source-rights hold | 38 | 2 | 38 | 3 |
+| `commonsense-human-heart-anatomy-011` | Selected internal human-heart anatomy (`HAS_PART`); source-rights hold | 26 | 2 | 26 | 3 |
+| `commonsense-human-respiratory-anatomy-012` | Respiratory-system anatomy (`HAS_PART`); source-rights hold | 31 | 2 | 31 | 3 |
+| `commonsense-human-digestive-anatomy-013` | Digestive-system anatomy (`HAS_PART`); source-rights hold | 47 | 4 | 47 | 4 |
 | `commonsense-human-urinary-anatomy-014` | Selected urinary-tract and nephron structures (`HAS_PART`) | 11 | 4 | 11 | 3 |
 | `commonsense-rodent-kidney-anatomy-015` | Rodent kidney gross and microscopic anatomical structures (`HAS_PART`) | 25 | 2 | 25 | 3 |
-| **Total** |  | **856** | **184** | **865** | **62** |
+| **Total** |  | **856** | **184** | **865** | **66** |
 
 ## Encoding decisions
 
@@ -75,6 +75,7 @@
 20. Common Sense Human Respiratory Anatomy 012 adds 31 selected whole-to-component relations from OpenStax Anatomy and Physiology 2e sections 22.1 and 22.2, covering nasal cavity and pharyngeal structures, tracheal structures, lung lobes and subdivisions, pleural layers, and alveolar structures. It preserves generic source-level anatomy and avoids airflow, physiology, blood-supply, innervation, medical, and exhaustive-inventory claims.
 21. Common Sense Human Digestive Anatomy 013 adds 47 selected whole-to-component relations from OpenStax Anatomy and Physiology 2e sections 23.3–23.6, covering oral-cavity and tongue structures, major salivary glands, tooth components, esophageal sphincters, stomach regions and selected mucosal structures, intestinal subdivisions, and selected liver structures. Optional quadrate/caudate liver-lobe nomenclature remains unresolved; function, digestion, secretion, absorption, and process claims are excluded.
 22. Common Sense Human Urinary Anatomy 014 adds 11 selected whole-to-component relations from U.S. National Institutes of Health and National Library of Medicine sources, covering urinary-tract organ membership, kidney/nephron structure, and source-defined proximal/loop/distal tubule terminology. The collecting-duct/nephron boundary and broader gross-kidney anatomy remain unresolved or deferred; no urine-formation or medical claims are encoded.
+24. Source-rights audit: all 142 candidates in batches 010–013 derived from OpenStax have been moved to NEEDS_REVIEW. OpenStax page notices state that its material may not be used to train language models or ingested into LLM offerings without prior written permission. Four unresolved rights-review records were added; no permission or ingestion clearance is inferred. These candidates remain isolated and must not be promoted or ingested until rights are confirmed or provenance is replaced.
 23. Common Sense Rodent Kidney Anatomy 015 adds 25 selected whole-to-component relations from U.S. National Toxicology Program rodent kidney atlases, covering gross kidney landmarks, medullary regions, nephron segments, glomerular microstructures, proximal-tubule microvilli, and selected papillary/pelvic structures. The rodent-only scope is explicit; no human generalization or toxicology/medical claims are made.
 
 ## Validation performed
@@ -119,4 +120,4 @@
 - Common Sense Human Urinary Anatomy 014: **11 candidates**, **11 matching CandidateEnvelope v2 records**, **4 sources**, **11 provenance links**, and **3 unresolved scope/terminology items**. All tuples use registered HAS_PART in whole-to-component direction; quantification remains UNRESOLVED. Batch-local structural checks passed; cross-batch duplicate scan and local parser/runtime tests were not run.
 - Updated corpus totals after batch 014: **831 candidate IDs and CBit strings**, **182 source records**, **840 provenance links**, and **59 unresolved/scope items**. Candidate lifecycle counts: **828 CANDIDATE**, **3 NEEDS_REVIEW**. Zero conflict sets and zero promotions.
 - Common Sense Rodent Kidney Anatomy 015: **25 candidates**, **25 matching CandidateEnvelope v2 records**, **2 sources**, **25 provenance links**, and **3 unresolved scope/terminology items**. All tuples use registered HAS_PART in whole-to-component direction; quantification remains UNRESOLVED. Batch-local structural checks passed; cross-batch duplicate scan and local parser/runtime tests were not run.
-- Updated corpus totals after batch 015: **856 candidate IDs and CBit strings**, **184 source records**, **865 provenance links**, and **62 unresolved/scope items**. Candidate lifecycle counts: **853 CANDIDATE**, **3 NEEDS_REVIEW**. Zero conflict sets and zero promotions.
+- Updated corpus totals after batch 015: **856 candidate IDs and CBit strings**, **184 source records**, **865 provenance links**, and **62 unresolved/scope items**. Candidate lifecycle counts: **711 CANDIDATE**, **145 NEEDS_REVIEW**. Zero conflict sets and zero promotions.
