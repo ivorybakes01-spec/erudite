@@ -25,7 +25,7 @@ These are separate semantic domains. A lexical relation, a physical fact, a typi
 The repository already contains `eru.knowledge.conceptnet_base`, an importer and read-only indexed lookup for English ConceptNet 5.7.0 assertions. It preserves:
 
 - the original assertion URI;
-- the original relation URI (as a normalized label);
+- the exact original relation URI and its normalized predicate separately;
 - start and end concept URIs and labels;
 - source weight;
 - complete source metadata JSON.
@@ -154,6 +154,6 @@ A conservative ConceptNet relation review gate now exists in `eru/knowledge/conc
 
 The gate currently marks only ConceptNet IsA as mapping-eligible, with direction preserved and semantic fields KIND + EVERY. It holds typical capability, typical causation, typical/inherent location, purpose, property, prerequisite, event-subpart, creator, and mixed possession/part relations for schema review. Unknown relations are held by default. Missing source metadata blocks eligibility. Audit records preserve source metadata and weight while marking truth status NOT_ADJUDICATED.
 
-This is deliberately not yet a bulk importer. The candidate record contract still needs a versioned canonical semantic envelope for polarity, scope, quantification, and context before generic assertions can be safely serialized. The ConceptNet index also currently normalizes the relation name and does not retain the exact relation URI in its indexed row; source URI retention is a follow-up requirement.
+This is deliberately not yet a bulk importer. The candidate record contract still needs a versioned canonical semantic envelope for polarity, scope, quantification, and context before generic assertions can be safely serialized. The ConceptNet index now uses schema version 2 and retains the exact relation URI separately from its normalized predicate. A versioned candidate semantic envelope also preserves polarity, scope, quantification, context, modality, qualifiers, and source identity. Parser/schema correspondence validation and bulk topic export remain outstanding.
 
 **Validation status:** focused unit tests have been authored but not executed in this remote GitHub-editing session. No ConceptNet dump has been downloaded or indexed here, and no commonsense proposition candidates have been added by this engineering change.
