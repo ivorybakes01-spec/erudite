@@ -13,10 +13,10 @@ This is the first deliberate pivot from anatomy/taxonomy into everyday commonsen
 
 | Record | Count |
 |---|---:|
-| Candidate propositions (DRAFT) | 40 |
-| CandidateEnvelope v2 records | 40 |
+| Candidate propositions (DRAFT) | 39 |
+| CandidateEnvelope v2 records | 39 |
 | Sources | 4 |
-| Provenance links | 40 |
+| Provenance links | 39 |
 | Unresolved items | 4 |
 | Conflict sets | 0 |
 | Promotions | 0 |
@@ -30,7 +30,7 @@ This is the first deliberate pivot from anatomy/taxonomy into everyday commonsen
 
 ## Encoding decisions
 
-- All 40 propositions use registered `DOES` in three-field CBit form: `(PERSON DOES ACTION)`.
+- All 39 propositions use registered `DOES` in three-field CBit form: `(PERSON DOES ACTION)`.
 - The action is represented as an action concept in the object position, consistent with the repository's bare-action relation description.
 - Envelopes use KIND scope, GENERIC quantification, `RECOMMENDED_OR_PROCEDURAL_PRACTICE` modality, and `NOT_ADJUDICATED` truth status.
 - The generic action relation does **not** assert that every person performs the activity. Recommendation/procedural status is preserved in the envelope and provenance.
@@ -39,9 +39,9 @@ This is the first deliberate pivot from anatomy/taxonomy into everyday commonsen
 
 ## Validation
 
-- Batch-local JSON/structural validation: 40 candidates, 40 envelopes, 4 sources, 40 provenance links, 4 unresolved items, 0 conflicts.
+- Batch-local JSON/structural validation: 39 candidates, 39 envelopes, 4 sources, 39 provenance links, 4 unresolved items, 0 conflicts.
 - Candidate/envelope IDs and CBits align; IDs/CBits unique within batch; all provenance/source references resolve; all tuples are three-field registered DOES.
-- All 40 records remain DRAFT because canonical CBit parser/runtime acceptance was not run. This follows the lifecycle gate; relation registration and tuple shape alone are insufficient for CANDIDATE status.
+- All 39 records remain DRAFT because canonical CBit parser/runtime acceptance was not run. This follows the lifecycle gate; relation registration and tuple shape alone are insufficient for CANDIDATE status.
 - **Not run:** local Python tests, canonical parser/runtime ingestion, corpus-wide duplicate scan, factual adjudication.
 
 **No candidate was promoted. Approved knowledge was not modified.**
