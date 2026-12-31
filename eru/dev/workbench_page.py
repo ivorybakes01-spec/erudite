@@ -293,7 +293,8 @@ function setupToolNavigation(){
 function cbitLabel(value){return String(value||'').trim().toUpperCase().replace(/\\s+/g,'_')}
 function buildCbitDraft(form){
   const v=values(form);
-  const required=[v.subject,v.predicate,v.object];
+  const noObject=form.elements.no_object.checked;
+  const required=noObject?[v.subject,v.predicate]:[v.subject,v.predicate,v.object];
   if(required.some(item=>!String(item||'').trim())) throw new Error('Subject, predicate, and object are required.');
   const noObject=form.elements.no_object.checked;\n  const fields=[cbitLabel(v.subject),cbitLabel(v.predicate),noObject?'NOTAPPLICABLEPARTCBIT':cbitLabel(v.object)];
   if(v.extra_role||v.extra_value){
