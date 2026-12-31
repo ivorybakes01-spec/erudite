@@ -82,7 +82,7 @@
 - Common Sense Animal Groups 006: **51 candidates**, **12 sources**, **51 provenance links**, **51 semantic envelopes**, **4 unresolved taxonomy/terminology items**; all candidates use documented IS_A triples.
 - Common Sense Plant Groups 007: **46 candidates**, **7 sources**, **46 provenance links**, **46 semantic envelopes**, **4 unresolved taxonomy/terminology items**; all candidates use documented IS_A triples.
 - Common Sense Fungi Groups 008: **32 candidates**, **4 sources**, **32 provenance links**, **32 semantic envelopes**, **5 unresolved taxonomy/growth-form items**; all candidates use documented IS_A triples.
-- All twenty manifests and conflict files are recorded; cross-batch validation found no duplicate candidate IDs or CBit strings, no dangling candidate provenance, and no promotions.
+- All twenty-one manifests and conflict files are recorded; cross-batch validation found no duplicate candidate IDs or CBit strings, no dangling candidate provenance, and no promotions.
 - Common Sense Foundations 001–002 and Common Sense Physical Foundations 003 were manually checked for candidate/envelope ID alignment, source/provenance resolution, and documented predicate usage. Batch 003 has 38 matching envelopes, 38 provenance links, 4 sources, no dangling references, and no duplicate CBits. The full corpus contains 678 unique candidate IDs and CBit strings, 168 source records, and 687 provenance links. Local parser and runtime validation were not run.
 
 ### Validation not performed
