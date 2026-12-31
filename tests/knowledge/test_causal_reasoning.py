@@ -152,6 +152,22 @@ class CausalReasoningTests(unittest.TestCase):
         self.assertFalse(result.causal_conclusion_established)
         self.assertEqual(self.core.to_dict(), before)
 
+    def test_challenged_report_is_not_presented_as_supporting_attribution(self):
+        claim = self.core.create_proposition(
+            "CAUSES",
+            (Argument("CAUSE", self.cause.id), Argument("EFFECT", self.effect.id)),
+            polarity=Polarity.POSITIVE, scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        self.core.create_evidence(
+            claim.id, EvidenceStance.CHALLENGES, "reviewer", .9,
+        )
+        result = assess_causality(
+            self.core, self.cause.id, self.effect.id, reported_claim_id=claim.id,
+        )
+        self.assertEqual(result.kind, CausalAssessmentKind.INSUFFICIENT)
+        self.assertIn("REPORTED_CAUSAL_CLAIM_HAS_NO_ACTIVE_SUPPORTING_EVIDENCE", result.gaps)
+
     def test_reported_claim_must_reference_both_endpoints(self):
         unrelated = self.proposition("CAUSES")
         self.core.create_evidence(unrelated.id, EvidenceStance.SUPPORTS, "witness", .8)
