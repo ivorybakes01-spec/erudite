@@ -99,7 +99,7 @@ class WorldExperienceLearnerTests(unittest.TestCase):
         self.core.create_evidence(self.proposition.id, EvidenceStance.CHALLENGES, "review", .9)
         challenged = self.snapshot(T0 + timedelta(seconds=2))
         packet = self.learner.review(self.core, supported, challenged)
-        self.assertEqual(packet.candidates[0].kind, ExperienceRevisionKind.UNRESOLVED_CHANGE)
+        self.assertEqual(packet.candidates[0].kind, ExperienceRevisionKind.SUPPORT_WITHDRAWN)
 
     def test_unobserved_later_proposition_is_not_negative_evidence(self):
         earlier = self.snapshot(T0)
