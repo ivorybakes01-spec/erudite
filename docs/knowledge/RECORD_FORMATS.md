@@ -33,6 +33,30 @@ Rules:
 - `provenance_ids` must contain at least one valid source-link ID before CANDIDATE status.
 - `transcription_note` explains normalization choices or limitations; it must not assert truth.
 
+## 3. Versioned semantic candidate envelope
+
+`eru.knowledge.candidate_envelope.CandidateEnvelope` defines envelope version 2.
+It keeps the CBit display string beside the semantic distinctions that must
+not be lost during transcription:
+
+- semantic status and polarity;
+- individual/kind/unresolved scope;
+- none/generic/every/some/no/unresolved quantification;
+- optional context, modality, and qualifiers;
+- exact source assertion URI and relation URI;
+- source weight and complete source metadata;
+- fixed `truth_status: NOT_ADJUDICATED`.
+
+Use `CandidateEnvelope.to_dict()` for serialization and
+`CandidateEnvelope.from_dict()` for strict version/status loading. Unknown
+versions and attempts to change truth status are rejected. Unresolved semantic
+values remain unresolved; the envelope does not invent defaults.
+
+The envelope is a semantic-preservation contract, not a CBit parser or truth
+validator. A candidate must still pass the repository's actual CBit parser and
+schema checks before it can receive CANDIDATE lifecycle status. The envelope
+does not itself create, approve, or promote propositions.
+
 ## 3. Source record
 
 ```json
