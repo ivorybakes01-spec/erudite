@@ -192,6 +192,51 @@ def handle_workbench_request(
                 "feedback_scope": scope,
                 "rationale": rationale.strip(),
             }
+        if path == "/api/cbit/validate":
+            statement = payload.get("cbit")
+            if not isinstance(statement, str) or not statement.strip():
+                raise ValueError("enter one CBit tuple to validate")
+            value = parse_cbit_tuple(statement.strip())
+            core = workbench.interface.workspace.reasoner.core
+            predicate_known = any(
+                item.predicate.casefold() == value.predicate.casefold()
+                for item in core.propositions()
+            )
+            matches = find_matching_cbits(workbench.interface, value)
+            return 200, {
+                "syntax_status": "VALID",
+                "tuple": statement.strip(),
+                "components": {
+                    "subject": value.subject,
+                    "predicate": value.predicate,
+                    "object": value.object,
+                    "context": value.context,
+                    "fourth_role": value.extra_role,
+                    "fourth_value": value.extra_value,
+                    "fourth_proposition": (
+                        None if value.extra_proposition is None
+                        else list(value.extra_proposition)
+                    ),
+                    "modifier": value.modifier,
+                    "frequency": (
+                        None if value.frequency is None else value.frequency.value
+                    ),
+                    "prevalence": (
+                        None if value.prevalence is None else value.prevalence.value
+                    ),
+                    "data": (
+                        None if value.data is None
+                        else {"kind": value.data.kind, "value": value.data.value}
+                    ),
+                },
+                "predicate_seen_in_workspace": predicate_known,
+                "exact_matches": len(matches),
+                "interpretation": (
+                    "The tuple is syntactically valid. This does not establish "
+                    "that its predicate, roles, or claim are semantically correct."
+                ),
+                "storage_changed": False,
+            }
         if path == "/api/cbit/talk":
             text = payload.get("cbit")
             if not isinstance(text, str):
