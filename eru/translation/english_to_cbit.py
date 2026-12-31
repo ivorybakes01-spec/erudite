@@ -151,11 +151,7 @@ def _variable_properties(mrs: Any, variable: str | None) -> dict[str, Any]:
 
 
 def _deictic_person_label(mrs: Any, variable: str) -> str | None:
-    """Resolve grammatical first/second person to discourse roles, not identities.
-
-    SPEAKER and HEARER are local discourse roles. They must never be treated as
-    real-world identities or as third-person coreference candidates.
-    """
+    """Resolve first/second person to discourse roles, never real-world identities."""
     person = str(_variable_properties(mrs, variable).get("PERS", "")).strip()
     if person == "1":
         return "SPEAKER"
@@ -174,18 +170,16 @@ def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str
     for ep in mrs.rels:
         if ep.args.get("ARG0") != variable or is_quantifier_or_grammatical(ep):
             continue
-
         pred = str(ep.predicate)
         low = pred.lower()
-
-        if low.startswith("named") or "named" in low:
+        if "named" in low:
             name = ep.args.get("CARG")
             if name:
                 matches.append(str(name).upper().replace(" ", "_"))
             continue
-
         unknown = unknown_predicate_parts(pred)
-        if (unknown and unknown[1].startswith("NN")) or "_n_" in low or re.search(r"(?:^|_)n_\\d+(?:_rel)?$", low):
+        if ((unknown and unknown[1].startswith("NN")) or "_n_" in low
+                or re.search(r"(?:^|_)n_\\d+(?:_rel)?$", low)):
             matches.append(label_from_predicate(pred))
         elif "pron" in low:
             has_pronoun = True
@@ -197,13 +191,14 @@ def resolve_entity(mrs: Any, variable: str | None) -> tuple[str | None, list[str
         return None, [f"Multiple lexical anchors for {variable}: {', '.join(unique)}"]
 
     if has_pronoun:
-        deictic = _deictic_person_label(mrs, variable)        if deictic is not None:            return deictic, []        person = str(_variable_properties(mrs, variable).get("PERS", "")).strip()
+        deictic = _deictic_person_label(mrs, variable)
+        if deictic is not None:
+            return deictic, []
+        person = str(_variable_properties(mrs, variable).get("PERS", "")).strip()
         if person == "3":
-            return None, ["Third-person reference requires a discourse antecedent or explicit user resolution."]
+            return None, ["Third-person reference requires a discourse antecedent or explicit resolution."]
         return None, ["Pronoun reference is unresolved; no supported discourse anchor is available."]
 
-    # ERG may encode an implicit imperative subject as a variable with person
-    # features even when the overt pronoun EP is absent.
     deictic = _deictic_person_label(mrs, variable)
     if deictic is not None:
         return deictic, []
@@ -228,7 +223,6 @@ def is_entity_anchor(ep: Any, variable: str | None) -> bool:
         or bool(re.search(r"(?:^|_)n_\d+(?:_rel)?$", low))
     )
 
-
 def _qeq_label(mrs: Any, handle: str) -> str | None:
     """Resolve an MRS handle through a qeq constraint to its target label."""
     for constraint in getattr(mrs, "hcons", ()) or ():
@@ -249,6 +243,7 @@ def _embedded_event(mrs: Any, value: Any, events: list[Any]) -> Any | None:
         return None
     matches = [ep for ep in events if str(getattr(ep, "label", ep.args.get("LBL", ""))) == label]
     return matches[0] if len(matches) == 1 else None
+
 
 def _negation_operator(ep: Any) -> bool:
     """Recognize the narrow ERG event-scoped negation relation."""
@@ -283,8 +278,7 @@ def event_modifier(mrs: Any, event: Any) -> tuple[str, list[str]]:
 # Only predicate/role pairs reviewed against the ERG argument structure belong here.
 # Do not infer a role from argument position for predicates absent from this map.
 PREDICATE_ARGUMENT_ROLES: dict[str, dict[str, str]] = {
-    # These are reviewed predicate-specific mappings, not a universal rule
-    # that ARG3 always means recipient.
+    # Reviewed predicate-specific mappings; ARG3 is not a universal role.
     "GIVE": {"ARG3": "RECIPIENT"},
     "SEND": {"ARG3": "RECIPIENT"},
 }
@@ -394,18 +388,59 @@ def _temporal_endpoint_event(mrs: Any, value: Any, events: list[Any]) -> Any | N
         if len(nominalizations) != 1:
             return None
         embedded = nominalizations[0].args.get("ARG1")
-        if not isinstance(embedded, str) or not embedded.startswith("h"):            return None
-        label = _qeq_label(mrs, embedded)        return _event_by_label(label, events) if label else None
+        if not isinstance(embedded, str) or not embedded.startswith("h"):
+            return None
+        label = _qeq_label(mrs, embedded)
+        return _event_by_label(label, events) if label else None
     return None
+
+
+def _time_operator(ep: Any) -> bool:
+    """Whether an ERG non-spatial temporal adjunct relation is present."""
+    return str(ep.predicate).lower() in {"loc_nonsp", "loc_nonsp_rel"}
+
+
+def _time_value_for_variable(mrs: Any, variable: str) -> str | None:
+    """Resolve only reviewed lexical time values attached to a time variable."""
+    supported = {"NOW", "TODAY", "YESTERDAY", "TOMORROW", "SUNRISE"}
+    labels = list(dict.fromkeys(
+        label_from_predicate(str(ep.predicate))
+        for ep in mrs.rels
+        if ep.args.get("ARG1") == variable
+        and label_from_predicate(str(ep.predicate)) in supported
+    ))
+    return labels[0] if len(labels) == 1 else None
+
 
 def _is_supported_deictic_pronoun(ep: Any, mrs: Any, participant_vars: set[str]) -> bool:
     """Whether a first/second-person pronoun is represented by a discourse role."""
     if "pron" not in str(ep.predicate).lower():
         return False
     variable = ep.args.get("ARG0")
-    if variable not in participant_vars:
-        return False
-    return str(_variable_properties(mrs, variable).get("PERS", "")).strip() in {"1", "2"}
+    return (
+        variable in participant_vars
+        and str(_variable_properties(mrs, variable).get("PERS", "")).strip() in {"1", "2"}
+    )
+
+
+def sentence_act(mrs: Any, events: list[Any]) -> tuple[str | None, list[str]]:
+    """Map only sentence forces represented by the current ACT vocabulary."""
+    variables = getattr(mrs, "variables", {}) or {}
+    index = getattr(mrs, "index", None)
+    properties = variables.get(index, {}) if isinstance(variables, dict) else {}
+    if not properties and events:
+        properties = variables.get(events[0].args.get("ARG0"), {}) if isinstance(variables, dict) else {}
+    force = str(properties.get("SF", "")).lower() if isinstance(properties, dict) else ""
+    if force in {"", "prop", "prop-or-ques"}:
+        return "ASSERTION", []
+    if force in {"ques", "question"}:
+        return "QUESTION", []
+    if force in {"comm", "command"}:
+        return None, [
+            "The ERG parse marks this as a command/imperative, but COMMAND is not "
+            "currently in the approved CBit ACT vocabulary; refusing to mislabel it as ASSERTION."
+        ]
+    return None, [f"Sentence force {force!r} is not mapped to the current CBit ACT vocabulary."]
 
 
 def _audit_multi_event_semantics(
@@ -443,26 +478,6 @@ def _audit_multi_event_semantics(
             return ["Event has additional argument role(s) not mapped yet: " + ", ".join(sorted(unmapped))]
     return []
 
-
-def sentence_act(mrs: Any, events: list[Any]) -> tuple[str | None, list[str]]:
-    """Map only sentence forces represented by the current ACT vocabulary."""
-    variables = getattr(mrs, "variables", {}) or {}
-    index = getattr(mrs, "index", None)
-    properties = variables.get(index, {}) if isinstance(variables, dict) else {}
-    if not properties and events:
-        event_var = events[0].args.get("ARG0")
-        properties = variables.get(event_var, {}) if isinstance(variables, dict) else {}
-    force = str(properties.get("SF", "")).lower() if isinstance(properties, dict) else ""
-    if force in {"", "prop", "prop-or-ques"}:
-        return "ASSERTION", []
-    if force in {"ques", "question"}:
-        return "QUESTION", []
-    if force in {"comm", "command"}:
-        return None, [
-            "The ERG parse marks this as a command/imperative, but COMMAND is not "
-            "currently in the approved CBit ACT vocabulary; refusing to mislabel it as ASSERTION."
-        ]
-    return None, [f"Sentence force {force!r} is not mapped to the current CBit ACT vocabulary."]
 
 def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     """Translate supported event and conditional structures into CBit frames."""
@@ -505,7 +520,8 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         for role in participant_roles:
             value = event.args.get(role)
             if isinstance(value, str) and value.startswith("x"):
-                participant_vars.add(value)        cbit, frame_warnings, _object_var = _event_cbit(mrs, event)
+                participant_vars.add(value)
+        cbit, frame_warnings, _object_var = _event_cbit(mrs, event)
         warnings.extend(frame_warnings)
         if cbit is None:
             return None, warnings
@@ -618,11 +634,13 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             })
 
     all_frames = event_frames + relationship_frames
-    # Every frame in a multi-frame transfer must belong to one explicit,    # unambiguous connection tree. Relationship operators provide the root
+    # Every frame in a multi-frame transfer must belong to one explicit,
+    # unambiguous connection tree. Relationship operators provide the root
     # for structures such as IF -> CONDITION/RESULT.
     if len(all_frames) > 1:
         frame_ids = {frame["frame"] for frame in all_frames}
-        connected_children = {connection["to"] for connection in connections}        root_ids = frame_ids - connected_children
+        connected_children = {connection["to"] for connection in connections}
+        root_ids = frame_ids - connected_children
         parent_counts: dict[int, int] = {}
         for connection in connections:
             parent_counts[connection["to"]] = parent_counts.get(connection["to"], 0) + 1
@@ -663,7 +681,8 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
             f"FROM=FRAME {connection['from']}",
             f"ROLE={connection['role']}",
             f"TO=FRAME {connection['to']}",
-        ])    output = "ACT:\n" + act + "\n\nFRAMES:\n" + "\n".join(frame_lines)
+        ])
+    output = "ACT:\n" + act + "\n\nFRAMES:\n" + "\n".join(frame_lines)
     output += "\n\nCONNECTIONS:\n" + "\n".join(connection_lines)
 
     if len(all_frames) == 1:
@@ -693,30 +712,22 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         },
     }, warnings
 
-
 def select_parse_candidate(results: list[Any]) -> tuple[dict[str, Any] | None, list[str], int | None]:
-    """Use the highest-ranked parse only when no successful alternative conflicts.
-
-    A failed lower-ranked parse does not override the parser's preferred parse.
-    Two successful parses with different transferred meanings do force review.
-    """
+    """Reject conflicting successful parses instead of silently choosing one."""
     if not results:
         return None, ["ACE/ERG returned no parse for this sentence."], None
-
     evaluated: list[tuple[int, dict[str, Any] | None, list[str]]] = []
     for rank, result in enumerate(results, start=1):
         draft, warnings = make_draft_cbit(result.mrs())
         evaluated.append((rank, draft, warnings))
-
     best_rank, best_draft, best_warnings = evaluated[0]
     if best_draft is None:
         return None, best_warnings, None
-
-    best_signature = json.dumps(best_draft, sort_keys=True, ensure_ascii=False, default=str)
+    signature = json.dumps(best_draft, sort_keys=True, ensure_ascii=False, default=str)
     conflicting = [
         rank for rank, draft, _warnings in evaluated[1:]
         if draft is not None
-        and json.dumps(draft, sort_keys=True, ensure_ascii=False, default=str) != best_signature
+        and json.dumps(draft, sort_keys=True, ensure_ascii=False, default=str) != signature
     ]
     if conflicting:
         return None, [
@@ -725,6 +736,7 @@ def select_parse_candidate(results: list[Any]) -> tuple[dict[str, Any] | None, l
             "Translation requires review."
         ], None
     return best_draft, best_warnings, best_rank
+
 
 def dmrs_summary(mrs: Any) -> dict[str, Any] | None:
     try:
@@ -817,17 +829,21 @@ def translate_sentence(
             candidate_debug_record(result, rank, True)
             for rank, result in enumerate(results[:top], start=1)
         ],
-        "warnings": warnings,        "limitations": [
-            "First- and second-person pronouns map to discourse roles SPEAKER and HEARER; they do not identify real-world people.",
-            "Third-person pronouns require a discourse antecedent or explicit resolution.",
-            "The preferred ERG parse is rejected when another successful parse yields a different CBit meaning.",            "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
+        "warnings": warnings,
+        "limitations": [
+            "First- and second-person pronouns map to SPEAKER and HEARER; third-person references require context.",
+            "Conflicting successful ERG parses cause NEEDS_REVIEW.",
+            "Explicit supported time adjuncts are represented as linked TIME frames.",
+            "Sentence force is read from MRS; unsupported commands cause NEEDS_REVIEW rather than being labelled assertions.",
+            "The translator supports one event or a structurally linked set of up to four events.",
             "Past and future tense are transferred as MODIFIER=PAST and MODIFIER=FUTURE; present tense is unmarked.",
-            "Explicit event-scoped negation is retained as proposition.polarity; quantifier scope and aspect remain unsupported.",
+            "Explicit event-scoped negation is transferred as proposition.polarity; quantifier scope and aspect remain unsupported.",
             "Predicate-specific fourth-role transfer is limited to reviewed mappings (currently GIVE and SEND recipient roles).",
             "Only supported adjunct and relationship operators are transferred; unhandled semantic relations cause NEEDS_REVIEW.",
             "A NEEDS_REVIEW result is an intentional abstention, not a claim that the sentence is invalid.",
         ],
     }
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(
@@ -861,6 +877,7 @@ def main() -> int:
         help="Skip DMRS conversion in debug mode",
     )
     args = ap.parse_args()
+
     if not args.sentence:
         ap.error("provide an English sentence")
     if args.top < 1:
@@ -925,8 +942,10 @@ def main() -> int:
         "cbit": draft,
         "candidates": candidates,
         "limitations": [
-            "First- and second-person pronouns map to SPEAKER and HEARER discourse roles; third-person references remain unresolved without context.",
-            "Conflicting successful ERG parses cause NEEDS_REVIEW rather than silent selection.",
+            "First- and second-person pronouns map to SPEAKER and HEARER; third-person references require context.",
+            "Conflicting successful ERG parses cause NEEDS_REVIEW.",
+            "Explicit supported time adjuncts are represented as linked TIME frames.",
+            "Unsupported sentence forces cause NEEDS_REVIEW rather than being mislabelled.",
             "The translator supports one event or a structurally linked set of up to four events, with resolvable noun/name arguments.",
             "Past tense is transferred as MODIFIER=PAST; present tense is unmarked.",
             "Explicit event-scoped negation is transferred as proposition.polarity; quantifier scope and aspect remain unsupported.",
