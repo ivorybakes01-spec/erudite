@@ -9,7 +9,9 @@ from dataclasses import dataclass
 from enum import Enum
 
 from eru.knowledge.core.semantic_core import KnowledgeStatus, SemanticCore
-from eru.knowledge.core.semantic_core_models import EvidenceId, PropositionId
+from eru.knowledge.core.semantic_core_models import (
+    EvidenceId, PropositionId, ProvenanceEntityType,
+)
 from eru.knowledge.situation_model import (
     ChangeKind,
     SituationComparison,
@@ -158,20 +160,32 @@ def _independence_review(
     known_sources = [value for value in sources if value is not None]
     if len(known_sources) != len(set(known_sources)):
         warnings.append("MULTIPLE_RECORDS_SHARE_A_SOURCE")
-    relation_kinds = set()
+    evidence_id_set = {str(item.id) for item in records}
+    pair_relations = {}
     for relation in core.provenance_relations():
         if (
-            relation.subject_id in {str(item.id) for item in records}
-            and relation.object_id in {str(item.id) for item in records}
-        ) or (
-            relation.object_id in {str(item.id) for item in records}
-            and relation.subject_id in {str(item.id) for item in records}
+            relation.subject_type is not ProvenanceEntityType.EVIDENCE
+            or relation.object_type is not ProvenanceEntityType.EVIDENCE
+            or relation.subject_id not in evidence_id_set
+            or relation.object_id not in evidence_id_set
+            or relation.subject_id == relation.object_id
         ):
-            relation_kinds.add(relation.relation.value)
-    if relation_kinds.intersection({"SAME_ORIGIN", "DERIVED_FROM", "POSSIBLE_DUPLICATE"}):
+            continue
+        pair = frozenset((relation.subject_id, relation.object_id))
+        pair_relations.setdefault(pair, set()).add(relation.relation.value)
+    dependent_kinds = {"SAME_ORIGIN", "DERIVED_FROM", "POSSIBLE_DUPLICATE"}
+    if any(kinds.intersection(dependent_kinds) for kinds in pair_relations.values()):
         warnings.append("PROVENANCE_RECORDS_INDICATE_DEPENDENCE_OR_DUPLICATION")
         return ProvenanceIndependence.POSSIBLY_DEPENDENT, tuple(warnings)
-    if "INDEPENDENCE_SUPPORTED" in relation_kinds:
+    expected_pairs = {
+        frozenset((str(records[i].id), str(records[j].id)))
+        for i in range(len(records))
+        for j in range(i + 1, len(records))
+    }
+    if expected_pairs and all(
+        "INDEPENDENCE_SUPPORTED" in pair_relations.get(pair, set())
+        for pair in expected_pairs
+    ):
         return ProvenanceIndependence.EXPLICITLY_SUPPORTED, tuple(warnings)
     warnings.append("INDEPENDENCE_HAS_NOT_BEEN_ESTABLISHED")
     return ProvenanceIndependence.UNKNOWN, tuple(warnings)
