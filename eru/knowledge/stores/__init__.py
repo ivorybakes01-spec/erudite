@@ -48,7 +48,7 @@ from eru.knowledge.stores.memory_structure import (
 )
 
 __all__ = [
-    "AssociationProposal",
+    "EntityEvidence",\n    "EntityResolutionProposal",\n    "ExperiencePattern",\n    "GoalRetrievalResult",\n    "SignificanceAssessment",\n    "AssociationProposal",
     "MemoryIntelligence",
     "MemoryReviewReport",
     "RevisionReview",
