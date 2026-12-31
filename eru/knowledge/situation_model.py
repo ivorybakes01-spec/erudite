@@ -6,6 +6,7 @@ SemanticCore and never treat an unrecorded proposition as false or absent.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 from datetime import datetime, timezone
 from typing import Iterable, Mapping
 
@@ -75,6 +76,9 @@ class SituationSnapshot:
         ids = [item.proposition.id for item in self.observations]
         if len(ids) != len(set(ids)):
             raise ValueError("a snapshot cannot contain duplicate proposition IDs")
+        keys = [_semantic_key(item) for item in self.observations]
+        if len(keys) != len(set(keys)):
+            raise ValueError("a snapshot cannot contain multiple competing values for the same proposition signature")
         if any(item.observed_at > self.captured_at for item in self.observations):
             raise ValueError("observation time cannot be later than snapshot capture time")
 
@@ -128,7 +132,7 @@ class SituationSnapshot:
         return cls(captured, tuple(observations), scope)
 
 
-class ChangeKind(str):
+class ChangeKind(str, Enum):
     """Stable string constants for situation comparison outcomes."""
 
     NEWLY_SUPPORTED = "NEWLY_SUPPORTED"
