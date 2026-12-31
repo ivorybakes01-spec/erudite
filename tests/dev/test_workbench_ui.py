@@ -283,7 +283,7 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn(b"data-tool-section=\"create\"", page)
         self.assertIn(b"tool-section-hidden", page)
         self.assertIn(b"Create a CBit", page)
-        self.assertIn(b"Preview my statement", page)
+        self.assertIn(b"Preview what Eru understood", page)
         self.assertIn(b"cbit-preview", page)
         self.assertIn(b"Frequency (optional)", page)
         self.assertIn(b"Prevalence (optional)", page)
