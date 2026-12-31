@@ -925,6 +925,46 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertIsNone(draft)
         self.assertTrue(any("Conflicting determiner values" in warning for warning in warnings))
 
+
+    def test_predicative_adjective_becomes_entity_property_frame(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_large_a_1", {"ARG0": "e2", "ARG1": "x1"}),
+            FakeEP("_dog_n_1", {"ARG0": "x1"}),
+            FakeEP("_the_q", {"ARG0": "x1"}),
+        ]
+        mrs.variables = {"x1": {"PERS": "3", "NUM": "sg"}}
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["act"], "ASSERTION")
+        self.assertEqual(
+            draft["components"]["frames"][0]["cbit"],
+            CBit("DOG", "SIZE", "LARGE").__dict__,
+        )
+        self.assertEqual(
+            draft["components"]["frames"][1]["cbit"],
+            CBit("DOG", "DETERMINER", "DEFINITE").__dict__,
+        )
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 2, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "SUBJECT"}],
+        )
+
+    def test_predicative_adjective_mapping_preserves_quality_word(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_beautiful_a_1", {"ARG0": "e2", "ARG1": "x1"}),
+            FakeEP("_flower_n_1", {"ARG0": "x1"}),
+            FakeEP("_the_q", {"ARG0": "x1"}),
+        ]
+        mrs.variables = {"x1": {"PERS": "3", "NUM": "sg"}}
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["components"]["frames"][0]["cbit"],
+            CBit("FLOWER", "QUALITY", "BEAUTIFUL").__dict__,
+        )
+
 if __name__ == "__main__":
     unittest.main()
 
