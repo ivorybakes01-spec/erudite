@@ -239,6 +239,18 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
             before,
         )
 
+    def test_cbit_foundry_page_is_served_and_linked(self) -> None:
+        status, headers, body = self.get("/foundry")
+        self.assertEqual(status, 200)
+        self.assertIn("text/html", headers["Content-Type"])
+        self.assertIn(b"CBit Foundry", body)
+        self.assertIn(b"Candidate review shelf", body)
+        self.assertIn(b"/api/cbit/validate", body)
+        self.assertIn(b"candidate-only", body.lower())
+        home_status, _, home = self.get("/")
+        self.assertEqual(home_status, 200)
+        self.assertIn(b'href="/foundry"', home)
+
     def test_workbench_page_and_observation_endpoint(self) -> None:
         status, headers, page = self.get("/")
         self.assertEqual(status, 200)
