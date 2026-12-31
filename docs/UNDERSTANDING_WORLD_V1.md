@@ -1,0 +1,257 @@
+# Understanding the World v1: architecture and implementation plan
+
+## Purpose
+
+This workstream develops Eru's ability to maintain an inspectable model of
+entities, relationships, events, situations, changes, and constraints.
+
+This is a reasoning/knowledge project. It does not add an English translator,
+language parser, or alternate CBit format. Inputs to this layer are already
+structured observations, propositions, evidence, events, quantities, and spatial
+records supplied through explicit interfaces.
+
+The governing rule is:
+
+> An observation is evidence about the world, not automatically a fact about
+> the world.
+
+Repeated observations do not silently become truth. An inferred relationship
+or cause remains distinguishable from a directly recorded observation.
+
+## Existing foundations found in the repository
+
+This workstream must extend the canonical SemanticCore rather than create a
+competing world database.
+
+The current implementation already provides:
+
+- Concept and ReferentId for persistent entity/referent identity.
+- Proposition and role-bearing Argument records for relationships.
+- Evidence, EvidenceOrigin, EvidenceSource, and provenance relations.
+- Separate proposition assessment and knowledge-status/promotion operations.
+- Event frames whose identity explicitly does not assert occurrence.
+- QuantityMeasurement, QuantityState, quantity transitions, and derivation
+  traces.
+- SpatialPosition and SpatialRegion, each attached to supporting evidence.
+- Episodic memory with ordered steps, timestamps, source, epistemic status,
+  and action attribution.
+- Bounded WorkingContextMemory for temporary environment snapshots.
+
+These are substantial primitives. The missing capability is a coherent,
+read-only world-understanding service that can inspect and connect them without
+collapsing their epistemic distinctions.
+
+## Architecture boundary
+
+The canonical SemanticCore remains the authority for propositions, evidence,
+derivations, and knowledge status. The new world-understanding layer is a
+consumer/orchestrator over those APIs.
+
+It must not:
+
+- treat a created Concept as proof that a real entity exists;
+- treat an Event frame as proof that the event occurred;
+- promote a proposition because an observation was repeated;
+- turn temporal order into causation;
+- turn lexical or structural similarity into entity identity;
+- overwrite earlier observations when a later observation differs;
+- silently convert an unknown value into a default;
+- conflate a missing observation with evidence that something is absent;
+- infer spatial relations across incompatible coordinate frames or units;
+- treat a predicted or simulated state as an observed state.
+
+Any state change to canonical knowledge must continue through existing
+evidence, derivation, review, and promotion APIs.
+
+## Capability model
+
+### 1. Entity and object understanding
+
+A world entity is represented by a stable ConceptId. Properties and
+relationships are represented as propositions with named roles and evidence.
+Identity resolution is a separate adjudication problem: two labels or records
+must not be merged merely because they look alike.
+
+The service should provide inspectable entity views containing:
+
+- the concept identity and known labels/descriptions;
+- propositions in which it participates, preserving argument roles;
+- evidence and epistemic assessments for those propositions;
+- recorded quantities and spatial data;
+- explicit gaps and unresolved identity questions.
+
+### 2. Relationships
+
+Relationships are propositions, not untyped graph edges. The service must
+preserve predicate and role semantics, context, polarity, scope, quantification,
+evidence, and status.
+
+Spatial relations such as INSIDE, NEAR, ABOVE, or TOUCHING must not be
+asserted solely from names. Where geometric derivation is supported, it must
+require compatible coordinate frames, compatible dimensions, adequate
+measurements, and a named derivation rule.
+
+### 3. Events and situation change
+
+An event frame describes an event identity and its participants. Evidence that
+the event occurred is separate. A situation is a time-bounded view of relevant
+entity states and relationships, not a replacement for the underlying
+propositions.
+
+A change assessment should compare two explicitly time-scoped situation views
+and classify each difference as one of:
+
+- NEWLY_SUPPORTED
+- NO_LONGER_SUPPORTED
+- CONTRADICTED
+- VALUE_CHANGED
+- RELATION_CHANGED
+- UNRESOLVED
+- NOT_COMPARABLE
+
+The assessment must retain the evidence and timestamps behind both sides.
+NO_LONGER_SUPPORTED is not equivalent to FALSE; lack of current evidence
+does not prove that a former state ended.
+
+### 4. Observation versus interpretation
+
+The input boundary must retain at least:
+
+- observation payload or proposition reference;
+- observer/source and acquisition method;
+- observed-at timestamp and, when known, valid-time interval;
+- coordinate frame and units for spatial/numeric observations;
+- epistemic status and evidence origin;
+- whether a record is direct observation, testimony, tool output, or
+  interpretation.
+
+A derived interpretation must reference its premises and rule. It must never
+be written back as if it were the original observation.
+
+### 5. Cause and effect
+
+The system must distinguish:
+
+- temporal precedence;
+- correlation/co-occurrence;
+- reported causal attribution;
+- mechanism or rule-backed causal inference;
+- adjudicated causal conclusion.
+
+A causal candidate must identify the proposed cause, effect, temporal evidence,
+supporting premises, alternative explanations or missing conditions, and
+confidence/uncertainty. Temporal order alone cannot create a causal link.
+Existing CAUSED_BY memory links are recorded attributions, not proof.
+
+### 6. Time, space, quantities, and constraints
+
+Use the existing typed quantity and spatial APIs. Do not create a second unit
+registry or coordinate representation.
+
+Comparisons must reject incompatible dimensions, units, coordinate frames,
+and coordinate dimensionality. Time comparisons must use timezone-aware
+timestamps and preserve the distinction between observation time, event time,
+and validity interval.
+
+Constraints should be explicit and typed. A constraint can rule out a
+candidate state only when its premises are supported and its scope applies.
+Unknown constraints must not be treated as satisfied constraints.
+
+### 7. Incompleteness and learning
+
+A world view must report what it cannot determine. At minimum, it should expose:
+
+- missing required participant or role;
+- unknown entity identity;
+- missing or stale observation;
+- incompatible or absent coordinate frame;
+- absent measurement or unit;
+- conflicting active evidence;
+- unsupported causal mechanism;
+- unobserved transition between snapshots;
+- insufficient evidence to compare two states.
+
+New experiences may create candidate revisions or hypotheses, but they must
+not silently rewrite the existing world model. Corrections and changed
+circumstances must remain distinguishable.
+
+## Proposed implementation sequence
+
+### WU-01 — World model inspection layer
+
+Create a read-only service over SemanticCore that provides entity-centric and
+situation-centric inspection reports. Reports preserve all source references,
+roles, evidence, status, and uncertainty. No new inference rules and no
+automatic writes.
+
+Acceptance:
+- inspect an entity with no propositions and report incompleteness;
+- inspect an entity with supported, challenged, and unresolved propositions;
+- preserve predicate argument roles and evidence provenance;
+- report event frames separately from event-occurrence evidence;
+- report quantities and spatial records with units/frames;
+- prove all inspection methods are read-only.
+
+### WU-02 — Observation and temporal situation model
+
+Add explicit time-scoped observation/situation records, using existing
+proposition/evidence identities. Compare snapshots without treating missing
+evidence as negation.
+
+Acceptance:
+- distinguish observation time from event time;
+- detect value and relationship changes;
+- distinguish unsupported-now from false;
+- reject comparisons across incompatible time/coordinate scopes;
+- preserve old snapshots and evidence.
+
+### WU-03 — Spatial and quantitative constraints
+
+Add only justified calculations over existing typed spatial and quantity data.
+Every result carries rule, premises, units, coordinate frame, and derivation.
+
+Acceptance:
+- compatible-unit conversion and comparisons;
+- reject incompatible units and frames;
+- boundary/overlap tests for supported region geometry;
+- no unsupported spatial conclusion from absent coordinates.
+
+### WU-04 — Causal reasoning boundary
+
+Add a causal assessment service that can classify evidence and produce
+provisional candidates. It must not promote causal propositions.
+
+Acceptance:
+- temporal precedence alone is not causal proof;
+- correlation is not causation;
+- reported attribution remains reported;
+- a causal inference requires an explicit supported rule/mechanism and premises;
+- alternatives and missing conditions remain visible.
+
+### WU-05 — Learning and model revision
+
+Add explicit review packets for new observations that match, extend, or
+challenge existing world representations.
+
+Acceptance:
+- repeated observations preserve independence/provenance checks;
+- conflicting evidence remains visible;
+- a changed state does not rewrite historical state;
+- candidate updates require explicit adjudication;
+- all accepted changes are auditable.
+
+## Non-goals for this workstream
+
+- English translation or natural-language parsing.
+- Replacing CBit or changing its component semantics.
+- Building an unrestricted physics engine.
+- Claiming human-like common sense from a small rule set.
+- Treating every pattern as a law or causal mechanism.
+- Automatically acting in an external environment.
+
+## Verification policy
+
+Each implementation batch must include focused tests, integration tests for the
+existing SemanticCore and memory interfaces, and documentation of what is and
+is not established. Test counts must be reported from actual execution; code
+review alone is not a passing test result.
