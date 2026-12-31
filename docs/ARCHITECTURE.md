@@ -34,6 +34,7 @@ The root `eru_translate.py` is a compatibility launcher for `eru.translation.eng
 - `eru/knowledge/graph/` and `eru/knowledge/stores/` implement graph and SQLite-backed knowledge paths.
 - `eru/retrieval/` indexes knowledge and evaluates bounded proof candidates.
 - `eru/runtime/` connects discourse, query handling, responses, and command-line interaction.
+- `eru/agent/` owns environment-independent agent contracts: goal records, bounded affect-like control state, adapter-advertised capabilities, and proposal-only action review. It does not execute actions or depend on Minecraft.
 - `eru/neural/` contains optional classifiers, translation experiments, datasets, and checkpoint-backed evaluation code. It is not a dependency of the deterministic ACE/ERG transfer prototype.
 - `eru/tools/` contains demonstrations, diagnostics, and benchmarks.
 
