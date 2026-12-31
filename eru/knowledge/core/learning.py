@@ -251,6 +251,82 @@ class LearningCoordinator:
             discovery, tuple(reviews), structural, tuple(questions), tuple(gaps)
         )
 
+    def validate_question(self, question: LearningQuestion) -> None:
+        """Reject forged, stale, or mismatched learning questions before use.
+
+        The question's antecedent evidence must still be active, directly
+        supporting, and attached to one supported positive unary property.
+        That property's signature and the questioned consequent must reproduce
+        the exact registered PROPERTY_ASSOCIATION target and context.
+        """
+        from eru.knowledge.core.semantic_core import PropositionId
+
+        if not isinstance(question, LearningQuestion):
+            raise TypeError("question must be a LearningQuestion")
+        if not question.antecedent_evidence_ids:
+            raise ValueError("learning question has no antecedent evidence binding")
+        core = self.interface.workspace.reasoner.core
+        bound = []
+        for raw_id in question.antecedent_evidence_ids:
+            matches = []
+            for proposition in core.propositions():
+                for evidence in core.active_evidence_for(proposition.id):
+                    if str(evidence.id) == raw_id:
+                        matches.append((proposition, evidence))
+            if len(matches) != 1:
+                raise ValueError("question antecedent evidence is missing, inactive, or ambiguous")
+            proposition, evidence = matches[0]
+            if (
+                proposition.arguments != (Argument("SUBJECT", question.subject_id),)
+                or proposition.polarity is not Polarity.POSITIVE
+                or evidence.stance is not EvidenceStance.SUPPORTS
+                or core.assessment_for(proposition.id) is not PropositionAssessment.SUPPORTED
+            ):
+                raise ValueError("question antecedent evidence is no longer directly supported")
+            bound.append(proposition)
+
+        first = bound[0]
+        antecedent_key = (
+            " ".join(first.predicate.casefold().split()),
+            first.scope.value,
+            first.quantification.value,
+            first.context or "",
+        )
+        for proposition in bound[1:]:
+            key = (
+                " ".join(proposition.predicate.casefold().split()),
+                proposition.scope.value,
+                proposition.quantification.value,
+                proposition.context or "",
+            )
+            if key != antecedent_key:
+                raise ValueError("question antecedent evidence spans different property signatures")
+
+        consequent_key = (
+            " ".join(question.predicate.casefold().split()),
+            question.scope.value,
+            question.quantification.value,
+            question.context or "",
+        )
+        expected_target = f"{antecedent_key!r}->{consequent_key!r}"
+        expected_context = (
+            f"scope={first.scope.value}; "
+            f"quantification={first.quantification.value}; "
+            f"context={first.context!r}"
+        )
+        try:
+            hypothesis = self.interface.workspace.hypotheses.get(question.hypothesis_id)
+        except KeyError as exc:
+            raise ValueError("question references an unknown hypothesis") from exc
+        if (
+            hypothesis.target_kind != "PROPERTY_ASSOCIATION"
+            or hypothesis.target_id != expected_target
+            or hypothesis.context != expected_context
+        ):
+            raise ValueError("question does not match its referenced property-association hypothesis")
+        if hypothesis.status in {HypothesisStatus.REJECTED, HypothesisStatus.SUPERSEDED}:
+            raise ValueError("terminal hypotheses cannot receive a learning answer")
+
     def resolve_question(
         self,
         question: LearningQuestion,
@@ -267,6 +343,7 @@ class LearningCoordinator:
 
         if not isinstance(question, LearningQuestion):
             raise TypeError("question must be a LearningQuestion")
+        self.validate_question(question)
         core = self.interface.workspace.reasoner.core
         proposition = core.get_proposition(PropositionId(str(proposition_id)))
         if proposition is None:
