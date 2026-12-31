@@ -15,7 +15,14 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
+import sys
 from typing import Any
+
+# Running a file under scripts/ places that directory, not necessarily the
+# repository root, at sys.path[0]. Add the root so the local package is used.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from eru.translation.english_to_cbit import translate_sentence
 
