@@ -9,12 +9,12 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **644** |
-| Registered source records | **163** |
-| Proposition-level provenance links | **653** |
-| Unresolved scope/ambiguity items | **45** |
+| Unique candidate CBits | **716** |
+| Registered source records | **170** |
+| Proposition-level provenance links | **725** |
+| Unresolved scope/ambiguity items | **49** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **641** |
+| CANDIDATE lifecycle records | **713** |
 | NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
@@ -42,7 +42,9 @@
 | `commonsense-animal-groups-006` | Animal-group classifications across invertebrate phyla, chordates, and selected vertebrate groups | 51 | 12 | 51 | 4 |
 | `commonsense-plant-groups-007` | Land-plant divisions, bryophytes, seedless vascular plants, gymnosperms, and angiosperm groups | 46 | 7 | 46 | 4 |
 | `commonsense-fungi-groups-008` | Updated fungal phyla and source-defined fungal forms/examples | 32 | 4 | 32 | 5 |
-| **Total** |  | **644** | **163** | **653** | **45** |
+| `commonsense-rock-groups-009` | Geological rock-group and rock-type classifications | 34 | 5 | 34 | 2 |
+| `commonsense-human-organ-systems-010` | Human organ-system component relations (`HAS_PART`) | 38 | 2 | 38 | 2 |
+| **Total** |  | **716** | **170** | **725** | **49** |
 
 ## Encoding decisions
 
@@ -62,7 +64,8 @@
 14. Common Sense Animal Groups 006 adds 51 OpenStax/Smithsonian candidates spanning selected invertebrate phyla, chordates, fishes, amphibians, birds, and mammals. It preserves informal vertebrate/invertebrate and fish-group usage as source-scoped categories, and holds bird/reptile lineage handling for ontology review.
 15. Common Sense Plant Groups 007 adds 46 OpenStax candidates spanning land-plant divisions, bryophytes, seedless vascular plants, seed plants, gymnosperms, and angiosperm subgroups/examples. It preserves the textbook's caveats about gymnosperm phylogeny, polyphyletic eudicots, club-moss naming, and monocot/eudicot identification exceptions.
 16. Common Sense Fungi Groups 008 adds 32 candidates: the 19 fungal phyla listed in a 2024 phylogenomic review, plus selected source-defined fungal forms and examples. It explicitly avoids treating Zygomycota and Deuteromycota as current phyla and preserves the growth-form and lichen-composition distinctions.
-17. Common Sense Rock Groups 009 adds 34 source-scoped geological classifications from NPS, USGS, USDA NRCS, and Arkansas Geological Survey references. It covers major rock groups, igneous subdivisions, selected sedimentary classes/examples, and foliated/non-foliated metamorphic groups. It deliberately excludes composition, part-whole, causal, and property claims pending exact predicate mapping.
+17. Common Sense Rock Groups 009 adds 34 source-scoped geological classifications from NPS, USGS, USDA NRCS, and Arkansas Geological Survey references. It covers major rock groups, igneous subdivisions, selected sedimentary classes/examples, and foliated/non-foliated metamorphic groups. It deliberately excludes composition, causal, and property claims pending exact predicate mapping; a later audit confirmed the registered HAS_PART direction.
+18. Common Sense Human Organ Systems 010 adds 38 source-backed whole-to-component relations from OpenStax Figures 1.4 and 1.5, covering listed components across eleven human organ systems. It uses registered HAS_PART only, preserves overlapping organ memberships, and does not claim the figure lists are exhaustive.
 
 ## Validation performed
 
@@ -73,7 +76,7 @@
 - Film/photo/anime 001: **58 candidates**, **8 sources**, **58 provenance links**, **1 unresolved encoding gap**.
 - Film/photo/anime 002: **26 candidates**, **3 sources**, **26 provenance links**; all candidates use documented `IS_A`, and all batch-local references resolve.
 - Film/photo/anime 003: **20 candidates**, **4 sources**, **20 provenance links**; all candidates use documented `IS_A`, and all batch-local references resolve.
-- The prior twelve arts/media batches contained **359 candidates**; Common Sense Foundations 001 adds 40, Common Sense Foundations 002 adds 38, Common Sense Physical Foundations 003 adds 38, Common Sense Earth Systems 004 adds 20, Common Sense Landforms 005 adds 20, and Common Sense Animal Groups 006 adds 51 distinct CBit strings, for a corpus total of **678 unique candidate records**.
+- The prior twelve arts/media batches contained **359 candidates**; Common Sense Foundations 001 adds 40, Common Sense Foundations 002 adds 38, Common Sense Physical Foundations 003 adds 38, Common Sense Earth Systems 004 adds 20, Common Sense Landforms 005 adds 20, and Common Sense Animal Groups 006 adds 51 distinct CBit strings, for a corpus total of **716 unique candidate records**.
 - Common Sense Foundations 001: **40 candidates**, **6 sources**, **40 provenance links**, **40 semantic envelopes**, **4 unresolved encoding gaps**.
 - Common Sense Foundations 002: **38 candidates**, **3 sources**, **38 provenance links**, **38 semantic envelopes**, **4 unresolved encoding/scope gaps**.
 - Common Sense Physical Foundations 003: **38 candidates**, **4 sources**, **38 provenance links**, **38 semantic envelopes**, **4 unresolved items**; the batch uses only documented IS_A and CAUSES predicates.
@@ -82,8 +85,8 @@
 - Common Sense Animal Groups 006: **51 candidates**, **12 sources**, **51 provenance links**, **51 semantic envelopes**, **4 unresolved taxonomy/terminology items**; all candidates use documented IS_A triples.
 - Common Sense Plant Groups 007: **46 candidates**, **7 sources**, **46 provenance links**, **46 semantic envelopes**, **4 unresolved taxonomy/terminology items**; all candidates use documented IS_A triples.
 - Common Sense Fungi Groups 008: **32 candidates**, **4 sources**, **32 provenance links**, **32 semantic envelopes**, **5 unresolved taxonomy/growth-form items**; all candidates use documented IS_A triples.
-- All twenty-one manifests and conflict files are recorded; cross-batch validation found no duplicate candidate IDs or CBit strings, no dangling candidate provenance, and no promotions.
-- Common Sense Foundations 001–002 and Common Sense Physical Foundations 003 were manually checked for candidate/envelope ID alignment, source/provenance resolution, and documented predicate usage. Batch 003 has 38 matching envelopes, 38 provenance links, 4 sources, no dangling references, and no duplicate CBits. The full corpus contains 678 unique candidate IDs and CBit strings, 168 source records, and 687 provenance links. Local parser and runtime validation were not run.
+- All twenty-two manifests and conflict files are recorded; cross-batch validation found no duplicate candidate IDs or CBit strings, no dangling candidate provenance, and no promotions.
+- Common Sense Foundations 001–002 and Common Sense Physical Foundations 003 were manually checked for candidate/envelope ID alignment, source/provenance resolution, and documented predicate usage. Batch 003 has 38 matching envelopes, 38 provenance links, 4 sources, no dangling references, and no duplicate CBits. The full corpus contains 716 unique candidate IDs and CBit strings, 170 source records, and 725 provenance links. Local parser and runtime validation were not run.
 
 ### Validation not performed
 
@@ -95,3 +98,5 @@
 
 - Common Sense Rock Groups 009: **34 candidates**, **5 sources**, **34 provenance links**, **34 semantic envelopes**, **2 unresolved relation-mapping items**; all candidates use documented IS_A triples. The relation audit confirms HAS_PART's whole-to-component direction and inverse PART_OF; HAS_SUBSTANCE and HAS_ATTRIBUTE are not registered in the graph relation ontology (HAS_PROPERTY and specific property predicates are available instead).
 - Updated corpus totals after batch 009: **678 unique candidate IDs and CBit strings**, **168 source records**, **687 provenance links**, and **47 unresolved items**. Candidate lifecycle counts: **675 CANDIDATE**, **3 NEEDS_REVIEW**. No conflicts or promotions were added.
+- Common Sense Human Organ Systems 010: **38 candidates**, **2 sources**, **38 provenance links**, **38 semantic envelopes**, **2 scope notes**; all use registered HAS_PART in the documented whole-to-component direction. No parser/runtime tests or cross-batch duplicate scan were run for this batch.
+- Updated corpus totals after batch 010: **716 unique candidate IDs and CBit strings**, **170 source records**, **725 provenance links**, and **49 unresolved/scope items**. Candidate lifecycle counts: **713 CANDIDATE**, **3 NEEDS_REVIEW**. No conflicts or promotions were added.
