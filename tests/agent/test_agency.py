@@ -5,6 +5,8 @@ import unittest
 
 from eru.agent.agency import (
     ActionProposal,
+    ActionRegistry,
+    ActionSpec,
     AffectDimension,
     AffectSignal,
     AffectState,
@@ -12,6 +14,11 @@ from eru.agent.agency import (
     AgencyPolicy,
     CapabilityRegistry,
     CapabilitySpec,
+    CommandCoordinator,
+    CommandProposal,
+    CommandRegistry,
+    CommandReviewStatus,
+    CommandSpec,
     EnvironmentScope,
     GoalOrigin,
     GoalRecord,
@@ -65,6 +72,58 @@ class AffectStateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             AffectState(caution=1.01)
 
+
+
+class CommandCompositionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.capabilities = CapabilityRegistry((
+            CapabilitySpec("MOVE", EnvironmentScope.GAME, "1", risk_class=1),
+            CapabilitySpec("LOOK", EnvironmentScope.GAME, "1", risk_class=0),
+        ))
+        self.actions = ActionRegistry((
+            ActionSpec("STEP", "MOVE", EnvironmentScope.GAME),
+            ActionSpec("OBSERVE", "LOOK", EnvironmentScope.GAME),
+        ))
+        self.commands = CommandRegistry((
+            CommandSpec("NAVIGATE", EnvironmentScope.GAME, ("OBSERVE", "STEP")),
+        ))
+        self.policy = AgencyPolicy(EnvironmentScope.GAME, max_risk_class=1)
+        self.coordinator = CommandCoordinator()
+
+    def test_command_resolves_to_ordered_actions_without_executing_them(self) -> None:
+        review = self.coordinator.review(
+            CommandProposal("NAVIGATE", EnvironmentScope.GAME, True),
+            self.commands, self.actions, self.capabilities, self.policy,
+        )
+        self.assertEqual(review.status, CommandReviewStatus.READY_FOR_ACTION_REVIEW)
+        self.assertEqual(review.action_ids, ("OBSERVE", "STEP"))
+
+    def test_command_with_unknown_action_is_blocked(self) -> None:
+        commands = CommandRegistry((
+            CommandSpec("BROKEN", EnvironmentScope.GAME, ("OBSERVE", "UNKNOWN")),
+        ))
+        review = self.coordinator.review(
+            CommandProposal("BROKEN", EnvironmentScope.GAME, True),
+            commands, self.actions, self.capabilities, self.policy,
+        )
+        self.assertEqual(review.status, CommandReviewStatus.BLOCKED)
+        self.assertEqual(review.action_ids, ())
+
+    def test_command_requires_authorization(self) -> None:
+        review = self.coordinator.review(
+            CommandProposal("NAVIGATE", EnvironmentScope.GAME, False),
+            self.commands, self.actions, self.capabilities, self.policy,
+        )
+        self.assertEqual(review.status, CommandReviewStatus.BLOCKED)
+
+    def test_command_respects_emergency_stop(self) -> None:
+        review = self.coordinator.review(
+            CommandProposal("NAVIGATE", EnvironmentScope.GAME, True),
+            self.commands, self.actions, self.capabilities, self.policy,
+            emergency_stop=True,
+        )
+        self.assertEqual(review.status, CommandReviewStatus.BLOCKED)
+        self.assertIn("Emergency stop is active.", review.blockers)
 
 class AgencyReviewTests(unittest.TestCase):
     def setUp(self) -> None:
