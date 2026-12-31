@@ -2,7 +2,7 @@
 
 - **Branch:** `knowledge/transcriber-protocol-v1`
 - **Date:** 2026-12-31
-- **Status:** Isolated candidate knowledge only; no promotion or approved-store write.
+- **Status:** Isolated candidate knowledge only; all OpenStax-derived records are NEEDS_REVIEW pending source-rights review; no promotion or approved-store write.
 
 ## Scope and counts
 
@@ -16,6 +16,7 @@ This batch transcribes the component lists in OpenStax Anatomy and Physiology Fi
 | Provenance links | 38 |
 | Unresolved scope notes | 2 |
 | Conflict sets | 0 |
+| NEEDS_REVIEW lifecycle records | 38 |
 | Promotions | 0 |
 
 ## Sources
@@ -39,3 +40,8 @@ This batch transcribes the component lists in OpenStax Anatomy and Physiology Fi
 - **Not run:** cross-batch exact duplicate scan, local Python tests, canonical CBit parser/runtime ingestion tests, or factual adjudication.
 
 **Approved knowledge was not modified.**
+
+
+## Source-rights hold
+
+OpenStax's page notice states that its material may not be used to train language models or ingested into LLM offerings without prior written permission. All 38 candidates in this batch were derived from an OpenStax source and have been moved to `NEEDS_REVIEW`. This is a precautionary source-rights hold, not a factual rejection. The affected candidates must not be promoted or ingested until written permission is confirmed or their provenance is replaced with sources whose terms permit Erudite's intended use. See unresolved item `commonsense-human-organ-systems-010-u003`.
