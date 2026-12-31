@@ -458,9 +458,10 @@ def sentence_act(mrs: Any, events: list[Any]) -> tuple[str | None, list[str]]:
     if force in {"ques", "question"}:
         return "QUESTION", []
     if force in {"comm", "command"}:
-        return None, [
+        return "UNSUPPORTED_COMMAND", [
             "The ERG parse marks this as a command/imperative, but COMMAND is not "
-            "currently in the approved CBit ACT vocabulary; refusing to mislabel it as ASSERTION."
+            "currently in the approved CBit ACT vocabulary; the semantic frames are retained "
+            "for review and are not reported as a completed translation."
         ]
     return None, [f"Sentence force {force!r} is not mapped to the current CBit ACT vocabulary."]
 
@@ -541,8 +542,6 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     if not events:
         return None, ["No clear lexical event predicate was found."]
     act, act_warnings = sentence_act(mrs, events)
-    if act is None:
-        return None, act_warnings
     if len(events) > 4:
         return None, [f"Found {len(events)} event predicates; the current frame limit is four."]
     if len(conditional_ops) > 1:
@@ -555,7 +554,7 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     event_frames: list[dict[str, Any]] = []
     event_ids = {id(ep): index + 1 for index, ep in enumerate(events)}
     participant_vars: set[str] = set()
-    warnings: list[str] = []
+    warnings: list[str] = list(act_warnings)
     event_variables = [event.args.get("ARG0") for event in events]
     for negation in negation_eps:
         target = negation.args.get("ARG0")
@@ -802,12 +801,14 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         )
         return {
             "tuple": cbit.render(),
+            "act": act,
             "components": asdict(cbit),
             "proposition": all_frames[0].get("proposition", {"polarity": "POSITIVE"}),
         }, warnings
 
     return {
         "tuple": output,
+        "act": act,
         "components": {
             "frames": [
                 {
@@ -830,7 +831,7 @@ def select_parse_candidate(results: list[Any]) -> tuple[dict[str, Any] | None, l
         draft, warnings = make_draft_cbit(result.mrs())
         evaluated.append((rank, draft, warnings))
     best_rank, best_draft, best_warnings = evaluated[0]
-    if best_draft is None:
+    if best_draft is None or best_draft.get("act") == "UNSUPPORTED_COMMAND":
         return None, best_warnings, None
     signature = json.dumps(best_draft, sort_keys=True, ensure_ascii=False, default=str)
     conflicting = [
