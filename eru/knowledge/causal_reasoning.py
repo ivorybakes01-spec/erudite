@@ -123,14 +123,21 @@ def assess_causality(
     gaps: list[str] = []
     evidence_ids: list[str] = []
     temporal_records: tuple[Evidence, ...] = ()
+    temporal_evidence_valid = False
     if cause_time is not None and effect_time is not None:
         if len(temporal_evidence_ids) < 2:
             gaps.append("TEMPORAL_ORDER_REQUIRES_EVIDENCE_FOR_BOTH_ENDPOINTS")
         else:
             temporal_records = _active_evidence(core, temporal_evidence_ids)
-            if len(temporal_records) < 2:
-                gaps.append("TEMPORAL_ORDER_REQUIRES_EVIDENCE_FOR_BOTH_ENDPOINTS")
             evidence_ids.extend(str(item.id) for item in temporal_records)
+            observed_proposition_ids = {item.proposition_id for item in temporal_records}
+            if cause_id not in observed_proposition_ids:
+                gaps.append("CAUSE_TEMPORAL_EVIDENCE_MISSING")
+            if effect_id not in observed_proposition_ids:
+                gaps.append("EFFECT_TEMPORAL_EVIDENCE_MISSING")
+            temporal_evidence_valid = (
+                cause_id in observed_proposition_ids and effect_id in observed_proposition_ids
+            )
         if effect_time > cause_time:
             temporal_order = "CAUSE_PRECEDES_EFFECT"
         elif effect_time < cause_time:
@@ -217,7 +224,7 @@ def assess_causality(
             )
         gaps.append("CO_OCCURRENCE_REQUIRES_AT_LEAST_TWO_EVIDENCE_RECORDS")
 
-    if temporal_order == "CAUSE_PRECEDES_EFFECT" and len(temporal_records) >= 2:
+    if temporal_order == "CAUSE_PRECEDES_EFFECT" and temporal_evidence_valid:
         return CausalAssessment(
             CausalAssessmentKind.TEMPORAL_PRECEDENCE_ONLY, cause_id, effect_id,
             temporal_order, tuple(dict.fromkeys(evidence_ids)), (), alternatives,
