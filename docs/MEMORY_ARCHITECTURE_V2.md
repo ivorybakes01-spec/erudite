@@ -306,3 +306,89 @@ python -m unittest discover -s tests/knowledge -p 'test_memory_structure.py' -v
 
 Then run the existing Memory Core, Project Memory, sequence-memory, and full
 repository test suites. Existing Memory Core APIs remain unchanged.
+
+
+## Episodic memory
+
+Episodic memory records bounded experiences as an episode with an ordered
+sequence of steps. It is separate from semantic/world knowledge and shares the
+SQLite database file with Memory Core without sharing or overwriting its tables.
+
+An episode preserves:
+- title and summary;
+- start/end timestamps (explicit timestamps must include a timezone offset);
+- participants, tags, source and related Memory Core IDs;
+- origin and epistemic status;
+- importance as a retrieval ranking hint, not a truth probability.
+
+Each step independently preserves actor, action, optional target and result,
+source, origin, epistemic status, attribution, timestamp and stable ordinal.
+Attribution is one of SELF, EXTERNAL, JOINT or UNKNOWN. UNKNOWN is the default.
+The store never decides that Eru caused an event merely because Eru acted nearby
+or because an event followed an action. A causal claim requires a separate,
+explicitly recorded relationship and its own epistemic status.
+
+### Conversation capture
+
+When ConversationLoop is configured with MemoryCore, it also writes one
+episodic record per handled turn. The incoming message and Eru's outgoing
+response are separate ordered steps:
+- incoming messages are TOLD / REPORTED / EXTERNAL;
+- generated responses are SELF_RECORDED / UNKNOWN / SELF.
+
+This records that Eru produced a response; it does not certify the response's
+contents as true. The pre-existing working-memory capture remains separate and
+is still not automatically consolidated into long-term semantic memory.
+Loops without MemoryCore do not create episodic records.
+
+### API
+
+```python
+from eru.knowledge.stores.episodic_memory import (
+    ActionAttribution, EpisodeDraft, EpisodeStepDraft, EpisodicMemoryStore,
+)
+from eru.knowledge.stores.memory_core import EpistemicStatus, MemoryOrigin
+
+with EpisodicMemoryStore("eru-memory.sqlite3") as episodes:
+    episode = episodes.record(
+        EpisodeDraft(
+            title="Prototype trial",
+            summary="Eru tested a movement command and recorded the outcome.",
+            source="environment adapter",
+            origin=MemoryOrigin.OBSERVED,
+            epistemic_status=EpistemicStatus.OBSERVED,
+            participants=("ERU", "SIMULATOR"),
+            tags=("prototype", "movement"),
+        ),
+        (
+            EpisodeStepDraft(
+                actor="ERU", action="issued a movement command",
+                source="action controller", origin=MemoryOrigin.SELF_RECORDED,
+                attribution=ActionAttribution.SELF,
+            ),
+            EpisodeStepDraft(
+                actor="SIMULATOR", action="reported the resulting position",
+                source="environment observation", origin=MemoryOrigin.OBSERVED,
+                epistemic_status=EpistemicStatus.OBSERVED,
+                attribution=ActionAttribution.EXTERNAL,
+            ),
+        ),
+    )
+    print(episodes.steps(episode.id))
+    print(episodes.search("movement outcome"))
+```
+
+### Safeguards\n\n- Episodes and steps are immutable through this API; corrections are new records.
+- A multi-step episode is inserted atomically; invalid steps do not leave partial episodes.
+- Step order is explicit and stable, even when timestamps match.
+- Each step has independent provenance and epistemic status.
+- Missing attribution remains UNKNOWN; no actor is guessed.
+- Search returns only lexical matches and exposes matched terms.
+- Unknown IDs raise; unknown experiences are not reconstructed or guessed.
+- Episodic records do not automatically create semantic facts, typed memory
+  relationships, goals, or causal explanations.
+
+This is a first usable episodic store and conversation capture path. It is not
+yet an autonomous salience/consolidation policy, semantic event understanding,
+or a causal attribution engine. Those require later reasoning and environment
+adapter work.
