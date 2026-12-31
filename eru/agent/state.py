@@ -181,6 +181,8 @@ class SituationBuffer:
     def latest(self, *, now: float) -> SituationObservation | None:
         if isinstance(now, bool) or not isinstance(now, (int, float)):
             raise TypeError("now must be numeric")
+        if not math.isfinite(float(now)):
+            raise ValueError("now must be finite")
         if not self._observations:
             return None
         latest = self._observations[-1]
@@ -351,8 +353,11 @@ class AgencyStateStore:
     def review_goal(self, goal_id: str, status: GoalStatus, *, review_event_id: str) -> GoalRecord:
         if not isinstance(status, GoalStatus):
             raise TypeError("status must be a GoalStatus")
-        if not isinstance(review_event_id, str) or not review_event_id.strip():
-            raise ValueError("review_event_id must be non-empty")
+        if (
+            not isinstance(review_event_id, str)
+            or re.fullmatch(r"[A-Z][A-Z0-9_]*", review_event_id) is None
+        ):
+            raise ValueError("review_event_id must be a valid event identifier")
         current = self.get_goal(goal_id)
         allowed = {
             GoalStatus.PROPOSED: {GoalStatus.ACTIVE, GoalStatus.REJECTED},
@@ -416,6 +421,8 @@ class AgencyStateStore:
                 raise ValueError(f"{name} must be non-empty")
         if reflection.goal_id is not None:
             self.get_goal(reflection.goal_id)
+        if not isinstance(reflection.created_at, str):
+            raise TypeError("reflection created_at must be text")
         timestamp = reflection.created_at or _now()
         stored = replace(reflection, created_at=timestamp)
         payload = {
