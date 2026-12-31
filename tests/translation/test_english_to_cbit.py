@@ -200,8 +200,6 @@ class TranslationTransferTests(unittest.TestCase):
             FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
             FakeEP("_box_n_of", {"ARG0": "x2"}),
             FakeEP("_door_n_1", {"ARG0": "x3"}),
-            FakeEP("_the_q", {"ARG0": "x2"}),
-            FakeEP("_the_q", {"ARG0": "x3"}),
         ]
         mrs.hcons = [
             FakeHCons("h4", "qeq", "h10"),
@@ -454,7 +452,6 @@ class TranslationTransferTests(unittest.TestCase):
             FakeEP("pron", {"ARG0": "x3"}),
             FakeEP("pron", {"ARG0": "x9"}),
             FakeEP("_file_n_of", {"ARG0": "x8"}),
-            FakeEP("_the_q", {"ARG0": "x8"}),
             FakeEP("loc_nonsp", {"ARG0": "e19", "ARG1": "e2", "ARG2": "x20"}),
             FakeEP("time_n", {"ARG0": "x20"}),
             FakeEP("def_implicit_q", {"ARG0": "x20"}),
@@ -712,6 +709,7 @@ class TranslationTransferTests(unittest.TestCase):
             FakeEP("pron", {"ARG0": "x3"}),
             FakeEP("pron", {"ARG0": "x9"}),
             FakeEP("_file_n_of", {"ARG0": "x8"}),
+            FakeEP("_the_q", {"ARG0": "x8"}),
             FakeEP("loc_nonsp", {"ARG0": "e19", "ARG1": "e2", "ARG2": "x20"}),
             FakeEP("time_n", {"ARG0": "x20"}),
             FakeEP("def_implicit_q", {"ARG0": "x20"}),
@@ -830,3 +828,4 @@ class TranslationTransferTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
