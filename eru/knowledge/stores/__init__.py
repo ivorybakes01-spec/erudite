@@ -1,6 +1,15 @@
 """Persistent and history-oriented knowledge stores."""
 
-from eru.knowledge.stores.episodic_memory import (\n    ActionAttribution, Episode, EpisodeDraft, EpisodeSearchResult,\n    EpisodeStep, EpisodeStepDraft, EpisodicMemoryStore,\n)\nfrom eru.knowledge.stores.memory_core import (
+from eru.knowledge.stores.episodic_memory import (
+    ActionAttribution,
+    Episode,
+    EpisodeDraft,
+    EpisodeSearchResult,
+    EpisodeStep,
+    EpisodeStepDraft,
+    EpisodicMemoryStore,
+)
+from eru.knowledge.stores.memory_core import (
     EpistemicStatus,
     LongTermMemoryStore,
     MemoryCore,
@@ -26,6 +35,13 @@ from eru.knowledge.stores.memory_structure import (
 )
 
 __all__ = [
+    "ActionAttribution",
+    "Episode",
+    "EpisodeDraft",
+    "EpisodeSearchResult",
+    "EpisodeStep",
+    "EpisodeStepDraft",
+    "EpisodicMemoryStore",
     "EpistemicStatus",
     "LongTermMemoryStore",
     "MemoryCore",
