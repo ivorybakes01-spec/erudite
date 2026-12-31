@@ -36,7 +36,7 @@ If the proposition is supported, the response can include the canonical proposit
 
 If Eru has no relevant support, the appropriate result is unknown. It should not invent a fact to fill the gap.
 
-## 4. Answer a question Eru asked
+## 4. Link an answer to a question Eru asked
 
 Suppose Eru previously generated:
 
@@ -44,13 +44,13 @@ Suppose Eru previously generated:
 (ERU ASK USER FOURTH=QUESTION:(ROBOT HAS_SENSOR CAMERA))
 ```
 
-The question has an event identifier, for example `ERU_QUESTION_1`. A response references that identifier:
+The question has an event identifier, for example `ERU_QUESTION_1`. The current answer envelope can link a user response to that question:
 
 ```text
 (USER ANSWER ERU FOURTH=ANSWERS:ERU_QUESTION_1)
 ```
 
-The event link tells Eru which question is being answered. The answer's content and source still need to be represented and assessed through the supported evidence workflow.
+**Current limitation:** This operation records the answer-to-question link, but the current envelope does not carry the answer's proposition content. The complete answer-content and provenance workflow is a B1 integration requirement. Do not treat this event link alone as the user's substantive answer.
 
 ## 5. Register a reference
 
