@@ -88,6 +88,7 @@ class AgencyReviewTests(unittest.TestCase):
             "required_capabilities": ("MOVE",),
             "observation_sequence": 12,
             "current_sequence": 12,
+            "available_observations": ("player_position", "nearby_collision"),
             "preconditions_met": True,
             "authorized": True,
             "risk_class": 1,
@@ -148,6 +149,20 @@ class AgencyReviewTests(unittest.TestCase):
             self.proposal(reversible=False), self.registry, self.policy,
         )
         self.assertTrue(any("Irreversible" in item for item in review.blockers))
+
+
+    def test_missing_required_observation_blocks_proposal(self) -> None:
+        review = self.coordinator.review(
+            self.proposal(available_observations=("player_position",)),
+            self.registry, self.policy,
+        )
+        self.assertTrue(any("Required observations are missing" in item for item in review.blockers))
+
+    def test_proposal_cannot_understate_capability_risk(self) -> None:
+        review = self.coordinator.review(
+            self.proposal(risk_class=0), self.registry, self.policy,
+        )
+        self.assertTrue(any("understates capability risk" in item for item in review.blockers))
 
     def test_unmet_preconditions_block_proposal(self) -> None:
         review = self.coordinator.review(
