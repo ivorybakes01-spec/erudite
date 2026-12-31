@@ -25,7 +25,7 @@ from eru.knowledge.core.semantic_core import (
 from eru.knowledge.core.structured_data import describe_structured_data, parse_structured_data
 from eru.knowledge.lexical_base import OpenEnglishWordNet
 from eru.knowledge.core.triple_rules import Variable
-from eru.runtime.cbit_conversation import find_matching_cbit_patterns, parse_cbit_query_pattern, parse_cbit_tuple
+from eru.runtime.cbit_conversation import find_matching_cbits, find_matching_cbit_patterns, parse_cbit_query_pattern, parse_cbit_tuple
 from eru.runtime.cbit_response import plan_cbit_response, realize_simple_english
 from eru.runtime.natural_questions import answer_natural_question
 from eru.runtime.cbit_question import answer_cbit_question, parse_cbit_question
