@@ -707,5 +707,45 @@ class TranslationTransferTests(unittest.TestCase):
 
 
 
+    def test_send_me_the_file_now_retains_roles_and_time_for_review(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_send_v_1", {
+                "ARG0": "e2", "ARG1": "x3", "ARG2": "x8", "ARG3": "x9"
+            }),
+            FakeEP("pron", {"ARG0": "x3"}),
+            FakeEP("pron", {"ARG0": "x9"}),
+            FakeEP("_file_n_of", {"ARG0": "x8"}),
+            FakeEP("loc_nonsp", {"ARG0": "e19", "ARG1": "e2", "ARG2": "x20"}),
+            FakeEP("time_n", {"ARG0": "x20"}),
+            FakeEP("def_implicit_q", {"ARG0": "x20"}),
+            FakeEP("_now_a_1", {"ARG0": "e25", "ARG1": "x20"}),
+        ]
+        mrs.variables = {
+            "e2": {"SF": "comm", "TENSE": "tensed", "PROG": "-", "PERF": "-"},
+            "x3": {"PERS": "2", "PT": "zero"},
+            "x8": {"PERS": "3", "NUM": "sg"},
+            "x9": {"PERS": "1", "NUM": "sg", "PT": "std"},
+            "x20": {"PERS": "3", "NUM": "sg"},
+        }
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["act"], "UNSUPPORTED_COMMAND")
+        self.assertEqual(
+            draft["components"]["frames"][0]["cbit"],
+            CBit("HEARER", "SEND", "FILE", "RECIPIENT:SPEAKER").__dict__,
+        )
+        self.assertEqual(
+            draft["components"]["frames"][1]["cbit"],
+            CBit("HEARER", "TIME", "NOW").__dict__,
+        )
+        selected, selection_warnings, rank = select_parse_candidate([FakeResult(mrs)])
+        self.assertIsNone(selected)
+        self.assertIsNone(rank)
+        self.assertTrue(any("semantic frames are retained" in warning for warning in selection_warnings))
+
+
+
 if __name__ == "__main__":
     unittest.main()
