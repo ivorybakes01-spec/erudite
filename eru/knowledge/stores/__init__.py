@@ -9,6 +9,11 @@ from eru.knowledge.stores.episodic_memory import (
     EpisodeStepDraft,
     EpisodicMemoryStore,
 )
+from eru.knowledge.stores.memory_formation import (
+    MemoryFormationAssessment,
+    MemoryFormationPolicy,
+    RetentionRecommendation,
+)
 from eru.knowledge.stores.memory_core import (
     EpistemicStatus,
     LongTermMemoryStore,
@@ -42,6 +47,9 @@ __all__ = [
     "EpisodeStep",
     "EpisodeStepDraft",
     "EpisodicMemoryStore",
+    "MemoryFormationAssessment",
+    "MemoryFormationPolicy",
+    "RetentionRecommendation",
     "EpistemicStatus",
     "LongTermMemoryStore",
     "MemoryCore",
