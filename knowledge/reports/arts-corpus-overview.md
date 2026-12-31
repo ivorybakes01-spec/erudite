@@ -9,14 +9,14 @@
 
 | Measure | Total |
 |---|---:|
-| Candidate proposition records | **987** |
+| Candidate proposition records | **996** |
 | Corpus-wide unique CBits | **Not certified; duplicate scan pending** |
-| Registered source records | **199** |
-| Proposition-level provenance links | **996** |
-| Unresolved scope/ambiguity items | **82** |
+| Registered source records | **203** |
+| Proposition-level provenance links | **1005** |
+| Unresolved scope/ambiguity items | **83** |
 | Conflict sets | **0** |
 | CANDIDATE lifecycle records | **711** |
-| DRAFT lifecycle records | **131** |
+| DRAFT lifecycle records | **140** |
 | NEEDS_REVIEW lifecycle records | **145** |
 | Promotions | **0** |
 
@@ -55,7 +55,10 @@
 | `commonsense-rodent-adrenal-anatomy-017` | Rodent adrenal-gland capsule, cortex/zones, and selected cortical/medullary cell structures (`HAS_PART`) | 42 | 2 | 42 | 4 |
 | `commonsense-everyday-routines-018` | Everyday actions: handwashing, food handling, recycling, and package preparation (`DOES`) | 39 | 4 | 39 | 4 |
 | `commonsense-physical-interactions-019` | Force categories, motion effects, and everyday push/pull examples (`IS_A`, `CAUSES`, `DOES`) | 24 | 7 | 24 | 4 |
-| **Total** |  | **963** | **192** | **972** | **78** |
+| `commonsense-everyday-routines-018` | Everyday actions: handwashing, food handling, recycling, and package preparation (`DOES`) | 39 | 4 | 39 | 4 |
+| `commonsense-physical-interactions-019` | Force categories, motion effects, and everyday push/pull examples (`IS_A`, `CAUSES`, `DOES`) | 24 | 7 | 24 | 4 |
+| `commonsense-spatial-containment-020` | Everyday inside/within location examples (`LOCATED_IN`) | 9 | 4 | 9 | 1 |
+| **Total** |  | **996** | **203** | **1005** | **83** |
 
 ## Encoding decisions
 
@@ -137,3 +140,7 @@
 
 - Common Sense Physical Interactions 019 adds 24 source-backed candidates on force categories, friction, motion/shape effects, gravity, magnetism, and familiar push/pull examples. It uses only existing relations (`IS_A`, `CAUSES`, `DOES`). Source-specific taxonomy differences and causal boundary conditions are retained as unresolved; all records remain DRAFT pending canonical parser acceptance and source-rights review.
 - Updated recorded corpus totals after batch 019: **987 proposition records**, **199 sources**, **996 provenance links**, and **82 unresolved items**; **711 CANDIDATE**, **131 DRAFT**, **145 NEEDS_REVIEW**. Corpus-wide duplicate scan and canonical parser/runtime validation remain outstanding. Zero conflict sets and zero promotions.
+
+
+- Common Sense Spatial Containment 020 adds 9 DRAFT examples using the registered `LOCATED_IN` relation: ball in box, dog in doghouse, block in box, treasure in bookcase, person in car, fruit in basket, water in containers/bottle, and small objects in a classroom. Envelopes preserve KIND + SOME quantification because these are examples, not universal rules. No inverse CONTAINS edges were mechanically duplicated and no unsupported spatial predicates were invented. One unresolved item records the lack of more specific spatial relations and distinctions.
+- Updated recorded corpus totals after batch 020: **996 proposition records**, **203 sources**, **1005 provenance links**, **83 unresolved items**; **711 CANDIDATE**, **140 DRAFT**, **145 NEEDS_REVIEW**. Corpus-wide unique-CBit count remains uncertified. Canonical parser/runtime validation and local Python tests remain outstanding. Zero conflict sets and zero promotions.
