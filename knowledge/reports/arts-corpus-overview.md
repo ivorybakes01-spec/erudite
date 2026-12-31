@@ -9,12 +9,12 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **238** |
-| Registered source records | **88** |
-| Proposition-level provenance links | **247** |
+| Unique candidate CBits | **255** |
+| Registered source records | **102** |
+| Proposition-level provenance links | **264** |
 | Unresolved scope/ambiguity items | **14** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **235** |
+| CANDIDATE lifecycle records | **252** |
 | NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
@@ -30,26 +30,29 @@
 | `arts-foundations-006` | Building functions, instrument/photo/print/sculpture subtypes | 64 | 10 | 64 | 2 |
 | `arts-relations-001` | Initial artwork-to-creator attribution relations (`PAINT`) | 10 | 10 | 10 | 1 |
 | `arts-relations-002` | Expanded museum-catalogued painting attributions (`PAINT`) | 28 | 28 | 28 | 0 |
-| **Total** |  | **238** | **88** | **247** | **14** |
+| `arts-relations-003` | Drawing creation (`DRAW`) and explicit depicted subjects (`DEPICTS`) | 17 | 14 | 17 | 0 |
+| **Total** |  | **255** | **102** | **264** | **14** |
 
 ## Encoding decisions
 
 1. The six foundations batches use the existing three-component CBit pattern with the established `IS_A` predicate for source-backed category membership.
-2. The two relational batches use the documented `PAINT` predicate for museum-catalogued creator-to-work attributions; catalogue attribution is not treated as independent proof of authorship.
-3. Getty AAT hierarchies remain source-scoped controlled-vocabulary classifications; they are not promoted into a universal ontology.
-4. UNESCO performing-arts classifications, Getty visual-arts classifications, literary genres, and building/instrument cataloguing categories remain distinct frameworks.
-5. Repeated propositions across batches were consolidated onto canonical candidate IDs. Additional independent source links were retained as provenance, not duplicated as extra propositions.
-6. Entity labels distinguish buildings from institutions and work objects from processes where the source requires that distinction.
+2. Arts Relations 001–002 use the documented `PAINT` predicate for museum-catalogued creator-to-work attributions; catalogue attribution is not treated as independent proof of authorship.
+3. Arts Relations 003 adds 13 documented `DRAW` creator-to-drawing candidates and 4 `DEPICTS` subject relations grounded in a Met-authored description. No AI-generated visual descriptions or title-only subject guesses were used.
+4. Getty AAT hierarchies remain source-scoped controlled-vocabulary classifications; they are not promoted into a universal ontology.
+5. UNESCO performing-arts classifications, Getty visual-arts classifications, literary genres, and building/instrument cataloguing categories remain distinct frameworks.
+6. Repeated propositions across batches were consolidated onto canonical candidate IDs. Additional independent source links were retained as provenance, not duplicated as extra propositions.
+7. Entity labels distinguish buildings from institutions and work objects from processes where the source requires that distinction.
 
 ## Validation performed
 
 - The six foundations batches were structurally checked remotely: **200 candidate records**, **50 sources**, and **209 provenance links**.
 - Arts Relations 001 was structurally checked remotely: **10 candidates**, **10 sources**, and **10 provenance links**.
 - Arts Relations 002 was structurally checked remotely: **28 candidates**, **28 sources**, and **28 provenance links**; all source URLs, candidate/provenance references, and documented `PAINT` tuple patterns passed checks.
-- Across all eight batches: **238 candidate records**, **88 source IDs**, and **247 provenance links**.
-- Confirmed **238 unique CBit strings** across all eight candidate batches; no cross-batch duplicates.
-- Checked all eight manifests against their candidate and unresolved record counts.
-- Checked all eight conflict files: **0 conflict records**.
+- Arts Relations 003 was structurally checked remotely: **17 candidates**, **14 sources**, and **17 provenance links**; all candidate/source/provenance references resolve, and all predicates (`DRAW`, `DEPICTS`) are documented.
+- Across all nine batches: **255 candidate records**, **102 source IDs**, and **264 provenance links**.
+- Confirmed **255 unique CBit strings** across all nine candidate batches; no cross-batch duplicates.
+- Checked all nine manifests against their candidate and unresolved record counts.
+- Checked all nine conflict files: **0 conflict records**.
 - Confirmed all manifests state `promotion_performed: false`.
 
 ### Validation not performed
