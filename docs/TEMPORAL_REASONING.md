@@ -45,7 +45,7 @@ environment itself changed.
 Run the focused tests:
 
 ```bash
-python -m unittest tests.knowledge.test_temporal_outcome_shift_detector
+python -m unittest discover -s tests/knowledge -p 'test_temporal_outcome_shift_detector.py'
 ```
 
 Then run the complete knowledge tests and repository suite before integrating
