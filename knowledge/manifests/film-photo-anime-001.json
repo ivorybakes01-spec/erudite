@@ -102,7 +102,8 @@
       "57 candidate propositions: 19 photography, 9 film, 6 anime/studio, and 23 Studio Ghibli catalogue works.",
       "All candidates use documented IS_A; no new predicate vocabulary was introduced.",
       "Each candidate has one proposition-level provenance link; all source IDs and provenance IDs are unique.",
-      "One encoding-gap unresolved record documents creator/work relationships that cannot yet be represented without new predicate review."
+      "One encoding-gap unresolved record documents creator/work relationships that cannot yet be represented without new predicate review.",
+      "Cross-batch check against all ten candidate batches: 312 candidate IDs and 312 CBit strings are unique; no duplicate proposition strings or candidate IDs were found."
     ],
     "tests_run": false
   },
