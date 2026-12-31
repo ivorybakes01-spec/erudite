@@ -345,7 +345,8 @@ class WorkingContextMemoryTests(unittest.TestCase):
             memory.put("a", "TASK", (("x", "1"),), source="test", observed_at="")
         with self.assertRaises(ValueError):
             memory.put("a", "TASK", (("x", "1"),), source="test", snapshot_id="")
-\n    def test_invalid_context_values_and_timestamps_are_rejected(self):
+
+    def test_invalid_context_values_and_timestamps_are_rejected(self):
         memory = WorkingContextMemory()
         with self.assertRaises(ValueError):
             memory.put("a", "TASK", (("x", "1"), ("x", "2")), source="test")
