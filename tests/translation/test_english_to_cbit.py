@@ -699,7 +699,6 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertTrue(any("content would otherwise be lost" in warning for warning in warnings))
 
 
-
     def test_send_me_the_file_now_retains_roles_and_time_for_review(self):
         mrs = FakeMRS()
         mrs.rels = [
@@ -822,6 +821,43 @@ class TranslationTransferTests(unittest.TestCase):
         self.assertEqual(
             draft["components"]["frames"][1]["cbit"],
             CBit("DOG", "DETERMINER", "INDEFINITE").__dict__,
+        )
+
+
+
+    def test_verb_with_adjective_lemma_is_not_misclassified_as_property(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_open_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
+            FakeEP("_door_n_1", {"ARG0": "x2"}),
+        ]
+        mrs.variables = {"e1": {"SF": "prop", "TENSE": "past"}}
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(len(draft["components"]["frames"]), 1)
+        self.assertEqual(draft["components"]["connections"], [])
+
+    def test_adjective_pos_is_transferred_as_property_frame(self):
+        mrs = FakeMRS()
+        mrs.rels = [
+            FakeEP("_open_v_1", {"ARG0": "e1", "ARG1": "x1", "ARG2": "x2"}),
+            FakeEP("_red_a_1", {"ARG0": "e3", "ARG1": "x2"}),
+            FakeEP("named", {"ARG0": "x1", "CARG": "Zor"}),
+            FakeEP("_door_n_1", {"ARG0": "x2"}),
+        ]
+        mrs.variables = {"e1": {"SF": "prop", "TENSE": "past"}}
+        mrs.hcons = []
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(
+            draft["components"]["frames"][1]["cbit"],
+            CBit("DOOR", "COLOR", "RED").__dict__,
+        )
+        self.assertEqual(
+            draft["components"]["connections"],
+            [{"from": 2, "role": "PROPERTY_OF", "to": 1, "to_endpoint": "OBJECT"}],
         )
 
 
