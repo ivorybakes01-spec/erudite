@@ -1,15 +1,17 @@
 # Documentation index
 
-This index is the navigation layer for the repository. The documents remain
-separate because specifications, user guides, proposals, and experiment reports
-have different authority. A report records what was tested; it does not
-automatically define current behavior.
+This index separates general user guidance from developer references, specifications, proposals, and historical reports.
 
-## Start here
+## Start here — general users
 
-- [Project README](../README.md) — project scope, quick start, and architecture.
-- [User manual](../USER_MANUAL.md) — basic use, persistence, and supported CBit forms.
-- [Interactive runtime guide](INTERACTIVE_RUNTIME_GUIDE.md) — shell commands and conversation entry points.
+- [General User Manual](../USER_MANUAL.md) — plain-language guide to Eru, its user-facing rules, memory, goals, uncertainty, FAQ, and troubleshooting.
+- [Everyday Examples](USER_EXAMPLES.md) — practical CBit interaction examples and explanations.
+- [B1 Readiness Audit](B1_READINESS_AUDIT.md) — current implementation boundaries and remaining integration work.
+- [Project README](../README.md) — repository overview and current quick-start demonstrations.
+
+## Runtime and development
+
+- [Interactive runtime guide](INTERACTIVE_RUNTIME_GUIDE.md) — existing shell commands and CBit workspace operations.
 - [Workbench user guide](WORKBENCH_USER_GUIDE.md) — browser workbench workflows.
 - [Architecture overview](ARCHITECTURE.md) — implemented package ownership and boundaries.
 - [Development guide](DEVELOPMENT.md) — environment, tests, and developer entry points.
@@ -31,51 +33,54 @@ automatically define current behavior.
 
 ## Reasoning, learning, and decision systems
 
-- [Reasoning architecture proposal](REASONING_ARCHITECTURE_PROPOSAL.md) — staged architecture proposal; distinguish proposal from implementation.
-- [General reasoning controller audit](GENERAL_REASONING_CONTROLLER_AUDIT.md) — controller coverage and known limitations.
-- [Reasoning evidence-independence design](REASONING_EVIDENCE_INDEPENDENCE_DESIGN.md) — evidence-source independence model.
-- [Reasoning evidence-independence audit](REASONING_EVIDENCE_INDEPENDENCE_AUDIT.md) — implementation audit and findings.
-- [Reasoning inference safety audit](REASONING_INFERENCE_SAFETY_AUDIT.md) — inference safety boundaries and test findings.
-- [Inductive rule lifecycle](INDUCTIVE_RULE_LIFECYCLE.md) — candidate discovery, challenge, review, and activation.
-- [Inference learning lab](INFERENCE_LEARNING_LAB.md) — manually authored rule-learning demonstrations.
-- [EPBAP-01](EPBAP_01.md) — behavioral assessment battery and scope.
-- [EPBAP-02](EPBAP_02.md) — rule discovery, evaluation, revision, and scale assessment.
-- [EPBAP-03](EPBAP_03.md) — generalization, adversarial reasoning, and proof-integrity assessment.
-- [Scientific learning](SCIENTIFIC_LEARNING.md) — scientific exploration and learning services.
-- [Outcome prediction calibration](OUTCOME_PREDICTION_CALIBRATION.md) — prediction calibration behavior and evaluation.
-- [Outcome valuation](OUTCOME_VALUATION.md) — outcome valuation model and boundaries.
-- [Action evaluation](ACTION_EVALUATION.md) — explicit action and consequence evaluation.
-- [World context and change attribution](WORLD_CONTEXT_AND_CHANGE_ATTRIBUTION.md) — action attribution and observed world changes.
-- [Memory Core v1](MEMORY_CORE_V1.md) — typed autobiographical memory, working/long-term separation, provenance, retrieval, and consolidation.
-- [Agent Core v1](AGENT_CORE_V1.md) — environment-independent agency, goal review, affect-like state, risk boundaries, and Minecraft adapter architecture.
-- [Project Memory v1](PROJECT_MEMORY_V1.md) — explicit project links, updates, unresolved questions, and next steps.
-- [Backstory instances](BACKSTORY_INSTANCES.md) — instance-specific background and context.
-- [Minecraft perception](MINECRAFT_PERCEPTION.md) — Minecraft observation model and perception boundary.
+- [Reasoning architecture proposal](REASONING_ARCHITECTURE_PROPOSAL.md)
+- [General reasoning controller audit](GENERAL_REASONING_CONTROLLER_AUDIT.md)
+- [Reasoning evidence-independence design](REASONING_EVIDENCE_INDEPENDENCE_DESIGN.md)
+- [Reasoning evidence-independence audit](REASONING_EVIDENCE_INDEPENDENCE_AUDIT.md)
+- [Reasoning inference safety audit](REASONING_INFERENCE_SAFETY_AUDIT.md)
+- [Inductive rule lifecycle](INDUCTIVE_RULE_LIFECYCLE.md)
+- [Inference learning lab](INFERENCE_LEARNING_LAB.md)
+- [EPBAP-01](EPBAP_01.md)
+- [EPBAP-02](EPBAP_02.md)
+- [EPBAP-03](EPBAP_03.md)
+- [Scientific learning](SCIENTIFIC_LEARNING.md)
+- [Outcome prediction calibration](OUTCOME_PREDICTION_CALIBRATION.md)
+- [Outcome valuation](OUTCOME_VALUATION.md)
+- [Action evaluation](ACTION_EVALUATION.md)
+- [World context and change attribution](WORLD_CONTEXT_AND_CHANGE_ATTRIBUTION.md)
+- [Memory Core v1](MEMORY_CORE_V1.md)
+- [Agent Core v1](AGENT_CORE_V1.md)
+- [Project Memory v1](PROJECT_MEMORY_V1.md)
+- [Agent State v1](AGENT_STATE_V1.md)
+- [Backstory instances](BACKSTORY_INSTANCES.md)
+- [Minecraft perception](MINECRAFT_PERCEPTION.md)
 
-## Language, translation, and communication
+## Language, translation, and communication — developer references
 
-- [English-to-Eru IR schema audit](ENGLISH_TO_ERU_IR_SCHEMA_AUDIT.md) — audit of a proposed parser-independent intermediate representation.
-- [Earlier English-to-Eru IR design](ENGLISH_TO_ERU_INTERMEDIATE_REPRESENTATION_DESIGN.md) — retained design history; superseded by the schema audit.
-- [English-to-CBit training](ENGLISH_TO_CBIT_TRAINING.md) — translator training experiment and data contract.
-- [Neural Phase 1](NEURAL_PHASE_1.md) — initial neural language experiment.
-- [Neural Phase 2](NEURAL_PHASE_2.md) — communicative-act classifier experiment.
-- [Neural Phase 3](NEURAL_PHASE_3.md) — unknown-word preservation experiment.
-- [Massive language-boundary evaluation](NEURAL_MASSIVE_EVALUATION.md) — diagnostic translator evaluation.
-- [Eru-to-English neural realization](ERU_TO_ENGLISH_NEURAL.md) — architecture and evaluation limits.
-- [Eru-to-English variants](ERU_TO_ENGLISH_VARIANTS.md) — variant dataset schema and generation.
-- [Language realization](ERU_LANGUAGE_REALIZATION.md) — deterministic CBit-to-English realization.
-- [Output intelligence](OUTPUT_INTELLIGENCE.md) — output intent, scope, format, and composition boundaries.
-- [Language-reasoning assessment bundle](LANGUAGE_REASONING_BUNDLE.md) — combined reasoning and realization evaluation.
-- [Translation documentation](translation/README.md) — current translation experiment index and ELR references.
+- [CBit dialogue protocol](CBIT_DIALOGUE_PROTOCOL_V1.md) — strict CBit message envelopes and communication event handling.
+- [Communication model](COMMUNICATION_MODEL_V1.md) — communication acts, provenance, and transport lifecycle.
+- [Conversation state](CONVERSATION_STATE_MODEL_V1.md) — deterministic conversation-state reconstruction.
+- [English-to-Eru IR schema audit](ENGLISH_TO_ERU_IR_SCHEMA_AUDIT.md)
+- [Earlier English-to-Eru IR design](ENGLISH_TO_ERU_INTERMEDIATE_REPRESENTATION_DESIGN.md)
+- [English-to-CBit training](ENGLISH_TO_CBIT_TRAINING.md)
+- [Neural Phase 1](NEURAL_PHASE_1.md)
+- [Neural Phase 2](NEURAL_PHASE_2.md)
+- [Neural Phase 3](NEURAL_PHASE_3.md)
+- [Massive language-boundary evaluation](NEURAL_MASSIVE_EVALUATION.md)
+- [Eru-to-English neural realization](ERU_TO_ENGLISH_NEURAL.md)
+- [Eru-to-English variants](ERU_TO_ENGLISH_VARIANTS.md)
+- [Language realization](ERU_LANGUAGE_REALIZATION.md)
+- [Output intelligence](OUTPUT_INTELLIGENCE.md)
+- [Language-reasoning assessment bundle](LANGUAGE_REASONING_BUNDLE.md)
+- [Translation documentation](translation/README.md)
 
 ## Ethics and identity
 
-- [AI ethics and identity](AI_ETHICS_AND_IDENTITY.md) — proposed principles, deliberation, bias inspection, and persona boundaries.
+- [AI ethics and identity](AI_ETHICS_AND_IDENTITY.md)
 
 ## Evaluation reports and investigation records
 
-These documents preserve results and observations from particular investigations.
-Treat them as historical evidence, not as universal performance guarantees.
+These preserve results from particular investigations. They are not universal performance guarantees.
 
 - [CBit output evaluation](CBIT_OUTPUT_EVALUATION.md)
 - [English output evaluation](ERUDITE_ENGLISH_OUTPUT_EVALUATION.md)
@@ -95,8 +100,8 @@ Treat them as historical evidence, not as universal performance guarantees.
 
 ## Archived references
 
-- [Original reasoning development plan](archive/REASONING_DEVELOPMENT_PLAN_ORIGINAL.md) — preserved planning history; not a current implementation specification.
-- [Legacy CBit annotation conventions](archive/CBIT_ANNOTATION_CONVENTIONS_LEGACY.md) — preserved dataset-era conventions; superseded by the current CBit rulebook.
+- [Original reasoning development plan](archive/REASONING_DEVELOPMENT_PLAN_ORIGINAL.md)
+- [Legacy CBit annotation conventions](archive/CBIT_ANNOTATION_CONVENTIONS_LEGACY.md)
 
 ## Reading authority
 
@@ -107,8 +112,4 @@ When documents disagree, use this order:
 3. Audits and experiment reports for findings limited to their stated setup.
 4. Proposals and historical design notes for ideas not yet implemented.
 
-Do not delete an experiment report merely because it is old. First preserve its
-provenance and determine whether any current implementation or decision still
-depends on it.
-
-- [Agent State v1](AGENT_STATE_V1.md) — persistent goal lifecycle, affect-signal history, reflection records, structured waypoints, short-term situation buffer, and strict CBit goal operations.
+Keep the general user manual focused on user tasks and understandable rules. Put schemas, APIs, implementation details, and developer contracts in their own technical references.
