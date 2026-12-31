@@ -85,7 +85,8 @@
     "fpa001-c054",
     "fpa001-c055",
     "fpa001-c056",
-    "fpa001-c057"
+    "fpa001-c057",
+    "fpa001-c058"
   ],
   "unresolved_ids": [
     "fpa001-u001"
@@ -99,11 +100,12 @@
       "Cross-batch duplicate CBit check against all existing Arts batches"
     ],
     "results": [
-      "57 candidate propositions: 19 photography, 9 film, 6 anime/studio, and 23 Studio Ghibli catalogue works.",
+      "58 candidate propositions: 19 photography, 9 film, 6 anime/studio, and 24 Studio Ghibli catalogue works.",
       "All candidates use documented IS_A; no new predicate vocabulary was introduced.",
       "Each candidate has one proposition-level provenance link; all source IDs and provenance IDs are unique.",
       "One encoding-gap unresolved record documents creator/work relationships that cannot yet be represented without new predicate review.",
-      "Cross-batch check against all ten candidate batches: 312 candidate IDs and 312 CBit strings are unique; no duplicate proposition strings or candidate IDs were found."
+      "Cross-batch check against all ten candidate batches: 312 candidate IDs and 312 CBit strings are unique; no duplicate proposition strings or candidate IDs were found.",
+      "The Nausicaä catalogue candidate preserves the official note that Topcraft produced the film; inclusion records catalogue listing only, not Studio Ghibli production."
     ],
     "tests_run": false
   },
