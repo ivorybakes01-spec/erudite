@@ -11,6 +11,10 @@ from typing import Any
 
 
 _EXPORTS: dict[str, str] = {
+    "WorldUnderstanding": "eru.knowledge.world_understanding",
+    "EntityWorldView": "eru.knowledge.world_understanding",
+    "PropositionWorldView": "eru.knowledge.world_understanding",
+    "WorldInventory": "eru.knowledge.world_understanding",
     "ActionEvaluation": "eru.knowledge.core.action_evaluation",
     "ActionEvaluator": "eru.knowledge.core.action_evaluation",
     "AssessmentBasis": "eru.knowledge.core.action_evaluation",
@@ -247,6 +251,10 @@ _EXPORTS: dict[str, str] = {
 }
 
 __all__ = [
+    "WorldUnderstanding",
+    "EntityWorldView",
+    "PropositionWorldView",
+    "WorldInventory",
     "ActionEvaluation",
     "ActionEvaluator",
     "AssessmentBasis",
