@@ -246,6 +246,7 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn(b"Visual Graph", body)
         self.assertIn(b"Connect selected nodes", body)
         self.assertIn(b"Connect selected frames", body)
+        self.assertIn(b"frame-boxes", body)
         self.assertIn(b"/api/cbit/validate", body)
         self.assertIn(b"LOCAL_DRAFT_NOT_ASSERTED", body)
         self.assertIn(b"shift-click", body)
