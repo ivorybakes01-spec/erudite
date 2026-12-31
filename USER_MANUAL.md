@@ -1,5 +1,7 @@
 # Eru User Manual
 
+> **Start here for CBit-first conversation:** [How to have a conversation with Eru](docs/HOW_TO_TALK_TO_ERU.md). That guide is the practical walkthrough for the current native CBit shell. This manual also documents older and separate experimental entry points; do not confuse those with the CBit-first workflow.
+
 This guide explains how to use Eru in simple English. Eru is an experimental knowledge system. It does not use a chatbot language model. It reads a small set of sentence patterns, stores facts, and answers only when it has proof.
 
 ## Before you start
