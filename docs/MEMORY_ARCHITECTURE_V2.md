@@ -260,7 +260,7 @@ store uses the same database file and can be closed independently.
 Run the focused tests:
 
 ~~~bash
-python -m unittest tests.knowledge.test_memory_structure -v
+python -m unittest discover -s tests/knowledge -p 'test_memory_structure.py' -v
 ~~~
 
 Then run the existing Memory Core, Project Memory, sequence-memory, and full
