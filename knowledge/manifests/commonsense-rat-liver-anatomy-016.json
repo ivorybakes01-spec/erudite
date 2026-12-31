@@ -68,11 +68,12 @@
       "PASS: all 26 candidate IDs and CBit strings align exactly with the 26 CandidateEnvelope v2 records.",
       "PASS: all 26 CBits match the three-field HAS_PART whole-to-component tuple shape.",
       "PASS: all 26 candidates have provenance; all provenance candidate and source references resolve.",
-      "PASS: all candidate lifecycle states are CANDIDATE; all envelopes retain NOT_ADJUDICATED and UNRESOLVED quantification.",
+      "PASS: all candidate lifecycle states are DRAFT (actual CBit parser acceptance has not been established); all envelopes retain NOT_ADJUDICATED and UNRESOLVED quantification.",
       "PASS: manifest candidate/source/unresolved/conflict references match the corresponding batch records.",
       "PASS: NTP policy source record is present; source-rights note records NTP's public-domain-unless-copyright-indicated policy. No atlas images were copied.",
       "PASS: promotion_performed is false; no approved-store writes were made.",
-      "NOT RUN: cross-batch duplicate scan, local Python test suite, canonical CBit parser/runtime ingestion tests, and factual adjudication."
+      "NOT RUN: cross-batch duplicate scan, local Python test suite, canonical CBit parser/runtime ingestion tests, and factual adjudication.",
+      "LIFECYCLE GATE: records remain DRAFT because the canonical CBit parser/runtime validation was not run; do not ingest or promote until parser acceptance is verified."
     ],
     "tests_run": false
   },
