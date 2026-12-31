@@ -80,7 +80,8 @@ PAGE = r"""<!doctype html>
           <p class="hint">Frequency (such as SOMETIMES) describes how often an event occurs; prevalence (such as MOSTLY) describes a majority within the relevant group. They are separate from tense and do not imply exact percentages.</p>
           <label class="check"><input type="checkbox" name="asserted"> Add as a supported assertion</label>
           <div id="assertion-fields" class="grid2" hidden><div class="field"><label>Evidence source</label><input name="source" placeholder="experiment:sample-1"></div><div class="field"><label>Evidence confidence</label><input name="confidence" type="number" min="0" max="1" step="0.05" value="1"></div></div>
-          <div class="actions"><button type="submit">Store CBit</button></div>
+          <div class="actions"><button type="button" id="validate-cbit-button" class="secondary">Preview and validate</button><button type="submit">Store CBit</button></div>
+          <div id="cbit-preview" class="event" aria-live="polite" hidden></div>
         </form>
       </article>
       <article class="card simple-card" id="tell-card">
@@ -242,6 +243,42 @@ async function loadNativeSenses(termName){const form=$('#native-category-form');
 document.querySelectorAll('[data-load-senses]').forEach(button=>button.addEventListener('click',()=>loadNativeSenses(button.dataset.loadSenses)));
 ['term','category'].forEach(name=>$('#native-category-form').elements[name].addEventListener('change',()=>loadNativeSenses(name)));
 $('#native-category-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const action=e.submitter?.value||'ask';const subject=form.elements.subject_sense.selectedOptions[0]?.dataset.label||form.elements.term.value.trim();const object=form.elements.category_sense.selectedOptions[0]?.dataset.label||form.elements.category.value.trim();const predicate=form.elements.predicate.value.trim();try{if(action==='tell'){const result=await request('/api/assert-cbit',{subject,predicate,object,source:'developer-workbench:user-entered-cbit',confidence:1});showResult('CBit added to your session workspace',result);await refresh();return}const result=await request('/api/native-cbit/ask',{subject_id:form.elements.subject_sense.value,object_id:form.elements.category_sense.value,predicate});showResult('Native CBit database answer',result)}catch(error){showNotice(error.message,true)}});
+function cbitLabel(value){return String(value||'').trim().toUpperCase().replace(/\\s+/g,'_')}
+function buildCbitDraft(form){
+  const v=values(form);
+  const required=[v.subject,v.predicate,v.object];
+  if(required.some(item=>!String(item||'').trim())) throw new Error('Subject, predicate, and object are required.');
+  const fields=[cbitLabel(v.subject),cbitLabel(v.predicate),cbitLabel(v.object)];
+  if(v.extra_role||v.extra_value){
+    if(!v.extra_role||!v.extra_value) throw new Error('Enter both the extra role and extra value, or leave both blank.');
+    fields.push('FOURTH='+cbitLabel(v.extra_role)+':'+cbitLabel(v.extra_value));
+  }
+  if(v.modifier) fields.push('MODIFIER='+cbitLabel(v.modifier));
+  if(v.frequency) fields.push('FREQUENCY='+cbitLabel(v.frequency));
+  if(v.prevalence) fields.push('PREVALENCE='+cbitLabel(v.prevalence));
+  if(v.data_kind){
+    if(!v.data_value) throw new Error('Typed data needs a value.');
+    const kind=cbitLabel(v.data_kind);
+    const raw=['NUMBER','EQUATION'].includes(kind)?v.data_value.trim():v.data_value.trim();
+    fields.push('DATA='+kind+':'+raw);
+  }else if(v.data_value) throw new Error('Enter a typed data kind for the data value.');
+  const tuple='('+fields.join(' ')+')';
+  return v.context?'context='+JSON.stringify(v.context.trim())+' '+tuple:tuple;
+}
+$('#validate-cbit-button').addEventListener('click',async()=>{
+  const box=$('#cbit-preview');
+  box.hidden=false;
+  try{
+    const draft=buildCbitDraft($('#cbit-form'));
+    box.replaceChildren();
+    const code=document.createElement('pre');code.textContent=draft;box.append(code);
+    const result=await request('/api/cbit/validate',{cbit:draft});
+    const summary=document.createElement('p');
+    summary.textContent='Syntax valid. '+(result.predicate_seen_in_workspace?'Predicate has appeared in this workspace.':'Predicate has not appeared in this workspace yet.')+' Exact existing matches: '+result.exact_matches+'. No knowledge was stored.';
+    box.append(summary);
+    const caveat=document.createElement('p');caveat.textContent=result.interpretation;box.append(caveat);
+  }catch(error){box.textContent=error.message;showNotice(error.message,true)}
+});
 $('#cbit-form [name=asserted]').addEventListener('change',e=>$('#assertion-fields').hidden=!e.target.checked);
 $('#cbit-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;const v=values(f);const asserted=f.elements.asserted.checked;const payload={subject:v.subject,predicate:v.predicate,object:v.object,context:v.context||null,extra_role:v.extra_role||null,extra_value:v.extra_value||null,modifier:v.modifier||null,frequency:v.frequency||null,prevalence:v.prevalence||null,data_kind:v.data_kind||null,data_value:v.data_value||null};try{const result=await request(asserted?'/api/assert-cbit':'/api/observe',{...payload,source:v.source||'developer-workbench',confidence:Number(v.confidence||1)});showResult(asserted?'Assertion recorded':'Structure observed',result);await refresh()}catch(err){showNotice(err.message,true)}});
 $('#text-form').addEventListener('submit',async e=>{e.preventDefault();try{const result=await request('/api/assert-text',values(e.currentTarget));showResult('Text promotion result',result);await refresh()}catch(err){showNotice(err.message,true)}});
