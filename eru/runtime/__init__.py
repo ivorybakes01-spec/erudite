@@ -1,6 +1,9 @@
 """Interactive, discourse, and response runtime capabilities."""
 
-from eru.runtime.learning_dialogue import (\n    LearningDialogueAnswer, LearningDialogueBridge, LearningDialogueQuestion,\n)\nfrom eru.runtime.reasoning_cycle import (
+from eru.runtime.learning_dialogue import (
+    LearningDialogueAnswer, LearningDialogueBridge, LearningDialogueQuestion,
+)
+from eru.runtime.reasoning_cycle import (
     CycleStage, CycleStageStatus, ReasoningCycle, ReasoningCycleReport,
     ReasoningCycleRequest,
 )
@@ -26,7 +29,8 @@ from eru.runtime.output import (
 )
 
 __all__ = [
-    "LearningDialogueAnswer", "LearningDialogueBridge", "LearningDialogueQuestion",\n    "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
+    "LearningDialogueAnswer", "LearningDialogueBridge", "LearningDialogueQuestion",
+    "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
     "ReasoningCycleRequest", "ContentDeliberation", "CommunicationDeliberation",
     "ContextDeliberation", "OutputDisposition", "PreOutputDeliberation",
     "PreOutputDeliberator", "OutputIntent", "ContentMode", "OutputScope",
