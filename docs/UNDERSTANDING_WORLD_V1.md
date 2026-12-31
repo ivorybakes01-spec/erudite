@@ -209,7 +209,9 @@ Acceptance:
 
 Snapshots require timezone-aware timestamps and preserve observation time,
 event time, and validity intervals separately. Different declared snapshot
-scopes are rejected as NOT_COMPARABLE. A proposition missing from a later
+scopes are rejected as NOT_COMPARABLE. The caller must use the scope field to
+identify the relevant comparison domain (for example, a room and coordinate
+frame); this batch does not perform geometric coordinate-frame conversion. A proposition missing from a later
 snapshot is NOT_COMPARABLE, never treated as false or as proof of disappearance.
 NO_LONGER_SUPPORTED means only that the later evidence assessment is no longer
 SUPPORTED; it is not a negation or a claim that the world changed. CONTRADICTED
@@ -220,10 +222,11 @@ A snapshot rejects duplicate proposition identities and competing values for
 the same proposition signature rather than silently overwriting one. The
 service is read-only and keeps evidence IDs linked to the canonical core.
 
-Focused tests: `tests/knowledge/test_situation_model.py` covers timestamp
-separation, timezone validation, unknown IDs, omission semantics, newly
-supported evidence, ordering, incompatible scopes, read-only behavior, and
-explicit contradiction. Local execution is still required before this batch
+Focused tests: `tests/knowledge/test_situation_model.py` contains 11 cases
+covering timestamp separation, timezone validation, unknown IDs, omission
+semantics, newly supported evidence, withdrawn support, structured value
+changes, argument-role changes, ordering, incompatible scopes, read-only
+behavior, and explicit contradiction. Local execution is still required before this batch
 can be marked validated.
 
 ### WU-03 — Spatial and quantitative constraints
