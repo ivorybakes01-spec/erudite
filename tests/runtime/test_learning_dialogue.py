@@ -121,6 +121,41 @@ class LearningDialogueBridgeTests(unittest.TestCase):
             self.assertEqual(first, second)
             self.assertEqual(first.resolution.evidence_ids, (str(evidence.id),))
 
+    def test_explicit_negative_answer_is_a_counterexample_not_rejection(self):
+        question = self._question()
+        subject = self.core.get_concept(question.subject_id)
+        proposition, evidence = self._property(
+            subject, "CONDUCTIVE", polarity=Polarity.NEGATIVE
+        )
+        with LearningDialogueBridge(
+            self.coordinator, self.database, session_id="s1"
+        ) as bridge:
+            issued = bridge.issue(question, event_id="ERU_QUESTION_1")
+            answer = bridge.handle_answer(
+                f"(USER ANSWER ERU FOURTH=ANSWERS:{issued.question_id})",
+                answer_event_id="COMMUNICATION_2",
+                proposition_id=str(proposition.id),
+            )
+            self.assertEqual(
+                answer.resolution.disposition.value, "COUNTEREXAMPLE"
+            )
+            self.assertEqual(answer.resolution.evidence_ids, (str(evidence.id),))
+            hypothesis = self.interface.workspace.hypotheses.get(
+                question.hypothesis_id
+            )
+            self.assertEqual(hypothesis.status.value, "CHALLENGED")
+
+    def test_sessions_do_not_share_outstanding_questions(self):
+        question = self._question()
+        with LearningDialogueBridge(
+            self.coordinator, self.database, session_id="session-a"
+        ) as first:
+            first.issue(question, event_id="ERU_QUESTION_1")
+        with LearningDialogueBridge(
+            self.coordinator, self.database, session_id="session-b"
+        ) as second:
+            self.assertEqual(second.open_questions(), ())
+
     def test_wrong_or_malformed_question_reference_is_rejected(self):
         question = self._question()
         subject = self.core.get_concept(question.subject_id)
