@@ -218,7 +218,20 @@ The boundary should enforce:
 
 This is a capability boundary, not a claim that the whole reasoner must be sandboxed.
 
-## 11. Implementation sequence
+## 11. Initial implementation status
+
+The first code increment in this branch is deliberately narrow and proposal-only:
+
+- `eru/agent/agency.py` defines typed goal records, bounded affect-like state and sourced update signals, environment-scoped capabilities, primitive actions, task-level commands, registries, and review results.
+- `CommandCoordinator` resolves a command into its ordered action sequence and blocks unknown actions, unavailable capabilities, environment mismatches, excessive risk, missing authorization, or an active emergency stop.
+- `AgencyCoordinator` reviews one primitive action against the advertised capability allowlist, required observation fields, observation sequence freshness, preconditions, authorization, risk, reversibility, environment scope, and emergency stop.
+- Neither coordinator executes anything. An approved review means only that the proposal may be handed to the separately controlled adapter for its own execution checks.
+- Affect updates are explicit and event-sourced at the signal boundary; this increment does not yet derive signals automatically from events or persist affect state.
+- Goal records are typed contracts only; persistent goal lifecycle and user-facing CBit operations are not yet integrated.
+
+The test file `tests/agent/test_agency.py` covers these contracts, but this branch has not yet been run in the user's local environment. Do not treat the presence of tests as evidence that they pass.
+
+## 12. Implementation sequence
 
 Build in cohesive increments, keeping each independently testable:
 
@@ -230,7 +243,7 @@ Build in cohesive increments, keeping each independently testable:
 6. **Minecraft adapter integration:** EYES observations into short-term state; action bridge through capability contracts; verified outcomes back into event/memory pipeline.
 7. **CBit interface:** expose inspect/update/approve/challenge operations as strict CBit dialogue acts and preserve full audit provenance.
 
-## 12. Required invariant tests
+## 13. Required invariant tests
 
 - Core imports and tests without Minecraft, Fabric, Mineflayer, or network dependencies.
 - An environment adapter cannot mutate long-term memory or moral principles directly.
@@ -248,7 +261,7 @@ Build in cohesive increments, keeping each independently testable:
 - All user-facing operations remain CBit-only.
 - Replaying event history reconstructs the same goals, memory links, affect state and agent status.
 
-## 13. Explicit non-goals for v1
+## 14. Explicit non-goals for v1
 
 - No claim that Eru is conscious or biologically emotional.
 - No unrestricted self-modification or self-authorization.
