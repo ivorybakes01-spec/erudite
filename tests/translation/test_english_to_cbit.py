@@ -496,7 +496,7 @@ class TranslationTransferTests(unittest.TestCase):
         mrs = FakeMRS()
         mrs.variables["e1"]["SF"] = "comm"
         act, warnings = sentence_act(mrs, [mrs.rels[0]])
-        self.assertIsNone(act)
+        self.assertEqual(act, "UNSUPPORTED_COMMAND")
         self.assertTrue(any("COMMAND is not" in warning for warning in warnings))
 
     def test_conflicting_successful_parse_candidates_require_review(self):
@@ -634,6 +634,20 @@ class TranslationTransferTests(unittest.TestCase):
         draft, warnings = make_draft_cbit(mrs)
         self.assertIsNone(draft)
         self.assertTrue(any("_mysterious_a_1" in warning for warning in warnings))
+
+
+
+    def test_command_keeps_semantic_candidate_but_selector_requires_review(self):
+        mrs = FakeMRS()
+        mrs.variables["e1"]["SF"] = "comm"
+        draft, warnings = make_draft_cbit(mrs)
+        self.assertIsNotNone(draft, warnings)
+        self.assertEqual(draft["act"], "UNSUPPORTED_COMMAND")
+        self.assertIn("(DOG CHASE CAT", draft["tuple"])
+        selected, selection_warnings, rank = select_parse_candidate([FakeResult(mrs)])
+        self.assertIsNone(selected)
+        self.assertIsNone(rank)
+        self.assertTrue(any("semantic frames are retained" in warning for warning in selection_warnings))
 
 
 
