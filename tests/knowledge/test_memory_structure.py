@@ -263,6 +263,12 @@ class MemoryStructureTests(unittest.TestCase):
 
 
 
+
+    def test_structure_store_rejects_separate_in_memory_database(self):
+        with LongTermMemoryStore(":memory:") as memory:
+            with self.assertRaisesRegex(ValueError, "file-backed"):
+                MemoryStructureStore(memory)
+
 class WorkingContextMemoryTests(unittest.TestCase):
     def test_scoped_snapshots_keep_environment_and_source(self):
         memory = WorkingContextMemory()
@@ -322,7 +328,14 @@ class WorkingContextMemoryTests(unittest.TestCase):
         )
         self.assertEqual(memory.ids(), ("new",))
 
-    def test_invalid_context_values_and_timestamps_are_rejected(self):
+
+    def test_empty_timestamp_and_snapshot_id_are_rejected(self):
+        memory = WorkingContextMemory()
+        with self.assertRaises(ValueError):
+            memory.put("a", "TASK", (("x", "1"),), source="test", observed_at="")
+        with self.assertRaises(ValueError):
+            memory.put("a", "TASK", (("x", "1"),), source="test", snapshot_id="")
+\n    def test_invalid_context_values_and_timestamps_are_rejected(self):
         memory = WorkingContextMemory()
         with self.assertRaises(ValueError):
             memory.put("a", "TASK", (("x", "1"), ("x", "2")), source="test")
