@@ -9,12 +9,12 @@
 
 | Measure | Total |
 |---|---:|
-| Unique candidate CBits | **312** |
+| Unique candidate CBits | **313** |
 | Registered source records | **110** |
-| Proposition-level provenance links | **321** |
+| Proposition-level provenance links | **322** |
 | Unresolved scope/ambiguity items | **15** |
 | Conflict sets | **0** |
-| CANDIDATE lifecycle records | **309** |
+| CANDIDATE lifecycle records | **310** |
 | NEEDS_REVIEW lifecycle records | **3** |
 | Promotions | **0** |
 
@@ -31,8 +31,8 @@
 | `arts-relations-001` | Initial artwork-to-creator attribution relations (`PAINT`) | 10 | 10 | 10 | 1 |
 | `arts-relations-002` | Expanded museum-catalogued painting attributions (`PAINT`) | 28 | 28 | 28 | 0 |
 | `arts-relations-003` | Drawing creation (`DRAW`) and explicit depicted subjects (`DEPICTS`) | 17 | 14 | 17 | 0 |
-| `film-photo-anime-001` | Photography processes, film language, Japanese animation, and Studio Ghibli catalogue works | 57 | 8 | 57 | 1 |
-| **Total** |  | **312** | **110** | **321** | **15** |
+| `film-photo-anime-001` | Photography processes, film language, Japanese animation, and Studio Ghibli catalogue works | 58 | 8 | 58 | 1 |
+| **Total** |  | **313** | **110** | **322** | **15** |
 
 ## Encoding decisions
 
@@ -43,7 +43,7 @@
 5. UNESCO performing-arts classifications, Getty visual-arts classifications, literary genres, and building/instrument cataloguing categories remain distinct frameworks.
 6. Repeated propositions across batches were consolidated onto canonical candidate IDs. Additional independent source links were retained as provenance, not duplicated as extra propositions.
 7. Entity labels distinguish buildings from institutions and work objects from processes where the source requires that distinction.
-8. Film, photography, Japanese animation, and Studio Ghibli batch 001 adds 19 photography classifications, 9 film-language classifications, 6 anime/studio classifications, and 23 titles listed in Studio Ghibli's official works catalogue. The Ghibli candidates mean catalogue listing only; they do not assert sole production or authorship. A missing creator/work predicate vocabulary is explicitly recorded as unresolved.
+8. Film, photography, Japanese animation, and Studio Ghibli batch 001 adds 19 photography classifications, 9 film-language classifications, 6 anime/studio classifications, and 24 titles listed in Studio Ghibli's official works catalogue. The Nausicaä entry is explicitly noted as a Topcraft production; catalogue listing is not equated with Studio Ghibli production. The Ghibli candidates mean catalogue listing only; they do not assert sole production or authorship. A missing creator/work predicate vocabulary is explicitly recorded as unresolved.
 
 ## Validation performed
 
@@ -51,9 +51,9 @@
 - Arts Relations 001 was structurally checked remotely: **10 candidates**, **10 sources**, and **10 provenance links**.
 - Arts Relations 002 was structurally checked remotely: **28 candidates**, **28 sources**, and **28 provenance links**; all source URLs, candidate/provenance references, and documented `PAINT` tuple patterns passed checks.
 - Arts Relations 003 was structurally checked remotely: **17 candidates**, **14 sources**, and **17 provenance links**; all candidate/source/provenance references resolve, and all predicates (`DRAW`, `DEPICTS`) are documented.
-- Film, Photography, Anime & Studio Ghibli 001 was structurally checked remotely: **57 candidates**, **8 sources**, **57 provenance links**, and **1 unresolved encoding gap**. All candidates use documented `IS_A`; all references resolve.
-- Across all ten batches: **312 candidate records**, **110 source IDs**, and **321 provenance links**.
-- Confirmed **312 unique CBit strings** across all ten candidate batches; no cross-batch duplicates.
+- Film, Photography, Anime & Studio Ghibli 001 was structurally checked remotely: **58 candidates**, **8 sources**, **58 provenance links**, and **1 unresolved encoding gap**. All candidates use documented `IS_A`; all references resolve.
+- Across all ten batches: **313 candidate records**, **110 source IDs**, and **322 provenance links**.
+- Confirmed **313 unique CBit strings** across all ten candidate batches; no cross-batch duplicates.
 - Checked all ten manifests against their candidate and unresolved record counts.
 - Checked all ten conflict files: **0 conflict records**.
 - Confirmed all manifests state `promotion_performed: false`.
