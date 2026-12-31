@@ -3,6 +3,9 @@
 from eru.runtime.learning_dialogue import (
     LearningDialogueAnswer, LearningDialogueBridge, LearningDialogueQuestion,
 )
+from eru.runtime.learning_recovery import (
+    LearningAnswerIntent, RecoverableLearningDialogue,
+)
 from eru.runtime.reasoning_cycle import (
     CycleStage, CycleStageStatus, ReasoningCycle, ReasoningCycleReport,
     ReasoningCycleRequest,
@@ -30,6 +33,7 @@ from eru.runtime.output import (
 
 __all__ = [
     "LearningDialogueAnswer", "LearningDialogueBridge", "LearningDialogueQuestion",
+    "LearningAnswerIntent", "RecoverableLearningDialogue",
     "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
     "ReasoningCycleRequest", "ContentDeliberation", "CommunicationDeliberation",
     "ContextDeliberation", "OutputDisposition", "PreOutputDeliberation",
