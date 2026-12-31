@@ -9,7 +9,8 @@ automatically define current behavior.
 
 - [Project README](../README.md) — project scope, quick start, and architecture.
 - [User manual](../USER_MANUAL.md) — basic use, persistence, and supported CBit forms.
-- [Interactive runtime guide](INTERACTIVE_RUNTIME_GUIDE.md) — shell commands and conversation entry points.
+- [How to have a conversation with Eru](HOW_TO_TALK_TO_ERU.md) — practical CBit-first walkthroughs, examples, question patterns, troubleshooting, and workspace continuity.
+- [Interactive runtime guide](INTERACTIVE_RUNTIME_GUIDE.md) — full shell command reference and conversation entry points.
 - [Workbench user guide](WORKBENCH_USER_GUIDE.md) — browser workbench workflows.
 - [Architecture overview](ARCHITECTURE.md) — implemented package ownership and boundaries.
 - [Development guide](DEVELOPMENT.md) — environment, tests, and developer entry points.
