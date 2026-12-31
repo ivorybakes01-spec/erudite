@@ -5,6 +5,7 @@ from eru.knowledge.core.semantic_core import (
     Argument, EvidenceOrigin, EvidenceStance, KnowledgeStatus,
     Polarity, Quantification, Scope, SemanticCore,
 )
+from eru.knowledge.core.structured_data import StructuredData
 from eru.knowledge.situation_model import (
     ChangeKind, SituationSnapshot, compare_situations,
 )
@@ -89,6 +90,28 @@ class SituationSnapshotTests(unittest.TestCase):
         result = compare_situations(earlier, later)
         self.assertEqual(result.changes[0].kind, ChangeKind.NO_LONGER_SUPPORTED)
         self.assertIn("does not prove", result.changes[0].explanation)
+
+    def test_structured_value_change_is_detected(self):
+        first = self.core.create_proposition(
+            "HAS_VALUE",
+            (Argument("SUBJECT", self.subject.id), Argument("OBJECT", self.obj.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            data=StructuredData("NUMBER", "12"),
+        )
+        earlier = self.snapshot(T0, ids=[first.id])
+        second = self.core.create_proposition(
+            "HAS_VALUE",
+            (Argument("SUBJECT", self.subject.id), Argument("OBJECT", self.obj.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            data=StructuredData("NUMBER", "14"),
+        )
+        later = self.snapshot(T0 + timedelta(seconds=1), ids=[second.id])
+        result = compare_situations(earlier, later)
+        self.assertEqual(result.changes[0].kind, ChangeKind.VALUE_CHANGED)
 
     def test_argument_role_change_is_reported_as_relationship_change(self):
         earlier = self.snapshot(T0)
