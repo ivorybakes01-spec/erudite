@@ -1,0 +1,88 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-foundations-002",
+  "topic": "Manually transcribed everyday furniture, vehicle, and transportation-mode classifications",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "NCERT/PSSCIVE furniture categories and examples",
+    "Academic terminology definitions of vehicle classes",
+    "Four principal transportation modes"
+  ],
+  "exclusions": [
+    "No typical light-duty/heavy-duty vehicle claims encoded as universal IS_A",
+    "No function/purpose, material, or transport relation invented",
+    "No inference that examples exhaust a category"
+  ],
+  "source_ids": [
+    "commonsense-002-s001",
+    "commonsense-002-s002",
+    "commonsense-002-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-002-c001",
+    "commonsense-002-c002",
+    "commonsense-002-c003",
+    "commonsense-002-c004",
+    "commonsense-002-c005",
+    "commonsense-002-c006",
+    "commonsense-002-c007",
+    "commonsense-002-c008",
+    "commonsense-002-c009",
+    "commonsense-002-c010",
+    "commonsense-002-c011",
+    "commonsense-002-c012",
+    "commonsense-002-c013",
+    "commonsense-002-c014",
+    "commonsense-002-c015",
+    "commonsense-002-c016",
+    "commonsense-002-c017",
+    "commonsense-002-c018",
+    "commonsense-002-c019",
+    "commonsense-002-c020",
+    "commonsense-002-c021",
+    "commonsense-002-c022",
+    "commonsense-002-c023",
+    "commonsense-002-c024",
+    "commonsense-002-c025",
+    "commonsense-002-c026",
+    "commonsense-002-c027",
+    "commonsense-002-c028",
+    "commonsense-002-c029",
+    "commonsense-002-c030",
+    "commonsense-002-c031",
+    "commonsense-002-c032",
+    "commonsense-002-c033",
+    "commonsense-002-c034",
+    "commonsense-002-c035",
+    "commonsense-002-c036",
+    "commonsense-002-c037",
+    "commonsense-002-c038"
+  ],
+  "unresolved_ids": [
+    "commonsense-002-u001",
+    "commonsense-002-u002",
+    "commonsense-002-u003",
+    "commonsense-002-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-foundations-002/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Manual record construction and cross-reference review"
+    ],
+    "results": [
+      "38 manually authored candidate propositions",
+      "3 source records",
+      "38 provenance links",
+      "38 CandidateEnvelope v2 records with KIND + EVERY semantics and NOT_ADJUDICATED truth status",
+      "4 explicit unresolved function/material/typicality gaps",
+      "All candidates use documented IS_A triples",
+      "Every candidate has exactly one provenance link resolving to a registered source"
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
