@@ -35,6 +35,8 @@ These are the most important gaps between the current component baseline and a c
 
 - [ ] Route agent-state operations through the CBit dialogue boundary.
 - [ ] Preserve source communication event IDs when state operations are recorded.
+- [ ] Define an answer envelope that carries both the answer-to-question reference and the answer content.
+- [ ] Preserve provenance for the substantive content of user answers.
 - [ ] Return structured, inspectable CBit responses for each operation.
 - [ ] Provide consistent handling of malformed, unsupported, and ambiguous requests.
 - [ ] Ensure every supported user-facing operation is documented with tested examples.
