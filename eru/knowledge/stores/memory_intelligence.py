@@ -55,6 +55,7 @@ class RevisionReview:
     shared_terms: tuple[str, ...]
     similarity: float
     reason: str
+    signals: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -205,9 +206,20 @@ class MemoryIntelligence:
             similarity = len(shared) / max(1, len(union))
             if similarity < minimum_similarity or source.content == target.content:
                 continue
+            first_terms = _terms(source.content)
+            second_terms = target_terms
+            signals = []
+            polarity = {"not", "no", "never", "neither", "without"}
+            if bool(first_terms & polarity) != bool(second_terms & polarity):
+                signals.append("POSSIBLE_POLARITY_DIFFERENCE")
+            temporal = {"now", "currently", "formerly", "previously", "today",
+                        "yesterday", "since", "until", "still"}
+            if (first_terms & temporal) != (second_terms & temporal):
+                signals.append("POSSIBLE_TEMPORAL_DIFFERENCE")
             candidates.append(RevisionReview(
                 source.id, target.id, shared, similarity,
                 "Similar content may reflect a correction, changed circumstances, or a related but distinct record; adjudication required.",
+                tuple(signals),
             ))
         candidates.sort(key=lambda item: (-item.similarity, item.second_memory_id))
         return tuple(candidates[:limit])
