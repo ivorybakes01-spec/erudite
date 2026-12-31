@@ -45,7 +45,7 @@ Baseline result: **33 TRANSLATED, 87 NEEDS_REVIEW**. A `NEEDS_REVIEW` CLI exit s
 - Resolved event relationship endpoints through either direct event variables or qeq-scoped handles, rather than assuming every relationship argument is a handle.
 - Changed the translation package to lazy-load its public symbols, avoiding eager CLI import during `python -m` execution.
 - Added regression tests for duplicate determiners, bare plural `udef_q` abstention, conflicting determiners, predicative adjective properties, negation through qeq handles, duplicate/conflicting adjective claims, multiple endpoint links, direct event-variable coordination, and the `python -m` startup warning.
-- Added `scripts/translation_acceptance.py`, which reruns the 120 real-parser cases and saves full MRS/DMRS evidence for up to five parses per case. Run it from the repository root with `python scripts/translation_acceptance.py`; it writes `/tmp/eru-translation-acceptance.json` by default.
+- Added `scripts/translation_acceptance.py`, which reruns the 120 real-parser cases and saves full MRS/DMRS evidence for up to five parses per case. Run it from the repository root with `python scripts/translation_acceptance.py`; it writes `/tmp/eru-translation-acceptance.json` by default. Use repeated `--case` arguments to rerun selected cases, for example `python scripts/translation_acceptance.py --case N01 --case A08`.
 
 ## Not yet established
 
