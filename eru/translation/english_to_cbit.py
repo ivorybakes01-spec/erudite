@@ -417,7 +417,6 @@ def _temporal_endpoint_event(mrs: Any, value: Any, events: list[Any]) -> Any | N
         return _event_by_label(label, events) if label else None
     return None
 
-
 def _time_operator(ep: Any) -> bool:
     """Whether an ERG non-spatial temporal adjunct relation is present."""
     return str(ep.predicate).lower() in {"loc_nonsp", "loc_nonsp_rel"}
@@ -466,6 +465,30 @@ def sentence_act(mrs: Any, events: list[Any]) -> tuple[str | None, list[str]]:
     return None, [f"Sentence force {force!r} is not mapped to the current CBit ACT vocabulary."]
 
 
+ADJECTIVE_PROPERTY_MAP: dict[str, str] = {
+    "RED": "COLOR", "BLUE": "COLOR", "GREEN": "COLOR", "YELLOW": "COLOR",
+    "BLACK": "COLOR", "WHITE": "COLOR", "ORANGE": "COLOR", "PURPLE": "COLOR",
+    "PINK": "COLOR", "BROWN": "COLOR", "GRAY": "COLOR", "GREY": "COLOR",
+    "SMALL": "SIZE", "LARGE": "SIZE", "TINY": "SIZE", "BIG": "SIZE",
+    "LITTLE": "SIZE", "TALL": "SIZE", "SHORT": "SIZE", "WIDE": "SIZE",
+    "NARROW": "SIZE",
+    "WOODEN": "MATERIAL", "COPPER": "MATERIAL", "BRASS": "MATERIAL",
+    "IRON": "MATERIAL", "STEEL": "MATERIAL", "GLASS": "MATERIAL",
+    "WOOL": "MATERIAL", "LEATHER": "MATERIAL", "STONE": "MATERIAL",
+    "PLASTIC": "MATERIAL", "PAPER": "MATERIAL",
+    "OPEN": "STATE", "CLOSED": "STATE", "FOLDED": "STATE", "BROKEN": "STATE",
+    "CLEAN": "STATE", "DIRTY": "STATE", "FULL": "STATE", "EMPTY": "STATE",
+    "YOUNG": "AGE", "OLD": "AGE", "NEW": "AGE", "ANCIENT": "AGE", "MODERN": "AGE",
+    "WOVEN": "CONSTRUCTION", "CARVED": "CONSTRUCTION",
+}
+
+
+def _adjective_property(ep: Any) -> tuple[str, str] | None:
+    value = label_from_predicate(str(ep.predicate))
+    property_name = ADJECTIVE_PROPERTY_MAP.get(value)
+    return (property_name, value) if property_name else None
+
+
 def _audit_multi_event_semantics(
     mrs: Any, events: list[Any], participant_vars: set[str],
     relationship_operators: list[Any],
@@ -508,12 +531,13 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
     causal_ops = [ep for ep in mrs.rels if _causal_operator(ep)]
     temporal_ops = [ep for ep in mrs.rels if _temporal_operator(ep)]
     time_ops = [ep for ep in mrs.rels if _time_operator(ep)]
+    property_eps = [ep for ep in mrs.rels if _adjective_property(ep) is not None]
     nominalization_eps = [
         ep for ep in mrs.rels
         if str(ep.predicate).lower() in {"nominalization", "nominalization_rel"}
     ]
     negation_eps = [ep for ep in mrs.rels if _negation_operator(ep)]
-    relationship_ops = conditional_ops + causal_ops + temporal_ops + time_ops + nominalization_eps + negation_eps
+    relationship_ops = conditional_ops + causal_ops + temporal_ops + time_ops + property_eps + nominalization_eps + negation_eps
     if not events:
         return None, ["No clear lexical event predicate was found."]
     act, act_warnings = sentence_act(mrs, events)
@@ -655,37 +679,99 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
                 "to": event_frame_by_variable[event_variable],
             })
 
+    if property_eps:
+        participant_locations: dict[str, list[tuple[int, str]]] = {}
+        for event in events:
+            frame_id = event_ids[id(event)]
+            for argument_name, endpoint in (("ARG1", "SUBJECT"), ("ARG2", "OBJECT")):
+                variable = event.args.get(argument_name)
+                if isinstance(variable, str) and variable.startswith("x"):
+                    participant_locations.setdefault(variable, []).append((frame_id, endpoint))
+            for argument_name in _predicate_argument_roles(event):
+                variable = event.args.get(argument_name)
+                if isinstance(variable, str) and variable.startswith("x"):
+                    participant_locations.setdefault(variable, []).append((frame_id, "FOURTH"))
+
+        for adjective in property_eps:
+            variable = adjective.args.get("ARG1")
+            locations = participant_locations.get(variable, [])
+            if len(locations) != 1:
+                return None, warnings + [
+                    "A supported adjective does not attach to exactly one event participant; review required."
+                ]
+            entity, entity_warnings = resolve_entity(mrs, variable)
+            warnings.extend(entity_warnings)
+            if entity is None:
+                return None, warnings + [
+                    "The participant of a property adjective could not be resolved; review required."
+                ]
+            property_name, property_value = _adjective_property(adjective) or ("", "")
+            if not property_name or not property_value:
+                return None, warnings + ["Property adjective mapping is incomplete; review required."]
+            frame_id = len(events) + len(relationship_frames) + 1
+            property_cbit = CBit(entity, property_name, property_value)
+            relationship_frames.append({"frame": frame_id, "cbit": property_cbit})
+            target_frame, target_endpoint = locations[0]
+            connections.append({
+                "from": frame_id,
+                "role": "PROPERTY_OF",
+                "to": target_frame,
+                "to_endpoint": target_endpoint,
+            })
+
     all_frames = event_frames + relationship_frames
     # Every frame in a multi-frame transfer must belong to one explicit,
     # unambiguous connection tree. Relationship operators provide the root
     # for structures such as IF -> CONDITION/RESULT.
     if len(all_frames) > 1:
         frame_ids = {frame["frame"] for frame in all_frames}
-        connected_children = {connection["to"] for connection in connections}
-        root_ids = frame_ids - connected_children
-        parent_counts: dict[int, int] = {}
+        adjacency: dict[int, set[int]] = {frame_id: set() for frame_id in frame_ids}
+        indegree: dict[int, int] = {frame_id: 0 for frame_id in frame_ids}
         for connection in connections:
-            parent_counts[connection["to"]] = parent_counts.get(connection["to"], 0) + 1
-        reachable: set[int] = set()
-        pending = list(root_ids)
+            source_id = connection["from"]
+            target_id = connection["to"]
+            if source_id not in frame_ids or target_id not in frame_ids:
+                return None, warnings + ["A frame connection references an unknown frame."]
+            adjacency[source_id].add(target_id)
+            indegree[target_id] += 1
+
+        if not connections:
+            return None, warnings + [
+                "Multiple frames were found without an explicit semantic connection."
+            ]
+
+        # Require one weakly connected graph, but allow multiple property frames
+        # to point to the same participant and event frame.
+        undirected: dict[int, set[int]] = {frame_id: set() for frame_id in frame_ids}
+        for source_id, targets in adjacency.items():
+            for target_id in targets:
+                undirected[source_id].add(target_id)
+                undirected[target_id].add(source_id)
+        connected: set[int] = set()
+        pending = [next(iter(frame_ids))]
         while pending:
             current_id = pending.pop()
-            if current_id in reachable:
+            if current_id in connected:
                 continue
-            reachable.add(current_id)
-            pending.extend(
-                connection["to"] for connection in connections
-                if connection["from"] == current_id
-            )
-        if (
-            not connections
-            or len(root_ids) != 1
-            or len(connected_children) != len(all_frames) - 1
-            or any(count != 1 for count in parent_counts.values())
-            or len(reachable) != len(all_frames)
-        ):
+            connected.add(current_id)
+            pending.extend(undirected[current_id] - connected)
+
+        # Kahn's algorithm rejects cycles without banning multiple incoming links.
+        remaining_indegree = dict(indegree)
+        roots = [frame_id for frame_id, count in remaining_indegree.items() if count == 0]
+        ready = list(roots)
+        visited_count = 0
+        while ready:
+            current_id = ready.pop()
+            visited_count += 1
+            for target_id in adjacency[current_id]:
+                remaining_indegree[target_id] -= 1
+                if remaining_indegree[target_id] == 0:
+                    ready.append(target_id)
+
+        if len(connected) != len(all_frames) or visited_count != len(all_frames):
             return None, warnings + [
-                "Multiple frames were found, but their relationships could not be represented as one unambiguous connected structure."
+                "Multiple frames do not form one connected, acyclic semantic structure."
             ]
 
     completeness_warnings = _audit_multi_event_semantics(
@@ -699,10 +785,12 @@ def make_draft_cbit(mrs: Any) -> tuple[dict[str, Any] | None, list[str]]:
         frame_lines.extend([f"FRAME {frame['frame']}", frame["cbit"].render()])
     connection_lines = []
     for connection in connections:
+        target_endpoint = connection.get("to_endpoint")
+        target = f"FRAME {connection['to']}" + (f".{target_endpoint}" if target_endpoint else "")
         connection_lines.extend([
             f"FROM=FRAME {connection['from']}",
             f"ROLE={connection['role']}",
-            f"TO=FRAME {connection['to']}",
+            f"TO={target}",
         ])
     output = "ACT:\n" + act + "\n\nFRAMES:\n" + "\n".join(frame_lines)
     output += "\n\nCONNECTIONS:\n" + "\n".join(connection_lines)
