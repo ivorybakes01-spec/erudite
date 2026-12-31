@@ -392,12 +392,10 @@ def _event_cbit(mrs: Any, event: Any) -> tuple[CBit | None, list[str], str | Non
     warnings.extend(polarity_warnings)
     if polarity_warnings:
         return None, warnings, object_var
-    if polarity == "NEGATIVE":
-        if modifier != PAD:
-            return None, warnings + [
-                "Negation combined with tense/aspect cannot fit the single CBit modifier slot; review required."
-            ], object_var
-        modifier = "NEGATED"
+    # Polarity is carried by the proposition envelope below, independently
+    # of the CBit modifier slot. Do not encode NEGATED in MODIFIER: doing so
+    # would make a negative past-tense event unrepresentable even though both
+    # dimensions have separate fields in the draft representation.
 
     cbit = CBit(
         subject=subject,
