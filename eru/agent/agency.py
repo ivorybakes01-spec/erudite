@@ -202,8 +202,6 @@ class CommandSpec:
         actions = tuple(self.action_ids)
         if not actions or any(not isinstance(item, str) or not item.strip() for item in actions):
             raise ValueError("a command requires non-empty action IDs")
-        if len(actions) != len(set(actions)):
-            raise ValueError("command action IDs must be unique")
         object.__setattr__(self, "action_ids", actions)
 
 
@@ -447,6 +445,8 @@ class AgencyPolicy:
             raise TypeError("max_risk_class must be an integer")
         if not 0 <= self.max_risk_class <= 5:
             raise ValueError("max_risk_class must be between 0 and 5")
+        if not isinstance(self.allow_irreversible, bool) or not isinstance(self.require_authorization, bool):
+            raise TypeError("allow_irreversible and require_authorization must be bool")
 
 
 @dataclass(frozen=True)
