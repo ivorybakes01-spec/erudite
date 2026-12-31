@@ -65,8 +65,6 @@ class WorldExperienceLearner:
         later: SituationSnapshot,
     ) -> ExperienceReviewPacket:
         comparison = compare_situations(earlier, later)
-        old = {item.proposition.id: item for item in earlier.observations}
-        new = {item.proposition.id: item for item in later.observations}
         candidates: list[ExperienceRevisionCandidate] = []
         seen: set[PropositionId] = set()
 
