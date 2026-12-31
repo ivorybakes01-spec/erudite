@@ -1,6 +1,7 @@
 """Tests for persistent agency state and bounded situation memory."""
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -278,6 +279,62 @@ class AgentStateCBitProtocolTests(unittest.TestCase):
         self.assertEqual(turn.response_cbits, (
             "(ERU GOAL_STATUS G1 FOURTH=STATUS:PROPOSED)",
         ))
+
+
+    def test_user_can_inspect_affect_state_in_cbit(self) -> None:
+        self.store.record_affect_signal(AffectSignal(
+            AffectDimension.CURIOSITY, 0.5, "OBS_1", "Unresolved question.",
+        ))
+        turn = self.protocol.handle("(USER INSPECT_AFFECT ALL)")
+        self.assertEqual(len(turn.response_cbits), 5)
+        values = {
+            parse_cbit_tuple(item).object: parse_cbit_tuple(item).data.value
+            for item in turn.response_cbits
+        }
+        self.assertEqual(values["CURIOSITY"], "0.5")
+
+    def test_user_can_record_waypoint_in_cbit(self) -> None:
+        payload = {
+            "label": "Home Base",
+            "environment": "MINECRAFT",
+            "world_id": "server-a:overworld",
+            "x": 10, "y": 64, "z": -5,
+            "purpose": "Return point",
+            "epistemic_status": "OBSERVED",
+        }
+        request = (
+            "(USER RECORD_WAYPOINT W1 FOURTH=WAYPOINT:(W1 LOCATED_IN WORLD) "
+            f"DATA=JSON:{json.dumps(json.dumps(payload))})"
+        )
+        turn = self.protocol.handle(request, source_event_id="COMMUNICATION_9")
+        self.assertEqual(turn.status_cbit, "(ERU DIALOGUE_STATUS WAYPOINT_RECORDED)")
+        waypoint = self.store.get_waypoint("W1")
+        self.assertEqual(waypoint.label, "Home Base")
+        self.assertEqual(waypoint.world_id, "server-a:overworld")
+        self.assertEqual(waypoint.source_event_id, "COMMUNICATION_9")
+
+    def test_waypoint_inspection_returns_structured_cbit(self) -> None:
+        self.store.add_waypoint(WaypointRecord(
+            "W1", "Home", "MINECRAFT", "world:overworld",
+            10, 64, -5, "Return point", "OBS_1", "OBSERVED",
+        ))
+        turn = self.protocol.handle("(USER INSPECT_WAYPOINT W1)")
+        parsed = parse_cbit_tuple(turn.response_cbits[0])
+        self.assertEqual(parsed.predicate, "WAYPOINT_DETAILS")
+        self.assertEqual(json.loads(parsed.data.value)["label"], "Home")
+
+    def test_waypoint_cbit_requires_provenance(self) -> None:
+        payload = {
+            "label": "Home", "environment": "MINECRAFT",
+            "world_id": "world:overworld", "purpose": "Return point",
+            "epistemic_status": "OBSERVED",
+        }
+        request = (
+            "(USER RECORD_WAYPOINT W1 FOURTH=WAYPOINT:(W1 LOCATED_IN WORLD) "
+            f"DATA=JSON:{json.dumps(json.dumps(payload))})"
+        )
+        with self.assertRaises(ValueError):
+            self.protocol.handle(request)
 
     def test_non_user_or_unknown_operations_are_rejected(self) -> None:
         with self.assertRaises(ValueError):
