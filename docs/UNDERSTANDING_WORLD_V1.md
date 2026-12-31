@@ -222,7 +222,7 @@ A snapshot rejects duplicate proposition identities and competing values for
 the same proposition signature rather than silently overwriting one. The
 service is read-only and keeps evidence IDs linked to the canonical core.
 
-Focused tests: `tests/knowledge/test_situation_model.py` contains 11 cases
+Focused tests: `tests/knowledge/test_situation_model.py` contains 12 cases
 covering timestamp separation, timezone validation, unknown IDs, omission
 semantics, newly supported evidence, withdrawn support, structured value
 changes, argument-role changes, ordering, incompatible scopes, read-only
