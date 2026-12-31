@@ -18,27 +18,30 @@ Start a manually curated common-sense foundation corpus. This is deliberately no
 | Water-cycle process classifications | 12 |
 | Precipitation types | 3 |
 | Solar-system object classifications | 13 |
-| USDA MyPlate food-group classifications | 8 |
-| **Total** | **41** |
+| USDA MyPlate food-group classifications | 7 |
+| **Total** | **40** |
 
-- Sources: **5**
-- Provenance links: **41**
+- Sources: **6**
+- Provenance links: **40**
+- Version-2 semantic envelopes: **40**
 - Unresolved encoding gaps: **4**
 - Conflict sets: **0**
-- Candidate lifecycle records: **41 CANDIDATE**
+- Candidate lifecycle records: **40 CANDIDATE**
 - Promotions: **0**
 
 ## Source basis
 
 1. OpenStax, *4.1 Studying Cells*: animals, plants, and fungi classified as eukaryotes.
 2. OpenStax, *Concepts of Biology*, Chapter 13 introduction: Bacteria and Archaea classified as prokaryotic domains.
-3. U.S. Geological Survey, *Water Cycle*: process vocabulary and precipitation forms.
-4. NASA, *Solar System: Facts*: star, planets, dwarf planets, natural satellites, comets, and asteroids.
-5. USDA Food and Nutrition Service, *Meet MyPlate*: the five MyPlate food groups and the explicitly overlapping classification of beans.
+3. U.S. Geological Survey, *Water Cycle*: water-cycle process vocabulary and precipitation forms.
+4. NOAA, *The Water Cycle*: deposition as direct transition from water vapor to ice.
+5. NASA, *Solar System: Facts*: star, planets, dwarf planets, natural satellites, comets, and asteroids.
+6. USDA Food and Nutrition Service, *Meet MyPlate*: the five MyPlate food groups and the explicitly overlapping classification of beans.
 
 ## Manual transcription decisions
 
 - Every CBit was authored as an individual candidate; no source corpus was imported or auto-converted.
+- Each candidate has a separate version-2 semantic envelope: ASSERTED, POSITIVE, KIND, EVERY, and NOT_ADJUDICATED. These fields preserve the intended universal category-membership reading without declaring truth.
 - The five MyPlate groups are explicitly scoped to the USDA framework. They are not treated as universal scientific taxonomy.
 - Beans are represented in both relevant MyPlate groupings because the USDA source explicitly says so.
 - Pluto is classified as a dwarf planet, not as one of the eight planets.
@@ -57,18 +60,19 @@ These require reviewed causal, state-change, orbit, or part-whole semantics. The
 
 ## Validation performed
 
-- 41 candidate IDs are unique within this batch.
-- 41 CBit strings are unique within this batch.
+- 40 candidate IDs are unique within this batch.
+- 40 CBit strings are unique within this batch.
 - Every candidate has exactly one provenance link.
-- Every provenance link resolves to one of the five registered sources and one candidate.
-- All 41 propositions use the documented three-component `IS_A` structure.
+- Every provenance link resolves to one of the six registered sources and one candidate.
+- All 40 propositions use the documented three-component `IS_A` structure.
+- All 40 semantic envelopes have matching candidate IDs and preserve KIND + EVERY, POSITIVE polarity, and NOT_ADJUDICATED truth status.
 - All lifecycle states are `CANDIDATE`.
 - No conflict records or approved-store writes were created.
 
 ## Validation not performed
 
 - No local Python test suite was executed.
-- No runtime CBit parser or ingestion validation was executed.
-- These checks establish manual record structure and referential integrity only; they do not establish factual truth or runtime acceptance.
+- No runtime `CandidateEnvelope.from_dict()`, CBit parser, or ingestion validation was executed.
+- These checks establish manually reviewed record structure and referential integrity only; they do not establish factual truth or runtime acceptance.
 
 **No candidate was promoted.**
