@@ -2,7 +2,7 @@
 
 This workspace is for source-backed candidate knowledge produced under [the Transcriber Protocol](../docs/knowledge/TRANSCRIBER_PROTOCOL.md).
 
-## Separation
+## Current expansion tracks\n\n- [Common-sense knowledge expansion plan](../docs/knowledge/COMMONSENSE_EXPANSION_PLAN.md): a separate, source-audited programme for practical everyday knowledge, with explicit safeguards for genericity, modality, provenance, and relation mapping.\n\n## Separation
 
 - `candidates/`: unapproved CBit propositions and their evidence records.
 - `approved/`: governed knowledge accepted through a separate approval process. The Transcriber must never write here.
