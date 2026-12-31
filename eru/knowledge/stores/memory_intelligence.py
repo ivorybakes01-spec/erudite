@@ -11,13 +11,13 @@ import re
 from typing import TYPE_CHECKING
 
 from eru.knowledge.stores.memory_core import (
-    EpistemicStatus, LongTermMemoryStore, MemoryRecord, MemoryKind,
+    EpistemicStatus, LongTermMemoryStore, MemoryDraft, MemoryRecord, MemoryKind,
 )
 from eru.knowledge.stores.memory_formation import (
     MemoryFormationAssessment, MemoryFormationPolicy,
 )
 from eru.knowledge.stores.episodic_memory import (
-    Episode, EpisodeSearchResult, EpisodicMemoryStore,
+    Episode, EpisodicMemoryStore,
 )
 
 if TYPE_CHECKING:
@@ -182,7 +182,7 @@ class MemoryIntelligence:
         record = self.long_term.get(memory_id, include_archived=False)
         assessment = self.formation_policy.assess(
             # The existing record is represented as a draft without changing it.
-            __import__("eru.knowledge.stores.memory_core", fromlist=["MemoryDraft"]).MemoryDraft(
+            MemoryDraft(
                 kind=record.kind, content=record.content, origin=record.origin,
                 source=record.source, epistemic_status=record.epistemic_status,
                 importance=record.importance, tags=record.tags,
