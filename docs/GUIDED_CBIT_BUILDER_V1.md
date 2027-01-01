@@ -51,7 +51,7 @@ The rulebook's sentence-level roles are preserved: CONTENT, RELATIVE,
 COORDINATION, CAUSE, BEFORE, CONDITION, RESULT, TIME, PROPERTY_OF, and
 RELATION_OF. Connections are directed from a source frame to a target frame.
 PROPERTY_OF and RELATION_OF can identify a specific target argument, such as
-FRAME_1.OBJECT.
+FRAME 1.OBJECT.
 
 A link is a separate relation record, not an extra CBit component. COORDINATION
 never means CAUSE. CAUSE and BEFORE retain their documented direction. The
