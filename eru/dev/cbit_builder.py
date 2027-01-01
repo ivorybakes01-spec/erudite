@@ -73,12 +73,15 @@ class CandidateEnvelope:
     unresolved: tuple[str, ...]
     status: str = "CANDIDATE"
     created_at: str = ""
+    act: str = "UNRESOLVED"
 
     def __post_init__(self) -> None:
         if not self.original_sentence.strip():
             raise ValueError("original sentence must not be empty")
         if self.status != "CANDIDATE":
             raise ValueError("builder output must remain CANDIDATE")
+        if self.act not in {"ASSERTION", "QUESTION", "CORRECTION", "EXPLANATION", "UNRESOLVED"}:
+            raise ValueError("unsupported utterance act")
         ids = [frame.frame_id for frame in self.frames]
         if len(ids) != len(set(ids)):
             raise ValueError("frame IDs must be unique")
@@ -219,6 +222,7 @@ def load_jsonl(path: str | Path) -> tuple[dict, ...]:
                     unresolved=tuple(item["unresolved"]),
                     status=item["status"],
                     created_at=item.get("created_at", ""),
+                    act=item.get("act", "UNRESOLVED"),
                 )
             except (KeyError, TypeError, ValueError) as error:
                 raise ValueError(f"invalid candidate structure at line {number}: {error}") from error
@@ -274,6 +278,10 @@ class GuidedCBitBuilder:
         sentence = self._ask("Original sentence (stored verbatim; never parsed): ")
         if not sentence:
             return None
+        act = self._ask("Utterance act [ASSERTION/QUESTION/CORRECTION/EXPLANATION/UNRESOLVED]: ").upper() or "UNRESOLVED"
+        while act not in {"ASSERTION", "QUESTION", "CORRECTION", "EXPLANATION", "UNRESOLVED"}:
+            self.output("Choose one of the listed act labels.")
+            act = self._ask("Utterance act: ").upper() or "UNRESOLVED"
         frames: list[CandidateFrame] = []
         connections: list[FrameConnection] = []
         unresolved: list[str] = []
@@ -391,6 +399,7 @@ class GuidedCBitBuilder:
                 except Back:
                     continue
             elif action == "r":
+                self.output("ACT: " + act)
                 self.output("SOURCE: " + sentence)
                 for frame in frames:
                     self.output(f"{frame.frame_id}: {frame.cbit}\n  READ-BACK: {frame.readback}")
@@ -401,7 +410,7 @@ class GuidedCBitBuilder:
                     self.output("UNRESOLVED: " + note)
                 if self._ask("Confirm this complete idea as a CANDIDATE? [y/N] ").lower() == "y":
                     envelope = CandidateEnvelope(str(uuid.uuid4()), sentence, tuple(frames), tuple(connections),
-                        tuple(unresolved), created_at=datetime.now(timezone.utc).isoformat())
+                        tuple(unresolved), created_at=datetime.now(timezone.utc).isoformat(), act=act)
                     save_jsonl(output_path, envelope)
                     return envelope
             else:
