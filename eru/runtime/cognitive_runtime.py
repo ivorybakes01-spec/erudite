@@ -15,7 +15,7 @@ from eru.knowledge.core.cbit_mathematical_derivation import (
 )
 from eru.knowledge.core.reasoning_controller import ReasoningController
 from eru.knowledge.core.reasoning_models import ReasoningReport, ReasoningTask
-from eru.runtime.cbit_conversation import format_cbit, parse_cbit_tuple
+from eru.runtime.cbit_conversation import parse_cbit_tuple
 from eru.runtime.integrated_runtime import (
     AgencyCBitQueryResult,
     EruditeRuntime,
@@ -151,7 +151,7 @@ class CognitiveRuntime:
                 (CognitiveTraceStep(
                     "learning_answer", "COMPLETED",
                     "Authenticated canonical proposition binding was passed to the durable learning dialogue.",
-                    getattr(answer, "question_id", None),
+                    getattr(getattr(answer, "resolution", None), "question_id", None),
                 ),),
                 conversation=result,
             )
@@ -201,7 +201,7 @@ class CognitiveRuntime:
                 "LearningCoordinator reviewed examples and the durable dialogue bridge issued selected questions.",
                 f"questions:{len(questions)}",
             ),),
-            english_readback=review.summary,
+            english_readback=(\n                f"Learning review found {len(review.candidate_reviews)} candidate review(s), "\n                f"{len(review.structural_candidates)} structural candidate(s), "\n                f"and issued {len(questions)} question(s)."\n            ),
         )
 
     def _derive_for_subject(self, subject: str, problem_label: str) -> CognitiveRuntimeResult:
@@ -217,7 +217,7 @@ class CognitiveRuntime:
         matches = tuple(
             item for item in core.cbits()
             if item.predicate == "MATHEMATICAL_RELATION"
-            and item.subject.label.casefold() == problem_label.casefold()
+            and getattr(core.resolve_referent(item.subject), "label", "").casefold() == problem_label.casefold()
         )
         if len(matches) != 1:
             status = "UNKNOWN_PROBLEM" if not matches else "AMBIGUOUS_PROBLEM"
