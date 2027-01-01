@@ -2327,5 +2327,61 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
             self.assertEqual(repeated["evidence_added"], 0)
 
 
+    def test_mathematics_workbench_solves_and_exposes_verified_steps(self) -> None:
+        status, result = self.post("/api/mathematics/solve", {
+            "equation": "2*x + 7 = 19", "variable": "x",
+        })
+        self.assertEqual(status, 200, result)
+        self.assertEqual(result["solutions"], ["6"])
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["degree"], 1)
+        self.assertEqual([item["title"] for item in result["steps"]],
+                         ["Parse", "Normalize", "Rearrange", "Solve", "Verify"])
+        self.assertTrue(result["verification"][0]["verified"])
+
+    def test_mathematics_workbench_solves_quadratic_and_rational_cubic(self) -> None:
+        status, quadratic = self.post("/api/mathematics/solve", {
+            "equation": "x^2 - 5*x + 6 = 0", "variable": "x",
+        })
+        self.assertEqual(status, 200, quadratic)
+        self.assertEqual(quadratic["solutions"], ["2", "3"])
+        self.assertTrue(quadratic["verified"])
+
+        status, cubic = self.post("/api/mathematics/solve", {
+            "equation": "(x - 2)*(x + 3)*(x - 4) = 0", "variable": "x",
+        })
+        self.assertEqual(status, 200, cubic)
+        self.assertEqual(cubic["solutions"], ["-3", "2", "4"])
+        self.assertEqual(cubic["method"], "RATIONAL_ROOT_THEOREM")
+        self.assertTrue(cubic["verified"])
+
+    def test_mathematics_workbench_refuses_unsupported_and_ambiguous_equations(self) -> None:
+        status, result = self.post("/api/mathematics/solve", {
+            "equation": "sin(x) = 0", "variable": "x",
+        })
+        self.assertEqual(status, 400)
+        self.assertIn("non-polynomial", result["error"])
+
+        status, result = self.post("/api/mathematics/solve", {
+            "equation": "x^3 - 2 = 0", "variable": "x",
+        })
+        self.assertEqual(status, 400)
+        self.assertIn("unresolved", result["error"])
+
+        status, result = self.post("/api/mathematics/solve", {
+            "equation": "x = x", "variable": "x",
+        })
+        self.assertEqual(status, 400)
+        self.assertIn("identity", result["error"])
+
+    def test_mathematics_workbench_page_exposes_solver(self) -> None:
+        status, headers, page = self.get("/")
+        self.assertEqual(status, 200)
+        self.assertIn("text/html", headers["Content-Type"])
+        self.assertIn(b"Let Eru do the mathematics", page)
+        self.assertIn(b"/api/mathematics/solve", page)
+        self.assertIn(b"Substitution check", page)
+
+
 if __name__ == "__main__":
     unittest.main()
