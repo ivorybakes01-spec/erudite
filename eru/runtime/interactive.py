@@ -49,6 +49,8 @@ from eru.semantics.semantic_composer import SemanticComposer
 from eru.semantics.semantic_consistency import SemanticConsistency
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.reasoning_controller import ReasoningController, ReasoningTask
+from eru.runtime.integrated_runtime import EruditeRuntime
+from eru.runtime.message import ConversationMessage, MessageAct, format_message
 
 _KNOWLEDGE_DIR = Path(__file__).resolve().parents[2] / "data" / "knowledge"
 _NATIVE_DATASET = _KNOWLEDGE_DIR / "oewn_cbits.json.gz"
@@ -180,6 +182,19 @@ Commands:
 
   cbitwhy <proposition-id>
       Show the evidence and derivation explanation for a stored CBIT.
+
+  request <CBit request>
+      Send one explicit CBit REQUEST through the integrated cognitive runtime.
+      e.g. request (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
+      e.g. request (ERU REQUEST_REASONING_TASK GOAL_<uppercase-hex-id>)
+
+  goalref <proposition-id>
+      Encode an existing canonical CBit proposition ID for REQUEST_REASONING_TASK.
+      Use the returned GOAL_ label as the request's object.
+
+  taskref <task-id>
+      Encode a saved reasoning task ID for REQUEST_REASONING_TASK.
+      Use the returned TASK_ label to resume that exact task.
 
   reason <proposition-id> [|| objective]
       Ask the general controller to work on an existing proposition goal.
@@ -1017,6 +1032,53 @@ def handle_plan(dev: DeveloperInterface, text: str) -> None:
                 print(f"         would remove {effect}")
 
 
+def handle_cbit_request(runtime: EruditeRuntime, cbit_request: str):
+    """Send one explicit CBit REQUEST through the integrated cognitive runtime."""
+    if not isinstance(cbit_request, str) or not cbit_request.strip():
+        print("  Usage: request (SUBJECT PREDICATE OBJECT)")
+        return None
+    try:
+        result = runtime.handle(ConversationMessage(
+            MessageAct.REQUEST, cbit_request.strip(), speaker="USER"
+        ))
+    except (KeyError, TypeError, ValueError, RuntimeError) as error:
+        print(f"  CBit request refused: {error}")
+        return None
+    response = result.cognitive_result
+    if response is None:
+        print("  The integrated runtime returned no cognitive result.")
+        return result
+    if response.outgoing is not None:
+        print("  " + format_message(response.outgoing))
+    if response.english_readback:
+        print("  English readback: " + response.english_readback)
+    if response.reasoning_cycle is not None:
+        print(
+            "  Pre-output review: "
+            + response.reasoning_cycle.final_status
+        )
+    if response.trace:
+        print("  Trace:")
+        for step in response.trace:
+            print(f"    {step.operation}: {step.status} — {step.basis}")
+    return result
+
+
+def handle_cbit_reference(runtime: EruditeRuntime, kind: str, identifier: str) -> None:
+    """Print the reversible CBit-safe reference for an existing object ID."""
+    value = identifier.strip()
+    if not value:
+        print(f"  Usage: {kind.lower()}ref <id>")
+        return
+    if kind == "GOAL":
+        reference = runtime.cognitive.reasoning_goal_reference(value)
+    elif kind == "TASK":
+        reference = runtime.cognitive.reasoning_task_reference(value)
+    else:
+        raise ValueError("unsupported CBit reference kind")
+    print(f"  {reference}")
+
+
 def handle_reasoning_task(dev: DeveloperInterface, text: str) -> None:
     raw_goal, separator, objective = text.partition("||")
     goal_id = raw_goal.strip()
@@ -1187,6 +1249,11 @@ def main() -> None:
         dev.save(str(workspace_path))
 
     dev.set_checkpoint_callback(save_workspace)
+    runtime = EruditeRuntime(
+        dev,
+        workspace_path.with_suffix(".runtime.sqlite"),
+        session_id="interactive-shell",
+    )
     print("Non-LLM language architecture -- interactive mode.")
     print("Type `help` for commands, `quit` to leave.\n")
 
@@ -1212,6 +1279,18 @@ def main() -> None:
             except OSError as error:
                 print(f"  Could not save CBIT workspace: {error}")
             break
+        elif cmd == "request":
+            handle_cbit_request(runtime, rest)
+        elif cmd == "goalref":
+            try:
+                handle_cbit_reference(runtime, "GOAL", rest)
+            except (TypeError, ValueError) as error:
+                print(f"  {error}")
+        elif cmd == "taskref":
+            try:
+                handle_cbit_reference(runtime, "TASK", rest)
+            except (TypeError, ValueError) as error:
+                print(f"  {error}")
         elif cmd == "help":
             print(HELP_TEXT)
         elif cmd == "teach":
@@ -1335,8 +1414,17 @@ def main() -> None:
         elif cmd == "cbitload":
             path = rest.strip() or "cbit_workspace.json"
             try:
-                dev = DeveloperInterface.load(path)
-                workspace_path = Path(path).expanduser()
+                loaded = DeveloperInterface.load(path)
+                new_workspace_path = Path(path).expanduser()
+                replacement_runtime = EruditeRuntime(
+                    loaded,
+                    new_workspace_path.with_suffix(".runtime.sqlite"),
+                    session_id="interactive-shell",
+                )
+                runtime.close()
+                runtime = replacement_runtime
+                dev = loaded
+                workspace_path = new_workspace_path
                 dev.set_checkpoint_callback(save_workspace)
                 print(f"  Replaced canonical CBIT workspace from {path}.")
             except (OSError, TypeError, ValueError) as error:
@@ -1419,6 +1507,8 @@ def main() -> None:
             save_workspace()
         except OSError as error:
             print(f"  Could not save CBIT workspace: {error}")
+
+    runtime.close()
 
 
 if __name__ == "__main__":
