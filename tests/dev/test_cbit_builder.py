@@ -508,6 +508,23 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(result.frames[0].frame_id, "FRAME 1")
             self.assertEqual(result.frames[0].cbit, "(C READ D)")
 
+    def test_deleting_unlinked_frame_remaps_remaining_connection_endpoints(self):
+        answers = iter([
+            "Three clauses", "ASSERTION",
+            "a", "A", "y", "1", "B", "y", "1", "1", "1",
+            "a", "C", "y", "1", "D", "y", "1", "1", "1",
+            "a", "E", "y", "1", "F", "y", "1", "1", "1",
+            "l", "2", "3", "3",
+            "d", "1",
+            "r", "n", "y",
+        ])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            result = builder.run(Path(folder) / "ideas.jsonl")
+            self.assertEqual([frame.frame_id for frame in result.frames], ["FRAME 1", "FRAME 2"])
+            self.assertEqual(result.connections[0].source_frame, "FRAME 1")
+            self.assertEqual(result.connections[0].target_frame, "FRAME 2")
+
     def test_linked_frame_requires_unlink_before_deletion(self):
         answers = iter([
             "A and C read things", "ASSERTION",
