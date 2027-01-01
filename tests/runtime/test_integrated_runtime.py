@@ -66,6 +66,10 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             self.runtime.agency.prioritized_objectives()[0].objective_id,
             "agency-core",
         )
+        self.assertEqual(
+            self.runtime.agency.objective_history("agency-core")[0]["event_kind"],
+            "CREATED",
+        )
 
     def test_agency_coordinator_is_bound_to_runtime_interface_and_ledger(self):
         self.assertIs(self.runtime.agency_coordinator.interface, self.interface)
