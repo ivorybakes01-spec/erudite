@@ -198,6 +198,8 @@ class CognitiveRuntime:
             conversation=result,
             english_readback=turn.english if turn is not None else None,
             reasoning_cycle=turn.reasoning_cycle if turn is not None else None,
+            cbit_output=turn.cbit_output if turn is not None else None,
+            outgoing=turn.outgoing if turn is not None else None,
         )
 
     def reason(self, task: ReasoningTask) -> CognitiveRuntimeResult:
