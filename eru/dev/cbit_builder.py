@@ -209,7 +209,9 @@ class CandidateEnvelope:
                     raise ValueError("participant endpoints are only valid for RELATIVE, PROPERTY_OF, or RELATION_OF")
                 target = next(frame for frame in self.frames if frame.frame_id == link.target_frame)
                 parsed_target = parse_cbit_tuple(target.cbit)
-                endpoint_values = {"SUBJECT": parsed_target.subject, "OBJECT": parsed_target.object}
+                endpoint_values = {"SUBJECT": parsed_target.subject}
+                if parsed_target.object != PAD:
+                    endpoint_values["OBJECT"] = parsed_target.object
                 if parsed_target.extra_value is not None:
                     endpoint_values["FOURTH"] = parsed_target.extra_value
                 if link.target_argument not in endpoint_values:
@@ -622,7 +624,9 @@ class GuidedCBitBuilder:
                 elif current == "target_argument":
                     target_frame = next(frame for frame in frames if frame.frame_id == values["target"])
                     parsed_target = parse_cbit_tuple(target_frame.cbit)
-                    arguments = ["SUBJECT", "OBJECT"]
+                    arguments = ["SUBJECT"]
+                    if parsed_target.object != PAD:
+                        arguments.append("OBJECT")
                     if parsed_target.extra_value is not None:
                         arguments.append("FOURTH")
                     selected = self._choose("TO participant:", arguments)
