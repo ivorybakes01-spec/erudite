@@ -372,6 +372,29 @@ class CandidateKnowledgeIndexTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(len(workspace.reasoner.core.propositions()), 0)
 
+    def test_query_matches_free_form_predicate_without_registry_membership(self) -> None:
+        record = CandidateKnowledgeRecord(
+            candidate_id="free-form-001",
+            batch_id="fixture",
+            cbit="(DOG is-connected-to / adjacent to FOOD)",
+            subject="DOG",
+            predicate="is-connected-to / adjacent to",
+            object="FOOD",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context=None,
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=(),
+        )
+        index = CandidateKnowledgeIndex((record,))
+        results = index.query(predicate="IS-CONNECTED-TO / ADJACENT TO")
+        self.assertEqual([item.candidate_id for item in results], ["free-form-001"])
+
 
 if __name__ == "__main__":
     unittest.main()

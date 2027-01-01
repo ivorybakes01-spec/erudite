@@ -17,7 +17,7 @@ from eru.knowledge.core.triple_reasoner import TripleReasoner
 
 
 _CBIT_TRIPLE = re.compile(
-    r"^\(([A-Z][A-Z0-9_]*) ([A-Z][A-Z0-9_]*(?: [A-Z][A-Z0-9_]*)*) ([A-Z][A-Z0-9_]*)\)$"
+    r"^\\(([A-Z][A-Z0-9_]*) ([^()\\r\\n]+) ([A-Z][A-Z0-9_]*)\\)$"
 )
 
 
@@ -38,7 +38,12 @@ def parse_cbit_triple(value: str) -> tuple[str, str, str]:
         raise CandidateCorpusValidationError(
             f"unsupported or malformed stored CBit triple: {value!r}"
         )
-    return match.group(1), match.group(2), match.group(3)
+    subject, predicate, obj = match.groups()
+    if predicate != predicate.strip() or not predicate:
+        raise CandidateCorpusValidationError(
+            f"predicate must be non-empty and have no surrounding whitespace: {value!r}"
+        )
+    return subject, predicate, obj
 
 
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:

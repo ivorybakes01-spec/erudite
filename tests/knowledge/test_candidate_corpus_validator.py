@@ -256,6 +256,13 @@ class CandidateCorpusValidatorTests(unittest.TestCase):
             self.assertTrue(report["structurally_valid"])
             self.assertTrue(report["deduplication_review_required"])
 
+    def test_parser_accepts_free_form_unregistered_predicate_text(self):
+        self.assertEqual(
+            parse_cbit_triple("(DOG is-connected-to / adjacent to FOOD)"),
+            ("DOG", "is-connected-to / adjacent to", "FOOD"),
+        )
+
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -185,7 +185,12 @@ class CandidateKnowledgeIndex:
             for record in self._records
             if record.lifecycle_status in allowed
             and all(
-                expected is None or getattr(record, field) == expected
+                expected is None
+                or (
+                    getattr(record, field).casefold() == expected.casefold()
+                    if field == "predicate"
+                    else getattr(record, field) == expected
+                )
                 for field, expected in normalized.items()
             )
         )
