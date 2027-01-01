@@ -37,11 +37,6 @@ PREDICATES = (
     {"name": "GIVE", "description": "A participant gives an item; a reviewed recipient role may be added.", "example": "(IMANI GIVE SCARF FOURTH=RECIPIENT:OREN MODIFIER=PAST)", "roles": ("RECIPIENT",)},
     {"name": "SIZE", "description": "A size property is attributed to an entity.", "example": "(COMPASS SIZE SMALL)", "roles": ()},
     {"name": "MATERIAL", "description": "A material property is attributed to an entity.", "example": "(COMPASS MATERIAL BRASS)", "roles": ()},
-    {"name": "COLOR", "description": "A colour property is attributed to an entity.", "example": "(SHELL COLOR RED)", "roles": ()},
-    {"name": "AGE", "description": "An age property is attributed to an entity.", "example": "(TREE AGE OLD)", "roles": ()},
-    {"name": "TYPE", "description": "A type property is attributed to an entity.", "example": "(OBJECT TYPE COMPASS)", "roles": ()},
-    {"name": "STATE", "description": "A state property is attributed to an entity.", "example": "(MACHINE STATE ACTIVE)", "roles": ()},
-    {"name": "CONSTRUCTION", "description": "A construction property is attributed to an entity.", "example": "(WALL CONSTRUCTION BRICK)", "roles": ()},
 )
 
 @dataclass(frozen=True)
