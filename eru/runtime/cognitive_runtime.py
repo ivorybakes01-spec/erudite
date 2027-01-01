@@ -14,7 +14,7 @@ from eru.knowledge.core.cbit_mathematical_derivation import (
     DerivedCBitMathematicalResult,
 )
 from eru.knowledge.core.reasoning_models import ReasoningReport, ReasoningTask
-from eru.runtime.cbit_conversation import parse_cbit_tuple
+from eru.runtime.cbit_conversation import format_cbit, parse_cbit_tuple
 from eru.runtime.integrated_runtime import (
     AgencyCBitQueryResult,
     EruditeRuntime,
@@ -46,6 +46,8 @@ class CognitiveRuntimeResult:
     reasoning: ReasoningReport | None = None
     english_readback: str | None = None
     reasoning_cycle: ReasoningCycleReport | None = None
+    cbit_output: str | None = None
+    outgoing: ConversationMessage | None = None
 
 
 class CognitiveRuntime:
@@ -400,6 +402,7 @@ class CognitiveRuntime:
             ),
             mathematics=derived,
             english_readback=readback,
+            cbit_output=format_cbit(core, result_cbit.proposition) if verified else None,
         ), request_text, readback)
 
     def _review_result(
@@ -436,6 +439,16 @@ class CognitiveRuntime:
             reasoning=result.reasoning,
             english_readback=result.english_readback,
             reasoning_cycle=cycle,
+            cbit_output=result.cbit_output,
+            outgoing=ConversationMessage(
+                act=MessageAct.ANSWER,
+                content=(
+                    f"STATUS: {result.status}\n"
+                    f"CBIT: {result.cbit_output if result.cbit_output is not None else 'NONE'}\n"
+                    f"REVIEW: {cycle.final_status}"
+                ),
+                speaker="ERU",
+            ),
         )
 
     def _ensure_open(self) -> None:
