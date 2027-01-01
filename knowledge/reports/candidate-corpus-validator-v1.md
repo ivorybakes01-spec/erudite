@@ -84,3 +84,25 @@ They remain unchanged because both carry separate source/provenance context. The
 The tuple parser supports open-vocabulary multiword predicates (for example, `DOES EAT` and `CAN DEVELOP_INTO`) while retaining the three-component subject/predicate/object structure. The 18 species-level aquatic interaction envelopes were corrected from the unsupported `INSTANCE` scope to `KIND`, retaining their `SOME` quantification.
 
 This run establishes structural/core-model readiness for the integrated candidate corpus only. It does not establish factual truth, source-rights clearance, or human approval. All candidate statuses are preserved and all envelopes remain NOT_ADJUDICATED.
+
+
+## Read-only candidate knowledge integration
+
+The beta integration adds `eru/knowledge/candidate_knowledge.py`, a read-only index over validated candidate/envelope pairs. `ReasoningWorkspace.load_candidate_knowledge(...)` attaches this index separately from the canonical `SemanticCore`.
+
+The index:
+- validates each candidate/envelope pair through the production CandidateEnvelope and CBit core model;
+- preserves open-vocabulary, multiword predicates;
+- retains lifecycle status, scope, quantification, context, qualifiers, source metadata, and provenance IDs;
+- returns DRAFT and CANDIDATE records by default;
+- excludes NEEDS_REVIEW unless explicitly requested, and never returns REJECTED or SUPERSEDED records as active candidates;
+- explains every returned record as NOT_ADJUDICATED;
+- never writes candidate propositions into the established SemanticCore or promotes them.
+
+GitHub Actions run [#53170647864](https://github.com/ivorybakes01-spec/erudite/actions/runs/53170647864) passed on Python 3.12:
+- **17 / 17 focused tests passed**, including full-corpus candidate-index loading.
+- The full index loaded **1,737 candidate records** across the integrated corpus.
+- The established SemanticCore remained empty in the isolated integration test, demonstrating that candidate retrieval does not silently promote or assert candidate knowledge.
+- The complete corpus validator also passed: 59/59 batches, 1,737/1,737 envelope pairs, 282 sources, 1,751 provenance records, zero invalid batches, zero missing envelopes, and two duplicate identity groups retained for review.
+
+This is read-only candidate retrieval, not yet candidate-aware multi-premise inference. Runtime inference must explicitly preserve candidate status and all premise provenance before any candidate-derived conclusion can be offered.
