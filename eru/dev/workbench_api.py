@@ -15,7 +15,6 @@ from eru.dev.interface import CBitInput, DeveloperInterface
 from eru.dev.scenarios import run_scenario
 from eru.knowledge.core.inference_rules import category_transitivity_rule, transitivity_rule
 from eru.knowledge.core.mathematical_expression import parse_equation, solve_polynomial_equation
-from eru.knowledge.core.cbit_mathematical_reasoner import CBitMathematicalReasoner
 from eru.knowledge.core.cbit_mathematical_derivation import CBitMathematicalDeriver
 from eru.knowledge.core.mathematical_algebra import Polynomial, solve_polynomial_equation_with_rational_roots
 from eru.knowledge.core.semantic_core import (
