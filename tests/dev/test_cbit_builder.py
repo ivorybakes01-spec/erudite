@@ -43,6 +43,17 @@ class CBitBuilderTests(unittest.TestCase):
             build_cbit("A", self.specs["READ"], "B",
                        fourth_role="RECIPIENT", fourth_value="C")
 
+    def test_no_object_marker_is_limited_to_reviewed_intransitive_forms(self):
+        text, readback = build_cbit("Ferry", self.specs["ARRIVE"], "NONE")
+        self.assertEqual(text, "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)")
+        self.assertIn("no object", readback)
+        with self.assertRaisesRegex(ValueError, "no reviewed intransitive"):
+            build_cbit("Avery", self.specs["READ"], "NONE")
+
+    def test_no_object_marker_cannot_be_subject(self):
+        with self.assertRaisesRegex(ValueError, "cannot be a subject"):
+            build_cbit("NOTAPPLICABLEPARTCBIT", self.specs["READ"], "BOOK")
+
     def test_invalid_modifier_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unsupported modifier"):
             build_cbit("A", self.specs["READ"], "B", modifier="MAYBE")
