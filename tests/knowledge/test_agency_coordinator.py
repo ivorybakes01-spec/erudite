@@ -138,7 +138,7 @@ class AgencyCoordinatorTests(unittest.TestCase):
             contrary_proposition_id=str(contrary.id),
             evidence_ids=(str(evidence.id),),
         )
-        self.assertEqual(challenge.assumption_id, "ASSUMPTION_1")
+        self.assertEqual(challenge.assumption_id, str(assumption.id))
         self.assertEqual(challenge.status, AgencyRecordStatus.OPEN)
 
     def test_creator_disagreement_requires_supported_contrary_claim(self):
