@@ -67,6 +67,14 @@ PAGE = r"""<!doctype html>
       <button type="submit" id="mathematics-cbit-submit">Reason from CBits and calculate</button>
     </form>
     <div id="mathematics-cbit-result" class="event" aria-live="polite" hidden></div>
+    <div class="divider"></div>
+    <h3>Solve a CBit expression or equation</h3>
+    <p class="sub">For a supported CBit carrying DATA=MATH_EXPRESSION or DATA=MATH_EQUATION, Eru evaluates the expression or solves the equation and stores a provisional, traceable result CBit.</p>
+    <form id="mathematics-expression-cbit-form">
+      <div class="field"><label for="mathematics-expression-cbit-id">Mathematical source CBit ID</label><input id="mathematics-expression-cbit-id" name="source_cbit_id" required placeholder="Paste the supported CBit ID here"></div>
+      <button type="submit" id="mathematics-expression-cbit-submit">Solve supported CBit</button>
+    </form>
+    <div id="mathematics-expression-cbit-result" class="event" aria-live="polite" hidden></div>
     <div id="mathematics-result" class="event" aria-live="polite" hidden></div>
   </section>
   <div class="layout">
@@ -386,6 +394,21 @@ $('#mathematics-cbit-form').addEventListener('submit',async e=>{
     const source=document.createElement('p');source.className='hint';source.textContent='Derivation '+result.derivation_id+' links the result to relationship CBit '+result.relationship_cbit_id+' and all operand CBits and evidence. The calculation trace is stored in the result CBit DATA.';panel.append(source);
   }catch(error){panel.hidden=false;panel.className='event unknown';panel.textContent=error.message}
   finally{button.disabled=false;button.textContent='Reason from CBits and calculate'}
+});
+$('#mathematics-expression-cbit-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=$('#mathematics-expression-cbit-submit'), panel=$('#mathematics-expression-cbit-result');
+  button.disabled=true;button.textContent='Checking evidence and solving…';
+  try{
+    const result=await request('/api/mathematics/solve-cbit-expression',values(e.currentTarget));
+    panel.hidden=false;panel.className='event';panel.replaceChildren();
+    const heading=document.createElement('strong');heading.textContent=result.verified?'CBit mathematics solved and verified':'Result needs review';panel.append(heading);
+    const details=document.createElement('pre');details.textContent=JSON.stringify(result.result_data,null,2);panel.append(details);
+    const derived=document.createElement('p');derived.textContent='Derived result CBit: '+result.result_cbit_id+' (HAS_MATHEMATICAL_RESULT)';panel.append(derived);
+    const status=document.createElement('p');status.textContent='Assessment: '+result.knowledge_assessment+'; status: '+result.knowledge_status+'; direct evidence: '+result.direct_evidence_count+'. The result remains provisional until reviewed.';panel.append(status);
+    const trace=document.createElement('p');trace.className='hint';trace.textContent='Derivation '+result.derivation_id+' links this result to source CBit '+result.source_cbit_id+'.';panel.append(trace);
+  }catch(error){panel.hidden=false;panel.className='event unknown';panel.textContent=error.message}
+  finally{button.disabled=false;button.textContent='Solve supported CBit'}
 });
 $('#mathematics-form').addEventListener('submit',async e=>{
   e.preventDefault();
