@@ -60,7 +60,8 @@ COLOR, DRAW, DEPICTS, STATE, SLEEP, SEE, CHASE, SEND, and the direct
 relation predicates CAUSES and BEFORE. Qualifier options
 are predicate-specific: BARK and FLY support the reviewed frequency examples;
 CAN_FLY and FLY support the reviewed prevalence examples; event predicates
-with documented modifier examples support PAST, FUTURE, or PROGRESSIVE.
+support PAST, FUTURE, and PROGRESSIVE, with NEGATED limited to simple explicit
+event negation.
 Predicate-specific fourth roles are offered only for documented pairs:
 PAINT/RESULT_COLOR, BORROW/SOURCE, GIVE/RECIPIENT, SEND/RECIPIENT, and
 FLY/SEASON. Predicates named in prose but lacking a reviewed example are not
