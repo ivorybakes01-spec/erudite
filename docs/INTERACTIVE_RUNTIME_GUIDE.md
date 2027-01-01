@@ -317,11 +317,19 @@ open-slot lookup reports matching claims, preserving unresolved status when
 there is no match or conflicting support. Other question forms are rejected
 and should use an explicit proposition ID instead.
 
-### Use the integrated CBit request runtime
+### Use the integrated CBit message runtime
 
-The shell's `request` command routes an explicit CBit request through
-`EruditeRuntime` and the shared `CognitiveRuntime`. It does not interpret
-free-form English as a command:
+The shell's `message` command routes an explicit CBit message envelope
+through `EruditeRuntime` and the shared `CognitiveRuntime`. It does not
+interpret free-form English as a command:
+
+```text
+message QUESTION: ASK (DOG CAN FLY)
+message ASSERTION: (ALICE READ BOOK)
+message REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
+```
+
+The `request` command is a convenience form for a CBit REQUEST:
 
 ```text
 request (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
