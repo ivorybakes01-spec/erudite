@@ -481,11 +481,11 @@ class AgencyCoordinator:
             consequence=consequence.name,
             reversible=reversible,
             human_authorized=human_authorized,
-            evidence_ids=tuple(
+            evidence_ids=tuple(dict.fromkeys(
                 evidence_id
                 for review in reviews
-                for evidence_id in review.active_supporting_evidence
-            ),
+                for evidence_id in review.evidence_ids
+            )),
             blockers=final_blockers,
             selected=decision.assessment.selected_action == action.action_id,
         )
