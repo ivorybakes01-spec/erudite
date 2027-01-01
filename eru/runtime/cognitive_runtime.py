@@ -18,6 +18,7 @@ from eru.runtime.cbit_conversation import format_cbit, parse_cbit_tuple
 from eru.runtime.integrated_runtime import (
     AgencyCBitQueryResult,
     EruditeRuntime,
+    IntegratedLearningQuestion,
     IntegratedRuntimeTurn,
 )
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
@@ -48,6 +49,7 @@ class CognitiveRuntimeResult:
     reasoning_cycle: ReasoningCycleReport | None = None
     cbit_output: str | None = None
     outgoing: ConversationMessage | None = None
+    learning_questions: tuple[IntegratedLearningQuestion, ...] = ()
 
 
 class CognitiveRuntime:
@@ -279,6 +281,7 @@ class CognitiveRuntime:
                 f"questions:{len(questions)}",
             ),),
             english_readback=readback,
+            learning_questions=questions,
         ), "REQUEST LEARNING REVIEW", readback)
 
     @staticmethod
@@ -350,6 +353,7 @@ class CognitiveRuntime:
             ),),
             reasoning=report,
             english_readback=readback,
+            cbit_output=self._reasoning_cbit_output(report),
         ), request_text, readback)
 
     def _run_cbit_goal(
@@ -404,8 +408,21 @@ class CognitiveRuntime:
             ),),
             reasoning=report,
             english_readback=readback,
+            cbit_output=self._reasoning_cbit_output(report),
         )
         return self._review_result(result, request_text, readback, cycle=cycle)
+
+    def _reasoning_cbit_output(self, report: ReasoningReport) -> str | None:
+        """Serialize only existing CBit goals whose assessments support them."""
+        core = self.runtime.interface.workspace.reasoner.core
+        outputs = []
+        for goal in report.goals:
+            if goal.assessment.value not in {"SUPPORTED", "INFERRED"}:
+                continue
+            cbit = core.get_cbit(goal.proposition_id)
+            if cbit is not None:
+                outputs.append(format_cbit(core, cbit.proposition))
+        return "\n".join(outputs) if outputs else None
 
     def _derive_for_subject(
         self, subject: str, problem_label: str, request_text: str
@@ -521,6 +538,7 @@ class CognitiveRuntime:
             english_readback=result.english_readback,
             reasoning_cycle=cycle,
             cbit_output=result.cbit_output,
+            learning_questions=result.learning_questions,
             outgoing=ConversationMessage(
                 act=MessageAct.ANSWER,
                 content=(
@@ -528,6 +546,13 @@ class CognitiveRuntime:
                     f"CBIT: {result.cbit_output if result.cbit_output is not None else 'NONE'}\n"
                     f"REVIEW: {cycle.final_status}"
                     f"{task_reference_line}"
+                    + (
+                        "\n" + "\n".join(
+                            f"QUESTION_{index}: {item.cbit}"
+                            for index, item in enumerate(result.learning_questions, start=1)
+                        )
+                        if result.learning_questions else ""
+                    )
                 ),
                 speaker="ERU",
             ),
