@@ -15,9 +15,10 @@ class CBitMathematicalReasonerTests(unittest.TestCase):
         self.problem = self.core.create_concept(label="PROBLEM_1")
         self.total_of_parts = self.core.create_concept(label="TOTAL_OF_PARTS")
         self.apples = self.core.create_concept(label="APPLES")
-        self._assert_cbit(self.core.create_cbit(
+        self.relationship_cbit = self.core.create_cbit(
             self.problem.id, "MATHEMATICAL_RELATION", self.total_of_parts.id
-        ))
+        )
+        self._assert_cbit(self.relationship_cbit)
 
     def _assert_cbit(self, cbit, stance=EvidenceStance.SUPPORTS):
         return self.core.create_evidence(
@@ -44,7 +45,7 @@ class CBitMathematicalReasonerTests(unittest.TestCase):
         second = self._operand("PART_2", "PART", 4)
 
         result = CBitMathematicalReasoner(self.core).solve(
-            self.core.cbits()[0].id
+            self.relationship_cbit.id
         )
 
         self.assertEqual(result.result.operation, "ADDITION")
@@ -89,10 +90,12 @@ class CBitMathematicalReasonerTests(unittest.TestCase):
         self.core = SemanticCore()
         self.problem = self.core.create_concept(label="PROBLEM_4")
         relation = self.core.create_concept(label="TOTAL_OF_PARTS")
-        self.core.create_cbit(self.problem.id, "MATHEMATICAL_RELATION", relation.id)
+        relationship_cbit = self.core.create_cbit(
+            self.problem.id, "MATHEMATICAL_RELATION", relation.id
+        )
 
         with self.assertRaisesRegex(ValueError, "relationship CBit must currently be supported"):
-            CBitMathematicalReasoner(self.core).solve(self.problem.id)
+            CBitMathematicalReasoner(self.core).solve(relationship_cbit.id)
 
     def test_operand_without_quantity_data_is_refused(self):
         self._operand("PART_1", "PART", 3)
