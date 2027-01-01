@@ -1,0 +1,46 @@
+name: Python tests
+
+on:
+  push:
+    branches:
+      - main
+      - "reasoning/**"
+  pull_request:
+    branches:
+      - main
+      - "reasoning/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unittest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Report interpreter
+        run: python --version
+
+      - name: Run focused cognitive runtime tests
+        run: |
+          python -m unittest \
+            tests.runtime.test_cognitive_runtime \
+            tests.runtime.test_integrated_runtime \
+            tests.runtime.test_pre_output \
+            tests.runtime.test_reasoning_cycle -v
+
+      - name: Run complete test suite
+        run: python -m unittest discover -s tests -v
