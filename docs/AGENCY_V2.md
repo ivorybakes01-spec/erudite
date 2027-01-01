@@ -99,6 +99,13 @@ existing uncertain-action policy.
 The result may say that an action can be *requested* from a separately
 authorized execution adapter. It never executes the action itself.
 
+The reusable `AgencyActionGuard` adapts this preflight into the
+`ActionGuard` callback accepted by the scientific experiment runner and
+interactive exploration session. Its specification provider must construct a
+fresh action model, consequence level, authority result, and current
+proposition/evidence basis for each observed state. A stale or generic
+authorization must not be reused.
+
 ## Example
 
 ```python
