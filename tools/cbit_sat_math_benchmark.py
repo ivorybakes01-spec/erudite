@@ -20,7 +20,9 @@ from eru.knowledge.core.semantic_core import EvidenceStance, SemanticCore
 from eru.knowledge.core.structured_data import StructuredData
 
 
-DATASET = Path(__file__).resolve().parents[1] / "benchmarks" / "cbit_sat_math_v1.json"
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+DATASET_V1 = REPOSITORY_ROOT / "benchmarks" / "cbit_sat_math_v1.json"
+DATASET_V2 = REPOSITORY_ROOT / "benchmarks" / "cbit_sat_math_v2.json"
 
 
 def _short_id(value: object) -> str:
@@ -28,8 +30,8 @@ def _short_id(value: object) -> str:
     return str(value)[:8]
 
 
-def run(*, trace: bool = False) -> int:
-    dataset = json.loads(DATASET.read_text(encoding="utf-8"))
+def run(*, trace: bool = False, dataset_path: Path = DATASET_V2) -> int:
+    dataset = json.loads(Path(dataset_path).read_text(encoding="utf-8"))
     totals = defaultdict(lambda: {"total": 0, "correct": 0, "solved": 0, "refused": 0})
     failures: list[str] = []
     supported_total = supported_correct = refusal_total = refusal_correct = 0
@@ -169,5 +171,7 @@ def run(*, trace: bool = False) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", action="store_true", help="print each case's CBit inputs, evidence, solver output, and replay verification")
+    parser.add_argument("--dataset", choices=("v1", "v2"), default="v2", help="benchmark difficulty version (default: v2)")
     arguments = parser.parse_args()
-    raise SystemExit(run(trace=arguments.trace))
+    selected_dataset = DATASET_V1 if arguments.dataset == "v1" else DATASET_V2
+    raise SystemExit(run(trace=arguments.trace, dataset_path=selected_dataset))
