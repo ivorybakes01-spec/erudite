@@ -12,11 +12,19 @@ This benchmark is a deterministic regression and capability-measurement suite fo
 - 7 explicit CBit quantity-relationship cases: totals, net change, equal groups, equal sharing, percentage of, percentage change, and rate
 - 5 deliberately unsupported cases that should be refused
 
-Run it from the repository root:
+Run the extended benchmark from the repository root (v2 is now the default):
 
 ```bash
 python tools/cbit_sat_math_benchmark.py
 ```
+
+Run the original baseline explicitly:
+
+```bash
+python tools/cbit_sat_math_benchmark.py --dataset v1
+```
+
+The extended v2 suite adds multi-step expressions, harder polynomial equations (including quartics with rational roots and repeated roots), three- and four-variable linear systems, compound linear rearrangements, harder quadratic inequalities, and more demanding CBit quantity relationships. The v2 dataset is in `benchmarks/cbit_sat_math_v2.json`.
 
 To print the per-case reasoning trace for all 40 cases:
 
@@ -24,7 +32,7 @@ To print the per-case reasoning trace for all 40 cases:
 python tools/cbit_sat_math_benchmark.py --trace
 ```
 
-Trace mode displays the input CBits using readable concept labels (for example, BENCHMARK_M01, RATE, and OPERAND_0). Opaque registry identifiers are shortened and shown only as secondary debugging references. It also displays typed DATA, supporting-evidence references, selected relationship and operand roles, solver method/output, derived CBit and derivation references where available, calculation trace, refusal reason, and replay-verification result. The trace is the engine's inspectable execution record; it is not a natural-language explanation or private internal thought process.
+The extended v2 benchmark contains 58 original cases. Trace mode displays the input CBits using readable concept labels (for example, BENCHMARK_M01, RATE, and OPERAND_0). Opaque registry identifiers are shortened and shown only as secondary debugging references. It also displays typed DATA, supporting-evidence references, selected relationship and operand roles, solver method/output, derived CBit and derivation references where available, calculation trace, refusal reason, and replay-verification result. The trace is the engine's inspectable execution record; it is not a natural-language explanation or private internal thought process.
 
 The runner creates a fresh SemanticCore for each case, stores the input as typed CBit DATA or as a relationship CBit plus role-labelled quantity CBits, attaches supporting evidence, invokes the corresponding CBit math reasoner, and checks the exact expected result or refusal. A result only counts as correct if its derivation or calculation replay verifies.
 
