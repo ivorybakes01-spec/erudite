@@ -127,7 +127,7 @@ class CBitMathExpressionDeriver:
     def _compute(self, source: Any) -> str:
         data = source.proposition.data
         if data is None or data.kind not in {EXPRESSION_DATA_KIND, EQUATION_DATA_KIND, SYSTEM_DATA_KIND}:
-            raise ValueError("source CBit DATA must be MATH_EXPRESSION or MATH_EQUATION")
+            raise ValueError("source CBit DATA must be MATH_EXPRESSION, MATH_EQUATION, or MATH_SYSTEM")
         try:
             value = json.loads(data.value)
         except (json.JSONDecodeError, TypeError) as error:
