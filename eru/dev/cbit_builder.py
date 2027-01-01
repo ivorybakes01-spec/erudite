@@ -471,8 +471,10 @@ class GuidedCBitBuilder:
                 stage -= 1
 
     @staticmethod
-    def _connection_readback(link: FrameConnection) -> str:
-        source, target = link.source_frame, link.target_frame
+    def _connection_readback(link: FrameConnection, frames: Iterable[CandidateFrame]) -> str:
+        frame_text = {frame.frame_id: frame.readback for frame in frames}
+        source = f"{link.source_frame} ({frame_text[link.source_frame]})"
+        target = f"{link.target_frame} ({frame_text[link.target_frame]})"
         endpoint = f".{link.target_argument}" if link.target_argument else ""
         descriptions = {
             "RELATIVE": f"{source} is a relative-clause description of {target}{endpoint}",
@@ -652,7 +654,7 @@ class GuidedCBitBuilder:
                 for link in connections:
                     endpoint = f".{link.target_argument}" if link.target_argument else ""
                     self.output(f"LINK: {link.source_frame} --{link.role}--> {link.target_frame}{endpoint}")
-                    self.output("  READ-BACK: " + self._connection_readback(link))
+                    self.output("  READ-BACK: " + self._connection_readback(link, frames))
                 for note in unresolved:
                     self.output("UNRESOLVED: " + note)
                 if self._ask("Confirm this complete idea as a CANDIDATE? [y/N] ").lower() == "y":
