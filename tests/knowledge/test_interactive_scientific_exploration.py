@@ -138,6 +138,29 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
         self.assertEqual(report.actions_executed, 0)
         self.assertEqual(adapter.executed, [])
 
+    def test_state_change_after_authorization_prevents_side_effect(self):
+        class ChangingAfterAuthorizationAdapter(SequentialBoardAdapter):
+            def __init__(self):
+                super().__init__()
+                self.observations = 0
+
+            def observe(self):
+                self.observations += 1
+                if self.observations == 2:
+                    return {"revealed": "changed", "status": "playing"}
+                return super().observe()
+
+        adapter = ChangingAfterAuthorizationAdapter()
+        session = InteractiveScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            use_discriminating_experiments=False,
+            action_guard=lambda action, state: True,
+        )
+        with self.assertRaisesRegex(ValueError, "changed after action authorization"):
+            session.run(max_actions=1)
+        self.assertEqual(adapter.executed, [])
+
     def test_action_guard_can_abstain_before_live_environment_execution(self):
         adapter = SequentialBoardAdapter()
         received = []
