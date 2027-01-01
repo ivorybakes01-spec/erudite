@@ -58,7 +58,7 @@ def envelope_record(candidate_id: str, cbit: str) -> dict[str, object]:
 
 def write_jsonl(path: Path, records: list[dict[str, object]]) -> None:
     path.write_text(
-        "".join(json.dumps(record) + "\\n" for record in records),
+        "".join(json.dumps(record) + "\n" for record in records),
         encoding="utf-8",
     )
 
@@ -190,7 +190,7 @@ class CandidateKnowledgeIndexTests(unittest.TestCase):
                 [envelope_record("c001", "(OVULE CAN DEVELOP_INTO SEED)")],
             )
             path = batch / "candidate_envelopes.jsonl"
-            path.write_text("{not-json}\\n", encoding="utf-8")
+            path.write_text("{not-json}\n", encoding="utf-8")
             with self.assertRaises(CandidateCorpusValidationError):
                 CandidateKnowledgeIndex.from_directory(temporary)
 
