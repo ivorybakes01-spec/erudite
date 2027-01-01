@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from uuid import UUID
 
 from eru.knowledge.core.cbit_mathematical_derivation import (
     CBitMathematicalDeriver,
@@ -275,6 +276,16 @@ class CognitiveRuntime:
             english_readback=readback,
         ), "REQUEST LEARNING REVIEW", readback)
 
+    @staticmethod
+    def reasoning_task_reference(task_id: str) -> str:
+        """Encode a saved UUID task ID as a legal uppercase CBit label."""
+        if not isinstance(task_id, str) or not task_id.strip():
+            raise ValueError("task_id must be non-empty text")
+        try:
+            return "TASK_" + UUID(task_id).hex.upper()
+        except (ValueError, AttributeError) as error:
+            raise ValueError("saved reasoning task ID must be a UUID") from error
+
     def _resume_task(
         self, subject: str, task_id: str, request_text: str
     ) -> CognitiveRuntimeResult:
@@ -286,15 +297,24 @@ class CognitiveRuntime:
                     "Saved reasoning-task requests must use ERU as the subject.",
                 ),),
             ), request_text, "The saved reasoning-task request used an invalid subject and was refused.")
+        if not task_id.startswith("TASK_") or len(task_id) != 37:
+            return self._review_result(CognitiveRuntimeResult(
+                "evidence_reasoning", "REFUSED",
+                (CognitiveTraceStep(
+                    "validate_reasoning_task_reference", "REFUSED",
+                    "Task references must use TASK_ followed by 32 uppercase hexadecimal characters.",
+                ),),
+            ), request_text, "The CBit reasoning-task reference was malformed.")
         try:
-            report = self.runtime.interface.resume_reasoning_task(task_id)
+            original_task_id = str(UUID(hex=task_id[5:]))
+            report = self.runtime.interface.resume_reasoning_task(original_task_id)
         except (KeyError, TypeError, ValueError, RuntimeError) as error:
             return self._review_result(CognitiveRuntimeResult(
                 "evidence_reasoning", "REFUSED",
                 (CognitiveTraceStep("resume_reasoning_task", "REFUSED", str(error)),),
             ), request_text, "The saved reasoning task could not be resumed.")
         readback = (
-            f"Reasoning task {task_id} finished with status {report.status.value}; "
+            f"Reasoning task {original_task_id} finished with status {report.status.value}; "
             f"{len(report.goals)} goal assessment(s), "
             f"{len(report.unresolved_goal_ids)} unresolved goal(s), "
             f"{len(report.steps)} reasoning step(s)."
@@ -304,7 +324,7 @@ class CognitiveRuntime:
             (CognitiveTraceStep(
                 "resume_reasoning_task", report.status.value,
                 "Explicit CBit request resumed an existing saved task; no task was inferred from prose.",
-                task_id,
+                original_task_id,
             ),),
             reasoning=report,
             english_readback=readback,
