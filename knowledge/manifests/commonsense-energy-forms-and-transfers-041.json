@@ -1,0 +1,84 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-energy-forms-and-transfers-041",
+  "topic": "Energy forms, conservation, wave-based energy transfer, thermal transfer modes, and common energy transformations",
+  "branch": "knowledge/actions-events-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "29 DRAFT propositions using registered IS_A, CAN, REQUIRES, and DOES relations",
+    "Kinetic and potential energy classifications",
+    "Mechanical and electromagnetic wave energy transfer",
+    "Sound-wave medium requirement and electromagnetic propagation through vacuum",
+    "Conduction, convection, and radiation",
+    "Source-described examples of energy conversion"
+  ],
+  "exclusions": [
+    "No practical energy-generation construction or operation instructions",
+    "No battery construction, wiring, or electrical handling",
+    "No numerical energy calculations or efficiency estimates",
+    "No detailed nuclear or chemical process instructions",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-energy-forms-and-transfers-041-s001",
+    "commonsense-energy-forms-and-transfers-041-s002",
+    "commonsense-energy-forms-and-transfers-041-s003",
+    "commonsense-energy-forms-and-transfers-041-s004",
+    "commonsense-energy-forms-and-transfers-041-s005"
+  ],
+  "candidate_ids": [
+    "commonsense-energy-forms-and-transfers-041-c001",
+    "commonsense-energy-forms-and-transfers-041-c002",
+    "commonsense-energy-forms-and-transfers-041-c003",
+    "commonsense-energy-forms-and-transfers-041-c004",
+    "commonsense-energy-forms-and-transfers-041-c005",
+    "commonsense-energy-forms-and-transfers-041-c006",
+    "commonsense-energy-forms-and-transfers-041-c007",
+    "commonsense-energy-forms-and-transfers-041-c008",
+    "commonsense-energy-forms-and-transfers-041-c009",
+    "commonsense-energy-forms-and-transfers-041-c010",
+    "commonsense-energy-forms-and-transfers-041-c011",
+    "commonsense-energy-forms-and-transfers-041-c012",
+    "commonsense-energy-forms-and-transfers-041-c013",
+    "commonsense-energy-forms-and-transfers-041-c014",
+    "commonsense-energy-forms-and-transfers-041-c015",
+    "commonsense-energy-forms-and-transfers-041-c016",
+    "commonsense-energy-forms-and-transfers-041-c017",
+    "commonsense-energy-forms-and-transfers-041-c018",
+    "commonsense-energy-forms-and-transfers-041-c019",
+    "commonsense-energy-forms-and-transfers-041-c020",
+    "commonsense-energy-forms-and-transfers-041-c021",
+    "commonsense-energy-forms-and-transfers-041-c022",
+    "commonsense-energy-forms-and-transfers-041-c023",
+    "commonsense-energy-forms-and-transfers-041-c024",
+    "commonsense-energy-forms-and-transfers-041-c025",
+    "commonsense-energy-forms-and-transfers-041-c026",
+    "commonsense-energy-forms-and-transfers-041-c027",
+    "commonsense-energy-forms-and-transfers-041-c028",
+    "commonsense-energy-forms-and-transfers-041-c029"
+  ],
+  "unresolved_ids": [
+    "commonsense-energy-forms-and-transfers-041-u001",
+    "commonsense-energy-forms-and-transfers-041-u002",
+    "commonsense-energy-forms-and-transfers-041-u003",
+    "commonsense-energy-forms-and-transfers-041-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-energy-forms-and-transfers-041/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 29 candidate records, 29 envelopes, 5 sources, 29 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, CAN, REQUIRES, or DOES with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
