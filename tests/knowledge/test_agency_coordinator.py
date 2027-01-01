@@ -131,7 +131,18 @@ class AgencyCoordinatorTests(unittest.TestCase):
 
     def test_assumption_challenge_requires_supported_contrary_claim(self):
         assumption, _ = self.supported_claim("assumption")
-        contrary, evidence = self.supported_claim("contrary")
+        contrary = self.core.create_proposition(
+            assumption.predicate,
+            assumption.arguments,
+            polarity=Polarity.NEGATIVE,
+            scope=assumption.scope,
+            quantification=assumption.quantification,
+            context=assumption.context,
+            data=assumption.data,
+        )
+        evidence = self.core.create_evidence(
+            contrary.id, EvidenceStance.SUPPORTS, "contrary-observation", 1.0
+        )
         challenge = self.agency.challenge_assumption(
             str(assumption.id),
             "The assumption conflicts with the established observation.",
