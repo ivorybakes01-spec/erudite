@@ -7,12 +7,15 @@ Domain operations remain on the workbench facade and its dedicated services.
 from __future__ import annotations
 
 from pathlib import Path
+from decimal import Decimal
 from typing import Any
 from uuid import uuid4
 
 from eru.dev.interface import CBitInput, DeveloperInterface
 from eru.dev.scenarios import run_scenario
 from eru.knowledge.core.inference_rules import category_transitivity_rule, transitivity_rule
+from eru.knowledge.core.mathematical_expression import parse_equation, solve_polynomial_equation
+from eru.knowledge.core.mathematical_algebra import Polynomial, solve_polynomial_equation_with_rational_roots
 from eru.knowledge.core.semantic_core import (
     EvidenceOrigin,
     EvidenceStance,
@@ -50,6 +53,60 @@ def handle_workbench_request(
             except (FileNotFoundError, RuntimeError) as error:
                 return 503, {"error": str(error)}
             return 200, result
+        if path == "/api/mathematics/solve":
+            source = payload.get("equation")
+            variable = payload.get("variable", "x")
+            if not isinstance(source, str) or not source.strip():
+                raise ValueError("enter an equation to solve")
+            if not isinstance(variable, str) or not variable.isidentifier():
+                raise ValueError("the variable must be a valid identifier")
+            equation = parse_equation(source.strip())
+            left = Polynomial.from_expression(equation.left, variable)
+            right = Polynomial.from_expression(equation.right, variable)
+            difference = left - right
+            if difference.is_zero:
+                raise ValueError("the equation is an identity with infinitely many solutions")
+            if difference.degree <= 2:
+                solution = solve_polynomial_equation(equation, variable)
+                method = solution.method
+            else:
+                solution = solve_polynomial_equation_with_rational_roots(equation, variable)
+                method = solution.method
+            normalized_left = left.to_expression().to_notation()
+            normalized_right = right.to_expression().to_notation()
+            moved = difference.to_expression().to_notation()
+            checks = []
+            for value in solution.values:
+                checks.append({
+                    "value": str(value),
+                    "left": str(equation.left.evaluate({variable: value})),
+                    "right": str(equation.right.evaluate({variable: value})),
+                    "verified": solution.verify(),
+                })
+            return 200, {
+                "status": "SOLVED",
+                "input": source.strip(),
+                "variable": variable,
+                "normalized_equation": f"{normalized_left} = {normalized_right}",
+                "zero_form": f"{moved} = 0",
+                "degree": difference.degree,
+                "method": method,
+                "steps": [
+                    {"step": 1, "title": "Parse", "detail": "Convert both sides into a bounded mathematical expression tree."},
+                    {"step": 2, "title": "Normalize", "detail": f"Left: {normalized_left}; right: {normalized_right}."},
+                    {"step": 3, "title": "Rearrange", "detail": f"Move all terms to the left: {moved} = 0."},
+                    {"step": 4, "title": "Solve", "detail": f"Use {method.replace('_', ' ').lower()} for a degree-{difference.degree} polynomial."},
+                    {"step": 5, "title": "Verify", "detail": "Substitute every reported solution into the original equation."},
+                ],
+                "solutions": [str(value) for value in solution.values],
+                "verification": checks,
+                "verified": solution.verify(),
+                "limitations": (
+                    ["Higher-degree equations are solved only when rational-root extraction resolves every root."]
+                    if difference.degree > 2 else
+                    ["This solver handles real, univariate polynomial equations of degree one or two."]
+                ),
+            }
         if path == "/api/tools/invoke":
             return 200, workbench.invoke_tool(payload)
         if path == "/api/cbit/feedback":
