@@ -1,0 +1,60 @@
+name: Build audited ConceptNet English index
+
+on:
+  push:
+    branches:
+      - knowledge/lexical-commonsense-refresh-v1
+    paths:
+      - ".github/workflows/conceptnet-english-index.yml"
+      - "scripts/build_conceptnet_english_index.py"
+      - "eru/knowledge/conceptnet_base.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conceptnet-english-index-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Download, index, and audit all English-English assertions
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the isolated knowledge branch
+        uses: actions/checkout@v4
+        with:
+          ref: knowledge/lexical-commonsense-refresh-v1
+
+      - name: Download official ConceptNet 5.7.0 assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .build/conceptnet data/knowledge reports
+          curl --fail --location --retry 5 --retry-all-errors \
+            --connect-timeout 30 --max-time 1800 \
+            "https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz" \
+            --output .build/conceptnet/conceptnet-assertions-5.7.0.csv.gz
+          test -s .build/conceptnet/conceptnet-assertions-5.7.0.csv.gz
+          sha256sum .build/conceptnet/conceptnet-assertions-5.7.0.csv.gz
+
+      - name: Build and independently audit the English-only SQLite index
+        run: |
+          python --version
+          python scripts/build_conceptnet_english_index.py \
+            --source .build/conceptnet/conceptnet-assertions-5.7.0.csv.gz \
+            --database data/knowledge/conceptnet_en.sqlite3 \
+            --report reports/conceptnet_english_ingestion_manifest.json
+
+      - name: Upload the generated database and audit manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: conceptnet-english-index-and-audit
+          path: |
+            data/knowledge/conceptnet_en.sqlite3
+            reports/conceptnet_english_ingestion_manifest.json
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 90
