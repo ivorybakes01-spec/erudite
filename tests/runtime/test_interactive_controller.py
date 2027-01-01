@@ -99,7 +99,7 @@ class InteractiveControllerTests(unittest.TestCase):
                     patch("eru.runtime.interactive._NATIVE_DATASET", workspace_path / "missing.gz"), \
                     patch("builtins.input", side_effect=["reasonq Is a dog an animal?", "quit"]), \
                     redirect_stdout(output):
-                main()
+                main(["--legacy-language"])
 
             self.assertTrue(workspace_path.is_file())
             restored = DeveloperInterface.load(str(workspace_path))
@@ -113,13 +113,38 @@ class InteractiveControllerTests(unittest.TestCase):
                     patch("eru.runtime.interactive._NATIVE_DATASET", workspace_path / "missing.gz"), \
                     patch("builtins.input", side_effect=["resumeq Is a dog an animal?", "tasklist", "quit"]), \
                     redirect_stdout(output):
-                main()
+                main(["--legacy-language"])
             self.assertIn(task_id, output.getvalue())
             restored_again = DeveloperInterface.load(str(workspace_path))
             self.assertEqual(
                 len(restored_again.reasoning_task(task_id)["runs"]),
                 2,
             )
+
+    def test_shell_defaults_to_cbit_only_and_routes_cbit_messages(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_path = Path(directory) / "workspace.json"
+            output = StringIO()
+            with patch.dict(os.environ, {"ERU_CBIT_WORKSPACE": str(workspace_path)}), \\
+                    patch("eru.runtime.interactive._NATIVE_DATASET", workspace_path / "missing.gz"), \\
+                    patch(
+                        "builtins.input",
+                        side_effect=[
+                            "teach A dog is an animal.",
+                            "message QUESTION: ASK (DOG CAN FLY)",
+                            "help",
+                            "quit",
+                        ],
+                    ), redirect_stdout(output):
+                main([])
+
+            transcript = output.getvalue()
+            self.assertIn("CBit-only interactive runtime.", transcript)
+            self.assertIn("legacy English interface", transcript)
+            self.assertIn("ANSWER: STATUS: UNKNOWN", transcript)
+            self.assertIn("CBit-only command reference", transcript)
+            self.assertNotIn("  teach <sentence>", transcript)
+            self.assertTrue(workspace_path.is_file())
 
     def test_open_ended_question_uses_query_pattern_and_resumes(self) -> None:
         interface = DeveloperInterface()
