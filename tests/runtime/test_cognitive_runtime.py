@@ -10,6 +10,7 @@ from eru.knowledge.core.reasoning_models import ReasoningTask
 from eru.knowledge.core.semantic_core import EvidenceStance
 from eru.knowledge.core.structured_data import StructuredData
 from eru.runtime.cognitive_runtime import CognitiveRuntime
+from eru.runtime.reasoning_cycle import ReasoningCycleRequest
 from eru.runtime.integrated_runtime import EruditeRuntime
 from eru.runtime.message import ConversationMessage, MessageAct
 
@@ -100,6 +101,8 @@ class CognitiveRuntimeTests(unittest.TestCase):
             "REQUEST: (ERU REQUEST_MATHEMATICAL_DERIVATION NO_SUCH_PROBLEM)"
         )
         self.assertEqual(missing.status, "UNKNOWN_PROBLEM")
+        self.assertIsNotNone(missing.reasoning_cycle)
+        self.assertEqual(missing.trace[-1].operation, "universal_pre_output_review")
 
     def test_reasoning_task_uses_existing_bounded_reasoning_controller(self):
         reasoner = self.interface.workspace.reasoner
@@ -117,6 +120,18 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.reasoning.status.value, "UNRESOLVED")
         self.assertEqual(result.trace[0].operation, "reasoning_controller")
         self.assertIsNotNone(result.reasoning_cycle)
+
+    def test_run_cycle_accepts_explicit_structured_cycle_request(self):
+        result = self.cognitive.run_cycle(ReasoningCycleRequest(
+            question="Review this explicit structured request.",
+            draft="The supplied information is insufficient.",
+            upstream_status="UNKNOWN",
+            answer_basis="No evidence was supplied.",
+        ))
+        self.assertEqual(result.operation, "cognitive_cycle")
+        self.assertIsNotNone(result.reasoning_cycle)
+        self.assertEqual(result.reasoning_cycle.stages[-1].name, "communication_review")
+        self.assertEqual(result.trace[-1].operation, "communication_review")
 
     def test_cbit_request_resumes_saved_reasoning_task(self):
         reasoner = self.interface.workspace.reasoner
