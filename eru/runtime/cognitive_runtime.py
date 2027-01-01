@@ -95,25 +95,25 @@ class CognitiveRuntime:
             try:
                 request = parse_cbit_tuple(incoming.content)
             except (TypeError, ValueError) as error:
-                return CognitiveRuntimeResult(
+                return self._review_result(CognitiveRuntimeResult(
                     "cbit_request", "MALFORMED_REQUEST",
                     (CognitiveTraceStep(
                         "parse_cbit_request", "REFUSED",
                         f"REQUEST content must be one valid CBit tuple: {error}",
                     ),),
-                )
+                ), incoming.content, "The CBit request was malformed and was not executed.")
             if any(value is not None for value in (
                 request.extra_role, request.extra_value, request.modifier,
-                request.extra_proposition, request.data, request.frequency,
+                request.extra_proposition, request.data, request.context, request.frequency,
                 request.prevalence,
             )):
-                return CognitiveRuntimeResult(
+                return self._review_result(CognitiveRuntimeResult(
                     "cbit_request", "UNSUPPORTED_COMPONENTS",
                     (CognitiveTraceStep(
                         "validate_cbit_request", "REFUSED",
                         "This request operation accepts a simple CBit triple; no components were ignored.",
                     ),),
-                )
+                ), incoming.content, "The request used unsupported components and was not executed.")
             predicate = request.predicate.upper()
             if predicate in self.AGENCY_REQUESTS:
                 try:
@@ -141,21 +141,21 @@ class CognitiveRuntime:
                 return self._resume_task(request.subject, request.object, incoming.content)
             if predicate == "REQUEST_LEARNING_REVIEW":
                 if request.subject.strip().upper() != "ERU" or request.object.strip().upper() != "ACTIVE":
-                    return CognitiveRuntimeResult(
+                    return self._review_result(CognitiveRuntimeResult(
                         "learning_review", "REFUSED",
                         (CognitiveTraceStep(
                             "validate_learning_request", "REFUSED",
                             "Learning review requests require (ERU REQUEST_LEARNING_REVIEW ACTIVE).",
                         ),),
-                    )
+                    ), incoming.content, "The learning review request was invalid and was not executed.")
                 return self.review_learning()
-            return CognitiveRuntimeResult(
+            return self._review_result(CognitiveRuntimeResult(
                 "cbit_request", "UNKNOWN_OPERATION",
                 (CognitiveTraceStep(
                     "select_operation", "REFUSED",
                     f"No registered runtime operation handles predicate {request.predicate!r}.",
                 ),),
-            )
+            ), incoming.content, "No runtime operation is registered for this CBit request.")
 
         try:
             result = self.runtime.handle(
