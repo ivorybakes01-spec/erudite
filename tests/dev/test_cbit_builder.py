@@ -35,6 +35,10 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertIn("recipient", readback.lower())
         bark, _ = build_cbit("Dog", self.specs["BARK"], "NONE", modifier="PAST", frequency="OFTEN")
         self.assertEqual(bark, "(DOG BARK NOTAPPLICABLEPARTCBIT MODIFIER=PAST FREQUENCY=OFTEN)")
+        fly, _ = build_cbit("Bird", self.specs["FLY"], "South", fourth_role="SEASON",
+                            fourth_value="Winter", modifier="PAST",
+                            frequency="SOMETIMES", prevalence="MOSTLY")
+        self.assertEqual(fly, "(BIRD FLY SOUTH FOURTH=SEASON:WINTER MODIFIER=PAST FREQUENCY=SOMETIMES PREVALENCE=MOSTLY)")
 
     def test_invalid_menu_choice_is_rejected_and_reprompted(self):
         answers = iter(["0", "2"])
@@ -53,7 +57,9 @@ class CBitBuilderTests(unittest.TestCase):
 
     def test_unreviewed_predicate_is_not_in_catalogue(self):
         self.assertNotIn("INVENTED_PREDICATE", self.specs)
-        self.assertNotIn("COLOR", self.specs)  # listed in prose, but no reviewed example was supplied
+        self.assertIn("COLOR", self.specs)  # documented property example
+        self.assertNotIn("MOVE", self.specs)  # only reviewed example requires unsupported MODALITY
+
 
 
     def test_unreviewed_predicate_spec_cannot_bypass_catalogue(self):
