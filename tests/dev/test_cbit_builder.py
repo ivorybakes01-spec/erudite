@@ -162,10 +162,10 @@ class CBitBuilderTests(unittest.TestCase):
                         (FrameConnection("FRAME 1", role, "FRAME 2"),), ())
 
     def test_property_of_requires_property_predicate(self):
-        event = CandidateFrame("FRAME 1", "(A READ BOOK)", "A reads book")
+        event = CandidateFrame("FRAME 1", "(SHELF READ BOOK)", "Shelf reads book")
         other = CandidateFrame("FRAME 2", "(BOOK AT SHELF)", "Book is at shelf")
         with self.assertRaisesRegex(ValueError, "reviewed property predicate"):
-            CandidateEnvelope("id", "A reads a book at shelf", (event, other),
+            CandidateEnvelope("id", "Shelf reads book", (event, other),
                 (FrameConnection("FRAME 1", "PROPERTY_OF", "FRAME 2", target_argument="OBJECT"),), ())
 
     def test_time_link_requires_a_time_frame(self):
