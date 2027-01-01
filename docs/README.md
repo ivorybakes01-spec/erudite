@@ -20,6 +20,7 @@ automatically define current behavior.
 ## Canonical CBit and knowledge model
 
 - [CBit rulebook](CBIT_RULEBOOK.md) — current CBit structures, roles, modifiers, and reasoning boundaries.
+- [CBit mathematical expression solving](CBIT_MATH_EXPRESSION_V1.md) — evidence-backed expression evaluation and polynomial equation solving.
 - [CBit model rulebook](CBIT_MODEL_RULEBOOK.md) — model-level representation and semantics reference.
 - [CBit wiki](CBIT_WIKI.md) — CBit concepts and examples.
 - [Recursive propositions and CBits](ERU_BETA_TRIPLES.md) — canonical SemanticCore model and triple-only inference behavior.
