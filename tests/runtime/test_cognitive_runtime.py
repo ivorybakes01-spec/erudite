@@ -219,6 +219,7 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.operation, "evidence_reasoning")
         self.assertEqual(result.reasoning.task_id, initial.task_id)
         self.assertIsNotNone(result.reasoning_cycle)
+        self.assertEqual(result.reasoning_cycle.final_status, "READY_WITH_CAVEATS")
         self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
 
     def test_malformed_saved_task_reference_is_refused_and_reviewed(self):
