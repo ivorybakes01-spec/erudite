@@ -42,9 +42,13 @@ class AgencyCoordinatorTests(unittest.TestCase):
 
     def supported_claim(self, label="claim", *, source="test", confidence=1.0):
         subject = self.core.create_concept(label=label)
+        object_concept = self.core.create_concept(label=f"{label}-object")
         proposition = self.core.create_proposition(
             "IS_VALID",
-            (Argument("SUBJECT", subject.id),),
+            (
+                Argument("SUBJECT", subject.id),
+                Argument("OBJECT", object_concept.id),
+            ),
             polarity=Polarity.POSITIVE,
             scope=Scope.INDIVIDUAL,
             quantification=Quantification.NONE,
