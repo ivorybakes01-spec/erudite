@@ -25,14 +25,14 @@ PREVALENCES = ("MOSTLY", "MAINLY", "PREDOMINANTLY")
 MODIFIERS = ("PAST", "FUTURE", "PROGRESSIVE")
 LINK_ROLES = ("CONTENT", "RELATIVE", "COORDINATION", "CAUSE", "BEFORE", "CONDITION", "RESULT", "TIME", "PROPERTY_OF", "RELATION_OF")
 LINK_DESCRIPTIONS = {
-    "CONTENT": "TELL frame -> the proposition it reports or embeds.",
-    "RELATIVE": "Relative-clause frame -> the exact participant it describes.",
-    "COORDINATION": "First clause -> second clause in source order; not causation.",
-    "CAUSE": "Cause event -> effect event; only with explicit causal wording.",
-    "BEFORE": "Earlier event -> later event; only with explicit temporal wording.",
-    "CONDITION": "IF/CONDITIONAL operator -> antecedent clause.",
-    "RESULT": "IF/CONDITIONAL operator -> consequence clause.",
-    "TIME": "TIME frame -> the event or proposition it locates.",
+    "CONTENT": "TELL frame -> the proposition it reports or embeds (often introduced by 'that').",
+    "RELATIVE": "Relative-clause frame ('who', 'which', or 'that') -> the exact participant it describes.",
+    "COORDINATION": "First clause -> second clause in source order for an explicit 'and'; not causation.",
+    "CAUSE": "Cause event -> effect event; only with explicit 'because' or equivalent causal wording.",
+    "BEFORE": "Earlier event -> later event; only with explicit 'before' or equivalent temporal wording.",
+    "CONDITION": "'If' operator -> antecedent clause.",
+    "RESULT": "IF/CONDITIONAL operator -> consequence clause introduced by 'then' or its equivalent.",
+    "TIME": "TIME frame ('yesterday', 'at noon') -> the event or proposition it locates.",
     "PROPERTY_OF": "Property frame -> the exact participant that has the property.",
     "RELATION_OF": "Relation frame -> the exact participant it elaborates.",
 }
