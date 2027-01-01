@@ -11,6 +11,7 @@ on:
       - "eru/knowledge/conceptnet_quality.py"
       - "tests/knowledge/test_conceptnet_base.py"
       - "tests/knowledge/test_conceptnet_quality.py"
+      - "docs/CONCEPTNET_QUALITY_POLICY.md"
   workflow_dispatch:
 
 permissions:
