@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Mapping, Protocol, runtime_checkable
 
-from eru.knowledge.core.scientific_environment import EnvironmentExperimentResult
+from eru.knowledge.core.scientific_environment import ActionGuard, EnvironmentExperimentResult
 from eru.knowledge.core.scientific_learning import ExperimentEvaluation
 from eru.knowledge.core.autonomous_experiment_selector import ExperimentSelectionReport
 from eru.knowledge.core.scientific_learning_cycle import ScientificCycleReport, ScientificLearningCycle
@@ -79,6 +79,7 @@ class InteractiveScientificExplorationSession:
         action_policy: ActionPolicy | None = None,
         use_discriminating_experiments: bool = True,
         context: WorldContextEngine | None = None,
+        action_guard: ActionGuard | None = None,
     ) -> None:
         if not adapter.environment_id.strip():
             raise ValueError("adapter environment_id must not be empty")
@@ -89,6 +90,9 @@ class InteractiveScientificExplorationSession:
         self.adapter = adapter
         self.action_policy = action_policy or self._first_legal_action
         self.use_discriminating_experiments = use_discriminating_experiments
+        if action_guard is not None and not callable(action_guard):
+            raise TypeError("action_guard must be callable or None")
+        self.action_guard = action_guard
         if context is not None and context.world.environment_id != adapter.environment_id:
             raise ValueError("context environment does not match the live adapter")
         self.context = context
@@ -136,6 +140,9 @@ class InteractiveScientificExplorationSession:
             if proposal is not None:
                 if dict(proposal.state_before) != state or proposal.action not in actions:
                     raise ValueError("selector proposed an action outside the current live state")
+                if not self._authorize_action(proposal.action, state):
+                    stop_reason = "ACTION_GUARD_ABSTAINED"
+                    break
                 context_action = self._record_context_action(proposal.action, context_observation_id)
                 result = self._execute_and_validate(state, proposal.action)
                 self._complete_context_action(context_action)
@@ -153,6 +160,9 @@ class InteractiveScientificExplorationSession:
                     break
                 if action not in actions:
                     raise ValueError("action_policy must choose one of the currently legal actions or abstain with None")
+                if not self._authorize_action(action, state):
+                    stop_reason = "ACTION_GUARD_ABSTAINED"
+                    break
                 context_action = self._record_context_action(action, context_observation_id)
                 result = self._execute_and_validate(state, action)
                 self._complete_context_action(context_action)
@@ -189,6 +199,15 @@ class InteractiveScientificExplorationSession:
             stop_reason=stop_reason,
             context=self.context.build() if self.context is not None else None,
         )
+
+    def _authorize_action(self, action: str, state: Mapping[str, str]) -> bool:
+        """Run the optional agency gate immediately before environment execution."""
+        if self.action_guard is None:
+            return True
+        result = self.action_guard(action, dict(state))
+        if not isinstance(result, bool):
+            raise TypeError("action_guard must return a boolean")
+        return result
 
     def _choose_policy_action(
         self, state: Mapping[str, str], actions: tuple[str, ...]
