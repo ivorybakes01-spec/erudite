@@ -352,10 +352,18 @@ resume task-id-here
 
 Use the actual proposition and task IDs printed by Eru. Do not guess IDs.
 
-### Send requests through the integrated CBit runtime
+### Send messages through the integrated CBit runtime
 
-The `request` command routes one explicit CBit REQUEST through the integrated
-cognitive runtime. It does not parse English into a task:
+The `message` command accepts an explicit CBit message envelope. It does not
+parse English into a task:
+
+```text
+message QUESTION: ASK (DOG CAN FLY)
+message ASSERTION: (ALICE READ BOOK)
+message REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
+```
+
+The `request` command is a convenience form for REQUEST messages:
 
 ```text
 request (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
