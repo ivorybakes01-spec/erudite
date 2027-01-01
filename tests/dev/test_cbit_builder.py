@@ -93,10 +93,10 @@ class CBitBuilderTests(unittest.TestCase):
                 (FrameConnection("FRAME_1", "CONDITION", "FRAME_2"),), ())
 
     def test_conditional_antecedent_and_result_stay_in_one_candidate_group(self):
-        operator = CandidateFrame("FRAME_1", "(ERU STATE ACTIVE)", "Conditional operator")
+        operator = CandidateFrame("FRAME_1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
         antecedent = CandidateFrame("FRAME_2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
         consequence = CandidateFrame("FRAME_3", "(NIKO OPEN GATE MODIFIER=FUTURE)", "Niko opens gate")
-        envelope = CandidateEnvelope("id", "If rain falls, the ground gets wet",
+        envelope = CandidateEnvelope("id", "If the ferry arrives, Niko will open the gate",
             (operator, antecedent, consequence),
             (FrameConnection("FRAME_1", "CONDITION", "FRAME_2"),
              FrameConnection("FRAME_1", "RESULT", "FRAME_3")), ())
@@ -192,7 +192,7 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertFalse(path.exists())
 
     def test_edit_replaces_the_whole_cbit_and_revalidates(self):
-        answers = iter(["A reads B", "a", "A", "y", "1", "B", "y",
+        answers = iter(["A reads B", "ASSERTION", "a", "A", "y", "1", "B", "y",
                         "1", "1", "1", "e", "1", "(A GIVE B)", "r", "y"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
