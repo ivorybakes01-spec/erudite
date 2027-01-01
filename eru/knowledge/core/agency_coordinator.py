@@ -227,6 +227,11 @@ class AgencyCoordinator:
         context: str | None = None,
     ) -> AssumptionChallenge:
         """Challenge a premise only with active support for a contrary claim."""
+        assumption_id = PropositionId(assumption_proposition_id)
+        if self.core.get_proposition(assumption_id) is None:
+            raise ValueError(
+                f"unknown assumption proposition: {assumption_proposition_id}"
+            )
         review = self.review_evidence(contrary_proposition_id, evidence_ids)
         if not review.accepted:
             raise ValueError(
@@ -321,6 +326,10 @@ class AgencyCoordinator:
         irreversible action requires authorization. Missing/withdrawn evidence,
         UNKNOWN context, or policy rejection produces ABSTAIN. No action runs.
         """
+        if not isinstance(action, UncertainAction):
+            raise TypeError("action must be an UncertainAction")
+        if not isinstance(policy, UncertainDecisionPolicy):
+            raise TypeError("policy must be an UncertainDecisionPolicy")
         if not isinstance(context, DecisionContext):
             raise TypeError("context must be DecisionContext")
         if not isinstance(consequence, ConsequenceLevel):
