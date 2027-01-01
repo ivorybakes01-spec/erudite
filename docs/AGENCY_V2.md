@@ -62,7 +62,10 @@ negate, or silently revise the original assumption.
 `evaluate_self()` compares an expected outcome with an observed outcome and
 requires current supported evidence for the observation. A mismatch is recorded
 as a candidate mistake signal. It does not automatically diagnose the cause,
-rewrite a rule, or alter a belief.
+rewrite a rule, or alter a belief. For recorded reasoning feedback, the
+coordinator also delegates to the existing ReasoningController correction
+review, including trace comparison, root-cause candidates, and held-out rule
+validation.
 
 ### Disagreeing with an authority or creator
 
