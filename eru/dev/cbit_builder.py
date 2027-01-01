@@ -354,7 +354,7 @@ class GuidedCBitBuilder:
                 continue
             if label in self.entities:
                 return self.entities[label]
-            confirmation = self._ask(f"New entity '{label}' — confirm? [y/N] ")
+            confirmation = self._ask(f"New label '{label}' — confirm? [y/N] ")
             if confirmation.lower() in {"y", "yes"}:
                 self.entities[label] = label
                 return label
@@ -419,7 +419,7 @@ class GuidedCBitBuilder:
             current = stages[stage]
             try:
                 if current == "subject":
-                    result = self._entity("Subject label (b=back, q=cancel): ")
+                    result = self._entity("Subject entity label (b=back, q=cancel): ")
                     if result is None:
                         return None
                     values["subject"] = result
@@ -441,7 +441,7 @@ class GuidedCBitBuilder:
                     values["predicate"] = selected_spec
                 elif current == "object":
                     result = self._entity(
-                        "Object label (NONE only for documented intransitive predicates): ",
+                        "Object or value label (NONE only for documented intransitive predicates): ",
                         allow_no_object=spec.name in {"ARRIVE", "CONDITIONAL", "BARK"},
                     )
                     if result is None:
@@ -460,7 +460,7 @@ class GuidedCBitBuilder:
                         values.pop("role", None)
                         values.pop("role_value", None)
                 elif current == "role_value":
-                    result = self._entity("Role value: ")
+                    result = self._entity("Role value label: ")
                     if result is None:
                         return None
                     values["role_value"] = result
@@ -598,7 +598,7 @@ class GuidedCBitBuilder:
                             if label == PAD:
                                 continue
                             if label not in self.entities:
-                                if self._ask(f"New entity '{label}' — confirm? [y/N] ").lower() != "y":
+                                if self._ask(f"New label '{label}' — confirm? [y/N] ").lower() != "y":
                                     raise ValueError(f"new entity {label} was not confirmed")
                                 self.entities[label] = label
                         object_readback = "no object" if parsed.object == PAD else parsed.object.replace("_", " ")
