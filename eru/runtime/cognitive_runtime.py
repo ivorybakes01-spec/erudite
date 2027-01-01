@@ -6,7 +6,6 @@ requests are refused rather than translated or guessed.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 from dataclasses import dataclass
 from uuid import UUID
@@ -287,14 +286,6 @@ class CognitiveRuntime:
         except (ValueError, AttributeError) as error:
             raise ValueError("saved reasoning task ID must be a UUID") from error
 
-    @staticmethod
-    def task_reference(task_id: str) -> str:
-        """Return a stable CBit-label-safe reference for an arbitrary saved task ID."""
-        if not isinstance(task_id, str) or not task_id.strip():
-            raise ValueError("task_id must be non-empty text")
-        digest = hashlib.sha256(task_id.encode("utf-8")).hexdigest()[:24].upper()
-        return f"TASK_{digest}"
-
     def _resume_task(
         self, subject: str, task_reference: str, request_text: str
     ) -> CognitiveRuntimeResult:
@@ -306,7 +297,11 @@ class CognitiveRuntime:
                     "Saved reasoning-task requests must use ERU as the subject.",
                 ),),
             ), request_text, "The saved reasoning-task request used an invalid subject and was refused.")
-        if not task_id.startswith("TASK_") or len(task_id) != 37:
+        if (
+            not task_reference.startswith("TASK_")
+            or len(task_reference) != 37
+            or any(character not in "0123456789ABCDEF" for character in task_reference[5:])
+        ):
             return self._review_result(CognitiveRuntimeResult(
                 "evidence_reasoning", "REFUSED",
                 (CognitiveTraceStep(
@@ -315,7 +310,7 @@ class CognitiveRuntime:
                 ),),
             ), request_text, "The CBit reasoning-task reference was malformed.")
         try:
-            original_task_id = str(UUID(hex=task_id[5:]))
+            original_task_id = str(UUID(hex=task_reference[5:]))
             report = self.runtime.interface.resume_reasoning_task(original_task_id)
         except (KeyError, TypeError, ValueError, RuntimeError) as error:
             return self._review_result(CognitiveRuntimeResult(
