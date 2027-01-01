@@ -56,6 +56,9 @@ class CBitBuilderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot be a subject"):
             build_cbit("NOTAPPLICABLEPARTCBIT", self.specs["READ"], "BOOK")
 
+    def test_negation_marker_is_not_offered_as_a_modifier(self):
+        self.assertNotIn("NEGATED", __import__("eru.dev.cbit_builder", fromlist=["MODIFIERS"]).MODIFIERS)
+
     def test_invalid_modifier_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "modifier is not reviewed for READ"):
             build_cbit("A", self.specs["READ"], "B", modifier="MAYBE")
@@ -156,6 +159,18 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertEqual(len(envelope.frames), 3)
         self.assertEqual({x.role for x in envelope.connections}, {"CONDITION", "RESULT"})
 
+    def test_candidate_rejects_unrepresented_context_data_and_nested_cbit(self):
+        frame = CandidateFrame("FRAME 1", "(context=ROOM A READ B)", "A reads B")
+        with self.assertRaisesRegex(ValueError, "context, DATA"):
+            CandidateEnvelope("id", "A reads B", (frame,), (), ())
+        frame = CandidateFrame("FRAME 1", "(A READ B DATA=TEXT:hello)", "A reads B")
+        with self.assertRaisesRegex(ValueError, "context, DATA"):
+            CandidateEnvelope("id", "A reads B", (frame,), (), ())
+
+    def test_empty_candidate_requires_unresolved_note(self):
+        with self.assertRaisesRegex(ValueError, "needs an unresolved note"):
+            CandidateEnvelope("id", "Something was said", (), (), ())
+
     def test_candidate_is_not_asserted_or_promoted(self):
         frame = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
         envelope = CandidateEnvelope("id", "A reads B", (frame,), (), ())
@@ -197,7 +212,7 @@ class CBitBuilderTests(unittest.TestCase):
     def test_unresolved_sentence_can_be_saved_without_invented_cbits(self):
         answers = iter(["A sentence with an unrepresentable meaning", "ASSERTION", "u",
                         "The predicate meaning is not in the reviewed catalogue.",
-                        "r", "y"])
+                        "r", "n", "y"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
@@ -228,7 +243,7 @@ class CBitBuilderTests(unittest.TestCase):
 
     def test_confirmed_entities_can_be_reused(self):
         answers = iter(["A reads B", "ASSERTION", "a", "A", "y", "1", "B", "y",
-                        "1", "1", "1", "r", "y"])
+                        "1", "1", "1", "r", "n", "y"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
@@ -246,7 +261,7 @@ class CBitBuilderTests(unittest.TestCase):
 
     def test_edit_replaces_the_whole_cbit_and_revalidates(self):
         answers = iter(["A reads B", "ASSERTION", "a", "A", "y", "1", "B", "y",
-                        "1", "1", "1", "e", "1", "(A GIVE B)", "r", "y"])
+                        "1", "1", "1", "e", "1", "(A GIVE B)", "r", "n", "y"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
@@ -258,7 +273,7 @@ class CBitBuilderTests(unittest.TestCase):
             "A and C read things", "ASSERTION",
             "a", "A", "y", "1", "B", "y", "1", "1", "1",
             "a", "C", "y", "1", "D", "y", "1", "1", "1",
-            "d", "1", "r", "y",
+            "d", "1", "r", "n", "y",
         ])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
