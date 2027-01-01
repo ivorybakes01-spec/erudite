@@ -7,13 +7,16 @@ executes it, and reports the visible pre-action state and outcome.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping, Protocol, runtime_checkable
+from typing import Callable, Mapping, Protocol, runtime_checkable
 
 from eru.knowledge.core.scientific_learning import (
     ExperimentEvaluation,
     ExperimentProposal,
 )
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
+
+
+ActionGuard = Callable[[str, Mapping[str, str]], bool]
 
 
 @dataclass(frozen=True)
@@ -78,11 +81,16 @@ class ScientificExperimentRunner:
         self,
         cycle: ScientificLearningCycle,
         adapter: ScientificEnvironmentAdapter,
+        *,
+        action_guard: ActionGuard | None = None,
     ) -> None:
         if not adapter.environment_id.strip():
             raise ValueError("adapter environment_id must not be empty")
+        if action_guard is not None and not callable(action_guard):
+            raise TypeError("action_guard must be callable or None")
         self.cycle = cycle
         self.adapter = adapter
+        self.action_guard = action_guard
 
     def execute(
         self, proposal: ExperimentProposal
@@ -98,6 +106,10 @@ class ScientificExperimentRunner:
         if proposal.is_evaluated:
             raise ValueError("proposal has already been evaluated")
 
+        if self.action_guard is not None and not self.action_guard(
+            proposal.action, dict(proposal.state_before)
+        ):
+            raise PermissionError("agency action guard refused the experiment")
         result = self.adapter.execute_experiment(proposal)
         if not isinstance(result, EnvironmentExperimentResult):
             raise TypeError("adapter must return EnvironmentExperimentResult")
