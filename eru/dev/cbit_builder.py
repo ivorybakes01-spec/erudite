@@ -101,7 +101,7 @@ class CandidateEnvelope:
                 raise ValueError(f"unreviewed predicate: {parsed.predicate}")
             if parsed.subject == PAD:
                 raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
-            if parsed.object == PAD and parsed.predicate not in {"ARRIVE", "CONDITIONAL"}:
+            if parsed.object == PAD and parsed.predicate not in {"ARRIVE", "CONDITIONAL", "BARK"}:
                 raise ValueError(f"{parsed.predicate} has no reviewed intransitive/no-object form")
             if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
                 raise ValueError(f"unreviewed role {parsed.extra_role} for {parsed.predicate}")
