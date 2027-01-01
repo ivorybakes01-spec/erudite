@@ -16,7 +16,9 @@ from eru.knowledge.candidate_envelope import CandidateEnvelope
 from eru.knowledge.core.triple_reasoner import TripleReasoner
 
 
-_CBIT_TRIPLE = re.compile(r"^\(([A-Z][A-Z0-9_]*) ([A-Z][A-Z0-9_]*) ([A-Z][A-Z0-9_]*)\)$")
+_CBIT_TRIPLE = re.compile(
+    r"^\\(([A-Z][A-Z0-9_]*) ([A-Z][A-Z0-9_]*(?: [A-Z][A-Z0-9_]*)*) ([A-Z][A-Z0-9_]*)\\)$"
+)
 
 
 class CandidateCorpusValidationError(ValueError):
