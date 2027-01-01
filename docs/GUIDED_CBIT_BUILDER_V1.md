@@ -1,0 +1,98 @@
+# Guided CBit Builder v1
+
+## Purpose
+
+The terminal builder is a manual construction workflow. The source sentence is
+stored verbatim and is never parsed, translated, or used to guess a predicate,
+argument, role, modifier, or link. The user explicitly constructs each CBit.
+
+Run from the repository root:
+
+```bash
+python -m eru.dev.cbit_builder --output data/cbit_candidates.jsonl
+```
+
+The output is JSONL: one complete idea per line. Each line preserves the
+original sentence, every CBit frame, its read-back, directed connections,
+unresolved notes, and candidate status. Appending one line stores the idea as
+one aggregate; no frame is separately asserted into SemanticCore.
+
+## Vocabulary boundary
+
+The initial predicate list is deliberately limited to meanings and examples
+documented in `docs/CBIT_RULEBOOK.md`. It is not a claim that this is Eru's
+complete predicate vocabulary. New labels and meanings must not be invented
+inside the builder. Predicate-specific fourth roles are offered only for
+documented pairs: PAINT/RESULT_COLOR, BORROW/SOURCE, and GIVE/RECIPIENT.
+
+The builder calls `parse_cbit_tuple()` for final CBit syntax validation. The
+parser does not validate the real-world meaning of a predicate; the reviewed
+catalogue supplies the limited semantic guard.
+
+Modifiers, frequency, and prevalence are selected from controlled lists.
+The current application CBit parser does not represent the semantic core's
+separate polarity, scope, or quantification fields, and it does not parse the
+rulebook's MODALITY component. Those meanings must be recorded in an unresolved
+note rather than silently discarded. NEGATED is retained only as the
+rulebook's single modifier convention; it is not a general encoding of
+negation scope.
+
+## Linked ideas
+
+The rulebook's sentence-level roles are preserved: CONTENT, RELATIVE,
+COORDINATION, CAUSE, BEFORE, CONDITION, RESULT, TIME, PROPERTY_OF, and
+RELATION_OF. Connections are directed from a source frame to a target frame.
+PROPERTY_OF and RELATION_OF can identify a specific target argument, such as
+FRAME_1.OBJECT.
+
+A link is a separate relation record, not an extra CBit component. COORDINATION
+never means CAUSE. CAUSE and BEFORE retain their documented direction.
+CONDITION and RESULT must be paired from the same conditional-operator frame.
+All frames and links remain inside one candidate envelope, so a conditional
+consequence is not independently asserted as a fact.
+
+The repository currently has no executable general-purpose parser for the
+documented FRAMES/CONNECTIONS wrapper. This builder therefore validates its
+application-level frame and link records against the rulebook conventions.
+It does not introduce new CBit predicates or change the CBit grammar.
+
+## Candidate and truth boundary
+
+A confirmed idea is saved with status `CANDIDATE`. It is not evidence, an
+assertion, an inference, or established knowledge. The builder does not call
+`assert_cbit()`, add evidence, or promote a proposition. Its application-level
+CandidateEnvelope is not a pre-existing SemanticCore CandidateEnvelope type.
+
+New entity labels require explicit confirmation and can be reused within the
+current idea. Refusing a new label does not add it to the builder's entity
+cache. Editing a CBit requires a complete replacement tuple and revalidation.
+A linked frame cannot be deleted until its links are removed. Cancel exits
+without writing the current idea. A sentence that cannot be represented can
+still be saved with no frames and one or more unresolved notes.
+
+## Known limitations / backlog
+
+- The predicate catalogue is intentionally small; it must grow only through
+  reviewed, source-backed additions.
+- Predicate descriptions/read-backs are compact guidance, not a full English
+  realization system.
+- The current parser contract lacks polarity, scope, quantification, and
+  modality input fields. The builder preserves such meaning as unresolved
+  notes; extending the contract requires a separate reviewed design.
+- The rulebook's frame wrapper has no reusable executable parser in this
+  branch; builder link validation is local to the candidate envelope.
+- JSONL is append-only. A malformed existing line is reported, not silently
+  skipped or repaired.
+- The interactive flow supports cancel, back from menus, CBit editing,
+  CBit deletion after unlinking, link removal, and whole-idea review. It does
+  not edit an existing saved JSONL record in place; edit before confirmation.
+
+## Tests
+
+```bash
+python -m unittest tests.dev.test_cbit_builder -v
+python -m unittest discover -s tests -v
+```
+
+These commands have not yet been run against this branch. Remote repository
+commits are implementation, not test validation.
