@@ -403,7 +403,40 @@ $('#mathematics-expression-cbit-form').addEventListener('submit',async e=>{
     const result=await request('/api/mathematics/solve-cbit-expression',values(e.currentTarget));
     panel.hidden=false;panel.className='event';panel.replaceChildren();
     const heading=document.createElement('strong');heading.textContent=result.verified?'CBit mathematics solved and verified':'Result needs review';panel.append(heading);
-    const details=document.createElement('pre');details.textContent=JSON.stringify(result.result_data,null,2);panel.append(details);
+    const data=result.result_data||{};
+    const trace=document.createElement('section');trace.className='math-reasoning-trace';
+    const question=document.createElement('p');
+    if(data.kind==='EQUATION') question.textContent='Question Eru is answering: Which value(s) of '+data.variable+' make this equation true?';
+    else if(data.kind==='LINEAR_SYSTEM') question.textContent='Question Eru is answering: Which values satisfy every equation in this system at the same time?';
+    else if(data.kind==='LINEAR_INEQUALITY'||data.kind==='QUADRATIC_INEQUALITY') question.textContent='Question Eru is answering: Which values of '+data.variable+' make this inequality true?';
+    else if(data.kind==='EXPRESSION') question.textContent='Question Eru is answering: What value does this expression evaluate to with the supplied variables?';
+    else question.textContent='Question Eru is answering: What does this supported mathematical CBit establish?';
+    trace.append(question);
+    const statement=document.createElement('pre');
+    if(data.kind==='EQUATION') statement.textContent=data.equation;
+    else if(data.kind==='LINEAR_SYSTEM') statement.textContent=(data.equations||[]).join('\\n');
+    else if(data.kind==='LINEAR_INEQUALITY'||data.kind==='QUADRATIC_INEQUALITY') statement.textContent=data.inequality;
+    else if(data.kind==='EXPRESSION') statement.textContent=data.expression;
+    else statement.textContent='No displayable mathematical statement was returned.';
+    trace.append(statement);
+    const interpretation=document.createElement('p');
+    if(data.kind==='EQUATION') interpretation.textContent='Eru parsed a degree '+data.degree+' equation and selected: '+data.method+'.';
+    else if(data.kind==='LINEAR_SYSTEM') interpretation.textContent='Eru treated these equations as one simultaneous linear system. Method: '+data.method+'.';
+    else if(data.kind==='LINEAR_INEQUALITY'||data.kind==='QUADRATIC_INEQUALITY') interpretation.textContent='Eru preserved the inequality direction and determined: '+data.solution_notation+'. Method: '+data.method+'.';
+    else if(data.kind==='EXPRESSION') interpretation.textContent='Eru evaluated the parsed expression using the supplied variable assignments.';
+    trace.append(interpretation);
+    const answer=document.createElement('p');
+    answer.textContent=data.kind==='EQUATION'?'Candidate solution(s): '+(data.solutions||[]).join(', '):
+      data.kind==='LINEAR_SYSTEM'?'Simultaneous solution: '+Object.entries(data.solutions||{}).map(([name,value])=>name+' = '+value).join(', '):
+      data.kind==='EXPRESSION'?'Calculated value: '+data.result:
+      (data.kind==='LINEAR_INEQUALITY'||data.kind==='QUADRATIC_INEQUALITY')?'Solution set: '+data.solution_notation:'';
+    trace.append(answer);
+    const verification=document.createElement('p');verification.textContent='Mathematical verification: '+(data.verified?'passed':'not confirmed');trace.append(verification);
+    panel.append(trace);
+    const details=document.createElement('details');
+    const summary=document.createElement('summary');summary.textContent='Show complete structured result data';
+    const raw=document.createElement('pre');raw.textContent=JSON.stringify(data,null,2);
+    details.append(summary,raw);panel.append(details);
     const derived=document.createElement('p');derived.textContent='Derived result CBit: '+result.result_cbit_id+' (HAS_MATHEMATICAL_RESULT)';panel.append(derived);
     const status=document.createElement('p');status.textContent='Assessment: '+result.knowledge_assessment+'; status: '+result.knowledge_status+'; direct evidence: '+result.direct_evidence_count+'. The result remains provisional until reviewed.';panel.append(status);
     const trace=document.createElement('p');trace.className='hint';trace.textContent='Derivation '+result.derivation_id+' links this result to source CBit '+result.source_cbit_id+'.';panel.append(trace);
