@@ -58,6 +58,8 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(unknown.status, "UNKNOWN_OPERATION")
         self.assertIsNone(malformed.conversation)
         self.assertIsNone(unknown.conversation)
+        self.assertEqual(malformed.trace[-1].operation, "universal_pre_output_review")
+        self.assertEqual(unknown.trace[-1].operation, "universal_pre_output_review")
 
     def test_mathematical_request_derives_only_supported_cbit_graph(self):
         core = self.interface.workspace.reasoner.core
@@ -166,7 +168,15 @@ class CognitiveRuntimeTests(unittest.TestCase):
             "REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE FOURTH=CAUSE)"
         )
         self.assertEqual(result.status, "UNSUPPORTED_COMPONENTS")
+        self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
 
+
+    def test_direct_request_rejects_ignored_project_context(self):
+        with self.assertRaisesRegex(ValueError, "do not accept"):
+            self.cognitive.handle(
+                "REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)",
+                project_id="project-1",
+            )
 
     def test_cognitive_runtime_close_does_not_close_wrapped_runtime(self):
         self.cognitive.close()
