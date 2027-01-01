@@ -82,7 +82,9 @@ def _flags(row: tuple[Any, ...]) -> list[str]:
         flags.append("SAME_NORMALISED_TERM_DIFFERENT_URI")
     if p == "ANTONYM" and (same_uri or same_term):
         flags.append("ANTONYM_SAME_CONCEPT")
-    if p in {"IS_A", "PART_OF", "HAS_PART", "HAS_MEMBER", "HAS_SUBSTANCE"} and same_uri:
+    if p in {"IS_A", "PART_OF", "HAS_PART", "HAS_MEMBER", "HAS_SUBSTANCE",
+             "HAS_A", "HAS_PROPERTY", "CAUSES", "ENTAILS", "HAS_PREREQUISITE",
+             "DERIVED_FROM", "FORM_OF", "MANNER_OF", "INSTANCE_OF"} and same_uri:
         flags.append("IRREFLEXIVE_RELATION_SELF_LINK")
     if p == "SYNONYM" and same_uri:
         flags.append("REDUNDANT_SELF_SYNONYM")
@@ -181,10 +183,10 @@ def audit_database(database: str | Path, *, batch_size: int = 10000) -> dict[str
                 )
                 db.execute(
                     """INSERT INTO review_queue(assertion_uri, reason, flags_json)
-                       VALUES (?, 'CONFLICTING_SYNONYM_ANTONYM_PAIR', ?)
+                       VALUES (?, ?, ?)
                        ON CONFLICT(assertion_uri) DO UPDATE SET
                          reason=excluded.reason, flags_json=excluded.flags_json""",
-                    (assertion_uri, encoded),
+                    (assertion_uri, "; ".join(flags), encoded),
                 )
                 counts["CONFLICTING_SYNONYM_ANTONYM_PAIR"] += 1
                 reviewed += 1
