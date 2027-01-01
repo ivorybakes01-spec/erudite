@@ -72,10 +72,14 @@ CONDITIONAL. The builder offers the rulebook's IF/CONDITIONAL operator example.
 All frames and links remain inside one candidate envelope, so a conditional
 consequence is not independently asserted as a fact.
 
-The repository currently has no executable general-purpose parser for the
-documented FRAMES/CONNECTIONS wrapper. This builder therefore validates its
-application-level frame and link records against the rulebook conventions.
-It does not introduce new CBit predicates or change the CBit grammar.
+The repository's existing multi-frame parser and reward validator live in
+`eru/neural/cbit_pointer.py` and `eru/neural/cbit_rl_reward.py`; importing
+that path also imports PyTorch and the pointer-translator stack. The guided
+builder deliberately does not import or execute those neural modules. It uses
+the existing pure CBit tuple parser and validates its application-level frame
+and link records against the same documented frame conventions. A future
+shared-contract refactor should extract the deterministic frame parser and
+validator from the neural package so both paths use one implementation.
 
 ## Candidate and truth boundary
 
@@ -104,8 +108,9 @@ still be saved with no frames and one or more unresolved notes.
 - The current parser contract lacks polarity, scope, quantification, and
   modality input fields. The builder preserves such meaning as unresolved
   notes; extending the contract requires a separate reviewed design.
-- The rulebook's frame wrapper has no reusable executable parser in this
-  branch; builder link validation is local to the candidate envelope.
+- The deterministic frame parser/validator remains coupled to the neural
+  pointer package. The builder mirrors its documented invariants locally;
+  extracting a pure shared contract is a follow-up to prevent drift.
 - JSONL is append-only. A malformed existing line is reported, not silently
   skipped or repaired. Schema version 1 is explicit; unknown future versions
   are rejected until a migration is defined.
