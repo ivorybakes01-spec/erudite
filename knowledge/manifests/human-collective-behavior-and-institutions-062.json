@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-collective-behavior-and-institutions-062",
+  "topic": "Human collective behavior, cooperation, conflict, and institutions",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "COLLECTIVE_BEHAVIOR",
+    "SOCIAL_GROUP",
+    "GROUP_COHESION",
+    "GROUP_IDENTITY",
+    "COLLECTIVE_ACTION",
+    "COOPERATION",
+    "COMPETITION",
+    "SOCIAL_DILEMMA",
+    "FREE_RIDING",
+    "COMMON_GOOD",
+    "PUBLIC_GOOD",
+    "COMMON_POOL_RESOURCE",
+    "SOCIAL_INSTITUTION",
+    "FORMAL_ORGANIZATION",
+    "INFORMAL_INSTITUTION",
+    "GOVERNANCE",
+    "SOCIAL_RULE",
+    "SOCIAL_SANCTION",
+    "LEADERSHIP",
+    "GROUP_DECISION_MAKING",
+    "GROUPTHINK",
+    "COORDINATION",
+    "COALITION",
+    "INTERGROUP_COOPERATION",
+    "INTERGROUP_CONFLICT",
+    "NEGOTIATION",
+    "MEDIATION",
+    "FACILITATION",
+    "COLLECTIVE_IDENTITY",
+    "INSTITUTIONAL_TRUST"
+  ],
+  "exclusions": [
+    "No universal group behavior claims",
+    "No individual motive or loyalty inference",
+    "No governance model endorsement",
+    "No guarantee that negotiation or mediation succeeds"
+  ],
+  "source_ids": [
+    "human-collective-behavior-and-institutions-062-s001",
+    "human-collective-behavior-and-institutions-062-s002",
+    "human-collective-behavior-and-institutions-062-s003",
+    "human-collective-behavior-and-institutions-062-s004"
+  ],
+  "candidate_ids": [
+    "human-collective-behavior-and-institutions-062-c001",
+    "human-collective-behavior-and-institutions-062-c002",
+    "human-collective-behavior-and-institutions-062-c003",
+    "human-collective-behavior-and-institutions-062-c004",
+    "human-collective-behavior-and-institutions-062-c005",
+    "human-collective-behavior-and-institutions-062-c006",
+    "human-collective-behavior-and-institutions-062-c007",
+    "human-collective-behavior-and-institutions-062-c008",
+    "human-collective-behavior-and-institutions-062-c009",
+    "human-collective-behavior-and-institutions-062-c010",
+    "human-collective-behavior-and-institutions-062-c011",
+    "human-collective-behavior-and-institutions-062-c012",
+    "human-collective-behavior-and-institutions-062-c013",
+    "human-collective-behavior-and-institutions-062-c014",
+    "human-collective-behavior-and-institutions-062-c015",
+    "human-collective-behavior-and-institutions-062-c016",
+    "human-collective-behavior-and-institutions-062-c017",
+    "human-collective-behavior-and-institutions-062-c018",
+    "human-collective-behavior-and-institutions-062-c019",
+    "human-collective-behavior-and-institutions-062-c020",
+    "human-collective-behavior-and-institutions-062-c021",
+    "human-collective-behavior-and-institutions-062-c022",
+    "human-collective-behavior-and-institutions-062-c023",
+    "human-collective-behavior-and-institutions-062-c024",
+    "human-collective-behavior-and-institutions-062-c025",
+    "human-collective-behavior-and-institutions-062-c026",
+    "human-collective-behavior-and-institutions-062-c027",
+    "human-collective-behavior-and-institutions-062-c028",
+    "human-collective-behavior-and-institutions-062-c029",
+    "human-collective-behavior-and-institutions-062-c030"
+  ],
+  "unresolved_ids": [
+    "human-collective-behavior-and-institutions-062-u001",
+    "human-collective-behavior-and-institutions-062-u002",
+    "human-collective-behavior-and-institutions-062-u003",
+    "human-collective-behavior-and-institutions-062-u004",
+    "human-collective-behavior-and-institutions-062-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
