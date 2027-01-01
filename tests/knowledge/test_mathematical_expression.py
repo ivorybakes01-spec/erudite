@@ -1,0 +1,73 @@
+import unittest
+from decimal import Decimal
+
+from eru.knowledge.core.mathematical_expression import (
+    MathExpression,
+    MathNodeKind,
+    parse_equation,
+    parse_expression,
+    solve_polynomial_equation,
+)
+
+
+class MathematicalExpressionTests(unittest.TestCase):
+    def test_expression_is_preserved_symbolically(self):
+        expression = parse_expression("sqrt(43)")
+        self.assertIs(expression.kind, MathNodeKind.FUNCTION)
+        self.assertEqual(expression.to_notation(), "sqrt(43)")
+        self.assertEqual(expression.evaluate(), Decimal(43).sqrt())
+
+    def test_nested_expression_evaluation(self):
+        expression = parse_expression("(3 + 5) * sqrt(4) - 2^3")
+        self.assertEqual(expression.evaluate(), Decimal(8))
+
+    def test_variables_are_explicit(self):
+        expression = parse_expression("x^2 + 2*x + 1")
+        self.assertEqual(expression.evaluate({"x": 3}), Decimal(16))
+        with self.assertRaisesRegex(ValueError, "no value"):
+            expression.evaluate()
+
+    def test_linear_equation_solution_is_verified(self):
+        equation = parse_equation("2*x + 4 = 10")
+        solution = solve_polynomial_equation(equation, "x")
+        self.assertEqual(solution.values, (Decimal(3),))
+        self.assertTrue(solution.verify())
+
+    def test_quadratic_equation_returns_both_real_roots(self):
+        equation = parse_equation("x^2 - 5*x + 6 = 0")
+        solution = solve_polynomial_equation(equation, "x")
+        self.assertEqual(solution.values, (Decimal(2), Decimal(3)))
+        self.assertTrue(solution.verify())
+
+    def test_repeated_quadratic_root_is_not_duplicated(self):
+        solution = solve_polynomial_equation(parse_equation("x^2 - 2*x + 1 = 0"), "x")
+        self.assertEqual(solution.values, (Decimal(1),))
+
+    def test_non_real_quadratic_roots_are_reported(self):
+        with self.assertRaisesRegex(ValueError, "no real solutions"):
+            solve_polynomial_equation(parse_equation("x^2 + 1 = 0"), "x")
+
+    def test_non_polynomial_equation_is_not_sent_to_polynomial_solver(self):
+        with self.assertRaisesRegex(ValueError, "non-polynomial"):
+            solve_polynomial_equation(parse_equation("sqrt(x) = 3"), "x")
+
+    def test_domain_errors_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "non-negative"):
+            parse_expression("sqrt(-1)").evaluate()
+        with self.assertRaises(ZeroDivisionError):
+            parse_expression("1/0").evaluate()
+
+    def test_unsafe_python_syntax_is_rejected(self):
+        for source in ("__import__('os')", "x.real", "[1, 2]", "sqrt(x, y)"):
+            with self.subTest(source=source):
+                with self.assertRaises(ValueError):
+                    parse_expression(source)
+
+    def test_functions_and_trigonometry(self):
+        self.assertEqual(parse_expression("factorial(5)").evaluate(), Decimal(120))
+        self.assertEqual(parse_expression("max(2, 7)").evaluate(), Decimal(7))
+        self.assertEqual(parse_expression("sin(0)").evaluate(), Decimal(0))
+
+
+if __name__ == "__main__":
+    unittest.main()
