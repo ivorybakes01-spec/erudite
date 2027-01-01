@@ -11,6 +11,7 @@ import math
 from dataclasses import dataclass
 from decimal import Decimal, DecimalException, InvalidOperation, localcontext
 from enum import Enum
+from fractions import Fraction
 from typing import Mapping
 
 
@@ -68,6 +69,14 @@ class MathExpression:
 
     def evaluate(self, variables: Mapping[str, Decimal | int | str] | None = None) -> Decimal:
         values = {name: _decimal(value) for name, value in (variables or {}).items()}
+        exact = _evaluate_rational(self, values)
+        if exact is not None:
+            with localcontext() as context:
+                context.prec = 50
+                result = Decimal(exact.numerator) / Decimal(exact.denominator)
+            if not result.is_finite() or (result != 0 and abs(result.adjusted()) > 1000):
+                raise ValueError("mathematical result is outside the supported numeric range")
+            return result
         return _evaluate(self, values)
 
     def to_notation(self) -> str:
@@ -263,6 +272,46 @@ def _polynomial_multiply(a: list[Decimal], b: list[Decimal]) -> list[Decimal]:
         for j, y in enumerate(b):
             result[i + j] += x * y
     return result
+
+
+def _evaluate_rational(
+    expression: MathExpression,
+    variables: Mapping[str, Decimal],
+) -> Fraction | None:
+    """Evaluate a purely rational expression exactly before Decimal fallback."""
+    if expression.kind is MathNodeKind.NUMBER:
+        return Fraction(_decimal(expression.value))
+    if expression.kind is MathNodeKind.VARIABLE:
+        if expression.value not in variables:
+            raise ValueError(f"no value was supplied for {expression.value}")
+        return Fraction(variables[expression.value])
+    if expression.kind is MathNodeKind.NEGATE:
+        value = _evaluate_rational(expression.operands[0], variables)
+        return None if value is None else -value
+    if expression.kind in {MathNodeKind.CONSTANT, MathNodeKind.FUNCTION}:
+        return None
+
+    left = _evaluate_rational(expression.operands[0], variables)
+    right = _evaluate_rational(expression.operands[1], variables)
+    if left is None or right is None:
+        return None
+    if expression.kind is MathNodeKind.ADD:
+        return left + right
+    if expression.kind is MathNodeKind.SUBTRACT:
+        return left - right
+    if expression.kind is MathNodeKind.MULTIPLY:
+        return left * right
+    if expression.kind is MathNodeKind.DIVIDE:
+        if right == 0:
+            raise ZeroDivisionError("division by zero")
+        return left / right
+    if expression.kind is MathNodeKind.POWER:
+        if right.denominator != 1 or abs(right.numerator) > _MAX_POWER:
+            return None
+        if left == 0 and right.numerator < 0:
+            raise ZeroDivisionError("zero cannot be raised to a negative power")
+        return left ** right.numerator
+    return None
 
 
 def _evaluate(expression: MathExpression, variables: Mapping[str, Decimal]) -> Decimal:
@@ -466,11 +515,13 @@ class LinearSystemSolution:
     def verify(self, tolerance: Decimal = Decimal("1e-40")) -> bool:
         mapping = self.as_mapping()
         try:
-            return all(
-                abs(equation.left.evaluate(mapping) - equation.right.evaluate(mapping))
-                <= tolerance
-                for equation in self.equations
-            )
+            with localcontext() as context:
+                context.prec = 50
+                return all(
+                    abs(equation.left.evaluate(mapping) - equation.right.evaluate(mapping))
+                    <= tolerance
+                    for equation in self.equations
+                )
         except (ValueError, ArithmeticError, ZeroDivisionError):
             return False
 
