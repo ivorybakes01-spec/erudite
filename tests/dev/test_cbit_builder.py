@@ -66,7 +66,7 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertNotEqual(envelope.connections[0].role, "CAUSE")
 
     def test_property_connection_preserves_exact_target_argument(self):
-        a = CandidateFrame("FRAME_1", "(MARA CLEAN COMPASS)", "Mara cleans compass")
+        a = CandidateFrame("FRAME_1", "(MARA READ COMPASS)", "Mara reads compass")
         b = CandidateFrame("FRAME_2", "(COMPASS SIZE SMALL)", "Compass has size small")
         envelope = CandidateEnvelope("id", "Mara cleans a small compass", (a, b),
             (FrameConnection("FRAME_2", "PROPERTY_OF", "FRAME_1",
@@ -74,17 +74,17 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertEqual(envelope.connections[0].target_argument, "OBJECT")
 
     def test_conditional_links_must_be_paired(self):
-        operator = CandidateFrame("FRAME_1", "(ERU STATE ACTIVE)", "Conditional operator")
-        antecedent = CandidateFrame("FRAME_2", "(RAIN FALL NOTAPPLICABLEPARTCBIT)", "Rain falls")
+        operator = CandidateFrame("FRAME_1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
+        antecedent = CandidateFrame("FRAME_2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
         with self.assertRaisesRegex(ValueError, "paired CONDITION and RESULT"):
-            CandidateEnvelope("id", "If rain falls, the ground gets wet",
+            CandidateEnvelope("id", "If the ferry arrives, Niko will open the gate",
                 (operator, antecedent),
                 (FrameConnection("FRAME_1", "CONDITION", "FRAME_2"),), ())
 
     def test_conditional_antecedent_and_result_stay_in_one_candidate_group(self):
         operator = CandidateFrame("FRAME_1", "(ERU STATE ACTIVE)", "Conditional operator")
-        antecedent = CandidateFrame("FRAME_2", "(RAIN FALL)", "Rain falls")
-        consequence = CandidateFrame("FRAME_3", "(GROUND BECOME WET)", "Ground becomes wet")
+        antecedent = CandidateFrame("FRAME_2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
+        consequence = CandidateFrame("FRAME_3", "(NIKO OPEN GATE MODIFIER=FUTURE)", "Niko opens gate")
         envelope = CandidateEnvelope("id", "If rain falls, the ground gets wet",
             (operator, antecedent, consequence),
             (FrameConnection("FRAME_1", "CONDITION", "FRAME_2"),
