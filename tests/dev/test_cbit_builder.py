@@ -134,8 +134,11 @@ class CBitBuilderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot be a subject"):
             build_cbit("NOTAPPLICABLEPARTCBIT", self.specs["READ"], "BOOK")
 
-    def test_negation_marker_is_not_offered_as_a_modifier(self):
-        self.assertNotIn("NEGATED", __import__("eru.dev.cbit_builder", fromlist=["MODIFIERS"]).MODIFIERS)
+    def test_simple_explicit_negation_uses_reviewed_modifier(self):
+        cbit, readback = build_cbit("Avery", self.specs["READ"], "Book", modifier="NEGATED")
+        self.assertEqual(cbit, "(AVERY READ BOOK MODIFIER=NEGATED)")
+        self.assertIn("NEGATED", readback)
+
 
     def test_modifier_is_only_available_for_reviewed_predicate_examples(self):
         with self.assertRaisesRegex(ValueError, "modifier is not reviewed for READ"):
