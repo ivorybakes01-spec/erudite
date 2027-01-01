@@ -272,7 +272,7 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
         fields.append(f"PREVALENCE={prevalence}")
     text = "(" + " ".join(fields) + ")"
     parse_cbit_tuple(text)  # existing parser is the final syntactic authority
-    return text, _cbit_readback(parse_cbit_tuple(text), predicate)
+    return text, _cbit_readback(parse_cbit_tuple(text))
 
 READBACK_VERBS = {
     "READ": "reads", "DRINK": "drinks", "FEED": "feeds", "AT": "is at",
@@ -286,19 +286,21 @@ READBACK_VERBS = {
 }
 
 
-def _cbit_readback(parsed, predicate: PredicateSpec) -> str:
+def _cbit_readback(parsed) -> str:
     subject = parsed.subject.replace("_", " ")
     obj = parsed.object.replace("_", " ")
     if parsed.predicate == "CONDITIONAL":
         readback = "IF introduces a conditional operator; its CONDITION and RESULT links form one conditional idea."
     elif parsed.object == PAD:
         readback = f"{subject} {READBACK_VERBS[parsed.predicate]}."
+    elif parsed.predicate == "CAN_FLY":
+        readback = f"{subject} can fly (ability label: {obj})."
     elif parsed.predicate == "TIME":
         readback = f"{subject}'s time is {obj}."
     else:
         readback = f"{subject} {READBACK_VERBS[parsed.predicate]} {obj}."
     if parsed.extra_role and parsed.extra_value:
-        readback += f" {parsed.extra_role.replace('_', ' ').lower()}: {parsed.extra_value.replace('_', ' ')}."
+        readback += f" ({parsed.extra_role.replace('_', ' ').lower()}: {parsed.extra_value.replace('_', ' ')})."
     qualifiers = [
         value for value in (
             parsed.modifier,
@@ -654,7 +656,7 @@ class GuidedCBitBuilder:
                                 if self._ask(f"New label '{label}' — confirm? [y/N] ").lower() != "y":
                                     raise ValueError(f"new entity {label} was not confirmed")
                                 self.entities[label] = label
-                        readback = _cbit_readback(parsed, spec)
+                        readback = _cbit_readback(parsed)
                         frames[index] = CandidateFrame(frame_id, raw, readback)
                 except Back:
                     continue
