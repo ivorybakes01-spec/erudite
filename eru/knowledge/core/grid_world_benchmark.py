@@ -167,7 +167,8 @@ class GridWorldBenchmark:
 
             episodes.append(
                 InteractiveScientificExplorationSession(
-                    self.cycle, adapter, action_policy=sweep_policy
+                    self.cycle, adapter, action_policy=sweep_policy,
+                    action_guard=lambda action, state: action in adapter.available_actions(),
                 ).run(max_actions=max_actions_per_layout)
             )
         models = SymbolicActionOutcomeModeler(self.cycle.learning).generate()
