@@ -92,6 +92,33 @@ class CBitBuilderTests(unittest.TestCase):
                              target_argument="OBJECT"),), ())
         self.assertEqual(envelope.connections[0].target_argument, "OBJECT")
 
+    def test_property_attachment_requires_exact_participant_match(self):
+        event = CandidateFrame("FRAME 1", "(MARA READ COMPASS)", "Mara reads compass")
+        property_frame = CandidateFrame("FRAME 2", "(SHELL SIZE SMALL)", "Shell is small")
+        with self.assertRaisesRegex(ValueError, "source subject must match"):
+            CandidateEnvelope("id", "Mara reads compass with small shell", (event, property_frame),
+                (FrameConnection("FRAME 2", "PROPERTY_OF", "FRAME 1", target_argument="OBJECT"),), ())
+
+    def test_property_attachment_requires_explicit_argument_endpoint(self):
+        event = CandidateFrame("FRAME 1", "(MARA READ COMPASS)", "Mara reads compass")
+        property_frame = CandidateFrame("FRAME 2", "(COMPASS SIZE SMALL)", "Compass is small")
+        with self.assertRaisesRegex(ValueError, "must identify a participant endpoint"):
+            CandidateEnvelope("id", "Mara reads a small compass", (event, property_frame),
+                (FrameConnection("FRAME 2", "PROPERTY_OF", "FRAME 1"),), ())
+
+    def test_frame_ids_must_be_consecutive(self):
+        frame = CandidateFrame("FRAME 2", "(MARA READ COMPASS)", "Mara reads compass")
+        with self.assertRaisesRegex(ValueError, "consecutive"):
+            CandidateEnvelope("id", "Mara reads compass", (frame,), (), ())
+
+    def test_builder_supports_more_than_four_linked_idea_frames(self):
+        frames = tuple(
+            CandidateFrame(f"FRAME {i}", f"(PERSON{i} READ BOOK{i})", f"Person {i} reads book {i}")
+            for i in range(1, 6)
+        )
+        envelope = CandidateEnvelope("id", "Five people read five books", frames, (), ())
+        self.assertEqual(len(envelope.frames), 5)
+
     def test_conditional_links_must_be_paired(self):
         operator = CandidateFrame("FRAME 1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
         antecedent = CandidateFrame("FRAME 2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
@@ -106,6 +133,17 @@ class CBitBuilderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "TIME connections must originate"):
             CandidateEnvelope("id", "A reads book at school", (event, other),
                 (FrameConnection("FRAME 2", "TIME", "FRAME 1"),), ())
+
+    def test_conditional_rejects_duplicate_condition_link(self):
+        operator = CandidateFrame("FRAME 1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
+        antecedent = CandidateFrame("FRAME 2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
+        consequence = CandidateFrame("FRAME 3", "(NIKO OPEN GATE MODIFIER=FUTURE)", "Niko opens gate")
+        with self.assertRaisesRegex(ValueError, "exactly one CONDITION"):
+            CandidateEnvelope("id", "If ferry arrives, Niko opens gate",
+                (operator, antecedent, consequence),
+                (FrameConnection("FRAME 1", "CONDITION", "FRAME 2"),
+                 FrameConnection("FRAME 1", "CONDITION", "FRAME 3"),
+                 FrameConnection("FRAME 1", "RESULT", "FRAME 3")), ())
 
     def test_conditional_antecedent_and_result_stay_in_one_candidate_group(self):
         operator = CandidateFrame("FRAME 1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
@@ -226,7 +264,7 @@ class CBitBuilderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             result = builder.run(Path(folder) / "ideas.jsonl")
             self.assertEqual(len(result.frames), 1)
-            self.assertEqual(result.frames[0].frame_id, "FRAME 2")
+            self.assertEqual(result.frames[0].frame_id, "FRAME 1")
             self.assertEqual(result.frames[0].cbit, "(C READ D)")
 
     def test_cancelled_input_saves_nothing(self):
