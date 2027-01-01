@@ -137,6 +137,18 @@ class CognitiveRuntime:
                 return self._derive_for_subject(
                     request.subject, request.object, incoming.content
                 )
+            if predicate == "REQUEST_REASONING_TASK":
+                return self._resume_task(request.subject, request.object, incoming.content)
+            if predicate == "REQUEST_LEARNING_REVIEW":
+                if request.subject.strip().upper() != "ERU" or request.object.strip().upper() != "ACTIVE":
+                    return CognitiveRuntimeResult(
+                        "learning_review", "REFUSED",
+                        (CognitiveTraceStep(
+                            "validate_learning_request", "REFUSED",
+                            "Learning review requests require (ERU REQUEST_LEARNING_REVIEW ACTIVE).",
+                        ),),
+                    )
+                return self.review_learning()
             return CognitiveRuntimeResult(
                 "cbit_request", "UNKNOWN_OPERATION",
                 (CognitiveTraceStep(
@@ -236,6 +248,41 @@ class CognitiveRuntime:
             ),),
             english_readback=readback,
         ), "REQUEST LEARNING REVIEW", readback)
+
+    def _resume_task(
+        self, subject: str, task_id: str, request_text: str
+    ) -> CognitiveRuntimeResult:
+        if subject.strip().upper() != "ERU":
+            return CognitiveRuntimeResult(
+                "evidence_reasoning", "REFUSED",
+                (CognitiveTraceStep(
+                    "validate_reasoning_request", "REFUSED",
+                    "Saved reasoning-task requests must use ERU as the subject.",
+                ),),
+            )
+        try:
+            report = self.runtime.interface.resume_reasoning_task(task_id)
+        except (KeyError, TypeError, ValueError, RuntimeError) as error:
+            return self._review_result(CognitiveRuntimeResult(
+                "evidence_reasoning", "REFUSED",
+                (CognitiveTraceStep("resume_reasoning_task", "REFUSED", str(error)),),
+            ), request_text, "The saved reasoning task could not be resumed.")
+        readback = (
+            f"Reasoning task {task_id} finished with status {report.status.value}; "
+            f"{len(report.goals)} goal assessment(s), "
+            f"{len(report.unresolved_goal_ids)} unresolved goal(s), "
+            f"{len(report.steps)} reasoning step(s)."
+        )
+        return self._review_result(CognitiveRuntimeResult(
+            "evidence_reasoning", report.status.value,
+            (CognitiveTraceStep(
+                "resume_reasoning_task", report.status.value,
+                "Explicit CBit request resumed an existing saved task; no task was inferred from prose.",
+                task_id,
+            ),),
+            reasoning=report,
+            english_readback=readback,
+        ), request_text, readback)
 
     def _derive_for_subject(
         self, subject: str, problem_label: str, request_text: str
