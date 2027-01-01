@@ -1,0 +1,78 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-personality-individual-differences-049",
+  "topic": "Human personality and individual differences",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "Personality and trait concepts",
+    "Five-Factor Model and five broad dimensions",
+    "Selected facets from National Academies summary",
+    "Trait stability, change, measurement, person-situation relations, cultural scope"
+  ],
+  "exclusions": [
+    "No clinical diagnosis or personality disorder taxonomy",
+    "No individual trait scoring or profiling",
+    "No deterministic behavior prediction",
+    "No assumption that the Five-Factor Model is exhaustive"
+  ],
+  "source_ids": [
+    "human-personality-individual-differences-049-s001",
+    "human-personality-individual-differences-049-s002",
+    "human-personality-individual-differences-049-s003",
+    "human-personality-individual-differences-049-s004"
+  ],
+  "candidate_ids": [
+    "human-personality-individual-differences-049-c001",
+    "human-personality-individual-differences-049-c002",
+    "human-personality-individual-differences-049-c003",
+    "human-personality-individual-differences-049-c004",
+    "human-personality-individual-differences-049-c005",
+    "human-personality-individual-differences-049-c006",
+    "human-personality-individual-differences-049-c007",
+    "human-personality-individual-differences-049-c008",
+    "human-personality-individual-differences-049-c009",
+    "human-personality-individual-differences-049-c010",
+    "human-personality-individual-differences-049-c011",
+    "human-personality-individual-differences-049-c012",
+    "human-personality-individual-differences-049-c013",
+    "human-personality-individual-differences-049-c014",
+    "human-personality-individual-differences-049-c015",
+    "human-personality-individual-differences-049-c016",
+    "human-personality-individual-differences-049-c017",
+    "human-personality-individual-differences-049-c018",
+    "human-personality-individual-differences-049-c019",
+    "human-personality-individual-differences-049-c020",
+    "human-personality-individual-differences-049-c021",
+    "human-personality-individual-differences-049-c022",
+    "human-personality-individual-differences-049-c023",
+    "human-personality-individual-differences-049-c024",
+    "human-personality-individual-differences-049-c025",
+    "human-personality-individual-differences-049-c026",
+    "human-personality-individual-differences-049-c027",
+    "human-personality-individual-differences-049-c028",
+    "human-personality-individual-differences-049-c029",
+    "human-personality-individual-differences-049-c030",
+    "human-personality-individual-differences-049-c031",
+    "human-personality-individual-differences-049-c032"
+  ],
+  "unresolved_ids": [
+    "human-personality-individual-differences-049-u001",
+    "human-personality-individual-differences-049-u002",
+    "human-personality-individual-differences-049-u003",
+    "human-personality-individual-differences-049-u004"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance references resolve; DRAFT lifecycle; NOT_ADJUDICATED truth status."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
