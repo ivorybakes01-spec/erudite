@@ -54,6 +54,38 @@ class AgencyCoordinatorTests(unittest.TestCase):
         )
         return proposition, evidence
 
+    def test_objective_priority_and_planning_use_existing_planner(self):
+        pattern = PlanningPattern(
+            "READY",
+            (("SUBJECT", "ERU"), ("OBJECT", "BETA")),
+        )
+        self.ledger.add_objective(
+            "lower",
+            "Lower priority objective",
+            priority=10,
+            source="creator",
+            pattern=pattern,
+        )
+        self.ledger.add_objective(
+            "higher",
+            "Higher priority objective",
+            priority=90,
+            source="creator",
+            pattern=pattern,
+        )
+        self.assertEqual(
+            [item.objective_id for item in self.agency.prioritized_objectives()],
+            ["higher", "lower"],
+        )
+        plan = self.agency.plan_objective("higher")
+        self.assertIsNotNone(plan)
+
+    def test_agency_self_review_uses_existing_reasoning_explanation(self):
+        proposition, _ = self.supported_claim("self-review")
+        explanation, analysis = self.agency.inspect_reasoning(str(proposition.id))
+        self.assertTrue(explanation.steps)
+        self.assertEqual(analysis.proposition_id, str(proposition.id))
+
     def test_review_checks_exact_proposition_active_stance_and_assessment(self):
         proposition, evidence = self.supported_claim()
         review = self.agency.review_evidence(str(proposition.id), (str(evidence.id),))
