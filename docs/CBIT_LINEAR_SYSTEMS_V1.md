@@ -42,3 +42,24 @@ variable or select an arbitrary solution.
 
 This is a bounded linear-system solver, not a general simultaneous-equation
 solver. It does not yet solve nonlinear systems or systems with inequalities.
+
+
+## CBit linear inequalities
+
+A supported CBit may instead carry `DATA=MATH_INEQUALITY` with exactly two
+fields:
+
+```json
+{"inequality": "-3*x + 6 < 0", "variable": "x"}
+```
+
+The v1 solver handles one-variable affine inequalities using `<`, `<=`,
+`>`, and `>=`. It isolates the variable, reverses the comparison when
+dividing by a negative coefficient, and preserves whether the boundary is
+included. The result is stored provisionally as a derived CBit, with the
+source evidence and derivation relationship preserved.
+
+It refuses chained comparisons, nonlinear expressions, functions, unbound
+variables, and constant inequalities (which require a distinct all-values or
+no-values result type). Quadratic and compound inequalities are not yet
+supported.
