@@ -35,14 +35,13 @@ QUANTITY_DATA_KIND = "QUANTITY"
 class CBitMathematicalResult:
     """A calculation with the exact CBit propositions that supplied its meaning."""
 
-    problem_id: PropositionId
-    relationship_id: PropositionId
+    relationship_cbit_id: PropositionId
     operand_ids: tuple[PropositionId, ...]
     result: MathematicalResult
 
     def verify(self, core: SemanticCore) -> bool:
         try:
-            replay = CBitMathematicalReasoner(core).solve(self.problem_id)
+            replay = CBitMathematicalReasoner(core).solve(self.relationship_cbit_id)
         except (KeyError, ValueError, TypeError, ArithmeticError):
             return False
         return replay == self
@@ -152,9 +151,7 @@ class CBitMathematicalReasoner:
 
         problem = MathematicalProblem(relationship, tuple(operands))
         result = MathematicalReasoner(self.core).solve(problem)
-        return CBitMathematicalResult(
-            target, relationship_cbit.id, tuple(operand_ids), result
-        )
+        return CBitMathematicalResult(target, tuple(operand_ids), result)
 
     def _require_supported(self, proposition_id: PropositionId, label: str) -> None:
         if self.core.assessment_for(proposition_id) is not PropositionAssessment.SUPPORTED:
