@@ -411,6 +411,24 @@ class GuidedCBitBuilder:
                     return False
                 stage -= 1
 
+    @staticmethod
+    def _connection_readback(link: FrameConnection) -> str:
+        source, target = link.source_frame, link.target_frame
+        endpoint = f".{link.target_argument}" if link.target_argument else ""
+        descriptions = {
+            "CONTENT": f"{source} has proposition content {target}",
+            "RELATIVE": f"{source} is a relative-clause description of {target}{endpoint}",
+            "COORDINATION": f"{source} is coordinated with {target} (clause order: {source}, then {target}; not a causal claim)",
+            "CAUSE": f"{source} is the cause and {target} is the effect",
+            "BEFORE": f"{source} occurs before {target}",
+            "CONDITION": f"{source} operator's condition is {target}",
+            "RESULT": f"{source} operator's result is {target}",
+            "TIME": f"{source} supplies the time for {target}",
+            "PROPERTY_OF": f"{source} is a property of {target}{endpoint}",
+            "RELATION_OF": f"{source} elaborates the participant {target}{endpoint}",
+        }
+        return descriptions[link.role]
+
     def run(self, output_path: str | Path) -> CandidateEnvelope | None:
         sentence = self._ask("Original sentence (stored verbatim; never parsed): ")
         if not sentence:
@@ -570,7 +588,8 @@ class GuidedCBitBuilder:
                     self.output(f"{frame.frame_id}: {frame.cbit}\n  READ-BACK: {frame.readback}")
                 for link in connections:
                     endpoint = f".{link.target_argument}" if link.target_argument else ""
-                    self.output(f"{link.source_frame} --{link.role}--> {link.target_frame}{endpoint}")
+                    self.output(f"LINK: {link.source_frame} --{link.role}--> {link.target_frame}{endpoint}")
+                    self.output("  READ-BACK: " + self._connection_readback(link))
                 for note in unresolved:
                     self.output("UNRESOLVED: " + note)
                 if self._ask("Confirm this complete idea as a CANDIDATE? [y/N] ").lower() == "y":
