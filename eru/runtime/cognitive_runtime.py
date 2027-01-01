@@ -288,13 +288,13 @@ class CognitiveRuntime:
         self, subject: str, problem_label: str, request_text: str
     ) -> CognitiveRuntimeResult:
         if subject.strip().upper() != "ERU":
-            return CognitiveRuntimeResult(
+            return self._review_result(CognitiveRuntimeResult(
                 "mathematical_derivation", "REFUSED",
                 (CognitiveTraceStep(
                     "validate_math_request", "REFUSED",
                     "Mathematical derivation requests must use ERU as the subject.",
                 ),),
-            )
+            ), request_text, "The mathematical request used an invalid subject and was refused.")
         core = self.runtime.interface.workspace.reasoner.core
         matches = tuple(
             item for item in core.cbits()
@@ -304,20 +304,20 @@ class CognitiveRuntime:
         )
         if len(matches) != 1:
             status = "UNKNOWN_PROBLEM" if not matches else "AMBIGUOUS_PROBLEM"
-            return CognitiveRuntimeResult(
+            return self._review_result(CognitiveRuntimeResult(
                 "mathematical_derivation", status,
                 (CognitiveTraceStep(
                     "resolve_math_problem", "REFUSED",
                     f"Expected exactly one MATHEMATICAL_RELATION CBit for {problem_label}; found {len(matches)}.",
                 ),),
-            )
+            ), request_text, "The mathematical problem reference was missing or ambiguous.")
         try:
             derived = CBitMathematicalDeriver(core).derive(matches[0].id)
         except (KeyError, TypeError, ValueError, ArithmeticError) as error:
-            return CognitiveRuntimeResult(
+            return self._review_result(CognitiveRuntimeResult(
                 "mathematical_derivation", "REFUSED",
                 (CognitiveTraceStep("derive_mathematics", "REFUSED", str(error)),),
-            )
+            ), request_text, "The mathematical CBit graph could not be safely derived.")
         result_cbit = core.get_cbit(derived.result_cbit_id)
         if result_cbit is None:
             return CognitiveRuntimeResult(
