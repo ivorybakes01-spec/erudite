@@ -64,7 +64,7 @@ class CBitMathematicalReasonerTests(unittest.TestCase):
         after = self._operand("AFTER_ITEM", "AFTER", 9)
         before = self._operand("BEFORE_ITEM", "BEFORE", 4)
 
-        result = CBitMathematicalReasoner(self.core).solve(self.problem.id)
+        result = CBitMathematicalReasoner(self.core).solve(relation_cbit.id)
 
         self.assertEqual(result.result.result, Decimal("5"))
         self.assertEqual(result.result.operand_roles, ("BEFORE", "AFTER"))
@@ -80,7 +80,7 @@ class CBitMathematicalReasonerTests(unittest.TestCase):
         self._operand("EACH_GROUP", "EACH", 6)
         self._operand("GROUP_COUNT", "GROUPS", 4)
 
-        result = CBitMathematicalReasoner(self.core).solve(self.problem.id)
+        result = CBitMathematicalReasoner(self.core).solve(rel.id)
 
         self.assertEqual(result.result.result, Decimal("24"))
         self.assertEqual(result.result.operand_roles, ("GROUPS", "EACH"))
