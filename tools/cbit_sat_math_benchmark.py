@@ -85,7 +85,7 @@ def run() -> int:
                 supported_correct += 1
             else:
                 failures.append(f"{case['id']}: expected {expected!r}, received {result!r}")
-        except (ValueError, ArithmeticError, KeyError) as error:
+        except (ValueError, ArithmeticError, KeyError, TypeError) as error:
             stats["refused"] += 1
             if case.get("expected_refusal"):
                 refusal_total += 1
