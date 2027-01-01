@@ -128,6 +128,25 @@ class CBitBuilderTests(unittest.TestCase):
         )
         self.assertIn("FRAME 1 is the cause and FRAME 2 is the effect", cause)
 
+    def test_content_link_requires_reviewed_telling_predicate(self):
+        tell = CandidateFrame("FRAME 1", "(JOHN TELL MARY MODIFIER=PAST)", "John tells Mary")
+        leave = CandidateFrame("FRAME 2", "(MARY LEAVE NOTAPPLICABLEPARTCBIT MODIFIER=PAST)", "Mary leaves")
+        envelope = CandidateEnvelope("id", "John told Mary that she left", (tell, leave),
+            (FrameConnection("FRAME 1", "CONTENT", "FRAME 2"),), ())
+        self.assertEqual(envelope.connections[0].role, "CONTENT")
+        unrelated = CandidateFrame("FRAME 1", "(JOHN READ BOOK)", "John reads book")
+        with self.assertRaisesRegex(ValueError, "speech or thought predicate"):
+            CandidateEnvelope("id", "John reads a book about Mary leaving", (unrelated, leave),
+                (FrameConnection("FRAME 1", "CONTENT", "FRAME 2"),), ())
+
+    def test_cause_and_before_accept_two_reviewed_event_frames(self):
+        earlier = CandidateFrame("FRAME 1", "(FOX RUN NOTAPPLICABLEPARTCBIT MODIFIER=PAST)", "Fox runs")
+        later = CandidateFrame("FRAME 2", "(MARY LEAVE NOTAPPLICABLEPARTCBIT MODIFIER=PAST)", "Mary leaves")
+        for role in ("CAUSE", "BEFORE"):
+            envelope = CandidateEnvelope("id", "Fox runs before Mary leaves", (earlier, later),
+                (FrameConnection("FRAME 1", role, "FRAME 2"),), ())
+            self.assertEqual(envelope.connections[0].role, role)
+
     def test_coordination_is_not_rewritten_as_cause(self):
         a = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
         b = CandidateFrame("FRAME 2", "(C READ D)", "C reads D")
@@ -253,7 +272,7 @@ class CBitBuilderTests(unittest.TestCase):
             "A reads B and C reads D", "ASSERTION",
             "a", "A", "y", "1", "B", "y", "1", "1", "1",
             "a", "C", "y", "1", "D", "y", "1", "1", "1",
-            "l", "1", "2", "2",
+            "l", "1", "3", "2",
             "r", "n", "y",
         ])
         output = []
