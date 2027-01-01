@@ -150,7 +150,10 @@ class AgencyCoordinatorTests(unittest.TestCase):
             evidence_ids=(str(evidence.id),),
         )
         self.assertEqual(challenge.assumption_id, str(assumption.id))
+        self.assertEqual(challenge.contrary_proposition_id, str(contrary.id))
         self.assertEqual(challenge.status, AgencyRecordStatus.OPEN)
+        record = self.ledger.records(kind="ASSUMPTION_CHALLENGE")[-1]
+        self.assertEqual(record["payload"]["contrary_proposition_id"], str(contrary.id))
 
     def test_assumption_challenge_rejects_unrelated_supported_fact(self):
         assumption, _ = self.supported_claim("assumption-unrelated")
