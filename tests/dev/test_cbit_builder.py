@@ -494,14 +494,18 @@ class CBitBuilderTests(unittest.TestCase):
             result = builder.run(Path(folder) / "ideas.jsonl")
             self.assertEqual(result.frames[0].cbit, "(C READ D)")
 
-    def test_edit_replaces_the_whole_cbit_and_revalidates(self):
+    def test_edit_reuses_guided_builder_and_revalidates(self):
         answers = iter(["A reads B", "ASSERTION", "a", "A", "y", "1", "B", "y",
-                        "1", "1", "1", "e", "1", "(A GIVE B)", "r", "n", "y"])
-        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+                        "1", "1", "1", "e", "1", "A", "7", "B", "n",
+                        "1", "1", "1", "r", "n", "y"])
+        prompts = []
+        builder = GuidedCBitBuilder(input_fn=lambda prompt: (prompts.append(prompt), next(answers))[1],
+                                    output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
             result = builder.run(path)
             self.assertEqual(result.frames[0].cbit, "(A GIVE B)")
+            self.assertFalse(any("complete replacement CBit tuple" in prompt for prompt in prompts))
 
     def test_delete_removes_only_selected_unlinked_frame(self):
         answers = iter([
