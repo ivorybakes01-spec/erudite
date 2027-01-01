@@ -93,6 +93,7 @@ def _edge_rows(path: Path) -> Iterator[tuple[Any, ...]]:
             yield (
                 assertion_uri,
                 _relation_predicate(relation_uri),
+                relation_uri,
                 start_uri,
                 start[0],
                 end_uri,
@@ -155,6 +156,7 @@ class ConceptNetEnglish:
                 CREATE TABLE assertions (
                     assertion_uri TEXT PRIMARY KEY,
                     predicate TEXT NOT NULL,
+                    relation_uri TEXT NOT NULL,
                     start_uri TEXT NOT NULL,
                     start_term TEXT NOT NULL,
                     end_uri TEXT NOT NULL,
@@ -173,13 +175,13 @@ class ConceptNetEnglish:
                 batch.append(row)
                 if len(batch) >= batch_size:
                     connection.executemany(
-                        "INSERT INTO assertions VALUES (?, ?, ?, ?, ?, ?, ?, ?)", batch
+                        "INSERT INTO assertions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", batch
                     )
                     total += len(batch)
                     batch.clear()
             if batch:
                 connection.executemany(
-                    "INSERT INTO assertions VALUES (?, ?, ?, ?, ?, ?, ?, ?)", batch
+                    "INSERT INTO assertions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", batch
                 )
                 total += len(batch)
             metadata = {
@@ -251,9 +253,10 @@ class ConceptNetEnglish:
             for row in rows:
                 item = {
                     "assertion_uri": row[0], "predicate": row[1],
-                    "start_uri": row[2], "start_term": row[3],
-                    "end_uri": row[4], "end_term": row[5],
-                    "source_weight": row[6], "weight": row[6],
+                    "relation_uri": row[2],
+                    "start_uri": row[3], "start_term": row[4],
+                    "end_uri": row[5], "end_term": row[6],
+                    "source_weight": row[7], "weight": row[7],
                     "weight_semantics": "ConceptNet source metadata only; not truth, probability, or source reliability",
                     "metadata": json.loads(row[7]),
                     "adjudication_status": "NOT_ADJUDICATED",
@@ -314,7 +317,7 @@ class ConceptNetEnglish:
             if not exists:
                 return ()
             rows = connection.execute(
-                """SELECT a.assertion_uri, a.predicate, a.start_uri, a.start_term,
+                """SELECT a.assertion_uri, a.predicate, a.relation_uri, a.start_uri, a.start_term,
                           a.end_uri, a.end_term, a.weight, a.metadata_json
                    FROM assertions a JOIN assertion_quality q USING(assertion_uri)
                    WHERE q.adjudication_status='APPROVED'
@@ -326,7 +329,7 @@ class ConceptNetEnglish:
             "assertion_uri": row[0], "predicate": row[1],
             "start_uri": row[2], "start_term": row[3],
             "end_uri": row[4], "end_term": row[5],
-            "source_weight": row[6], "metadata": json.loads(row[7]),
+            "source_weight": row[7], "metadata": json.loads(row[8]),
             "adjudication_status": "APPROVED", "truth_status": "VERIFIED",
         } for row in rows)
 
@@ -359,10 +362,10 @@ class ConceptNetEnglish:
         if row is None:
             return None
         return {
-            "assertion_uri": row[0], "predicate": row[1],
-            "start_uri": row[2], "start_term": row[3],
-            "end_uri": row[4], "end_term": row[5],
-            "weight": row[6], "metadata": json.loads(row[7]),
+            "assertion_uri": row[0], "predicate": row[1], "relation_uri": row[2],
+            "start_uri": row[3], "start_term": row[4],
+            "end_uri": row[5], "end_term": row[6],
+            "weight": row[7], "metadata": json.loads(row[8]),
         }
 
     def _connect(self) -> sqlite3.Connection:
