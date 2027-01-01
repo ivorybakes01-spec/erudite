@@ -46,10 +46,12 @@ REQUEST: (ERU REQUEST_MATHEMATICAL_DERIVATION PROBLEM_A)
 ~~~
 
 Resume a saved reasoning task. Convert the saved UUID to the CBit-safe
-reference with CognitiveRuntime.reasoning_task_reference(task_id):
+reference with CognitiveRuntime.reasoning_task_reference(task_id). The helper
+returns TASK_ followed by the uppercase hexadecimal encoding of the original
+task ID, so the complete reference remains a legal CBit label:
 
 ~~~text
-REQUEST: (ERU REQUEST_REASONING_TASK TASK_0123456789ABCDEF0123456789ABCDEF)
+REQUEST: (ERU REQUEST_REASONING_TASK TASK_<escape>...</escape>)
 ~~~
 
 Run a bounded learning review and issue eligible CBit questions:
