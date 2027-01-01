@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-identity-culture-socialization-054",
+  "topic": "Human identity, culture, socialization, norms, and cultural change",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "IDENTITY",
+    "PERSONAL_IDENTITY",
+    "SOCIAL_IDENTITY",
+    "CULTURAL_IDENTITY",
+    "ETHNIC_IDENTITY",
+    "NATIONAL_IDENTITY",
+    "RELIGIOUS_IDENTITY",
+    "CULTURE",
+    "CULTURAL_PRACTICE",
+    "CULTURAL_VALUE",
+    "SOCIALIZATION",
+    "ENCULTURATION",
+    "ACCULTURATION",
+    "CULTURAL_NORM",
+    "SOCIAL_NORM",
+    "SOCIAL_CONVENTION",
+    "MORAL_NORM",
+    "CULTURAL_TRANSMISSION",
+    "INTERGENERATIONAL_TRANSMISSION",
+    "CULTURAL_DIVERSITY",
+    "CULTURAL_CHANGE",
+    "MULTIPLE_IDENTITIES",
+    "IDENTITY_NEGOTIATION",
+    "GROUP_MEMBERSHIP",
+    "IN_GROUP",
+    "OUT_GROUP",
+    "SOCIAL_CATEGORIZATION",
+    "CULTURAL_CONTEXT",
+    "SUBCULTURE",
+    "CULTURAL_PLURALISM"
+  ],
+  "exclusions": [
+    "No individual identity or culture profiling",
+    "No universal cultural generalizations",
+    "No identity inference from demographic proxies",
+    "No claim that descriptive norms are morally justified"
+  ],
+  "source_ids": [
+    "human-identity-culture-socialization-054-s001",
+    "human-identity-culture-socialization-054-s002",
+    "human-identity-culture-socialization-054-s003",
+    "human-identity-culture-socialization-054-s004"
+  ],
+  "candidate_ids": [
+    "human-identity-culture-socialization-054-c001",
+    "human-identity-culture-socialization-054-c002",
+    "human-identity-culture-socialization-054-c003",
+    "human-identity-culture-socialization-054-c004",
+    "human-identity-culture-socialization-054-c005",
+    "human-identity-culture-socialization-054-c006",
+    "human-identity-culture-socialization-054-c007",
+    "human-identity-culture-socialization-054-c008",
+    "human-identity-culture-socialization-054-c009",
+    "human-identity-culture-socialization-054-c010",
+    "human-identity-culture-socialization-054-c011",
+    "human-identity-culture-socialization-054-c012",
+    "human-identity-culture-socialization-054-c013",
+    "human-identity-culture-socialization-054-c014",
+    "human-identity-culture-socialization-054-c015",
+    "human-identity-culture-socialization-054-c016",
+    "human-identity-culture-socialization-054-c017",
+    "human-identity-culture-socialization-054-c018",
+    "human-identity-culture-socialization-054-c019",
+    "human-identity-culture-socialization-054-c020",
+    "human-identity-culture-socialization-054-c021",
+    "human-identity-culture-socialization-054-c022",
+    "human-identity-culture-socialization-054-c023",
+    "human-identity-culture-socialization-054-c024",
+    "human-identity-culture-socialization-054-c025",
+    "human-identity-culture-socialization-054-c026",
+    "human-identity-culture-socialization-054-c027",
+    "human-identity-culture-socialization-054-c028",
+    "human-identity-culture-socialization-054-c029",
+    "human-identity-culture-socialization-054-c030"
+  ],
+  "unresolved_ids": [
+    "human-identity-culture-socialization-054-u001",
+    "human-identity-culture-socialization-054-u002",
+    "human-identity-culture-socialization-054-u003",
+    "human-identity-culture-socialization-054-u004",
+    "human-identity-culture-socialization-054-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
