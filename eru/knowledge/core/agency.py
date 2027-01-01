@@ -78,6 +78,7 @@ class AssumptionChallenge:
     context: str | None
     status: AgencyRecordStatus
     created_at: str
+    contrary_proposition_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -420,21 +421,29 @@ class AgencyLedger:
         *,
         evidence_ids: tuple[str, ...],
         context: str | None = None,
+        contrary_proposition_id: str | None = None,
     ) -> AssumptionChallenge:
         self._ensure_open()
         assumption_id = _text(assumption_id, "assumption ID")
         reason = _text(reason, "challenge reason")
         refs = _references(evidence_ids, "evidence IDs", required=True)
+        contrary_proposition_id = (
+            None
+            if contrary_proposition_id is None
+            else _text(contrary_proposition_id, "contrary proposition ID")
+        )
         created = _now()
         payload = {
-            "assumption_id": assumption_id, "reason": reason,
+            "assumption_id": assumption_id,
+            "contrary_proposition_id": contrary_proposition_id,
+            "reason": reason,
             "evidence_ids": list(refs), "context": context,
             "status": AgencyRecordStatus.OPEN.value,
         }
         record_id = self._append("ASSUMPTION_CHALLENGE", payload)
         return AssumptionChallenge(
             record_id, assumption_id, reason, refs, context,
-            AgencyRecordStatus.OPEN, created,
+            AgencyRecordStatus.OPEN, created, contrary_proposition_id,
         )
 
     def evaluate_self(
