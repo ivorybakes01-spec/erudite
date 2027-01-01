@@ -1,0 +1,102 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-interpersonal-communication-058",
+  "topic": "Human interpersonal communication",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "HUMAN_COMMUNICATION",
+    "INTERPERSONAL_COMMUNICATION",
+    "COMMUNICATION_PROCESS",
+    "COMMUNICATOR",
+    "MESSAGE",
+    "COMMUNICATION_CHANNEL",
+    "COMMUNICATION_CONTEXT",
+    "COMMUNICATION_NOISE",
+    "ENCODING",
+    "DECODING",
+    "COMMUNICATION_FEEDBACK",
+    "VERBAL_COMMUNICATION",
+    "NONVERBAL_COMMUNICATION",
+    "WRITTEN_COMMUNICATION",
+    "SPOKEN_COMMUNICATION",
+    "LISTENING",
+    "ACTIVE_LISTENING",
+    "CRITICAL_LISTENING",
+    "INFORMATIONAL_LISTENING",
+    "EMPATHETIC_LISTENING",
+    "BACKCHANNEL_CUE",
+    "PARAPHRASING",
+    "CLARIFICATION_REQUEST",
+    "NONVERBAL_CUE",
+    "FACIAL_EXPRESSION",
+    "GESTURE",
+    "VOCAL_CUE",
+    "INTERCULTURAL_COMMUNICATION",
+    "DIGITAL_MEDIATED_COMMUNICATION",
+    "COMMUNICATION_MISUNDERSTANDING"
+  ],
+  "exclusions": [
+    "No inference of intent from nonverbal cues",
+    "No universal cultural decoding rules",
+    "No claims that communication forms guarantee understanding",
+    "No individual psychological profiling"
+  ],
+  "source_ids": [
+    "human-interpersonal-communication-058-s001",
+    "human-interpersonal-communication-058-s002",
+    "human-interpersonal-communication-058-s003",
+    "human-interpersonal-communication-058-s004"
+  ],
+  "candidate_ids": [
+    "human-interpersonal-communication-058-c001",
+    "human-interpersonal-communication-058-c002",
+    "human-interpersonal-communication-058-c003",
+    "human-interpersonal-communication-058-c004",
+    "human-interpersonal-communication-058-c005",
+    "human-interpersonal-communication-058-c006",
+    "human-interpersonal-communication-058-c007",
+    "human-interpersonal-communication-058-c008",
+    "human-interpersonal-communication-058-c009",
+    "human-interpersonal-communication-058-c010",
+    "human-interpersonal-communication-058-c011",
+    "human-interpersonal-communication-058-c012",
+    "human-interpersonal-communication-058-c013",
+    "human-interpersonal-communication-058-c014",
+    "human-interpersonal-communication-058-c015",
+    "human-interpersonal-communication-058-c016",
+    "human-interpersonal-communication-058-c017",
+    "human-interpersonal-communication-058-c018",
+    "human-interpersonal-communication-058-c019",
+    "human-interpersonal-communication-058-c020",
+    "human-interpersonal-communication-058-c021",
+    "human-interpersonal-communication-058-c022",
+    "human-interpersonal-communication-058-c023",
+    "human-interpersonal-communication-058-c024",
+    "human-interpersonal-communication-058-c025",
+    "human-interpersonal-communication-058-c026",
+    "human-interpersonal-communication-058-c027",
+    "human-interpersonal-communication-058-c028",
+    "human-interpersonal-communication-058-c029",
+    "human-interpersonal-communication-058-c030"
+  ],
+  "unresolved_ids": [
+    "human-interpersonal-communication-058-u001",
+    "human-interpersonal-communication-058-u002",
+    "human-interpersonal-communication-058-u003",
+    "human-interpersonal-communication-058-u004"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
