@@ -90,10 +90,10 @@ class CandidateEnvelope:
             raise ValueError("candidate ID must not be empty")
         if not self.original_sentence.strip():
             raise ValueError("original sentence must not be empty")
-        if not self.frames and not any(note.strip() for note in self.unresolved):
-            raise ValueError("an empty candidate needs an unresolved note")
         if any(not isinstance(note, str) or not note.strip() for note in self.unresolved):
             raise ValueError("unresolved notes must be non-empty text")
+        if not self.frames and not self.unresolved:
+            raise ValueError("an empty candidate needs an unresolved note")
         if self.status != "CANDIDATE":
             raise ValueError("builder output must remain CANDIDATE")
         if self.act not in {"ASSERTION", "QUESTION", "CORRECTION", "EXPLANATION", "UNRESOLVED"}:
@@ -117,6 +117,8 @@ class CandidateEnvelope:
                 raise ValueError(f"unreviewed predicate: {parsed.predicate}")
             if parsed.subject == PAD:
                 raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
+            if parsed.extra_value == PAD:
+                raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a fourth-component value")
             if parsed.object == PAD and parsed.predicate not in {"ARRIVE", "CONDITIONAL", "BARK"}:
                 raise ValueError(f"{parsed.predicate} has no reviewed intransitive/no-object form")
             if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
@@ -188,6 +190,8 @@ def _predicate_specs() -> tuple[PredicateSpec, ...]:
     return tuple(PredicateSpec(x["name"], x["description"], x["example"], tuple(x["roles"])) for x in PREDICATES)
 
 def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role: str | None = None, fourth_value: str | None = None, modifier: str | None = None, frequency: str | None = None, prevalence: str | None = None) -> tuple[str, str]:
+    if predicate not in _predicate_specs():
+        raise ValueError("predicate must come from the reviewed catalogue")
     subject_label = _label(subject, "subject")
     if subject_label == PAD:
         raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
@@ -198,6 +202,8 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
         raise ValueError("fourth role and value must be supplied together")
     if fourth_role is not None and fourth_role not in predicate.roles:
         raise ValueError(f"{fourth_role} is not an allowed role for {predicate.name}")
+    if fourth_value is not None and _label(fourth_value, "fourth value") == PAD:
+        raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a fourth-component value")
     fields = [subject_label, predicate.name, object_label]
     if fourth_role is not None:
         fields.append(f"FOURTH={fourth_role}:{_label(fourth_value, 'fourth value')}")
@@ -504,6 +510,8 @@ class GuidedCBitBuilder:
                             raise ValueError("predicate is not in the reviewed catalogue")
                         if parsed.subject == PAD:
                             raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
+                        if parsed.extra_value == PAD:
+                            raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a fourth-component value")
                         if parsed.object == PAD and parsed.predicate not in {"ARRIVE", "CONDITIONAL", "BARK"}:
                             raise ValueError("this predicate has no reviewed no-object form")
                         if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
