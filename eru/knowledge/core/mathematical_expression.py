@@ -189,11 +189,13 @@ def solve_polynomial_equation(equation: MathEquation, variable: str) -> Equation
         ctx.prec = 50
         left = _polynomial(equation.left, variable)
         right = _polynomial(equation.right, variable)
-    coefficients = [
-        (left[i] if i < len(left) else Decimal(0)) -
-        (right[i] if i < len(right) else Decimal(0))
-        for i in range(max(len(left), len(right)))
-    ]
+    with localcontext() as ctx:
+        ctx.prec = 50
+        coefficients = [
+            (left[i] if i < len(left) else Decimal(0)) -
+            (right[i] if i < len(right) else Decimal(0))
+            for i in range(max(len(left), len(right)))
+        ]
     while len(coefficients) > 1 and coefficients[-1] == 0:
         coefficients.pop()
     if len(coefficients) == 1:
