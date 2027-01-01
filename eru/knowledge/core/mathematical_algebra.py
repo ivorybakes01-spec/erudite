@@ -176,7 +176,7 @@ class Polynomial:
                 break
             roots.append(found)
             remaining = _divide_linear_factor(remaining, found)
-        return RationalFactorization(self, tuple(roots), remaining)
+        return RationalFactorization(self, tuple(sorted(roots)), remaining)
 
 
 @dataclass(frozen=True)
