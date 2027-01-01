@@ -9,6 +9,7 @@ from eru.knowledge.core.semantic_core import (
     Argument, EvidenceStance, Polarity, Quantification, Scope,
 )
 from eru.runtime.integrated_runtime import EruditeRuntime
+from eru.knowledge.stores.memory_core import MemoryCore, LongTermMemoryStore
 from eru.runtime.message import ConversationMessage, MessageAct
 
 
@@ -178,6 +179,25 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(records.status, "OK")
         self.assertIsInstance(records.records, tuple)
+
+    def test_runtime_composes_optional_memory_into_conversation_dispatch(self):
+        memory_store = LongTermMemoryStore(Path(self.directory.name) / "memory.sqlite")
+        memory = MemoryCore(memory_store)
+        runtime = EruditeRuntime(
+            self.interface,
+            Path(self.directory.name) / "memory-runtime.sqlite",
+            session_id="memory-session",
+            memory_core=memory,
+        )
+        try:
+            result = runtime.handle("ASSERTION: (DOG CAN BARK)")
+            self.assertIsNotNone(result.conversation_turn.memory_capture_id)
+            recalled = memory.recall("DOG CAN BARK")
+            self.assertTrue(recalled)
+            self.assertEqual(recalled[0].record.epistemic_status.value, "REPORTED")
+        finally:
+            runtime.close()
+            memory_store.close()
 
     def test_primary_runtime_handle_routes_cbit_requests_through_cognitive_runtime(self):
         self.runtime.agency.add_objective(
