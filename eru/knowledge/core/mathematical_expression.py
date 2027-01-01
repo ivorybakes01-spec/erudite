@@ -132,7 +132,7 @@ def parse_expression(source: str) -> MathExpression:
     if not isinstance(source, str) or not source.strip() or len(source) > 16384:
         raise ValueError("expression must be non-empty and at most 16384 characters")
     try:
-        tree = ast.parse(source.replace("^", "**"), mode="eval")
+        tree = ast.parse(source.strip().replace("^", "**"), mode="eval")
     except (SyntaxError, RecursionError) as error:
         raise ValueError("invalid mathematical expression") from error
     if len(list(ast.walk(tree))) > _MAX_NODES:
