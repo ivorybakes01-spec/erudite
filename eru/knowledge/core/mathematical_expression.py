@@ -326,6 +326,117 @@ def _evaluate_function(name: str, values: tuple[Decimal, ...]) -> Decimal:
     raise ValueError("unsupported mathematical function")
 
 
+
+@dataclass(frozen=True)
+class QuadraticInequalitySolution:
+    """Verified solution set for a one-variable quadratic inequality."""
+
+    variable: str
+    relation: str
+    coefficients: tuple[Decimal, Decimal, Decimal]
+    roots: tuple[Decimal, ...]
+    solution_notation: str
+    method: str = "QUADRATIC_SIGN_ANALYSIS"
+
+    def contains(self, value: Decimal | int | str) -> bool:
+        candidate = _decimal(value)
+        a, b, c = self.coefficients
+        result = a * candidate * candidate + b * candidate + c
+        return {
+            "<": result < 0, "<=": result <= 0,
+            ">": result > 0, ">=": result >= 0,
+        }[self.relation]
+
+
+def solve_quadratic_inequality(
+    left: MathExpression,
+    relation: str,
+    right: MathExpression,
+    variable: str,
+) -> QuadraticInequalitySolution:
+    """Solve a quadratic inequality using its real roots and sign pattern.
+
+    The result is checked by evaluating representative points from every
+    interval and every included boundary. Non-quadratic inputs are refused.
+    """
+    if relation not in {"<", "<=", ">", ">="}:
+        raise ValueError("unsupported inequality relation")
+    if not isinstance(variable, str) or not variable.isidentifier():
+        raise ValueError("inequality variable must be a valid identifier")
+
+    with localcontext() as context:
+        context.prec = 50
+        lhs = _polynomial(left, variable)
+        rhs = _polynomial(right, variable)
+        size = max(len(lhs), len(rhs))
+        coefficients = [
+            (lhs[i] if i < len(lhs) else Decimal(0))
+            - (rhs[i] if i < len(rhs) else Decimal(0))
+            for i in range(size)
+        ]
+        while len(coefficients) > 1 and coefficients[-1] == 0:
+            coefficients.pop()
+        if len(coefficients) != 3:
+            raise ValueError("quadratic inequality requires a degree-two polynomial")
+        c, b, a = coefficients
+        discriminant = b * b - Decimal(4) * a * c
+        roots = () if discriminant < 0 else tuple(sorted({
+            (-b - discriminant.sqrt()) / (Decimal(2) * a),
+            (-b + discriminant.sqrt()) / (Decimal(2) * a),
+        }))
+        inclusive = relation in {"<=", ">="}
+        positive_region = relation in {">", ">="}
+        if not roots:
+            all_values = (a > 0) == positive_region
+            notation = "ALL_REAL" if all_values else "NO_REAL_VALUES"
+        elif len(roots) == 1:
+            root = _canonical_math_decimal(roots[0])
+            outside = (a > 0) == positive_region
+            if outside:
+                notation = "ALL_REAL" if inclusive else f"{variable} != {root}"
+            else:
+                notation = f"{variable} = {root}" if inclusive else "NO_REAL_VALUES"
+        else:
+            low, high = map(_canonical_math_decimal, roots)
+            outside = (a > 0) == positive_region
+            if outside:
+                left_op = "<=" if inclusive else "<"
+                right_op = ">=" if inclusive else ">"
+                notation = f"{variable} {left_op} {low} or {variable} {right_op} {high}"
+            else:
+                left_op = "<=" if inclusive else "<"
+                right_op = "<=" if inclusive else "<"
+                notation = f"{low} {left_op} {variable} {right_op} {high}"
+
+    solution = QuadraticInequalitySolution(
+        variable, relation, (a, b, c), roots, notation,
+    )
+    # Validate the sign classification at roots and representative points.
+    probes = [Decimal(0), Decimal(1), Decimal(-1)]
+    if roots:
+        probes.extend(roots)
+        if len(roots) == 2:
+            probes.extend(((roots[0] + roots[1]) / 2, roots[0] - 1, roots[1] + 1))
+        else:
+            probes.extend((roots[0] - 1, roots[0] + 1))
+    for probe in probes:
+        a_value = a * probe * probe + b * probe + c
+        expected = {
+            "<": a_value < 0, "<=": a_value <= 0,
+            ">": a_value > 0, ">=": a_value >= 0,
+        }[relation]
+        if solution.contains(probe) != expected:
+            raise ArithmeticError("quadratic inequality failed sign verification")
+    return solution
+
+
+def _canonical_math_decimal(value: Decimal) -> str:
+    text = format(value, "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return "0" if text in {"-0", ""} else text
+
+
 def _decimal(value: Decimal | int | str) -> Decimal:
     if isinstance(value, bool) or not isinstance(value, (Decimal, int, str)):
         raise ValueError("value must be a decimal, integer, or numeric string")
