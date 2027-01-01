@@ -23,6 +23,7 @@ from eru.knowledge.core.agency import (
 from eru.knowledge.core.semantic_core import (
     EvidenceId,
     EvidenceStance,
+    Proposition,
     PropositionAssessment,
     PropositionId,
     Polarity,
@@ -140,7 +141,7 @@ def _unique_text(values: Iterable[str], name: str, *, required: bool) -> tuple[s
     return tuple(value.strip() for value in result)
 
 
-def _is_exact_opposition(left: object, right: object) -> bool:
+def _is_exact_opposition(left: Proposition, right: Proposition) -> bool:
     """Whether two propositions express the same statement with opposite polarity."""
     return (
         left.predicate.casefold() == right.predicate.casefold()
