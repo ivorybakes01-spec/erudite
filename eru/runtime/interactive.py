@@ -50,7 +50,7 @@ from eru.semantics.semantic_consistency import SemanticConsistency
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.reasoning_controller import ReasoningController, ReasoningTask
 from eru.runtime.integrated_runtime import EruditeRuntime
-from eru.runtime.message import ConversationMessage, MessageAct, format_message
+from eru.runtime.message import format_message
 
 _KNOWLEDGE_DIR = Path(__file__).resolve().parents[2] / "data" / "knowledge"
 _NATIVE_DATASET = _KNOWLEDGE_DIR / "oewn_cbits.json.gz"
@@ -183,8 +183,14 @@ Commands:
   cbitwhy <proposition-id>
       Show the evidence and derivation explanation for a stored CBIT.
 
+  message <CBit message envelope>
+      Send an explicit CBit ASSERTION, QUESTION, or REQUEST through the
+      integrated cognitive runtime. Include the act prefix.
+      e.g. message QUESTION: ASK (DOG CAN FLY)
+      e.g. message ASSERTION: (ALICE READ BOOK)
+
   request <CBit request>
-      Send one explicit CBit REQUEST through the integrated cognitive runtime.
+      Convenience form for one explicit CBit REQUEST through the integrated runtime.
       e.g. request (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
       e.g. request (ERU REQUEST_REASONING_TASK GOAL_<uppercase-hex-id>)
 
@@ -1032,36 +1038,56 @@ def handle_plan(dev: DeveloperInterface, text: str) -> None:
                 print(f"         would remove {effect}")
 
 
+def handle_cbit_message(runtime: EruditeRuntime, envelope: str):
+    """Send one explicit CBit message envelope through the integrated runtime."""
+    if not isinstance(envelope, str) or not envelope.strip():
+        print("  Usage: message <ACT: CBit message>")
+        return None
+    try:
+        result = runtime.handle(envelope.strip())
+    except (KeyError, TypeError, ValueError, RuntimeError) as error:
+        print(f"  CBit message refused: {error}")
+        return None
+
+    cognitive = result.cognitive_result
+    if cognitive is not None:
+        if cognitive.outgoing is not None:
+            print("  " + format_message(cognitive.outgoing))
+        if cognitive.english_readback:
+            print("  English readback: " + cognitive.english_readback)
+        if cognitive.reasoning_cycle is not None:
+            print("  Pre-output review: " + cognitive.reasoning_cycle.final_status)
+        for step in cognitive.trace:
+            print(f"    {step.operation}: {step.status} — {step.basis}")
+        return result
+
+    turn = result.conversation_turn
+    if turn is not None:
+        if turn.outgoing is not None:
+            print("  " + format_message(turn.outgoing))
+        if turn.english:
+            print("  English readback: " + turn.english)
+        if turn.reasoning_cycle is not None:
+            print("  Pre-output review: " + turn.reasoning_cycle.final_status)
+        return result
+
+    if result.learning_answer is not None:
+        print(
+            "  Learning answer: "
+            + result.learning_answer.resolution.status.value
+        )
+        return result
+
+    print("  The integrated runtime returned no response payload.")
+    return result
+
+
 def handle_cbit_request(runtime: EruditeRuntime, cbit_request: str):
-    """Send one explicit CBit REQUEST through the integrated cognitive runtime."""
+    """Send one explicit CBit REQUEST tuple through the integrated runtime."""
     if not isinstance(cbit_request, str) or not cbit_request.strip():
         print("  Usage: request (SUBJECT PREDICATE OBJECT)")
         return None
-    try:
-        result = runtime.handle(ConversationMessage(
-            MessageAct.REQUEST, cbit_request.strip(), speaker="USER"
-        ))
-    except (KeyError, TypeError, ValueError, RuntimeError) as error:
-        print(f"  CBit request refused: {error}")
-        return None
-    response = result.cognitive_result
-    if response is None:
-        print("  The integrated runtime returned no cognitive result.")
-        return result
-    if response.outgoing is not None:
-        print("  " + format_message(response.outgoing))
-    if response.english_readback:
-        print("  English readback: " + response.english_readback)
-    if response.reasoning_cycle is not None:
-        print(
-            "  Pre-output review: "
-            + response.reasoning_cycle.final_status
-        )
-    if response.trace:
-        print("  Trace:")
-        for step in response.trace:
-            print(f"    {step.operation}: {step.status} — {step.basis}")
-    return result
+    return handle_cbit_message(runtime, f"REQUEST: {cbit_request.strip()}")
 
 
 def handle_cbit_reference(runtime: EruditeRuntime, kind: str, identifier: str) -> None:
@@ -1279,6 +1305,8 @@ def main() -> None:
             except OSError as error:
                 print(f"  Could not save CBIT workspace: {error}")
             break
+        elif cmd == "message":
+            handle_cbit_message(runtime, rest)
         elif cmd == "request":
             handle_cbit_request(runtime, rest)
         elif cmd == "goalref":
