@@ -211,6 +211,24 @@ class CandidateKnowledgeIndexTests(unittest.TestCase):
         self.assertEqual(len(index.query(predicate="CAN DEVELOP_INTO")), 1)
         self.assertEqual(len(workspace.reasoner.core.propositions()), 0)
 
+    def test_full_beta_corpus_loads_into_workspace_as_candidate_knowledge(self) -> None:
+        index = CandidateKnowledgeIndex.from_directory(Path("knowledge/candidates"))
+        self.assertEqual(len(index.records), 1737)
+        matches = index.query(
+            subject="PHOTOSYNTHESIS",
+            predicate="CAUSES",
+            object="SUGAR_PRODUCTION",
+        )
+        self.assertTrue(matches)
+        self.assertTrue(
+            all(item.epistemic_status == "NOT_ADJUDICATED" for item in matches)
+        )
+
+        workspace = ReasoningWorkspace()
+        workspace.candidate_knowledge = index
+        self.assertEqual(len(workspace.reasoner.core.propositions()), 0)
+        self.assertIs(workspace.candidate_knowledge, index)
+
 
 if __name__ == "__main__":
     unittest.main()
