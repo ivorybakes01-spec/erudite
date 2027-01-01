@@ -59,8 +59,9 @@ class CBitMathematicalReasoner:
         problem = self.core.get_proposition(target)
         if problem is None:
             raise KeyError(f"unknown mathematical problem CBit: {target}")
-        if self.core.get_cbit(target) is None:
-            raise ValueError("the mathematical problem reference is not a valid CBit")
+        target_cbit = self.core.get_cbit(target)
+        if target_cbit is None or target_cbit.predicate != RELATIONSHIP_PREDICATE:
+            raise ValueError("reference must identify a MATHEMATICAL_RELATION CBit")
         subject = problem.referent_for_role("SUBJECT")
         if subject is None:
             raise ValueError("problem CBit has no subject")
