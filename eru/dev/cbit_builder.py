@@ -83,8 +83,14 @@ class CandidateEnvelope:
     act: str = "UNRESOLVED"
 
     def __post_init__(self) -> None:
+        if not self.candidate_id.strip():
+            raise ValueError("candidate ID must not be empty")
         if not self.original_sentence.strip():
             raise ValueError("original sentence must not be empty")
+        if not self.frames and not any(note.strip() for note in self.unresolved):
+            raise ValueError("an empty candidate needs an unresolved note")
+        if any(not isinstance(note, str) or not note.strip() for note in self.unresolved):
+            raise ValueError("unresolved notes must be non-empty text")
         if self.status != "CANDIDATE":
             raise ValueError("builder output must remain CANDIDATE")
         if self.act not in {"ASSERTION", "QUESTION", "CORRECTION", "EXPLANATION", "UNRESOLVED"}:
@@ -98,6 +104,8 @@ class CandidateEnvelope:
         known = set(ids)
         specs = {item.name: item for item in _predicate_specs()}
         for frame in self.frames:
+            if not frame.frame_id.strip() or not frame.readback.strip():
+                raise ValueError("each frame needs an ID and a human-readable read-back")
             parsed = parse_cbit_tuple(frame.cbit)
             spec = specs.get(parsed.predicate)
             if spec is None:
@@ -121,6 +129,8 @@ class CandidateEnvelope:
                 if roles.count("CONDITION") != 1 or roles.count("RESULT") != 1 or len(roles) != 2:
                     raise ValueError("a CONDITIONAL frame requires exactly one CONDITION and one RESULT link")
         for link in self.connections:
+            if link.status != "CANDIDATE":
+                raise ValueError("frame connections must remain CANDIDATE")
             identity = (link.source_frame, link.role, link.target_frame, link.target_argument)
             if identity in seen_links:
                 raise ValueError("duplicate frame connection")
