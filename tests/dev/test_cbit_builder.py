@@ -133,7 +133,11 @@ class CBitBuilderTests(unittest.TestCase):
     def test_malformed_existing_jsonl_is_not_silently_ignored(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
-            path.write_text('{"status":"CANDIDATE"}\nnot-json\n', encoding="utf-8")
+            envelope = CandidateEnvelope("id", "A reads B",
+                (CandidateFrame("FRAME_1", "(A READ B)", "A reads B"),), (), ())
+            save_jsonl(path, envelope)
+            with path.open("a", encoding="utf-8") as stream:
+                stream.write("not-json\n")
             with self.assertRaisesRegex(ValueError, "line 2"):
                 load_jsonl(path)
 
