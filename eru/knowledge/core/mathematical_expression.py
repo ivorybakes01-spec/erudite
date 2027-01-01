@@ -336,3 +336,120 @@ def _decimal(value: Decimal | int | str) -> Decimal:
     if not result.is_finite():
         raise ValueError("value must be finite")
     return result
+
+
+@dataclass(frozen=True)
+class LinearSystemSolution:
+    """Unique solution to a square system of linear equations."""
+
+    variables: tuple[str, ...]
+    values: tuple[Decimal, ...]
+    equations: tuple[MathEquation, ...]
+    method: str = "GAUSSIAN_ELIMINATION"
+
+    def as_mapping(self) -> dict[str, Decimal]:
+        return dict(zip(self.variables, self.values, strict=True))
+
+    def verify(self, tolerance: Decimal = Decimal("1e-40")) -> bool:
+        mapping = self.as_mapping()
+        try:
+            return all(
+                abs(equation.left.evaluate(mapping) - equation.right.evaluate(mapping))
+                <= tolerance
+                for equation in self.equations
+            )
+        except (ValueError, ArithmeticError, ZeroDivisionError):
+            return False
+
+
+def solve_linear_system(
+    equations: tuple[MathEquation, ...] | list[MathEquation],
+    variables: tuple[str, ...] | list[str],
+) -> LinearSystemSolution:
+    """Solve a bounded square affine system with Decimal Gaussian elimination.
+
+    Nonlinear terms, underdetermined systems, inconsistent systems, and
+    non-square systems are refused rather than guessed.
+    """
+    equations = tuple(equations)
+    variables = tuple(variables)
+    if not variables or len(set(variables)) != len(variables):
+        raise ValueError("system variables must be non-empty and unique")
+    if len(equations) != len(variables):
+        raise ValueError("a unique linear system requires one equation per variable")
+    if any(not name.isidentifier() for name in variables):
+        raise ValueError("system variable names must be valid identifiers")
+    if any(not isinstance(item, MathEquation) for item in equations):
+        raise TypeError("system equations must be MathEquation records")
+    if len(variables) > 32:
+        raise ValueError("linear system exceeds the 32-variable limit")
+
+    def affine(expression: MathExpression) -> tuple[dict[str, Decimal], Decimal]:
+        if expression.kind is MathNodeKind.NUMBER:
+            return {}, _decimal(expression.value)
+        if expression.kind is MathNodeKind.VARIABLE:
+            if expression.value not in variables:
+                raise ValueError(f"unbound system variable: {expression.value}")
+            return {expression.value: Decimal(1)}, Decimal(0)
+        if expression.kind is MathNodeKind.NEGATE:
+            coefficients, constant = affine(expression.operands[0])
+            return {key: -value for key, value in coefficients.items()}, -constant
+        if expression.kind is MathNodeKind.FUNCTION:
+            raise ValueError("linear systems cannot contain mathematical functions")
+        left, right = (affine(item) for item in expression.operands)
+        if expression.kind in (MathNodeKind.ADD, MathNodeKind.SUBTRACT):
+            sign = Decimal(1) if expression.kind is MathNodeKind.ADD else Decimal(-1)
+            result = dict(left[0])
+            for key, value in right[0].items():
+                result[key] = result.get(key, Decimal(0)) + sign * value
+            return result, left[1] + sign * right[1]
+        if expression.kind is MathNodeKind.MULTIPLY:
+            if left[0] and right[0]:
+                raise ValueError("nonlinear multiplication is not supported in linear systems")
+            if left[0]:
+                factor, coefficients, constant = right[1], left[0], left[1]
+            elif right[0]:
+                factor, coefficients, constant = left[1], right[0], right[1]
+            else:
+                return {}, left[1] * right[1]
+            return {key: value * factor for key, value in coefficients.items()}, constant * factor
+        if expression.kind is MathNodeKind.DIVIDE:
+            if right[0] or right[1] == 0:
+                raise ValueError("linear-system division requires a non-zero constant denominator")
+            return {key: value / right[1] for key, value in left[0].items()}, left[1] / right[1]
+        raise ValueError("powers and other nonlinear operations are not supported in linear systems")
+
+    with localcontext() as context:
+        context.prec = 50
+        matrix: list[list[Decimal]] = []
+        for equation in equations:
+            left_coefficients, left_constant = affine(equation.left)
+            right_coefficients, right_constant = affine(equation.right)
+            matrix.append([
+                left_coefficients.get(name, Decimal(0)) - right_coefficients.get(name, Decimal(0))
+                for name in variables
+            ] + [right_constant - left_constant])
+
+        size = len(variables)
+        for column in range(size):
+            pivot = next((row for row in range(column, size) if matrix[row][column] != 0), None)
+            if pivot is None:
+                raise ValueError("linear system has no unique solution")
+            matrix[column], matrix[pivot] = matrix[pivot], matrix[column]
+            divisor = matrix[column][column]
+            matrix[column] = [item / divisor for item in matrix[column]]
+            for row in range(size):
+                if row == column:
+                    continue
+                factor = matrix[row][column]
+                if factor:
+                    matrix[row] = [
+                        current - factor * pivot_value
+                        for current, pivot_value in zip(matrix[row], matrix[column], strict=True)
+                    ]
+        values = tuple(matrix[index][-1] for index in range(size))
+
+    solution = LinearSystemSolution(variables, values, equations)
+    if not solution.verify():
+        raise ArithmeticError("linear-system solution failed substitution verification")
+    return solution
