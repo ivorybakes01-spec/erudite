@@ -63,9 +63,10 @@ The returned `CognitiveRuntimeResult` preserves:
 - an outgoing `ANSWER` message envelope for direct CBit requests, including a
   resumable task reference when a reasoning task was run;
 - canonical CBit output when an operation produces a replay-verified derivation
-  result (for example, a mathematical result that remains provisional); unsupported or non-propositional
-  service results explicitly report `CBIT: NONE` rather than inventing a
-  predicate to encode them;
+  result or a supported CBit goal;
+- each issued learning question as its own CBit question entry in the answer;
+- explicit `CBIT: NONE` for non-propositional service results rather than an
+  invented predicate;
 - ordered operation trace and rationale;
 - service-specific result (when applicable);
 - optional English readback;
