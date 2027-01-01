@@ -7,11 +7,12 @@ The saved JSONL record is an application-level candidate envelope, not evidence.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
 import re
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Iterable
@@ -277,20 +278,26 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
     return text, readback
 
 def save_jsonl(path: str | Path, envelope: CandidateEnvelope) -> None:
-    """Append one complete idea with a single O_APPEND write and fsync."""
+    """Validate existing records, then append one complete idea under an exclusive file lock."""
     target = Path(path).expanduser()
     target.parent.mkdir(parents=True, exist_ok=True)
+    load_jsonl(target)  # refuse to append behind malformed or unsupported records
     payload = json.dumps(asdict(envelope), ensure_ascii=False, sort_keys=True) + "\n"
-    # A single O_APPEND write prevents interleaving under normal local filesystems.
     fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     try:
-        data = payload.encode("utf-8")
-        written = os.write(fd, data)
-        if written != len(data):
-            raise OSError("short JSONL append; candidate may need recovery")
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        data = memoryview(payload.encode("utf-8"))
+        while data:
+            written = os.write(fd, data)
+            if written <= 0:
+                raise OSError("JSONL append stopped before the record was complete")
+            data = data[written:]
         os.fsync(fd)
     finally:
-        os.close(fd)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
 
 def load_jsonl(path: str | Path) -> tuple[dict, ...]:
     target = Path(path).expanduser()
@@ -339,6 +346,8 @@ class GuidedCBitBuilder:
 
     def _entity(self, prompt: str, *, allow_no_object: bool = False) -> str | None:
         while True:
+            if self.entities:
+                self.output("Existing labels in this idea: " + ", ".join(sorted(self.entities)))
             raw = self._ask(prompt)
             if raw.lower() in {"cancel", "q"}:
                 return None
