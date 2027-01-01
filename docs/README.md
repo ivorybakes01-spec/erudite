@@ -20,6 +20,7 @@ automatically define current behavior.
 ## Canonical CBit and knowledge model
 
 - [CBit rulebook](CBIT_RULEBOOK.md) — current CBit structures, roles, modifiers, and reasoning boundaries.
+- [Guided CBit Builder v1](GUIDED_CBIT_BUILDER_V1.md) — terminal workflow for manually constructing multi-frame CBit candidates without parsing or translating the source sentence.
 - [CBit mathematical expression solving](CBIT_MATH_EXPRESSION_V1.md) — evidence-backed expression evaluation and polynomial equation solving.
 - [SAT Math CBit smoke benchmark](SAT_MATH_CBIT_SMOKE_BENCHMARK_V1.md) — original regression cases and accuracy-measurement limits.
 - [CBit model rulebook](CBIT_MODEL_RULEBOOK.md) — model-level representation and semantics reference.
