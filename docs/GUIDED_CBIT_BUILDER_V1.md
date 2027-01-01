@@ -50,16 +50,23 @@ user must record it in an unresolved note before confirming the candidate.
 
 ## Linked ideas
 
-The rulebook's sentence-level roles are preserved: CONTENT, RELATIVE,
-COORDINATION, CAUSE, BEFORE, CONDITION, RESULT, TIME, PROPERTY_OF, and
-RELATION_OF. Connections are directed from a source frame to a target frame.
+The builder offers only link roles whose source predicate semantics are
+covered by its reviewed catalogue: RELATIVE, COORDINATION, CAUSE, BEFORE,
+CONDITION, RESULT, TIME, PROPERTY_OF, and RELATION_OF. The rulebook also
+defines CONTENT, but the current reviewed catalogue has no speech, thought, or
+knowledge predicate suitable as its source, so CONTENT is deliberately
+unavailable rather than being attached to an invented predicate. Connections
+are directed from a source frame to a target frame.
 PROPERTY_OF and RELATION_OF can identify a specific target argument, such as
 FRAME 1.OBJECT.
 
 A link is a separate relation record, not an extra CBit component. COORDINATION
-never means CAUSE. CAUSE and BEFORE retain their documented direction. The
-rulebook has no reviewed contrast link for English "but"; that relation must
-remain unresolved rather than being mislabeled as COORDINATION.
+never means CAUSE. CAUSE and BEFORE retain their documented direction and
+require two reviewed event predicates. PROPERTY_OF requires a reviewed
+property predicate (currently SIZE or MATERIAL); RELATION_OF requires the
+reviewed relation predicate AT. The rulebook has no reviewed contrast link for
+English "but"; that relation must remain unresolved rather than being
+mislabeled as COORDINATION.
 CONDITION and RESULT must be paired from the same frame whose predicate is
 CONDITIONAL. The builder offers the rulebook's IF/CONDITIONAL operator example.
 All frames and links remain inside one candidate envelope, so a conditional
