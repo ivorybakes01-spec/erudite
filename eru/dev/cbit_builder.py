@@ -182,7 +182,6 @@ class CandidateEnvelope:
             source_frame = next(frame for frame in self.frames if frame.frame_id == link.source_frame)
             target_frame = next(frame for frame in self.frames if frame.frame_id == link.target_frame)
             source_predicate = parse_cbit_tuple(source_frame.cbit).predicate
-            target_predicate = parse_cbit_tuple(target_frame.cbit).predicate
             if link.role in {"CAUSE", "BEFORE"} and (
                 source_predicate not in EVENT_PREDICATES or target_predicate not in EVENT_PREDICATES
             ):
