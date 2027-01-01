@@ -1,0 +1,102 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-learning-and-skill-acquisition-060",
+  "topic": "Human learning, education, skills, and expertise",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "LEARNING",
+    "LEARNING_THEORY",
+    "BEHAVIORAL_LEARNING",
+    "COGNITIVE_LEARNING",
+    "OBSERVATIONAL_LEARNING",
+    "ASSOCIATIVE_LEARNING",
+    "SKILL_ACQUISITION",
+    "EXPERTISE",
+    "NOVICE_PERFORMANCE",
+    "DELIBERATE_PRACTICE",
+    "ROTE_REPETITION",
+    "RETRIEVAL_PRACTICE",
+    "SPACED_PRACTICE",
+    "INTERLEAVED_PRACTICE",
+    "ELABORATION",
+    "DUAL_CODING",
+    "CONCRETE_EXAMPLE",
+    "FEEDBACK",
+    "FORMATIVE_ASSESSMENT",
+    "SUMMATIVE_ASSESSMENT",
+    "KNOWLEDGE_TRANSFER",
+    "PREREQUISITE_KNOWLEDGE",
+    "AUTOMATICITY",
+    "METACOGNITIVE_MONITORING",
+    "MOTIVATION_TO_LEARN",
+    "INSTRUCTION",
+    "EDUCATION",
+    "LEARNER",
+    "LEARNING_ENVIRONMENT",
+    "SKILL_TRANSFER"
+  ],
+  "exclusions": [
+    "No individual ability or intelligence profiling",
+    "No universal learning strategy",
+    "No guaranteed performance outcomes",
+    "No personalized educational assessment"
+  ],
+  "source_ids": [
+    "human-learning-and-skill-acquisition-060-s001",
+    "human-learning-and-skill-acquisition-060-s002",
+    "human-learning-and-skill-acquisition-060-s003",
+    "human-learning-and-skill-acquisition-060-s004"
+  ],
+  "candidate_ids": [
+    "human-learning-and-skill-acquisition-060-c001",
+    "human-learning-and-skill-acquisition-060-c002",
+    "human-learning-and-skill-acquisition-060-c003",
+    "human-learning-and-skill-acquisition-060-c004",
+    "human-learning-and-skill-acquisition-060-c005",
+    "human-learning-and-skill-acquisition-060-c006",
+    "human-learning-and-skill-acquisition-060-c007",
+    "human-learning-and-skill-acquisition-060-c008",
+    "human-learning-and-skill-acquisition-060-c009",
+    "human-learning-and-skill-acquisition-060-c010",
+    "human-learning-and-skill-acquisition-060-c011",
+    "human-learning-and-skill-acquisition-060-c012",
+    "human-learning-and-skill-acquisition-060-c013",
+    "human-learning-and-skill-acquisition-060-c014",
+    "human-learning-and-skill-acquisition-060-c015",
+    "human-learning-and-skill-acquisition-060-c016",
+    "human-learning-and-skill-acquisition-060-c017",
+    "human-learning-and-skill-acquisition-060-c018",
+    "human-learning-and-skill-acquisition-060-c019",
+    "human-learning-and-skill-acquisition-060-c020",
+    "human-learning-and-skill-acquisition-060-c021",
+    "human-learning-and-skill-acquisition-060-c022",
+    "human-learning-and-skill-acquisition-060-c023",
+    "human-learning-and-skill-acquisition-060-c024",
+    "human-learning-and-skill-acquisition-060-c025",
+    "human-learning-and-skill-acquisition-060-c026",
+    "human-learning-and-skill-acquisition-060-c027",
+    "human-learning-and-skill-acquisition-060-c028",
+    "human-learning-and-skill-acquisition-060-c029",
+    "human-learning-and-skill-acquisition-060-c030"
+  ],
+  "unresolved_ids": [
+    "human-learning-and-skill-acquisition-060-u001",
+    "human-learning-and-skill-acquisition-060-u002",
+    "human-learning-and-skill-acquisition-060-u003",
+    "human-learning-and-skill-acquisition-060-u004"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
