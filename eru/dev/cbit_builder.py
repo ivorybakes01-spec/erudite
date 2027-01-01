@@ -22,14 +22,15 @@ _LABEL = re.compile(r"^[A-Z][A-Z0-9_]*$")
 FREQUENCIES = ("SOMETIMES", "OCCASIONALLY", "RARELY", "OFTEN", "FREQUENTLY", "USUALLY", "ALWAYS", "NEVER")
 PREVALENCES = ("MOSTLY", "MAINLY", "PREDOMINANTLY")
 MODIFIERS = ("PAST", "FUTURE", "PROGRESSIVE")
-LINK_ROLES = ("RELATIVE", "COORDINATION", "CAUSE", "BEFORE", "CONDITION", "RESULT", "TIME", "PROPERTY_OF", "RELATION_OF")
-EVENT_PREDICATES = frozenset({"READ", "DRINK", "FEED", "PAINT", "BORROW", "GIVE", "ARRIVE", "OPEN", "BARK", "CARRY"})
-PROPERTY_PREDICATES = frozenset({"SIZE", "MATERIAL"})
-RELATION_PREDICATES = frozenset({"AT"})
+LINK_ROLES = ("CONTENT", "RELATIVE", "COORDINATION", "CAUSE", "BEFORE", "CONDITION", "RESULT", "TIME", "PROPERTY_OF", "RELATION_OF")
+EVENT_PREDICATES = frozenset({"READ", "DRINK", "FEED", "PAINT", "BORROW", "GIVE", "ARRIVE", "OPEN", "BARK", "CARRY", "RUN", "FLY", "TELL", "LEAVE", "WASH", "CLEAN", "FIND", "DRAW", "SLEEP", "SEE", "CHASE", "SEND"})
+PROPERTY_PREDICATES = frozenset({"SIZE", "MATERIAL", "COLOR", "STATE", "AMOUNTNUM"})
+RELATION_PREDICATES = frozenset({"AT", "DEPICTS"})
 PAD = "NOTAPPLICABLEPARTCBIT"
-MODIFIER_PREDICATES = frozenset({"FEED", "PAINT", "GIVE", "ARRIVE", "OPEN", "BARK", "CARRY"})
-FREQUENCY_PREDICATES = frozenset({"BARK"})
-PREVALENCE_PREDICATES = frozenset({"CAN_FLY"})
+INTRANSITIVE_PREDICATES = frozenset({"ARRIVE", "CONDITIONAL", "BARK", "RUN", "LEAVE", "SLEEP"})
+MODIFIER_PREDICATES = EVENT_PREDICATES
+FREQUENCY_PREDICATES = frozenset({"BARK", "FLY"})
+PREVALENCE_PREDICATES = frozenset({"CAN_FLY", "FLY"})
 
 # Only mappings explicitly documented in the current CBIT rulebook are offered.
 # This is deliberately a small reviewed seed, not an open-ended vocabulary.
@@ -146,7 +147,7 @@ class CandidateEnvelope:
                 raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
             if parsed.extra_value == PAD:
                 raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a fourth-component value")
-            if parsed.object == PAD and parsed.predicate not in {"ARRIVE", "CONDITIONAL", "BARK"}:
+            if parsed.object == PAD and parsed.predicate not in INTRANSITIVE_PREDICATES:
                 raise ValueError(f"{parsed.predicate} has no reviewed intransitive/no-object form")
             if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
                 raise ValueError(f"unreviewed role {parsed.extra_role} for {parsed.predicate}")
@@ -240,7 +241,7 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
     if subject_label == PAD:
         raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
     object_label = PAD if obj.strip().upper() in {PAD, "NONE"} else _label(obj, "object")
-    if object_label == PAD and predicate.name not in {"ARRIVE", "CONDITIONAL", "BARK"}:
+    if object_label == PAD and predicate.name not in INTRANSITIVE_PREDICATES:
         raise ValueError(f"{predicate.name} has no reviewed intransitive/no-object form")
     if (fourth_role is None) != (fourth_value is None):
         raise ValueError("fourth role and value must be supplied together")
@@ -442,7 +443,7 @@ class GuidedCBitBuilder:
                 elif current == "object":
                     result = self._entity(
                         "Object or value label (NONE only for documented intransitive predicates): ",
-                        allow_no_object=spec.name in {"ARRIVE", "CONDITIONAL", "BARK"},
+                        allow_no_object=spec.name in INTRANSITIVE_PREDICATES,
                     )
                     if result is None:
                         return None
@@ -581,7 +582,7 @@ class GuidedCBitBuilder:
                             raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
                         if parsed.extra_value == PAD:
                             raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a fourth-component value")
-                        if parsed.object == PAD and parsed.predicate not in {"ARRIVE", "CONDITIONAL", "BARK"}:
+                        if parsed.object == PAD and parsed.predicate not in INTRANSITIVE_PREDICATES:
                             raise ValueError("this predicate has no reviewed no-object form")
                         if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
                             raise ValueError("fourth-component role is not approved for this predicate")
