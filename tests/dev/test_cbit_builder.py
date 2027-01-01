@@ -63,6 +63,33 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertEqual(envelope.connections[0].role, "COORDINATION")
         self.assertNotEqual(envelope.connections[0].role, "CAUSE")
 
+    def test_property_connection_preserves_exact_target_argument(self):
+        a = CandidateFrame("FRAME_1", "(MARA CLEAN COMPASS)", "Mara cleans compass")
+        b = CandidateFrame("FRAME_2", "(COMPASS SIZE SMALL)", "Compass has size small")
+        envelope = CandidateEnvelope("id", "Mara cleans a small compass", (a, b),
+            (FrameConnection("FRAME_2", "PROPERTY_OF", "FRAME_1",
+                             target_argument="OBJECT"),), ())
+        self.assertEqual(envelope.connections[0].target_argument, "OBJECT")
+
+    def test_conditional_links_must_be_paired(self):
+        operator = CandidateFrame("FRAME_1", "(ERU STATE ACTIVE)", "Conditional operator")
+        antecedent = CandidateFrame("FRAME_2", "(RAIN FALL)", "Rain falls")
+        with self.assertRaisesRegex(ValueError, "paired CONDITION and RESULT"):
+            CandidateEnvelope("id", "If rain falls, the ground gets wet",
+                (operator, antecedent),
+                (FrameConnection("FRAME_1", "CONDITION", "FRAME_2"),), ())
+
+    def test_conditional_antecedent_and_result_stay_in_one_candidate_group(self):
+        operator = CandidateFrame("FRAME_1", "(ERU STATE ACTIVE)", "Conditional operator")
+        antecedent = CandidateFrame("FRAME_2", "(RAIN FALL)", "Rain falls")
+        consequence = CandidateFrame("FRAME_3", "(GROUND BECOME WET)", "Ground becomes wet")
+        envelope = CandidateEnvelope("id", "If rain falls, the ground gets wet",
+            (operator, antecedent, consequence),
+            (FrameConnection("FRAME_1", "CONDITION", "FRAME_2"),
+             FrameConnection("FRAME_1", "RESULT", "FRAME_3")), ())
+        self.assertEqual(len(envelope.frames), 3)
+        self.assertEqual({x.role for x in envelope.connections}, {"CONDITION", "RESULT"})
+
     def test_candidate_is_not_asserted_or_promoted(self):
         frame = CandidateFrame("FRAME_1", "(A READ B)", "A reads B")
         envelope = CandidateEnvelope("id", "A reads B", (frame,), (), ())
@@ -96,6 +123,38 @@ class CBitBuilderTests(unittest.TestCase):
             path.write_text('{"status":"CANDIDATE"}\nnot-json\n', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "line 2"):
                 load_jsonl(path)
+
+    def test_unresolved_sentence_can_be_saved_without_invented_cbits(self):
+        answers = iter(["A sentence with an unrepresentable meaning", "u",
+                        "The predicate meaning is not in the reviewed catalogue.",
+                        "r", "y"])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            result = builder.run(path)
+            self.assertEqual(result.frames, ())
+            self.assertEqual(result.original_sentence, "A sentence with an unrepresentable meaning")
+            self.assertTrue(result.unresolved)
+            self.assertEqual(len(load_jsonl(path)), 1)
+
+    def test_new_entity_requires_confirmation(self):
+        answers = iter(["A reads B", "a", "A", "n", "q"])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            self.assertIsNone(builder.run(path))
+            self.assertEqual(builder.entities, {})
+            self.assertFalse(path.exists())
+
+    def test_confirmed_entities_can_be_reused(self):
+        answers = iter(["A reads B", "a", "A", "y", "1", "B", "y",
+                        "1", "1", "1", "r", "y"])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            result = builder.run(path)
+            self.assertEqual(result.frames[0].cbit, "(A READ B)")
+            self.assertEqual(set(builder.entities), {"A", "B"})
 
     def test_cancelled_input_saves_nothing(self):
         answers = iter(["A reads B", "q"])
