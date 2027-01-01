@@ -204,9 +204,9 @@ class InteractiveScientificExplorationSession:
         )
 
     def _authorize_action(self, action: str, state: Mapping[str, str]) -> bool:
-        """Run the optional agency gate immediately before environment execution."""
+        """Fail closed unless the mandatory agency gate approves this action."""
         if self.action_guard is None:
-            return True
+            return False
         result = self.action_guard(action, dict(state))
         if not isinstance(result, bool):
             raise TypeError("action_guard must return a boolean")
