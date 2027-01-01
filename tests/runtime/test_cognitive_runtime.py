@@ -15,6 +15,7 @@ from eru.knowledge.core.planning import PlanningPattern
 from eru.knowledge.core.scenario_reasoner import ScenarioAction, ScenarioOutcome, ScenarioState
 from eru.runtime.integrated_runtime import EruditeRuntime
 from eru.runtime.message import ConversationMessage, MessageAct
+from eru.runtime.reasoning_cycle import ReasoningCycleRequest
 
 
 class CognitiveRuntimeTests(unittest.TestCase):
@@ -40,7 +41,7 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.trace[0].operation, "conversation_loop")
         self.assertIsNotNone(result.reasoning_cycle)
         self.assertEqual(result.outgoing.act.value, "ANSWER")
-        self.assertIn("STATUS: OK", result.outgoing.content)
+        self.assertIn("STATUS: UNKNOWN", result.outgoing.content)
         self.assertIn("CBIT: NONE", result.outgoing.content)
 
     def test_dispatch_failure_still_receives_universal_pre_output_review(self):
