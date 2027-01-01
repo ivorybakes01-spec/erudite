@@ -89,6 +89,10 @@ class CandidateEnvelope:
             spec = specs.get(parsed.predicate)
             if spec is None:
                 raise ValueError(f"unreviewed predicate: {parsed.predicate}")
+            if parsed.subject == PAD:
+                raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
+            if parsed.object == PAD and parsed.predicate not in {"ARRIVE", "CONDITIONAL"}:
+                raise ValueError(f"{parsed.predicate} has no reviewed intransitive/no-object form")
             if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
                 raise ValueError(f"unreviewed role {parsed.extra_role} for {parsed.predicate}")
             if parsed.modifier is not None and parsed.modifier not in MODIFIERS:
@@ -204,7 +208,21 @@ def load_jsonl(path: str | Path) -> tuple[dict, ...]:
                 raise ValueError(f"malformed JSONL at line {number}: {error}") from error
             if not isinstance(item, dict) or item.get("status") != "CANDIDATE":
                 raise ValueError(f"invalid candidate record at line {number}")
-            records.append(item)
+            try:
+                frames = tuple(CandidateFrame(**frame) for frame in item["frames"])
+                connections = tuple(FrameConnection(**link) for link in item["connections"])
+                envelope = CandidateEnvelope(
+                    candidate_id=item["candidate_id"],
+                    original_sentence=item["original_sentence"],
+                    frames=frames,
+                    connections=connections,
+                    unresolved=tuple(item["unresolved"]),
+                    status=item["status"],
+                    created_at=item.get("created_at", ""),
+                )
+            except (KeyError, TypeError, ValueError) as error:
+                raise ValueError(f"invalid candidate structure at line {number}: {error}") from error
+            records.append(asdict(envelope))
     return tuple(records)
 
 class GuidedCBitBuilder:
