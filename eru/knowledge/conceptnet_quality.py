@@ -55,7 +55,7 @@ _SOURCE_CLASSES = (
 
 def _normalise(term: str) -> str:
     value = unicodedata.normalize("NFKC", term).casefold()
-    return re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE).strip()
+    return re.sub(r"[^\w]+", " ", value, flags=re.UNICODE).strip()
 
 def _source_class(metadata_json: str) -> tuple[str, str]:
     try:
