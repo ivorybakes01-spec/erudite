@@ -6,6 +6,7 @@ from pathlib import Path
 
 from eru.dev import DeveloperInterface
 from eru.knowledge.core.agency import AgencyLedger, AgencyRecordStatus
+from eru.knowledge.core.planning import PlanningPattern
 from eru.knowledge.core.agency_coordinator import (
     AgencyCoordinator,
     ConsequenceLevel,
