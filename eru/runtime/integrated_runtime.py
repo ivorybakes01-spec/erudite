@@ -22,6 +22,8 @@ from eru.knowledge.core.agency import AgencyLedger
 from eru.knowledge.core.agency_coordinator import AgencyCoordinator
 from eru.knowledge.core.learning import LearningCoordinator, LearningQuestion, LearningReview
 from eru.runtime.conversation_loop import ConversationLoop, ConversationTurn
+from eru.knowledge.stores.memory_core import MemoryCore
+from eru.knowledge.stores.project_memory import ProjectMemory
 from eru.runtime.learning_dialogue import (
     LearningDialogueAnswer,
     LearningDialogueBridge,
@@ -88,13 +90,23 @@ class EruditeRuntime:
         *,
         session_id: str,
         conversation_loop: ConversationLoop | None = None,
+        memory_core: MemoryCore | None = None,
+        project_memory: ProjectMemory | None = None,
+        memory_recall_limit: int = 5,
     ) -> None:
         if not isinstance(interface, DeveloperInterface):
             raise TypeError("interface must be a DeveloperInterface")
         if conversation_loop is not None and conversation_loop.interface is not interface:
             raise ValueError("conversation_loop must use the same DeveloperInterface")
+        if conversation_loop is not None and (memory_core is not None or project_memory is not None):
+            raise ValueError("memory configuration must be supplied through either conversation_loop or runtime, not both")
         self.interface = interface
-        self.conversation = conversation_loop or ConversationLoop(interface)
+        self.conversation = conversation_loop or ConversationLoop(
+            interface,
+            memory_core=memory_core,
+            project_memory=project_memory,
+            memory_recall_limit=memory_recall_limit,
+        )
         self._owns_conversation = conversation_loop is None
         self.learning = LearningCoordinator(interface)
         self.dialogue = LearningDialogueBridge(
