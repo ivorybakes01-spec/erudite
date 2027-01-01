@@ -61,6 +61,7 @@ class IntegratedRuntimeTurn:
     message: ConversationMessage
     conversation_turn: ConversationTurn | None = None
     learning_answer: LearningDialogueAnswer | None = None
+    cognitive_result: object | None = None
 
 
 class EruditeRuntime:
@@ -102,6 +103,9 @@ class EruditeRuntime:
         self.recovery = RecoverableLearningDialogue(self.dialogue, database_path)
         self.agency = AgencyLedger(database_path)
         self.agency_coordinator = AgencyCoordinator(interface, self.agency)
+        # Lazy import avoids a module cycle: CognitiveRuntime composes this runtime.
+        from eru.runtime.cognitive_runtime import CognitiveRuntime
+        self.cognitive = CognitiveRuntime(self)
         self._closed = False
 
     def query_agency_cbit(
@@ -233,6 +237,13 @@ class EruditeRuntime:
         incoming = parse_message(message) if isinstance(message, str) else message
         if not isinstance(incoming, ConversationMessage):
             raise TypeError("message must be ConversationMessage or explicit CBit envelope")
+        if incoming.act is MessageAct.REQUEST:
+            if proposition_id is not None or answer_event_id is not None:
+                raise ValueError("answer bindings are valid only for ANSWER messages")
+            return IntegratedRuntimeTurn(
+                incoming,
+                cognitive_result=self.cognitive.handle(incoming),
+            )
         if incoming.act is not MessageAct.ANSWER:
             if proposition_id is not None or answer_event_id is not None:
                 raise ValueError("answer bindings are valid only for ANSWER messages")
@@ -273,6 +284,7 @@ class EruditeRuntime:
     def close(self) -> None:
         if self._closed:
             return
+        self.cognitive.close()
         self.recovery.close()
         self.dialogue.close()
         self.agency.close()
