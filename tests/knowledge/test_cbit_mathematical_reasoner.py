@@ -120,7 +120,7 @@ class CBitMathematicalReasonerTests(unittest.TestCase):
         self._assert_cbit(invalid)
 
         with self.assertRaisesRegex(ValueError, "DATA=QUANTITY"):
-            CBitMathematicalReasoner(self.core).solve(invalid.id)
+            CBitMathematicalReasoner(self.core).solve(self.relationship_cbit.id)
 
     def test_unsupported_rational_relation_is_not_guessed(self):
         self.core = SemanticCore()
