@@ -120,7 +120,7 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
 
     def test_non_answer_messages_use_existing_conversation_loop(self):
         message = ConversationMessage(
-            MessageAct.ASSERTION, "(COPPER CONDUCTIVE)", speaker="USER"
+            MessageAct.ASSERTION, " (COPPER CONDUCTIVE METAL)", speaker="USER"
         )
         result = self.runtime.handle(message)
         self.assertIsNotNone(result.conversation_turn)
