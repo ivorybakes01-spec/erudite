@@ -23,10 +23,13 @@ The initial predicate list is deliberately limited to meanings and examples
 documented in `docs/CBIT_RULEBOOK.md`. It is not a claim that this is Eru's
 complete predicate vocabulary. New labels and meanings must not be invented
 inside the builder. The seed includes READ, DRINK, FEED, AT, PAINT, BORROW,
-GIVE, ARRIVE, OPEN, CONDITIONAL, SIZE, and MATERIAL. Predicate-specific fourth
-roles are offered only for documented pairs: PAINT/RESULT_COLOR, BORROW/SOURCE,
-and GIVE/RECIPIENT. Predicates named in prose but lacking a reviewed example
-are not offered yet.
+GIVE, ARRIVE, OPEN, CONDITIONAL, BARK, CAN_FLY, CARRY, SIZE, MATERIAL, and
+TIME. Qualifier options are also predicate-specific: BARK supports the reviewed
+frequency example, CAN_FLY the reviewed prevalence example, and only predicates
+with documented event-modifier examples offer modifiers. Predicate-specific
+fourth roles are offered only for documented pairs: PAINT/RESULT_COLOR,
+BORROW/SOURCE, and GIVE/RECIPIENT. Predicates named in prose but lacking a
+reviewed example are not offered yet.
 
 The builder preserves the sentence-level ACT separately as ASSERTION,
 QUESTION, CORRECTION, EXPLANATION, or UNRESOLVED. The builder calls
