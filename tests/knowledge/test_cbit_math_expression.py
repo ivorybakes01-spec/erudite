@@ -6,7 +6,8 @@ from decimal import Decimal
 
 from eru.knowledge.core.cbit_math_expression import (
     CBitMathExpressionDeriver, EQUATION_DATA_KIND, EXPRESSION_DATA_KIND,
-    RESULT_DATA_KIND, RESULT_PREDICATE, SYSTEM_DATA_KIND, INEQUALITY_DATA_KIND,\n    QUADRATIC_INEQUALITY_DATA_KIND,
+    RESULT_DATA_KIND, RESULT_PREDICATE, SYSTEM_DATA_KIND, INEQUALITY_DATA_KIND,
+    QUADRATIC_INEQUALITY_DATA_KIND,
 )
 from eru.knowledge.core.semantic_core import (
     EvidenceStance, KnowledgeStatus, PropositionAssessment, SemanticCore,
