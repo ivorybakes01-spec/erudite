@@ -128,6 +128,7 @@ class CorrectionCandidate:
     """A proposed correction linked to CBit claims and evidence, not auto-adjudicated."""
 
     correction_id: str
+    mistake_signal_id: str
     original_proposition_id: str
     candidate_proposition_id: str
     evidence_ids: tuple[str, ...]
@@ -634,6 +635,7 @@ class AgencyLedger:
 
     def propose_correction(
         self,
+        mistake_signal_id: str,
         original_proposition_id: str,
         candidate_proposition_id: str,
         *,
@@ -642,6 +644,7 @@ class AgencyLedger:
     ) -> CorrectionCandidate:
         """Persist a candidate correction without changing proposition status."""
         self._ensure_open()
+        signal = _text(mistake_signal_id, "mistake signal ID")
         original = _text(original_proposition_id, "original proposition ID")
         candidate = _text(candidate_proposition_id, "candidate proposition ID")
         if original == candidate:
@@ -650,6 +653,7 @@ class AgencyLedger:
         rationale = _text(rationale, "correction rationale")
         created = _now()
         payload = {
+            "mistake_signal_id": signal,
             "original_proposition_id": original,
             "candidate_proposition_id": candidate,
             "evidence_ids": list(refs),
@@ -659,7 +663,7 @@ class AgencyLedger:
         }
         correction_id = self._append("CORRECTION_CANDIDATE", payload)
         return CorrectionCandidate(
-            correction_id, original, candidate, refs, rationale,
+            correction_id, signal, original, candidate, refs, rationale,
             "REVIEW_REQUIRED", created,
         )
 
