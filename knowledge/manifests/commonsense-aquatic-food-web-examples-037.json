@@ -1,0 +1,65 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-aquatic-food-web-examples-037",
+  "topic": "Source-scoped aquatic feeding relationships and a Pacific kelp-forest trophic-cascade example",
+  "branch": "knowledge/living-world-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "18 DRAFT propositions using registered DOES and CAUSES relations",
+    "Gulf of Maine diagram feeding relationships",
+    "Pacific kelp-forest sea otter/sea urchin/kelp cascade"
+  ],
+  "exclusions": [
+    "No universal species-diet claims",
+    "No population estimates or current conservation status claims",
+    "No animal-handling or hunting guidance",
+    "No generalization of the historical trophic cascade beyond its source context",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-aquatic-food-web-examples-037-s001"
+  ],
+  "candidate_ids": [
+    "commonsense-aquatic-food-web-examples-037-c001",
+    "commonsense-aquatic-food-web-examples-037-c002",
+    "commonsense-aquatic-food-web-examples-037-c003",
+    "commonsense-aquatic-food-web-examples-037-c004",
+    "commonsense-aquatic-food-web-examples-037-c005",
+    "commonsense-aquatic-food-web-examples-037-c006",
+    "commonsense-aquatic-food-web-examples-037-c007",
+    "commonsense-aquatic-food-web-examples-037-c008",
+    "commonsense-aquatic-food-web-examples-037-c009",
+    "commonsense-aquatic-food-web-examples-037-c010",
+    "commonsense-aquatic-food-web-examples-037-c011",
+    "commonsense-aquatic-food-web-examples-037-c012",
+    "commonsense-aquatic-food-web-examples-037-c013",
+    "commonsense-aquatic-food-web-examples-037-c014",
+    "commonsense-aquatic-food-web-examples-037-c015",
+    "commonsense-aquatic-food-web-examples-037-c016",
+    "commonsense-aquatic-food-web-examples-037-c017",
+    "commonsense-aquatic-food-web-examples-037-c018"
+  ],
+  "unresolved_ids": [
+    "commonsense-aquatic-food-web-examples-037-u001",
+    "commonsense-aquatic-food-web-examples-037-u002",
+    "commonsense-aquatic-food-web-examples-037-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-aquatic-food-web-examples-037/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 18 candidate records, 18 envelopes, 1 source, 18 provenance links, 3 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered DOES or CAUSES with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
