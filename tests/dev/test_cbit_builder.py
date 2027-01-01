@@ -64,6 +64,16 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertEqual(builder.entities, {"A": "A"})
         self.assertTrue(any("Invalid entity label" in line for line in output))
 
+    def test_direct_cause_and_before_predicates_are_distinct_from_frame_links(self):
+        cause, cause_readback = build_cbit("RAIN", self.specs["CAUSES"], "FLOOD")
+        before, before_readback = build_cbit("EVENT_A", self.specs["BEFORE"], "EVENT_B")
+        self.assertEqual(cause, "(RAIN CAUSES FLOOD)")
+        self.assertIn("causes", cause_readback)
+        self.assertEqual(before, "(EVENT_A BEFORE EVENT_B)")
+        self.assertIn("occurs before", before_readback)
+        self.assertIn("CAUSE", LINK_ROLES)
+        self.assertIn("BEFORE", LINK_ROLES)
+
     def test_every_predicate_has_a_deterministic_readback_template(self):
         self.assertEqual(set(self.specs) - {"CONDITIONAL"}, set(READBACK_VERBS))
 
