@@ -502,7 +502,7 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(result.frames, ())
 
     def test_new_entity_requires_confirmation(self):
-        answers = iter(["A reads B", "ASSERTION", "a", "A", "n", "q"])
+        answers = iter(["A reads B", "ASSERTION", "a", "A", "n", "q", "q"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
@@ -626,6 +626,33 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(len(result.frames), 1)
             self.assertEqual(result.frames[0].cbit, "(C READ D)")
             self.assertTrue(any("Remove links to this frame first" in line for line in output))
+
+    def test_cancelled_cbit_add_preserves_previous_frames(self):
+        answers = iter([
+            "A reads B", "ASSERTION",
+            "a", "A", "y", "1", "B", "y", "1", "1", "1",
+            "a", "q",
+            "r", "n", "y",
+        ])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            result = builder.run(Path(folder) / "ideas.jsonl")
+            self.assertEqual(len(result.frames), 1)
+            self.assertEqual(result.frames[0].cbit, "(A READ B)")
+
+    def test_cancelled_link_creation_preserves_existing_frames(self):
+        answers = iter([
+            "A and C read things", "ASSERTION",
+            "a", "A", "y", "1", "B", "y", "1", "1", "1",
+            "a", "C", "y", "1", "D", "y", "1", "1", "1",
+            "l", "1", "q",
+            "r", "n", "y",
+        ])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            result = builder.run(Path(folder) / "ideas.jsonl")
+            self.assertEqual(len(result.frames), 2)
+            self.assertEqual(result.connections, ())
 
     def test_cancelled_input_saves_nothing(self):
         answers = iter(["A reads B", "ASSERTION", "q"])
