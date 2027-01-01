@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from eru.dev import DeveloperInterface
@@ -10,12 +11,10 @@ from eru.knowledge.core.reasoning_models import ReasoningTask
 from eru.knowledge.core.semantic_core import EvidenceStance
 from eru.knowledge.core.structured_data import StructuredData
 from eru.runtime.cognitive_runtime import CognitiveRuntime
-from eru.runtime.reasoning_cycle import ReasoningCycleRequest
 from eru.knowledge.core.planning import PlanningPattern
 from eru.knowledge.core.scenario_reasoner import ScenarioAction, ScenarioOutcome, ScenarioState
 from eru.runtime.integrated_runtime import EruditeRuntime
 from eru.runtime.message import ConversationMessage, MessageAct
-from eru.runtime.reasoning_cycle import ReasoningCycleRequest
 
 
 class CognitiveRuntimeTests(unittest.TestCase):
@@ -40,6 +39,15 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertIsNotNone(result.english_readback)
         self.assertEqual(result.trace[0].operation, "conversation_loop")
         self.assertIsNotNone(result.reasoning_cycle)
+
+    def test_dispatch_failure_still_receives_universal_pre_output_review(self):
+        with patch.object(
+            self.integrated, "handle", side_effect=ValueError("invalid binding")
+        ):
+            result = self.cognitive.handle("QUESTION: ASK (DOG CAN FLY)")
+        self.assertEqual(result.status, "REFUSED")
+        self.assertIsNotNone(result.reasoning_cycle)
+        self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
 
     def test_agency_request_routes_by_explicit_cbit_predicate(self):
         self.integrated.agency.add_objective(
@@ -100,6 +108,20 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(len(result.trace), 3)
         self.assertIsNotNone(result.reasoning_cycle)
         self.assertEqual(result.reasoning_cycle.final_status, "READY_WITH_CAVEATS")
+
+    def test_unlabelled_math_subject_does_not_crash_problem_lookup(self):
+        core = self.interface.workspace.reasoner.core
+        subject = core.create_concept()
+        relationship = core.create_concept(label="TOTAL_OF_PARTS")
+        proposition = core.create_cbit(subject.id, "MATHEMATICAL_RELATION", relationship.id)
+        core.create_evidence(
+            proposition.id, EvidenceStance.SUPPORTS, "test:unlabelled", 1.0
+        )
+        result = self.cognitive.handle(
+            "REQUEST: (ERU REQUEST_MATHEMATICAL_DERIVATION UNLABELLED_PROBLEM)"
+        )
+        self.assertEqual(result.status, "UNKNOWN_PROBLEM")
+        self.assertIsNotNone(result.reasoning_cycle)
 
     def test_mathematical_request_refuses_missing_and_ambiguous_problem(self):
         missing = self.cognitive.handle(
