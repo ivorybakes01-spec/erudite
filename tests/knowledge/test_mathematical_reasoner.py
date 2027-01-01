@@ -1,4 +1,5 @@
 import unittest
+from decimal import Decimal
 
 from eru.knowledge.core.mathematical_reasoner import (
     MathematicalDisposition,
@@ -54,7 +55,7 @@ class MathematicalReasonerTests(unittest.TestCase):
         result = MathematicalReasoner(self.core).solve(
             MathematicalProblem(MathematicalRelationship.TOTAL_OF_PARTS, (a, b))
         )
-        self.assertEqual(str(result.result), "1.5")
+        self.assertEqual(result.result, Decimal("1.5"))
         self.assertEqual(result.result_unit, "KG")
 
     def test_incompatible_dimensions_are_rejected(self):
