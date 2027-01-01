@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from eru.runtime.cbit_conversation import parse_cbit_tuple
+
 from eru.dev.cbit_builder import (
     CandidateEnvelope,
     CandidateFrame,
@@ -54,6 +56,15 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertEqual(builder._entity("Entity:"), "A")
         self.assertEqual(builder.entities, {"A": "A"})
         self.assertTrue(any("Invalid entity label" in line for line in output))
+
+    def test_every_catalogue_example_passes_parser_and_candidate_validation(self):
+        for spec in _predicate_specs():
+            with self.subTest(predicate=spec.name):
+                parsed = parse_cbit_tuple(spec.example)
+                self.assertEqual(parsed.predicate, spec.name)
+                if spec.name != "CONDITIONAL":
+                    CandidateEnvelope("id", spec.example,
+                        (CandidateFrame("FRAME 1", spec.example, spec.description),), (), ())
 
     def test_unreviewed_predicate_is_not_in_catalogue(self):
         self.assertNotIn("INVENTED_PREDICATE", self.specs)
