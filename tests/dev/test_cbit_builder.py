@@ -205,6 +205,13 @@ class CBitBuilderTests(unittest.TestCase):
                              target_argument="OBJECT"),), ())
         self.assertEqual(envelope.connections[0].target_argument, "OBJECT")
 
+    def test_property_attachment_can_target_fourth_component_participant(self):
+        transfer = CandidateFrame("FRAME 1", "(KIAN SEND FLAG FOURTH=RECIPIENT:ELIA MODIFIER=PAST)", "Kian sends flag to Elia")
+        property_frame = CandidateFrame("FRAME 2", "(ELIA STATE READY)", "Elia is ready")
+        envelope = CandidateEnvelope("id", "Kian sends Elia a ready flag", (transfer, property_frame),
+            (FrameConnection("FRAME 2", "PROPERTY_OF", "FRAME 1", target_argument="FOURTH"),), ())
+        self.assertEqual(envelope.connections[0].target_argument, "FOURTH")
+
     def test_property_attachment_requires_exact_participant_match(self):
         event = CandidateFrame("FRAME 1", "(MARA READ COMPASS)", "Mara reads compass")
         property_frame = CandidateFrame("FRAME 2", "(SHELL SIZE SMALL)", "Shell is small")
