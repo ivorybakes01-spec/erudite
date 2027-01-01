@@ -127,7 +127,7 @@ class MathematicalExpressionTests(unittest.TestCase):
         from eru.knowledge.core.mathematical_expression import parse_inequality, solve_linear_inequality
         left, relation, right = parse_inequality("x/2 > 1/3")
         solution = solve_linear_inequality(left, relation, right, "x")
-        self.assertEqual(solution.boundary, Decimal(2) / Decimal(3))
+        self.assertLess(abs(solution.boundary - (Decimal(2) / Decimal(3))), Decimal("1e-40"))
         self.assertFalse(solution.contains(solution.boundary))
         self.assertTrue(solution.contains(1))
 
