@@ -17,14 +17,14 @@ class ConceptNetEnglishTests(unittest.TestCase):
                 "/r/IsA",
                 "/c/en/dog/n",
                 "/c/en/animal/n",
-                {"weight": 2.0, "dataset": "/d/example", "license": "cc:by-sa/4.0"},
+                {"weight": 0.1, "dataset": "/d/example", "license": "cc:by-sa/4.0"},
             ],
             [
                 "/a/test/2",
                 "/r/UsedFor",
                 "/c/en/dog/n",
                 "/c/en/companionship",
-                {"weight": 1.5, "sources": [{"contributor": "/s/test"}]},
+                {"weight": 8.5, "sources": [{"contributor": "/s/test"}]},
             ],
             [
                 "/a/test/3",
@@ -59,10 +59,13 @@ class ConceptNetEnglishTests(unittest.TestCase):
             results = resource.lookup("dog")
             self.assertEqual([item["predicate"] for item in results], ["IS_A", "USED_FOR"])
             self.assertEqual(results[0]["end_term"], "animal")
+            self.assertEqual(results[0]["relation_uri"], "/r/IsA")
+            self.assertEqual(results[0]["source_weight"], 0.1)
+            self.assertIn("not truth", results[0]["weight_semantics"])
             self.assertEqual(results[0]["metadata"]["license"], "cc:by-sa/4.0")
             filtered = resource.lookup("dog", relation="UsedFor")
             self.assertEqual(len(filtered), 1)
-            self.assertEqual(resource.get_assertion("/a/test/2")["weight"], 1.5)
+            self.assertEqual(resource.get_assertion("/a/test/2")["weight"], 8.5)
             self.assertEqual(resource.count_for_term("dog"), 2)
             self.assertEqual(len(resource.lookup("dog", limit=1)), 1)
             self.assertEqual(len(resource.lookup("dog", limit=None)), 2)
