@@ -160,10 +160,10 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertEqual({x.role for x in envelope.connections}, {"CONDITION", "RESULT"})
 
     def test_candidate_rejects_unrepresented_context_data_and_nested_cbit(self):
-        frame = CandidateFrame("FRAME 1", "(context=ROOM A READ B)", "A reads B")
+        frame = CandidateFrame("FRAME 1", "context=ROOM (A READ B)", "A reads B")
         with self.assertRaisesRegex(ValueError, "context, DATA"):
             CandidateEnvelope("id", "A reads B", (frame,), (), ())
-        frame = CandidateFrame("FRAME 1", "(A READ B DATA=TEXT:hello)", "A reads B")
+        frame = CandidateFrame("FRAME 1", "(A READ B DATA=JSON:{\"a\":1})", "A reads B")
         with self.assertRaisesRegex(ValueError, "context, DATA"):
             CandidateEnvelope("id", "A reads B", (frame,), (), ())
 
