@@ -75,7 +75,11 @@ class ScientificEnvironmentAdapter(Protocol):
 
 
 class ScientificExperimentRunner:
-    """Execute a selected proposal through an adapter and record its result."""
+    """Execute a selected proposal through an adapter and record its result.
+
+    An optional action_guard runs immediately before the adapter call. A
+    refusal or invalid guard result prevents execution and evaluation.
+    """
 
     def __init__(
         self,
