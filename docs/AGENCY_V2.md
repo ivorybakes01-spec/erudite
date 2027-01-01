@@ -53,9 +53,12 @@ launch a search, access a tool, or grant permission to use an external service.
 
 ### Questioning assumptions
 
-`challenge_assumption()` requires active supporting evidence for a contrary
-claim. The challenge is persisted as an open review item; it does not delete,
-negate, or silently revise the original assumption.
+`challenge_assumption()` requires an existing assumption proposition and an
+exact opposite CBit statement: predicate, arguments, scope, quantification,
+context and typed data must match, with opposite polarity. The contrary
+proposition must have active supporting evidence and a current `SUPPORTED`
+assessment. The challenge is persisted as an open review item; it does not
+delete, negate, or silently revise the original assumption.
 
 ### Recognising mistakes
 
