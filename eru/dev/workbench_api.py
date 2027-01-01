@@ -16,6 +16,7 @@ from eru.dev.scenarios import run_scenario
 from eru.knowledge.core.inference_rules import category_transitivity_rule, transitivity_rule
 from eru.knowledge.core.mathematical_expression import parse_equation, solve_polynomial_equation
 from eru.knowledge.core.cbit_mathematical_reasoner import CBitMathematicalReasoner
+from eru.knowledge.core.cbit_mathematical_derivation import CBitMathematicalDeriver
 from eru.knowledge.core.mathematical_algebra import Polynomial, solve_polynomial_equation_with_rational_roots
 from eru.knowledge.core.semantic_core import (
     EvidenceOrigin,
@@ -59,12 +60,16 @@ def handle_workbench_request(
             if not isinstance(problem_id, str) or not problem_id.strip():
                 raise ValueError("enter the ID of a supported MATHEMATICAL_RELATION CBit")
             core = workbench.interface.workspace.reasoner.core
-            outcome = CBitMathematicalReasoner(core).solve(problem_id.strip())
-            result = outcome.result
+            outcome = CBitMathematicalDeriver(core).derive(problem_id.strip())
+            result = outcome.calculation.result
             return 200, {
                 "status": "SOLVED",
                 "relationship_cbit_id": str(outcome.relationship_cbit_id),
-                "operand_cbit_ids": [str(item) for item in outcome.operand_ids],
+                "operand_cbit_ids": [str(item) for item in outcome.calculation.operand_ids],
+                "result_cbit_id": str(outcome.result_cbit_id),
+                "derivation_id": str(outcome.derivation_id),
+                "knowledge_assessment": core.assessment_for(outcome.result_cbit_id).value,
+                "direct_evidence_count": len(core.evidence_for(outcome.result_cbit_id)),
                 "relationship": result.relationship.value,
                 "operation": result.operation,
                 "operand_roles": list(result.operand_roles),
