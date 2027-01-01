@@ -39,6 +39,9 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertIsNotNone(result.english_readback)
         self.assertEqual(result.trace[0].operation, "conversation_loop")
         self.assertIsNotNone(result.reasoning_cycle)
+        self.assertEqual(result.outgoing.act.value, "ANSWER")
+        self.assertIn("STATUS: OK", result.outgoing.content)
+        self.assertIn("CBIT: NONE", result.outgoing.content)
 
     def test_dispatch_failure_still_receives_universal_pre_output_review(self):
         with patch.object(
@@ -105,6 +108,9 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.status, "INFERRED_PROVISIONAL")
         self.assertTrue(result.mathematics.verify(core))
         self.assertIn("7 ITEMS", result.english_readback)
+        self.assertIn("HAS_MATHEMATICAL_RESULT", result.cbit_output)
+        self.assertEqual(result.outgoing.act.value, "ANSWER")
+        self.assertIn(result.cbit_output, result.outgoing.content)
         self.assertEqual(len(result.trace), 3)
         self.assertIsNotNone(result.reasoning_cycle)
         self.assertEqual(result.reasoning_cycle.final_status, "READY_WITH_CAVEATS")
