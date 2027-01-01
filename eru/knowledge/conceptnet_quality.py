@@ -152,6 +152,43 @@ def audit_database(database: str | Path, *, batch_size: int = 10000) -> dict[str
             )
         if review_batch:
             db.executemany("INSERT INTO review_queue(assertion_uri, reason, flags_json) VALUES (?, ?, ?)", review_batch)
+
+        # A pair asserted as both synonym and antonym is suspicious, but not
+        # automatically false: polysemy and source-specific senses need review.
+        conflicting_pairs = db.execute("""
+            SELECT CASE WHEN start_uri < end_uri THEN start_uri ELSE end_uri END AS left_uri,
+                   CASE WHEN start_uri < end_uri THEN end_uri ELSE start_uri END AS right_uri
+            FROM assertions
+            WHERE predicate IN ('SYNONYM', 'ANTONYM')
+            GROUP BY left_uri, right_uri
+            HAVING SUM(CASE WHEN predicate='SYNONYM' THEN 1 ELSE 0 END) > 0
+               AND SUM(CASE WHEN predicate='ANTONYM' THEN 1 ELSE 0 END) > 0
+        """).fetchall()
+        for left_uri, right_uri in conflicting_pairs:
+            conflict_rows = db.execute(
+                """SELECT assertion_uri, flags_json FROM assertions
+                   JOIN assertion_quality USING(assertion_uri)
+                   WHERE predicate IN ('SYNONYM', 'ANTONYM')
+                     AND ((start_uri=? AND end_uri=?) OR (start_uri=? AND end_uri=?))""",
+                (left_uri, right_uri, right_uri, left_uri),
+            ).fetchall()
+            for assertion_uri, raw_flags in conflict_rows:
+                flags = sorted(set(json.loads(raw_flags)) | {"CONFLICTING_SYNONYM_ANTONYM_PAIR"})
+                encoded = json.dumps(flags, separators=(",", ":"))
+                db.execute(
+                    "UPDATE assertion_quality SET flags_json=?, review_required=1 WHERE assertion_uri=?",
+                    (encoded, assertion_uri),
+                )
+                db.execute(
+                    """INSERT INTO review_queue(assertion_uri, reason, flags_json)
+                       VALUES (?, 'CONFLICTING_SYNONYM_ANTONYM_PAIR', ?)
+                       ON CONFLICT(assertion_uri) DO UPDATE SET
+                         reason=excluded.reason, flags_json=excluded.flags_json""",
+                    (assertion_uri, encoded),
+                )
+                counts["CONFLICTING_SYNONYM_ANTONYM_PAIR"] += 1
+                reviewed += 1
+
         db.executemany(
             "INSERT INTO source_reliability(source_key, category, basis) VALUES (?, ?, ?)",
             sorted(source_rows),
