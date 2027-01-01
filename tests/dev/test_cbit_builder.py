@@ -88,6 +88,10 @@ class CBitBuilderTests(unittest.TestCase):
             build_cbit("A", self.specs["READ"], "B",
                        fourth_role="RECIPIENT", fourth_value="C")
 
+    def test_conditional_builder_requires_if_operator_form(self):
+        with self.assertRaisesRegex(ValueError, "reviewed IF operator frame"):
+            build_cbit("RAIN", self.specs["CONDITIONAL"], "WET")
+
     def test_no_object_marker_is_limited_to_reviewed_intransitive_forms(self):
         text, readback = build_cbit("Ferry", self.specs["ARRIVE"], "NONE")
         self.assertEqual(text, "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)")
