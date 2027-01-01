@@ -17,6 +17,7 @@ from eru.knowledge.core.mathematical_algebra import (
 from eru.knowledge.core.mathematical_expression import (
     parse_equation, parse_expression, solve_polynomial_equation,
     solve_linear_system, parse_inequality, solve_linear_inequality,
+    solve_quadratic_inequality,
 )
 from eru.knowledge.core.semantic_core import (
     DerivationId, EvidenceStance, KnowledgeStatus, PropositionAssessment,
@@ -29,6 +30,7 @@ EXPRESSION_DATA_KIND = "MATH_EXPRESSION"
 EQUATION_DATA_KIND = "MATH_EQUATION"
 SYSTEM_DATA_KIND = "MATH_SYSTEM"
 INEQUALITY_DATA_KIND = "MATH_INEQUALITY"
+QUADRATIC_INEQUALITY_DATA_KIND = "MATH_QUADRATIC_INEQUALITY"
 RESULT_DATA_KIND = "MATH_RESULT"
 RESULT_PREDICATE = "HAS_MATHEMATICAL_RESULT"
 DERIVATION_RULE = "CBIT_MATH_EXPRESSION_V1"
@@ -127,7 +129,7 @@ class CBitMathExpressionDeriver:
 
     def _compute(self, source: Any) -> str:
         data = source.proposition.data
-        if data is None or data.kind not in {EXPRESSION_DATA_KIND, EQUATION_DATA_KIND, SYSTEM_DATA_KIND, INEQUALITY_DATA_KIND}:
+        if data is None or data.kind not in {EXPRESSION_DATA_KIND, EQUATION_DATA_KIND, SYSTEM_DATA_KIND, INEQUALITY_DATA_KIND, QUADRATIC_INEQUALITY_DATA_KIND}:
             raise ValueError("source CBit DATA must be a supported mathematical kind")
         try:
             value = json.loads(data.value)
@@ -210,7 +212,7 @@ class CBitMathExpressionDeriver:
             }
             if not solution.verify():
                 raise ArithmeticError("linear-system solution failed verification")
-        else:
+        elif data.kind == INEQUALITY_DATA_KIND:
             if set(value) != {"inequality", "variable"}:
                 raise ValueError('MATH_INEQUALITY requires exactly "inequality" and "variable"')
             if not isinstance(value["inequality"], str) or not isinstance(value["variable"], str):
@@ -224,6 +226,23 @@ class CBitMathExpressionDeriver:
                 "inequality": value["inequality"], "variable": variable,
                 "relation": solution.relation, "boundary": boundary,
                 "solution_notation": f"{variable} {solution.relation} {boundary}",
+                "method": solution.method, "verified": True,
+            }
+        else:
+            if set(value) != {"inequality", "variable"}:
+                raise ValueError('MATH_QUADRATIC_INEQUALITY requires exactly "inequality" and "variable"')
+            if not isinstance(value["inequality"], str) or not isinstance(value["variable"], str):
+                raise ValueError("inequality and variable must be text")
+            variable = value["variable"]
+            left, relation, right = parse_inequality(value["inequality"])
+            solution = solve_quadratic_inequality(left, relation, right, variable)
+            output = {
+                "schema": "CBIT_MATH_RESULT_V1", "kind": "QUADRATIC_INEQUALITY",
+                "inequality": value["inequality"], "variable": variable,
+                "relation": relation,
+                "coefficients": [_canonical_decimal(item) for item in solution.coefficients],
+                "roots": [_canonical_decimal(item) for item in solution.roots],
+                "solution_notation": solution.solution_notation,
                 "method": solution.method, "verified": True,
             }
         return json.dumps(output, sort_keys=True, separators=(",", ":"))
