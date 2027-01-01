@@ -7,6 +7,12 @@ __pycache__/
 .venv/
 venv/
 
+# Local CBit workspace and integrated runtime journals
+/cbit_workspace.json
+*.runtime.sqlite
+*.runtime.sqlite-shm
+*.runtime.sqlite-wal
+
 # Local conversation database and SQLite sidecar files
 /conversation.sqlite
 /conversation.sqlite-shm
