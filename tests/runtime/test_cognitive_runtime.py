@@ -248,6 +248,12 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.reasoning_cycle.final_status, "READY_WITH_CAVEATS")
         self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
         self.assertEqual(result.outgoing.act, MessageAct.ANSWER)
+        task_reference = self.cognitive.reasoning_task_reference(result.reasoning.task_id)
+        self.assertIn(f"TASK_REFERENCE: {task_reference}", result.outgoing.content)
+        resumed = self.cognitive.handle(
+            f"REQUEST: (ERU REQUEST_REASONING_TASK {task_reference})"
+        )
+        self.assertEqual(resumed.reasoning.task_id, result.reasoning.task_id)
 
     def test_cbit_request_rejects_missing_explicit_goal(self):
         reference = self.cognitive.reasoning_goal_reference("missing-proposition")
