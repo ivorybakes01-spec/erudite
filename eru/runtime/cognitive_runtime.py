@@ -13,7 +13,6 @@ from eru.knowledge.core.cbit_mathematical_derivation import (
     CBitMathematicalDeriver,
     DerivedCBitMathematicalResult,
 )
-from eru.knowledge.core.reasoning_controller import ReasoningController
 from eru.knowledge.core.reasoning_models import ReasoningReport, ReasoningTask
 from eru.runtime.cbit_conversation import parse_cbit_tuple
 from eru.runtime.integrated_runtime import (
@@ -22,6 +21,8 @@ from eru.runtime.integrated_runtime import (
     IntegratedRuntimeTurn,
 )
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
+from eru.runtime.output_intelligence import OutputPlanner, OutputRequest
+from eru.runtime.reasoning_cycle import ReasoningCycle, ReasoningCycleReport, ReasoningCycleRequest
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class CognitiveRuntimeResult:
     mathematics: DerivedCBitMathematicalResult | None = None
     reasoning: ReasoningReport | None = None
     english_readback: str | None = None
+    reasoning_cycle: ReasoningCycleReport | None = None
 
 
 class CognitiveRuntime:
@@ -61,12 +63,19 @@ class CognitiveRuntime:
         "REQUEST_MISTAKE_SIGNALS",
         "REQUEST_CURIOSITY_HISTORY",
     })
+    REVIEW_REQUIRED_STATUSES = frozenset({
+        "REFUSED", "MALFORMED_REQUEST", "UNSUPPORTED_COMPONENTS",
+        "UNKNOWN_OPERATION", "UNKNOWN_PROBLEM", "AMBIGUOUS_PROBLEM",
+        "INTEGRITY_FAILURE",
+    })
 
     def __init__(self, runtime: EruditeRuntime) -> None:
         if not isinstance(runtime, EruditeRuntime):
             raise TypeError("runtime must be an EruditeRuntime")
         self.runtime = runtime
-        self.reasoning_controller = ReasoningController(runtime.interface)
+        self.reasoning_cycle = ReasoningCycle(runtime.interface)
+        self.output_planner = OutputPlanner()
+        self._closed = False
 
     def handle(
         self,
@@ -77,6 +86,7 @@ class CognitiveRuntime:
         project_id: str | None = None,
     ) -> CognitiveRuntimeResult:
         """Dispatch one explicit CBit message without free-text task guessing."""
+        self._ensure_open()
         incoming = parse_message(message) if isinstance(message, str) else message
         if not isinstance(incoming, ConversationMessage):
             raise TypeError("message must be a ConversationMessage or explicit message envelope")
@@ -109,11 +119,11 @@ class CognitiveRuntime:
                 try:
                     agency = self.runtime.query_agency_cbit(request)
                 except (TypeError, ValueError, KeyError) as error:
-                    return CognitiveRuntimeResult(
+                    return self._review_result(CognitiveRuntimeResult(
                         "agency_query", "REFUSED",
                         (CognitiveTraceStep("agency_query", "REFUSED", str(error)),),
-                    )
-                return CognitiveRuntimeResult(
+                    ), incoming.content, "The agency request could not be completed.")
+                return self._review_result(CognitiveRuntimeResult(
                     "agency_query", agency.status,
                     (CognitiveTraceStep(
                         "agency_query", agency.status,
@@ -121,9 +131,12 @@ class CognitiveRuntime:
                         f"records:{len(agency.records)}",
                     ),),
                     agency=agency,
-                )
+                    english_readback=agency.message,
+                ), incoming.content, agency.message)
             if predicate == "REQUEST_MATHEMATICAL_DERIVATION":
-                return self._derive_for_subject(request.subject, request.object)
+                return self._derive_for_subject(
+                    request.subject, request.object, incoming.content
+                )
             return CognitiveRuntimeResult(
                 "cbit_request", "UNKNOWN_OPERATION",
                 (CognitiveTraceStep(
@@ -161,24 +174,38 @@ class CognitiveRuntime:
             turn.status if turn is not None else "NO_RESULT",
             (CognitiveTraceStep(
                 "conversation_loop", "COMPLETED" if turn is not None else "SKIPPED",
-                "Explicit message act routed to the existing CBit ConversationLoop.",
+                "Explicit message act routed to the existing CBit ConversationLoop and its universal reasoning cycle.",
                 turn.status if turn is not None else None,
             ),),
             conversation=result,
             english_readback=turn.english if turn is not None else None,
+            reasoning_cycle=turn.reasoning_cycle if turn is not None else None,
         )
 
     def reason(self, task: ReasoningTask) -> CognitiveRuntimeResult:
-        """Run the existing bounded ReasoningController for a structured task."""
-        report = self.reasoning_controller.run(task)
+        """Run an explicit task through the shared reasoning-cycle coordinator."""
+        self._ensure_open()
+        if not isinstance(task, ReasoningTask):
+            raise TypeError("task must be a ReasoningTask")
+        report = self.reasoning_cycle.run(ReasoningCycleRequest(
+            question=task.objective,
+            draft="Reasoning completed; inspect the report for supported conclusions and unresolved goals.",
+            upstream_status="NEEDS_REVIEW",
+            answer_basis="The structured ReasoningTask and its inspectable controller report.",
+            reasoning_task=task,
+        ))
+        reasoning = report.reasoning
+        if reasoning is None:
+            raise RuntimeError("reasoning cycle did not execute the supplied task")
         return CognitiveRuntimeResult(
-            "evidence_reasoning", report.status.value,
+            "evidence_reasoning", reasoning.status.value,
             (CognitiveTraceStep(
-                "reasoning_controller", report.status.value,
-                "A caller supplied an explicit ReasoningTask; no task was inferred from prose.",
-                report.task_id,
+                "reasoning_controller", reasoning.status.value,
+                "A caller supplied an explicit ReasoningTask; the shared cycle delegated it to the existing bounded controller.",
+                reasoning.task_id,
             ),),
-            reasoning=report,
+            reasoning=reasoning,
+            reasoning_cycle=report,
         )
 
     def review_learning(
@@ -189,20 +216,137 @@ class CognitiveRuntime:
         max_questions: int | None = None,
     ) -> CognitiveRuntimeResult:
         """Run the existing learning review and issue its bounded CBit questions."""
+        self._ensure_open()
         review, questions = self.runtime.review_and_issue(
             minimum_examples=minimum_examples,
             minimum_validation_examples=minimum_validation_examples,
             max_questions=max_questions,
         )
-        return CognitiveRuntimeResult(
+        readback = (
+            f"Learning review found {len(review.candidate_reviews)} candidate review(s), "
+            f"{len(review.structural_candidates)} structural candidate(s), "
+            f"and issued {len(questions)} question(s)."
+        )
+        return self._review_result(CognitiveRuntimeResult(
             "learning_review", "COMPLETED",
             (CognitiveTraceStep(
                 "learning_review", "COMPLETED",
                 "LearningCoordinator reviewed examples and the durable dialogue bridge issued selected questions.",
                 f"questions:{len(questions)}",
             ),),
-            english_readback=(
-                f"Learning review found {len(review.candidate_reviews)} candidate review(s), "
-                f"{len(review.structural_candidates)} structural candidate(s), "
-                f"and issued {len(questions)} question(s)."
+            english_readback=readback,
+        ), "REQUEST LEARNING REVIEW", readback)
+
+    def _derive_for_subject(
+        self, subject: str, problem_label: str, request_text: str
+    ) -> CognitiveRuntimeResult:
+        if subject.strip().upper() != "ERU":
+            return CognitiveRuntimeResult(
+                "mathematical_derivation", "REFUSED",
+                (CognitiveTraceStep(
+                    "validate_math_request", "REFUSED",
+                    "Mathematical derivation requests must use ERU as the subject.",
+                ),),
+            )
+        core = self.runtime.interface.workspace.reasoner.core
+        matches = tuple(
+            item for item in core.cbits()
+            if item.predicate == "MATHEMATICAL_RELATION"
+            and getattr(core.resolve_referent(item.subject), "label", "").casefold()
+            == problem_label.casefold()
+        )
+        if len(matches) != 1:
+            status = "UNKNOWN_PROBLEM" if not matches else "AMBIGUOUS_PROBLEM"
+            return CognitiveRuntimeResult(
+                "mathematical_derivation", status,
+                (CognitiveTraceStep(
+                    "resolve_math_problem", "REFUSED",
+                    f"Expected exactly one MATHEMATICAL_RELATION CBit for {problem_label}; found {len(matches)}.",
+                ),),
+            )
+        try:
+            derived = CBitMathematicalDeriver(core).derive(matches[0].id)
+        except (KeyError, TypeError, ValueError, ArithmeticError) as error:
+            return CognitiveRuntimeResult(
+                "mathematical_derivation", "REFUSED",
+                (CognitiveTraceStep("derive_mathematics", "REFUSED", str(error)),),
+            )
+        result_cbit = core.get_cbit(derived.result_cbit_id)
+        if result_cbit is None:
+            return CognitiveRuntimeResult(
+                "mathematical_derivation", "INTEGRITY_FAILURE",
+                (CognitiveTraceStep(
+                    "verify_math_result", "FAILED",
+                    "The derivation returned a result ID that is absent from SemanticCore.",
+                ),),
+                mathematics=derived,
+            )
+        verified = derived.verify(core)
+        payload = json.loads(derived.payload)
+        readback = (
+            f"Calculated {payload['result']} {payload['result_unit']} using "
+            f"{payload['relationship']}. The result is inferred and provisional; "
+            "it has not been promoted to established knowledge."
+        )
+        return self._review_result(CognitiveRuntimeResult(
+            "mathematical_derivation",
+            "INFERRED_PROVISIONAL" if verified else "INTEGRITY_FAILURE",
+            (
+                CognitiveTraceStep(
+                    "derive_mathematics", "COMPLETED",
+                    "CBitMathematicalDeriver used supported relationship and operand CBits.",
+                    str(derived.derivation_id),
+                ),
+                CognitiveTraceStep(
+                    "replay_verification", "VERIFIED" if verified else "FAILED",
+                    "The calculation and SemanticCore derivation were replay-checked.",
+                    str(derived.result_cbit_id),
+                ),
             ),
+            mathematics=derived,
+            english_readback=readback,
+        ), request_text, readback)
+
+    def _review_result(
+        self,
+        result: CognitiveRuntimeResult,
+        question: str,
+        answer: str,
+    ) -> CognitiveRuntimeResult:
+        """Apply the same content, communication, and context review to direct operations."""
+        upstream = (
+            "NEEDS_REVIEW"
+            if result.status in self.REVIEW_REQUIRED_STATUSES
+            else result.status
+        )
+        cycle = self.reasoning_cycle.run(ReasoningCycleRequest(
+            question=question,
+            draft=answer,
+            upstream_status=upstream,
+            answer_basis="; ".join(step.basis for step in result.trace),
+            output_plan=self.output_planner.plan(OutputRequest(question, "REQUEST")),
+        ))
+        return CognitiveRuntimeResult(
+            operation=result.operation,
+            status=result.status,
+            trace=result.trace + (CognitiveTraceStep(
+                "universal_pre_output_review",
+                cycle.final_status,
+                "The same content, communication, and context review used by conversation turns was applied to this operation.",
+                cycle.cycle_id,
+            ),),
+            conversation=result.conversation,
+            agency=result.agency,
+            mathematics=result.mathematics,
+            reasoning=result.reasoning,
+            english_readback=result.english_readback,
+            reasoning_cycle=cycle,
+        )
+
+    def _ensure_open(self) -> None:
+        if self._closed:
+            raise RuntimeError("cognitive runtime is closed")
+
+    def close(self) -> None:
+        """Close this dispatcher without taking ownership of its wrapped runtime."""
+        self._closed = True
