@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-work-creativity-and-vocation-061",
+  "topic": "Human work, vocation, motivation, creativity, and innovation",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "WORK",
+    "PAID_EMPLOYMENT",
+    "OCCUPATION",
+    "VOCATION",
+    "CAREER",
+    "WORK_ROLE",
+    "WORK_MOTIVATION",
+    "WORK_GOAL",
+    "WORK_ENGAGEMENT",
+    "JOB_SATISFACTION",
+    "WORK_ENVIRONMENT",
+    "WORK_AUTONOMY",
+    "WORK_FEEDBACK",
+    "TEAMWORK",
+    "CREATIVITY",
+    "CREATIVE_THINKING",
+    "DIVERGENT_THINKING",
+    "CONVERGENT_THINKING",
+    "IDEA_GENERATION",
+    "IDEA_EVALUATION",
+    "PROBLEM_FINDING",
+    "CREATIVE_PROBLEM_SOLVING",
+    "INNOVATION",
+    "CREATIVE_PRODUCT",
+    "DOMAIN_EXPERTISE",
+    "CREATIVE_FLEXIBILITY",
+    "CREATIVE_FLUENCY",
+    "ORIGINALITY",
+    "USEFULNESS",
+    "CREATIVE_PROCESS"
+  ],
+  "exclusions": [
+    "No occupation or career rankings",
+    "No individual aptitude or employability assessment",
+    "No universal account of creative ability",
+    "No prediction of job or career success"
+  ],
+  "source_ids": [
+    "human-work-creativity-and-vocation-061-s001",
+    "human-work-creativity-and-vocation-061-s002",
+    "human-work-creativity-and-vocation-061-s003",
+    "human-work-creativity-and-vocation-061-s004"
+  ],
+  "candidate_ids": [
+    "human-work-creativity-and-vocation-061-c001",
+    "human-work-creativity-and-vocation-061-c002",
+    "human-work-creativity-and-vocation-061-c003",
+    "human-work-creativity-and-vocation-061-c004",
+    "human-work-creativity-and-vocation-061-c005",
+    "human-work-creativity-and-vocation-061-c006",
+    "human-work-creativity-and-vocation-061-c007",
+    "human-work-creativity-and-vocation-061-c008",
+    "human-work-creativity-and-vocation-061-c009",
+    "human-work-creativity-and-vocation-061-c010",
+    "human-work-creativity-and-vocation-061-c011",
+    "human-work-creativity-and-vocation-061-c012",
+    "human-work-creativity-and-vocation-061-c013",
+    "human-work-creativity-and-vocation-061-c014",
+    "human-work-creativity-and-vocation-061-c015",
+    "human-work-creativity-and-vocation-061-c016",
+    "human-work-creativity-and-vocation-061-c017",
+    "human-work-creativity-and-vocation-061-c018",
+    "human-work-creativity-and-vocation-061-c019",
+    "human-work-creativity-and-vocation-061-c020",
+    "human-work-creativity-and-vocation-061-c021",
+    "human-work-creativity-and-vocation-061-c022",
+    "human-work-creativity-and-vocation-061-c023",
+    "human-work-creativity-and-vocation-061-c024",
+    "human-work-creativity-and-vocation-061-c025",
+    "human-work-creativity-and-vocation-061-c026",
+    "human-work-creativity-and-vocation-061-c027",
+    "human-work-creativity-and-vocation-061-c028",
+    "human-work-creativity-and-vocation-061-c029",
+    "human-work-creativity-and-vocation-061-c030"
+  ],
+  "unresolved_ids": [
+    "human-work-creativity-and-vocation-061-u001",
+    "human-work-creativity-and-vocation-061-u002",
+    "human-work-creativity-and-vocation-061-u003",
+    "human-work-creativity-and-vocation-061-u004",
+    "human-work-creativity-and-vocation-061-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
