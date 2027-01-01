@@ -8,7 +8,7 @@ from eru.knowledge.core.cbit_mathematical_reasoner import (
     CBitMathematicalReasoner, CBitMathematicalResult,
 )
 from eru.knowledge.core.semantic_core import (
-    DerivationId, PropositionAssessment, PropositionId, SemanticCore,
+    DerivationId, KnowledgeStatus, PropositionAssessment, PropositionId, SemanticCore,
 )
 from eru.knowledge.core.structured_data import StructuredData
 
@@ -42,6 +42,7 @@ class DerivedCBitMathematicalResult:
                 and derivation.conclusion == self.result_cbit_id
                 and derivation.premises == expected
                 and core.assessment_for(self.result_cbit_id) is PropositionAssessment.INFERRED
+                and core.status_for(self.result_cbit_id) is not KnowledgeStatus.CONTRADICTED
             )
         except (KeyError, TypeError, ValueError, ArithmeticError):
             return False
@@ -113,7 +114,18 @@ class CBitMathematicalDeriver:
                 result_cbit.id, rule, premises, confidence=None,
             )
 
-        # No evidence is fabricated and no knowledge status is promoted.
+        # No evidence is fabricated and no status is promoted to established.
+        # A new derived conclusion is explicitly marked PROVISIONAL for review.
+        current_status = self.core.status_for(result_cbit.id)
+        if current_status is KnowledgeStatus.UNKNOWN:
+            self.core.set_status(
+                result_cbit.id,
+                KnowledgeStatus.PROVISIONAL,
+                actor="system",
+                reason="Calculated from supported CBits; awaiting explicit review.",
+            )
+        elif current_status is KnowledgeStatus.CONTRADICTED:
+            raise ValueError("the mathematical result CBit is currently adjudicated contradicted")
         return DerivedCBitMathematicalResult(
             calculation, result_cbit.id, derivation.id, payload,
         )
