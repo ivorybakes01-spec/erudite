@@ -534,6 +534,22 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(result.frames[0].frame_id, "FRAME 1")
             self.assertEqual(result.frames[0].cbit, "(C READ D)")
 
+    def test_link_wizard_backtracks_and_rejects_self_target(self):
+        answers = iter([
+            "A and C read things", "ASSERTION",
+            "a", "A", "y", "1", "B", "y", "1", "1", "1",
+            "a", "C", "y", "1", "D", "y", "1", "1", "1",
+            "l", "1", "b", "2", "3", "2", "1",
+            "r", "n", "y",
+        ])
+        output = []
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=output.append)
+        with tempfile.TemporaryDirectory() as folder:
+            result = builder.run(Path(folder) / "ideas.jsonl")
+            self.assertEqual(result.connections[0].source_frame, "FRAME 2")
+            self.assertEqual(result.connections[0].target_frame, "FRAME 1")
+            self.assertTrue(any("cannot connect to itself" in line for line in output))
+
     def test_deleting_unlinked_frame_remaps_remaining_connection_endpoints(self):
         answers = iter([
             "Three clauses", "ASSERTION",
