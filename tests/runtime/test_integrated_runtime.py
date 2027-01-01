@@ -209,6 +209,9 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         self.assertIsNotNone(result.cognitive_result)
         self.assertEqual(result.cognitive_result.operation, "agency_query")
         self.assertEqual(result.cognitive_result.agency.records[0].objective_id, "primary-dispatch")
+        self.assertIsNotNone(result.cognitive_result.outgoing)
+        self.assertEqual(result.cognitive_result.outgoing.act, MessageAct.ANSWER)
+        self.assertIn("STATUS: OK", result.cognitive_result.outgoing.content)
 
     def test_request_rejects_ignored_project_context(self):
         with self.assertRaisesRegex(ValueError, "project_id is not supported"):
