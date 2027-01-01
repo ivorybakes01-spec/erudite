@@ -6,6 +6,7 @@ requests are refused rather than translated or guessed.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import dataclass
 from uuid import UUID
@@ -286,8 +287,16 @@ class CognitiveRuntime:
         except (ValueError, AttributeError) as error:
             raise ValueError("saved reasoning task ID must be a UUID") from error
 
+    @staticmethod
+    def task_reference(task_id: str) -> str:
+        """Return a stable CBit-label-safe reference for an arbitrary saved task ID."""
+        if not isinstance(task_id, str) or not task_id.strip():
+            raise ValueError("task_id must be non-empty text")
+        digest = hashlib.sha256(task_id.encode("utf-8")).hexdigest()[:24].upper()
+        return f"TASK_{digest}"
+
     def _resume_task(
-        self, subject: str, task_id: str, request_text: str
+        self, subject: str, task_reference: str, request_text: str
     ) -> CognitiveRuntimeResult:
         if subject.strip().upper() != "ERU":
             return self._review_result(CognitiveRuntimeResult(
