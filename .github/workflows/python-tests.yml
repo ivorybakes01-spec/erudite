@@ -38,6 +38,7 @@ jobs:
         run: |
           python -m unittest \
             tests.runtime.test_cognitive_runtime \
+            tests.runtime.test_interactive_cognitive \
             tests.runtime.test_integrated_runtime \
             tests.runtime.test_pre_output \
             tests.runtime.test_reasoning_cycle -v
