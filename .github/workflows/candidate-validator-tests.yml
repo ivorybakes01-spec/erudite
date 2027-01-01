@@ -1,12 +1,9 @@
 name: Candidate corpus validator tests
 
 on:
-  push:
-    branches:
-      - knowledge/candidate-validation-v1
   pull_request:
     branches:
-      - knowledge/transcriber-protocol-v1
+      - knowledge/legacy-envelope-migration-v1
 
 permissions:
   contents: read
