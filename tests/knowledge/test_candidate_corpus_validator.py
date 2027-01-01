@@ -10,6 +10,7 @@ from eru.knowledge.candidate_corpus_validator import (
     parse_cbit_triple,
     validate_batch,
     validate_candidate_pair,
+    validate_corpus,
 )
 
 
@@ -191,6 +192,69 @@ class CandidateCorpusValidatorTests(unittest.TestCase):
             validate_candidate_pair(candidate, envelope),
             ("OVULE", "CAN DEVELOP_INTO", "SEED"),
         )
+
+    def test_duplicate_cbits_are_reported_without_failing_structure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "knowledge"
+            for index, batch_name in enumerate(("first-batch", "second-batch"), 1):
+                candidate_dir = root / "candidates" / batch_name
+                source_dir = root / "sources" / batch_name
+                candidate_dir.mkdir(parents=True)
+                source_dir.mkdir(parents=True)
+                candidate_id = f"candidate-{index}"
+                provenance_id = f"provenance-{index}"
+                source_id = f"source-{index}"
+                candidate = {
+                    "record_type": "candidate_proposition",
+                    "candidate_id": candidate_id,
+                    "cbit": "(DOG IS_A ANIMAL)",
+                    "status": "DRAFT",
+                    "provenance_ids": [provenance_id],
+                }
+                envelope = {
+                    "record_type": "candidate_envelope",
+                    "envelope_version": 2,
+                    "candidate_id": candidate_id,
+                    "cbit": "(DOG IS_A ANIMAL)",
+                    "semantic": {
+                        "status": "ASSERTED",
+                        "polarity": "POSITIVE",
+                        "scope": "KIND",
+                        "quantification": "GENERIC",
+                    },
+                    "source": {
+                        "assertion_uri": None,
+                        "relation_uri": None,
+                        "weight": None,
+                        "metadata": {},
+                    },
+                    "truth_status": "NOT_ADJUDICATED",
+                }
+                provenance = {
+                    "provenance_id": provenance_id,
+                    "candidate_id": candidate_id,
+                    "source_id": source_id,
+                }
+                source = {"source_id": source_id, "title": f"Source {index}"}
+                (candidate_dir / "candidates.jsonl").write_text(
+                    json.dumps(candidate) + "\\n", encoding="utf-8"
+                )
+                (candidate_dir / "candidate_envelopes.jsonl").write_text(
+                    json.dumps(envelope) + "\\n", encoding="utf-8"
+                )
+                (source_dir / "provenance.jsonl").write_text(
+                    json.dumps(provenance) + "\\n", encoding="utf-8"
+                )
+                (source_dir / "sources.jsonl").write_text(
+                    json.dumps(source) + "\\n", encoding="utf-8"
+                )
+
+            report = validate_corpus(root)
+            self.assertEqual(report["candidate_batches"], 2)
+            self.assertEqual(report["invalid_batches"], [])
+            self.assertEqual(len(report["duplicate_cbits_across_all_batches"]), 1)
+            self.assertTrue(report["structurally_valid"])
+            self.assertTrue(report["deduplication_review_required"])
 
 
 if __name__ == "__main__":
