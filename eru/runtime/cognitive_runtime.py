@@ -201,72 +201,8 @@ class CognitiveRuntime:
                 "LearningCoordinator reviewed examples and the durable dialogue bridge issued selected questions.",
                 f"questions:{len(questions)}",
             ),),
-            english_readback=(\n                f"Learning review found {len(review.candidate_reviews)} candidate review(s), "\n                f"{len(review.structural_candidates)} structural candidate(s), "\n                f"and issued {len(questions)} question(s)."\n            ),
-        )
-
-    def _derive_for_subject(self, subject: str, problem_label: str) -> CognitiveRuntimeResult:
-        if subject.strip().upper() != "ERU":
-            return CognitiveRuntimeResult(
-                "mathematical_derivation", "REFUSED",
-                (CognitiveTraceStep(
-                    "validate_math_request", "REFUSED",
-                    "Mathematical derivation requests must use ERU as the subject.",
-                ),),
-            )
-        core = self.runtime.interface.workspace.reasoner.core
-        matches = tuple(
-            item for item in core.cbits()
-            if item.predicate == "MATHEMATICAL_RELATION"
-            and getattr(core.resolve_referent(item.subject), "label", "").casefold() == problem_label.casefold()
-        )
-        if len(matches) != 1:
-            status = "UNKNOWN_PROBLEM" if not matches else "AMBIGUOUS_PROBLEM"
-            return CognitiveRuntimeResult(
-                "mathematical_derivation", status,
-                (CognitiveTraceStep(
-                    "resolve_math_problem", "REFUSED",
-                    f"Expected exactly one MATHEMATICAL_RELATION CBit for {problem_label}; found {len(matches)}.",
-                ),),
-            )
-        try:
-            derived = CBitMathematicalDeriver(core).derive(matches[0].id)
-        except (KeyError, TypeError, ValueError, ArithmeticError) as error:
-            return CognitiveRuntimeResult(
-                "mathematical_derivation", "REFUSED",
-                (CognitiveTraceStep("derive_mathematics", "REFUSED", str(error)),),
-            )
-        result_cbit = core.get_cbit(derived.result_cbit_id)
-        if result_cbit is None:
-            return CognitiveRuntimeResult(
-                "mathematical_derivation", "INTEGRITY_FAILURE",
-                (CognitiveTraceStep(
-                    "verify_math_result", "FAILED",
-                    "The derivation returned a result ID that is absent from SemanticCore.",
-                ),),
-                mathematics=derived,
-            )
-        verified = derived.verify(core)
-        payload = json.loads(derived.payload)
-        readback = (
-            f"Calculated {payload['result']} {payload['result_unit']} using "
-            f"{payload['relationship']}. The result is inferred and provisional; "
-            "it has not been promoted to established knowledge."
-        )
-        return CognitiveRuntimeResult(
-            "mathematical_derivation",
-            "INFERRED_PROVISIONAL" if verified else "INTEGRITY_FAILURE",
-            (
-                CognitiveTraceStep(
-                    "derive_mathematics", "COMPLETED",
-                    "CBitMathematicalDeriver used supported relationship and operand CBits.",
-                    str(derived.derivation_id),
-                ),
-                CognitiveTraceStep(
-                    "replay_verification", "VERIFIED" if verified else "FAILED",
-                    "The calculation and SemanticCore derivation were replay-checked.",
-                    str(derived.result_cbit_id),
-                ),
+            english_readback=(
+                f"Learning review found {len(review.candidate_reviews)} candidate review(s), "
+                f"{len(review.structural_candidates)} structural candidate(s), "
+                f"and issued {len(questions)} question(s)."
             ),
-            mathematics=derived,
-            english_readback=readback,
-        )
