@@ -501,6 +501,10 @@ class CognitiveRuntime:
                 answer_basis="; ".join(step.basis for step in result.trace),
                 output_plan=self.output_planner.plan(OutputRequest(question, "REQUEST")),
             ))
+        task_reference_line = (
+            f"\nTASK_REFERENCE: {self.reasoning_task_reference(result.reasoning.task_id)}"
+            if result.reasoning is not None else ""
+        )
         return CognitiveRuntimeResult(
             operation=result.operation,
             status=result.status,
@@ -523,6 +527,7 @@ class CognitiveRuntime:
                     f"STATUS: {result.status}\n"
                     f"CBIT: {result.cbit_output if result.cbit_output is not None else 'NONE'}\n"
                     f"REVIEW: {cycle.final_status}"
+                    f"{task_reference_line}"
                 ),
                 speaker="ERU",
             ),
