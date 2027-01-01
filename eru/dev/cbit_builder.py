@@ -577,6 +577,64 @@ class GuidedCBitBuilder:
                     return False
                 stage -= 1
 
+    def _add_link(self, frames: list[CandidateFrame]) -> FrameConnection | None | bool:
+        """Run a reversible directed-link wizard; False means back to the idea menu."""
+        if len(frames) < 2:
+            self.output("Add at least two CBits before linking them.")
+            return False
+        values: dict[str, str] = {}
+        stage = 0
+        ids = tuple(frame.frame_id for frame in frames)
+        while True:
+            stages = ["source", "role", "target"]
+            if values.get("role") in {"RELATIVE", "PROPERTY_OF", "RELATION_OF"}:
+                stages.append("target_argument")
+            if stage >= len(stages):
+                return FrameConnection(
+                    values["source"], values["role"], values["target"],
+                    target_argument=values.get("target_argument"),
+                )
+            current = stages[stage]
+            try:
+                if current == "source":
+                    selected = self._choose("FROM frame:", ids)
+                    if selected is None:
+                        return None
+                    values["source"] = selected
+                elif current == "role":
+                    self.output("Choose only a relation explicitly expressed by the source. 'But' has no reviewed contrast link; preserve it as unresolved.")
+                    selected = self._choose(
+                        "Connection meaning:",
+                        (f"{role}: {LINK_DESCRIPTIONS[role]}" for role in LINK_ROLES),
+                    )
+                    if selected is None:
+                        return None
+                    values["role"] = selected.split(":", 1)[0]
+                    values.pop("target_argument", None)
+                elif current == "target":
+                    selected = self._choose("TO frame:", ids)
+                    if selected is None:
+                        return None
+                    if selected == values["source"]:
+                        self.output("A frame cannot connect to itself; choose a different target.")
+                        continue
+                    values["target"] = selected
+                elif current == "target_argument":
+                    target_frame = next(frame for frame in frames if frame.frame_id == values["target"])
+                    parsed_target = parse_cbit_tuple(target_frame.cbit)
+                    arguments = ["SUBJECT", "OBJECT"]
+                    if parsed_target.extra_value is not None:
+                        arguments.append("FOURTH")
+                    selected = self._choose("TO participant:", arguments)
+                    if selected is None:
+                        return None
+                    values["target_argument"] = selected
+                stage += 1
+            except Back:
+                if stage == 0:
+                    return False
+                stage -= 1
+
     @staticmethod
     def _connection_readback(link: FrameConnection, frames: Iterable[CandidateFrame]) -> str:
         frame_text = {frame.frame_id: frame.readback for frame in frames}
@@ -683,37 +741,12 @@ class GuidedCBitBuilder:
                 except (ValueError, IndexError):
                     self.output("Invalid link selection.")
             elif action == "l":
-                if len(frames) < 2:
-                    self.output("Add at least two CBits before linking them.")
+                result = self._add_link(frames)
+                if result is None:
+                    return None
+                if result is False:
                     continue
-                ids = tuple(frame.frame_id for frame in frames)
-                try:
-                    source = self._choose("FROM frame:", ids)
-                    if source is None: return None
-                    self.output("Choose only a relation explicitly expressed by the source. 'But' has no reviewed contrast link; preserve it as unresolved.")
-                    selected_role = self._choose(
-                        "Connection meaning:",
-                        (f"{role}: {LINK_DESCRIPTIONS[role]}" for role in LINK_ROLES),
-                    )
-                    if selected_role is None: return None
-                    role = selected_role.split(":", 1)[0]
-                    target = self._choose("TO frame:", ids)
-                    if target is None: return None
-                    if source == target: raise ValueError("a frame cannot connect to itself")
-                    target_argument = None
-                    if role in {"RELATIVE", "PROPERTY_OF", "RELATION_OF"}:
-                        target_frame = next(frame for frame in frames if frame.frame_id == target)
-                        parsed_target = parse_cbit_tuple(target_frame.cbit)
-                        args = ["SUBJECT", "OBJECT"]
-                        if parsed_target.extra_role:
-                            args.append("FOURTH")
-                        target_argument = self._choose("TO participant:", args)
-                        if target_argument is None: return None
-                    proposed = FrameConnection(source, role, target, target_argument=target_argument)
-                    # Conditional operator links must be paired; the envelope validates the completed pair.
-                    connections.append(proposed)
-                except Back:
-                    continue
+                connections.append(result)
             elif action == "r":
                 self.output("Before confirming, compare the original sentence against every CBit and link. No meaning may be silently omitted.")
                 missing_meaning = self._yes_no("Is any part of the sentence not represented by the CBits and links? [y/N] ")
