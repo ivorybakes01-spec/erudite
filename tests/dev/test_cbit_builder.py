@@ -81,6 +81,11 @@ class CBitBuilderTests(unittest.TestCase):
         roles = {role for spec in self.specs.values() for role in spec.roles}
         self.assertEqual(roles, set(ROLE_DESCRIPTIONS))
 
+    def test_every_qualifier_has_a_plain_explanation(self):
+        self.assertEqual(set(MODIFIERS), set(MODIFIER_DESCRIPTIONS))
+        self.assertEqual(set(FREQUENCIES), set(FREQUENCY_DESCRIPTIONS))
+        self.assertEqual(set(PREVALENCES), set(PREVALENCE_DESCRIPTIONS))
+
     def test_every_predicate_has_a_deterministic_readback_template(self):
         self.assertEqual(set(self.specs) - {"CONDITIONAL"}, set(READBACK_VERBS))
 
