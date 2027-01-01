@@ -70,6 +70,34 @@ class CuriosityProposal:
 
 
 @dataclass(frozen=True)
+class CuriosityInformationRequest:
+    """Explicitly authorized, bounded information request; never executes itself."""
+
+    request_id: str
+    proposal_id: str
+    source: str
+    scope: str
+    budget: int
+    expected_evidence_shape: str
+    authorized_by: str
+    created_at: str
+
+
+@dataclass(frozen=True)
+class CuriosityInformationResult:
+    """Provenance references and resolution assessment for one request."""
+
+    result_id: str
+    request_id: str
+    source: str
+    result_reference: str
+    evidence_ids: tuple[str, ...]
+    resolved: bool
+    rationale: str
+    created_at: str
+
+
+@dataclass(frozen=True)
 class AssumptionChallenge:
     record_id: str
     assumption_id: str
@@ -413,6 +441,113 @@ class AgencyLedger:
             record_id, question, rationale, priority, refs, context,
             AgencyRecordStatus.PROPOSED, created,
         )
+
+    def authorize_curiosity_request(
+        self,
+        proposal_id: str,
+        *,
+        source: str,
+        scope: str,
+        budget: int,
+        expected_evidence_shape: str,
+        authorized_by: str,
+    ) -> CuriosityInformationRequest:
+        """Persist an explicit, bounded request; does not invoke an external source."""
+        self._ensure_open()
+        proposal_id = _text(proposal_id, "curiosity proposal ID")
+        source = _text(source, "information source")
+        scope = _text(scope, "information scope")
+        expected_evidence_shape = _text(
+            expected_evidence_shape, "expected evidence shape"
+        )
+        authorized_by = _text(authorized_by, "authorization reference")
+        if isinstance(budget, bool) or not isinstance(budget, int) or not 1 <= budget <= 10000:
+            raise ValueError("information request budget must be an integer from 1 to 10000")
+        proposals = {
+            item["record_id"]: item for item in self.records(kind="CURIOSITY")
+        }
+        if proposal_id not in proposals:
+            raise ValueError(f"unknown curiosity proposal: {proposal_id}")
+        created = _now()
+        payload = {
+            "proposal_id": proposal_id,
+            "source": source,
+            "scope": scope,
+            "budget": budget,
+            "expected_evidence_shape": expected_evidence_shape,
+            "authorized_by": authorized_by,
+            "status": "AUTHORIZED",
+        }
+        request_id = self._append("CURIOSITY_REQUEST", payload)
+        return CuriosityInformationRequest(
+            request_id, proposal_id, source, scope, budget,
+            expected_evidence_shape, authorized_by, created,
+        )
+
+    def record_curiosity_result(
+        self,
+        request_id: str,
+        *,
+        source: str,
+        result_reference: str,
+        evidence_ids: tuple[str, ...],
+        resolved: bool,
+        rationale: str,
+    ) -> CuriosityInformationResult:
+        """Append an externally obtained result without asserting it as truth."""
+        self._ensure_open()
+        request_id = _text(request_id, "curiosity request ID")
+        source = _text(source, "result source")
+        result_reference = _text(result_reference, "result reference")
+        rationale = _text(rationale, "result rationale")
+        if not isinstance(resolved, bool):
+            raise TypeError("resolved must be a boolean")
+        refs = _references(evidence_ids, "evidence IDs", required=resolved)
+        requests = {
+            item["record_id"]: item for item in self.records(kind="CURIOSITY_REQUEST")
+        }
+        if request_id not in requests:
+            raise ValueError(f"unknown curiosity information request: {request_id}")
+        request = requests[request_id]["payload"]
+        if source != request["source"]:
+            raise ValueError("result source does not match the authorized request")
+        created = _now()
+        payload = {
+            "request_id": request_id,
+            "source": source,
+            "result_reference": result_reference,
+            "evidence_ids": list(refs),
+            "resolved": resolved,
+            "rationale": rationale,
+            "status": "RESOLVED" if resolved else "UNRESOLVED",
+        }
+        result_id = self._append("CURIOSITY_RESULT", payload)
+        return CuriosityInformationResult(
+            result_id, request_id, source, result_reference, refs,
+            resolved, rationale, created,
+        )
+
+    def curiosity_history(self, proposal_id: str) -> tuple[dict[str, object], ...]:
+        """Return the append-only proposal, request, and result lifecycle."""
+        self._ensure_open()
+        proposal_id = _text(proposal_id, "curiosity proposal ID")
+        proposal = next(
+            (item for item in self.records(kind="CURIOSITY")
+             if item["record_id"] == proposal_id),
+            None,
+        )
+        if proposal is None:
+            raise ValueError(f"unknown curiosity proposal: {proposal_id}")
+        requests = tuple(
+            item for item in self.records(kind="CURIOSITY_REQUEST")
+            if item["payload"].get("proposal_id") == proposal_id
+        )
+        request_ids = {item["record_id"] for item in requests}
+        results = tuple(
+            item for item in self.records(kind="CURIOSITY_RESULT")
+            if item["payload"].get("request_id") in request_ids
+        )
+        return (proposal, *requests, *results)
 
     def question_assumption(
         self,
