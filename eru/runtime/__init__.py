@@ -30,7 +30,7 @@ from eru.runtime.output import (
     ResponseRule, RuleManager, ScopePolicy, StructuralTransformation,
     TextRuleTransformation, Transformation,
 )
-from eru.runtime.integrated_runtime import (
+from eru.runtime.cognitive_runtime import (\n    CognitiveDispatchTrace, CognitiveRuntime, CognitiveRuntimeResult,\n)\nfrom eru.runtime.integrated_runtime import (
     AgencyCBitQueryResult, EruditeRuntime, IntegratedLearningQuestion, IntegratedRuntimeTurn,
 )
 
@@ -38,7 +38,7 @@ __all__ = [
     "LearningDialogueAnswer", "LearningDialogueBridge", "LearningDialogueQuestion",
     "LearningAnswerIntent", "RecoverableLearningDialogue",
     "EruditeRuntime", "IntegratedLearningQuestion", "IntegratedRuntimeTurn",
-    "AgencyCBitQueryResult",
+    "AgencyCBitQueryResult",\n    "CognitiveRuntime", "CognitiveRuntimeResult", "CognitiveDispatchTrace",
     "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
     "ReasoningCycleRequest", "ContentDeliberation", "CommunicationDeliberation",
     "ContextDeliberation", "OutputDisposition", "PreOutputDeliberation",
