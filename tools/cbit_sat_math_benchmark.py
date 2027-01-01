@@ -60,12 +60,12 @@ def run(*, trace: bool = False) -> int:
                         }, sort_keys=True)),
                     )
                     core.create_evidence(operand_cbit.id, EvidenceStance.SUPPORTS, "benchmark-fixture", 1.0)
-                    operand_cbits.append((operand_cbit, operand))
+                    operand_cbits.append((operand_cbit, operand, identity))
                 if trace:
-                    print("INPUT RELATION CBit: (" + subject.label + " MATHEMATICAL_RELATION " + relationship.label + ")")
+                    print("INPUT RELATION CBit: (" + subject.id + " MATHEMATICAL_RELATION " + relationship.id + ")")
                     print("INPUT OPERAND CBits:")
-                    for operand_cbit, operand in operand_cbits:
-                        print("  (" + subject.label + " HAS_MATH_OPERAND " + operand_cbit.object_id + " FOURTH=" + operand["role"] + " DATA=QUANTITY:" + str(operand["value"]) + " " + operand["unit"] + ")")
+                    for operand_cbit, operand, identity in operand_cbits:
+                        print("  (" + subject.id + " HAS_MATH_OPERAND " + identity.id + " FOURTH=" + operand["role"] + " DATA=QUANTITY:" + str(operand["value"]) + " " + operand["unit"] + ")")
                         print("    evidence: SUPPORTS (" + operand_cbit.id + ")")
                     print("SELECTED RELATIONSHIP: " + case["relationship"])
                     print("SELECTED OPERAND ROLES: " + ", ".join(item["role"] for item in case["operands"]))
