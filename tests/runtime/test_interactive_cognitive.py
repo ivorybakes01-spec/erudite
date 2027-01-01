@@ -57,6 +57,24 @@ class InteractiveCognitiveCommandTests(unittest.TestCase):
         self.assertIn("English readback:", output.getvalue())
         self.assertIn("Pre-output review:", output.getvalue())
 
+    def test_message_command_records_explicit_cbit_assertion_as_user_evidence(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            result = handle_cbit_message(
+                self.runtime, "ASSERTION: (ALICE READ BOOK)"
+            )
+        self.assertIsNotNone(result.conversation_turn)
+        matching = tuple(
+            item for item in self.runtime.interface.workspace.reasoner.core.cbits()
+            if item.predicate == "READ"
+        )
+        self.assertEqual(len(matching), 1)
+        evidence = self.runtime.interface.workspace.reasoner.core.evidence_for(
+            matching[0].id
+        )
+        self.assertTrue(evidence)
+        self.assertIn("ACKNOWLEDGMENT", output.getvalue())
+
     def test_request_command_refuses_unknown_cbit_operations(self):
         output = io.StringIO()
         with redirect_stdout(output):
