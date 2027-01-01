@@ -23,3 +23,5 @@ jobs:
           python-version: "3.12"
       - name: Run candidate validator unit tests
         run: python -m unittest discover -s tests/knowledge -p "test_candidate_corpus_validator.py" -v
+      - name: Validate complete candidate corpus
+        run: python -m eru.knowledge.candidate_corpus_validator knowledge
