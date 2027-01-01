@@ -16,6 +16,7 @@ from typing import Mapping
 
 class MathNodeKind(str, Enum):
     NUMBER = "NUMBER"
+    CONSTANT = "CONSTANT"
     VARIABLE = "VARIABLE"
     ADD = "ADD"
     SUBTRACT = "SUBTRACT"
@@ -50,7 +51,7 @@ class MathExpression:
             raise ValueError(f"{self.kind.value} requires {arity[self.kind]} operands")
         if self.kind is MathNodeKind.FUNCTION and len(self.operands) not in (1, 2):
             raise ValueError("mathematical functions require one or two operands")
-        if self.kind is MathNodeKind.NUMBER:
+        if self.kind in (MathNodeKind.NUMBER, MathNodeKind.CONSTANT):
             _decimal(self.value)
         if self.kind is MathNodeKind.VARIABLE and not self.value.isidentifier():
             raise ValueError("variable must be a valid identifier")
@@ -68,7 +69,7 @@ class MathExpression:
         return _evaluate(self, values)
 
     def to_notation(self) -> str:
-        if self.kind in (MathNodeKind.NUMBER, MathNodeKind.VARIABLE):
+        if self.kind in (MathNodeKind.NUMBER, MathNodeKind.CONSTANT, MathNodeKind.VARIABLE):
             return self.value
         if self.kind is MathNodeKind.FUNCTION:
             return f"{self.value}(" + ", ".join(x.to_notation() for x in self.operands) + ")"
@@ -141,6 +142,12 @@ def parse_expression(source: str) -> MathExpression:
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
             return MathExpression.number(str(node.value))
         if isinstance(node, ast.Name):
+            constants = {
+                "pi": "3.1415926535897932384626433832795028841971693993751",
+                "e": "2.7182818284590452353602874713526624977572470937000",
+            }
+            if node.id.lower() in constants:
+                return MathExpression(MathNodeKind.CONSTANT, constants[node.id.lower()])
             return MathExpression.variable(node.id)
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
             child = convert(node.operand)
@@ -254,7 +261,7 @@ def _polynomial_multiply(a: list[Decimal], b: list[Decimal]) -> list[Decimal]:
 
 
 def _evaluate(expression: MathExpression, variables: Mapping[str, Decimal]) -> Decimal:
-    if expression.kind is MathNodeKind.NUMBER:
+    if expression.kind in (MathNodeKind.NUMBER, MathNodeKind.CONSTANT):
         return _decimal(expression.value)
     if expression.kind is MathNodeKind.VARIABLE:
         if expression.value not in variables:
