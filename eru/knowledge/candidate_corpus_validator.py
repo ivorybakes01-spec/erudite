@@ -92,8 +92,20 @@ def validate_candidate_pair(
     return subject, predicate, obj
 
 
-def validate_batch(batch_dir: Path) -> dict[str, Any]:
-    """Validate one batch directory and its paired source/provenance records."""
+def validate_batch(
+    batch_dir: Path,
+    *,
+    corpus_candidate_ids: set[str] | None = None,
+    corpus_source_ids: set[str] | None = None,
+    corpus_provenance_ids: set[str] | None = None,
+) -> dict[str, Any]:
+    """Validate one batch while allowing provenance to cite corpus-wide records.
+
+    Candidate, source, and provenance identifiers are globally addressable.
+    A source discovered in one batch may support a candidate stored in another;
+    local-only validation remains available when the optional corpus sets are
+    omitted.
+    """
     candidates = _read_jsonl(batch_dir / "candidates.jsonl")
     envelopes = _read_jsonl(batch_dir / "candidate_envelopes.jsonl")
     batch_id = batch_dir.name
@@ -123,9 +135,11 @@ def validate_batch(batch_dir: Path) -> dict[str, Any]:
     provenance_path = knowledge_root / "sources" / batch_id / "provenance.jsonl"
     sources = _read_jsonl(source_path)
     provenance = _read_jsonl(provenance_path)
-    source_ids = {record.get("source_id") for record in sources}
-    candidate_id_set = set(candidate_ids)
-    provenance_ids = {record.get("provenance_id") for record in provenance}
+    source_ids = corpus_source_ids or {record.get("source_id") for record in sources}
+    candidate_id_set = corpus_candidate_ids or set(candidate_ids)
+    provenance_ids = corpus_provenance_ids or {
+        record.get("provenance_id") for record in provenance
+    }
     for record in provenance:
         if record.get("candidate_id") not in candidate_id_set:
             raise CandidateCorpusValidationError(
@@ -165,11 +179,41 @@ def validate_corpus(knowledge_root: Path) -> dict[str, Any]:
     )
     supported = [path for path in batch_dirs if (path / "candidate_envelopes.jsonl").is_file()]
     skipped = [path.name for path in batch_dirs if path not in supported]
+    # Provenance links may legitimately connect a source record in one batch
+    # to a candidate stored in another. Build corpus-wide identifier sets
+    # before validating individual batch files.
+    all_candidate_ids: set[str] = set()
+    all_source_ids: set[str] = set()
+    all_provenance_ids: set[str] = set()
+    for path in batch_dirs:
+        all_candidate_ids.update(
+            record.get("candidate_id")
+            for record in _read_jsonl(path / "candidates.jsonl")
+        )
+        batch_id = path.name
+        all_source_ids.update(
+            record.get("source_id")
+            for record in _read_jsonl(
+                knowledge_root / "sources" / batch_id / "sources.jsonl"
+            )
+        )
+        all_provenance_ids.update(
+            record.get("provenance_id")
+            for record in _read_jsonl(
+                knowledge_root / "sources" / batch_id / "provenance.jsonl"
+            )
+        )
+
     reports: list[dict[str, Any]] = []
     invalid_batches: list[dict[str, str]] = []
     for path in supported:
         try:
-            reports.append(validate_batch(path))
+            reports.append(validate_batch(
+                path,
+                corpus_candidate_ids=all_candidate_ids,
+                corpus_source_ids=all_source_ids,
+                corpus_provenance_ids=all_provenance_ids,
+            ))
         except CandidateCorpusValidationError as exc:
             invalid_batches.append({"batch_id": path.name, "error": str(exc)})
     seen: dict[str, str] = {}
