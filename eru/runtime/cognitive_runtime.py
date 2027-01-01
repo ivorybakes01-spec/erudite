@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from uuid import UUID
 
 from eru.knowledge.core.cbit_mathematical_derivation import (
     CBitMathematicalDeriver,
@@ -278,13 +277,10 @@ class CognitiveRuntime:
 
     @staticmethod
     def reasoning_task_reference(task_id: str) -> str:
-        """Encode a saved UUID task ID as a legal uppercase CBit label."""
+        """Encode any saved task ID as a reversible legal uppercase CBit label."""
         if not isinstance(task_id, str) or not task_id.strip():
             raise ValueError("task_id must be non-empty text")
-        try:
-            return "TASK_" + UUID(task_id).hex.upper()
-        except (ValueError, AttributeError) as error:
-            raise ValueError("saved reasoning task ID must be a UUID") from error
+        return "TASK_" + task_id.encode("utf-8").hex().upper()
 
     def _resume_task(
         self, subject: str, task_reference: str, request_text: str
@@ -306,7 +302,7 @@ class CognitiveRuntime:
                 "evidence_reasoning", "REFUSED",
                 (CognitiveTraceStep(
                     "validate_reasoning_task_reference", "REFUSED",
-                    "Task references must use TASK_ followed by 32 uppercase hexadecimal characters.",
+                    "Task references must use TASK_ followed by an even-length uppercase hexadecimal encoding.",
                 ),),
             ), request_text, "The CBit reasoning-task reference was malformed.")
         try:
