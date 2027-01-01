@@ -268,6 +268,28 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
         self.assertFalse(cycle.learning.proposals()[0].is_evaluated)
         self.assertEqual(cycle.learning.observations(), ())
 
+    def test_runner_rejects_non_boolean_agency_guard_result(self):
+        adapter = VisibleOnlyAdapter(OpaqueControlEnvironment())
+        cycle = ScientificLearningCycle()
+        hypothesis = cycle.learning.propose_hypothesis(
+            adapter.environment_id, "The action returns resonant."
+        )
+        proposal = cycle.learning.propose_experiment(
+            adapter.environment_id,
+            {"surface": "rough", "switch": "on"},
+            "sample",
+            "Check a known candidate.",
+            {hypothesis.id: "resonant"},
+        )
+        runner = ScientificExperimentRunner(
+            cycle,
+            adapter,
+            action_guard=lambda action, state: "allowed",
+        )
+        with self.assertRaisesRegex(TypeError, "must return a boolean"):
+            runner.execute(proposal)
+        self.assertFalse(cycle.learning.proposals()[0].is_evaluated)
+
     def test_runner_rejects_result_from_mismatched_starting_state(self):
         cycle = ScientificLearningCycle()
         adapter = VisibleOnlyAdapter(OpaqueControlEnvironment())
