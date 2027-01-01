@@ -11,6 +11,8 @@ from eru.knowledge.core.semantic_core import EvidenceStance
 from eru.knowledge.core.structured_data import StructuredData
 from eru.runtime.cognitive_runtime import CognitiveRuntime
 from eru.runtime.reasoning_cycle import ReasoningCycleRequest
+from eru.knowledge.core.planning import PlanningPattern
+from eru.knowledge.core.scenario_reasoner import ScenarioAction, ScenarioOutcome, ScenarioState
 from eru.runtime.integrated_runtime import EruditeRuntime
 from eru.runtime.message import ConversationMessage, MessageAct
 from eru.runtime.reasoning_cycle import ReasoningCycleRequest
@@ -136,16 +138,35 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.reasoning_cycle.stages[-1].name, "communication_review")
         self.assertEqual(result.trace[-1].operation, "communication_review")
 
-    def test_structured_scenario_and_ethics_cycle_uses_shared_orchestrator(self):
+    def test_explicit_scenario_cycle_uses_shared_orchestrator(self):
+        precondition = PlanningPattern(
+            "HAS_STATE", (("SUBJECT", "DEVICE"), ("OBJECT", "OFF"))
+        )
+        goal = PlanningPattern(
+            "HAS_STATE", (("SUBJECT", "DEVICE"), ("OBJECT", "ON"))
+        )
+        state = ScenarioState.from_patterns((precondition,))
+        action = ScenarioAction(
+            "switch_on",
+            (precondition,),
+            (ScenarioOutcome("success", "explicit test model", (goal,)),),
+        )
         result = self.cognitive.run_cycle(ReasoningCycleRequest(
-            question="What answer is warranted?",
-            draft="The supplied answer is preserved.",
-            upstream_status="ANSWERED",
-            answer_basis="An explicit upstream evidence review supplied the answer.",
+            question="What could happen if the device is switched on?",
+            draft="The scenario model contains one declared outcome.",
+            upstream_status="SCENARIO_SUPPLIED",
+            answer_basis="The caller supplied a complete hypothetical state and action model.",
+            scenario_initial_state=state,
+            scenario_actions=(action,),
+            scenario_goal=goal,
         ))
         self.assertEqual(result.operation, "cognitive_cycle")
-        self.assertEqual(result.status, "READY")
         self.assertIsNotNone(result.reasoning_cycle)
+        possibility_stage = next(
+            stage for stage in result.reasoning_cycle.stages
+            if stage.name == "possibility_exploration"
+        )
+        self.assertEqual(possibility_stage.status.value, "COMPLETED")
         self.assertEqual(result.trace[-1].operation, "communication_review")
 
     def test_cbit_request_resumes_saved_reasoning_task(self):
