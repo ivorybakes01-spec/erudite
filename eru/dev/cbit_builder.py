@@ -50,6 +50,22 @@ PREDICATES = (
     {"name": "SIZE", "description": "A size property is attributed to an entity.", "example": "(COMPASS SIZE SMALL)", "roles": ()},
     {"name": "MATERIAL", "description": "A material property is attributed to an entity.", "example": "(COMPASS MATERIAL BRASS)", "roles": ()},
     {"name": "TIME", "description": "A time expression locates an event or proposition.", "example": "(IMANI TIME YESTERDAY)", "roles": ()},
+    {"name": "RUN", "description": "A participant runs.", "example": "(FOX RUN NOTAPPLICABLEPARTCBIT MODIFIER=PAST)", "roles": ()},
+    {"name": "FLY", "description": "A participant flies toward a destination; a reviewed season role may be added.", "example": "(BIRD FLY SOUTH FOURTH=SEASON:WINTER MODIFIER=PAST FREQUENCY=SOMETIMES PREVALENCE=MOSTLY)", "roles": ("SEASON",)},
+    {"name": "TELL", "description": "A participant tells another participant something; a CONTENT link can attach the reported proposition.", "example": "(JOHN TELL MARY MODIFIER=PAST)", "roles": ()},
+    {"name": "LEAVE", "description": "A participant leaves.", "example": "(MARY LEAVE NOTAPPLICABLEPARTCBIT MODIFIER=PAST)", "roles": ()},
+    {"name": "WASH", "description": "A participant washes an object.", "example": "(AMIRA WASH CUP MODIFIER=PAST)", "roles": ()},
+    {"name": "CLEAN", "description": "A participant cleans an object.", "example": "(MARA CLEAN COMPASS MODIFIER=PAST)", "roles": ()},
+    {"name": "FIND", "description": "A participant finds an object.", "example": "(NIA FIND SHELL MODIFIER=PAST)", "roles": ()},
+    {"name": "AMOUNTNUM", "description": "A numeric amount is attributed to an entity.", "example": "(SHELL AMOUNTNUM TWO)", "roles": ()},
+    {"name": "COLOR", "description": "A colour property is attributed to an entity.", "example": "(SHELL COLOR RED)", "roles": ()},
+    {"name": "DRAW", "description": "A participant draws an object.", "example": "(OREN DRAW MAP MODIFIER=PAST)", "roles": ()},
+    {"name": "DEPICTS", "description": "An image or representation depicts a subject.", "example": "(MAP DEPICTS RAVINE)", "roles": ()},
+    {"name": "STATE", "description": "A state property is attributed to an entity.", "example": "(MAP STATE FOLDED)", "roles": ()},
+    {"name": "SLEEP", "description": "A participant sleeps.", "example": "(REN SLEEP NOTAPPLICABLEPARTCBIT MODIFIER=PAST)", "roles": ()},
+    {"name": "SEE", "description": "A participant sees another participant or object.", "example": "(MARA SEE BIRD MODIFIER=PAST)", "roles": ()},
+    {"name": "CHASE", "description": "A participant chases another participant or object.", "example": "(BIRD CHASE FISH MODIFIER=PAST)", "roles": ()},
+    {"name": "SEND", "description": "A participant sends an item to a recipient.", "example": "(KIAN SEND FLAG FOURTH=RECIPIENT:ELIA MODIFIER=PAST)", "roles": ("RECIPIENT",)},
 )
 
 @dataclass(frozen=True)
@@ -182,6 +198,8 @@ class CandidateEnvelope:
             source_frame = next(frame for frame in self.frames if frame.frame_id == link.source_frame)
             target_frame = next(frame for frame in self.frames if frame.frame_id == link.target_frame)
             source_predicate = parse_cbit_tuple(source_frame.cbit).predicate
+            if link.role == "CONTENT" and source_predicate not in CONTENT_PREDICATES:
+                raise ValueError("CONTENT must originate from a reviewed speech or thought predicate")
             if link.role in {"CAUSE", "BEFORE"} and (
                 source_predicate not in EVENT_PREDICATES or target_predicate not in EVENT_PREDICATES
             ):
@@ -477,6 +495,7 @@ class GuidedCBitBuilder:
         target = f"{link.target_frame} ({frame_text[link.target_frame]})"
         endpoint = f".{link.target_argument}" if link.target_argument else ""
         descriptions = {
+            "CONTENT": f"{source} reports or embeds the proposition {target}",
             "RELATIVE": f"{source} is a relative-clause description of {target}{endpoint}",
             "COORDINATION": f"{source} is coordinated with {target} (clause order: {source}, then {target}; not a causal claim)",
             "CAUSE": f"{source} is the cause and {target} is the effect",
