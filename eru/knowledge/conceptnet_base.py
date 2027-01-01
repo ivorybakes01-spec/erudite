@@ -237,21 +237,97 @@ class ConceptNetEnglish:
         if relation:
             query += " AND predicate = ?"
             parameters.append(_relation_predicate(relation))
-        query += " ORDER BY weight DESC, assertion_uri"
+        query += " ORDER BY assertion_uri  # stable order; weight is not confidence"
         if limit is not None:
             query += " LIMIT ?"
             parameters.append(limit)
         with closing(self._connect()) as connection:
             rows = connection.execute(query, parameters).fetchall()
+        results = []
+        with closing(self._connect()) as connection:
+            has_quality = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='assertion_quality'"
+            ).fetchone() is not None
+            for row in rows:
+                item = {
+                    "assertion_uri": row[0], "predicate": row[1],
+                    "start_uri": row[2], "start_term": row[3],
+                    "end_uri": row[4], "end_term": row[5],
+                    "source_weight": row[6], "weight": row[6],
+                    "weight_semantics": "ConceptNet source metadata only; not truth, probability, or source reliability",
+                    "metadata": json.loads(row[7]),
+                    "adjudication_status": "NOT_ADJUDICATED",
+                    "truth_status": "UNVERIFIED_SOURCE_ASSERTION",
+                    "source_reliability": "UNKNOWN",
+                    "quality_flags": (), "review_required": False,
+                }
+                if has_quality:
+                    quality = connection.execute(
+                        "SELECT adjudication_status, truth_status, source_reliability, flags_json, review_required "
+                        "FROM assertion_quality WHERE assertion_uri = ?", (row[0],)
+                    ).fetchone()
+                    if quality:
+                        item.update({
+                            "adjudication_status": quality[0], "truth_status": quality[1],
+                            "source_reliability": quality[2],
+                            "quality_flags": tuple(json.loads(quality[3])),
+                            "review_required": bool(quality[4]),
+                        })
+                results.append(item)
+        return tuple(results)
+
+    def review_queue(self, *, status: str = "OPEN", limit: int = 100) -> tuple[dict[str, Any], ...]:
+        """Return flagged assertions awaiting human review."""
+        if status not in {"OPEN", "IN_REVIEW", "RESOLVED", "DISMISSED"}:
+            raise ValueError("invalid review status")
+        if not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        with closing(self._connect()) as connection:
+            exists = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='review_queue'"
+            ).fetchone()
+            if not exists:
+                return ()
+            rows = connection.execute(
+                """SELECT q.assertion_uri, q.reason, q.flags_json, q.status,
+                          a.predicate, a.start_term, a.end_term, a.weight
+                   FROM review_queue q JOIN assertions a USING(assertion_uri)
+                   WHERE q.status=? ORDER BY q.assertion_uri LIMIT ?""",
+                (status, limit),
+            ).fetchall()
         return tuple({
-            "assertion_uri": row[0],
-            "predicate": row[1],
-            "start_uri": row[2],
-            "start_term": row[3],
-            "end_uri": row[4],
-            "end_term": row[5],
-            "weight": row[6],
-            "metadata": json.loads(row[7]),
+            "assertion_uri": row[0], "reason": row[1],
+            "quality_flags": tuple(json.loads(row[2])), "review_status": row[3],
+            "predicate": row[4], "start_term": row[5], "end_term": row[6],
+            "source_weight": row[7],
+            "weight_semantics": "ConceptNet source metadata only; not truth confidence",
+        } for row in rows)
+
+    def approved_assertions(self, *, limit: int = 100) -> tuple[dict[str, Any], ...]:
+        """Return only explicitly adjudicated and verified assertions."""
+        if not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        with closing(self._connect()) as connection:
+            exists = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='assertion_quality'"
+            ).fetchone()
+            if not exists:
+                return ()
+            rows = connection.execute(
+                """SELECT a.assertion_uri, a.predicate, a.start_uri, a.start_term,
+                          a.end_uri, a.end_term, a.weight, a.metadata_json
+                   FROM assertions a JOIN assertion_quality q USING(assertion_uri)
+                   WHERE q.adjudication_status='APPROVED'
+                     AND q.truth_status='VERIFIED'
+                   ORDER BY a.assertion_uri LIMIT ?""",
+                (limit,),
+            ).fetchall()
+        return tuple({
+            "assertion_uri": row[0], "predicate": row[1],
+            "start_uri": row[2], "start_term": row[3],
+            "end_uri": row[4], "end_term": row[5],
+            "source_weight": row[6], "metadata": json.loads(row[7]),
+            "adjudication_status": "APPROVED", "truth_status": "VERIFIED",
         } for row in rows)
 
     def count_for_term(
