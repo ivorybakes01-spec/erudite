@@ -60,7 +60,8 @@ communication, and context review before returning their result.
 The returned `CognitiveRuntimeResult` preserves:
 
 - selected operation and status;
-- an outgoing `ANSWER` message envelope for direct CBit requests;
+- an outgoing `ANSWER` message envelope for direct CBit requests, including a
+  resumable task reference when a reasoning task was run;
 - canonical CBit output when an operation produces a replay-verified derivation
   result (for example, a mathematical result that remains provisional); unsupported or non-propositional
   service results explicitly report `CBIT: NONE` rather than inventing a
