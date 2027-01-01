@@ -12,7 +12,12 @@ import gzip
 import hashlib
 import json
 import sqlite3
+import sys
 from pathlib import Path
+
+# Running a script by filename places scripts/, not the repository root, on
+# sys.path. Add the checkout root explicitly so the repository package imports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from eru.knowledge.conceptnet_base import (
     DATASET_LICENSE,
@@ -21,6 +26,7 @@ from eru.knowledge.conceptnet_base import (
     ConceptNetEnglish,
     _english_concept,
 )
+
 
 def audit_source(path: Path) -> tuple[int, int]:
     total = 0
@@ -35,12 +41,14 @@ def audit_source(path: Path) -> tuple[int, int]:
                 english_english += 1
     return total, english_english
 
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -122,6 +130,7 @@ def main() -> None:
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(manifest, indent=2, ensure_ascii=False))
+
 
 if __name__ == "__main__":
     main()
