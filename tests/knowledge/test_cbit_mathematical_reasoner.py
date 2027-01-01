@@ -141,6 +141,24 @@ class CBitMathematicalReasonerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "DATA=QUANTITY"):
             CBitMathematicalReasoner(self.core).solve(self.relationship_cbit.id)
 
+    def test_operands_from_another_context_are_not_mixed_into_problem(self):
+        identity = self.core.create_concept(label="OTHER_CONTEXT_PART")
+        other_context_operand = self.core.create_cbit(
+            self.problem.id,
+            "HAS_MATH_OPERAND",
+            identity.id,
+            fourth_component=self.apples.id,
+            fourth_role="PART",
+            data=StructuredData(
+                "QUANTITY", json.dumps({"value": "99", "unit": "ITEMS"})
+            ),
+            context="OTHER_CONTEXT",
+        )
+        self._assert_cbit(other_context_operand)
+
+        with self.assertRaisesRegex(ValueError, "no HAS_MATH_OPERAND CBits"):
+            CBitMathematicalReasoner(self.core).solve(self.relationship_cbit.id)
+
     def test_unsupported_rational_relation_is_not_guessed(self):
         self.core = SemanticCore()
         self.problem = self.core.create_concept(label="PROBLEM_5")
