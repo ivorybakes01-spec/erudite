@@ -201,7 +201,7 @@ class CBitMathExpressionDeriver:
                 "equations": [item.to_notation() for item in equations],
                 "variables": list(solution.variables),
                 "solutions": {
-                    name: str(amount)
+                    name: _canonical_decimal(amount)
                     for name, amount in solution.as_mapping().items()
                 },
                 "method": solution.method,
@@ -210,3 +210,13 @@ class CBitMathExpressionDeriver:
             if not solution.verify():
                 raise ArithmeticError("linear-system solution failed verification")
         return json.dumps(output, sort_keys=True, separators=(",", ":"))
+
+
+def _canonical_decimal(value: Decimal) -> str:
+    """Serialize a finite Decimal without insignificant trailing zeroes."""
+    if not value.is_finite():
+        raise ValueError("mathematical results must be finite")
+    text = format(value, "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return "0" if text in {"-0", ""} else text
