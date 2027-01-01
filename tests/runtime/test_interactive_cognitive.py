@@ -8,7 +8,9 @@ from pathlib import Path
 
 from eru.dev import DeveloperInterface
 from eru.runtime.integrated_runtime import EruditeRuntime
-from eru.runtime.interactive import handle_cbit_reference, handle_cbit_request
+from eru.runtime.interactive import (
+    handle_cbit_message, handle_cbit_reference, handle_cbit_request,
+)
 
 
 class InteractiveCognitiveCommandTests(unittest.TestCase):
@@ -43,6 +45,17 @@ class InteractiveCognitiveCommandTests(unittest.TestCase):
         self.assertIn("ANSWER: STATUS: OK", output.getvalue())
         self.assertIn("Pre-output review:", output.getvalue())
         self.assertIn("universal_pre_output_review", output.getvalue())
+
+    def test_message_command_routes_cbit_question_through_conversation_loop(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            result = handle_cbit_message(
+                self.runtime, "QUESTION: ASK (DOG CAN FLY)"
+            )
+        self.assertIsNotNone(result.conversation_turn)
+        self.assertIn("ANSWER: STATUS: UNKNOWN", output.getvalue())
+        self.assertIn("English readback:", output.getvalue())
+        self.assertIn("Pre-output review:", output.getvalue())
 
     def test_request_command_refuses_unknown_cbit_operations(self):
         output = io.StringIO()
