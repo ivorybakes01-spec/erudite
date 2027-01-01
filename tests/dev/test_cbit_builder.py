@@ -390,7 +390,7 @@ class CBitBuilderTests(unittest.TestCase):
             record = json.loads(path.read_text(encoding="utf-8"))
             record.pop("source_kind")
             record.pop("source_sha256")
-            path.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(record) + "\n", encoding="utf-8")
             loaded = load_jsonl(path)
             self.assertEqual(loaded[0]["source_kind"], "USER_SUPPLIED")
             self.assertEqual(loaded[0]["source_sha256"], hashlib.sha256(b"A reads B").hexdigest())
