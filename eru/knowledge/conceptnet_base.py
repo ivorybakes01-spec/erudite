@@ -230,7 +230,7 @@ class ConceptNetEnglish:
         if limit is not None and not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000, or None for all")
         query = """
-            SELECT assertion_uri, predicate, start_uri, start_term, end_uri,
+            SELECT assertion_uri, predicate, relation_uri, start_uri, start_term, end_uri,
                    end_term, weight, metadata_json
             FROM assertions
             WHERE (start_term = ? COLLATE NOCASE OR end_term = ? COLLATE NOCASE)
