@@ -79,6 +79,17 @@ class CBitBuilderTests(unittest.TestCase):
             CandidateEnvelope("id", "A reads B", (frame,),
                               (FrameConnection("FRAME 1", "CAUSE", "FRAME 2"),), ())
 
+    def test_link_readback_preserves_direction_and_noncausal_coordination(self):
+        readback = GuidedCBitBuilder._connection_readback(
+            FrameConnection("FRAME 1", "COORDINATION", "FRAME 2")
+        )
+        self.assertIn("clause order: FRAME 1, then FRAME 2", readback)
+        self.assertIn("not a causal claim", readback)
+        cause = GuidedCBitBuilder._connection_readback(
+            FrameConnection("FRAME 1", "CAUSE", "FRAME 2")
+        )
+        self.assertIn("FRAME 1 is the cause and FRAME 2 is the effect", cause)
+
     def test_coordination_is_not_rewritten_as_cause(self):
         a = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
         b = CandidateFrame("FRAME 2", "(C READ D)", "C reads D")
@@ -222,6 +233,14 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(result.act, "ASSERTION")
             self.assertTrue(result.unresolved)
             self.assertEqual(len(load_jsonl(path)), 1)
+
+    def test_missing_meaning_requires_nonempty_unresolved_note(self):
+        answers = iter(["A sentence with negation", "ASSERTION", "r", "y", "", "q"])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            self.assertIsNone(builder.run(path))
+            self.assertFalse(path.exists())
 
     def test_question_act_is_preserved_separately_from_cbits(self):
         answers = iter(["Did Avery read a book?", "QUESTION", "u",
