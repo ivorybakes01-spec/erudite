@@ -178,6 +178,11 @@ class CBitBuilderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "context, DATA"):
             CandidateEnvelope("id", "A reads B", (frame,), (), ())
 
+    def test_unsupported_schema_version_is_rejected(self):
+        frame = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
+        with self.assertRaisesRegex(ValueError, "schema version"):
+            CandidateEnvelope("id", "A reads B", (frame,), (), (), schema_version=2)
+
     def test_empty_candidate_requires_unresolved_note(self):
         with self.assertRaisesRegex(ValueError, "needs an unresolved note"):
             CandidateEnvelope("id", "Something was said", (), (), ())
@@ -188,6 +193,25 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertEqual(envelope.status, "CANDIDATE")
         self.assertFalse(hasattr(envelope, "evidence"))
         self.assertFalse(hasattr(envelope, "knowledge_status"))
+
+    def test_interactive_multi_cbit_coordination_is_read_back_and_saved_as_one_idea(self):
+        answers = iter([
+            "A reads B and C reads D", "ASSERTION",
+            "a", "A", "y", "1", "B", "y", "1", "1", "1",
+            "a", "C", "y", "1", "D", "y", "1", "1", "1",
+            "l", "1", "3", "2",
+            "r", "n", "y",
+        ])
+        output = []
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=output.append)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            result = builder.run(path)
+            self.assertEqual(len(result.frames), 2)
+            self.assertEqual(len(result.connections), 1)
+            self.assertEqual(result.connections[0].role, "COORDINATION")
+            self.assertEqual(len(load_jsonl(path)), 1)
+            self.assertTrue(any("not a causal claim" in line for line in output))
 
     def test_whole_idea_is_one_jsonl_record_and_round_trips(self):
         frame1 = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
