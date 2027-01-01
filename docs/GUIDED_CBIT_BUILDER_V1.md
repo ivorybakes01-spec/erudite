@@ -30,6 +30,24 @@ The neural pointer frame parser has a four-frame limit and is deliberately not
 used here; groups larger than four remain valid builder candidates but are not
 currently consumable by that neural frame-parser path.
 
+## JSONL record shape
+
+Each line is one aggregate object with these fields:
+
+- `schema_version`: currently `1`.
+- `candidate_id`: unique ID for the complete idea.
+- `original_sentence`: exact source text entered by the user.
+- `act`: manually selected utterance act.
+- `frames`: ordered CBit frame records (`frame_id`, `cbit`, `readback`).
+- `connections`: directed link records (`source_frame`, `role`,
+  `target_frame`, optional `target_argument`, and candidate status).
+- `unresolved`: meaning that could not safely be represented.
+- `status`: always `CANDIDATE`.
+- `created_at`: UTC timestamp.
+
+Frame and link IDs are local to the idea. They are not persistent SemanticCore
+proposition IDs, and the JSONL file is not a knowledge-store import format.
+
 ## Vocabulary boundary
 
 The initial predicate list is deliberately limited to meanings and examples
