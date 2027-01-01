@@ -19,6 +19,7 @@ from eru.knowledge.core.agency import (
     CuriosityInformationRequest,
     CuriosityInformationResult,
     CuriosityProposal,
+    CorrectionCandidate,
     Disagreement,
     SelfEvaluation,
 )
@@ -55,6 +56,19 @@ class EvidenceReview:
     assessment: PropositionAssessment
     active_supporting_evidence: tuple[str, ...]
     accepted: bool
+    reasons: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class MistakeSignalReview:
+    """Current evidence review of an observed prediction/outcome mismatch."""
+
+    signal_id: str
+    decision_id: str
+    expected_outcome: str
+    observed_outcome: str
+    evidence_ids: tuple[str, ...]
+    evidence_current: bool
     reasons: tuple[str, ...]
 
 
@@ -434,6 +448,74 @@ class AgencyCoordinator:
             evidence_ids=tuple(dict.fromkeys(validated)),
             source=source,
             context=context,
+        )
+
+    def mistake_signals(self) -> tuple[MistakeSignalReview, ...]:
+        """Discover recorded outcome mismatches and revalidate their evidence."""
+        reviews: list[MistakeSignalReview] = []
+        for record in self.ledger.records(kind="SELF_EVALUATION"):
+            payload = record["payload"]
+            if payload.get("assessment") != "MISMATCH":
+                continue
+            evidence_ids = tuple(payload.get("evidence_ids", ()))
+            grouped: dict[str, list[str]] = {}
+            reasons: list[str] = []
+            for evidence_id in evidence_ids:
+                evidence = self.core.get_evidence(EvidenceId(evidence_id))
+                if evidence is None:
+                    reasons.append(f"unknown evidence: {evidence_id}")
+                    continue
+                grouped.setdefault(str(evidence.proposition_id), []).append(evidence_id)
+            for proposition_id, refs in grouped.items():
+                review = self.review_evidence(proposition_id, refs)
+                reasons.extend(review.reasons)
+            current = bool(evidence_ids) and not reasons and bool(grouped)
+            reviews.append(MistakeSignalReview(
+                record["record_id"],
+                str(payload["decision_id"]),
+                str(payload["expected_outcome"]),
+                str(payload["observed_outcome"]),
+                evidence_ids,
+                current,
+                tuple(reasons),
+            ))
+        return tuple(reviews)
+
+    def propose_correction(
+        self,
+        mistake_signal_id: str,
+        original_proposition_id: str,
+        candidate_proposition_id: str,
+        *,
+        evidence_ids: tuple[str, ...],
+        rationale: str,
+    ) -> CorrectionCandidate:
+        """Record a supported candidate correction without promoting or replacing facts."""
+        signal = next(
+            (item for item in self.mistake_signals()
+             if item.signal_id == mistake_signal_id),
+            None,
+        )
+        if signal is None:
+            raise ValueError(f"unknown mistake signal: {mistake_signal_id}")
+        if not signal.evidence_current:
+            raise ValueError("mistake signal evidence is no longer current")
+        if self.core.get_proposition(PropositionId(original_proposition_id)) is None:
+            raise ValueError("original proposition does not exist")
+        if self.core.get_proposition(PropositionId(candidate_proposition_id)) is None:
+            raise ValueError("candidate correction proposition does not exist")
+        review = self.review_evidence(candidate_proposition_id, evidence_ids)
+        if not review.accepted:
+            raise ValueError(
+                "candidate correction lacks current supporting evidence: "
+                + "; ".join(review.reasons)
+            )
+        return self.ledger.propose_correction(
+            mistake_signal_id,
+            original_proposition_id,
+            candidate_proposition_id,
+            evidence_ids=review.active_supporting_evidence,
+            rationale=rationale,
         )
 
     def disagree_with_authority(
