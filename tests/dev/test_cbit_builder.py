@@ -225,7 +225,7 @@ class CBitBuilderTests(unittest.TestCase):
 
     def test_question_act_is_preserved_separately_from_cbits(self):
         answers = iter(["Did Avery read a book?", "QUESTION", "u",
-                        "Question scope not represented by current CBitInput.", "r", "y"])
+                        "Question scope not represented by current CBitInput.", "r", "n", "y"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
             result = builder.run(Path(folder) / "ideas.jsonl")
