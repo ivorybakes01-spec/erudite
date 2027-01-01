@@ -41,13 +41,11 @@ optional dependencies, and focused test commands.
 ## Architecture at a glance
 
 ```text
-language input
-  -> language analysis / translation experiment
-  -> semantic interpretation
-  -> explicit adapter boundary
-  -> knowledge and evidence
-  -> bounded reasoning and retrieval
-  -> runtime response / interface
+CBit message envelope
+  -> CBit-native CognitiveRuntime dispatch
+  -> existing conversation / learning / agency / mathematics / reasoning services
+  -> shared reasoning-cycle and pre-output review
+  -> CBit response + optional English readback
 ```
 
 Main package ownership:
@@ -125,6 +123,7 @@ implementation guides and specifications from proposals, audits, and
 historical experiment reports.
 
 - [Conversation guide](docs/HOW_TO_TALK_TO_ERU.md) — practical CBit-first instructions for talking to Eru.
+- [Unified cognitive runtime](docs/COGNITIVE_RUNTIME.md) — CBit dispatch, service orchestration, shared review, and current boundaries.
 - [User manual](USER_MANUAL.md)
 - [Interactive runtime guide](docs/INTERACTIVE_RUNTIME_GUIDE.md)
 - [Workbench guide](docs/WORKBENCH_USER_GUIDE.md)
