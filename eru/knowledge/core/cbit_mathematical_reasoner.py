@@ -99,7 +99,7 @@ class CBitMathematicalReasoner:
                 component = item.fourth_component
                 if component is None:
                     raise ValueError("every operand CBit needs a named fourth-component role")
-                role = self._label(component.value)
+                role = component.role
                 if role in by_role:
                     raise ValueError(f"duplicate operand role: {role}")
                 by_role[role] = item
@@ -143,7 +143,7 @@ class CBitMathematicalReasoner:
             except (ValueError, TypeError, ArithmeticError) as error:
                 raise ValueError(f"invalid quantity on operand CBit {item.id}: {error}") from error
             component = item.fourth_component
-            role = self._label(component.value) if component is not None else "PART"
+            role = component.role if component is not None else "PART"
             operands.append(QuantityOperand(item.id, evidence.id, role))
             operand_ids.append(item.id)
 
