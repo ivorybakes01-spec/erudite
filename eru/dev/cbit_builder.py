@@ -112,7 +112,7 @@ class CandidateEnvelope:
                 parsed_target = parse_cbit_tuple(target.cbit)
                 allowed_arguments = {"SUBJECT", "OBJECT"}
                 if parsed_target.extra_role:
-                    allowed_arguments.add(parsed_target.extra_role)
+                    allowed_arguments.add("FOURTH")
                 if link.target_argument not in allowed_arguments:
                     raise ValueError("connection target argument is not present in the target CBit")
             if link.role in {"CONDITION", "RESULT"}:
