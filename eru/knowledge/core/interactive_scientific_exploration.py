@@ -251,6 +251,15 @@ class InteractiveScientificExplorationSession:
     def _execute_and_validate(
         self, expected_state: dict[str, str], action: str
     ) -> EnvironmentExperimentResult:
+        # Recheck after authorization and immediately before the side effect.
+        # This narrows the authorization/execution race; adapters that can
+        # change concurrently should additionally enforce an atomic state token.
+        current_state = self._visible_state(self.adapter.observe())
+        if current_state != expected_state:
+            raise ValueError("live environment state changed after action authorization")
+        current_actions = tuple(self.adapter.available_actions())
+        if action not in current_actions:
+            raise ValueError("action is no longer legal after authorization")
         result = self.adapter.execute_action(action)
         if not isinstance(result, EnvironmentExperimentResult):
             raise TypeError("adapter must return EnvironmentExperimentResult")
