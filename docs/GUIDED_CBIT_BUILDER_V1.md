@@ -37,6 +37,9 @@ Each line is one aggregate object with these fields:
 - `schema_version`: currently `1`.
 - `candidate_id`: unique ID for the complete idea.
 - `original_sentence`: exact source text entered by the user.
+- `source_kind`: always `USER_SUPPLIED`; this records origin, not identity
+  authentication or external evidence.
+- `source_sha256`: digest of the exact preserved sentence, checked on load.
 - `act`: manually selected utterance act.
 - `frames`: ordered CBit frame records (`frame_id`, `cbit`, `readback`).
 - `connections`: directed link records (`source_frame`, `role`,
