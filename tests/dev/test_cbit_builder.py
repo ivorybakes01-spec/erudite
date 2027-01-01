@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import tempfile
@@ -379,6 +380,16 @@ class CBitBuilderTests(unittest.TestCase):
     def test_empty_candidate_requires_unresolved_note(self):
         with self.assertRaisesRegex(ValueError, "needs an unresolved note"):
             CandidateEnvelope("id", "Something was said", (), (), ())
+
+    def test_source_provenance_hash_mismatch_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "source sentence hash"):
+            CandidateEnvelope("id", "A reads B",
+                (CandidateFrame("FRAME 1", "(A READ B)", "A reads B"),), (), (),
+                source_sha256="0" * 64)
+        with self.assertRaisesRegex(ValueError, "USER_SUPPLIED"):
+            CandidateEnvelope("id", "A reads B",
+                (CandidateFrame("FRAME 1", "(A READ B)", "A reads B"),), (), (),
+                source_kind="EXTERNAL")
 
     def test_candidate_is_not_asserted_or_promoted(self):
         frame = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
