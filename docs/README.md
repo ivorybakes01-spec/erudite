@@ -17,7 +17,6 @@ automatically define current behavior.
 - [Development guide](DEVELOPMENT.md) — environment, tests, and developer entry points.
 - [Developer interface](DEVELOPER_INTERFACE.md) — typed Python API and reasoning workspace.
 - [Unified cognitive runtime](COGNITIVE_RUNTIME.md) — CBit dispatch, service orchestration, shared pre-output review, and current boundaries.
-- [Unified cognitive runtime](COGNITIVE_RUNTIME.md) — CBit dispatch, service orchestration, shared pre-output review, and current boundaries.
 
 ## Canonical CBit and knowledge model
 
