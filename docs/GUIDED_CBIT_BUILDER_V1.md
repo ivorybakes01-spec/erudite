@@ -62,7 +62,10 @@ are predicate-specific: BARK and FLY support the reviewed frequency examples;
 CAN_FLY and FLY support the reviewed prevalence examples; event predicates
 support PAST, FUTURE, and PROGRESSIVE, with NEGATED limited to simple explicit
 event negation.
-Predicate-specific fourth roles are offered only for documented pairs:
+Every modifier, frequency, and prevalence choice is displayed with a short
+meaning. Qualitative frequency/prevalence labels are not converted into
+invented numeric thresholds. Predicate-specific fourth roles are offered only
+for documented pairs:
 PAINT/RESULT_COLOR, BORROW/SOURCE, GIVE/RECIPIENT, SEND/RECIPIENT, and
 FLY/SEASON. Predicates named in prose but lacking a reviewed example are not
 offered yet. MOVE is also withheld: its current reviewed example requires
