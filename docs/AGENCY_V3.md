@@ -132,3 +132,17 @@ Remaining gaps:
 - Mismatch discovery currently starts from recorded self-evaluations. It does not yet autonomously detect every failed inference, contradiction, or invalid proof replay across the reasoning engine.
 - Root-cause diagnosis and correction validation against held-out evidence are not yet automated.
 - Explicit user adjudication is still required before any correction changes established knowledge.
+
+### Batch 4 — CBit-native runtime query surface
+
+Implemented on the Agency v3 branch:
+
+- `EruditeRuntime.query_agency_cbit()` accepts a canonical `CBitInput` or an existing CBit tuple string parsed by the established CBit parser.
+- Read-only query predicates expose active objectives, typed agency record collections, current mistake-signal reviews, and curiosity lifecycle history.
+- The dispatcher rejects extra components and typed data for this deliberately narrow query contract rather than silently ignoring them.
+- The result type is exported from `eru.runtime`.
+- Tests cover tuple parsing, objective retrieval, record retrieval, and malformed extra components.
+
+Remaining gaps:
+- This is a read-only query surface, not the full CBit command interface. Mutation requests, authorization envelopes, response serialization as CBit, replay protection, and session binding remain outstanding.
+- The query vocabulary is an explicit runtime-level convention; it does not alter the canonical CBit grammar or proposition schema.
