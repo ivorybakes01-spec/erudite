@@ -1,5 +1,5 @@
 import unittest
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 from eru.knowledge.core.mathematical_expression import (
     MathExpression,
@@ -15,7 +15,14 @@ class MathematicalExpressionTests(unittest.TestCase):
         expression = parse_expression("sqrt(43)")
         self.assertIs(expression.kind, MathNodeKind.FUNCTION)
         self.assertEqual(expression.to_notation(), "sqrt(43)")
-        self.assertEqual(expression.evaluate(), Decimal(43).sqrt())
+        with localcontext() as context:
+            context.prec = 50
+            expected = Decimal(43).sqrt()
+        self.assertEqual(expression.evaluate(), expected)
+
+    def test_equation_parser_accepts_whitespace_around_equals(self):
+        equation = parse_equation("2*x + 4 = 10")
+        self.assertEqual(equation.right.evaluate(), Decimal(10))
 
     def test_nested_expression_evaluation(self):
         expression = parse_expression("(3 + 5) * sqrt(4) - 2^3")
