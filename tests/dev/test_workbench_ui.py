@@ -2455,6 +2455,8 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn(b"HAS_MATHEMATICAL_RESULT", page)
         self.assertIn(b"remains provisional until reviewed", page)
         self.assertIn(b"Substitution check", page)
+        self.assertIn(b"Question Eru is answering", page)
+        self.assertIn(b"Show complete structured result data", page)
 
 
 if __name__ == "__main__":
