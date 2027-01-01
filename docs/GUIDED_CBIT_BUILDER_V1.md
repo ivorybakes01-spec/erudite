@@ -56,7 +56,8 @@ complete predicate vocabulary. New labels and meanings must not be invented
 inside the builder. The seed includes the rulebook's reviewed examples for READ, DRINK, FEED,
 AT, PAINT, BORROW, GIVE, ARRIVE, OPEN, CONDITIONAL, BARK, CAN_FLY, CARRY,
 SIZE, MATERIAL, TIME, RUN, FLY, TELL, LEAVE, WASH, CLEAN, FIND, AMOUNTNUM,
-COLOR, DRAW, DEPICTS, STATE, SLEEP, SEE, CHASE, and SEND. Qualifier options
+COLOR, DRAW, DEPICTS, STATE, SLEEP, SEE, CHASE, SEND, and the direct
+relation predicates CAUSES and BEFORE. Qualifier options
 are predicate-specific: BARK and FLY support the reviewed frequency examples;
 CAN_FLY and FLY support the reviewed prevalence examples; event predicates
 with documented modifier examples support PAST, FUTURE, or PROGRESSIVE.
@@ -92,8 +93,10 @@ are directed from a source frame to a target frame.
 PROPERTY_OF and RELATION_OF can identify a specific target argument, such as
 FRAME 1.OBJECT.
 
-A link is a separate relation record, not an extra CBit component. COORDINATION
-never means CAUSE. CAUSE and BEFORE retain their documented direction and
+A link is a separate relation record, not an extra CBit component. The direct
+CBit predicates `CAUSES` and `BEFORE` are distinct from the sentence-level
+`CAUSE` and `BEFORE` connection roles. COORDINATION never means CAUSE.
+Sentence-level CAUSE and BEFORE retain their documented direction and
 require two reviewed event predicates. PROPERTY_OF requires a reviewed
 property predicate (SIZE, MATERIAL, COLOR, STATE, or AMOUNTNUM);
 RELATION_OF requires a reviewed relation predicate (AT or DEPICTS). The
