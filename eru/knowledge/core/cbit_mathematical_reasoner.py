@@ -113,6 +113,8 @@ class CBitMathematicalReasoner:
             for item in operand_cb:
                 if item.fourth_component is None:
                     raise ValueError("every part operand needs a named fourth-component role")
+                if item.fourth_component.role != "PART":
+                    raise ValueError("TOTAL_OF_PARTS operands must use the PART role")
 
         operands: list[QuantityOperand] = []
         operand_ids: list[PropositionId] = []
