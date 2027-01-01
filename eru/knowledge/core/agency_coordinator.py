@@ -100,6 +100,46 @@ class AgencyCoordinator:
         self.interface = interface
         self.ledger = ledger
 
+    def prioritized_objectives(self):
+        """Return active persistent objectives in explicit priority order."""
+        return self.ledger.prioritized_objectives()
+
+    def plan_objective(
+        self,
+        objective_id: str,
+        *,
+        max_depth: int = 8,
+        max_states: int = 2_000,
+        max_cost: float | None = None,
+        max_plans: int = 1,
+    ):
+        """Plan one active objective through the existing DeveloperInterface planner."""
+        objective = self.ledger.get_objective(objective_id)
+        from eru.knowledge.core.agency import ObjectiveStatus
+
+        if objective.status is not ObjectiveStatus.ACTIVE:
+            raise ValueError("only active objectives can be planned")
+        if objective.pattern is None:
+            raise ValueError("objective has no grounded planning pattern")
+        return self.interface.plan(
+            objective.pattern,
+            context=objective.context,
+            max_depth=max_depth,
+            max_states=max_states,
+            max_cost=max_cost,
+            max_plans=max_plans,
+        )
+
+    def inspect_reasoning(self, proposition_id: str):
+        """Connect agency self-review to the existing proof and error-analysis service."""
+        return self.interface.introspect_proposition(proposition_id)
+
+    def review_feedback(self, feedback: object):
+        """Run the existing correction-diagnosis workflow on recorded feedback."""
+        from eru.knowledge.core.reasoning_controller import ReasoningController
+
+        return ReasoningController(self.interface).review_feedback(feedback)
+
     @property
     def core(self):
         return self.interface.workspace.reasoner.core
