@@ -22,7 +22,10 @@ _LABEL = re.compile(r"^[A-Z][A-Z0-9_]*$")
 FREQUENCIES = ("SOMETIMES", "OCCASIONALLY", "RARELY", "OFTEN", "FREQUENTLY", "USUALLY", "ALWAYS", "NEVER")
 PREVALENCES = ("MOSTLY", "MAINLY", "PREDOMINANTLY")
 MODIFIERS = ("PAST", "FUTURE", "PROGRESSIVE")
-LINK_ROLES = ("CONTENT", "RELATIVE", "COORDINATION", "CAUSE", "BEFORE", "CONDITION", "RESULT", "TIME", "PROPERTY_OF", "RELATION_OF")
+LINK_ROLES = ("RELATIVE", "COORDINATION", "CAUSE", "BEFORE", "CONDITION", "RESULT", "TIME", "PROPERTY_OF", "RELATION_OF")
+EVENT_PREDICATES = frozenset({"READ", "DRINK", "FEED", "PAINT", "BORROW", "GIVE", "ARRIVE", "OPEN", "BARK", "CARRY"})
+PROPERTY_PREDICATES = frozenset({"SIZE", "MATERIAL"})
+RELATION_PREDICATES = frozenset({"AT"})
 PAD = "NOTAPPLICABLEPARTCBIT"
 MODIFIER_PREDICATES = frozenset({"READ", "DRINK", "FEED", "PAINT", "GIVE", "OPEN", "BARK", "CARRY"})
 FREQUENCY_PREDICATES = frozenset({"BARK"})
@@ -176,6 +179,18 @@ class CandidateEnvelope:
                 parsed_source = parse_cbit_tuple(source.cbit)
                 if parsed_source.subject != endpoint_values[link.target_argument]:
                     raise ValueError("connection source subject must match the selected target participant")
+            source_frame = next(frame for frame in self.frames if frame.frame_id == link.source_frame)
+            target_frame = next(frame for frame in self.frames if frame.frame_id == link.target_frame)
+            source_predicate = parse_cbit_tuple(source_frame.cbit).predicate
+            target_predicate = parse_cbit_tuple(target_frame.cbit).predicate
+            if link.role in {"CAUSE", "BEFORE"} and (
+                source_predicate not in EVENT_PREDICATES or target_predicate not in EVENT_PREDICATES
+            ):
+                raise ValueError(f"{link.role} connections must join two reviewed event predicates")
+            if link.role == "PROPERTY_OF" and source_predicate not in PROPERTY_PREDICATES:
+                raise ValueError("PROPERTY_OF must originate from a reviewed property predicate")
+            if link.role == "RELATION_OF" and source_predicate not in RELATION_PREDICATES:
+                raise ValueError("RELATION_OF must originate from a reviewed relation predicate")
             if link.role == "TIME":
                 source = next(frame for frame in self.frames if frame.frame_id == link.source_frame)
                 if parse_cbit_tuple(source.cbit).predicate != "TIME":
@@ -449,7 +464,6 @@ class GuidedCBitBuilder:
         source, target = link.source_frame, link.target_frame
         endpoint = f".{link.target_argument}" if link.target_argument else ""
         descriptions = {
-            "CONTENT": f"{source} has proposition content {target}",
             "RELATIVE": f"{source} is a relative-clause description of {target}{endpoint}",
             "COORDINATION": f"{source} is coordinated with {target} (clause order: {source}, then {target}; not a causal claim)",
             "CAUSE": f"{source} is the cause and {target} is the effect",
