@@ -1,0 +1,463 @@
+{
+  "schema": "ERUDITE_CBIT_MATH_BENCHMARK_V1",
+  "title": "Original SAT-style symbolic mathematics benchmark",
+  "note": "Synthetic original items. This measures symbolic CBit math execution only, not natural-language translation or semantic extraction from word problems.",
+  "cases": [
+    {
+      "id": "E01",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "18 + 27",
+        "variables": {}
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "45"
+      }
+    },
+    {
+      "id": "E02",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "(3/4 + 1/2) * 8",
+        "variables": {}
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "10"
+      }
+    },
+    {
+      "id": "E03",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "5*(12 - 7) + 9",
+        "variables": {}
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "34"
+      }
+    },
+    {
+      "id": "E04",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "2*x + 3*y",
+        "variables": {
+          "x": "4",
+          "y": "5"
+        }
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "23"
+      }
+    },
+    {
+      "id": "E05",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "sqrt(144) + 2^3",
+        "variables": {}
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "20"
+      }
+    },
+    {
+      "id": "Q01",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "3*x + 7 = 28",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "7"
+        ]
+      }
+    },
+    {
+      "id": "Q02",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "5*x - 9 = 16",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "5"
+        ]
+      }
+    },
+    {
+      "id": "Q03",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^2 - 9 = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "-3",
+          "3"
+        ]
+      }
+    },
+    {
+      "id": "Q04",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^2 - 7*x + 12 = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "3",
+          "4"
+        ]
+      }
+    },
+    {
+      "id": "Q05",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^3 - 6*x^2 + 11*x - 6 = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "id": "Q06",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "2*(x - 4) = 10",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "9"
+        ]
+      }
+    },
+    {
+      "id": "Q07",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "(x + 2)*(x - 5) = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "-2",
+          "5"
+        ]
+      }
+    },
+    {
+      "id": "Q08",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "4*x/3 = 8",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "6"
+        ]
+      }
+    },
+    {
+      "id": "S01",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "x + y = 10",
+          "x - y = 2"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "6",
+          "y": "4"
+        }
+      }
+    },
+    {
+      "id": "S02",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "2*x + y = 11",
+          "x - y = 1"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "4",
+          "y": "3"
+        }
+      }
+    },
+    {
+      "id": "S03",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "3*x + 2*y = 16",
+          "x + y = 6"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "4",
+          "y": "2"
+        }
+      }
+    },
+    {
+      "id": "S04",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "x + 2*y = 11",
+          "2*x - y = 7"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "5",
+          "y": "3"
+        }
+      }
+    },
+    {
+      "id": "S05",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "2*x + 3*y = 13",
+          "x - y = 1"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "3.2",
+          "y": "2.2"
+        }
+      }
+    },
+    {
+      "id": "I01",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "2*x + 3 < 11",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x < 4"
+      }
+    },
+    {
+      "id": "I02",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "-3*x + 6 < 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x > 2"
+      }
+    },
+    {
+      "id": "I03",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "x/2 >= 7",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x >= 14"
+      }
+    },
+    {
+      "id": "I04",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "5 - 2*x <= 1",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x >= 2"
+      }
+    },
+    {
+      "id": "I05",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "3*(x - 1) > 12",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x > 5"
+      }
+    },
+    {
+      "id": "P01",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "x^2 - 5*x + 6 >= 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "x <= 2 or x >= 3"
+      }
+    },
+    {
+      "id": "P02",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "x^2 - 5*x + 6 < 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "2 < x < 3"
+      }
+    },
+    {
+      "id": "P03",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "-x^2 + 4 >= 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "-2 <= x <= 2"
+      }
+    },
+    {
+      "id": "P04",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "(x - 3)^2 > 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "x != 3"
+      }
+    },
+    {
+      "id": "P05",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "x^2 + 4 < 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "NO_REAL_VALUES"
+      }
+    },
+    {
+      "id": "R01",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^3 - 2 = 0",
+        "variable": "x"
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "R02",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "x*y = 6",
+          "x + y = 5"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "R03",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "1 < x < 5",
+        "variable": "x"
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "R04",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "x^3 - 2 > 0",
+        "variable": "x"
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "R05",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^2 + 1 = 0",
+        "variable": "x"
+      },
+      "expected_refusal": true
+    }
+  ]
+}
