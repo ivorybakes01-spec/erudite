@@ -172,5 +172,44 @@ class CBitMathematicalReasonerTests(unittest.TestCase):
             CBitMathematicalReasoner(self.core).solve(cbit.id)
 
 
+    def _fresh_problem(self, relationship_label):
+        self.core = SemanticCore()
+        self.problem = self.core.create_concept(label="EXTRA_MATH_PROBLEM")
+        self.apples = self.core.create_concept(label="MEASURED_THING")
+        relation = self.core.create_concept(label=relationship_label)
+        cbit = self.core.create_cbit(
+            self.problem.id, "MATHEMATICAL_RELATION", relation.id
+        )
+        self._assert_cbit(cbit)
+        return cbit
+
+    def test_percent_of_uses_base_and_rate_roles(self):
+        relation = self._fresh_problem("PERCENT_OF")
+        self._operand("BASE_AMOUNT", "BASE", 200, "ITEMS")
+        self._operand("PERCENT_RATE", "RATE", 15, "PERCENT")
+        result = CBitMathematicalReasoner(self.core).solve(relation.id)
+        self.assertEqual(result.result.result, Decimal("30.0"))
+        self.assertEqual(result.result.result_unit, "ITEMS")
+        self.assertTrue(result.verify(self.core))
+
+    def test_percent_change_uses_before_and_after_roles(self):
+        relation = self._fresh_problem("PERCENT_CHANGE")
+        self._operand("AFTER_AMOUNT", "AFTER", 100, "ITEMS")
+        self._operand("BEFORE_AMOUNT", "BEFORE", 80, "ITEMS")
+        result = CBitMathematicalReasoner(self.core).solve(relation.id)
+        self.assertEqual(result.result.result, Decimal("25.00"))
+        self.assertEqual(result.result.result_unit, "PERCENT")
+        self.assertTrue(result.verify(self.core))
+
+    def test_rate_requires_time_and_calculates_quantity_per_time(self):
+        relation = self._fresh_problem("RATE")
+        self._operand("DURATION", "TIME", 3, "H")
+        self._operand("DISTANCE", "QUANTITY", 150, "KM")
+        result = CBitMathematicalReasoner(self.core).solve(relation.id)
+        self.assertEqual(result.result.result, Decimal("50"))
+        self.assertEqual(result.result.result_unit, "(KM/H)")
+        self.assertTrue(result.verify(self.core))
+
+
 if __name__ == "__main__":
     unittest.main()
