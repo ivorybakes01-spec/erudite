@@ -95,8 +95,6 @@ class CandidateEnvelope:
         expected_ids = [f"FRAME {index}" for index in range(1, len(ids) + 1)]
         if ids != expected_ids:
             raise ValueError("frame IDs must be consecutive and in frame order")
-        if len(ids) > 4:
-            raise ValueError("a candidate idea may contain at most four frames")
         known = set(ids)
         specs = {item.name: item for item in _predicate_specs()}
         for frame in self.frames:
@@ -375,6 +373,18 @@ class GuidedCBitBuilder:
                             self.output("Remove links to this frame first; no linked information was discarded.")
                             continue
                         del frames[index]
+                        remap = {old.frame_id: f"FRAME {position}" for position, old in enumerate(frames, 1)}
+                        frames[:] = [
+                            CandidateFrame(remap[old.frame_id], old.cbit, old.readback)
+                            for old in frames
+                        ]
+                        connections[:] = [
+                            FrameConnection(
+                                remap[link.source_frame], link.role, remap[link.target_frame],
+                                link.status, link.target_argument
+                            )
+                            for link in connections
+                        ]
                     else:
                         raw = self._ask("Enter the complete replacement CBit tuple (or b=back): ")
                         if raw.lower() == "b":
@@ -389,6 +399,12 @@ class GuidedCBitBuilder:
                             raise ValueError("this predicate has no reviewed no-object form")
                         if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
                             raise ValueError("fourth-component role is not approved for this predicate")
+                        if parsed.modifier is not None and (parsed.modifier not in MODIFIERS or parsed.predicate not in MODIFIER_PREDICATES):
+                            raise ValueError("modifier is not reviewed for this predicate")
+                        if parsed.frequency is not None and (parsed.frequency.value not in FREQUENCIES or parsed.predicate not in FREQUENCY_PREDICATES):
+                            raise ValueError("frequency is not reviewed for this predicate")
+                        if parsed.prevalence is not None and (parsed.prevalence.value not in PREVALENCES or parsed.predicate not in PREVALENCE_PREDICATES):
+                            raise ValueError("prevalence is not reviewed for this predicate")
                         labels = [parsed.subject, parsed.object]
                         if parsed.extra_value is not None:
                             labels.append(parsed.extra_value)
