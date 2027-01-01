@@ -26,12 +26,24 @@ an explicit message envelope. It does not infer a task from arbitrary prose.
 | `(ERU REQUEST_MISTAKE_SIGNALS ALL)` | Current mistake-signal review |
 | `(ID REQUEST_CURIOSITY_HISTORY HISTORY)` | Curiosity lifecycle query |
 | `(ERU REQUEST_MATHEMATICAL_DERIVATION PROBLEM)` | Supported CBit mathematical derivation |
-| `(ERU REQUEST_REASONING_TASK TASK_ID)` | Resume an existing saved reasoning task |
+| `(ERU REQUEST_REASONING_TASK TASK_REFERENCE)` | Resume an existing saved reasoning task using its CBit-safe reference |
 | `(ERU REQUEST_LEARNING_REVIEW ACTIVE)` | Run bounded learning review and issue selected CBit questions |
 
 Unknown operations, malformed requests, and unsupported CBit components are
 refused. The runtime never silently drops a role, modifier, typed payload, or
 other component to make a request fit.
+
+Saved task IDs may contain characters that are not legal CBit labels. Obtain
+the reversible CBit-safe reference with
+`CognitiveRuntime.reasoning_task_reference(task_id)`; the resulting
+`TASK_<uppercase UTF-8 hex>` label is what the request carries. The runtime
+validates and decodes the reference before looking up the saved task.
+
+The Python API also exposes `run_cycle(ReasoningCycleRequest)` for explicitly
+structured reasoning, scenario exploration, planning, ethical deliberation,
+and decision evaluation. It uses the same coordinator and returns every stage
+in the trace. These richer operations still require their structured inputs;
+the runtime does not synthesize a scenario or consequences from a short CBit.
 
 ## Shared deliberation
 
@@ -96,8 +108,9 @@ This is the first unified orchestration slice, not a finished general assistant.
 Focused regression coverage is in
 `tests/runtime/test_cognitive_runtime.py`. It covers CBit conversation
 routing, agency queries, mathematical derivation and provisional status,
-saved reasoning-task resumption, learning review, malformed and unknown
-requests, unsupported components, and dispatcher ownership.
+saved reasoning-task resumption and CBit-safe task references, learning review,
+structured-cycle orchestration, malformed and unknown requests, unsupported
+components, request-context rejection, and dispatcher ownership.
 
 Implementation and test additions are committed, but they have not yet been
 executed in the target Linux environment. Run the focused and full suites before
