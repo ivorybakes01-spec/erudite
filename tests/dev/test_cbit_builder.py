@@ -354,6 +354,8 @@ class CBitBuilderTests(unittest.TestCase):
                 stream.write("not-json\n")
             with self.assertRaisesRegex(ValueError, "line 2"):
                 load_jsonl(path)
+            with self.assertRaisesRegex(ValueError, "line 2"):
+                save_jsonl(path, envelope)
 
     def test_unresolved_sentence_can_be_saved_without_invented_cbits(self):
         answers = iter(["A sentence with an unrepresentable meaning", "ASSERTION", "u",
@@ -411,6 +413,14 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertIsNone(builder.run(path))
             self.assertEqual(builder.entities, {})
             self.assertFalse(path.exists())
+
+    def test_existing_labels_are_shown_for_reuse(self):
+        answers = iter(["A", "y", "A"])
+        output = []
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=output.append)
+        self.assertEqual(builder._entity("Subject:"), "A")
+        self.assertEqual(builder._entity("Object:"), "A")
+        self.assertTrue(any("Existing labels in this idea: A" in line for line in output))
 
     def test_confirmed_entities_can_be_reused(self):
         answers = iter(["A reads B", "ASSERTION", "a", "A", "y", "1", "B", "y",
