@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import io
 import json
 import tempfile
+import contextlib
 import unittest
 from pathlib import Path
 
@@ -17,6 +19,7 @@ from eru.dev.cbit_builder import (
     _predicate_specs,
     build_cbit,
     load_jsonl,
+    main,
     save_jsonl,
 )
 
@@ -387,6 +390,18 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(record["connections"][0]["role"], "BEFORE")
             self.assertEqual(record["unresolved"][0], envelope.unresolved[0])
             self.assertEqual(len(load_jsonl(path)), 2)
+
+    def test_cli_check_validates_jsonl_without_entering_builder(self):
+        envelope = CandidateEnvelope("check-id", "A reads B",
+            (CandidateFrame("FRAME 1", "(A READ B)", "A reads B"),), (), ())
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            save_jsonl(path, envelope)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = main(["--check", "--output", str(path)])
+            self.assertEqual(code, 0)
+            self.assertIn("Validated 1 candidate idea(s)", output.getvalue())
 
     def test_duplicate_candidate_id_is_rejected(self):
         envelope = CandidateEnvelope("same-id", "A reads B",
