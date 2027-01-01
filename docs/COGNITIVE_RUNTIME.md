@@ -7,9 +7,9 @@ Eru's existing conversation, evidence reasoning, mathematics, learning, and
 agency services. It is an orchestration boundary, not a replacement inference
 engine and not a natural-language translator.
 
-Communication remains through explicit CBit message envelopes. English
-readbacks are presentation output only; they do not become a second input
-protocol or change the meaning of a CBit.
+Communication remains through explicit CBit message envelopes. English readbacks are presentation output only; they do not become a second
+input protocol or change the meaning of a CBit. Direct request responses use
+the existing ANSWER message act and expose a CBit result when one exists.
 
 ## Dispatch
 
@@ -55,6 +55,11 @@ communication, and context review before returning their result.
 The returned `CognitiveRuntimeResult` preserves:
 
 - selected operation and status;
+- an outgoing `ANSWER` message envelope for direct CBit requests;
+- canonical CBit output when an operation produces a verified proposition (for
+  example, a verified mathematical derivation); unsupported or non-propositional
+  service results explicitly report `CBIT: NONE` rather than inventing a
+  predicate to encode them;
 - ordered operation trace and rationale;
 - service-specific result (when applicable);
 - optional English readback;
@@ -107,7 +112,8 @@ This is the first unified orchestration slice, not a finished general assistant.
 
 Focused regression coverage is in
 `tests/runtime/test_cognitive_runtime.py`. It covers CBit conversation
-routing, agency queries, mathematical derivation and provisional status,
+routing, agency queries, CBit answer envelopes, verified mathematical CBit
+output and provisional status,
 saved reasoning-task resumption and CBit-safe task references, learning review,
 structured-cycle orchestration, malformed and unknown requests, unsupported
 components, request-context rejection, and dispatcher ownership.
