@@ -188,6 +188,18 @@ class AgencyLedger:
                 payload_json TEXT NOT NULL,
                 created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS agency_objective_events (
+                event_id TEXT PRIMARY KEY,
+                objective_id TEXT NOT NULL,
+                event_kind TEXT NOT NULL,
+                old_status TEXT,
+                new_status TEXT NOT NULL,
+                old_priority INTEGER,
+                new_priority INTEGER NOT NULL,
+                actor TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
         """)
         self._db.commit()
         self._closed = False
@@ -236,6 +248,16 @@ class AgencyLedger:
                 (objective_id, description, priority, source, ObjectiveStatus.ACTIVE.value,
                  context, encoded, now, now),
             )
+            import uuid
+            self._db.execute(
+                """INSERT INTO agency_objective_events
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    str(uuid.uuid4()), objective_id, "CREATED", None,
+                    ObjectiveStatus.ACTIVE.value, None, priority, source,
+                    "objective created", now,
+                ),
+            )
         return self.get_objective(objective_id)
 
     def update_objective(
@@ -244,10 +266,14 @@ class AgencyLedger:
         *,
         status: ObjectiveStatus | None = None,
         priority: int | None = None,
+        actor: str = "unspecified",
+        reason: str = "explicit objective update",
     ) -> Objective:
         self._ensure_open()
         if status is not None and not isinstance(status, ObjectiveStatus):
             raise TypeError("status must be ObjectiveStatus")
+        actor = _text(actor, "objective update actor")
+        reason = _text(reason, "objective update reason")
         if priority is not None and (
             isinstance(priority, bool) or not isinstance(priority, int) or not 0 <= priority <= 1000
         ):
@@ -257,13 +283,26 @@ class AgencyLedger:
         ).fetchone()
         if existing is None:
             raise KeyError(objective_id)
+        new_status = status.value if status else existing["status"]
+        new_priority = priority if priority is not None else existing["priority"]
+        now = _now()
+        if new_status == existing["status"] and new_priority == existing["priority"]:
+            return self.get_objective(objective_id)
+        import uuid
         with self._db:
             self._db.execute(
                 """UPDATE agency_objectives SET status=?, priority=?, updated_at=?
                 WHERE objective_id=?""",
-                (status.value if status else existing["status"],
-                 priority if priority is not None else existing["priority"],
-                 _now(), objective_id),
+                (new_status, new_priority, now, objective_id),
+            )
+            self._db.execute(
+                """INSERT INTO agency_objective_events
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    str(uuid.uuid4()), objective_id, "UPDATED",
+                    existing["status"], new_status, existing["priority"],
+                    new_priority, actor, reason, now,
+                ),
             )
         return self.get_objective(objective_id)
 
@@ -297,6 +336,21 @@ class AgencyLedger:
     def prioritized_objectives(self) -> tuple[Objective, ...]:
         active = self.objectives(include_inactive=False)
         return tuple(sorted(active, key=lambda item: (-item.priority, item.created_at, item.objective_id)))
+
+    def objective_history(self, objective_id: str) -> tuple[dict[str, object], ...]:
+        """Return append-only creation and revision events for one objective."""
+        self._ensure_open()
+        objective_id = _text(objective_id, "objective ID")
+        if self._db.execute(
+            "SELECT 1 FROM agency_objectives WHERE objective_id=?", (objective_id,)
+        ).fetchone() is None:
+            raise KeyError(objective_id)
+        rows = self._db.execute(
+            """SELECT * FROM agency_objective_events
+            WHERE objective_id=? ORDER BY created_at, event_id""",
+            (objective_id,),
+        ).fetchall()
+        return tuple(dict(row) for row in rows)
 
     def _append(self, kind: str, payload: dict[str, object]) -> str:
         import uuid
