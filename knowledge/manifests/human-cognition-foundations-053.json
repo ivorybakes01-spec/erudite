@@ -1,0 +1,102 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-cognition-foundations-053",
+  "topic": "Human cognition foundations",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "COGNITION",
+    "COGNITIVE_PSYCHOLOGY",
+    "PERCEPTION",
+    "ATTENTION",
+    "MEMORY",
+    "ENCODING",
+    "MEMORY_STORAGE",
+    "MEMORY_RETRIEVAL",
+    "WORKING_MEMORY",
+    "LONG_TERM_MEMORY",
+    "EPISODIC_MEMORY",
+    "SEMANTIC_MEMORY",
+    "PROCEDURAL_MEMORY",
+    "LANGUAGE_PROCESSING",
+    "LANGUAGE_COMPREHENSION",
+    "LANGUAGE_PRODUCTION",
+    "REASONING",
+    "DEDUCTIVE_REASONING",
+    "INDUCTIVE_REASONING",
+    "PROBLEM_SOLVING",
+    "DECISION_MAKING",
+    "CREATIVITY",
+    "MENTAL_REPRESENTATION",
+    "CONCEPT",
+    "CATEGORY",
+    "COGNITIVE_BIAS",
+    "METACOGNITION",
+    "COGNITIVE_LOAD",
+    "COGNITIVE_CONTROL",
+    "COGNITIVE_DEVELOPMENT"
+  ],
+  "exclusions": [
+    "No clinical diagnosis",
+    "No individual ability profiling",
+    "No deterministic cognitive predictions",
+    "No equivalence claim between human cognition and software"
+  ],
+  "source_ids": [
+    "human-cognition-foundations-053-s001",
+    "human-cognition-foundations-053-s002",
+    "human-cognition-foundations-053-s003",
+    "human-cognition-foundations-053-s004"
+  ],
+  "candidate_ids": [
+    "human-cognition-foundations-053-c001",
+    "human-cognition-foundations-053-c002",
+    "human-cognition-foundations-053-c003",
+    "human-cognition-foundations-053-c004",
+    "human-cognition-foundations-053-c005",
+    "human-cognition-foundations-053-c006",
+    "human-cognition-foundations-053-c007",
+    "human-cognition-foundations-053-c008",
+    "human-cognition-foundations-053-c009",
+    "human-cognition-foundations-053-c010",
+    "human-cognition-foundations-053-c011",
+    "human-cognition-foundations-053-c012",
+    "human-cognition-foundations-053-c013",
+    "human-cognition-foundations-053-c014",
+    "human-cognition-foundations-053-c015",
+    "human-cognition-foundations-053-c016",
+    "human-cognition-foundations-053-c017",
+    "human-cognition-foundations-053-c018",
+    "human-cognition-foundations-053-c019",
+    "human-cognition-foundations-053-c020",
+    "human-cognition-foundations-053-c021",
+    "human-cognition-foundations-053-c022",
+    "human-cognition-foundations-053-c023",
+    "human-cognition-foundations-053-c024",
+    "human-cognition-foundations-053-c025",
+    "human-cognition-foundations-053-c026",
+    "human-cognition-foundations-053-c027",
+    "human-cognition-foundations-053-c028",
+    "human-cognition-foundations-053-c029",
+    "human-cognition-foundations-053-c030"
+  ],
+  "unresolved_ids": [
+    "human-cognition-foundations-053-u001",
+    "human-cognition-foundations-053-u002",
+    "human-cognition-foundations-053-u003",
+    "human-cognition-foundations-053-u004"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
