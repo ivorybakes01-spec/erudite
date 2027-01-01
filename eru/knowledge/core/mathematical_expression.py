@@ -453,3 +453,97 @@ def solve_linear_system(
     if not solution.verify():
         raise ArithmeticError("linear-system solution failed substitution verification")
     return solution
+
+
+@dataclass(frozen=True)
+class LinearInequalitySolution:
+    """A one-variable linear inequality reduced to a boundary and relation."""
+
+    variable: str
+    relation: str
+    boundary: Decimal
+    method: str = "LINEAR_ISOLATION"
+
+    def contains(self, value: Decimal | int | str) -> bool:
+        candidate = _decimal(value)
+        if self.relation == "<":
+            return candidate < self.boundary
+        if self.relation == "<=":
+            return candidate <= self.boundary
+        if self.relation == ">":
+            return candidate > self.boundary
+        if self.relation == ">=":
+            return candidate >= self.boundary
+        raise ValueError("unsupported inequality relation")
+
+
+def parse_inequality(source: str) -> tuple[MathExpression, str, MathExpression]:
+    """Parse one inequality without accepting chained comparisons."""
+    import re
+
+    if not isinstance(source, str) or len(source) > 16384:
+        raise ValueError("inequality must be text of at most 16384 characters")
+    matches = list(re.finditer(r"<=|>=|<|>", source))
+    if len(matches) != 1:
+        raise ValueError("inequality must contain exactly one comparison operator")
+    match = matches[0]
+    left, right = source[:match.start()], source[match.end():]
+    if not left.strip() or not right.strip():
+        raise ValueError("inequality requires expressions on both sides")
+    return parse_expression(left), match.group(), parse_expression(right)
+
+
+def solve_linear_inequality(
+    left: MathExpression,
+    relation: str,
+    right: MathExpression,
+    variable: str,
+) -> LinearInequalitySolution:
+    """Solve a one-variable affine inequality, reversing its sign if needed."""
+    if relation not in {"<", "<=", ">", ">="}:
+        raise ValueError("unsupported inequality relation")
+    if not variable.isidentifier():
+        raise ValueError("inequality variable must be a valid identifier")
+
+    def affine(expression: MathExpression) -> tuple[Decimal, Decimal]:
+        if expression.kind is MathNodeKind.NUMBER:
+            return Decimal(0), _decimal(expression.value)
+        if expression.kind is MathNodeKind.VARIABLE:
+            if expression.value != variable:
+                raise ValueError(f"unbound inequality variable: {expression.value}")
+            return Decimal(1), Decimal(0)
+        if expression.kind is MathNodeKind.NEGATE:
+            coefficient, constant = affine(expression.operands[0])
+            return -coefficient, -constant
+        if expression.kind is MathNodeKind.FUNCTION:
+            raise ValueError("linear inequalities cannot contain functions")
+        a, b = (affine(item) for item in expression.operands)
+        if expression.kind in (MathNodeKind.ADD, MathNodeKind.SUBTRACT):
+            sign = Decimal(1) if expression.kind is MathNodeKind.ADD else Decimal(-1)
+            return a[0] + sign * b[0], a[1] + sign * b[1]
+        if expression.kind is MathNodeKind.MULTIPLY:
+            if a[0] and b[0]:
+                raise ValueError("nonlinear multiplication is not supported in linear inequalities")
+            if a[0]:
+                return a[0] * b[1], a[1] * b[1]
+            if b[0]:
+                return b[0] * a[1], b[1] * a[1]
+            return Decimal(0), a[1] * b[1]
+        if expression.kind is MathNodeKind.DIVIDE:
+            if b[0] or b[1] == 0:
+                raise ValueError("inequality division requires a non-zero constant denominator")
+            return a[0] / b[1], a[1] / b[1]
+        raise ValueError("powers and nonlinear operations are not supported in linear inequalities")
+
+    with localcontext() as context:
+        context.prec = 50
+        left_coefficient, left_constant = affine(left)
+        right_coefficient, right_constant = affine(right)
+        coefficient = left_coefficient - right_coefficient
+        constant = left_constant - right_constant
+        if coefficient == 0:
+            raise ValueError("inequality has no variable boundary; all-or-no solutions require separate handling")
+        boundary = -constant / coefficient
+        if coefficient < 0:
+            relation = {"<": ">", "<=": ">=", ">": "<", ">=": "<="}[relation]
+    return LinearInequalitySolution(variable, relation, boundary)
