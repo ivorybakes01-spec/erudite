@@ -181,6 +181,10 @@ class CandidateEnvelope:
                 raise ValueError(f"frequency is not reviewed for {parsed.predicate}")
             if parsed.prevalence is not None and parsed.predicate not in PREVALENCE_PREDICATES:
                 raise ValueError(f"prevalence is not reviewed for {parsed.predicate}")
+            if parsed.modifier == "NEGATED" and (parsed.frequency is not None or parsed.prevalence is not None):
+                raise ValueError("NEGATED cannot be combined with frequency or prevalence without explicit scope support")
+            if parsed.frequency is not None and getattr(parsed.frequency, "value", None) == "NEVER" and parsed.prevalence is not None:
+                raise ValueError("FREQUENCY=NEVER conflicts with a positive prevalence qualifier")
         seen_links = set()
         for frame in self.frames:
             if parse_cbit_tuple(frame.cbit).predicate == "CONDITIONAL":
@@ -293,6 +297,10 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
         if prevalence not in PREVALENCES or predicate.name not in PREVALENCE_PREDICATES:
             raise ValueError(f"prevalence is not reviewed for {predicate.name}")
         fields.append(f"PREVALENCE={prevalence}")
+    if modifier == "NEGATED" and (frequency is not None or prevalence is not None):
+        raise ValueError("NEGATED cannot be combined with frequency or prevalence without explicit scope support")
+    if frequency == "NEVER" and prevalence is not None:
+        raise ValueError("FREQUENCY=NEVER conflicts with a positive prevalence qualifier")
     text = "(" + " ".join(fields) + ")"
     parse_cbit_tuple(text)  # existing parser is the final syntactic authority
     return text, _cbit_readback(parse_cbit_tuple(text))
