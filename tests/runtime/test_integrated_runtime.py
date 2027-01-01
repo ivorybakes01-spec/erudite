@@ -155,5 +155,10 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             other.close()
 
 
+    def test_runtime_exposes_agency_coordinator_bound_to_shared_interface_and_ledger(self):
+        self.assertIs(self.runtime.agency_coordinator.interface, self.interface)
+        self.assertIs(self.runtime.agency_coordinator.ledger, self.runtime.agency)
+        self.assertIs(self.runtime.agency_coordinator.core, self.core)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
