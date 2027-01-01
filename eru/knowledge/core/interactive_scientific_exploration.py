@@ -67,8 +67,11 @@ class InteractiveScientificExplorationSession:
     state and action are still current/legal. Otherwise, the session delegates
     to the caller's action policy. A policy may return None to abstain. Domain
     agents can disable discriminating experiments when exploratory actions
-    could conflict with their strategy or safety constraints. The default
-    policy chooses the first legal action and is not a game solver.
+    could conflict with their strategy or safety constraints. When supplied,
+    an action_guard is called with the exact current action and visible state
+    immediately before execution; a false result stops the session without
+    executing. The default policy chooses the first legal action and is not a
+    game solver.
     """
 
     def __init__(
