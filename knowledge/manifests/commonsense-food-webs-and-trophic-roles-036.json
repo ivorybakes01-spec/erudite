@@ -1,0 +1,80 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-food-webs-and-trophic-roles-036",
+  "topic": "Food chains and food webs, trophic roles, feeding relationships, decomposition, and trophic cascades",
+  "branch": "knowledge/living-world-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "27 DRAFT propositions using registered IS_A, HAS_PART, DOES, CAUSES, and CAN relations",
+    "Food-chain and food-web model classifications",
+    "Producer, consumer, decomposer, and trophic-level roles",
+    "Herbivore, carnivore, omnivore, predator, prey, scavenger, and detritivore distinctions",
+    "Decomposition and nutrient recycling",
+    "Conditional predator-removal and trophic-cascade relationships"
+  ],
+  "exclusions": [
+    "No species-specific predator/prey claims",
+    "No hunting or animal-handling guidance",
+    "No universal trophic-cascade direction or magnitude",
+    "No ecosystem-specific causal prediction",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-food-webs-and-trophic-roles-036-s001",
+    "commonsense-food-webs-and-trophic-roles-036-s002",
+    "commonsense-food-webs-and-trophic-roles-036-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-food-webs-and-trophic-roles-036-c001",
+    "commonsense-food-webs-and-trophic-roles-036-c002",
+    "commonsense-food-webs-and-trophic-roles-036-c003",
+    "commonsense-food-webs-and-trophic-roles-036-c004",
+    "commonsense-food-webs-and-trophic-roles-036-c005",
+    "commonsense-food-webs-and-trophic-roles-036-c006",
+    "commonsense-food-webs-and-trophic-roles-036-c007",
+    "commonsense-food-webs-and-trophic-roles-036-c008",
+    "commonsense-food-webs-and-trophic-roles-036-c009",
+    "commonsense-food-webs-and-trophic-roles-036-c010",
+    "commonsense-food-webs-and-trophic-roles-036-c011",
+    "commonsense-food-webs-and-trophic-roles-036-c012",
+    "commonsense-food-webs-and-trophic-roles-036-c013",
+    "commonsense-food-webs-and-trophic-roles-036-c014",
+    "commonsense-food-webs-and-trophic-roles-036-c015",
+    "commonsense-food-webs-and-trophic-roles-036-c016",
+    "commonsense-food-webs-and-trophic-roles-036-c017",
+    "commonsense-food-webs-and-trophic-roles-036-c018",
+    "commonsense-food-webs-and-trophic-roles-036-c019",
+    "commonsense-food-webs-and-trophic-roles-036-c020",
+    "commonsense-food-webs-and-trophic-roles-036-c021",
+    "commonsense-food-webs-and-trophic-roles-036-c022",
+    "commonsense-food-webs-and-trophic-roles-036-c023",
+    "commonsense-food-webs-and-trophic-roles-036-c024",
+    "commonsense-food-webs-and-trophic-roles-036-c025",
+    "commonsense-food-webs-and-trophic-roles-036-c026",
+    "commonsense-food-webs-and-trophic-roles-036-c027"
+  ],
+  "unresolved_ids": [
+    "commonsense-food-webs-and-trophic-roles-036-u001",
+    "commonsense-food-webs-and-trophic-roles-036-u002",
+    "commonsense-food-webs-and-trophic-roles-036-u003",
+    "commonsense-food-webs-and-trophic-roles-036-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-food-webs-and-trophic-roles-036/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 27 candidate records, 27 envelopes, 3 sources, 27 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, HAS_PART, DOES, CAUSES, or CAN with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

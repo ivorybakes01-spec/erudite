@@ -1,0 +1,78 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-seed-dispersal-and-germination-035",
+  "topic": "Seed dispersal mechanisms, seed dormancy, germination requirements, and seedling emergence",
+  "branch": "knowledge/living-world-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "25 DRAFT propositions using registered IS_A, CAN, REQUIRES, CAUSES, and BEFORE relations",
+    "Wind, water, and animal seed-dispersal mechanisms",
+    "Seed dormancy and species variation",
+    "Water, oxygen, light, and temperature influences on germination",
+    "Seed swelling and root/shoot emergence",
+    "Vivipary as an exception to dispersal-before-germination"
+  ],
+  "exclusions": [
+    "No seed treatment or propagation procedures",
+    "No chemical, heat, mechanical, or equipment instructions",
+    "No universal light or temperature requirements",
+    "No claim that all seeds are dispersed before germination",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-seed-dispersal-and-germination-035-s001",
+    "commonsense-seed-dispersal-and-germination-035-s002",
+    "commonsense-seed-dispersal-and-germination-035-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-seed-dispersal-and-germination-035-c001",
+    "commonsense-seed-dispersal-and-germination-035-c002",
+    "commonsense-seed-dispersal-and-germination-035-c003",
+    "commonsense-seed-dispersal-and-germination-035-c004",
+    "commonsense-seed-dispersal-and-germination-035-c005",
+    "commonsense-seed-dispersal-and-germination-035-c006",
+    "commonsense-seed-dispersal-and-germination-035-c007",
+    "commonsense-seed-dispersal-and-germination-035-c008",
+    "commonsense-seed-dispersal-and-germination-035-c009",
+    "commonsense-seed-dispersal-and-germination-035-c010",
+    "commonsense-seed-dispersal-and-germination-035-c011",
+    "commonsense-seed-dispersal-and-germination-035-c012",
+    "commonsense-seed-dispersal-and-germination-035-c013",
+    "commonsense-seed-dispersal-and-germination-035-c014",
+    "commonsense-seed-dispersal-and-germination-035-c015",
+    "commonsense-seed-dispersal-and-germination-035-c016",
+    "commonsense-seed-dispersal-and-germination-035-c017",
+    "commonsense-seed-dispersal-and-germination-035-c018",
+    "commonsense-seed-dispersal-and-germination-035-c019",
+    "commonsense-seed-dispersal-and-germination-035-c020",
+    "commonsense-seed-dispersal-and-germination-035-c021",
+    "commonsense-seed-dispersal-and-germination-035-c022",
+    "commonsense-seed-dispersal-and-germination-035-c023",
+    "commonsense-seed-dispersal-and-germination-035-c024",
+    "commonsense-seed-dispersal-and-germination-035-c025"
+  ],
+  "unresolved_ids": [
+    "commonsense-seed-dispersal-and-germination-035-u001",
+    "commonsense-seed-dispersal-and-germination-035-u002",
+    "commonsense-seed-dispersal-and-germination-035-u003",
+    "commonsense-seed-dispersal-and-germination-035-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-seed-dispersal-and-germination-035/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 25 candidate records, 25 envelopes, 3 sources, 25 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, CAN, REQUIRES, CAUSES, or BEFORE with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
