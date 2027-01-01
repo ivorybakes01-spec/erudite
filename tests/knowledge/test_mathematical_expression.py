@@ -28,6 +28,10 @@ class MathematicalExpressionTests(unittest.TestCase):
         expression = parse_expression("(3 + 5) * sqrt(4) - 2^3")
         self.assertEqual(expression.evaluate(), Decimal(8))
 
+    def test_rational_expression_arithmetic_is_exact(self):
+        expression = parse_expression("(7/8 + 5/12)*24 - 3^3")
+        self.assertEqual(expression.evaluate(), Decimal(4))
+
     def test_pi_and_e_are_available_as_constants(self):
         self.assertTrue(parse_expression("pi").evaluate() > Decimal("3.14"))
         self.assertTrue(parse_expression("e").evaluate() > Decimal("2.71"))
@@ -88,6 +92,24 @@ class MathematicalExpressionTests(unittest.TestCase):
         )
         solution = solve_linear_system(equations, ("x", "y"))
         self.assertEqual(solution.as_mapping(), {"x": Decimal(4), "y": Decimal(3)})
+        self.assertTrue(solution.verify())
+
+    def test_three_variable_fractional_solution_verifies(self):
+        from eru.knowledge.core.mathematical_expression import solve_linear_system
+        equations = (
+            parse_equation("x + y + z = 12"),
+            parse_equation("2*x - y + 3*z = 19"),
+            parse_equation("-x + 4*y + z = 10"),
+        )
+        solution = solve_linear_system(equations, ("x", "y", "z"))
+        self.assertEqual(
+            solution.as_mapping(),
+            {
+                "x": Decimal("5.3636363636363636363636363636363636363636363636364"),
+                "y": Decimal("2.9090909090909090909090909090909090909090909090909"),
+                "z": Decimal("3.7272727272727272727272727272727272727272727272727"),
+            },
+        )
         self.assertTrue(solution.verify())
 
     def test_linear_system_refuses_non_linear_equations(self):
