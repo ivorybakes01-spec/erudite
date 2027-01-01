@@ -22,7 +22,10 @@ its read-back, directed connections, unresolved notes, and candidate status.
 An idea may contain any number of frames; frame IDs are consecutive and are
 renumbered with link endpoints when an unlinked frame is deleted. Appending one
 line stores the idea as one aggregate; no frame is separately asserted into
-SemanticCore.
+SemanticCore. Each frame's CBit tuple is validated by the existing CBit parser.
+The neural pointer frame parser has a four-frame limit and is deliberately not
+used here; groups larger than four remain valid builder candidates but are not
+currently consumable by that neural frame-parser path.
 
 ## Vocabulary boundary
 
