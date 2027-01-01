@@ -15,6 +15,7 @@ from eru.dev.interface import CBitInput, DeveloperInterface
 from eru.dev.scenarios import run_scenario
 from eru.knowledge.core.inference_rules import category_transitivity_rule, transitivity_rule
 from eru.knowledge.core.mathematical_expression import parse_equation, solve_polynomial_equation
+from eru.knowledge.core.cbit_mathematical_reasoner import CBitMathematicalReasoner
 from eru.knowledge.core.mathematical_algebra import Polynomial, solve_polynomial_equation_with_rational_roots
 from eru.knowledge.core.semantic_core import (
     EvidenceOrigin,
@@ -53,6 +54,40 @@ def handle_workbench_request(
             except (FileNotFoundError, RuntimeError) as error:
                 return 503, {"error": str(error)}
             return 200, result
+        if path == "/api/mathematics/solve-cbit":
+            problem_id = payload.get("problem_id")
+            if not isinstance(problem_id, str) or not problem_id.strip():
+                raise ValueError("enter the ID of a supported mathematical problem CBit")
+            core = workbench.interface.workspace.reasoner.core
+            outcome = CBitMathematicalReasoner(core).solve(problem_id.strip())
+            result = outcome.result
+            return 200, {
+                "status": "SOLVED",
+                "problem_id": str(outcome.problem_id),
+                "relationship_cbit_id": str(outcome.relationship_id),
+                "operand_cbit_ids": [str(item) for item in outcome.operand_ids],
+                "relationship": result.relationship.value,
+                "operation": result.operation,
+                "operand_roles": list(result.operand_roles),
+                "operand_values": [str(item) for item in result.operand_values],
+                "operand_units": list(result.operand_units),
+                "expression": result.trace.expression,
+                "calculation_steps": [
+                    {
+                        "operator": step.operator,
+                        "operands": [str(value) for value in step.operands],
+                        "result": str(step.result),
+                    }
+                    for step in result.trace.steps
+                ],
+                "result": str(result.result),
+                "result_unit": result.result_unit,
+                "verified": outcome.verify(core),
+                "premises": [
+                    {"proposition_id": str(proposition_id), "evidence_id": str(evidence_id)}
+                    for proposition_id, evidence_id in result.premises
+                ],
+            }
         if path == "/api/mathematics/solve":
             source = payload.get("equation")
             variable = payload.get("variable", "x")
