@@ -14,7 +14,6 @@ from typing import Any
 
 from eru.knowledge.candidate_envelope import CandidateEnvelope
 from eru.knowledge.core.triple_reasoner import TripleReasoner
-from eru.knowledge.graph.relations import RELATIONS
 
 
 _CBIT_TRIPLE = re.compile(r"^\(([A-Z][A-Z0-9_]*) ([A-Z][A-Z0-9_]*) ([A-Z][A-Z0-9_]*)\)$")
@@ -85,10 +84,9 @@ def validate_candidate_pair(
     if envelope.cbit != cbit:
         raise CandidateCorpusValidationError(f"{candidate_id}: envelope CBit mismatch")
     subject, predicate, obj = parse_cbit_triple(cbit)
-    if predicate not in RELATIONS:
-        raise CandidateCorpusValidationError(
-            f"{candidate_id}: unregistered predicate {predicate}"
-        )
+    # CBit predicates are open vocabulary. RELATIONS supplies optional
+    # metadata for predicates with registered inference semantics; absence
+    # from that registry is not a structural or CBit validity failure.
     model = reasoner or TripleReasoner()
     model.create_cbit(model.entity(subject), predicate, model.entity(obj))
     return subject, predicate, obj

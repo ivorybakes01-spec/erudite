@@ -49,7 +49,7 @@ class CandidateCorpusValidatorTests(unittest.TestCase):
             ("DOG", "IS_A", "ANIMAL"),
         )
 
-    def test_rejects_unregistered_predicate(self):
+    def test_accepts_open_vocabulary_predicate(self):
         candidate = {
             "record_type": "candidate_proposition",
             "candidate_id": "fixture-c002",
@@ -71,8 +71,10 @@ class CandidateCorpusValidatorTests(unittest.TestCase):
             "source": {"assertion_uri": None, "relation_uri": None, "weight": None, "metadata": {}},
             "truth_status": "NOT_ADJUDICATED",
         }
-        with self.assertRaisesRegex(CandidateCorpusValidationError, "unregistered predicate"):
-            validate_candidate_pair(candidate, envelope)
+        self.assertEqual(
+            validate_candidate_pair(candidate, envelope),
+            ("DOG", "USED_FOR", "WALKING"),
+        )
 
 
 if __name__ == "__main__":

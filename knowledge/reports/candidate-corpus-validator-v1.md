@@ -8,7 +8,7 @@ The repository has a canonical CBit data model and a separate English language p
 
 1. Parse the stored three-component parenthesized CBit tuple form.
 2. Validate CandidateEnvelope v2 using the production `CandidateEnvelope.from_dict` loader and production semantic enums.
-3. Check predicate names against the production `RELATIONS` registry.
+3. Treat predicate names as open vocabulary. The production `RELATIONS` registry provides optional metadata and inference behavior for known predicates; an unregistered predicate is not invalid.
 4. Construct each triple through the production `TripleReasoner.create_cbit` core-model path.
 5. Check candidate/envelope ID and CBit alignment.
 6. Check batch source and provenance references.
@@ -35,10 +35,10 @@ Ran 4 tests in 0.001s
 OK
 ```
 
-The four tests cover canonical triple parsing, malformed tuple rejection, CandidateEnvelope/core-model validation, and rejection of unregistered predicates.
+The four tests cover canonical triple parsing, malformed tuple rejection, CandidateEnvelope/core-model validation, and acceptance of an unregistered but structurally valid predicate.
 
 ## Pending validation
 
 - Run the validator against a local full corpus checkout after the envelope migration and predicate review are incorporated.
-- Add explicit support for QUAD/PENTA tuple serialization before claiming higher-arity validation.
+- Add explicit support for QUAD/PENTA tuple serialization before claiming higher-arity validation.\n- Add predicate-definition/semantic-learning validation separately from structural CBit validity; unknown predicates remain valid but semantically uninterpreted until learned or defined.
 - Complete factual and source-rights review independently of structural validation.
