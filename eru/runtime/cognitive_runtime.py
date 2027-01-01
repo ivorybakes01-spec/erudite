@@ -220,6 +220,28 @@ class CognitiveRuntime:
             reasoning_cycle=report,
         )
 
+    def run_cycle(self, request: ReasoningCycleRequest) -> CognitiveRuntimeResult:
+        """Run any explicitly structured reasoning, scenario, planning, or ethics cycle."""
+        self._ensure_open()
+        if not isinstance(request, ReasoningCycleRequest):
+            raise TypeError("request must be a ReasoningCycleRequest")
+        cycle = self.reasoning_cycle.run(request)
+        trace = tuple(
+            CognitiveTraceStep(
+                stage.name,
+                stage.status.value,
+                f"{stage.rationale} {stage.summary}",
+            )
+            for stage in cycle.stages
+        )
+        return CognitiveRuntimeResult(
+            "cognitive_cycle",
+            cycle.final_status,
+            trace,
+            reasoning=cycle.reasoning,
+            reasoning_cycle=cycle,
+        )
+
     def review_learning(
         self,
         *,
