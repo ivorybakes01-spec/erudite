@@ -182,7 +182,8 @@ class CognitiveRuntimeTests(unittest.TestCase):
             max_steps=2,
         )
         reference = self.cognitive.reasoning_task_reference(initial.task_id)
-        self.assertRegex(reference, r"^TASK_[0-9A-F]{32}$")
+        self.assertTrue(reference.startswith("TASK_"))
+        self.assertEqual(bytes.fromhex(reference[5:]).decode("utf-8"), initial.task_id)
         result = self.cognitive.handle(
             f"REQUEST: (ERU REQUEST_REASONING_TASK {reference})"
         )
