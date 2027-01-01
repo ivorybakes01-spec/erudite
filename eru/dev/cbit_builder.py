@@ -147,6 +147,8 @@ class CandidateEnvelope:
                 raise ValueError(f"unreviewed predicate: {parsed.predicate}")
             if parsed.subject == PAD:
                 raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
+            if parsed.predicate == "CONDITIONAL" and (parsed.subject != "IF" or parsed.object != PAD):
+                raise ValueError("CONDITIONAL must use the reviewed IF operator frame form")
             if parsed.extra_value == PAD:
                 raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a fourth-component value")
             if parsed.object == PAD and parsed.predicate not in INTRANSITIVE_PREDICATES:
@@ -485,7 +487,7 @@ class GuidedCBitBuilder:
                     values["modifier"] = None if selected == "NONE" else selected
                 elif current == "frequency":
                     options = ("NONE",) + (FREQUENCIES if spec.name in FREQUENCY_PREDICATES else ())
-                    selected = self._choose("Frequency (optional):", options)
+                    selected = self._choose("Frequency (qualitative; NEVER is not general sentence negation):", options)
                     if selected is None:
                         return None
                     values["frequency"] = None if selected == "NONE" else selected
@@ -592,6 +594,8 @@ class GuidedCBitBuilder:
                             raise ValueError("predicate is not in the reviewed catalogue")
                         if parsed.subject == PAD:
                             raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
+                        if parsed.predicate == "CONDITIONAL" and (parsed.subject != "IF" or parsed.object != PAD):
+                            raise ValueError("CONDITIONAL must use the reviewed IF operator frame form")
                         if parsed.extra_value == PAD:
                             raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a fourth-component value")
                         if parsed.object == PAD and parsed.predicate not in INTRANSITIVE_PREDICATES:
