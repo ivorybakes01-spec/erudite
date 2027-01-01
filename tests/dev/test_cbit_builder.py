@@ -73,7 +73,7 @@ class CBitBuilderTests(unittest.TestCase):
 
     def test_conditional_links_must_be_paired(self):
         operator = CandidateFrame("FRAME_1", "(ERU STATE ACTIVE)", "Conditional operator")
-        antecedent = CandidateFrame("FRAME_2", "(RAIN FALL)", "Rain falls")
+        antecedent = CandidateFrame("FRAME_2", "(RAIN FALL NOTAPPLICABLEPARTCBIT)", "Rain falls")
         with self.assertRaisesRegex(ValueError, "paired CONDITION and RESULT"):
             CandidateEnvelope("id", "If rain falls, the ground gets wet",
                 (operator, antecedent),
