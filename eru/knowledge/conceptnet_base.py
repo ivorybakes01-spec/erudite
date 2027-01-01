@@ -258,7 +258,7 @@ class ConceptNetEnglish:
                     "end_uri": row[5], "end_term": row[6],
                     "source_weight": row[7], "weight": row[7],
                     "weight_semantics": "ConceptNet source metadata only; not truth, probability, or source reliability",
-                    "metadata": json.loads(row[7]),
+                    "metadata": json.loads(row[8]),
                     "adjudication_status": "NOT_ADJUDICATED",
                     "truth_status": "UNVERIFIED_SOURCE_ASSERTION",
                     "source_reliability": "UNKNOWN",
@@ -326,9 +326,9 @@ class ConceptNetEnglish:
                 (limit,),
             ).fetchall()
         return tuple({
-            "assertion_uri": row[0], "predicate": row[1],
-            "start_uri": row[2], "start_term": row[3],
-            "end_uri": row[4], "end_term": row[5],
+            "assertion_uri": row[0], "predicate": row[1], "relation_uri": row[2],
+            "start_uri": row[3], "start_term": row[4],
+            "end_uri": row[5], "end_term": row[6],
             "source_weight": row[7], "metadata": json.loads(row[8]),
             "adjudication_status": "APPROVED", "truth_status": "VERIFIED",
         } for row in rows)
@@ -355,7 +355,7 @@ class ConceptNetEnglish:
         """Fetch one source assertion by its canonical source URI."""
         with closing(self._connect()) as connection:
             row = connection.execute(
-                "SELECT assertion_uri, predicate, start_uri, start_term, end_uri, "
+                "SELECT assertion_uri, predicate, relation_uri, start_uri, start_term, end_uri, "
                 "end_term, weight, metadata_json FROM assertions WHERE assertion_uri = ?",
                 (assertion_uri,),
             ).fetchone()
