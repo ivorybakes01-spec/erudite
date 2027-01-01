@@ -490,8 +490,8 @@ class GuidedCBitBuilder:
         return descriptions[link.role]
 
     def run(self, output_path: str | Path) -> CandidateEnvelope | None:
-        sentence = self._ask("Original sentence (stored verbatim; never parsed): ")
-        if not sentence:
+        sentence = self.input("Original sentence (stored verbatim; never parsed): ")
+        if not sentence.strip():
             return None
         act = self._ask("Utterance act [ASSERTION/QUESTION/CORRECTION/EXPLANATION/UNRESOLVED]: ").upper() or "UNRESOLVED"
         while act not in {"ASSERTION", "QUESTION", "CORRECTION", "EXPLANATION", "UNRESOLVED"}:
