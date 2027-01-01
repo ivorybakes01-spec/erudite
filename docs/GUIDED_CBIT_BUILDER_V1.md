@@ -114,6 +114,24 @@ and link records against the same documented frame conventions. A future
 shared-contract refactor should extract the deterministic frame parser and
 validator from the neural package so both paths use one implementation.
 
+### Example: one conditional idea
+
+For the source sentence:
+
+> If the ferry arrives, Niko will open the gate.
+
+The user can construct one candidate group:
+
+- `FRAME 1`: `(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)`
+- `FRAME 2`: `(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)`
+- `FRAME 3`: `(NIKO OPEN GATE MODIFIER=FUTURE)`
+- `FRAME 1 --CONDITION--> FRAME 2`
+- `FRAME 1 --RESULT--> FRAME 3`
+
+The two event frames are not separately asserted. They remain inside the
+single candidate group with the conditional operator and its two directed
+links. Removing either link makes the conditional candidate invalid.
+
 ## Candidate and truth boundary
 
 A confirmed idea is saved with status `CANDIDATE`. It is not evidence, an
