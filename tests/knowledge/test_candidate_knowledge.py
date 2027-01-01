@@ -395,6 +395,125 @@ class CandidateKnowledgeIndexTests(unittest.TestCase):
         results = index.query(predicate="IS-CONNECTED-TO / ADJACENT TO")
         self.assertEqual([item.candidate_id for item in results], ["free-form-001"])
 
+    def test_registered_transitive_time_relation_preserves_both_premises(self) -> None:
+        first = CandidateKnowledgeRecord(
+            candidate_id="before-001",
+            batch_id="fixture",
+            cbit="(EVENT_A BEFORE EVENT_B)",
+            subject="EVENT_A",
+            predicate="BEFORE",
+            object="EVENT_B",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="TIMELINE_1",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=("time-source-a",),
+        )
+        second = CandidateKnowledgeRecord(
+            candidate_id="before-002",
+            batch_id="fixture",
+            cbit="(EVENT_B BEFORE EVENT_C)",
+            subject="EVENT_B",
+            predicate="BEFORE",
+            object="EVENT_C",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="TIMELINE_1",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=("time-source-b",),
+        )
+        index = CandidateKnowledgeIndex((first, second))
+        inferred = index.infer_transitive(
+            subject="EVENT_A", predicate="BEFORE", object="EVENT_C"
+        )
+        self.assertEqual(len(inferred), 1)
+        self.assertEqual(inferred[0].premise_candidate_ids, ("before-001", "before-002"))
+        self.assertEqual(inferred[0].provenance_ids, ("time-source-a", "time-source-b"))
+        self.assertEqual(inferred[0].epistemic_status, "INFERRED_NOT_ADJUDICATED")
+
+    def test_registered_modal_implication_keeps_single_premise_provenance(self) -> None:
+        premise = CandidateKnowledgeRecord(
+            candidate_id="will-001",
+            batch_id="fixture",
+            cbit="(DOG WILL RUN)",
+            subject="DOG",
+            predicate="WILL",
+            object="RUN",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="MODAL_EXAMPLE",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=("modal-source",),
+        )
+        index = CandidateKnowledgeIndex((premise,))
+        inferred = index.infer_registered_implications(
+            subject="DOG", predicate="CAN", object="RUN"
+        )
+        self.assertEqual(len(inferred), 1)
+        self.assertEqual(inferred[0].premise_candidate_ids, ("will-001",))
+        self.assertEqual(inferred[0].provenance_ids, ("modal-source",))
+        self.assertEqual(inferred[0].rule, "WILL implies CAN")
+
+    def test_transitive_inference_rejects_mismatched_contexts(self) -> None:
+        first = CandidateKnowledgeRecord(
+            candidate_id="before-003",
+            batch_id="fixture",
+            cbit="(EVENT_A BEFORE EVENT_B)",
+            subject="EVENT_A",
+            predicate="BEFORE",
+            object="EVENT_B",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="TIMELINE_1",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=(),
+        )
+        second = CandidateKnowledgeRecord(
+            candidate_id="before-004",
+            batch_id="fixture",
+            cbit="(EVENT_B BEFORE EVENT_C)",
+            subject="EVENT_B",
+            predicate="BEFORE",
+            object="EVENT_C",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="TIMELINE_2",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=(),
+        )
+        index = CandidateKnowledgeIndex((first, second))
+        self.assertEqual(
+            index.infer_transitive(
+                subject="EVENT_A", predicate="BEFORE", object="EVENT_C"
+            ),
+            (),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

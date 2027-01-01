@@ -108,12 +108,31 @@ class ReasoningWorkspace:
         """Return inspectable candidate-only inferences; never write them to core."""
         if self.candidate_knowledge is None:
             return ()
-        return self.candidate_knowledge.infer_inheritable(
-            subject=subject,
-            predicate=predicate,
-            object=object,
-            include_needs_review=include_needs_review,
+        inferences = (
+            *self.candidate_knowledge.infer_inheritable(
+                subject=subject,
+                predicate=predicate,
+                object=object,
+                include_needs_review=include_needs_review,
+            ),
+            *self.candidate_knowledge.infer_transitive(
+                subject=subject,
+                predicate=predicate,
+                object=object,
+                include_needs_review=include_needs_review,
+            ),
+            *self.candidate_knowledge.infer_registered_implications(
+                subject=subject,
+                predicate=predicate,
+                object=object,
+                include_needs_review=include_needs_review,
+            ),
         )
+        unique = {}
+        for inference in inferences:
+            key = (inference.rule, inference.premise_candidate_ids)
+            unique[key] = inference
+        return tuple(unique.values())
 
     def promote_text(
         self, text: str, *, source: str = "user_input"

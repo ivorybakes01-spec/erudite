@@ -16,7 +16,12 @@ from eru.knowledge.candidate_corpus_validator import (
     validate_candidate_pair,
 )
 from eru.knowledge.candidate_envelope import CandidateEnvelope
-from eru.knowledge.graph.relations import is_inheritable
+from eru.knowledge.graph.relations import (
+    RELATIONS,
+    implied_relations,
+    is_inheritable,
+    relation_metadata,
+)
 
 
 _ACTIVE_STATUSES = frozenset({"DRAFT", "CANDIDATE"})
@@ -265,6 +270,97 @@ class CandidateKnowledgeIndex:
                 )
         return tuple(results)
 
+    def infer_transitive(
+        self,
+        *,
+        subject: str,
+        predicate: str,
+        object: str,
+        include_needs_review: bool = False,
+    ) -> tuple[CandidateInference, ...]:
+        """Apply an explicitly registered transitive predicate to two premises."""
+        normalized_subject = _normalize(subject)
+        normalized_predicate = _normalize(predicate)
+        normalized_object = _normalize(object)
+        assert normalized_subject is not None
+        assert normalized_predicate is not None
+        assert normalized_object is not None
+        metadata = relation_metadata(normalized_predicate)
+        if metadata is None or not metadata.transitive:
+            return ()
+        first_premises = self.query(
+            subject=normalized_subject,
+            predicate=normalized_predicate,
+            include_needs_review=include_needs_review,
+        )
+        results: list[CandidateInference] = []
+        for first in first_premises:
+            second_premises = self.query(
+                subject=first.object,
+                predicate=normalized_predicate,
+                object=normalized_object,
+                include_needs_review=include_needs_review,
+            )
+            for second in second_premises:
+                if not _compatible_candidate_frames(first, second):
+                    continue
+                results.append(
+                    CandidateInference(
+                        subject=normalized_subject,
+                        predicate=normalized_predicate,
+                        object=normalized_object,
+                        scope=first.scope,
+                        quantification=first.quantification,
+                        context=first.context,
+                        premise_candidate_ids=(first.candidate_id, second.candidate_id),
+                        provenance_ids=first.provenance_ids + second.provenance_ids,
+                        rule=f"{normalized_predicate} transitivity",
+                    )
+                )
+        return tuple(results)
+
+    def infer_registered_implications(
+        self,
+        *,
+        subject: str,
+        predicate: str,
+        object: str,
+        include_needs_review: bool = False,
+    ) -> tuple[CandidateInference, ...]:
+        """Apply only implication directions explicitly registered for predicates."""
+        normalized_subject = _normalize(subject)
+        normalized_predicate = _normalize(predicate)
+        normalized_object = _normalize(object)
+        assert normalized_subject is not None
+        assert normalized_predicate is not None
+        assert normalized_object is not None
+        results: list[CandidateInference] = []
+        for source_predicate in RELATIONS:
+            if normalized_predicate not in implied_relations(source_predicate):
+                continue
+            for premise in self.query(
+                subject=normalized_subject,
+                predicate=source_predicate,
+                object=normalized_object,
+                include_needs_review=include_needs_review,
+            ):
+                if premise.polarity != "POSITIVE" or premise.semantic_status != "ASSERTED":
+                    continue
+                results.append(
+                    CandidateInference(
+                        subject=normalized_subject,
+                        predicate=normalized_predicate,
+                        object=normalized_object,
+                        scope=premise.scope,
+                        quantification=premise.quantification,
+                        context=premise.context,
+                        premise_candidate_ids=(premise.candidate_id,),
+                        provenance_ids=premise.provenance_ids,
+                        rule=f"{source_predicate} implies {normalized_predicate}",
+                    )
+                )
+        return tuple(results)
+
     def explain(self, candidate_id: str) -> str:
         record = self._by_id.get(candidate_id)
         if record is None:
@@ -293,6 +389,20 @@ class CandidateKnowledgeIndex:
         for record in self._records:
             counts[record.lifecycle_status] = counts.get(record.lifecycle_status, 0) + 1
         return counts
+
+
+def _compatible_candidate_frames(
+    first: CandidateKnowledgeRecord,
+    second: CandidateKnowledgeRecord,
+) -> bool:
+    return (
+        first.polarity == second.polarity == "POSITIVE"
+        and first.semantic_status == second.semantic_status == "ASSERTED"
+        and first.scope == second.scope
+        and first.quantification == second.quantification
+        and first.context == second.context
+        and first.modality == second.modality
+    )
 
 
 def _normalize(value: str | None) -> str | None:
