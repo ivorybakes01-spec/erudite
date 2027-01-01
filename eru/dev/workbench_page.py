@@ -57,6 +57,16 @@ PAGE = r"""<!doctype html>
       <button type="submit" id="mathematics-submit">Solve and show working</button>
       <p class="hint">Try: 2*x + 7 = 19 · x^2 - 5*x + 6 = 0 · (x - 2)*(x + 3)*(x - 4) = 0</p>
     </form>
+    <div class="divider"></div>
+    <h3>Calculate from CBits</h3>
+    <p class="sub">Give Eru the ID of a supported MATHEMATICAL_RELATION CBit. Eru will follow the related HAS_MATH_OPERAND CBits and read their typed QUANTITY data.</p>
+    <p class="hint">Relationship example: (PROBLEM_1 MATHEMATICAL_RELATION TOTAL_OF_PARTS)</p>
+    <p class="hint">Operand example: (PROBLEM_1 HAS_MATH_OPERAND PART_1 FOURTH=PART:APPLES DATA=QUANTITY:{"value":"3","unit":"ITEMS"})</p>
+    <form id="mathematics-cbit-form">
+      <div class="field"><label for="mathematics-cbit-id">MATHEMATICAL_RELATION CBit ID</label><input id="mathematics-cbit-id" name="relationship_cbit_id" required placeholder="Paste the CBit ID here"></div>
+      <button type="submit" id="mathematics-cbit-submit">Reason from CBits and calculate</button>
+    </form>
+    <div id="mathematics-cbit-result" class="event" aria-live="polite" hidden></div>
     <div id="mathematics-result" class="event" aria-live="polite" hidden></div>
   </section>
   <div class="layout">
@@ -355,6 +365,26 @@ $('#compare-button').onclick=async()=>{try{const result=await request('/api/comp
 $('#hypothesis-form').addEventListener('submit',async e=>{e.preventDefault();try{const result=await request('/api/hypothesize',values(e.currentTarget));showResult('Hypothesis candidate created',result);await refresh()}catch(err){showNotice(err.message,true)}});
 $('#restore-button').onclick=async()=>{try{const payload=JSON.parse($('#snapshot-input').value);const result=await request('/api/restore',payload);showResult('Snapshot restored',result);await refresh()}catch(err){showNotice(err.message,true)}};
 $('#reset-button').onclick=async()=>{if(!confirm('Replace the autosaved local workspace with a new empty workspace? Download a snapshot first if you need the current data.'))return;try{const result=await request('/api/reset',{});showResult('Saved workspace reset',result);await refresh()}catch(err){showNotice(err.message,true)}};
+$('#mathematics-cbit-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=$('#mathematics-cbit-submit'), panel=$('#mathematics-cbit-result');
+  button.disabled=true;button.textContent='Reading CBits and checking evidence…';
+  try{
+    const result=await request('/api/mathematics/solve-cbit',{relationship_cbit_id:e.currentTarget.elements.relationship_cbit_id.value.trim()});
+    panel.hidden=false;panel.className='event';panel.replaceChildren();
+    const heading=document.createElement('strong');heading.textContent=result.verified?'CBit calculation solved and verified':'Calculation needs review';panel.append(heading);
+    const equation=document.createElement('p');equation.textContent=result.relationship+': '+result.expression+' = '+result.result+' '+result.result_unit;panel.append(equation);
+    const operands=document.createElement('ul');
+    result.operand_roles.forEach((role,index)=>{const row=document.createElement('li');row.textContent=role+': '+result.operand_values[index]+' '+result.operand_units[index]+' (CBit '+result.operand_cbit_ids[index]+')';operands.append(row)});
+    panel.append(operands);
+    const trace=document.createElement('ol');
+    for(const step of result.calculation_steps){const row=document.createElement('li');row.textContent=step.operands.join(' '+step.operator+' ')+' = '+step.result;trace.append(row)}
+    panel.append(trace);
+    const check=document.createElement('p');check.textContent='Evidence and calculation replay: '+(result.verified?'passed':'failed');panel.append(check);
+    const source=document.createElement('p');source.className='hint';source.textContent='Relationship CBit: '+result.relationship_cbit_id+'. Operand propositions and supporting evidence are retained in the result trace.';panel.append(source);
+  }catch(error){panel.hidden=false;panel.className='event unknown';panel.textContent=error.message}
+  finally{button.disabled=false;button.textContent='Reason from CBits and calculate'}
+});
 $('#mathematics-form').addEventListener('submit',async e=>{
   e.preventDefault();
   const button=$('#mathematics-submit'), panel=$('#mathematics-result');
