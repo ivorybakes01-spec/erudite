@@ -483,7 +483,7 @@ class GuidedCBitBuilder:
                 pass
             self.output("Invalid menu choice; choose one of the listed numbers.")
 
-    def _add_cbit(self) -> tuple[str, str] | None | bool:
+    def _add_cbit(self) -> tuple[str, str] | bool:
         """Run a reversible field-by-field wizard.
 
         False means back or cancel this CBit and return to the idea menu.
@@ -580,7 +580,7 @@ class GuidedCBitBuilder:
                     return False
                 stage -= 1
 
-    def _add_link(self, frames: list[CandidateFrame]) -> FrameConnection | None | bool:
+    def _add_link(self, frames: list[CandidateFrame]) -> FrameConnection | bool:
         """Run a reversible directed-link wizard; False means back to the idea menu."""
         if len(frames) < 2:
             self.output("Add at least two CBits before linking them.")
