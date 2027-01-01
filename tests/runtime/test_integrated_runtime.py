@@ -160,5 +160,38 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         self.assertIs(self.runtime.agency_coordinator.ledger, self.runtime.agency)
         self.assertIs(self.runtime.agency_coordinator.core, self.core)
 
+    def test_runtime_dispatches_read_only_agency_queries_as_cbit(self):
+        self.runtime.agency.add_objective(
+            "cbit-objective",
+            "Inspect the current agency state",
+            priority=80,
+            source="creator",
+        )
+        result = self.runtime.query_agency_cbit(
+            "(ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)"
+        )
+        self.assertEqual(result.status, "OK")
+        self.assertEqual(result.records[0].objective_id, "cbit-objective")
+
+        records = self.runtime.query_agency_cbit(
+            "(ERU REQUEST_AGENCY_RECORDS OBJECTIVE_EVENT)"
+        )
+        self.assertEqual(records.status, "OK")
+        self.assertIsInstance(records.records, tuple)
+
+    def test_runtime_rejects_ambiguous_cbit_agency_query_components(self):
+        from eru.contracts.cbit import CBitInput
+
+        with self.assertRaisesRegex(ValueError, "extra components"):
+            self.runtime.query_agency_cbit(
+                CBitInput(
+                    subject="ERU",
+                    predicate="REQUEST_AGENCY_OBJECTIVES",
+                    object="ACTIVE",
+                    extra_role="CAUSE",
+                    extra_value="UNKNOWN",
+                )
+            )
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
