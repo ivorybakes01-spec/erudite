@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
-from math import isqrt
+from math import gcd, isqrt, lcm
 from typing import Iterable
 
 from .mathematical_expression import MathExpression, MathNodeKind
@@ -271,12 +271,22 @@ def _positive_divisors(value: int) -> list[int]:
 
 
 def _rational_root_candidates(polynomial: Polynomial) -> tuple[Fraction, ...]:
-    constant = polynomial.coefficients[0]
-    leading = polynomial.coefficients[-1]
-    if constant == 0:
+    if polynomial.coefficients[0] == 0:
         return (Fraction(0),)
-    numerators = _positive_divisors(constant.numerator)
-    denominators = _positive_divisors(leading.numerator)
+    # Clear every denominator first. The rational-root theorem applies to
+    # integer coefficients, not directly to isolated Fraction numerators.
+    common_denominator = lcm(*(item.denominator for item in polynomial.coefficients))
+    integer_coefficients = [
+        item.numerator * (common_denominator // item.denominator)
+        for item in polynomial.coefficients
+    ]
+    common_factor = 0
+    for item in integer_coefficients:
+        common_factor = gcd(common_factor, abs(item))
+    if common_factor:
+        integer_coefficients = [item // common_factor for item in integer_coefficients]
+    numerators = _positive_divisors(integer_coefficients[0])
+    denominators = _positive_divisors(integer_coefficients[-1])
     candidates = set()
     for p in numerators:
         for q in denominators:
