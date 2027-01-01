@@ -352,6 +352,45 @@ resume task-id-here
 
 Use the actual proposition and task IDs printed by Eru. Do not guess IDs.
 
+### Send requests through the integrated CBit runtime
+
+The `request` command routes one explicit CBit REQUEST through the integrated
+cognitive runtime. It does not parse English into a task:
+
+```text
+request (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
+request (ERU REQUEST_MATHEMATICAL_DERIVATION PROBLEM_A)
+```
+
+To start reasoning over an existing canonical CBit proposition, encode its
+exact proposition ID first:
+
+```text
+goalref proposition-id-here
+request (ERU REQUEST_REASONING_TASK GOAL_<uppercase-hex-id>)
+```
+
+Eru runs the bounded reasoning controller against that exact goal and returns
+a `TASK_REFERENCE` in its CBit ANSWER envelope. Reuse it to resume the saved
+task:
+
+```text
+request (ERU REQUEST_REASONING_TASK TASK_<uppercase-hex-id>)
+```
+
+The `taskref` command can encode a task ID printed by `reason` or
+`tasklist`. These reference helpers only encode IDs; they do not create
+propositions or assert knowledge.
+
+Direct request replies contain a CBit ANSWER envelope with a status and a
+canonical CBit result when one exists. English readback is additional
+presentation, not a second input protocol. Unknown request predicates and
+unsupported components are refused.
+
+The integrated runtime keeps its learning and agency journals in a companion
+SQLite file beside the selected workspace (for the default workspace:
+`cbit_workspace.runtime.sqlite`). Keep that file private and do not commit it.
+
 ## 11. Save, reopen, and move a workspace
 
 The canonical workspace autosaves to `cbit_workspace.json` (or the path
