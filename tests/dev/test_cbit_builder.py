@@ -106,13 +106,19 @@ class CBitBuilderTests(unittest.TestCase):
                               (FrameConnection("FRAME 1", "CAUSE", "FRAME 2"),), ())
 
     def test_link_readback_preserves_direction_and_noncausal_coordination(self):
+        frames = (
+            CandidateFrame("FRAME 1", "(A READ B)", "A reads B"),
+            CandidateFrame("FRAME 2", "(C READ D)", "C reads D"),
+        )
         readback = GuidedCBitBuilder._connection_readback(
-            FrameConnection("FRAME 1", "COORDINATION", "FRAME 2")
+            FrameConnection("FRAME 1", "COORDINATION", "FRAME 2"), frames
         )
         self.assertIn("clause order: FRAME 1, then FRAME 2", readback)
         self.assertIn("not a causal claim", readback)
+        self.assertIn("A reads B", readback)
+        self.assertIn("C reads D", readback)
         cause = GuidedCBitBuilder._connection_readback(
-            FrameConnection("FRAME 1", "CAUSE", "FRAME 2")
+            FrameConnection("FRAME 1", "CAUSE", "FRAME 2"), frames
         )
         self.assertIn("FRAME 1 is the cause and FRAME 2 is the effect", cause)
 
