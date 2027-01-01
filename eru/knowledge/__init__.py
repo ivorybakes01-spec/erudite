@@ -12,6 +12,15 @@ from typing import Any
 
 _EXPORTS: dict[str, str] = {
     "WorldUnderstanding": "eru.knowledge.world_understanding",
+    "AgencyLedger": "eru.knowledge.core.agency",
+    "AgencyRecordStatus": "eru.knowledge.core.agency",
+    "AssumptionChallenge": "eru.knowledge.core.agency",
+    "CuriosityProposal": "eru.knowledge.core.agency",
+    "Disagreement": "eru.knowledge.core.agency",
+    "Objective": "eru.knowledge.core.agency",
+    "ObjectiveStatus": "eru.knowledge.core.agency",
+    "SelfEvaluation": "eru.knowledge.core.agency",
+    "AgencyDecision": "eru.knowledge.core.agency",
     "EntityWorldView": "eru.knowledge.world_understanding",
     "PropositionWorldView": "eru.knowledge.world_understanding",
     "WorldInventory": "eru.knowledge.world_understanding",
