@@ -341,6 +341,20 @@ class CBitBuilderTests(unittest.TestCase):
                  FrameConnection("FRAME 1", "CONDITION", "FRAME 3"),
                  FrameConnection("FRAME 1", "RESULT", "FRAME 3")), ())
 
+    def test_conditional_rejects_multiple_condition_links_even_when_result_exists(self):
+        operator = CandidateFrame("FRAME 1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
+        first = CandidateFrame("FRAME 2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
+        second = CandidateFrame("FRAME 3", "(FOX RUN NOTAPPLICABLEPARTCBIT MODIFIER=PAST)", "Fox runs")
+        result = CandidateFrame("FRAME 4", "(NIKO OPEN GATE MODIFIER=FUTURE)", "Niko opens gate")
+        links = (
+            FrameConnection("FRAME 1", "CONDITION", "FRAME 2"),
+            FrameConnection("FRAME 1", "CONDITION", "FRAME 3"),
+            FrameConnection("FRAME 1", "RESULT", "FRAME 4"),
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one CONDITION and one RESULT"):
+            CandidateEnvelope("id", "If ferry arrives and fox runs, Niko opens gate",
+                (operator, first, second, result), links, ())
+
     def test_conditional_antecedent_and_result_stay_in_one_candidate_group(self):
         operator = CandidateFrame("FRAME 1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
         antecedent = CandidateFrame("FRAME 2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
