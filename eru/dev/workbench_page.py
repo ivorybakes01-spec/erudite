@@ -69,7 +69,7 @@ PAGE = r"""<!doctype html>
     <div id="mathematics-cbit-result" class="event" aria-live="polite" hidden></div>
     <div class="divider"></div>
     <h3>Solve a CBit expression or equation</h3>
-    <p class="sub">For a supported CBit carrying DATA=MATH_EXPRESSION or DATA=MATH_EQUATION, Eru evaluates the expression or solves the equation and stores a provisional, traceable result CBit.</p>
+    <p class="sub">For a supported CBit carrying DATA=MATH_EXPRESSION, DATA=MATH_EQUATION, or DATA=MATH_SYSTEM, Eru evaluates the expression, solves the equation or linear system, and stores a provisional, traceable result CBit.</p>
     <form id="mathematics-expression-cbit-form">
       <div class="field"><label for="mathematics-expression-cbit-id">Mathematical source CBit ID</label><input id="mathematics-expression-cbit-id" name="source_cbit_id" required placeholder="Paste the supported CBit ID here"></div>
       <button type="submit" id="mathematics-expression-cbit-submit">Solve supported CBit</button>
