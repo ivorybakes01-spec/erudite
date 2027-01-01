@@ -41,6 +41,27 @@ class PreOutputDeliberatorTests(unittest.TestCase):
         self.assertIn("does not support an unqualified definite answer.", report.content.unresolved_items[0])
         self.assertEqual(report.disposition, OutputDisposition.READY_WITH_CAVEATS)
 
+    def test_unresolved_runtime_outcomes_are_always_caveated(self):
+        for status in (
+            "INFERRED_PROVISIONAL",
+            "UNRESOLVED",
+            "BUDGET_EXHAUSTED",
+            "UNKNOWN_TASK",
+            "AMBIGUOUS_TASK_REFERENCE",
+            "NOT_ESTABLISHED",
+            "UNVERIFIED",
+            "INTEGRITY_FAILURE",
+        ):
+            with self.subTest(status=status):
+                report = self.review(
+                    upstream_status=status,
+                    draft="The available result is not conclusive.",
+                    answer_basis="The upstream operation reported an unresolved outcome.",
+                )
+                self.assertEqual(
+                    report.disposition, OutputDisposition.READY_WITH_CAVEATS
+                )
+
     def test_assertion_is_not_promoted_to_truth(self):
         report = self.review(
             question="Record this claim.",
