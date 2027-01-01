@@ -358,10 +358,29 @@ class GuidedCBitBuilder:
                         spec = next((item for item in _predicate_specs() if item.name == parsed.predicate), None)
                         if spec is None:
                             raise ValueError("predicate is not in the reviewed catalogue")
+                        if parsed.subject == PAD:
+                            raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
+                        if parsed.object == PAD and parsed.predicate not in {"ARRIVE", "CONDITIONAL"}:
+                            raise ValueError("this predicate has no reviewed no-object form")
                         if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
                             raise ValueError("fourth-component role is not approved for this predicate")
+                        labels = [parsed.subject, parsed.object]
+                        if parsed.extra_value is not None:
+                            labels.append(parsed.extra_value)
+                        for label in labels:
+                            if label == PAD:
+                                continue
+                            if label not in self.entities:
+                                if self._ask(f"New entity '{label}' — confirm? [y/N] ").lower() != "y":
+                                    raise ValueError(f"new entity {label} was not confirmed")
+                                self.entities[label] = label
                         object_readback = "no object" if parsed.object == PAD else parsed.object.replace("_", " ")
                         readback = f"{parsed.subject.replace('_', ' ')} — {spec.description} — {object_readback}"
+                        if parsed.extra_role and parsed.extra_value:
+                            readback += f"; {parsed.extra_role.replace('_', ' ').lower()}: {parsed.extra_value.replace('_', ' ')}"
+                        qualifiers = [x for x in (parsed.modifier, getattr(parsed.frequency, "value", None), getattr(parsed.prevalence, "value", None)) if x]
+                        if qualifiers:
+                            readback += "; qualifiers: " + ", ".join(qualifiers)
                         frames[index] = CandidateFrame(frame_id, raw, readback)
                 except Back:
                     continue
