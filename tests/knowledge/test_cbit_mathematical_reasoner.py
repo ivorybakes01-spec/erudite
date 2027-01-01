@@ -99,6 +99,25 @@ class CBitMathematicalReasonerTests(unittest.TestCase):
         self.assertEqual(result.result.result, Decimal("24"))
         self.assertEqual(result.result.operand_roles, ("GROUPS", "EACH"))
 
+    def test_equal_sharing_uses_total_and_groups_roles(self):
+        self.core = SemanticCore()
+        self.problem = self.core.create_concept(label="PROBLEM_6")
+        relation = self.core.create_concept(label="EQUAL_SHARING")
+        self.apples = self.core.create_concept(label="APPLES")
+        relation_cbit = self.core.create_cbit(
+            self.problem.id, "MATHEMATICAL_RELATION", relation.id
+        )
+        self._assert_cbit(relation_cbit)
+        self._operand("GROUP_COUNT", "GROUPS", 4)
+        self._operand("TOTAL_AMOUNT", "TOTAL", 20)
+
+        result = CBitMathematicalReasoner(self.core).solve(relation_cbit.id)
+
+        self.assertEqual(result.result.operation, "DIVISION")
+        self.assertEqual(result.result.result, Decimal("5"))
+        self.assertEqual(result.result.operand_roles, ("TOTAL", "GROUPS"))
+        self.assertTrue(result.verify(self.core))
+
     def test_missing_relationship_evidence_is_refused(self):
         self.core = SemanticCore()
         self.problem = self.core.create_concept(label="PROBLEM_4")
