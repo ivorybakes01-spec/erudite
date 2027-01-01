@@ -2,13 +2,14 @@
 
 ## Purpose
 
-This benchmark is a deterministic regression and capability-measurement suite for Eru's existing CBit mathematical execution layer. It contains 30 original, synthetic items:
+This benchmark is a deterministic regression and capability-measurement suite for Eru's existing CBit mathematical execution layer. It contains 37 original, synthetic items:
 
 - 5 arithmetic expression evaluations
 - 8 equation-solving cases
 - 5 linear systems
 - 5 linear inequalities
 - 5 quadratic inequalities
+- 7 explicit CBit quantity-relationship cases: totals, net change, equal groups, equal sharing, percentage of, percentage change, and rate
 - 5 deliberately unsupported cases that should be refused
 
 Run it from the repository root:
@@ -17,7 +18,7 @@ Run it from the repository root:
 python tools/cbit_sat_math_benchmark.py
 ```
 
-The runner creates a fresh SemanticCore for each case, stores the input as typed CBit DATA, attaches supporting evidence, invokes the CBit math deriver, and checks the exact expected result or refusal. A result only counts as correct if its derivation replay verifies.
+The runner creates a fresh SemanticCore for each case, stores the input as typed CBit DATA or as a relationship CBit plus role-labelled quantity CBits, attaches supporting evidence, invokes the corresponding CBit math reasoner, and checks the exact expected result or refusal. A result only counts as correct if its derivation or calculation replay verifies.
 
 ## Metrics
 
