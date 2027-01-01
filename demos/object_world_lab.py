@@ -43,6 +43,11 @@ def main():
             world,
             action_policy=lambda _state, _actions, selected=action: selected,
             use_discriminating_experiments=False,
+            # This is an isolated local simulation. The demo explicitly
+            # authorizes only actions still exposed by the live adapter.
+            action_guard=lambda candidate, visible: (
+                not world.is_terminal and candidate in world.available_actions()
+            ),
         ).run(max_actions=1)
         transition = world.history[-1]
         print("What happened:", transition.outcome.replace("_", " ").lower())
