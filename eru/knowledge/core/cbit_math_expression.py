@@ -89,7 +89,12 @@ class CBitMathExpressionDeriver:
         if not evidence:
             raise ValueError("mathematical source CBit needs active supporting evidence")
         payload = self._compute(source)
-        result_kind = self.core.create_concept(label="MATHEMATICAL_RESULT")
+        result_kind = next(
+            (item for item in self.core.concepts() if item.label == "MATHEMATICAL_RESULT"),
+            None,
+        )
+        if result_kind is None:
+            result_kind = self.core.create_concept(label="MATHEMATICAL_RESULT")
         result = self.core.create_cbit(
             source.subject, RESULT_PREDICATE, result_kind.id,
             context=source.proposition.context,
