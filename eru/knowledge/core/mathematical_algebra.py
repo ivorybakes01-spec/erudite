@@ -259,8 +259,11 @@ def _positive_divisors(value: int) -> list[int]:
     value = abs(value)
     if value == 0:
         return [0]
+    limit = isqrt(value)
+    if limit > _MAX_ROOT_CANDIDATES:
+        raise ValueError("rational-root search exceeds its candidate limit")
     small, large = [], []
-    for candidate in range(1, isqrt(value) + 1):
+    for candidate in range(1, limit + 1):
         if value % candidate == 0:
             small.append(candidate)
             if candidate * candidate != value:
