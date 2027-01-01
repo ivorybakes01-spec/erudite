@@ -137,7 +137,8 @@ class CBitBuilderTests(unittest.TestCase):
     def test_simple_explicit_negation_uses_reviewed_modifier(self):
         cbit, readback = build_cbit("Avery", self.specs["READ"], "Book", modifier="NEGATED")
         self.assertEqual(cbit, "(AVERY READ BOOK MODIFIER=NEGATED)")
-        self.assertIn("NEGATED", readback)
+        self.assertIn("explicitly NEGATED", readback)
+        self.assertNotIn("Qualifiers: NEGATED", readback)
 
 
     def test_modifier_is_only_available_for_reviewed_predicate_examples(self):
