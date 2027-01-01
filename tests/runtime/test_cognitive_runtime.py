@@ -1,0 +1,123 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from eru.dev import DeveloperInterface
+from eru.knowledge.core.reasoning_models import ReasoningTask
+from eru.knowledge.core.semantic_core import EvidenceStance
+from eru.knowledge.core.structured_data import StructuredData
+from eru.runtime.cognitive_runtime import CognitiveRuntime
+from eru.runtime.integrated_runtime import EruditeRuntime
+from eru.runtime.message import ConversationMessage, MessageAct
+
+
+class CognitiveRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self.interface = DeveloperInterface()
+        self.directory = tempfile.TemporaryDirectory()
+        self.database = Path(self.directory.name) / "runtime.sqlite"
+        self.integrated = EruditeRuntime(
+            self.interface, self.database, session_id="cognitive-test"
+        )
+        self.cognitive = CognitiveRuntime(self.integrated)
+
+    def tearDown(self):
+        self.integrated.close()
+        self.directory.cleanup()
+
+    def test_cbit_question_routes_to_existing_conversation_loop(self):
+        result = self.cognitive.handle("QUESTION: ASK (DOG CAN FLY)")
+        self.assertEqual(result.operation, "cbit_conversation")
+        self.assertEqual(result.status, "UNKNOWN")
+        self.assertIsNotNone(result.conversation)
+        self.assertIsNotNone(result.english_readback)
+        self.assertEqual(result.trace[0].operation, "conversation_loop")
+
+    def test_agency_request_routes_by_explicit_cbit_predicate(self):
+        self.integrated.agency.add_objective(
+            "objective-1", "Review evidence quality", priority=50, source="test"
+        )
+        result = self.cognitive.handle(
+            "REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)"
+        )
+        self.assertEqual(result.operation, "agency_query")
+        self.assertEqual(result.status, "OK")
+        self.assertEqual(result.agency.records[0].objective_id, "objective-1")
+
+    def test_malformed_or_unknown_requests_are_not_guessed(self):
+        malformed = self.cognitive.handle("REQUEST: maybe do the thing")
+        unknown = self.cognitive.handle("REQUEST: (ERU REQUEST_UNKNOWN_THING ALL)")
+        self.assertEqual(malformed.status, "MALFORMED_REQUEST")
+        self.assertEqual(unknown.status, "UNKNOWN_OPERATION")
+        self.assertIsNone(malformed.conversation)
+        self.assertIsNone(unknown.conversation)
+
+    def test_mathematical_request_derives_only_supported_cbit_graph(self):
+        core = self.interface.workspace.reasoner.core
+        problem = core.create_concept(label="PROBLEM_A")
+        relationship = core.create_concept(label="TOTAL_OF_PARTS")
+        item_kind = core.create_concept(label="APPLES")
+        relation = core.create_cbit(
+            problem.id, "MATHEMATICAL_RELATION", relationship.id,
+            context="COGNITIVE_TEST",
+        )
+        core.create_evidence(
+            relation.id, EvidenceStance.SUPPORTS, "test:relationship", 1.0
+        )
+        for label, value in (("PART_A", "3"), ("PART_B", "4")):
+            item = core.create_concept(label=label)
+            operand = core.create_cbit(
+                problem.id, "HAS_MATH_OPERAND", item.id,
+                fourth_component=item_kind.id, fourth_role="PART",
+                context="COGNITIVE_TEST",
+                data=StructuredData(
+                    "QUANTITY", json.dumps({"value": value, "unit": "ITEMS"})
+                ),
+            )
+            core.create_evidence(
+                operand.id, EvidenceStance.SUPPORTS, f"test:{label}", 1.0
+            )
+
+        result = self.cognitive.handle(
+            "REQUEST: (ERU REQUEST_MATHEMATICAL_DERIVATION PROBLEM_A)"
+        )
+        self.assertEqual(result.operation, "mathematical_derivation")
+        self.assertEqual(result.status, "INFERRED_PROVISIONAL")
+        self.assertTrue(result.mathematics.verify(core))
+        self.assertIn("7 ITEMS", result.english_readback)
+        self.assertEqual(len(result.trace), 2)
+
+    def test_mathematical_request_refuses_missing_and_ambiguous_problem(self):
+        missing = self.cognitive.handle(
+            "REQUEST: (ERU REQUEST_MATHEMATICAL_DERIVATION NO_SUCH_PROBLEM)"
+        )
+        self.assertEqual(missing.status, "UNKNOWN_PROBLEM")
+
+    def test_reasoning_task_uses_existing_bounded_reasoning_controller(self):
+        reasoner = self.interface.workspace.reasoner
+        goal = reasoner.create_triple(
+            reasoner.entity("DEVICE"), "IS_A", reasoner.entity("APPLIANCE"),
+            context="COGNITIVE_REASONING",
+        )
+        result = self.cognitive.reason(ReasoningTask(
+            "Determine whether the device is an appliance.",
+            (str(goal.id),),
+            "COGNITIVE_REASONING",
+            max_steps=2,
+        ))
+        self.assertEqual(result.operation, "evidence_reasoning")
+        self.assertEqual(result.reasoning.status.value, "UNRESOLVED")
+        self.assertEqual(result.trace[0].operation, "reasoning_controller")
+
+    def test_request_rejects_unhandled_optional_components(self):
+        result = self.cognitive.handle(
+            "REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE FOURTH=CAUSE)"
+        )
+        self.assertEqual(result.status, "UNSUPPORTED_COMPONENTS")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
