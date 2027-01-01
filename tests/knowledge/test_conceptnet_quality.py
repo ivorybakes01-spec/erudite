@@ -35,6 +35,7 @@ class ConceptNetQualityTests(unittest.TestCase):
             with sqlite3.connect(database) as db:
                 before = db.execute("SELECT * FROM assertions ORDER BY assertion_uri").fetchall()
             report = audit_database(database, batch_size=1)
+            resource = ConceptNetEnglish(database)
             with sqlite3.connect(database) as db:
                 after = db.execute("SELECT * FROM assertions ORDER BY assertion_uri").fetchall()
                 flags = db.execute(
