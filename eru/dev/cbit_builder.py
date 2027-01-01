@@ -247,6 +247,8 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
     object_label = PAD if obj.strip().upper() in {PAD, "NONE"} else _label(obj, "object")
     if object_label == PAD and predicate.name not in INTRANSITIVE_PREDICATES:
         raise ValueError(f"{predicate.name} has no reviewed intransitive/no-object form")
+    if predicate.name == "CONDITIONAL" and (subject_label != "IF" or object_label != PAD):
+        raise ValueError("CONDITIONAL must use the reviewed IF operator frame form")
     if (fourth_role is None) != (fourth_value is None):
         raise ValueError("fourth role and value must be supplied together")
     if fourth_role is not None and fourth_role not in predicate.roles:
