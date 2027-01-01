@@ -702,7 +702,7 @@ class GuidedCBitBuilder:
                 try:
                     frame_id = self._choose("Select a frame:", (frame.frame_id for frame in frames))
                     if frame_id is None:
-                        return None
+                        continue
                     index = next(i for i, frame in enumerate(frames) if frame.frame_id == frame_id)
                     if action == "d":
                         if any(link.source_frame == frame_id or link.target_frame == frame_id for link in connections):
@@ -739,7 +739,7 @@ class GuidedCBitBuilder:
                     labels = tuple(f"{i + 1}. {link.source_frame} --{link.role}--> {link.target_frame}{'.' + link.target_argument if link.target_argument else ''}" for i, link in enumerate(connections))
                     selected = self._choose("Select a link:", labels)
                     if selected is None:
-                        return None
+                        continue
                     connections.pop(labels.index(selected))
                 except Back:
                     continue
@@ -754,7 +754,7 @@ class GuidedCBitBuilder:
                 self.output("Before confirming, compare the original sentence against every CBit and link. No meaning may be silently omitted.")
                 missing_meaning = self._yes_no("Is any part of the sentence not represented by the CBits and links? [y/N] ")
                 if missing_meaning is None:
-                    return None
+                    continue
                 if missing_meaning:
                     note = self._ask("Describe the unrepresented meaning, including scope, quantification, negation, modality, or omitted relations (required): ")
                     if note:
@@ -774,7 +774,7 @@ class GuidedCBitBuilder:
                     self.output("UNRESOLVED: " + note)
                 confirmed = self._yes_no("Confirm this complete idea as a CANDIDATE? [y/N] ")
                 if confirmed is None:
-                    return None
+                    continue
                 if confirmed:
                     try:
                         envelope = CandidateEnvelope(str(uuid.uuid4()), sentence, tuple(frames), tuple(connections),
