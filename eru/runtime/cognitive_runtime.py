@@ -92,6 +92,10 @@ class CognitiveRuntime:
             raise TypeError("message must be a ConversationMessage or explicit message envelope")
 
         if incoming.act is MessageAct.REQUEST:
+            if proposition_id is not None or answer_event_id is not None or project_id is not None:
+                raise ValueError(
+                    "REQUEST messages do not accept answer bindings or project context"
+                )
             try:
                 request = parse_cbit_tuple(incoming.content)
             except (TypeError, ValueError) as error:
@@ -202,7 +206,11 @@ class CognitiveRuntime:
         report = self.reasoning_cycle.run(ReasoningCycleRequest(
             question=task.objective,
             draft="Reasoning completed; inspect the report for supported conclusions and unresolved goals.",
-            upstream_status="NEEDS_REVIEW",
+            upstream_status=(
+                "COMPLETE" if report.reasoning is not None
+                and report.reasoning.status.value == "COMPLETE"
+                else "NEEDS_REVIEW"
+            ),
             answer_basis="The structured ReasoningTask and its inspectable controller report.",
             reasoning_task=task,
         ))
@@ -275,13 +283,13 @@ class CognitiveRuntime:
         self, subject: str, task_id: str, request_text: str
     ) -> CognitiveRuntimeResult:
         if subject.strip().upper() != "ERU":
-            return CognitiveRuntimeResult(
+            return self._review_result(CognitiveRuntimeResult(
                 "evidence_reasoning", "REFUSED",
                 (CognitiveTraceStep(
                     "validate_reasoning_request", "REFUSED",
                     "Saved reasoning-task requests must use ERU as the subject.",
                 ),),
-            )
+            ), request_text, "The saved reasoning-task request used an invalid subject and was refused.")
         try:
             report = self.runtime.interface.resume_reasoning_task(task_id)
         except (KeyError, TypeError, ValueError, RuntimeError) as error:
@@ -342,14 +350,14 @@ class CognitiveRuntime:
             ), request_text, "The mathematical CBit graph could not be safely derived.")
         result_cbit = core.get_cbit(derived.result_cbit_id)
         if result_cbit is None:
-            return CognitiveRuntimeResult(
+            return self._review_result(CognitiveRuntimeResult(
                 "mathematical_derivation", "INTEGRITY_FAILURE",
                 (CognitiveTraceStep(
                     "verify_math_result", "FAILED",
                     "The derivation returned a result ID that is absent from SemanticCore.",
                 ),),
                 mathematics=derived,
-            )
+            ), request_text, "The mathematical derivation failed its integrity check.")
         verified = derived.verify(core)
         payload = json.loads(derived.payload)
         readback = (
