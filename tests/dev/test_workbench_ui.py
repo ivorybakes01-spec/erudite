@@ -2449,6 +2449,8 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn(b"Let Eru do the mathematics", page)
         self.assertIn(b"/api/mathematics/solve", page)
         self.assertIn(b"/api/mathematics/solve-cbit", page)
+        self.assertIn(b"/api/mathematics/solve-cbit-expression", page)
+        self.assertIn(b"Solve a CBit expression or equation", page)
         self.assertIn(b"Calculate from CBits", page)
         self.assertIn(b"HAS_MATHEMATICAL_RESULT", page)
         self.assertIn(b"remains provisional until reviewed", page)
