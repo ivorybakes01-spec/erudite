@@ -1,0 +1,195 @@
+"""Integrated CBit conversation and evidence-backed learning runtime.
+
+This is the composition boundary for the existing conversation loop and the
+learning v1-v5 services. CBit remains the only message representation. Unary
+learning properties remain unary SemanticCore propositions; they are never
+padded into triples.
+
+The ingress adapter must authenticate speakers and create canonical propositions
+with direct evidence before calling handle_answer(). This class validates the
+CBit question reference and semantic proposition binding, but is not an
+authentication provider and does not manufacture evidence.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from uuid import uuid4
+
+from eru.dev.interface import DeveloperInterface
+from eru.knowledge.core.learning import LearningCoordinator, LearningQuestion, LearningReview
+from eru.runtime.conversation_loop import ConversationLoop, ConversationTurn
+from eru.runtime.learning_dialogue import (
+    LearningDialogueAnswer,
+    LearningDialogueBridge,
+    LearningDialogueQuestion,
+)
+from eru.runtime.learning_recovery import (
+    LearningAnswerIntent,
+    RecoverableLearningDialogue,
+)
+from eru.runtime.message import ConversationMessage, MessageAct, parse_message
+
+
+@dataclass(frozen=True)
+class IntegratedLearningQuestion:
+    """One learning question persisted and ready to send as a CBit envelope."""
+
+    question: LearningQuestion
+    question_id: str
+    event_id: str
+    cbit: str
+
+
+@dataclass(frozen=True)
+class IntegratedRuntimeTurn:
+    """Result of dispatching a normal conversation message or learning answer."""
+
+    message: ConversationMessage
+    conversation_turn: ConversationTurn | None = None
+    learning_answer: LearningDialogueAnswer | None = None
+
+
+class EruditeRuntime:
+    """Connect CBit conversation, learning review, durable dialogue and recovery.
+
+    Typical lifecycle:
+      1. construct one DeveloperInterface and pass it here;
+      2. call review_and_issue() to discover and issue scoped learning questions;
+      3. send each returned CBit envelope to the user;
+      4. trusted ingress records the answer as a canonical unary proposition
+         with direct evidence, then calls handle() with that proposition ID;
+      5. call recover_pending() on startup before accepting new answers.
+
+    Ordinary ASSERTION and QUESTION messages are delegated unchanged to the
+    existing ConversationLoop. ANSWER messages are routed through the durable
+    learning journal. An ANSWER without a valid issued learning-question
+    reference and a canonical proposition ID is rejected.
+    """
+
+    def __init__(
+        self,
+        interface: DeveloperInterface,
+        database_path: str | Path,
+        *,
+        session_id: str,
+        conversation_loop: ConversationLoop | None = None,
+    ) -> None:
+        if not isinstance(interface, DeveloperInterface):
+            raise TypeError("interface must be a DeveloperInterface")
+        if conversation_loop is not None and conversation_loop.interface is not interface:
+            raise ValueError("conversation_loop must use the same DeveloperInterface")
+        self.interface = interface
+        self.conversation = conversation_loop or ConversationLoop(interface)
+        self._owns_conversation = conversation_loop is None
+        self.learning = LearningCoordinator(interface)
+        self.dialogue = LearningDialogueBridge(
+            self.learning, database_path, session_id=session_id
+        )
+        self.recovery = RecoverableLearningDialogue(self.dialogue, database_path)
+        self._closed = False
+
+    def review_and_issue(
+        self,
+        *,
+        minimum_examples: int = 2,
+        minimum_validation_examples: int = 2,
+        max_questions: int | None = None,
+    ) -> tuple[LearningReview, tuple[IntegratedLearningQuestion, ...]]:
+        """Run a learning review and durably issue its bounded question set."""
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        if max_questions is not None and (
+            isinstance(max_questions, bool)
+            or not isinstance(max_questions, int)
+            or max_questions < 0
+        ):
+            raise ValueError("max_questions must be a non-negative integer or None")
+        review = self.learning.review(
+            minimum_examples=minimum_examples,
+            minimum_validation_examples=minimum_validation_examples,
+        )
+        selected = review.questions if max_questions is None else review.questions[:max_questions]
+        issued = []
+        for question in selected:
+            event_id = f"ERU_EVENT_{uuid4().hex.upper()}"
+            record = self.dialogue.issue(question, event_id=event_id)
+            issued.append(IntegratedLearningQuestion(
+                question=record.question,
+                question_id=record.question_id,
+                event_id=record.event_id,
+                cbit=record.envelope,
+            ))
+        return review, tuple(issued)
+
+    def handle(
+        self,
+        message: ConversationMessage | str,
+        *,
+        proposition_id: str | None = None,
+        answer_event_id: str | None = None,
+        project_id: str | None = None,
+    ) -> IntegratedRuntimeTurn:
+        """Dispatch CBit conversation; ANSWER requires trusted canonical binding.
+
+        The adapter calling this method is responsible for authenticating the
+        speaker and ensuring proposition_id identifies the canonical unary
+        proposition created from this answer with direct evidence. The message
+        envelope itself is not accepted as proof or speaker authentication.
+        """
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        incoming = parse_message(message) if isinstance(message, str) else message
+        if not isinstance(incoming, ConversationMessage):
+            raise TypeError("message must be ConversationMessage or explicit CBit envelope")
+        if incoming.act is not MessageAct.ANSWER:
+            if proposition_id is not None or answer_event_id is not None:
+                raise ValueError("answer bindings are valid only for ANSWER messages")
+            return IntegratedRuntimeTurn(
+                incoming,
+                conversation_turn=self.conversation.handle(incoming, project_id=project_id),
+            )
+        if project_id is not None:
+            raise ValueError("project context is not applicable to a learning ANSWER")
+        if not proposition_id or not proposition_id.strip():
+            raise ValueError(
+                "ANSWER requires proposition_id from trusted ingress after direct evidence is recorded"
+            )
+        stable_event_id = answer_event_id or f"USER_EVENT_{uuid4().hex.upper()}"
+        result = self.recovery.handle_answer(
+            incoming.content,
+            answer_event_id=stable_event_id,
+            proposition_id=proposition_id,
+        )
+        return IntegratedRuntimeTurn(incoming, learning_answer=result)
+
+    def open_learning_questions(self) -> tuple[LearningDialogueQuestion, ...]:
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        return self.dialogue.open_questions()
+
+    def pending_answers(self) -> tuple[LearningAnswerIntent, ...]:
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        return self.recovery.pending()
+
+    def recover_pending(self) -> tuple[LearningDialogueAnswer, ...]:
+        """Replay durable answer intents after the canonical workspace is restored."""
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        return self.recovery.recover_pending()
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self.recovery.close()
+        self.dialogue.close()
+        if self._owns_conversation:
+            self.conversation.close()
+        self._closed = True
+
+    def __enter__(self) -> "EruditeRuntime":
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
