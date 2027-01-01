@@ -142,7 +142,7 @@ class InteractiveControllerTests(unittest.TestCase):
             self.assertIn("CBit-only interactive runtime.", transcript)
             self.assertIn("legacy English interface", transcript)
             self.assertIn("ANSWER: STATUS: UNKNOWN", transcript)
-            self.assertIn("CBit-only command reference", transcript)
+            self.assertIn("CBit-only interactive commands", transcript)
             self.assertNotIn("  teach <sentence>", transcript)
             self.assertTrue(workspace_path.is_file())
 
