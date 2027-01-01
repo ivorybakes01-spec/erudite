@@ -168,7 +168,7 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
     if subject_label == PAD:
         raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
     object_label = PAD if obj.strip().upper() in {PAD, "NONE"} else _label(obj, "object")
-    if object_label == PAD and predicate.name not in {"ARRIVE", "CONDITIONAL"}:
+    if object_label == PAD and predicate.name not in {"ARRIVE", "CONDITIONAL", "BARK"}:
         raise ValueError(f"{predicate.name} has no reviewed intransitive/no-object form")
     if (fourth_role is None) != (fourth_value is None):
         raise ValueError("fourth role and value must be supplied together")
@@ -321,7 +321,7 @@ class GuidedCBitBuilder:
                     predicate = self._choose("Reviewed predicates:", (f"{p.name}: {p.description} | e.g. {p.example}" for p in _predicate_specs()))
                     if predicate is None: return None
                     spec = next(p for p in _predicate_specs() if predicate.startswith(p.name + ":"))
-                    obj = self._entity("Object label (NONE only for documented intransitive predicates): ", allow_no_object=spec.name in {"ARRIVE", "CONDITIONAL"})
+                    obj = self._entity("Object label (NONE only for documented intransitive predicates): ", allow_no_object=spec.name in {"ARRIVE", "CONDITIONAL", "BARK"})
                     if obj is None: return None
                     role = None
                     value = None
@@ -374,7 +374,7 @@ class GuidedCBitBuilder:
                             raise ValueError("predicate is not in the reviewed catalogue")
                         if parsed.subject == PAD:
                             raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
-                        if parsed.object == PAD and parsed.predicate not in {"ARRIVE", "CONDITIONAL"}:
+                        if parsed.object == PAD and parsed.predicate not in {"ARRIVE", "CONDITIONAL", "BARK"}:
                             raise ValueError("this predicate has no reviewed no-object form")
                         if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
                             raise ValueError("fourth-component role is not approved for this predicate")
