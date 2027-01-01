@@ -10,6 +10,7 @@ from eru.dev.cbit_builder import (
     CandidateFrame,
     FrameConnection,
     GuidedCBitBuilder,
+    PredicateSpec,
     _predicate_specs,
     build_cbit,
     load_jsonl,
@@ -39,6 +40,16 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertNotIn("INVENTED_PREDICATE", self.specs)
         self.assertNotIn("COLOR", self.specs)  # listed in prose, but no reviewed example was supplied
 
+
+    def test_unreviewed_predicate_spec_cannot_bypass_catalogue(self):
+        invented = PredicateSpec("INVENTED", "Invented meaning", "(A INVENTED B)")
+        with self.assertRaisesRegex(ValueError, "reviewed catalogue"):
+            build_cbit("A", invented, "B")
+
+    def test_placeholder_cannot_be_fourth_component_value(self):
+        with self.assertRaisesRegex(ValueError, "cannot be a fourth-component value"):
+            build_cbit("A", self.specs["GIVE"], "ITEM",
+                       fourth_role="RECIPIENT", fourth_value="NOTAPPLICABLEPARTCBIT")
 
     def test_invalid_predicate_specific_role_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "not an allowed role"):
@@ -257,6 +268,15 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(result.act, "ASSERTION")
             self.assertTrue(result.unresolved)
             self.assertEqual(len(load_jsonl(path)), 1)
+
+    def test_completeness_review_reprompts_invalid_yes_no_answer(self):
+        answers = iter(["A reads B", "ASSERTION", "r", "maybe", "n", "y"])
+        output = []
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=output.append)
+        with tempfile.TemporaryDirectory() as folder:
+            result = builder.run(Path(folder) / "ideas.jsonl")
+            self.assertEqual(result.frames, ())
+            self.assertTrue(any("Please answer y or n" in line for line in output))
 
     def test_missing_meaning_requires_nonempty_unresolved_note(self):
         answers = iter(["A sentence with negation", "ASSERTION", "r", "y", "", "q"])
