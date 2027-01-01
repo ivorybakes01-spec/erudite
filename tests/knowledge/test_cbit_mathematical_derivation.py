@@ -60,7 +60,7 @@ class CBitMathematicalDerivationTests(unittest.TestCase):
             self.core.assessment_for(result.result_cbit_id),
             PropositionAssessment.INFERRED,
         )
-        self.assertEqual(self.core.status_for(result.result_cbit_id), KnowledgeStatus.UNKNOWN)
+        self.assertEqual(self.core.status_for(result.result_cbit_id), KnowledgeStatus.PROVISIONAL)
         self.assertEqual(self.core.evidence_for(result.result_cbit_id), ())
         self.assertTrue(result.verify(self.core))
 
