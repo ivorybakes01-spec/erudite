@@ -565,5 +565,73 @@ class AgencyCoordinatorTests(unittest.TestCase):
                 rationale="Attempted forged evidence binding.",
             )
 
+    def test_mistake_signal_revalidates_evidence_and_correction_stays_provisional(self):
+        original, original_evidence = self.supported_claim("mistake-original")
+        signal = self.agency.evaluate_self(
+            "DECISION_MISTAKE_1",
+            "expected completion",
+            "observed failure",
+            evidence_basis=((str(original.id), (str(original_evidence.id),)),),
+            source="observed-environment",
+        )
+        signals = self.agency.mistake_signals()
+        current = next(item for item in signals if item.signal_id == signal.record_id)
+        self.assertTrue(current.evidence_current)
+
+        candidate = self.core.create_proposition(
+            original.predicate,
+            original.arguments,
+            polarity=Polarity.NEGATIVE,
+            scope=original.scope,
+            quantification=original.quantification,
+            context=original.context,
+            data=original.data,
+        )
+        candidate_evidence = self.core.create_evidence(
+            candidate.id, EvidenceStance.SUPPORTS, "independent-correction-source", 1.0
+        )
+        correction = self.agency.propose_correction(
+            signal.record_id,
+            str(original.id),
+            str(candidate.id),
+            evidence_ids=(str(candidate_evidence.id),),
+            rationale="The candidate correction has independent supporting evidence.",
+        )
+        self.assertEqual(correction.status, "REVIEW_REQUIRED")
+        self.assertEqual(
+            self.core.assessment_for(original.id),
+            PropositionAssessment.SUPPORTED,
+        )
+        record = self.ledger.records(kind="CORRECTION_CANDIDATE")[-1]["payload"]
+        self.assertFalse(record["adjudicated"])
+        self.assertEqual(record["mistake_signal_id"], signal.record_id)
+
+    def test_mistake_signal_and_correction_reject_withdrawn_evidence(self):
+        original, evidence = self.supported_claim("mistake-stale")
+        signal = self.agency.evaluate_self(
+            "DECISION_MISTAKE_2",
+            "expected",
+            "observed",
+            evidence_basis=((str(original.id), (str(evidence.id),)),),
+            source="environment",
+        )
+        self.core.retract_evidence(
+            evidence.id, actor="test", reason="withdrawn after mismatch"
+        )
+        review = next(
+            item for item in self.agency.mistake_signals()
+            if item.signal_id == signal.record_id
+        )
+        self.assertFalse(review.evidence_current)
+        self.assertTrue(review.reasons)
+        with self.assertRaisesRegex(ValueError, "no longer current"):
+            self.agency.propose_correction(
+                signal.record_id,
+                str(original.id),
+                str(original.id),
+                evidence_ids=(str(evidence.id),),
+                rationale="This must not be accepted.",
+            )
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
