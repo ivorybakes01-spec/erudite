@@ -1,0 +1,99 @@
+# Unified Cognitive Runtime v1
+
+## Purpose
+
+`CognitiveRuntime` is the CBit-native application entry point that composes
+Eru's existing conversation, evidence reasoning, mathematics, learning, and
+agency services. It is an orchestration boundary, not a replacement inference
+engine and not a natural-language translator.
+
+Communication remains through explicit CBit message envelopes. English
+readbacks are presentation output only; they do not become a second input
+protocol or change the meaning of a CBit.
+
+## Dispatch
+
+The runtime accepts a `ConversationMessage` or an explicit message envelope.
+It does not infer a task from arbitrary prose.
+
+| Message/request | Route |
+| --- | --- |
+| ASSERTION, QUESTION, GREETING, THANKS, GOODBYE | Existing `EruditeRuntime` and `ConversationLoop` |
+| ANSWER | Durable learning dialogue, requiring trusted proposition binding |
+| `(ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)` | Evidence-aware agency objective query |
+| `(ERU REQUEST_AGENCY_RECORDS KIND)` | Agency record query |
+| `(ERU REQUEST_MISTAKE_SIGNALS ALL)` | Current mistake-signal review |
+| `(ID REQUEST_CURIOSITY_HISTORY HISTORY)` | Curiosity lifecycle query |
+| `(ERU REQUEST_MATHEMATICAL_DERIVATION PROBLEM)` | Supported CBit mathematical derivation |
+| `(ERU REQUEST_REASONING_TASK TASK_ID)` | Resume an existing saved reasoning task |
+| `(ERU REQUEST_LEARNING_REVIEW ACTIVE)` | Run bounded learning review and issue selected CBit questions |
+
+Unknown operations, malformed requests, and unsupported CBit components are
+refused. The runtime never silently drops a role, modifier, typed payload, or
+other component to make a request fit.
+
+## Shared deliberation
+
+Every normal conversation turn already passes through `ReasoningCycle` and
+`PreOutputDeliberator`. This integration now also routes direct mathematical,
+agency, saved-reasoning, and learning operations through the same content,
+communication, and context review before returning their result.
+
+The returned `CognitiveRuntimeResult` preserves:
+
+- selected operation and status;
+- ordered operation trace and rationale;
+- service-specific result (when applicable);
+- optional English readback;
+- the shared `ReasoningCycleReport` for the final review.
+
+A provisional mathematical result is explicitly treated as provisional by
+pre-output review. Review does not promote knowledge or rewrite the result.
+
+## Ownership and safety boundaries
+
+- The wrapped `EruditeRuntime` owns the shared interface, conversation loop,
+  learning journal, and agency ledger.
+- `CognitiveRuntime.close()` closes only the dispatcher; it does not close the
+  wrapped runtime or its stores.
+- Assertions are handled by the existing conversation layer and remain
+  evidence-bearing user reports, not automatically established truths.
+- Learning answers still require a trusted ingress adapter to authenticate the
+  speaker and bind the answer to a canonical proposition with direct evidence.
+- Mathematical derivations use supported relationship/operand CBits, preserve
+  provenance, and remain inferred/provisional.
+- Agency queries are read-only. This runtime does not execute external actions.
+- Reasoning tasks must be supplied as typed tasks or referenced by an existing
+  saved task ID. The runtime does not manufacture goal propositions from prose.
+
+## Current limitations
+
+This is the first unified orchestration slice, not a finished general assistant.
+
+1. The operation catalogue is explicit and finite. A new CBit request predicate
+   requires an intentional route; an unknown predicate is not guessed.
+2. There is no general English-to-CBit understanding path. English readbacks
+   are partial presentation only, consistent with CBit remaining the
+   communication protocol.
+3. There is no autonomous web research, external application control, or
+   general multimodal perception in this runtime.
+4. Memory recall depends on the configured `ConversationLoop` and supplied
+   memory stores. The runtime does not silently create or assume a memory
+   database.
+5. The orchestration layer does not automatically invent missing inputs for
+   ethical deliberation, scenario simulation, or action models. Those services
+   still require explicit structured inputs.
+6. A common dispatch entry point does not by itself guarantee every separate
+   adapter or direct service call is forced through this entry point.
+
+## Validation
+
+Focused regression coverage is in
+`tests/runtime/test_cognitive_runtime.py`. It covers CBit conversation
+routing, agency queries, mathematical derivation and provisional status,
+saved reasoning-task resumption, learning review, malformed and unknown
+requests, unsupported components, and dispatcher ownership.
+
+Implementation and test additions are committed, but they have not yet been
+executed in the target Linux environment. Run the focused and full suites before
+calling this release independently verified.
