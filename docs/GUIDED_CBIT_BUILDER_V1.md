@@ -10,6 +10,9 @@ Run from the repository root:
 
 ```bash
 python -m eru.dev.cbit_builder --output data/cbit_candidates.jsonl
+
+# Validate an existing candidate file without entering the builder
+python -m eru.dev.cbit_builder --check --output data/cbit_candidates.jsonl
 ```
 
 The output is JSONL: one complete idea per line, using schema version 1.
