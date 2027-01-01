@@ -1,0 +1,83 @@
+# Agency v3: Integrated Independent Agency
+
+Status: implementation in progress. This document is the acceptance contract and persistent backlog for the milestone. It does not claim that the capabilities below are implemented.
+
+## Architectural invariants
+
+1. CBit remains the only Eru-facing communication protocol. No English command parser is introduced here.
+2. Evidence is not truth. Every evidence-dependent operation revalidates proposition binding, active lifecycle state, stance, scope/context, and current assessment.
+3. A derived conclusion remains provisional/inferred until the existing explicit adjudication process changes its status.
+4. Agency may recommend or refuse an action; it does not itself execute external actions.
+5. Creator authority over instructions is distinct from authority over factual claims. Disagreement is recorded and explained, never silently converted into an override.
+6. Missing, stale, conflicting, forged, or insufficient evidence must produce a bounded refusal/review state, not a guessed answer.
+7. Existing SemanticCore, planning, learning, reasoning-controller, action-guard, and runtime services should be composed rather than duplicated.
+
+## Acceptance criteria
+
+### A3-01 — Mandatory action authorization
+- Identify every external action execution entry point in runtime and environment adapters.
+- Route every entry point through one central authorization contract before side effects.
+- Bind authorization to the exact action identity, current state/version, context, consequence, reversibility, authority, and evidence basis.
+- Revalidate evidence immediately before execution; reject stale or mismatched preflights.
+- Fail closed on missing policy, missing consequence classification, provider exceptions, persistence failures, or unknown action identity.
+- Preserve explicit human authorization requirements for high-consequence and irreversible actions.
+- Record authorization, refusal, and execution outcome separately. Authorization is not proof of execution.
+
+### A3-02 — Evidence-grounded mistake lifecycle
+- Detect candidate errors from prediction/outcome mismatch, contradiction, invalidated premises, failed replay, and explicit feedback.
+- Keep candidate error distinct from confirmed mistake and from root-cause attribution.
+- Link each candidate to the exact decision, expected outcome, observed outcome, CBit premises, evidence, and reasoning trace.
+- Propose a correction without rewriting established knowledge.
+- Validate a correction against independent/current evidence and held-out checks where applicable.
+- Preserve prior versions and allow explicit adjudication or rejection.
+- Reopen review when supporting evidence is withdrawn or contradicted.
+
+### A3-03 — Curiosity and information-seeking lifecycle
+- Discover information gaps from unresolved questions, uncertain decisions, failed predictions, and objective planning.
+- Persist proposals with rationale, priority, context, evidence basis, and lifecycle state.
+- Turn an approved proposal into a bounded information request with a declared source/tool, scope, budget, and expected evidence shape.
+- Require permission/authorization before external retrieval or other side effects.
+- Record source, retrieval time, raw result reference, and provenance without treating retrieved content as truth.
+- Evaluate relevance, source reliability, contradiction, and whether the gap was actually resolved.
+- Close, defer, or reopen the proposal with an auditable reason.
+
+### A3-04 — Creator instruction and factual-claim evaluation
+- Represent instructions separately from propositions asserting facts.
+- Evaluate factual claims against evidence using the ordinary SemanticCore path.
+- Evaluate instructions for authority, scope, applicability, conflict, safety, feasibility, and consequences.
+- Preserve creator authority where it is legitimate without treating creator factual assertions as automatically true.
+- Produce a traceable disagreement with the exact disputed CBit, supporting/counter evidence, uncertainty, and requested adjudication.
+- Never silently override an instruction or silently accept an unsupported factual premise.
+
+### A3-05 — CBit-native agency interface
+- Add only syntax that is compatible with the canonical CBit contract and parser.
+- Provide inspectable operations for objective, curiosity, assumption challenge, self-review, disagreement, and action-deliberation status.
+- Keep command identity, context, evidence references, and result status explicit.
+- Reject malformed, ambiguous, unauthorized, replayed, or context-mismatched commands.
+- Integrate dispatch into EruditeRuntime without bypassing existing conversation or learning flows.
+
+### A3-06 — Cross-system adversarial validation
+Tests must cover integrated sequences, not only isolated methods:
+- stale/withdrawn evidence between deliberation and execution;
+- action ID/state/context substitution and replayed authorization;
+- missing/forged/foreign evidence and conflicting support;
+- provider exception and persistence failure;
+- prediction mismatch with multiple possible causes;
+- correction that conflicts with independent evidence;
+- curiosity request without authorization, untrusted source results, and unresolved contradictions;
+- creator instruction versus creator factual assertion;
+- authority/scope mismatch and conflicting instructions;
+- CBit malformed input, duplicate commands, replay, and session/context leakage;
+- crash/restart recovery of every durable lifecycle.
+
+## Release evidence required
+
+For each acceptance criterion report separately:
+- implemented code and integration points;
+- focused test results;
+- full-suite test results;
+- manually inspected boundary/failure cases;
+- independently verified behavior (only when actually observed);
+- known limitations and remaining backlog.
+
+No overall "independent agency complete" claim until all six criteria are implemented and cross-system tests pass. A passing unit suite alone is not evidence of general autonomy, consciousness, or reliable real-world behavior.
