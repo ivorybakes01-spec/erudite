@@ -1,0 +1,102 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-social-cognition-attribution-056",
+  "topic": "Human social cognition, attribution, bias, and social influence",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "SOCIAL_COGNITION",
+    "PERSON_PERCEPTION",
+    "IMPRESSION_FORMATION",
+    "CAUSAL_ATTRIBUTION",
+    "DISPOSITIONAL_ATTRIBUTION",
+    "SITUATIONAL_ATTRIBUTION",
+    "FUNDAMENTAL_ATTRIBUTION_ERROR",
+    "ACTOR_OBSERVER_DIFFERENCE",
+    "SELF_SERVING_ATTRIBUTION",
+    "CONFIRMATION_BIAS",
+    "STEREOTYPE",
+    "PREJUDICE",
+    "DISCRIMINATION",
+    "EXPLICIT_BIAS",
+    "IMPLICIT_BIAS",
+    "SOCIAL_ATTITUDE",
+    "ATTITUDE_BEHAVIOR_RELATION",
+    "SOCIAL_COMPARISON",
+    "SELF_FULFILLING_PROPHECY",
+    "CONFORMITY",
+    "OBEDIENCE",
+    "PERSUASION",
+    "SOCIAL_ROLE_EXPECTATION",
+    "IN_GROUP_BIAS",
+    "OUT_GROUP_HOMOGENEITY_EFFECT",
+    "SOCIAL_CATEGORIZATION",
+    "STIGMA",
+    "SCAPEGOATING",
+    "SOCIAL_INFLUENCE",
+    "SOCIAL_NORM_PERCEPTION"
+  ],
+  "exclusions": [
+    "No individual motive or personality inference",
+    "No group stereotypes or universal group claims",
+    "No diagnosis of bias from one observation",
+    "No normative endorsement of social influence"
+  ],
+  "source_ids": [
+    "human-social-cognition-attribution-056-s001",
+    "human-social-cognition-attribution-056-s002",
+    "human-social-cognition-attribution-056-s003",
+    "human-social-cognition-attribution-056-s004"
+  ],
+  "candidate_ids": [
+    "human-social-cognition-attribution-056-c001",
+    "human-social-cognition-attribution-056-c002",
+    "human-social-cognition-attribution-056-c003",
+    "human-social-cognition-attribution-056-c004",
+    "human-social-cognition-attribution-056-c005",
+    "human-social-cognition-attribution-056-c006",
+    "human-social-cognition-attribution-056-c007",
+    "human-social-cognition-attribution-056-c008",
+    "human-social-cognition-attribution-056-c009",
+    "human-social-cognition-attribution-056-c010",
+    "human-social-cognition-attribution-056-c011",
+    "human-social-cognition-attribution-056-c012",
+    "human-social-cognition-attribution-056-c013",
+    "human-social-cognition-attribution-056-c014",
+    "human-social-cognition-attribution-056-c015",
+    "human-social-cognition-attribution-056-c016",
+    "human-social-cognition-attribution-056-c017",
+    "human-social-cognition-attribution-056-c018",
+    "human-social-cognition-attribution-056-c019",
+    "human-social-cognition-attribution-056-c020",
+    "human-social-cognition-attribution-056-c021",
+    "human-social-cognition-attribution-056-c022",
+    "human-social-cognition-attribution-056-c023",
+    "human-social-cognition-attribution-056-c024",
+    "human-social-cognition-attribution-056-c025",
+    "human-social-cognition-attribution-056-c026",
+    "human-social-cognition-attribution-056-c027",
+    "human-social-cognition-attribution-056-c028",
+    "human-social-cognition-attribution-056-c029",
+    "human-social-cognition-attribution-056-c030"
+  ],
+  "unresolved_ids": [
+    "human-social-cognition-attribution-056-u001",
+    "human-social-cognition-attribution-056-u002",
+    "human-social-cognition-attribution-056-u003",
+    "human-social-cognition-attribution-056-u004"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
