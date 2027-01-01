@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from eru.knowledge.core.cbit_math_expression import (
     CBitMathExpressionDeriver, EQUATION_DATA_KIND, EXPRESSION_DATA_KIND,
-    RESULT_DATA_KIND, RESULT_PREDICATE,
+    RESULT_DATA_KIND, RESULT_PREDICATE, SYSTEM_DATA_KIND,
 )
 from eru.knowledge.core.semantic_core import (
     EvidenceStance, KnowledgeStatus, PropositionAssessment, SemanticCore,
@@ -125,6 +125,38 @@ class CBitMathExpressionDeriverTests(unittest.TestCase):
         self.assertEqual(first.derivation_id, second.derivation_id)
         self.assertEqual(len(self.core.derivations_for(first.result_cbit_id)), 1)
         self.assertTrue(first.verify(self.core))
+
+
+    def test_solves_supported_cbit_linear_system(self):
+        source = self.source(
+            "MATHEMATICAL_SYSTEM", SYSTEM_DATA_KIND,
+            {
+                "equations": ["2*x + y = 11", "x - y = 1"],
+                "variables": ["x", "y"],
+            },
+        )
+        outcome = CBitMathExpressionDeriver(self.core).solve(source.id)
+        payload = json.loads(outcome.payload)
+        self.assertEqual(payload["kind"], "LINEAR_SYSTEM")
+        self.assertEqual(payload["solutions"], {"x": "4", "y": "3"})
+        self.assertTrue(outcome.verify(self.core))
+
+    def test_cbit_linear_system_refuses_nonlinear_or_underdetermined_input(self):
+        nonlinear = self.source(
+            "MATHEMATICAL_SYSTEM", SYSTEM_DATA_KIND,
+            {
+                "equations": ["x*y = 6", "x + y = 5"],
+                "variables": ["x", "y"],
+            },
+        )
+        with self.assertRaisesRegex(ValueError, "nonlinear"):
+            CBitMathExpressionDeriver(self.core).solve(nonlinear.id)
+        underdetermined = self.source(
+            "MATHEMATICAL_SYSTEM", SYSTEM_DATA_KIND,
+            {"equations": ["x + y = 2"], "variables": ["x", "y"]},
+        )
+        with self.assertRaisesRegex(ValueError, "one equation per variable"):
+            CBitMathExpressionDeriver(self.core).solve(underdetermined.id)
 
 
 if __name__ == "__main__":
