@@ -40,3 +40,8 @@ The envelope files were generated from existing candidate and provenance records
 The three arts-relations batches are not blocked from structural CBit validation by their predicate names. Semantic review remains useful to document the meanings of `PAINT`, `DRAW`, and `DEPICTS` and decide whether any optional inference metadata is warranted. Do not map them to existing predicates if that would distort their meanings.
 
 This migration does not independently verify source rights or underlying factual claims.
+
+
+## Cross-corpus validator follow-up
+
+The first full-corpus CI run identified three pre-existing v2 envelope files whose records omitted `candidate_id` (animal groups 006: 51; fungi groups 008: 32; plant groups 007: 46). The envelope records were repaired by matching each envelope's exact CBit to the corresponding candidate record and inserting its candidate ID. Counts and CBit values were unchanged. The repair is mechanical and one-to-one: each batch was checked for complete CBit matching and unique candidate IDs. A subsequent full-corpus run is required to confirm the repair and the 12-batch legacy migration together.
