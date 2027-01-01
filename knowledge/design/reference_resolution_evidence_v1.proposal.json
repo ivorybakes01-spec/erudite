@@ -202,11 +202,34 @@
     "context_id": "conv-17-turn-12",
     "observed_at": "2026-12-31T20:00:00-05:00"
   },
-  "open_decisions": [
-    "Whether this belongs under eru/knowledge/core or a dedicated eru/knowledge/reference package.",
-    "Whether confidence intervals should be permitted in version 1 or deferred until calibration exists.",
-    "Whether participant identity and referent identity should use existing ConceptId or a conversation-local opaque identifier with an explicit linking step.",
-    "How evidence anchors map to the current EvidenceRecord and discourse WorkingContext without introducing hidden mutation.",
-    "Which assessment statuses are runtime states versus human-governance states."
-  ]
+  "open_decisions": [],
+  "architecture_decisions": {
+    "package_location": {
+      "decision": "eru/knowledge/core/reference_resolution.py",
+      "basis": "The record family is a core reasoning ledger, adjacent to SocialReasoningLedger and semantic_core; a separate package can be extracted later without changing the record contract."
+    },
+    "identifiers": {
+      "decision": "opaque UUID strings scoped by conversation_id/context_id; do not use ConceptId for unresolved candidates",
+      "basis": "semantic_core ConceptId denotes persistent referent identity, while this ledger must preserve mention/candidate identity separately. Existing social ledger uses UUID strings for ledger records."
+    },
+    "confidence": {
+      "decision": "defer numeric confidence and intervals in v1",
+      "basis": "No calibrated reference-resolution scoring method exists; evidence direction and epistemic status are retained explicitly."
+    },
+    "evidence_integration": {
+      "decision": "reference evidence remains an adjunct event ledger; optional links to existing EvidenceId/PropositionId are explicit, never implicit",
+      "basis": "Current Evidence is proposition-bound and has SUPPORTS/CHALLENGES stance, while reference evidence is candidate-bound and also allows NONDISCRIMINATING. Reusing Evidence directly would distort its semantics."
+    },
+    "assessment_states": {
+      "decision": "all six assessment statuses are runtime interpretation states; human approval/governance is a separate process and is not represented as a reference assessment",
+      "basis": "Reference assessment records are provisional interpretation history, not knowledge approval."
+    }
+  },
+  "implementation_contract": {
+    "serialization": "JSON-compatible snapshot with format/version and append-only assessment/revision records; strict duplicate and dangling-reference validation.",
+    "mutation": "Ledger methods append records; prior records are immutable. A new assessment is required for any change.",
+    "identity_boundary": "Candidate IDs never alias ConceptId. Persistent entity linking, if warranted, is a separate explicit operation outside v1.",
+    "integration": "No change to CBit parser, relation registry, CandidateEnvelope, approved knowledge, or translator behavior.",
+    "initial_scope": "Standalone ledger with record/query/validate/to_dict/from_dict APIs; workspace integration only after isolated tests pass."
+  }
 }
