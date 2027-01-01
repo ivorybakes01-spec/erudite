@@ -16,6 +16,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from eru.dev.interface import DeveloperInterface
+from eru.contracts.cbit import CBitInput
+from eru.runtime.cbit_conversation import parse_cbit_tuple
 from eru.knowledge.core.agency import AgencyLedger
 from eru.knowledge.core.agency_coordinator import AgencyCoordinator
 from eru.knowledge.core.learning import LearningCoordinator, LearningQuestion, LearningReview
@@ -40,6 +42,16 @@ class IntegratedLearningQuestion:
     question_id: str
     event_id: str
     cbit: str
+
+
+@dataclass(frozen=True)
+class AgencyCBitQueryResult:
+    """Read-only result of a CBit-native agency query."""
+
+    query: CBitInput
+    status: str
+    records: tuple[object, ...]
+    message: str
 
 
 @dataclass(frozen=True)
@@ -91,6 +103,67 @@ class EruditeRuntime:
         self.agency = AgencyLedger(database_path)
         self.agency_coordinator = AgencyCoordinator(interface, self.agency)
         self._closed = False
+
+    def query_agency_cbit(
+        self, query: CBitInput | str
+    ) -> AgencyCBitQueryResult:
+        """Dispatch a small read-only agency query vocabulary using canonical CBit.
+
+        Supported triples:
+          (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
+          (ERU REQUEST_AGENCY_RECORDS RECORD_KIND)
+          (ERU REQUEST_MISTAKE_SIGNALS ALL)
+          (PROPOSAL_ID REQUEST_CURIOSITY_HISTORY HISTORY)
+
+        This is deliberately read-only. Mutating agency operations continue to
+        require typed coordinator calls and explicit authorization; no text is
+        translated into a command.
+        """
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        value = parse_cbit_tuple(query) if isinstance(query, str) else query
+        if not isinstance(value, CBitInput):
+            raise TypeError("agency query must be a CBitInput or canonical CBit tuple")
+        if (
+            value.extra_role is not None
+            or value.extra_value is not None
+            or value.modifier is not None
+            or value.extra_proposition is not None
+            or value.data is not None
+        ):
+            raise ValueError("agency query does not accept extra components or typed data")
+        subject = value.subject.strip().upper()
+        predicate = value.predicate.strip().upper()
+        object_value = value.object.strip().upper()
+        if subject == "ERU" and predicate == "REQUEST_AGENCY_OBJECTIVES":
+            if object_value != "ACTIVE":
+                raise ValueError("objective query currently requires ACTIVE")
+            return AgencyCBitQueryResult(
+                value, "OK", tuple(self.agency_coordinator.prioritized_objectives()),
+                "Active objectives ordered by priority.",
+            )
+        if subject == "ERU" and predicate == "REQUEST_AGENCY_RECORDS":
+            kind = object_value
+            return AgencyCBitQueryResult(
+                value, "OK", tuple(self.agency.records(kind=kind)),
+                f"Agency records of kind {kind}.",
+            )
+        if subject == "ERU" and predicate == "REQUEST_MISTAKE_SIGNALS":
+            if object_value != "ALL":
+                raise ValueError("mistake-signal query requires ALL")
+            return AgencyCBitQueryResult(
+                value, "OK", tuple(self.agency_coordinator.mistake_signals()),
+                "Recorded mistake signals with current evidence reviews.",
+            )
+        if predicate == "REQUEST_CURIOSITY_HISTORY" and object_value == "HISTORY":
+            return AgencyCBitQueryResult(
+                value, "OK", tuple(self.agency_coordinator.curiosity_history(subject)),
+                f"Curiosity lifecycle for proposal {subject}.",
+            )
+        return AgencyCBitQueryResult(
+            value, "UNKNOWN_QUERY", (),
+            "The CBit agency query predicate or its arguments are not supported.",
+        )
 
     def review_and_issue(
         self,
