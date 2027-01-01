@@ -550,16 +550,23 @@ def solve_linear_system(
     if len(variables) > 32:
         raise ValueError("linear system exceeds the 32-variable limit")
 
+    def bounded(value: Fraction) -> Fraction:
+        # Bound exact-arithmetic growth so adversarially large coefficients
+        # cannot cause unbounded big-integer work in the elimination phase.
+        if value.numerator.bit_length() > 4096 or value.denominator.bit_length() > 4096:
+            raise ValueError("linear-system rational coefficient exceeds the 4096-bit limit")
+        return value
+
     def affine(expression: MathExpression) -> tuple[dict[str, Fraction], Fraction]:
         if expression.kind is MathNodeKind.NUMBER:
-            return {}, Fraction(_decimal(expression.value))
+            return {}, bounded(Fraction(_decimal(expression.value)))
         if expression.kind is MathNodeKind.VARIABLE:
             if expression.value not in variables:
                 raise ValueError(f"unbound system variable: {expression.value}")
             return {expression.value: Fraction(1)}, Fraction(0)
         if expression.kind is MathNodeKind.NEGATE:
             coefficients, constant = affine(expression.operands[0])
-            return {key: -value for key, value in coefficients.items()}, -constant
+            return {key: bounded(-value) for key, value in coefficients.items()}, bounded(-constant)
         if expression.kind is MathNodeKind.FUNCTION:
             raise ValueError("linear systems cannot contain mathematical functions")
         left, right = (affine(item) for item in expression.operands)
@@ -567,8 +574,8 @@ def solve_linear_system(
             sign = Fraction(1) if expression.kind is MathNodeKind.ADD else Fraction(-1)
             result = dict(left[0])
             for key, value in right[0].items():
-                result[key] = result.get(key, Fraction(0)) + sign * value
-            return result, left[1] + sign * right[1]
+                result[key] = bounded(result.get(key, Fraction(0)) + sign * value)
+            return result, bounded(left[1] + sign * right[1])
         if expression.kind is MathNodeKind.MULTIPLY:
             if left[0] and right[0]:
                 raise ValueError("nonlinear multiplication is not supported in linear systems")
@@ -577,12 +584,12 @@ def solve_linear_system(
             elif right[0]:
                 factor, coefficients, constant = left[1], right[0], right[1]
             else:
-                return {}, left[1] * right[1]
-            return {key: value * factor for key, value in coefficients.items()}, constant * factor
+                return {}, bounded(left[1] * right[1])
+            return {key: bounded(value * factor) for key, value in coefficients.items()}, bounded(constant * factor)
         if expression.kind is MathNodeKind.DIVIDE:
             if right[0] or right[1] == 0:
                 raise ValueError("linear-system division requires a non-zero constant denominator")
-            return {key: value / right[1] for key, value in left[0].items()}, left[1] / right[1]
+            return {key: bounded(value / right[1]) for key, value in left[0].items()}, bounded(left[1] / right[1])
         raise ValueError("powers and other nonlinear operations are not supported in linear systems")
 
     matrix: list[list[Fraction]] = []
@@ -590,9 +597,9 @@ def solve_linear_system(
         left_coefficients, left_constant = affine(equation.left)
         right_coefficients, right_constant = affine(equation.right)
         matrix.append([
-            left_coefficients.get(name, Fraction(0)) - right_coefficients.get(name, Fraction(0))
+            bounded(left_coefficients.get(name, Fraction(0)) - right_coefficients.get(name, Fraction(0)))
             for name in variables
-        ] + [right_constant - left_constant])
+        ] + [bounded(right_constant - left_constant)])
 
     size = len(variables)
     for column in range(size):
@@ -601,14 +608,14 @@ def solve_linear_system(
             raise ValueError("linear system has no unique solution")
         matrix[column], matrix[pivot] = matrix[pivot], matrix[column]
         divisor = matrix[column][column]
-        matrix[column] = [item / divisor for item in matrix[column]]
+        matrix[column] = [bounded(item / divisor) for item in matrix[column]]
         for row in range(size):
             if row == column:
                 continue
             factor = matrix[row][column]
             if factor:
                 matrix[row] = [
-                    current - factor * pivot_value
+                    bounded(current - factor * pivot_value)
                     for current, pivot_value in zip(matrix[row], matrix[column], strict=True)
                 ]
 
