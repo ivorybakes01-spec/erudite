@@ -677,8 +677,12 @@ class GuidedCBitBuilder:
                 return None
             if action == "u":
                 note = self._ask("What cannot be represented? ")
-                if note:
-                    unresolved.append(note)
+                if note.lower() in {"q", "cancel"}:
+                    continue
+                if not note:
+                    self.output("An unresolved note cannot be blank.")
+                    continue
+                unresolved.append(note)
                 continue
             if action == "a":
                 try:
@@ -774,7 +778,10 @@ class GuidedCBitBuilder:
                     self.output("  READ-BACK: " + self._connection_readback(link, frames))
                 for note in unresolved:
                     self.output("UNRESOLVED: " + note)
-                if self._ask("Confirm this complete idea as a CANDIDATE? [y/N] ").lower() == "y":
+                confirmed = self._yes_no("Confirm this complete idea as a CANDIDATE? [y/N] ")
+                if confirmed is None:
+                    return None
+                if confirmed:
                     try:
                         envelope = CandidateEnvelope(str(uuid.uuid4()), sentence, tuple(frames), tuple(connections),
                             tuple(unresolved), created_at=datetime.now(timezone.utc).isoformat(), act=act)
@@ -784,7 +791,7 @@ class GuidedCBitBuilder:
                     save_jsonl(output_path, envelope)
                     return envelope
             else:
-                self.output("Choose a, l, u, r, or q.")
+                self.output("Choose a, e, d, l, x, u, r, or q.")
 
 class Back(Exception):
     """Return to the preceding guided step."""
