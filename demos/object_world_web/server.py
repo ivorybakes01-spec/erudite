@@ -41,6 +41,13 @@ class SandboxSession:
             # Hypothesis generation remains observational; it must not turn every
             # candidate explanation into another world-configuration experiment.
             use_discriminating_experiments=False,
+            # This adapter is an isolated local simulation. Authorize only actions
+            # still exposed by its live legal-action interface; no host action is
+            # performed by the sandbox.
+            action_guard=lambda action, state: (
+                not self.world.is_terminal
+                and action in self.world.available_actions()
+            ),
         )
         self.history: list[dict[str, Any]] = []
         self.mode = "curiosity"
