@@ -80,7 +80,7 @@ class AgencyLedgerTests(unittest.TestCase):
 
     def test_existing_v1_objectives_are_imported_with_history_limitation(self):
         self.ledger.close()
-        legacy_database = Path(self.temp.name) / "legacy.sqlite"
+        legacy_database = Path(self.directory.name) / "legacy.sqlite"
         with sqlite3.connect(legacy_database) as connection:
             connection.execute(
                 """CREATE TABLE agency_objectives (
