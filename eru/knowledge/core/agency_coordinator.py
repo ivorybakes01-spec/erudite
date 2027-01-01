@@ -308,6 +308,56 @@ class AgencyCoordinator:
             context=context,
         )
 
+    def disagree_with_creator(
+        self,
+        instruction_reference: str,
+        instruction_proposition_id: str,
+        *,
+        contrary_proposition_id: str,
+        evidence_ids: tuple[str, ...],
+        explanation: str,
+        context: str | None = None,
+    ) -> Disagreement:
+        """Record a creator disagreement only for an exact opposite claim.
+
+        The instruction proposition and contrary proposition must match in
+        predicate, arguments, scope, quantification, context and typed data,
+        while carrying opposite polarity. The contrary proposition must also
+        pass the current evidence review. This is a reviewable disagreement,
+        not automatic adjudication of the creator's instruction.
+        """
+        instruction = self.core.get_proposition(
+            PropositionId(instruction_proposition_id)
+        )
+        contrary = self.core.get_proposition(PropositionId(contrary_proposition_id))
+        if instruction is None:
+            raise ValueError(
+                f"unknown creator instruction proposition: {instruction_proposition_id}"
+            )
+        if contrary is None:
+            raise ValueError(
+                f"unknown contrary proposition: {contrary_proposition_id}"
+            )
+        same_statement = (
+            instruction.predicate.casefold() == contrary.predicate.casefold()
+            and instruction.arguments == contrary.arguments
+            and instruction.scope is contrary.scope
+            and instruction.quantification is contrary.quantification
+            and instruction.context == contrary.context
+            and instruction.data == contrary.data
+        )
+        if not same_statement or instruction.polarity is contrary.polarity:
+            raise ValueError(
+                "creator disagreement requires the same CBit statement with opposite polarity"
+            )
+        return self.disagree_with_authority(
+            "creator",
+            instruction_reference,
+            contrary_claims=((contrary_proposition_id, evidence_ids),),
+            explanation=explanation,
+            context=context,
+        )
+
     def preflight_action(
         self,
         decision_id: str,
