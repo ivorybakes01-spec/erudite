@@ -223,6 +223,19 @@ class AgencyCoordinatorTests(unittest.TestCase):
         self.assertEqual(review.assessment, AgencyRecordStatus.MISMATCH)
         self.assertIn("candidate mistake signal", review.explanation)
 
+    def test_feedback_review_connects_to_existing_reasoning_error_diagnosis(self):
+        proposition, _ = self.supported_claim("feedback-target")
+        feedback = self.interface.record_feedback(
+            str(proposition.id),
+            None,
+            source="human-review",
+            notes="The original claim needs re-examination.",
+        )
+        review = self.agency.review_feedback(feedback)
+        self.assertEqual(review.feedback, feedback)
+        self.assertEqual(review.original_analysis.proposition_id, str(proposition.id))
+        self.assertTrue(review.recommendation)
+
     def test_low_consequence_action_requires_evidence_and_policy_approval(self):
         claim, evidence = self.supported_claim("action-basis")
         action = UncertainAction(
