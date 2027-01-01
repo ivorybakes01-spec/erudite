@@ -92,6 +92,11 @@ class CandidateEnvelope:
         ids = [frame.frame_id for frame in self.frames]
         if len(ids) != len(set(ids)):
             raise ValueError("frame IDs must be unique")
+        expected_ids = [f"FRAME {index}" for index in range(1, len(ids) + 1)]
+        if ids != expected_ids:
+            raise ValueError("frame IDs must be consecutive and in frame order")
+        if len(ids) > 4:
+            raise ValueError("a candidate idea may contain at most four frames")
         known = set(ids)
         specs = {item.name: item for item in _predicate_specs()}
         for frame in self.frames:
@@ -114,8 +119,8 @@ class CandidateEnvelope:
         seen_links = set()
         for frame in self.frames:
             if parse_cbit_tuple(frame.cbit).predicate == "CONDITIONAL":
-                roles = {link.role for link in self.connections if link.source_frame == frame.frame_id}
-                if roles != {"CONDITION", "RESULT"}:
+                roles = [link.role for link in self.connections if link.source_frame == frame.frame_id]
+                if roles.count("CONDITION") != 1 or roles.count("RESULT") != 1 or len(roles) != 2:
                     raise ValueError("a CONDITIONAL frame requires exactly one CONDITION and one RESULT link")
         for link in self.connections:
             identity = (link.source_frame, link.role, link.target_frame, link.target_argument)
@@ -128,16 +133,22 @@ class CandidateEnvelope:
                 raise ValueError("connection endpoints must reference frames in this idea")
             if link.source_frame == link.target_frame:
                 raise ValueError("a frame cannot connect to itself")
+            if link.role in {"RELATIVE", "PROPERTY_OF", "RELATION_OF"} and link.target_argument is None:
+                raise ValueError(f"{link.role} connections must identify a participant endpoint")
             if link.target_argument is not None:
                 if link.role not in {"RELATIVE", "PROPERTY_OF", "RELATION_OF"}:
                     raise ValueError("participant endpoints are only valid for RELATIVE, PROPERTY_OF, or RELATION_OF")
                 target = next(frame for frame in self.frames if frame.frame_id == link.target_frame)
                 parsed_target = parse_cbit_tuple(target.cbit)
-                allowed_arguments = {"SUBJECT", "OBJECT"}
-                if parsed_target.extra_role:
-                    allowed_arguments.add("FOURTH")
-                if link.target_argument not in allowed_arguments:
+                endpoint_values = {"SUBJECT": parsed_target.subject, "OBJECT": parsed_target.object}
+                if parsed_target.extra_value is not None:
+                    endpoint_values["FOURTH"] = parsed_target.extra_value
+                if link.target_argument not in endpoint_values:
                     raise ValueError("connection target argument is not present in the target CBit")
+                source = next(frame for frame in self.frames if frame.frame_id == link.source_frame)
+                parsed_source = parse_cbit_tuple(source.cbit)
+                if parsed_source.subject != endpoint_values[link.target_argument]:
+                    raise ValueError("connection source subject must match the selected target participant")
             if link.role == "TIME":
                 source = next(frame for frame in self.frames if frame.frame_id == link.source_frame)
                 if parse_cbit_tuple(source.cbit).predicate != "TIME":
