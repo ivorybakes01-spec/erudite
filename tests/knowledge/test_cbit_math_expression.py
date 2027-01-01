@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from eru.knowledge.core.cbit_math_expression import (
     CBitMathExpressionDeriver, EQUATION_DATA_KIND, EXPRESSION_DATA_KIND,
-    RESULT_DATA_KIND, RESULT_PREDICATE, SYSTEM_DATA_KIND, INEQUALITY_DATA_KIND,
+    RESULT_DATA_KIND, RESULT_PREDICATE, SYSTEM_DATA_KIND, INEQUALITY_DATA_KIND,\n    QUADRATIC_INEQUALITY_DATA_KIND,
 )
 from eru.knowledge.core.semantic_core import (
     EvidenceStance, KnowledgeStatus, PropositionAssessment, SemanticCore,
@@ -183,6 +183,28 @@ class CBitMathExpressionDeriverTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "exactly one"):
             CBitMathExpressionDeriver(self.core).solve(chained.id)
+
+
+    def test_solves_supported_cbit_quadratic_inequality(self):
+        source = self.source(
+            "MATHEMATICAL_INEQUALITY", QUADRATIC_INEQUALITY_DATA_KIND,
+            {"inequality": "x^2 - 5*x + 6 >= 0", "variable": "x"},
+        )
+        outcome = CBitMathExpressionDeriver(self.core).solve(source.id)
+        payload = json.loads(outcome.payload)
+        self.assertEqual(payload["kind"], "QUADRATIC_INEQUALITY")
+        self.assertEqual(payload["solution_notation"], "x <= 2 or x >= 3")
+        self.assertEqual(payload["roots"], ["2", "3"])
+        self.assertTrue(payload["verified"])
+        self.assertTrue(outcome.verify(self.core))
+
+    def test_cbit_quadratic_inequality_refuses_unsupported_degree(self):
+        source = self.source(
+            "MATHEMATICAL_INEQUALITY", QUADRATIC_INEQUALITY_DATA_KIND,
+            {"inequality": "x^3 < 5", "variable": "x"},
+        )
+        with self.assertRaises(ValueError):
+            CBitMathExpressionDeriver(self.core).solve(source.id)
 
 
 if __name__ == "__main__":
