@@ -66,6 +66,9 @@ class AgencyLedgerTests(unittest.TestCase):
         self.assertEqual(history[-1]["new_priority"], 80)
         self.assertEqual(history[-1]["actor"], "reviewer")
         self.assertEqual(history[-1]["reason"], "The objective became more urgent but is paused pending evidence.")
+        self.ledger.close()
+        self.ledger = AgencyLedger(self.database)
+        self.assertEqual(len(self.ledger.objective_history("history-goal")), 2)
         self.ledger.update_objective(
             "history-goal",
             status=ObjectiveStatus.PAUSED,
