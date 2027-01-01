@@ -343,8 +343,8 @@ class GuidedCBitBuilder:
                         modifier=None if modifier == "NONE" else modifier,
                         frequency=None if frequency == "NONE" else frequency,
                         prevalence=None if prevalence == "NONE" else prevalence)
-                    next_number = max((int(frame.frame_id.removeprefix("FRAME_")) for frame in frames), default=0) + 1
-                    frames.append(CandidateFrame(f"FRAME_{next_number}", cbit, readback))
+                    next_number = max((int(frame.frame_id.removeprefix("FRAME ")) for frame in frames), default=0) + 1
+                    frames.append(CandidateFrame(f"FRAME {next_number}", cbit, readback))
                 except Back:
                     continue
                 except (ValueError, TypeError) as error:
