@@ -58,10 +58,15 @@ class PolynomialAlgebraTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "variables"):
             _ = x + y
 
-    def test_factorization_candidate_limit_is_enforced(self):
-        huge = Polynomial("x", (Fraction(1, 2**5000), Fraction(1)))
+    def test_coefficient_size_limit_is_enforced(self):
         with self.assertRaisesRegex(ValueError, "size limit"):
-            huge.factor_rational_roots()
+            Polynomial("x", (Fraction(1, 2**5000), Fraction(1)))
+
+    def test_rational_roots_work_with_fractional_coefficients(self):
+        result = self.polynomial("1/2*x^2 - 1/2*x - 1")
+        factorization = result.factor_rational_roots()
+        self.assertEqual(factorization.rational_roots, (Fraction(-1), Fraction(2)))
+        self.assertTrue(factorization.verify())
 
 
 if __name__ == "__main__":
