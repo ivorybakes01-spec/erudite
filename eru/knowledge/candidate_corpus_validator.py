@@ -1,8 +1,8 @@
 """Strict structural and core-model validation for isolated CBit candidate corpora.
 
 This validator does not adjudicate truth or approve knowledge. It validates
-stored CBit tuple structure, CandidateEnvelope v2 semantics, registered
-predicates, provenance links, and corpus-level duplicate identities.
+stored CBit tuple structure, CandidateEnvelope v2 semantics, open-vocabulary
+predicates, provenance links, and reports corpus-level duplicate identities.
 """
 from __future__ import annotations
 
@@ -262,11 +262,16 @@ def main() -> int:
     except (CandidateCorpusValidationError, OSError, ValueError) as exc:
         print(json.dumps({"valid": False, "error": str(exc)}, indent=2))
         return 1
-    report["valid"] = (
-        not report["duplicate_cbits_across_all_batches"]
-        and not report["skipped_legacy_batches_without_envelope_v2"]
+    report["structurally_valid"] = (
+        not report["skipped_legacy_batches_without_envelope_v2"]
         and not report["invalid_batches"]
     )
+    report["deduplication_review_required"] = bool(
+        report["duplicate_cbits_across_all_batches"]
+    )
+    # Exact duplicate CBits are review warnings, not malformed propositions.
+    # Keep them visible without blocking structural/core-model validation.
+    report["valid"] = report["structurally_valid"]
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["valid"] else 1
 
