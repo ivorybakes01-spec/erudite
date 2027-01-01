@@ -429,6 +429,7 @@ class GuidedCBitBuilder:
                 except Back:
                     continue
             elif action == "r":
+                self.output("Before confirming, check whether the sentence contains meaning not represented here (especially scope, quantification, modality, or nuanced negation). Add an unresolved note rather than omitting it.")
                 self.output("ACT: " + act)
                 self.output("SOURCE: " + sentence)
                 for frame in frames:
