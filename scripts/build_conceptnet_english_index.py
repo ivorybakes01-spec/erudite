@@ -99,6 +99,18 @@ def main() -> None:
         )
 
     quality_audit = audit_database(database)
+    with sqlite3.connect(database) as connection:
+        post_audit_integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
+        unverified_count = connection.execute(
+            "SELECT COUNT(*) FROM assertion_quality "
+            "WHERE adjudication_status != 'NOT_ADJUDICATED' "
+            "OR truth_status != 'UNVERIFIED_SOURCE_ASSERTION'"
+        ).fetchone()[0]
+    if post_audit_integrity != "ok" or unverified_count:
+        raise RuntimeError(
+            f"post-audit safety check failed: integrity={post_audit_integrity}, "
+            f"unexpected adjudications={unverified_count}"
+        )
 
     manifest = {
         "format": "eru.conceptnet-ingestion-audit",
@@ -123,6 +135,8 @@ def main() -> None:
         "database_file": database.name,
         "database_bytes": database.stat().st_size,
         "quality_audit": quality_audit,
+        "post_audit_integrity_check": post_audit_integrity,
+        "unexpected_adjudicated_assertions": unverified_count,
         "provenance": "Every row retains the canonical ConceptNet assertion URI, endpoint URIs, relation-derived predicate, source weight, and full source metadata JSON.",
         "attribution": (
             "This work includes data from ConceptNet 5, compiled by the Commonsense "
