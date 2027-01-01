@@ -25,15 +25,17 @@ SemanticCore.
 The initial predicate list is deliberately limited to meanings and examples
 documented in `docs/CBIT_RULEBOOK.md`. It is not a claim that this is Eru's
 complete predicate vocabulary. New labels and meanings must not be invented
-inside the builder. The seed includes READ, DRINK, FEED, AT, PAINT, BORROW,
-GIVE, ARRIVE, OPEN, CONDITIONAL, BARK, CAN_FLY, CARRY, SIZE, MATERIAL, and
-TIME. Qualifier options are also predicate-specific: BARK supports the reviewed
-frequency example, CAN_FLY the reviewed prevalence example, and only predicates
-with documented modifier examples (FEED, PAINT, GIVE, ARRIVE, OPEN, BARK, and
-CARRY) offer modifiers. Predicate-specific
-fourth roles are offered only for documented pairs: PAINT/RESULT_COLOR,
-BORROW/SOURCE, and GIVE/RECIPIENT. Predicates named in prose but lacking a
-reviewed example are not offered yet.
+inside the builder. The seed includes the rulebook's reviewed examples for READ, DRINK, FEED,
+AT, PAINT, BORROW, GIVE, ARRIVE, OPEN, CONDITIONAL, BARK, CAN_FLY, CARRY,
+SIZE, MATERIAL, TIME, RUN, FLY, TELL, LEAVE, WASH, CLEAN, FIND, AMOUNTNUM,
+COLOR, DRAW, DEPICTS, STATE, SLEEP, SEE, CHASE, and SEND. Qualifier options
+are predicate-specific: BARK and FLY support the reviewed frequency examples;
+CAN_FLY and FLY support the reviewed prevalence examples; event predicates
+with documented modifier examples support PAST, FUTURE, or PROGRESSIVE.
+Predicate-specific fourth roles are offered only for documented pairs:
+PAINT/RESULT_COLOR, BORROW/SOURCE, GIVE/RECIPIENT, SEND/RECIPIENT, and
+FLY/SEASON. Predicates named in prose but lacking a reviewed example are not
+offered yet.
 
 The builder preserves the sentence-level ACT separately as ASSERTION,
 QUESTION, CORRECTION, EXPLANATION, or UNRESOLVED. The builder calls
@@ -51,12 +53,12 @@ user must record it in an unresolved note before confirming the candidate.
 
 ## Linked ideas
 
-The builder offers only link roles whose source predicate semantics are
-covered by its reviewed catalogue: RELATIVE, COORDINATION, CAUSE, BEFORE,
-CONDITION, RESULT, TIME, PROPERTY_OF, and RELATION_OF. The rulebook also
-defines CONTENT, but the current reviewed catalogue has no speech, thought, or
-knowledge predicate suitable as its source, so CONTENT is deliberately
-unavailable rather than being attached to an invented predicate. Connections
+The builder offers link roles whose source predicate semantics are covered
+by its reviewed catalogue: CONTENT, RELATIVE, COORDINATION, CAUSE, BEFORE,
+CONDITION, RESULT, TIME, PROPERTY_OF, and RELATION_OF. CONTENT is currently
+restricted to the reviewed TELL predicate; PROPERTY_OF is restricted to
+reviewed property predicates; RELATION_OF is restricted to reviewed relation
+predicates. Connections
 are directed from a source frame to a target frame.
 PROPERTY_OF and RELATION_OF can identify a specific target argument, such as
 FRAME 1.OBJECT.
@@ -64,8 +66,9 @@ FRAME 1.OBJECT.
 A link is a separate relation record, not an extra CBit component. COORDINATION
 never means CAUSE. CAUSE and BEFORE retain their documented direction and
 require two reviewed event predicates. PROPERTY_OF requires a reviewed
-property predicate (currently SIZE or MATERIAL); RELATION_OF requires the
-reviewed relation predicate AT. The rulebook has no reviewed contrast link for
+property predicate (SIZE, MATERIAL, COLOR, STATE, or AMOUNTNUM);
+RELATION_OF requires a reviewed relation predicate (AT or DEPICTS). The
+rulebook has no reviewed contrast link for
 English "but"; that relation must remain unresolved rather than being
 mislabeled as COORDINATION.
 CONDITION and RESULT must be paired from the same frame whose predicate is
