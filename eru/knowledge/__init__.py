@@ -16,6 +16,8 @@ _EXPORTS: dict[str, str] = {
     "AgencyCoordinator": "eru.knowledge.core.agency_coordinator",
     "ActionGuard": "eru.knowledge.core.scientific_environment",
     "ActionPreflight": "eru.knowledge.core.agency_coordinator",
+    "ActionDeliberationSpec": "eru.knowledge.core.agency_coordinator",
+    "AgencyActionGuard": "eru.knowledge.core.agency_coordinator",
     "ConsequenceLevel": "eru.knowledge.core.agency_coordinator",
     "EvidenceReview": "eru.knowledge.core.agency_coordinator",
     "AgencyRecordStatus": "eru.knowledge.core.agency",
