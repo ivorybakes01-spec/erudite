@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-beliefs-values-and-attitudes-064",
+  "topic": "Human beliefs, values, attitudes, and meaning-making",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "BELIEF",
+    "ATTITUDE",
+    "OPINION",
+    "PERSONAL_VALUE",
+    "VALUE_SYSTEM",
+    "MORAL_VALUE",
+    "CULTURAL_VALUE",
+    "VALUE_PRIORITY",
+    "PREFERENCE",
+    "GOAL",
+    "PERSONAL_GOAL",
+    "INTRINSIC_GOAL",
+    "EXTRINSIC_GOAL",
+    "ATTITUDE_FORMATION",
+    "ATTITUDE_CHANGE",
+    "BELIEF_REVISION",
+    "PERSUASION",
+    "ATTITUDE_STRENGTH",
+    "ATTITUDE_CERTAINTY",
+    "ATTITUDE_AMBIVALENCE",
+    "ATTITUDE_ACCESSIBILITY",
+    "ATTITUDE_FUNCTION",
+    "COGNITIVE_DISSONANCE",
+    "VALUE_CONFLICT",
+    "BELIEF_CONFLICT",
+    "ATTITUDE_BEHAVIOR_GAP",
+    "WORLDVIEW",
+    "MEANING_MAKING",
+    "VALUE_INTERNALIZATION",
+    "ATTITUDE_EXPRESSION"
+  ],
+  "exclusions": [
+    "No individual belief or worldview profiling",
+    "No political or religious orientation inference",
+    "No universal value hierarchy",
+    "No deterministic attitude-to-behavior predictions"
+  ],
+  "source_ids": [
+    "human-beliefs-values-and-attitudes-064-s001",
+    "human-beliefs-values-and-attitudes-064-s002",
+    "human-beliefs-values-and-attitudes-064-s003",
+    "human-beliefs-values-and-attitudes-064-s004"
+  ],
+  "candidate_ids": [
+    "human-beliefs-values-and-attitudes-064-c001",
+    "human-beliefs-values-and-attitudes-064-c002",
+    "human-beliefs-values-and-attitudes-064-c003",
+    "human-beliefs-values-and-attitudes-064-c004",
+    "human-beliefs-values-and-attitudes-064-c005",
+    "human-beliefs-values-and-attitudes-064-c006",
+    "human-beliefs-values-and-attitudes-064-c007",
+    "human-beliefs-values-and-attitudes-064-c008",
+    "human-beliefs-values-and-attitudes-064-c009",
+    "human-beliefs-values-and-attitudes-064-c010",
+    "human-beliefs-values-and-attitudes-064-c011",
+    "human-beliefs-values-and-attitudes-064-c012",
+    "human-beliefs-values-and-attitudes-064-c013",
+    "human-beliefs-values-and-attitudes-064-c014",
+    "human-beliefs-values-and-attitudes-064-c015",
+    "human-beliefs-values-and-attitudes-064-c016",
+    "human-beliefs-values-and-attitudes-064-c017",
+    "human-beliefs-values-and-attitudes-064-c018",
+    "human-beliefs-values-and-attitudes-064-c019",
+    "human-beliefs-values-and-attitudes-064-c020",
+    "human-beliefs-values-and-attitudes-064-c021",
+    "human-beliefs-values-and-attitudes-064-c022",
+    "human-beliefs-values-and-attitudes-064-c023",
+    "human-beliefs-values-and-attitudes-064-c024",
+    "human-beliefs-values-and-attitudes-064-c025",
+    "human-beliefs-values-and-attitudes-064-c026",
+    "human-beliefs-values-and-attitudes-064-c027",
+    "human-beliefs-values-and-attitudes-064-c028",
+    "human-beliefs-values-and-attitudes-064-c029",
+    "human-beliefs-values-and-attitudes-064-c030"
+  ],
+  "unresolved_ids": [
+    "human-beliefs-values-and-attitudes-064-u001",
+    "human-beliefs-values-and-attitudes-064-u002",
+    "human-beliefs-values-and-attitudes-064-u003",
+    "human-beliefs-values-and-attitudes-064-u004",
+    "human-beliefs-values-and-attitudes-064-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
