@@ -23,6 +23,11 @@ from eru.knowledge.core.structured_data import StructuredData
 DATASET = Path(__file__).resolve().parents[1] / "benchmarks" / "cbit_sat_math_v1.json"
 
 
+def _short_id(value: object) -> str:
+    """Keep opaque registry IDs available without making them the main label."""
+    return str(value)[:8]
+
+
 def run(*, trace: bool = False) -> int:
     dataset = json.loads(DATASET.read_text(encoding="utf-8"))
     totals = defaultdict(lambda: {"total": 0, "correct": 0, "solved": 0, "refused": 0})
@@ -62,11 +67,11 @@ def run(*, trace: bool = False) -> int:
                     core.create_evidence(operand_cbit.id, EvidenceStance.SUPPORTS, "benchmark-fixture", 1.0)
                     operand_cbits.append((operand_cbit, operand, identity))
                 if trace:
-                    print("INPUT RELATION CBit: (" + subject.id + " MATHEMATICAL_RELATION " + relationship.id + ")")
+                    print("INPUT RELATION CBit: (" + subject.label + " [" + _short_id(subject.id) + "] MATHEMATICAL_RELATION " + relationship.label + ")")
                     print("INPUT OPERAND CBits:")
                     for operand_cbit, operand, identity in operand_cbits:
-                        print("  (" + subject.id + " HAS_MATH_OPERAND " + identity.id + " FOURTH=" + operand["role"] + " DATA=QUANTITY:" + str(operand["value"]) + " " + operand["unit"] + ")")
-                        print("    evidence: SUPPORTS (" + operand_cbit.id + ")")
+                        print("  (" + subject.label + " HAS_MATH_OPERAND " + identity.label + " FOURTH=" + operand["role"] + " DATA=QUANTITY:" + str(operand["value"]) + " " + operand["unit"] + ")")
+                        print("    evidence: SUPPORTS [EVIDENCE " + _short_id(core.active_evidence_for(operand_cbit.id)[0].id) + "]")
                     print("SELECTED RELATIONSHIP: " + case["relationship"])
                     print("SELECTED OPERAND ROLES: " + ", ".join(item["role"] for item in case["operands"]))
                 outcome = CBitMathematicalReasoner(core).solve(relation_cbit.id)
@@ -95,8 +100,8 @@ def run(*, trace: bool = False) -> int:
                 )
                 core.create_evidence(source.id, EvidenceStance.SUPPORTS, "benchmark-fixture", 1.0)
                 if trace:
-                    print("INPUT CBit: (" + subject.label + " HAS_MATHEMATICAL_INPUT MATH_INPUT DATA=" + category + ":" + json.dumps(case["payload"], sort_keys=True) + ")")
-                    print("EVIDENCE: SUPPORTS (" + source.id + "); source=benchmark-fixture")
+                    print("INPUT CBit: (" + subject.label + " HAS_MATHEMATICAL_INPUT " + object_.label + " DATA=" + category + ":" + json.dumps(case["payload"], sort_keys=True) + ")")
+                    print("EVIDENCE: SUPPORTS [EVIDENCE " + _short_id(core.active_evidence_for(source.id)[0].id) + "]; source=benchmark-fixture")
                     print("MATHEMATICAL INPUT: " + repr(case["payload"]))
                 outcome = CBitMathExpressionDeriver(core).solve(source.id)
                 result = json.loads(outcome.payload)
@@ -105,8 +110,8 @@ def run(*, trace: bool = False) -> int:
                     for key in ("expression", "equation", "equations", "inequality", "variable", "degree", "solutions", "solution_set"):
                         if key in result:
                             print(key.upper() + ": " + str(result[key]))
-                    print("RESULT CBit: " + str(outcome.result_cbit_id))
-                    print("DERIVATION: " + str(outcome.derivation_id))
+                    print("RESULT CBit: [PROPOSITION " + _short_id(outcome.result_cbit_id) + "]")
+                    print("DERIVATION: [DERIVATION " + _short_id(outcome.derivation_id) + "]")
                     print("DERIVED DATA: " + outcome.payload)
                     print("REPLAY VERIFICATION: " + ("PASS" if outcome.verify(core) else "FAIL"))
                 correct = outcome.verify(core) and all(
