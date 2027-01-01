@@ -149,5 +149,46 @@ class MathematicalExpressionTests(unittest.TestCase):
             parse_inequality("1 < x < 5")
 
 
+    def test_quadratic_inequality_finds_outside_and_inside_intervals(self):
+        from eru.knowledge.core.mathematical_expression import parse_inequality, solve_quadratic_inequality
+        left, relation, right = parse_inequality("x^2 - 5*x + 6 >= 0")
+        outside = solve_quadratic_inequality(left, relation, right, "x")
+        self.assertEqual(outside.solution_notation, "x <= 2 or x >= 3")
+        self.assertTrue(outside.contains(1))
+        self.assertTrue(outside.contains(2))
+        self.assertFalse(outside.contains(Decimal("2.5")))
+        self.assertTrue(outside.contains(3))
+        left, relation, right = parse_inequality("x^2 - 5*x + 6 < 0")
+        inside = solve_quadratic_inequality(left, relation, right, "x")
+        self.assertEqual(inside.solution_notation, "2 < x < 3")
+        self.assertTrue(inside.contains(Decimal("2.5")))
+        self.assertFalse(inside.contains(2))
+
+    def test_quadratic_inequality_handles_repeated_and_no_real_roots(self):
+        from eru.knowledge.core.mathematical_expression import parse_inequality, solve_quadratic_inequality
+        left, relation, right = parse_inequality("(x - 2)^2 <= 0")
+        repeated = solve_quadratic_inequality(left, relation, right, "x")
+        self.assertEqual(repeated.solution_notation, "x = 2")
+        self.assertTrue(repeated.contains(2))
+        self.assertFalse(repeated.contains(Decimal("2.1")))
+        left, relation, right = parse_inequality("x^2 + 1 > 0")
+        all_values = solve_quadratic_inequality(left, relation, right, "x")
+        self.assertEqual(all_values.solution_notation, "ALL_REAL")
+        self.assertTrue(all_values.contains(-100))
+        left, relation, right = parse_inequality("x^2 + 1 < 0")
+        no_values = solve_quadratic_inequality(left, relation, right, "x")
+        self.assertEqual(no_values.solution_notation, "NO_REAL_VALUES")
+        self.assertFalse(no_values.contains(0))
+
+    def test_quadratic_inequality_refuses_non_quadratic_input(self):
+        from eru.knowledge.core.mathematical_expression import parse_inequality, solve_quadratic_inequality
+        left, relation, right = parse_inequality("2*x + 1 < 5")
+        with self.assertRaisesRegex(ValueError, "degree-two"):
+            solve_quadratic_inequality(left, relation, right, "x")
+        left, relation, right = parse_inequality("x^3 < 5")
+        with self.assertRaises(ValueError):
+            solve_quadratic_inequality(left, relation, right, "x")
+
+
 if __name__ == "__main__":
     unittest.main()
