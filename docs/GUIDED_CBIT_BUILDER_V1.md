@@ -76,10 +76,11 @@ supplies the limited semantic guard.
 Modifiers, frequency, and prevalence are selected from controlled lists.
 The current application CBit parser does not represent the semantic core's
 separate polarity, scope, or quantification fields, and it does not parse the
-rulebook's MODALITY component. The builder therefore does not offer
-`MODIFIER=NEGATED` as a substitute. If the source contains negation,
-quantification, modality, or scope that the current builder cannot encode, the
-user must record it in an unresolved note before confirming the candidate.
+rulebook's MODALITY component. It does support the rulebook's single
+`MODIFIER=NEGATED` convention for simple explicit event negation. That does
+not encode every interaction of negation with tense, scope, or quantifiers.
+If the source contains those more complex interactions, or quantification or
+modality, the user must record them in an unresolved note before confirming.
 
 ## Linked ideas
 
