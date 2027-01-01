@@ -1,0 +1,88 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-coordinate-frames-and-position-043",
+  "topic": "Coordinate systems, Cartesian axes, origins, position representations, and coordinate transformations",
+  "branch": "knowledge/space-time-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "36 DRAFT propositions using registered IS_A, HAS_PART, HAS_PROPERTY, and CAN relations",
+    "Cartesian two- and three-dimensional coordinate systems",
+    "Spherical and cylindrical coordinate-system classes",
+    "Origins, axes, coordinate values, and position representations",
+    "Frame-relative position and coordinate transformation concepts"
+  ],
+  "exclusions": [
+    "No numeric coordinate examples or transform matrices",
+    "No universal X/Y/Z direction convention",
+    "No unit conversion or angular convention claims",
+    "No location tracking or device-specific instructions",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-coordinate-frames-and-position-043-s001",
+    "commonsense-coordinate-frames-and-position-043-s002",
+    "commonsense-coordinate-frames-and-position-043-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-coordinate-frames-and-position-043-c001",
+    "commonsense-coordinate-frames-and-position-043-c002",
+    "commonsense-coordinate-frames-and-position-043-c003",
+    "commonsense-coordinate-frames-and-position-043-c004",
+    "commonsense-coordinate-frames-and-position-043-c005",
+    "commonsense-coordinate-frames-and-position-043-c006",
+    "commonsense-coordinate-frames-and-position-043-c007",
+    "commonsense-coordinate-frames-and-position-043-c008",
+    "commonsense-coordinate-frames-and-position-043-c009",
+    "commonsense-coordinate-frames-and-position-043-c010",
+    "commonsense-coordinate-frames-and-position-043-c011",
+    "commonsense-coordinate-frames-and-position-043-c012",
+    "commonsense-coordinate-frames-and-position-043-c013",
+    "commonsense-coordinate-frames-and-position-043-c014",
+    "commonsense-coordinate-frames-and-position-043-c015",
+    "commonsense-coordinate-frames-and-position-043-c016",
+    "commonsense-coordinate-frames-and-position-043-c017",
+    "commonsense-coordinate-frames-and-position-043-c018",
+    "commonsense-coordinate-frames-and-position-043-c019",
+    "commonsense-coordinate-frames-and-position-043-c020",
+    "commonsense-coordinate-frames-and-position-043-c021",
+    "commonsense-coordinate-frames-and-position-043-c022",
+    "commonsense-coordinate-frames-and-position-043-c023",
+    "commonsense-coordinate-frames-and-position-043-c024",
+    "commonsense-coordinate-frames-and-position-043-c025",
+    "commonsense-coordinate-frames-and-position-043-c026",
+    "commonsense-coordinate-frames-and-position-043-c027",
+    "commonsense-coordinate-frames-and-position-043-c028",
+    "commonsense-coordinate-frames-and-position-043-c029",
+    "commonsense-coordinate-frames-and-position-043-c030",
+    "commonsense-coordinate-frames-and-position-043-c031",
+    "commonsense-coordinate-frames-and-position-043-c032",
+    "commonsense-coordinate-frames-and-position-043-c033",
+    "commonsense-coordinate-frames-and-position-043-c034",
+    "commonsense-coordinate-frames-and-position-043-c035",
+    "commonsense-coordinate-frames-and-position-043-c036"
+  ],
+  "unresolved_ids": [
+    "commonsense-coordinate-frames-and-position-043-u001",
+    "commonsense-coordinate-frames-and-position-043-u002",
+    "commonsense-coordinate-frames-and-position-043-u003",
+    "commonsense-coordinate-frames-and-position-043-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-coordinate-frames-and-position-043/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 36 candidate records, 36 envelopes, 3 sources, 36 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, HAS_PART, HAS_PROPERTY, or CAN with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
