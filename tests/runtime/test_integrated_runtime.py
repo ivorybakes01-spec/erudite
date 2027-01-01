@@ -179,6 +179,17 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         self.assertEqual(records.status, "OK")
         self.assertIsInstance(records.records, tuple)
 
+    def test_primary_runtime_handle_routes_cbit_requests_through_cognitive_runtime(self):
+        self.runtime.agency.add_objective(
+            "primary-dispatch", "Verify primary dispatch", priority=60, source="test"
+        )
+        result = self.runtime.handle(
+            "REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)"
+        )
+        self.assertIsNotNone(result.cognitive_result)
+        self.assertEqual(result.cognitive_result.operation, "agency_query")
+        self.assertEqual(result.cognitive_result.agency.records[0].objective_id, "primary-dispatch")
+
     def test_runtime_rejects_ambiguous_cbit_agency_query_components(self):
         from eru.contracts.cbit import CBitInput
 
