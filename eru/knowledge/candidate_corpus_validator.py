@@ -167,7 +167,13 @@ def validate_corpus(knowledge_root: Path) -> dict[str, Any]:
     )
     supported = [path for path in batch_dirs if (path / "candidate_envelopes.jsonl").is_file()]
     skipped = [path.name for path in batch_dirs if path not in supported]
-    reports = [validate_batch(path) for path in supported]
+    reports: list[dict[str, Any]] = []
+    invalid_batches: list[dict[str, str]] = []
+    for path in supported:
+        try:
+            reports.append(validate_batch(path))
+        except CandidateCorpusValidationError as exc:
+            invalid_batches.append({"batch_id": path.name, "error": str(exc)})
     seen: dict[str, str] = {}
     duplicates: list[dict[str, str]] = []
     for batch_dir in batch_dirs:
@@ -185,6 +191,7 @@ def validate_corpus(knowledge_root: Path) -> dict[str, Any]:
         "candidate_batches": len(batch_dirs),
         "validated_batches": len(reports),
         "skipped_legacy_batches_without_envelope_v2": skipped,
+        "invalid_batches": invalid_batches,
         "validated_candidates": sum(r["candidates"] for r in reports),
         "validated_envelopes": sum(r["envelopes"] for r in reports),
         "validated_sources": sum(r["sources"] for r in reports),
@@ -214,6 +221,7 @@ def main() -> int:
     report["valid"] = (
         not report["duplicate_cbits_across_all_batches"]
         and not report["skipped_legacy_batches_without_envelope_v2"]
+        and not report["invalid_batches"]
     )
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["valid"] else 1
