@@ -16,6 +16,7 @@ from eru.knowledge.core.mathematical_algebra import (
 )
 from eru.knowledge.core.mathematical_expression import (
     parse_equation, parse_expression, solve_polynomial_equation,
+    solve_linear_system,
 )
 from eru.knowledge.core.semantic_core import (
     DerivationId, EvidenceStance, KnowledgeStatus, PropositionAssessment,
@@ -26,6 +27,7 @@ from eru.knowledge.core.structured_data import StructuredData
 
 EXPRESSION_DATA_KIND = "MATH_EXPRESSION"
 EQUATION_DATA_KIND = "MATH_EQUATION"
+SYSTEM_DATA_KIND = "MATH_SYSTEM"
 RESULT_DATA_KIND = "MATH_RESULT"
 RESULT_PREDICATE = "HAS_MATHEMATICAL_RESULT"
 DERIVATION_RULE = "CBIT_MATH_EXPRESSION_V1"
@@ -124,7 +126,7 @@ class CBitMathExpressionDeriver:
 
     def _compute(self, source: Any) -> str:
         data = source.proposition.data
-        if data is None or data.kind not in {EXPRESSION_DATA_KIND, EQUATION_DATA_KIND}:
+        if data is None or data.kind not in {EXPRESSION_DATA_KIND, EQUATION_DATA_KIND, SYSTEM_DATA_KIND}:
             raise ValueError("source CBit DATA must be MATH_EXPRESSION or MATH_EQUATION")
         try:
             value = json.loads(data.value)
@@ -153,7 +155,7 @@ class CBitMathExpressionDeriver:
                 "variables": {key: str(item) for key, item in sorted(variables.items())},
                 "result": str(result), "verified": True,
             }
-        else:
+        elif data.kind == EQUATION_DATA_KIND:
             if set(value) != {"equation", "variable"}:
                 raise ValueError('MATH_EQUATION requires exactly "equation" and "variable"')
             if not isinstance(value["equation"], str) or not isinstance(value["variable"], str):
@@ -180,4 +182,31 @@ class CBitMathExpressionDeriver:
             }
             if not solution.verify():
                 raise ArithmeticError("equation solution failed verification")
+        else:
+            if set(value) != {"equations", "variables"}:
+                raise ValueError('MATH_SYSTEM requires exactly "equations" and "variables"')
+            equations_source = value["equations"]
+            variables = value["variables"]
+            if (
+                not isinstance(equations_source, list)
+                or not isinstance(variables, list)
+                or not all(isinstance(item, str) for item in equations_source)
+                or not all(isinstance(item, str) for item in variables)
+            ):
+                raise ValueError("system equations and variables must be arrays of strings")
+            equations = tuple(parse_equation(item) for item in equations_source)
+            solution = solve_linear_system(equations, tuple(variables))
+            output = {
+                "schema": "CBIT_MATH_RESULT_V1", "kind": "LINEAR_SYSTEM",
+                "equations": [item.to_notation() for item in equations],
+                "variables": list(solution.variables),
+                "solutions": {
+                    name: str(amount)
+                    for name, amount in solution.as_mapping().items()
+                },
+                "method": solution.method,
+                "verified": solution.verify(),
+            }
+            if not solution.verify():
+                raise ArithmeticError("linear-system solution failed verification")
         return json.dumps(output, sort_keys=True, separators=(",", ":"))
