@@ -55,15 +55,15 @@ def handle_workbench_request(
                 return 503, {"error": str(error)}
             return 200, result
         if path == "/api/mathematics/solve-cbit":
-            problem_id = payload.get("problem_id")
+            problem_id = payload.get("relationship_cbit_id")
             if not isinstance(problem_id, str) or not problem_id.strip():
-                raise ValueError("enter the ID of a supported mathematical problem CBit")
+                raise ValueError("enter the ID of a supported MATHEMATICAL_RELATION CBit")
             core = workbench.interface.workspace.reasoner.core
             outcome = CBitMathematicalReasoner(core).solve(problem_id.strip())
             result = outcome.result
             return 200, {
                 "status": "SOLVED",
-                "problem_id": str(outcome.problem_id),
+                "relationship_cbit_id": str(outcome.problem_id),
                 "relationship_cbit_id": str(outcome.relationship_id),
                 "operand_cbit_ids": [str(item) for item in outcome.operand_ids],
                 "relationship": result.relationship.value,
