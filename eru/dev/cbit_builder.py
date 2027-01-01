@@ -307,6 +307,17 @@ class GuidedCBitBuilder:
         self.entities[label] = label
         return label
 
+    def _yes_no(self, prompt: str) -> bool | None:
+        while True:
+            answer = self._ask(prompt).lower()
+            if answer in {"y", "yes"}:
+                return True
+            if answer in {"n", "no", ""}:
+                return False
+            if answer in {"q", "cancel"}:
+                return None
+            self.output("Please answer y or n; q cancels the idea.")
+
     def _choose(self, title: str, values: Iterable[str]) -> str | None:
         choices = tuple(values)
         self.output(title)
@@ -379,12 +390,10 @@ class GuidedCBitBuilder:
                         return None
                     values["object"] = result
                 elif current == "role":
-                    answer = self._ask(f"Add predicate-specific role {spec.roles}? [y/N] (b=back) ").lower()
-                    if answer == "b":
-                        raise Back()
-                    if answer in {"q", "cancel"}:
+                    answer = self._yes_no(f"Add predicate-specific role {spec.roles}? [y/N] ")
+                    if answer is None:
                         return None
-                    if answer == "y":
+                    if answer:
                         selected = self._choose("Allowed roles:", spec.roles)
                         if selected is None:
                             return None
@@ -587,7 +596,10 @@ class GuidedCBitBuilder:
                     continue
             elif action == "r":
                 self.output("Before confirming, compare the original sentence against every CBit and link. No meaning may be silently omitted.")
-                if self._ask("Is any part of the sentence not represented by the CBits and links? [y/N] ").lower() == "y":
+                missing_meaning = self._yes_no("Is any part of the sentence not represented by the CBits and links? [y/N] ")
+                if missing_meaning is None:
+                    return None
+                if missing_meaning:
                     note = self._ask("Describe the unrepresented meaning, including scope, quantification, negation, modality, or omitted relations (required): ")
                     if note:
                         unresolved.append(note)
