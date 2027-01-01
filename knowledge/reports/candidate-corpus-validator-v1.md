@@ -60,3 +60,27 @@ GitHub Actions run [#53166486731](https://github.com/ivorybakes01-spec/erudite/a
 The audit also confirmed that provenance links may legitimately refer to a candidate in another batch. The validator now checks candidate, source, and provenance identifiers against corpus-wide sets rather than incorrectly requiring every provenance link to be batch-local. A dedicated test covers this case.
 
 This is structural and core-model validation only. It does not establish factual truth, source-rights clearance, or human approval. All candidate lifecycle statuses are preserved and all envelopes remain NOT_ADJUDICATED.
+
+
+## Full beta corpus validation
+
+GitHub Actions run [#53167415272](https://github.com/ivorybakes01-spec/erudite/actions/runs/53167415272) completed successfully on Python 3.12 after integrating the five beta knowledge workstreams.
+
+- **59 / 59 candidate batches structurally validated**
+- **1,737 / 1,737 candidates matched to CandidateEnvelope v2 records**
+- **282 source records validated**
+- **1,751 provenance records validated**
+- **0 invalid batches**
+- **0 batches skipped for missing CandidateEnvelope v2**
+- **8 / 8 focused validator tests passed**
+- **2 exact duplicate CBit identities reported for review**
+
+The two duplicate identity groups are:
+1. `(PRECIPITATION IS_A WATER_CYCLE_PROCESS)` in `commonsense-cloud-formation-032` and `commonsense-foundations-001`.
+2. `(UNBALANCED_FORCE CAUSES CHANGE_IN_MOTION)` in `commonsense-newtonian-motion-laws-040` and `commonsense-physical-interactions-019`.
+
+They remain unchanged because both carry separate source/provenance context. The validator reports them as deduplication-review warnings rather than treating otherwise well-formed CBits as structurally invalid. No automatic merging or lifecycle changes were made.
+
+The tuple parser supports open-vocabulary multiword predicates (for example, `DOES EAT` and `CAN DEVELOP_INTO`) while retaining the three-component subject/predicate/object structure. The 18 species-level aquatic interaction envelopes were corrected from the unsupported `INSTANCE` scope to `KIND`, retaining their `SOME` quantification.
+
+This run establishes structural/core-model readiness for the integrated candidate corpus only. It does not establish factual truth, source-rights clearance, or human approval. All candidate statuses are preserved and all envelopes remain NOT_ADJUDICATED.
