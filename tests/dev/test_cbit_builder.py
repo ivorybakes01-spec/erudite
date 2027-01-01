@@ -14,6 +14,7 @@ from eru.dev.cbit_builder import (
     CandidateFrame,
     FrameConnection,
     GuidedCBitBuilder,
+    LINK_ROLES,
     PredicateSpec,
     READBACK_VERBS,
     _predicate_specs,
@@ -74,6 +75,10 @@ class CBitBuilderTests(unittest.TestCase):
                 if spec.name != "CONDITIONAL":
                     CandidateEnvelope("id", spec.example,
                         (CandidateFrame("FRAME 1", spec.example, spec.description),), (), ())
+
+    def test_but_is_not_mislabeled_as_coordination(self):
+        self.assertNotIn("BUT", LINK_ROLES)
+        self.assertIn("COORDINATION", LINK_ROLES)
 
     def test_unreviewed_predicate_is_not_in_catalogue(self):
         self.assertNotIn("INVENTED_PREDICATE", self.specs)
