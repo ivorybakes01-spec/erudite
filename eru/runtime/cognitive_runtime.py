@@ -293,20 +293,21 @@ class CognitiveRuntime:
                     "Saved reasoning-task requests must use ERU as the subject.",
                 ),),
             ), request_text, "The saved reasoning-task request used an invalid subject and was refused.")
+        encoded_task_id = task_reference[5:] if task_reference.startswith("TASK_") else ""
         if (
-            not task_reference.startswith("TASK_")
-            or len(task_reference) != 37
-            or any(character not in "0123456789ABCDEF" for character in task_reference[5:])
+            not encoded_task_id
+            or len(encoded_task_id) % 2 != 0
+            or any(character not in "0123456789ABCDEF" for character in encoded_task_id)
         ):
             return self._review_result(CognitiveRuntimeResult(
                 "evidence_reasoning", "REFUSED",
                 (CognitiveTraceStep(
                     "validate_reasoning_task_reference", "REFUSED",
-                    "Task references must use TASK_ followed by an even-length uppercase hexadecimal encoding.",
+                    "Task references must use TASK_ followed by an even-length uppercase hexadecimal UTF-8 encoding.",
                 ),),
             ), request_text, "The CBit reasoning-task reference was malformed.")
         try:
-            original_task_id = str(UUID(hex=task_reference[5:]))
+            original_task_id = bytes.fromhex(encoded_task_id).decode("utf-8")
             report = self.runtime.interface.resume_reasoning_task(original_task_id)
         except (KeyError, TypeError, ValueError, RuntimeError) as error:
             return self._review_result(CognitiveRuntimeResult(
