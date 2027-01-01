@@ -22,7 +22,7 @@ from eru.runtime.cbit_conversation import parse_cbit_tuple
 _LABEL = re.compile(r"^[A-Z][A-Z0-9_]*$")
 FREQUENCIES = ("SOMETIMES", "OCCASIONALLY", "RARELY", "OFTEN", "FREQUENTLY", "USUALLY", "ALWAYS", "NEVER")
 PREVALENCES = ("MOSTLY", "MAINLY", "PREDOMINANTLY")
-MODIFIERS = ("PAST", "FUTURE", "PROGRESSIVE")
+MODIFIERS = ("PAST", "FUTURE", "PROGRESSIVE", "NEGATED")
 LINK_ROLES = ("CONTENT", "RELATIVE", "COORDINATION", "CAUSE", "BEFORE", "CONDITION", "RESULT", "TIME", "PROPERTY_OF", "RELATION_OF")
 LINK_DESCRIPTIONS = {
     "CONTENT": "TELL frame -> the proposition it reports or embeds (often introduced by 'that').",
@@ -561,7 +561,7 @@ class GuidedCBitBuilder:
                     values["role_value"] = result
                 elif current == "modifier":
                     options = ("NONE",) + (MODIFIERS if spec.name in MODIFIER_PREDICATES else ())
-                    selected = self._choose("Modifier (optional):", options)
+                    selected = self._choose("Modifier (PAST/FUTURE/PROGRESSIVE; NEGATED only for simple explicit negation):", options)
                     if selected is None:
                         return False
                     values["modifier"] = None if selected == "NONE" else selected
