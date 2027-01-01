@@ -24,7 +24,7 @@ The result payload records:
 
 A SemanticCore derivation links the result proposition to the relationship CBit and every operand CBit. The rule identifier is `CBIT_MATHEMATICAL_REASONER_V1:<RELATIONSHIP>`.
 
-The result has no fabricated direct evidence. SemanticCore therefore assesses it as `INFERRED`, not `SUPPORTED`. Its knowledge status is not promoted; user adjudication remains separate. This is not an automatic establishment of truth.
+The result has no fabricated direct evidence. SemanticCore therefore assesses it as `INFERRED`, not `SUPPORTED`. A newly created result receives the explicit `PROVISIONAL` knowledge status. It is never automatically promoted to `ESTABLISHED`; user adjudication remains separate.
 
 ## Verification
 
@@ -40,7 +40,7 @@ Repeated derivation with unchanged inputs is idempotent: the canonical result pr
 
 ## Workbench
 
-The existing `POST /api/mathematics/solve-cbit` endpoint now persists the result as a derived CBit and returns `result_cbit_id`, `derivation_id`, `knowledge_assessment`, and `direct_evidence_count`, in addition to the calculation trace.
+The existing `POST /api/mathematics/solve-cbit` endpoint now persists the result as a derived CBit and returns `result_cbit_id`, `derivation_id`, `knowledge_assessment`,  `knowledge_status`, and `direct_evidence_count`, in addition to the calculation trace.
 
 ## Deliberate limitations
 
