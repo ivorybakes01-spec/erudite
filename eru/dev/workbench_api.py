@@ -69,6 +69,7 @@ def handle_workbench_request(
                 "result_cbit_id": str(outcome.result_cbit_id),
                 "derivation_id": str(outcome.derivation_id),
                 "knowledge_assessment": core.assessment_for(outcome.result_cbit_id).value,
+                "knowledge_status": core.status_for(outcome.result_cbit_id).value,
                 "direct_evidence_count": len(core.evidence_for(outcome.result_cbit_id)),
                 "relationship": result.relationship.value,
                 "operation": result.operation,
