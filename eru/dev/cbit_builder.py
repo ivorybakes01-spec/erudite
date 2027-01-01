@@ -321,7 +321,7 @@ def save_jsonl(path: str | Path, envelope: CandidateEnvelope) -> None:
     fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
-        existing = load_jsonl(target)  # refuse malformed records and duplicate candidate IDs
+        existing = _read_jsonl_unlocked(target)  # refuse malformed records and duplicate candidate IDs
         if any(item["candidate_id"] == envelope.candidate_id for item in existing):
             raise ValueError(f"candidate ID already exists: {envelope.candidate_id}")
         data = memoryview(payload.encode("utf-8"))
@@ -337,8 +337,7 @@ def save_jsonl(path: str | Path, envelope: CandidateEnvelope) -> None:
         finally:
             os.close(fd)
 
-def load_jsonl(path: str | Path) -> tuple[dict, ...]:
-    target = Path(path).expanduser()
+def _read_jsonl_unlocked(target: Path) -> tuple[dict, ...]:
     if not target.exists():
         return ()
     records = []
@@ -376,6 +375,22 @@ def load_jsonl(path: str | Path) -> tuple[dict, ...]:
             seen_candidate_ids.add(envelope.candidate_id)
             records.append(asdict(envelope))
     return tuple(records)
+
+
+def load_jsonl(path: str | Path) -> tuple[dict, ...]:
+    target = Path(path).expanduser()
+    if not target.exists():
+        return ()
+    fd = os.open(target, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_SH)
+        return _read_jsonl_unlocked(target)
+    finally:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
 
 class GuidedCBitBuilder:
     def __init__(self, *, input_fn: Callable[[str], str] = input, output_fn: Callable[[str], None] = print):
