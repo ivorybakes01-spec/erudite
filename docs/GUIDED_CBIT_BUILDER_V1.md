@@ -22,12 +22,17 @@ one aggregate; no frame is separately asserted into SemanticCore.
 The initial predicate list is deliberately limited to meanings and examples
 documented in `docs/CBIT_RULEBOOK.md`. It is not a claim that this is Eru's
 complete predicate vocabulary. New labels and meanings must not be invented
-inside the builder. Predicate-specific fourth roles are offered only for
-documented pairs: PAINT/RESULT_COLOR, BORROW/SOURCE, and GIVE/RECIPIENT.
+inside the builder. The seed includes READ, DRINK, FEED, AT, PAINT, BORROW,
+GIVE, ARRIVE, OPEN, CONDITIONAL, SIZE, and MATERIAL. Predicate-specific fourth
+roles are offered only for documented pairs: PAINT/RESULT_COLOR, BORROW/SOURCE,
+and GIVE/RECIPIENT. Predicates named in prose but lacking a reviewed example
+are not offered yet.
 
-The builder calls `parse_cbit_tuple()` for final CBit syntax validation. The
-parser does not validate the real-world meaning of a predicate; the reviewed
-catalogue supplies the limited semantic guard.
+The builder preserves the sentence-level ACT separately as ASSERTION,
+QUESTION, CORRECTION, EXPLANATION, or UNRESOLVED. The builder calls
+`parse_cbit_tuple()` for final CBit syntax validation. The parser does not
+validate the real-world meaning of a predicate; the reviewed catalogue
+supplies the limited semantic guard.
 
 Modifiers, frequency, and prevalence are selected from controlled lists.
 The current application CBit parser does not represent the semantic core's
@@ -47,7 +52,8 @@ FRAME_1.OBJECT.
 
 A link is a separate relation record, not an extra CBit component. COORDINATION
 never means CAUSE. CAUSE and BEFORE retain their documented direction.
-CONDITION and RESULT must be paired from the same conditional-operator frame.
+CONDITION and RESULT must be paired from the same frame whose predicate is
+CONDITIONAL. The builder offers the rulebook's IF/CONDITIONAL operator example.
 All frames and links remain inside one candidate envelope, so a conditional
 consequence is not independently asserted as a fact.
 
