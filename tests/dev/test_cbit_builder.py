@@ -334,7 +334,9 @@ class CBitBuilderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
             save_jsonl(path, envelope)
-            save_jsonl(path, envelope)
+            second = CandidateEnvelope("id-2", envelope.original_sentence, envelope.frames,
+                                       envelope.connections, envelope.unresolved)
+            save_jsonl(path, second)
             lines = path.read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(lines), 2)
             record = json.loads(lines[0])
@@ -343,6 +345,16 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(record["connections"][0]["role"], "BEFORE")
             self.assertEqual(record["unresolved"][0], envelope.unresolved[0])
             self.assertEqual(len(load_jsonl(path)), 2)
+
+    def test_duplicate_candidate_id_is_rejected(self):
+        envelope = CandidateEnvelope("same-id", "A reads B",
+            (CandidateFrame("FRAME 1", "(A READ B)", "A reads B"),), (), ())
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            save_jsonl(path, envelope)
+            with self.assertRaisesRegex(ValueError, "candidate ID already exists"):
+                save_jsonl(path, envelope)
+            self.assertEqual(len(load_jsonl(path)), 1)
 
     def test_malformed_existing_jsonl_is_not_silently_ignored(self):
         with tempfile.TemporaryDirectory() as folder:
