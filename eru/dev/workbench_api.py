@@ -63,8 +63,7 @@ def handle_workbench_request(
             result = outcome.result
             return 200, {
                 "status": "SOLVED",
-                "relationship_cbit_id": str(outcome.problem_id),
-                "relationship_cbit_id": str(outcome.relationship_id),
+                "relationship_cbit_id": str(outcome.relationship_cbit_id),
                 "operand_cbit_ids": [str(item) for item in outcome.operand_ids],
                 "relationship": result.relationship.value,
                 "operation": result.operation,
