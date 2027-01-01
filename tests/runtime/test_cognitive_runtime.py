@@ -192,6 +192,14 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertIsNotNone(result.reasoning_cycle)
         self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
 
+    def test_malformed_saved_task_reference_is_refused_and_reviewed(self):
+        result = self.cognitive.handle(
+            "REQUEST: (ERU REQUEST_REASONING_TASK TASK_NOT_A_VALID_REFERENCE)"
+        )
+        self.assertEqual(result.status, "REFUSED")
+        self.assertEqual(result.trace[0].operation, "validate_reasoning_task_reference")
+        self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
+
     def test_cbit_request_runs_learning_review_through_shared_cycle(self):
         result = self.cognitive.handle(
             "REQUEST: (ERU REQUEST_LEARNING_REVIEW ACTIVE)"
