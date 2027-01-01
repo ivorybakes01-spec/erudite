@@ -317,6 +317,42 @@ open-slot lookup reports matching claims, preserving unresolved status when
 there is no match or conflicting support. Other question forms are rejected
 and should use an explicit proposition ID instead.
 
+### Use the integrated CBit request runtime
+
+The shell's `request` command routes an explicit CBit request through
+`EruditeRuntime` and the shared `CognitiveRuntime`. It does not interpret
+free-form English as a command:
+
+```text
+request (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
+request (ERU REQUEST_MATHEMATICAL_DERIVATION PROBLEM_A)
+```
+
+To run bounded reasoning against an existing canonical CBit, encode its exact
+proposition ID and pass the resulting reference as the request object:
+
+```text
+goalref <proposition-id>
+request (ERU REQUEST_REASONING_TASK GOAL_<uppercase-hex-id>)
+```
+
+The CBit ANSWER envelope includes the result status and, when a task was run,
+a resumable `TASK_REFERENCE`. Resume it with:
+
+```text
+request (ERU REQUEST_REASONING_TASK TASK_<uppercase-hex-id>)
+```
+
+`taskref <task-id>` encodes an existing saved task ID. These helpers only
+encode identifiers; they do not create knowledge. Direct requests use the
+existing ANSWER message act, include a canonical CBit result when one exists,
+and may additionally provide an English readback. Unknown operations and
+unsupported CBit components are refused.
+
+The shell stores integrated learning and agency journals in
+`cbit_workspace.runtime.sqlite` beside the default workspace. This is local
+application data; keep it private and do not commit it.
+
 ## 4. Ask questions through the response layer
 
 The newer response layer is available programmatically through
