@@ -155,3 +155,18 @@ GitHub Actions run [#53171237277](https://github.com/ivorybakes01-spec/erudite/a
 - Context mismatch blocks transitive inference.
 - Unregistered free-form predicates remain storable and retrievable but do not gain inferred semantics.
 - Full corpus validation passed: 59/59 batches, 1,737/1,737 candidate/envelope pairs, 282 sources, 1,751 provenance records, zero invalid batches, zero missing envelopes, and two duplicate identity groups.
+
+
+## Registered temporal and modal inference
+
+The candidate-only inference API now composes three bounded rule families:
+1. `IS_A` inheritance for registered inheritable predicates.
+2. Two-premise transitivity for predicates explicitly marked transitive in relation metadata, including `BEFORE`.
+3. One-premise directional implications explicitly declared in relation metadata, including `WILL` → `CAN`.
+
+Every derived candidate remains `INFERRED_NOT_ADJUDICATED`. Two-premise rules require exact agreement on polarity, semantic status, scope, quantification, context, and modality. Arbitrary open predicates remain valid but do not gain automatic inference rules.
+
+GitHub Actions run [#53171237277](https://github.com/ivorybakes01-spec/erudite/actions/runs/53171237277) passed on Python 3.12:
+- **25 / 25 focused tests passed**.
+- Full candidate corpus loading, workspace attachment, inheritance, transitivity, modal implication, context mismatch rejection, and open-predicate behavior passed.
+- Full corpus validation remained 59/59 batches, 1,737 candidates/envelopes, 282 sources, 1,751 provenance records, zero invalid batches, and zero skipped batches.
