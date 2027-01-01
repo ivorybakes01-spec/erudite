@@ -335,7 +335,7 @@ class CBitBuilderTests(unittest.TestCase):
 
     def test_whole_idea_is_one_jsonl_record_and_round_trips(self):
         frame1 = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
-        frame2 = CandidateFrame("FRAME 2", "(B AT C)", "B is at C")
+        frame2 = CandidateFrame("FRAME 2", "(B READ C)", "B reads C")
         envelope = CandidateEnvelope("id", "A reads B before B is at C",
             (frame1, frame2),
             (FrameConnection("FRAME 1", "BEFORE", "FRAME 2"),),
