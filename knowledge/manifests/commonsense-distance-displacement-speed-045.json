@@ -1,0 +1,74 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-distance-displacement-speed-045",
+  "topic": "Distance, displacement, path length, speed, average speed, and average velocity",
+  "branch": "knowledge/space-time-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "22 DRAFT propositions using registered IS_A, HAS_PROPERTY, and CAN relations",
+    "Scalar distance and speed versus vector displacement",
+    "Path length versus endpoint displacement",
+    "Average speed and average velocity concepts",
+    "Motion cases where speed and velocity differ"
+  ],
+  "exclusions": [
+    "No numeric speed/distance calculations",
+    "No aircraft operating or navigation instructions",
+    "No universal coordinate direction conventions",
+    "No frame transformation equations",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-distance-displacement-speed-045-s001",
+    "commonsense-distance-displacement-speed-045-s002",
+    "commonsense-distance-displacement-speed-045-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-distance-displacement-speed-045-c001",
+    "commonsense-distance-displacement-speed-045-c002",
+    "commonsense-distance-displacement-speed-045-c003",
+    "commonsense-distance-displacement-speed-045-c004",
+    "commonsense-distance-displacement-speed-045-c005",
+    "commonsense-distance-displacement-speed-045-c006",
+    "commonsense-distance-displacement-speed-045-c007",
+    "commonsense-distance-displacement-speed-045-c008",
+    "commonsense-distance-displacement-speed-045-c009",
+    "commonsense-distance-displacement-speed-045-c010",
+    "commonsense-distance-displacement-speed-045-c011",
+    "commonsense-distance-displacement-speed-045-c012",
+    "commonsense-distance-displacement-speed-045-c013",
+    "commonsense-distance-displacement-speed-045-c014",
+    "commonsense-distance-displacement-speed-045-c015",
+    "commonsense-distance-displacement-speed-045-c016",
+    "commonsense-distance-displacement-speed-045-c017",
+    "commonsense-distance-displacement-speed-045-c018",
+    "commonsense-distance-displacement-speed-045-c019",
+    "commonsense-distance-displacement-speed-045-c020",
+    "commonsense-distance-displacement-speed-045-c021",
+    "commonsense-distance-displacement-speed-045-c022"
+  ],
+  "unresolved_ids": [
+    "commonsense-distance-displacement-speed-045-u001",
+    "commonsense-distance-displacement-speed-045-u002",
+    "commonsense-distance-displacement-speed-045-u003",
+    "commonsense-distance-displacement-speed-045-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-distance-displacement-speed-045/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 22 candidate records, 22 envelopes, 3 sources, 22 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, HAS_PROPERTY, or CAN with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
