@@ -40,10 +40,10 @@ supplies the limited semantic guard.
 Modifiers, frequency, and prevalence are selected from controlled lists.
 The current application CBit parser does not represent the semantic core's
 separate polarity, scope, or quantification fields, and it does not parse the
-rulebook's MODALITY component. Those meanings must be recorded in an unresolved
-note rather than silently discarded. NEGATED is retained only as the
-rulebook's single modifier convention; it is not a general encoding of
-negation scope.
+rulebook's MODALITY component. The builder therefore does not offer
+`MODIFIER=NEGATED` as a substitute. If the source contains negation,
+quantification, modality, or scope that the current builder cannot encode, the
+user must record it in an unresolved note before confirming the candidate.
 
 ## Linked ideas
 
@@ -77,6 +77,10 @@ CandidateEnvelope is not a pre-existing SemanticCore CandidateEnvelope type.
 New entity labels require explicit confirmation and can be reused within the
 current idea. Refusing a new label does not add it to the builder's entity
 cache. Editing a CBit requires a complete replacement tuple and revalidation.
+Back navigation returns to the preceding construction step; it does not
+silently preserve a partially edited CBit. Deleting an unlinked frame
+renumbers remaining frames and updates their connection endpoints so frame
+numbers remain consecutive.
 A linked frame cannot be deleted until its links are removed. Cancel exits
 without writing the current idea. A sentence that cannot be represented can
 still be saved with no frames and one or more unresolved notes.
