@@ -15,8 +15,7 @@ from eru.knowledge.core.mathematical_algebra import (
     Polynomial, solve_polynomial_equation_with_rational_roots,
 )
 from eru.knowledge.core.mathematical_expression import (
-    EquationSolution, MathEquation, MathExpression, parse_equation,
-    parse_expression, solve_polynomial_equation,
+    parse_equation, parse_expression, solve_polynomial_equation,
 )
 from eru.knowledge.core.semantic_core import (
     DerivationId, EvidenceStance, KnowledgeStatus, PropositionAssessment,
@@ -49,7 +48,12 @@ class CBitMathOutcome:
                 return False
             if core.assessment_for(self.source_cbit_id) is not PropositionAssessment.SUPPORTED:
                 return False
-            if result.predicate != RESULT_PREDICATE or result.proposition.data is None:
+            if (
+                result.predicate != RESULT_PREDICATE
+                or result.subject != source.subject
+                or result.proposition.context != source.proposition.context
+                or result.proposition.data is None
+            ):
                 return False
             if result.proposition.data.kind != RESULT_DATA_KIND:
                 return False
