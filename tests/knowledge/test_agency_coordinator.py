@@ -633,5 +633,42 @@ class AgencyCoordinatorTests(unittest.TestCase):
                 rationale="This must not be accepted.",
             )
 
+    def test_creator_instruction_and_factual_claim_are_recorded_as_different_kinds(self):
+        instruction = self.agency.record_creator_instruction(
+            "CREATOR_DIRECTIVE_1",
+            requested_action="inspect the current model",
+            scope="current project workspace",
+        )
+        self.assertEqual(instruction["kind"], "CREATOR_INSTRUCTION")
+        self.assertEqual(instruction["payload"]["truth_assessment"], "NOT_APPLICABLE")
+
+        factual_claim, _ = self.supported_claim("creator-factual-claim")
+        fact_review = self.agency.review_creator_factual_claim(
+            "CREATOR_FACT_1",
+            str(factual_claim.id),
+        )
+        self.assertEqual(fact_review["kind"], "CREATOR_FACT_REVIEW")
+        self.assertEqual(fact_review["payload"]["assessment"], "UNVERIFIED")
+        self.assertIn(
+            "creator identity is not evidence",
+            fact_review["payload"]["reasons"][0],
+        )
+
+    def test_creator_instruction_challenge_keeps_disagreement_for_review(self):
+        instruction = self.agency.record_creator_instruction(
+            "CREATOR_DIRECTIVE_2",
+            requested_action="accept the proposed factual premise",
+            scope="current reasoning task",
+        )
+        contrary, evidence = self.supported_claim("creator-directive-counterevidence")
+        disagreement = self.agency.challenge_creator_instruction(
+            instruction["record_id"],
+            contrary_claims=((str(contrary.id), (str(evidence.id),)),),
+            explanation="The requested action conflicts with this supported claim.",
+        )
+        self.assertEqual(disagreement.authority, "creator")
+        self.assertIsNone(disagreement.instruction_proposition_id)
+        self.assertEqual(disagreement.status, AgencyRecordStatus.REVIEW_REQUIRED)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
