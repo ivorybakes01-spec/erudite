@@ -453,8 +453,12 @@ class GuidedCBitBuilder:
                 for note in unresolved:
                     self.output("UNRESOLVED: " + note)
                 if self._ask("Confirm this complete idea as a CANDIDATE? [y/N] ").lower() == "y":
-                    envelope = CandidateEnvelope(str(uuid.uuid4()), sentence, tuple(frames), tuple(connections),
-                        tuple(unresolved), created_at=datetime.now(timezone.utc).isoformat(), act=act)
+                    try:
+                        envelope = CandidateEnvelope(str(uuid.uuid4()), sentence, tuple(frames), tuple(connections),
+                            tuple(unresolved), created_at=datetime.now(timezone.utc).isoformat(), act=act)
+                    except ValueError as error:
+                        self.output(f"Candidate not saved: {error}")
+                        continue
                     save_jsonl(output_path, envelope)
                     return envelope
             else:
