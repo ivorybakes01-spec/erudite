@@ -17,6 +17,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from eru.dev.interface import DeveloperInterface
+from eru.knowledge.core.agency import AgencyLedger
 from eru.knowledge.core.learning import LearningCoordinator, LearningQuestion, LearningReview
 from eru.runtime.conversation_loop import ConversationLoop, ConversationTurn
 from eru.runtime.learning_dialogue import (
@@ -87,6 +88,7 @@ class EruditeRuntime:
             self.learning, database_path, session_id=session_id
         )
         self.recovery = RecoverableLearningDialogue(self.dialogue, database_path)
+        self.agency = AgencyLedger(database_path)
         self._closed = False
 
     def review_and_issue(
@@ -196,6 +198,7 @@ class EruditeRuntime:
             return
         self.recovery.close()
         self.dialogue.close()
+        self.agency.close()
         if self._owns_conversation:
             self.conversation.close()
         self._closed = True
