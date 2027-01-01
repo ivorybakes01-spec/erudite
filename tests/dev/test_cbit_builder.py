@@ -14,7 +14,9 @@ from eru.dev.cbit_builder import (
     CandidateFrame,
     FrameConnection,
     GuidedCBitBuilder,
+    LINK_DESCRIPTIONS,
     LINK_ROLES,
+    ROLE_DESCRIPTIONS,
     PredicateSpec,
     READBACK_VERBS,
     _predicate_specs,
@@ -73,6 +75,11 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertIn("occurs before", before_readback)
         self.assertIn("CAUSE", LINK_ROLES)
         self.assertIn("BEFORE", LINK_ROLES)
+
+    def test_every_link_and_predicate_role_has_a_reviewed_description(self):
+        self.assertEqual(set(LINK_ROLES), set(LINK_DESCRIPTIONS))
+        roles = {role for spec in self.specs.values() for role in spec.roles}
+        self.assertEqual(roles, set(ROLE_DESCRIPTIONS))
 
     def test_every_predicate_has_a_deterministic_readback_template(self):
         self.assertEqual(set(self.specs) - {"CONDITIONAL"}, set(READBACK_VERBS))
