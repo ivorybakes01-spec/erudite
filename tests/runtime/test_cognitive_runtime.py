@@ -227,6 +227,36 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.reasoning_cycle.final_status, "READY_WITH_CAVEATS")
         self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
 
+    def test_cbit_request_runs_explicit_goal_through_reasoning_controller(self):
+        reasoner = self.interface.workspace.reasoner
+        goal = reasoner.create_triple(
+            reasoner.entity("SENSOR"), "IS_A", reasoner.entity("DEVICE"),
+            context="CBIT_GOAL_TEST",
+        )
+        reference = self.cognitive.reasoning_goal_reference(str(goal.id))
+        self.assertTrue(reference.startswith("GOAL_"))
+        self.assertEqual(
+            bytes.fromhex(reference[5:]).decode("utf-8"), str(goal.id)
+        )
+        result = self.cognitive.handle(
+            f"REQUEST: (ERU REQUEST_REASONING_TASK {reference})"
+        )
+        self.assertEqual(result.operation, "evidence_reasoning")
+        self.assertEqual(result.status, "UNRESOLVED")
+        self.assertEqual(result.reasoning.goals[0].proposition_id, str(goal.id))
+        self.assertEqual(result.reasoning_cycle.stages[0].status.value, "COMPLETED")
+        self.assertEqual(result.reasoning_cycle.final_status, "READY_WITH_CAVEATS")
+        self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
+        self.assertEqual(result.outgoing.act, MessageAct.ANSWER)
+
+    def test_cbit_request_rejects_missing_explicit_goal(self):
+        reference = self.cognitive.reasoning_goal_reference("missing-proposition")
+        result = self.cognitive.handle(
+            f"REQUEST: (ERU REQUEST_REASONING_TASK {reference})"
+        )
+        self.assertEqual(result.status, "UNKNOWN_GOAL")
+        self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
+
     def test_malformed_saved_task_reference_is_refused_and_reviewed(self):
         result = self.cognitive.handle(
             "REQUEST: (ERU REQUEST_REASONING_TASK TASK_NOT_A_VALID_REFERENCE)"
