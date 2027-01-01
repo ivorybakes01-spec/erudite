@@ -2360,7 +2360,7 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
             "equation": "sin(x) = 0", "variable": "x",
         })
         self.assertEqual(status, 400)
-        self.assertIn("non-polynomial", result["error"])
+        self.assertIn("rational polynomials", result["error"])
 
         status, result = self.post("/api/mathematics/solve", {
             "equation": "x^3 - 2 = 0", "variable": "x",
