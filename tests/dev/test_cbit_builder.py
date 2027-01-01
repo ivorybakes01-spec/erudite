@@ -228,6 +228,11 @@ class CBitBuilderTests(unittest.TestCase):
         envelope = CandidateEnvelope("id", "Five people read five books", frames, (), ())
         self.assertEqual(len(envelope.frames), 5)
 
+    def test_conditional_operator_must_use_reviewed_if_frame(self):
+        invalid = CandidateFrame("FRAME 1", "(RAIN CONDITIONAL WET)", "Rain conditional wet")
+        with self.assertRaisesRegex(ValueError, "reviewed IF operator frame"):
+            CandidateEnvelope("id", "If rain then wet", (invalid,), (), ("unresolved",))
+
     def test_conditional_links_must_be_paired(self):
         operator = CandidateFrame("FRAME 1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
         antecedent = CandidateFrame("FRAME 2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
