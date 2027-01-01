@@ -245,6 +245,29 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
             "RESULT: PASS"
         )
 
+    def test_runner_agency_guard_refuses_before_environment_execution(self):
+        adapter = VisibleOnlyAdapter(OpaqueControlEnvironment())
+        cycle = ScientificLearningCycle()
+        hypothesis = cycle.learning.propose_hypothesis(
+            adapter.environment_id, "The action returns resonant."
+        )
+        proposal = cycle.learning.propose_experiment(
+            adapter.environment_id,
+            {"surface": "rough", "switch": "on"},
+            "sample",
+            "Check a known candidate.",
+            {hypothesis.id: "resonant"},
+        )
+        runner = ScientificExperimentRunner(
+            cycle,
+            adapter,
+            action_guard=lambda action, state: False,
+        )
+        with self.assertRaisesRegex(PermissionError, "agency action guard refused"):
+            runner.execute(proposal)
+        self.assertFalse(cycle.learning.proposals()[0].is_evaluated)
+        self.assertEqual(cycle.learning.observations(), ())
+
     def test_runner_rejects_result_from_mismatched_starting_state(self):
         cycle = ScientificLearningCycle()
         adapter = VisibleOnlyAdapter(OpaqueControlEnvironment())
