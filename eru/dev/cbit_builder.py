@@ -315,6 +315,102 @@ class GuidedCBitBuilder:
             pass
         raise ValueError("invalid menu choice")
 
+    def _add_cbit(self) -> tuple[str, str] | None | bool:
+        """Run a reversible field-by-field wizard.
+
+        None means cancel the whole idea; False means back to the idea menu.
+        """
+        values: dict[str, object] = {}
+        stage = 0
+        while True:
+            spec = values.get("predicate")
+            stages = ["subject", "predicate", "object"]
+            if isinstance(spec, PredicateSpec) and spec.roles:
+                stages.append("role")
+                if values.get("role") is not None:
+                    stages.append("role_value")
+            stages.extend(("modifier", "frequency", "prevalence"))
+            if stage >= len(stages):
+                return build_cbit(
+                    str(values["subject"]), spec, str(values["object"]),
+                    fourth_role=values.get("role"), fourth_value=values.get("role_value"),
+                    modifier=values.get("modifier"), frequency=values.get("frequency"),
+                    prevalence=values.get("prevalence"),
+                )
+            current = stages[stage]
+            try:
+                if current == "subject":
+                    result = self._entity("Subject label (b=back, q=cancel): ")
+                    if result is None:
+                        return None
+                    values["subject"] = result
+                elif current == "predicate":
+                    selected = self._choose(
+                        "Reviewed predicates:",
+                        (f"{item.name}: {item.description} | e.g. {item.example}" for item in _predicate_specs()),
+                    )
+                    if selected is None:
+                        return None
+                    selected_spec = next(item for item in _predicate_specs() if selected.startswith(item.name + ":"))
+                    if selected_spec != spec:
+                        values.pop("object", None)
+                        values.pop("role", None)
+                        values.pop("role_value", None)
+                        values.pop("modifier", None)
+                        values.pop("frequency", None)
+                        values.pop("prevalence", None)
+                    values["predicate"] = selected_spec
+                elif current == "object":
+                    result = self._entity(
+                        "Object label (NONE only for documented intransitive predicates): ",
+                        allow_no_object=spec.name in {"ARRIVE", "CONDITIONAL", "BARK"},
+                    )
+                    if result is None:
+                        return None
+                    values["object"] = result
+                elif current == "role":
+                    answer = self._ask(f"Add predicate-specific role {spec.roles}? [y/N] (b=back) ").lower()
+                    if answer == "b":
+                        raise Back()
+                    if answer in {"q", "cancel"}:
+                        return None
+                    if answer == "y":
+                        selected = self._choose("Allowed roles:", spec.roles)
+                        if selected is None:
+                            return None
+                        values["role"] = selected
+                    else:
+                        values.pop("role", None)
+                        values.pop("role_value", None)
+                elif current == "role_value":
+                    result = self._entity("Role value: ")
+                    if result is None:
+                        return None
+                    values["role_value"] = result
+                elif current == "modifier":
+                    options = ("NONE",) + (MODIFIERS if spec.name in MODIFIER_PREDICATES else ())
+                    selected = self._choose("Modifier (optional):", options)
+                    if selected is None:
+                        return None
+                    values["modifier"] = None if selected == "NONE" else selected
+                elif current == "frequency":
+                    options = ("NONE",) + (FREQUENCIES if spec.name in FREQUENCY_PREDICATES else ())
+                    selected = self._choose("Frequency (optional):", options)
+                    if selected is None:
+                        return None
+                    values["frequency"] = None if selected == "NONE" else selected
+                elif current == "prevalence":
+                    options = ("NONE",) + (PREVALENCES if spec.name in PREVALENCE_PREDICATES else ())
+                    selected = self._choose("Prevalence (optional):", options)
+                    if selected is None:
+                        return None
+                    values["prevalence"] = None if selected == "NONE" else selected
+                stage += 1
+            except Back:
+                if stage == 0:
+                    return False
+                stage -= 1
+
     def run(self, output_path: str | Path) -> CandidateEnvelope | None:
         sentence = self._ask("Original sentence (stored verbatim; never parsed): ")
         if not sentence:
@@ -337,37 +433,14 @@ class GuidedCBitBuilder:
                 continue
             if action == "a":
                 try:
-                    subject = self._entity("Subject label (b=back, q=cancel): ")
-                    if subject is None: return None
-                    predicate = self._choose("Reviewed predicates:", (f"{p.name}: {p.description} | e.g. {p.example}" for p in _predicate_specs()))
-                    if predicate is None: return None
-                    spec = next(p for p in _predicate_specs() if predicate.startswith(p.name + ":"))
-                    obj = self._entity("Object label (NONE only for documented intransitive predicates): ", allow_no_object=spec.name in {"ARRIVE", "CONDITIONAL", "BARK"})
-                    if obj is None: return None
-                    role = None
-                    value = None
-                    if spec.roles and self._ask(f"Add predicate-specific role {spec.roles}? [y/N] ").lower() == "y":
-                        role = self._choose("Allowed roles:", spec.roles)
-                        if role is None: return None
-                        value = self._entity("Role value: ")
-                        if value is None: return None
-                    modifier_options = ("NONE",) + (MODIFIERS if spec.name in MODIFIER_PREDICATES else ())
-                    modifier = self._choose("Modifier (optional):", modifier_options)
-                    if modifier is None: return None
-                    frequency_options = ("NONE",) + (FREQUENCIES if spec.name in FREQUENCY_PREDICATES else ())
-                    frequency = self._choose("Frequency (optional):", frequency_options)
-                    if frequency is None: return None
-                    prevalence_options = ("NONE",) + (PREVALENCES if spec.name in PREVALENCE_PREDICATES else ())
-                    prevalence = self._choose("Prevalence (optional):", prevalence_options)
-                    if prevalence is None: return None
-                    cbit, readback = build_cbit(subject, spec, obj, fourth_role=role, fourth_value=value,
-                        modifier=None if modifier == "NONE" else modifier,
-                        frequency=None if frequency == "NONE" else frequency,
-                        prevalence=None if prevalence == "NONE" else prevalence)
+                    result = self._add_cbit()
+                    if result is None:
+                        return None
+                    if result is False:
+                        continue
+                    cbit, readback = result
                     next_number = max((int(frame.frame_id.removeprefix("FRAME ")) for frame in frames), default=0) + 1
                     frames.append(CandidateFrame(f"FRAME {next_number}", cbit, readback))
-                except Back:
-                    continue
                 except (ValueError, TypeError) as error:
                     self.output(f"Not saved: {error}")
                     continue
