@@ -81,9 +81,10 @@ CognitiveRuntime. The runtime integrates conversation, durable learning
 dialogue, agency queries, saved reasoning-task resumption, bounded evidence
 reasoning, learning review, and CBit mathematical derivation. Scenario/ethical deliberation and external
 environment action remain available through their existing typed APIs and are
-not yet automatically selected by this dispatcher. Persistent memory remains
-configurable through the supplied ConversationLoop and is not automatically
-enabled by this wrapper.
+not yet automatically selected by this dispatcher. Persistent memory can be supplied when constructing EruditeRuntime
+through memory_core and project_memory. The runtime does not silently create a
+memory database or choose a persistence location. If no memory store is
+provided, conversation memory capture remains disabled.
 
 ## Validation
 
