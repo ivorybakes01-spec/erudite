@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -47,6 +48,62 @@ class AgencyLedgerTests(unittest.TestCase):
         self.ledger.add_objective("one", "First", priority=1, source="user")
         with self.assertRaises(ValueError):
             self.ledger.add_objective("one", "Changed", priority=1, source="user")
+
+    def test_objective_updates_have_append_only_revision_history(self):
+        self.ledger.add_objective(
+            "history-goal", "Track objective history", priority=20, source="creator"
+        )
+        self.ledger.update_objective(
+            "history-goal",
+            status=ObjectiveStatus.PAUSED,
+            priority=80,
+            actor="reviewer",
+            reason="The objective became more urgent but is paused pending evidence.",
+        )
+        history = self.ledger.objective_history("history-goal")
+        self.assertEqual([item["event_kind"] for item in history], ["CREATED", "UPDATED"])
+        self.assertEqual(history[-1]["old_priority"], 20)
+        self.assertEqual(history[-1]["new_priority"], 80)
+        self.assertEqual(history[-1]["actor"], "reviewer")
+        self.assertEqual(history[-1]["reason"], "The objective became more urgent but is paused pending evidence.")
+        self.ledger.update_objective(
+            "history-goal",
+            status=ObjectiveStatus.PAUSED,
+            priority=80,
+            actor="reviewer",
+            reason="No state change.",
+        )
+        self.assertEqual(len(self.ledger.objective_history("history-goal")), 2)
+
+    def test_existing_v1_objectives_are_imported_with_history_limitation(self):
+        self.ledger.close()
+        with sqlite3.connect(self.database) as connection:
+            connection.execute(
+                """CREATE TABLE agency_objectives (
+                    objective_id TEXT PRIMARY KEY,
+                    description TEXT NOT NULL,
+                    priority INTEGER NOT NULL,
+                    source TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    context TEXT,
+                    pattern_json TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )"""
+            )
+            connection.execute(
+                "INSERT INTO agency_objectives VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "legacy-goal", "Legacy objective", 30, "creator", "ACTIVE",
+                    None, None, "2026-12-01T00:00:00+00:00",
+                    "2026-12-02T00:00:00+00:00",
+                ),
+            )
+        self.ledger = AgencyLedger(self.database)
+        history = self.ledger.objective_history("legacy-goal")
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["event_kind"], "IMPORTED")
+        self.assertIn("history is unavailable", history[0]["reason"])
 
     def test_objective_status_removes_it_from_active_priority_queue(self):
         self.ledger.add_objective("one", "First", priority=10, source="user")
