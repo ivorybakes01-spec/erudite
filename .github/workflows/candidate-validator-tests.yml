@@ -1,0 +1,42 @@
+name: Candidate corpus beta integration validation
+
+on:
+  push:
+    branches:
+      - knowledge/beta-integration-v1
+      - knowledge/full-beta-integration-v1
+  pull_request:
+    branches:
+      - knowledge/transcriber-protocol-v1
+
+permissions:
+  contents: read
+
+jobs:
+  candidate-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run focused validator tests
+        run: python -m unittest tests.knowledge.test_candidate_corpus_validator tests.knowledge.test_candidate_knowledge tests.knowledge.test_reference_resolution -v
+      - name: Validate complete candidate corpus
+        run: python -m eru.knowledge.candidate_corpus_validator knowledge
+
+  full-repository-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install neural test dependencies
+        run: python -m pip install -r requirements-neural.txt
+      - name: Run complete repository test suite
+        run: python -m unittest discover -s tests -v

@@ -1,0 +1,63 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-pencil-components-031",
+  "topic": "An everyday pencil: components, material classifications, and source-described component roles",
+  "branch": "knowledge/everyday-world-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "16 DRAFT propositions using registered HAS_PART, IS_A, and DOES relations",
+    "Pencil component structure from a USGS illustrative example",
+    "Graphite and clay-mineral classifications and examples",
+    "Source-described ferrule and clay-mineral roles"
+  ],
+  "exclusions": [
+    "No claim that all pencils share this exact design",
+    "No exact material proportions or full composition claims",
+    "No unregistered MADE_OF or USED_FOR predicates",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-pencil-components-031-s001"
+  ],
+  "candidate_ids": [
+    "commonsense-pencil-components-031-c001",
+    "commonsense-pencil-components-031-c002",
+    "commonsense-pencil-components-031-c003",
+    "commonsense-pencil-components-031-c004",
+    "commonsense-pencil-components-031-c005",
+    "commonsense-pencil-components-031-c006",
+    "commonsense-pencil-components-031-c007",
+    "commonsense-pencil-components-031-c008",
+    "commonsense-pencil-components-031-c009",
+    "commonsense-pencil-components-031-c010",
+    "commonsense-pencil-components-031-c011",
+    "commonsense-pencil-components-031-c012",
+    "commonsense-pencil-components-031-c013",
+    "commonsense-pencil-components-031-c014",
+    "commonsense-pencil-components-031-c015",
+    "commonsense-pencil-components-031-c016"
+  ],
+  "unresolved_ids": [
+    "commonsense-pencil-components-031-u001",
+    "commonsense-pencil-components-031-u002",
+    "commonsense-pencil-components-031-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-pencil-components-031/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 16 candidate records, 16 envelopes, 1 source, 16 provenance links, 3 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered HAS_PART, IS_A, or DOES with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

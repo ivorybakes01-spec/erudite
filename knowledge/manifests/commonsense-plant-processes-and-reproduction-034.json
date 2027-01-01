@@ -1,0 +1,88 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-plant-processes-and-reproduction-034",
+  "topic": "Plant photosynthesis, flowering-plant structures, pollination, fertilization, and seed/fruit development",
+  "branch": "knowledge/living-world-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "35 DRAFT propositions using registered IS_A, REQUIRES, CAUSES, CAN, HAS_PART, DOES, and BEFORE relations",
+    "Photosynthesis inputs and outputs",
+    "Plant root and leaf resource uptake",
+    "Pollination agents and mechanisms",
+    "Flower reproductive structures and functions",
+    "Pollination, fertilization, seed development, and fruit development"
+  ],
+  "exclusions": [
+    "No practical plant-growing or laboratory procedures",
+    "No species-universal pollination mechanism",
+    "No flower-structure claims for non-flowering plants",
+    "No detailed biochemical equations beyond source-level inputs and outputs",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-plant-processes-and-reproduction-034-s001",
+    "commonsense-plant-processes-and-reproduction-034-s002",
+    "commonsense-plant-processes-and-reproduction-034-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-plant-processes-and-reproduction-034-c001",
+    "commonsense-plant-processes-and-reproduction-034-c002",
+    "commonsense-plant-processes-and-reproduction-034-c003",
+    "commonsense-plant-processes-and-reproduction-034-c004",
+    "commonsense-plant-processes-and-reproduction-034-c005",
+    "commonsense-plant-processes-and-reproduction-034-c006",
+    "commonsense-plant-processes-and-reproduction-034-c007",
+    "commonsense-plant-processes-and-reproduction-034-c008",
+    "commonsense-plant-processes-and-reproduction-034-c009",
+    "commonsense-plant-processes-and-reproduction-034-c010",
+    "commonsense-plant-processes-and-reproduction-034-c011",
+    "commonsense-plant-processes-and-reproduction-034-c012",
+    "commonsense-plant-processes-and-reproduction-034-c013",
+    "commonsense-plant-processes-and-reproduction-034-c014",
+    "commonsense-plant-processes-and-reproduction-034-c015",
+    "commonsense-plant-processes-and-reproduction-034-c016",
+    "commonsense-plant-processes-and-reproduction-034-c017",
+    "commonsense-plant-processes-and-reproduction-034-c018",
+    "commonsense-plant-processes-and-reproduction-034-c019",
+    "commonsense-plant-processes-and-reproduction-034-c020",
+    "commonsense-plant-processes-and-reproduction-034-c021",
+    "commonsense-plant-processes-and-reproduction-034-c022",
+    "commonsense-plant-processes-and-reproduction-034-c023",
+    "commonsense-plant-processes-and-reproduction-034-c024",
+    "commonsense-plant-processes-and-reproduction-034-c025",
+    "commonsense-plant-processes-and-reproduction-034-c026",
+    "commonsense-plant-processes-and-reproduction-034-c027",
+    "commonsense-plant-processes-and-reproduction-034-c028",
+    "commonsense-plant-processes-and-reproduction-034-c029",
+    "commonsense-plant-processes-and-reproduction-034-c030",
+    "commonsense-plant-processes-and-reproduction-034-c031",
+    "commonsense-plant-processes-and-reproduction-034-c032",
+    "commonsense-plant-processes-and-reproduction-034-c033",
+    "commonsense-plant-processes-and-reproduction-034-c034",
+    "commonsense-plant-processes-and-reproduction-034-c035"
+  ],
+  "unresolved_ids": [
+    "commonsense-plant-processes-and-reproduction-034-u001",
+    "commonsense-plant-processes-and-reproduction-034-u002",
+    "commonsense-plant-processes-and-reproduction-034-u003",
+    "commonsense-plant-processes-and-reproduction-034-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-plant-processes-and-reproduction-034/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 35 candidate records, 35 envelopes, 3 sources, 35 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, REQUIRES, CAUSES, CAN, HAS_PART, DOES, or BEFORE with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

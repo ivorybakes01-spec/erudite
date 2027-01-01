@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from eru.knowledge.core.adaptation import AdaptationLedger
+from eru.knowledge.candidate_knowledge import CandidateKnowledgeIndex
 from eru.adapters.semantic_to_core import (
     SemanticCorePromoter,
     SemanticPromotionResult,
@@ -74,6 +75,7 @@ class ReasoningWorkspace:
         self_reasoning: SelfReasoningLedger | None = None,
         emotional: EmotionalReasoningLedger | None = None,
         communication: CommunicationLedger | None = None,
+        candidate_knowledge: CandidateKnowledgeIndex | None = None,
     ) -> None:
         self.reasoner = reasoner or TripleReasoner()
         self.hypotheses = hypotheses or HypothesisRegistry()
@@ -83,9 +85,54 @@ class ReasoningWorkspace:
         self.self_reasoning = self_reasoning or SelfReasoningLedger()
         self.emotional = emotional or EmotionalReasoningLedger()
         self.communication = communication or CommunicationLedger()
+        # Read-only candidate knowledge stays separate from established core facts.
+        self.candidate_knowledge = candidate_knowledge
         self.rules = TripleRuleEngine(self.reasoner)
         self.promoter = SemanticCorePromoter(self.reasoner.core)
         self.lexical_base = lexical_base
+
+    def load_candidate_knowledge(self, candidate_root: str) -> CandidateKnowledgeIndex:
+        """Attach a validated read-only candidate index; never promote its records."""
+        index = CandidateKnowledgeIndex.from_directory(candidate_root)
+        self.candidate_knowledge = index
+        return index
+
+    def infer_candidate_knowledge(
+        self,
+        *,
+        subject: str,
+        predicate: str,
+        object: str,
+        include_needs_review: bool = False,
+    ):
+        """Return inspectable candidate-only inferences; never write them to core."""
+        if self.candidate_knowledge is None:
+            return ()
+        inferences = (
+            *self.candidate_knowledge.infer_inheritable(
+                subject=subject,
+                predicate=predicate,
+                object=object,
+                include_needs_review=include_needs_review,
+            ),
+            *self.candidate_knowledge.infer_transitive(
+                subject=subject,
+                predicate=predicate,
+                object=object,
+                include_needs_review=include_needs_review,
+            ),
+            *self.candidate_knowledge.infer_registered_implications(
+                subject=subject,
+                predicate=predicate,
+                object=object,
+                include_needs_review=include_needs_review,
+            ),
+        )
+        unique = {}
+        for inference in inferences:
+            key = (inference.rule, inference.premise_candidate_ids)
+            unique[key] = inference
+        return tuple(unique.values())
 
     def promote_text(
         self, text: str, *, source: str = "user_input"

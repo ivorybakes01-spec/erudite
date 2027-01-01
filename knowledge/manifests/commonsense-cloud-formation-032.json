@@ -1,0 +1,86 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-cloud-formation-032",
+  "topic": "Cloud formation, cloud composition, humidity concepts, and precipitation development",
+  "branch": "knowledge/actions-events-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "31 DRAFT propositions using registered IS_A, HAS_PART, CAUSES, BEFORE, and CAN relations",
+    "Cloud condensation nuclei and cloud composition",
+    "Rising-air expansion, cooling, saturation, and condensation sequence",
+    "Cloud growth and dissipation conditions",
+    "Droplet coalescence and precipitation formation",
+    "Relative humidity, absolute humidity, dew point, and fog classification"
+  ],
+  "exclusions": [
+    "No numerical lapse-rate calculations or forecasting instructions",
+    "No cloud-in-a-bottle or other practical experiment steps",
+    "No claim that every cloud contains both liquid droplets and ice crystals",
+    "No unconditional cloud-growth or precipitation rules",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-cloud-formation-032-s001",
+    "commonsense-cloud-formation-032-s002",
+    "commonsense-cloud-formation-032-s003",
+    "commonsense-cloud-formation-032-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-cloud-formation-032-c001",
+    "commonsense-cloud-formation-032-c002",
+    "commonsense-cloud-formation-032-c003",
+    "commonsense-cloud-formation-032-c004",
+    "commonsense-cloud-formation-032-c005",
+    "commonsense-cloud-formation-032-c006",
+    "commonsense-cloud-formation-032-c007",
+    "commonsense-cloud-formation-032-c008",
+    "commonsense-cloud-formation-032-c009",
+    "commonsense-cloud-formation-032-c010",
+    "commonsense-cloud-formation-032-c011",
+    "commonsense-cloud-formation-032-c012",
+    "commonsense-cloud-formation-032-c013",
+    "commonsense-cloud-formation-032-c014",
+    "commonsense-cloud-formation-032-c015",
+    "commonsense-cloud-formation-032-c016",
+    "commonsense-cloud-formation-032-c017",
+    "commonsense-cloud-formation-032-c018",
+    "commonsense-cloud-formation-032-c019",
+    "commonsense-cloud-formation-032-c020",
+    "commonsense-cloud-formation-032-c021",
+    "commonsense-cloud-formation-032-c022",
+    "commonsense-cloud-formation-032-c023",
+    "commonsense-cloud-formation-032-c024",
+    "commonsense-cloud-formation-032-c025",
+    "commonsense-cloud-formation-032-c026",
+    "commonsense-cloud-formation-032-c027",
+    "commonsense-cloud-formation-032-c028",
+    "commonsense-cloud-formation-032-c029",
+    "commonsense-cloud-formation-032-c030",
+    "commonsense-cloud-formation-032-c031"
+  ],
+  "unresolved_ids": [
+    "commonsense-cloud-formation-032-u001",
+    "commonsense-cloud-formation-032-u002",
+    "commonsense-cloud-formation-032-u003",
+    "commonsense-cloud-formation-032-u004",
+    "commonsense-cloud-formation-032-u005"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-cloud-formation-032/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 31 candidate records, 31 envelopes, 4 sources, 31 provenance links, 5 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, HAS_PART, CAUSES, BEFORE, or CAN with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

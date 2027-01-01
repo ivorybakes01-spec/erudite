@@ -1,0 +1,99 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-si-derived-units-039",
+  "topic": "Additional SI derived quantities and named units across electrical, magnetic, chemical, radiation, optical, angular, and Celsius-temperature domains",
+  "branch": "knowledge/quantities-systems-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "51 DRAFT propositions using registered IS_A relation only",
+    "17 additional derived quantity/unit associations",
+    "SI derived unit class membership and quantity association"
+  ],
+  "exclusions": [
+    "No unit formulas or dimensional algebra",
+    "No numeric conversion factors or equations",
+    "No practical electrical, radiation, or laboratory instructions",
+    "No unregistered UNIT_OF predicate",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-si-derived-units-039-s001"
+  ],
+  "candidate_ids": [
+    "commonsense-si-derived-units-039-c001",
+    "commonsense-si-derived-units-039-c002",
+    "commonsense-si-derived-units-039-c003",
+    "commonsense-si-derived-units-039-c004",
+    "commonsense-si-derived-units-039-c005",
+    "commonsense-si-derived-units-039-c006",
+    "commonsense-si-derived-units-039-c007",
+    "commonsense-si-derived-units-039-c008",
+    "commonsense-si-derived-units-039-c009",
+    "commonsense-si-derived-units-039-c010",
+    "commonsense-si-derived-units-039-c011",
+    "commonsense-si-derived-units-039-c012",
+    "commonsense-si-derived-units-039-c013",
+    "commonsense-si-derived-units-039-c014",
+    "commonsense-si-derived-units-039-c015",
+    "commonsense-si-derived-units-039-c016",
+    "commonsense-si-derived-units-039-c017",
+    "commonsense-si-derived-units-039-c018",
+    "commonsense-si-derived-units-039-c019",
+    "commonsense-si-derived-units-039-c020",
+    "commonsense-si-derived-units-039-c021",
+    "commonsense-si-derived-units-039-c022",
+    "commonsense-si-derived-units-039-c023",
+    "commonsense-si-derived-units-039-c024",
+    "commonsense-si-derived-units-039-c025",
+    "commonsense-si-derived-units-039-c026",
+    "commonsense-si-derived-units-039-c027",
+    "commonsense-si-derived-units-039-c028",
+    "commonsense-si-derived-units-039-c029",
+    "commonsense-si-derived-units-039-c030",
+    "commonsense-si-derived-units-039-c031",
+    "commonsense-si-derived-units-039-c032",
+    "commonsense-si-derived-units-039-c033",
+    "commonsense-si-derived-units-039-c034",
+    "commonsense-si-derived-units-039-c035",
+    "commonsense-si-derived-units-039-c036",
+    "commonsense-si-derived-units-039-c037",
+    "commonsense-si-derived-units-039-c038",
+    "commonsense-si-derived-units-039-c039",
+    "commonsense-si-derived-units-039-c040",
+    "commonsense-si-derived-units-039-c041",
+    "commonsense-si-derived-units-039-c042",
+    "commonsense-si-derived-units-039-c043",
+    "commonsense-si-derived-units-039-c044",
+    "commonsense-si-derived-units-039-c045",
+    "commonsense-si-derived-units-039-c046",
+    "commonsense-si-derived-units-039-c047",
+    "commonsense-si-derived-units-039-c048",
+    "commonsense-si-derived-units-039-c049",
+    "commonsense-si-derived-units-039-c050",
+    "commonsense-si-derived-units-039-c051"
+  ],
+  "unresolved_ids": [
+    "commonsense-si-derived-units-039-u001",
+    "commonsense-si-derived-units-039-u002",
+    "commonsense-si-derived-units-039-u003",
+    "commonsense-si-derived-units-039-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-si-derived-units-039/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 51 candidate records, 51 envelopes, 1 source, 51 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

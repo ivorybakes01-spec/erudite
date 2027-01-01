@@ -1,0 +1,83 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-recycling-processes-030",
+  "topic": "Materials recovery, paper and glass recycling process sequences, and organic-waste recovery",
+  "branch": "knowledge/everyday-world-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "31 DRAFT propositions using registered IS_A and BEFORE relations",
+    "Materials recovery sorting, compacting, baling, and transport",
+    "Source-scoped paper recycling stage sequence",
+    "High-level glass recycling stage sequence",
+    "Organic-waste and compost category classifications"
+  ],
+  "exclusions": [
+    "No hazardous-waste handling or treatment content",
+    "No practical glass-melting, machinery, chemical, or temperature instructions",
+    "No local programme acceptance claims",
+    "No universal facility process claims",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-recycling-processes-030-s001",
+    "commonsense-recycling-processes-030-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-recycling-processes-030-c001",
+    "commonsense-recycling-processes-030-c002",
+    "commonsense-recycling-processes-030-c003",
+    "commonsense-recycling-processes-030-c004",
+    "commonsense-recycling-processes-030-c005",
+    "commonsense-recycling-processes-030-c006",
+    "commonsense-recycling-processes-030-c007",
+    "commonsense-recycling-processes-030-c008",
+    "commonsense-recycling-processes-030-c009",
+    "commonsense-recycling-processes-030-c010",
+    "commonsense-recycling-processes-030-c011",
+    "commonsense-recycling-processes-030-c012",
+    "commonsense-recycling-processes-030-c013",
+    "commonsense-recycling-processes-030-c014",
+    "commonsense-recycling-processes-030-c015",
+    "commonsense-recycling-processes-030-c016",
+    "commonsense-recycling-processes-030-c017",
+    "commonsense-recycling-processes-030-c018",
+    "commonsense-recycling-processes-030-c019",
+    "commonsense-recycling-processes-030-c020",
+    "commonsense-recycling-processes-030-c021",
+    "commonsense-recycling-processes-030-c022",
+    "commonsense-recycling-processes-030-c023",
+    "commonsense-recycling-processes-030-c024",
+    "commonsense-recycling-processes-030-c025",
+    "commonsense-recycling-processes-030-c026",
+    "commonsense-recycling-processes-030-c027",
+    "commonsense-recycling-processes-030-c028",
+    "commonsense-recycling-processes-030-c029",
+    "commonsense-recycling-processes-030-c030",
+    "commonsense-recycling-processes-030-c031"
+  ],
+  "unresolved_ids": [
+    "commonsense-recycling-processes-030-u001",
+    "commonsense-recycling-processes-030-u002",
+    "commonsense-recycling-processes-030-u003",
+    "commonsense-recycling-processes-030-u004",
+    "commonsense-recycling-processes-030-u005"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-recycling-processes-030/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 31 candidate records, 31 envelopes, 2 sources, 31 provenance links, 5 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A or BEFORE with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all candidate/source references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

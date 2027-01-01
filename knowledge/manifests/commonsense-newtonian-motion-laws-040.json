@@ -1,0 +1,75 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-newtonian-motion-laws-040",
+  "topic": "Newton's laws, inertia, vectors, force, acceleration, momentum, and balanced/unbalanced force effects",
+  "branch": "knowledge/actions-events-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "24 DRAFT propositions using registered IS_A, DOES, CAUSES, and CAN relations",
+    "Newton's three laws of motion",
+    "Inertia and vector quantities",
+    "Force, velocity, acceleration, and momentum definitions",
+    "Balanced and unbalanced force effects",
+    "Conditional second-law relationships"
+  ],
+  "exclusions": [
+    "No aircraft, rocket, weapon, or practical engineering instructions",
+    "No numerical force calculations or equation solving",
+    "No claims beyond the source's Newtonian regime",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-newtonian-motion-laws-040-s001",
+    "commonsense-newtonian-motion-laws-040-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-newtonian-motion-laws-040-c001",
+    "commonsense-newtonian-motion-laws-040-c002",
+    "commonsense-newtonian-motion-laws-040-c003",
+    "commonsense-newtonian-motion-laws-040-c004",
+    "commonsense-newtonian-motion-laws-040-c005",
+    "commonsense-newtonian-motion-laws-040-c006",
+    "commonsense-newtonian-motion-laws-040-c007",
+    "commonsense-newtonian-motion-laws-040-c008",
+    "commonsense-newtonian-motion-laws-040-c009",
+    "commonsense-newtonian-motion-laws-040-c010",
+    "commonsense-newtonian-motion-laws-040-c011",
+    "commonsense-newtonian-motion-laws-040-c012",
+    "commonsense-newtonian-motion-laws-040-c013",
+    "commonsense-newtonian-motion-laws-040-c014",
+    "commonsense-newtonian-motion-laws-040-c015",
+    "commonsense-newtonian-motion-laws-040-c016",
+    "commonsense-newtonian-motion-laws-040-c017",
+    "commonsense-newtonian-motion-laws-040-c018",
+    "commonsense-newtonian-motion-laws-040-c019",
+    "commonsense-newtonian-motion-laws-040-c020",
+    "commonsense-newtonian-motion-laws-040-c021",
+    "commonsense-newtonian-motion-laws-040-c022",
+    "commonsense-newtonian-motion-laws-040-c023",
+    "commonsense-newtonian-motion-laws-040-c024"
+  ],
+  "unresolved_ids": [
+    "commonsense-newtonian-motion-laws-040-u001",
+    "commonsense-newtonian-motion-laws-040-u002",
+    "commonsense-newtonian-motion-laws-040-u003",
+    "commonsense-newtonian-motion-laws-040-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-newtonian-motion-laws-040/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 24 candidate records, 24 envelopes, 2 sources, 24 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, DOES, CAUSES, or CAN with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
