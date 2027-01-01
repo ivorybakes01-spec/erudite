@@ -102,6 +102,10 @@ class CBitMathematicalDeriver:
             context=relationship.proposition.context, data=data,
         )
 
+        current_status = self.core.status_for(result_cbit.id)
+        if current_status is KnowledgeStatus.CONTRADICTED:
+            raise ValueError("the mathematical result CBit is currently adjudicated contradicted")
+
         premises = (calculation.relationship_cbit_id, *calculation.operand_ids)
         rule = f"{DERIVATION_RULE}:{calculation.result.relationship.value}"
         derivation = next(
@@ -116,7 +120,6 @@ class CBitMathematicalDeriver:
 
         # No evidence is fabricated and no status is promoted to established.
         # A new derived conclusion is explicitly marked PROVISIONAL for review.
-        current_status = self.core.status_for(result_cbit.id)
         if current_status is KnowledgeStatus.UNKNOWN:
             self.core.set_status(
                 result_cbit.id,
@@ -124,8 +127,6 @@ class CBitMathematicalDeriver:
                 actor="system",
                 reason="Calculated from supported CBits; awaiting explicit review.",
             )
-        elif current_status is KnowledgeStatus.CONTRADICTED:
-            raise ValueError("the mathematical result CBit is currently adjudicated contradicted")
         return DerivedCBitMathematicalResult(
             calculation, result_cbit.id, derivation.id, payload,
         )
