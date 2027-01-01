@@ -145,6 +145,27 @@ class CBitBuilderTests(unittest.TestCase):
             CandidateEnvelope("id", "John reads a book about Mary leaving", (unrelated, leave),
                 (FrameConnection("FRAME 1", "CONTENT", "FRAME 2"),), ())
 
+    def test_relative_link_targets_exact_participant(self):
+        main = CandidateFrame("FRAME 1", "(MARA SEE BIRD MODIFIER=PAST)", "Mara sees bird")
+        relative = CandidateFrame("FRAME 2", "(BIRD CHASE FISH MODIFIER=PAST)", "Bird chases fish")
+        envelope = CandidateEnvelope("id", "Mara sees the bird that chases fish", (main, relative),
+            (FrameConnection("FRAME 2", "RELATIVE", "FRAME 1", target_argument="OBJECT"),), ())
+        self.assertEqual(envelope.connections[0].role, "RELATIVE")
+
+    def test_time_link_accepts_time_frame_to_whole_event(self):
+        event = CandidateFrame("FRAME 1", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT MODIFIER=FUTURE)", "Ferry arrives")
+        time = CandidateFrame("FRAME 2", "(FERRY TIME BEFORE_NOON)", "Ferry time is before noon")
+        envelope = CandidateEnvelope("id", "Ferry will arrive before noon", (event, time),
+            (FrameConnection("FRAME 2", "TIME", "FRAME 1"),), ())
+        self.assertEqual(envelope.connections[0].role, "TIME")
+
+    def test_relation_of_accepts_reviewed_relation_frame(self):
+        depiction = CandidateFrame("FRAME 1", "(MAP DEPICTS RAVINE)", "Map depicts ravine")
+        location = CandidateFrame("FRAME 2", "(MAP AT SHELF)", "Map is at shelf")
+        envelope = CandidateEnvelope("id", "Map depicts ravine and is at shelf", (depiction, location),
+            (FrameConnection("FRAME 2", "RELATION_OF", "FRAME 1", target_argument="SUBJECT"),), ())
+        self.assertEqual(envelope.connections[0].role, "RELATION_OF")
+
     def test_cause_and_before_accept_two_reviewed_event_frames(self):
         earlier = CandidateFrame("FRAME 1", "(FOX RUN NOTAPPLICABLEPARTCBIT MODIFIER=PAST)", "Fox runs")
         later = CandidateFrame("FRAME 2", "(MARY LEAVE NOTAPPLICABLEPARTCBIT MODIFIER=PAST)", "Mary leaves")
