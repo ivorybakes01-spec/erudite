@@ -13,6 +13,7 @@ from eru.runtime.cognitive_runtime import CognitiveRuntime
 from eru.runtime.reasoning_cycle import ReasoningCycleRequest
 from eru.runtime.integrated_runtime import EruditeRuntime
 from eru.runtime.message import ConversationMessage, MessageAct
+from eru.runtime.reasoning_cycle import ReasoningCycleRequest
 
 
 class CognitiveRuntimeTests(unittest.TestCase):
@@ -133,6 +134,18 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.operation, "cognitive_cycle")
         self.assertIsNotNone(result.reasoning_cycle)
         self.assertEqual(result.reasoning_cycle.stages[-1].name, "communication_review")
+        self.assertEqual(result.trace[-1].operation, "communication_review")
+
+    def test_structured_scenario_and_ethics_cycle_uses_shared_orchestrator(self):
+        result = self.cognitive.run_cycle(ReasoningCycleRequest(
+            question="What answer is warranted?",
+            draft="The supplied answer is preserved.",
+            upstream_status="ANSWERED",
+            answer_basis="An explicit upstream evidence review supplied the answer.",
+        ))
+        self.assertEqual(result.operation, "cognitive_cycle")
+        self.assertEqual(result.status, "READY")
+        self.assertIsNotNone(result.reasoning_cycle)
         self.assertEqual(result.trace[-1].operation, "communication_review")
 
     def test_cbit_request_resumes_saved_reasoning_task(self):
