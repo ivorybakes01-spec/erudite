@@ -130,6 +130,9 @@ class EruditeRuntime:
             or value.modifier is not None
             or value.extra_proposition is not None
             or value.data is not None
+            or value.context is not None
+            or value.frequency is not None
+            or value.prevalence is not None
         ):
             raise ValueError("agency query does not accept extra components or typed data")
         subject = value.subject.strip().upper()
