@@ -59,7 +59,7 @@ PAGE = r"""<!doctype html>
     </form>
     <div class="divider"></div>
     <h3>Calculate from CBits</h3>
-    <p class="sub">Give Eru the ID of a supported MATHEMATICAL_RELATION CBit. Eru will follow the related HAS_MATH_OPERAND CBits and read their typed QUANTITY data.</p>
+    <p class="sub">Give Eru the ID of a supported MATHEMATICAL_RELATION CBit. Eru follows the related HAS_MATH_OPERAND CBits, checks their typed QUANTITY data, calculates, and stores a trace-bearing derived CBit. The result is inferred—not directly observed or automatically established.</p>
     <p class="hint">Relationship example: (PROBLEM_1 MATHEMATICAL_RELATION TOTAL_OF_PARTS)</p>
     <p class="hint">Operand example: (PROBLEM_1 HAS_MATH_OPERAND PART_1 FOURTH=PART:APPLES DATA=QUANTITY:{"value":"3","unit":"ITEMS"})</p>
     <form id="mathematics-cbit-form">
@@ -381,7 +381,9 @@ $('#mathematics-cbit-form').addEventListener('submit',async e=>{
     for(const step of result.calculation_steps){const row=document.createElement('li');row.textContent=step.operands.join(' '+step.operator+' ')+' = '+step.result;trace.append(row)}
     panel.append(trace);
     const check=document.createElement('p');check.textContent='Evidence and calculation replay: '+(result.verified?'passed':'failed');panel.append(check);
-    const source=document.createElement('p');source.className='hint';source.textContent='Relationship CBit: '+result.relationship_cbit_id+'. Operand propositions and supporting evidence are retained in the result trace.';panel.append(source);
+    const derived=document.createElement('p');derived.textContent='Derived result CBit: '+result.result_cbit_id+' (HAS_MATHEMATICAL_RESULT)';panel.append(derived);
+    const status=document.createElement('p');status.textContent='Knowledge assessment: '+result.knowledge_assessment+'. Direct evidence records: '+result.direct_evidence_count+'. This remains an inference until reviewed.';panel.append(status);
+    const source=document.createElement('p');source.className='hint';source.textContent='Derivation '+result.derivation_id+' links the result to relationship CBit '+result.relationship_cbit_id+' and all operand CBits and evidence. The calculation trace is stored in the result CBit DATA.';panel.append(source);
   }catch(error){panel.hidden=false;panel.className='event unknown';panel.textContent=error.message}
   finally{button.disabled=false;button.textContent='Reason from CBits and calculate'}
 });
