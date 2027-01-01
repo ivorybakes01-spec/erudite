@@ -68,7 +68,7 @@ class CognitiveRuntime:
     REVIEW_REQUIRED_STATUSES = frozenset({
         "REFUSED", "MALFORMED_REQUEST", "UNSUPPORTED_COMPONENTS",
         "UNKNOWN_OPERATION", "UNKNOWN_QUERY", "UNKNOWN_PROBLEM",
-        "AMBIGUOUS_PROBLEM", "INTEGRITY_FAILURE", "NO_RESULT",
+        "AMBIGUOUS_PROBLEM", "INTEGRITY_FAILURE", "NO_RESULT", "UNKNOWN_GOAL",
         "UNRESOLVED", "BUDGET_EXHAUSTED", "UNKNOWN_TASK",
         "AMBIGUOUS_TASK_REFERENCE", "NOT_ESTABLISHED", "UNVERIFIED",
     })
@@ -288,6 +288,13 @@ class CognitiveRuntime:
             raise ValueError("task_id must be non-empty text")
         return "TASK_" + task_id.encode("utf-8").hex().upper()
 
+    @staticmethod
+    def reasoning_goal_reference(proposition_id: str) -> str:
+        """Encode an existing CBit proposition ID as a legal CBit goal reference."""
+        if not isinstance(proposition_id, str) or not proposition_id.strip():
+            raise ValueError("proposition_id must be non-empty text")
+        return "GOAL_" + proposition_id.encode("utf-8").hex().upper()
+
     def _resume_task(
         self, subject: str, task_reference: str, request_text: str
     ) -> CognitiveRuntimeResult:
@@ -299,7 +306,13 @@ class CognitiveRuntime:
                     "Saved reasoning-task requests must use ERU as the subject.",
                 ),),
             ), request_text, "The saved reasoning-task request used an invalid subject and was refused.")
-        encoded_task_id = task_reference[5:] if task_reference.startswith("TASK_") else ""
+        if task_reference.startswith("TASK_"):
+            reference_kind = "TASK"
+        elif task_reference.startswith("GOAL_"):
+            reference_kind = "GOAL"
+        else:
+            reference_kind = ""
+        encoded_task_id = task_reference[5:] if reference_kind else ""
         if (
             not encoded_task_id
             or len(encoded_task_id) % 2 != 0
@@ -309,11 +322,13 @@ class CognitiveRuntime:
                 "evidence_reasoning", "REFUSED",
                 (CognitiveTraceStep(
                     "validate_reasoning_task_reference", "REFUSED",
-                    "Task references must use TASK_ followed by an even-length uppercase hexadecimal UTF-8 encoding.",
+                    "Task references must use TASK_ or GOAL_ followed by an even-length uppercase hexadecimal UTF-8 encoding.",
                 ),),
             ), request_text, "The CBit reasoning-task reference was malformed.")
         try:
             original_task_id = bytes.fromhex(encoded_task_id).decode("utf-8")
+            if reference_kind == "GOAL":
+                return self._run_cbit_goal(original_task_id, request_text)
             report = self.runtime.interface.resume_reasoning_task(original_task_id)
         except (KeyError, TypeError, ValueError, RuntimeError) as error:
             return self._review_result(CognitiveRuntimeResult(
@@ -336,6 +351,61 @@ class CognitiveRuntime:
             reasoning=report,
             english_readback=readback,
         ), request_text, readback)
+
+    def _run_cbit_goal(
+        self, proposition_id: str, request_text: str
+    ) -> CognitiveRuntimeResult:
+        core = self.runtime.interface.workspace.reasoner.core
+        goal = core.get_cbit(proposition_id)
+        if goal is None:
+            return self._review_result(CognitiveRuntimeResult(
+                "evidence_reasoning", "UNKNOWN_GOAL",
+                (CognitiveTraceStep(
+                    "resolve_reasoning_goal", "REFUSED",
+                    f"No canonical CBit proposition exists for goal reference {proposition_id}.",
+                    proposition_id,
+                ),),
+            ), request_text, "The requested CBit reasoning goal does not exist.")
+        task = ReasoningTask(
+            "Evaluate the explicitly referenced CBit goal.",
+            (str(goal.id),),
+            goal.proposition.context,
+        )
+        cycle = self.reasoning_cycle.run(ReasoningCycleRequest(
+            question=request_text,
+            draft="The explicitly referenced CBit goal was evaluated; inspect its assessment and proof trace.",
+            upstream_status="NEEDS_REVIEW",
+            answer_basis="The goal proposition ID was supplied explicitly in a CBit request; no goal was inferred from prose.",
+            reasoning_task=task,
+        ))
+        report = cycle.reasoning
+        if report is None:
+            return self._review_result(CognitiveRuntimeResult(
+                "evidence_reasoning", "INTEGRITY_FAILURE",
+                (CognitiveTraceStep(
+                    "run_reasoning_goal", "FAILED",
+                    "The shared reasoning cycle did not return a reasoning report for the supplied goal.",
+                    proposition_id,
+                ),),
+            ), request_text, "The CBit reasoning request did not produce a report.")
+        readback = (
+            f"Evaluated CBit goal {proposition_id}: {report.status.value}; "
+            f"{len(report.goals)} goal assessment(s), "
+            f"{len(report.unresolved_goal_ids)} unresolved goal(s), "
+            f"{len(report.steps)} reasoning step(s)."
+        )
+        result = CognitiveRuntimeResult(
+            "evidence_reasoning",
+            report.status.value,
+            (CognitiveTraceStep(
+                "run_cbit_reasoning_goal", report.status.value,
+                "The explicit CBit proposition was passed to the existing bounded reasoning controller through the shared reasoning cycle.",
+                report.task_id,
+            ),),
+            reasoning=report,
+            english_readback=readback,
+        )
+        return self._review_result(result, request_text, readback, cycle=cycle)
 
     def _derive_for_subject(
         self, subject: str, problem_label: str, request_text: str
@@ -414,6 +484,8 @@ class CognitiveRuntime:
         result: CognitiveRuntimeResult,
         question: str,
         answer: str,
+        *,
+        cycle: ReasoningCycleReport | None = None,
     ) -> CognitiveRuntimeResult:
         """Apply the same content, communication, and context review to direct operations."""
         upstream = (
@@ -421,13 +493,14 @@ class CognitiveRuntime:
             if result.status in self.REVIEW_REQUIRED_STATUSES
             else result.status
         )
-        cycle = self.reasoning_cycle.run(ReasoningCycleRequest(
-            question=question,
-            draft=answer,
-            upstream_status=upstream,
-            answer_basis="; ".join(step.basis for step in result.trace),
-            output_plan=self.output_planner.plan(OutputRequest(question, "REQUEST")),
-        ))
+        if cycle is None:
+            cycle = self.reasoning_cycle.run(ReasoningCycleRequest(
+                question=question,
+                draft=answer,
+                upstream_status=upstream,
+                answer_basis="; ".join(step.basis for step in result.trace),
+                output_plan=self.output_planner.plan(OutputRequest(question, "REQUEST")),
+            ))
         return CognitiveRuntimeResult(
             operation=result.operation,
             status=result.status,
