@@ -42,3 +42,21 @@ The four tests cover canonical triple parsing, malformed tuple rejection, Candid
 - Run the validator against a local full corpus checkout after the envelope migration and predicate review are incorporated.
 - Add explicit support for QUAD/PENTA tuple serialization before claiming higher-arity validation.\n- Add predicate-definition/semantic-learning validation separately from structural CBit validity; unknown predicates remain valid but semantically uninterpreted until learned or defined.
 - Complete factual and source-rights review independently of structural validation.
+
+
+## Full corpus beta validation
+
+GitHub Actions run [#53166486731](https://github.com/ivorybakes01-spec/erudite/actions/runs/53166486731) completed successfully on Python 3.12 after the legacy envelope migration and cross-batch provenance correction.
+
+- **40 / 40 candidate batches validated**
+- **1,167 / 1,167 candidates matched to CandidateEnvelope v2 records**
+- **227 source records validated**
+- **1,181 provenance records validated**
+- **0 invalid batches**
+- **0 batches skipped for missing CandidateEnvelope v2**
+- **0 exact duplicate CBit strings across the corpus**
+- **5 / 5 focused validator tests passed**
+
+The audit also confirmed that provenance links may legitimately refer to a candidate in another batch. The validator now checks candidate, source, and provenance identifiers against corpus-wide sets rather than incorrectly requiring every provenance link to be batch-local. A dedicated test covers this case.
+
+This is structural and core-model validation only. It does not establish factual truth, source-rights clearance, or human approval. All candidate lifecycle statuses are preserved and all envelopes remain NOT_ADJUDICATED.
