@@ -180,7 +180,7 @@ class CBitMathExpressionDeriver:
                 "schema": "CBIT_MATH_RESULT_V1", "kind": "EQUATION",
                 "equation": equation.to_notation(), "variable": variable,
                 "degree": difference.degree, "method": solution.method,
-                "solutions": [str(item) for item in solution.values],
+                "solutions": [_canonical_decimal(item) for item in solution.values],
                 "verified": solution.verify(),
             }
             if not solution.verify():
