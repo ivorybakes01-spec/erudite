@@ -1,0 +1,85 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-home-plumbing-systems-046",
+  "topic": "Home plumbing systems, fixtures, supply and drain components, traps, water meters, and pipe materials",
+  "branch": "knowledge/everyday-world-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "32 DRAFT propositions using registered IS_A, HAS_PART, HAS_PROPERTY, and CAN relations",
+    "Supply and drain subsystem classification",
+    "Common plumbing fixtures and appliances",
+    "Supply line, meter, drain, vent, and trap components",
+    "Trap water-seal properties and capabilities",
+    "Common plumbing pipe material categories"
+  ],
+  "exclusions": [
+    "No installation, repair, soldering, cutting, or plumbing-code instructions",
+    "No water-heater operation or pressure-system instructions",
+    "No claims that all pipe materials are potable-water safe",
+    "No exhaustive universal fixture/component inventory",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-home-plumbing-systems-046-s001",
+    "commonsense-home-plumbing-systems-046-s002",
+    "commonsense-home-plumbing-systems-046-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-home-plumbing-systems-046-c001",
+    "commonsense-home-plumbing-systems-046-c002",
+    "commonsense-home-plumbing-systems-046-c003",
+    "commonsense-home-plumbing-systems-046-c004",
+    "commonsense-home-plumbing-systems-046-c005",
+    "commonsense-home-plumbing-systems-046-c006",
+    "commonsense-home-plumbing-systems-046-c007",
+    "commonsense-home-plumbing-systems-046-c008",
+    "commonsense-home-plumbing-systems-046-c009",
+    "commonsense-home-plumbing-systems-046-c010",
+    "commonsense-home-plumbing-systems-046-c011",
+    "commonsense-home-plumbing-systems-046-c012",
+    "commonsense-home-plumbing-systems-046-c013",
+    "commonsense-home-plumbing-systems-046-c014",
+    "commonsense-home-plumbing-systems-046-c015",
+    "commonsense-home-plumbing-systems-046-c016",
+    "commonsense-home-plumbing-systems-046-c017",
+    "commonsense-home-plumbing-systems-046-c018",
+    "commonsense-home-plumbing-systems-046-c019",
+    "commonsense-home-plumbing-systems-046-c020",
+    "commonsense-home-plumbing-systems-046-c021",
+    "commonsense-home-plumbing-systems-046-c022",
+    "commonsense-home-plumbing-systems-046-c023",
+    "commonsense-home-plumbing-systems-046-c024",
+    "commonsense-home-plumbing-systems-046-c025",
+    "commonsense-home-plumbing-systems-046-c026",
+    "commonsense-home-plumbing-systems-046-c027",
+    "commonsense-home-plumbing-systems-046-c028",
+    "commonsense-home-plumbing-systems-046-c029",
+    "commonsense-home-plumbing-systems-046-c030",
+    "commonsense-home-plumbing-systems-046-c031",
+    "commonsense-home-plumbing-systems-046-c032"
+  ],
+  "unresolved_ids": [
+    "commonsense-home-plumbing-systems-046-u001",
+    "commonsense-home-plumbing-systems-046-u002",
+    "commonsense-home-plumbing-systems-046-u003",
+    "commonsense-home-plumbing-systems-046-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-home-plumbing-systems-046/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 32 candidate records, 32 envelopes, 3 sources, 32 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, HAS_PART, HAS_PROPERTY, or CAN with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: production CandidateEnvelope loader, core CBit model, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

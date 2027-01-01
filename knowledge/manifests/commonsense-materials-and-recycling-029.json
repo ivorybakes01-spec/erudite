@@ -1,0 +1,90 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-materials-and-recycling-029",
+  "topic": "Everyday Earth materials, mineral properties, municipal recycling categories, and recycling process sequence",
+  "branch": "knowledge/everyday-world-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "37 DRAFT propositions using registered IS_A, HAS_PART, HAS_PROPERTY, and BEFORE relations",
+    "Earth-material categories and sediment examples",
+    "Mineral examples and property categories",
+    "EPA municipal recycling material categories",
+    "High-level collection → processing → remanufacturing sequence"
+  ],
+  "exclusions": [
+    "No unregistered predicates introduced",
+    "No local recycling acceptance claims",
+    "No numeric mineral-property values or unsupported material composition claims",
+    "No universal claims about every recycling programme",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-materials-and-recycling-029-s001",
+    "commonsense-materials-and-recycling-029-s002",
+    "commonsense-materials-and-recycling-029-s003",
+    "commonsense-materials-and-recycling-029-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-materials-and-recycling-029-c001",
+    "commonsense-materials-and-recycling-029-c002",
+    "commonsense-materials-and-recycling-029-c003",
+    "commonsense-materials-and-recycling-029-c004",
+    "commonsense-materials-and-recycling-029-c005",
+    "commonsense-materials-and-recycling-029-c006",
+    "commonsense-materials-and-recycling-029-c007",
+    "commonsense-materials-and-recycling-029-c008",
+    "commonsense-materials-and-recycling-029-c009",
+    "commonsense-materials-and-recycling-029-c010",
+    "commonsense-materials-and-recycling-029-c011",
+    "commonsense-materials-and-recycling-029-c012",
+    "commonsense-materials-and-recycling-029-c013",
+    "commonsense-materials-and-recycling-029-c014",
+    "commonsense-materials-and-recycling-029-c015",
+    "commonsense-materials-and-recycling-029-c016",
+    "commonsense-materials-and-recycling-029-c017",
+    "commonsense-materials-and-recycling-029-c018",
+    "commonsense-materials-and-recycling-029-c019",
+    "commonsense-materials-and-recycling-029-c020",
+    "commonsense-materials-and-recycling-029-c021",
+    "commonsense-materials-and-recycling-029-c022",
+    "commonsense-materials-and-recycling-029-c023",
+    "commonsense-materials-and-recycling-029-c024",
+    "commonsense-materials-and-recycling-029-c025",
+    "commonsense-materials-and-recycling-029-c026",
+    "commonsense-materials-and-recycling-029-c027",
+    "commonsense-materials-and-recycling-029-c028",
+    "commonsense-materials-and-recycling-029-c029",
+    "commonsense-materials-and-recycling-029-c030",
+    "commonsense-materials-and-recycling-029-c031",
+    "commonsense-materials-and-recycling-029-c032",
+    "commonsense-materials-and-recycling-029-c033",
+    "commonsense-materials-and-recycling-029-c034",
+    "commonsense-materials-and-recycling-029-c035",
+    "commonsense-materials-and-recycling-029-c036",
+    "commonsense-materials-and-recycling-029-c037"
+  ],
+  "unresolved_ids": [
+    "commonsense-materials-and-recycling-029-u001",
+    "commonsense-materials-and-recycling-029-u002",
+    "commonsense-materials-and-recycling-029-u003",
+    "commonsense-materials-and-recycling-029-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-materials-and-recycling-029/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 37 candidate records, 37 envelopes, 4 sources, 37 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, HAS_PART, HAS_PROPERTY, or BEFORE with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; every candidate has a source-linked provenance record.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
