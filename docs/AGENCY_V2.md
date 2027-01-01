@@ -69,8 +69,15 @@ rewrite a rule, or alter a belief.
 `disagree_with_authority()` requires at least one contrary proposition with
 currently active supporting evidence and a current `SUPPORTED` assessment.
 The disagreement includes the contrary proposition IDs and evidence IDs and
-is recorded as `REVIEW_REQUIRED`. It is not an automatic override or a claim
-that the authority is generally unreliable.
+is recorded as `REVIEW_REQUIRED`.
+
+`disagree_with_creator()` adds a stricter check: the creator's instruction
+proposition and the contrary proposition must have the same predicate,
+arguments, scope, quantification, context and typed data, with opposite
+polarity. The contrary proposition must also pass the evidence review. This
+makes the disagreement an explicit semantic contradiction rather than merely
+an unrelated supported fact. It still does not automatically adjudicate or
+override the instruction.
 
 ### Consequence evaluation and deciding not to act
 
