@@ -7,6 +7,7 @@ from decimal import Decimal
 from eru.knowledge.core.cbit_mathematical_reasoner import CBitMathematicalReasoner
 from eru.knowledge.core.semantic_core import EvidenceStance, SemanticCore
 from eru.knowledge.core.structured_data import StructuredData
+from eru.runtime.cbit_conversation import parse_cbit_tuple
 
 
 class CBitMathematicalReasonerTests(unittest.TestCase):
@@ -39,6 +40,18 @@ class CBitMathematicalReasonerTests(unittest.TestCase):
         )
         self._assert_cbit(cbit)
         return cbit
+
+    def test_documented_cbit_quantity_form_parses_without_flattening_roles(self):
+        parsed = parse_cbit_tuple(
+            '(PROBLEM_1 HAS_MATH_OPERAND PART_1 FOURTH=PART:APPLES '
+            'DATA=QUANTITY:{"value":"3","unit":"ITEMS"})'
+        )
+        self.assertEqual(parsed.extra_role, "PART")
+        self.assertEqual(parsed.extra_value, "APPLES")
+        self.assertEqual(parsed.data.kind, "QUANTITY")
+        self.assertEqual(json.loads(parsed.data.value), {
+            "value": "3", "unit": "ITEMS",
+        })
 
     def test_cbit_parts_are_interpreted_and_added(self):
         first = self._operand("PART_1", "PART", 3)
