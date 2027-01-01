@@ -36,6 +36,27 @@ LINK_DESCRIPTIONS = {
     "PROPERTY_OF": "Property frame -> the exact participant that has the property.",
     "RELATION_OF": "Relation frame -> the exact participant it elaborates.",
 }
+MODIFIER_DESCRIPTIONS = {
+    "PAST": "The event is explicitly in the past.",
+    "FUTURE": "The event has a supported future reading, such as 'will'.",
+    "PROGRESSIVE": "The event is described as ongoing.",
+    "NEGATED": "Simple explicit event negation only; not quantifier or scope interactions.",
+}
+FREQUENCY_DESCRIPTIONS = {
+    "SOMETIMES": "Occurs on some occasions.",
+    "OCCASIONALLY": "Occurs occasionally.",
+    "RARELY": "Occurs rarely.",
+    "OFTEN": "Occurs often.",
+    "FREQUENTLY": "Occurs frequently.",
+    "USUALLY": "Usually occurs.",
+    "ALWAYS": "Always occurs in the stated reference.",
+    "NEVER": "No occurrences; a frequency label, not general sentence negation.",
+}
+PREVALENCE_DESCRIPTIONS = {
+    "MOSTLY": "Applies to most relevant instances; qualitative, not a percentage.",
+    "MAINLY": "Applies mainly to relevant instances; qualitative, not a percentage.",
+    "PREDOMINANTLY": "Applies predominantly to relevant instances; qualitative, not a percentage.",
+}
 ROLE_DESCRIPTIONS = {
     "RECIPIENT": "Participant receiving the transferred item.",
     "SOURCE": "Participant or place from which the item or transfer originates.",
@@ -576,22 +597,33 @@ class GuidedCBitBuilder:
                     values["role_value"] = result
                 elif current == "modifier":
                     options = ("NONE",) + (MODIFIERS if spec.name in MODIFIER_PREDICATES else ())
-                    selected = self._choose("Modifier (PAST/FUTURE/PROGRESSIVE; NEGATED only for simple explicit negation):", options)
+                    selected = self._choose(
+                        "Modifier (optional):",
+                        ("NONE",) + tuple(f"{value}: {MODIFIER_DESCRIPTIONS[value]}" for value in MODIFIERS)
+                        if spec.name in MODIFIER_PREDICATES else ("NONE",),
+                    )
                     if selected is None:
                         return False
-                    values["modifier"] = None if selected == "NONE" else selected
+                    value = selected.split(":", 1)[0]
+                    values["modifier"] = None if value == "NONE" else value
                 elif current == "frequency":
-                    options = ("NONE",) + (FREQUENCIES if spec.name in FREQUENCY_PREDICATES else ())
-                    selected = self._choose("Frequency (qualitative; NEVER is not general sentence negation):", options)
+                    options = ("NONE",) + tuple(
+                        f"{value}: {FREQUENCY_DESCRIPTIONS[value]}" for value in FREQUENCIES
+                    ) if spec.name in FREQUENCY_PREDICATES else ("NONE",)
+                    selected = self._choose("Frequency (optional):", options)
                     if selected is None:
                         return False
-                    values["frequency"] = None if selected == "NONE" else selected
+                    value = selected.split(":", 1)[0]
+                    values["frequency"] = None if value == "NONE" else value
                 elif current == "prevalence":
-                    options = ("NONE",) + (PREVALENCES if spec.name in PREVALENCE_PREDICATES else ())
+                    options = ("NONE",) + tuple(
+                        f"{value}: {PREVALENCE_DESCRIPTIONS[value]}" for value in PREVALENCES
+                    ) if spec.name in PREVALENCE_PREDICATES else ("NONE",)
                     selected = self._choose("Prevalence (optional):", options)
                     if selected is None:
                         return False
-                    values["prevalence"] = None if selected == "NONE" else selected
+                    value = selected.split(":", 1)[0]
+                    values["prevalence"] = None if value == "NONE" else value
                 stage += 1
             except Back:
                 if stage == 0:
