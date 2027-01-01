@@ -667,6 +667,59 @@ class AgencyLedger:
             "REVIEW_REQUIRED", created,
         )
 
+    def record_creator_instruction(
+        self,
+        instruction_reference: str,
+        *,
+        requested_action: str,
+        scope: str,
+        authority: str,
+    ) -> dict[str, object]:
+        """Record a creator directive separately from truth-bearing propositions."""
+        self._ensure_open()
+        payload = {
+            "instruction_reference": _text(instruction_reference, "instruction reference"),
+            "requested_action": _text(requested_action, "requested action"),
+            "scope": _text(scope, "instruction scope"),
+            "authority": _text(authority, "instruction authority"),
+            "status": "RECORDED_FOR_EVALUATION",
+            "truth_assessment": "NOT_APPLICABLE",
+        }
+        record_id = self._append("CREATOR_INSTRUCTION", payload)
+        return {
+            "record_id": record_id,
+            "kind": "CREATOR_INSTRUCTION",
+            "payload": payload,
+            "created_at": _now(),
+        }
+
+    def record_creator_fact_review(
+        self,
+        reference: str,
+        proposition_id: str,
+        *,
+        evidence_ids: tuple[str, ...],
+        assessment: str,
+        reasons: tuple[str, ...] = (),
+    ) -> dict[str, object]:
+        """Record review of a creator factual claim without granting it authority."""
+        self._ensure_open()
+        refs = _references(evidence_ids, "evidence IDs", required=False)
+        payload = {
+            "reference": _text(reference, "creator fact reference"),
+            "proposition_id": _text(proposition_id, "creator fact proposition ID"),
+            "evidence_ids": list(refs),
+            "assessment": _text(assessment, "creator fact assessment"),
+            "reasons": list(_references(reasons, "review reasons", required=False)),
+        }
+        record_id = self._append("CREATOR_FACT_REVIEW", payload)
+        return {
+            "record_id": record_id,
+            "kind": "CREATOR_FACT_REVIEW",
+            "payload": payload,
+            "created_at": _now(),
+        }
+
     def record_disagreement(
         self,
         authority: str,
