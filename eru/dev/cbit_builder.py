@@ -81,8 +81,11 @@ class CandidateEnvelope:
     status: str = "CANDIDATE"
     created_at: str = ""
     act: str = "UNRESOLVED"
+    schema_version: int = 1
 
     def __post_init__(self) -> None:
+        if self.schema_version != 1:
+            raise ValueError("unsupported candidate envelope schema version")
         if not self.candidate_id.strip():
             raise ValueError("candidate ID must not be empty")
         if not self.original_sentence.strip():
@@ -264,6 +267,7 @@ def load_jsonl(path: str | Path) -> tuple[dict, ...]:
                     status=item["status"],
                     created_at=item.get("created_at", ""),
                     act=item.get("act", "UNRESOLVED"),
+                    schema_version=item.get("schema_version", 1),
                 )
             except (KeyError, TypeError, ValueError) as error:
                 raise ValueError(f"invalid candidate structure at line {number}: {error}") from error
@@ -574,9 +578,9 @@ class GuidedCBitBuilder:
                 except Back:
                     continue
             elif action == "r":
-                self.output("Before confirming, check whether the sentence contains negation, quantification, modality, or scope not represented by the current tuple contract.")
-                if self._ask("Does it contain any such unrepresented meaning? [y/N] ").lower() == "y":
-                    note = self._ask("Describe the unrepresented meaning (required): ")
+                self.output("Before confirming, compare the original sentence against every CBit and link. No meaning may be silently omitted.")
+                if self._ask("Is any part of the sentence not represented by the CBits and links? [y/N] ").lower() == "y":
+                    note = self._ask("Describe the unrepresented meaning, including scope, quantification, negation, modality, or omitted relations (required): ")
                     if note:
                         unresolved.append(note)
                     else:
