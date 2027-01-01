@@ -146,6 +146,13 @@ class CBitBuilderTests(unittest.TestCase):
         ferry, _ = build_cbit("FERRY", self.specs["ARRIVE"], "NONE", modifier="FUTURE")
         self.assertEqual(ferry, "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT MODIFIER=FUTURE)")
 
+    def test_negation_cannot_be_combined_with_frequency_or_prevalence(self):
+        with self.assertRaisesRegex(ValueError, "NEGATED cannot be combined"):
+            build_cbit("DOG", self.specs["BARK"], "NONE", modifier="NEGATED", frequency="OFTEN")
+        with self.assertRaisesRegex(ValueError, "FREQUENCY=NEVER conflicts"):
+            build_cbit("BIRD", self.specs["FLY"], "SOUTH", fourth_role="SEASON",
+                       fourth_value="WINTER", frequency="NEVER", prevalence="MOSTLY")
+
     def test_invalid_modifier_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "modifier is not reviewed for READ"):
             build_cbit("A", self.specs["READ"], "B", modifier="MAYBE")
