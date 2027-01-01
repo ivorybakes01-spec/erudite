@@ -791,8 +791,13 @@ class Back(Exception):
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Guided, human-confirmed CBit candidate builder")
     parser.add_argument("--output", default="data/cbit_candidates.jsonl")
+    parser.add_argument("--check", action="store_true", help="validate an existing candidate JSONL file without entering the builder")
     args = parser.parse_args(argv)
     try:
+        if args.check:
+            records = load_jsonl(args.output)
+            print(f"Validated {len(records)} candidate idea(s) in {args.output}.")
+            return 0
         result = GuidedCBitBuilder().run(args.output)
     except (EOFError, KeyboardInterrupt):
         print("\nCancelled; nothing was saved.")
