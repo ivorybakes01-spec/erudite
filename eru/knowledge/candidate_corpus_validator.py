@@ -241,6 +241,8 @@ def validate_corpus(knowledge_root: Path) -> dict[str, Any]:
         "validated_sources": sum(r["sources"] for r in reports),
         "validated_provenance": sum(r["provenance"] for r in reports),
         "duplicate_cbits_across_all_batches": duplicates,
+        "deduplication_review_required": bool(duplicates),
+        "structurally_valid": not skipped and not invalid_batches,
         "batch_reports": reports,
     }
 
