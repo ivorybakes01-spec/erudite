@@ -44,7 +44,7 @@ The existing `POST /api/mathematics/solve-cbit` endpoint now persists the result
 
 ## Deliberate limitations
 
-- Only the four explicit relationships supported by CBit Mathematics v1 are calculated.
+- Only the seven explicit relationships supported by CBit Mathematics v1 plus percentage and rate extensions are calculated: `TOTAL_OF_PARTS`, `NET_CHANGE`, `EQUAL_GROUPS`, `EQUAL_SHARING`, `PERCENT_OF`, `PERCENT_CHANGE`, and `RATE`.
 - No relationship is inferred from prose or from the presence of numbers.
 - The result CBit is a derived conclusion, not a source observation.
 - No direct evidence is created for the result.
