@@ -636,43 +636,13 @@ class GuidedCBitBuilder:
                             for link in connections
                         ]
                     else:
-                        raw = self._ask("Enter the complete replacement CBit tuple (or b=back): ")
-                        if raw.lower() == "b":
+                        replacement = self._add_cbit()
+                        if replacement is None:
+                            return None
+                        if replacement is False:
                             continue
-                        parsed = parse_cbit_tuple(raw)
-                        if parsed.context is not None or parsed.data is not None or parsed.extra_proposition is not None:
-                            raise ValueError("context, DATA, and nested proposition components are not supported by this builder")
-                        spec = next((item for item in _predicate_specs() if item.name == parsed.predicate), None)
-                        if spec is None:
-                            raise ValueError("predicate is not in the reviewed catalogue")
-                        if parsed.subject == PAD:
-                            raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
-                        if parsed.predicate == "CONDITIONAL" and (parsed.subject != "IF" or parsed.object != PAD):
-                            raise ValueError("CONDITIONAL must use the reviewed IF operator frame form")
-                        if parsed.extra_value == PAD:
-                            raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a fourth-component value")
-                        if parsed.object == PAD and parsed.predicate not in INTRANSITIVE_PREDICATES:
-                            raise ValueError("this predicate has no reviewed no-object form")
-                        if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
-                            raise ValueError("fourth-component role is not approved for this predicate")
-                        if parsed.modifier is not None and (parsed.modifier not in MODIFIERS or parsed.predicate not in MODIFIER_PREDICATES):
-                            raise ValueError("modifier is not reviewed for this predicate")
-                        if parsed.frequency is not None and (parsed.frequency.value not in FREQUENCIES or parsed.predicate not in FREQUENCY_PREDICATES):
-                            raise ValueError("frequency is not reviewed for this predicate")
-                        if parsed.prevalence is not None and (parsed.prevalence.value not in PREVALENCES or parsed.predicate not in PREVALENCE_PREDICATES):
-                            raise ValueError("prevalence is not reviewed for this predicate")
-                        labels = [parsed.subject, parsed.object]
-                        if parsed.extra_value is not None:
-                            labels.append(parsed.extra_value)
-                        for label in labels:
-                            if label == PAD:
-                                continue
-                            if label not in self.entities:
-                                if self._ask(f"New label '{label}' — confirm? [y/N] ").lower() != "y":
-                                    raise ValueError(f"new entity {label} was not confirmed")
-                                self.entities[label] = label
-                        readback = _cbit_readback(parsed)
-                        frames[index] = CandidateFrame(frame_id, raw, readback)
+                        cbit, readback = replacement
+                        frames[index] = CandidateFrame(frame_id, cbit, readback)
                 except Back:
                     continue
                 except (ValueError, TypeError, StopIteration) as error:
