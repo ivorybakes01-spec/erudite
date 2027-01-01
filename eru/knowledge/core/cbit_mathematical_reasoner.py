@@ -96,6 +96,9 @@ class CBitMathematicalReasoner:
             MathematicalRelationship.NET_CHANGE: ("BEFORE", "AFTER"),
             MathematicalRelationship.EQUAL_GROUPS: ("GROUPS", "EACH"),
             MathematicalRelationship.EQUAL_SHARING: ("TOTAL", "GROUPS"),
+            MathematicalRelationship.PERCENT_OF: ("BASE", "RATE"),
+            MathematicalRelationship.PERCENT_CHANGE: ("BEFORE", "AFTER"),
+            MathematicalRelationship.RATE: ("QUANTITY", "TIME"),
         }.get(relationship)
         if role_order is not None:
             by_role: dict[str, Any] = {}
