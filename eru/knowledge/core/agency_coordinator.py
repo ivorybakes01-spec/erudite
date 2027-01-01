@@ -140,6 +140,19 @@ def _unique_text(values: Iterable[str], name: str, *, required: bool) -> tuple[s
     return tuple(value.strip() for value in result)
 
 
+def _is_exact_opposition(left: object, right: object) -> bool:
+    """Whether two propositions express the same statement with opposite polarity."""
+    return (
+        left.predicate.casefold() == right.predicate.casefold()
+        and left.arguments == right.arguments
+        and left.scope is right.scope
+        and left.quantification is right.quantification
+        and left.context == right.context
+        and left.data == right.data
+        and left.polarity is not right.polarity
+    )
+
+
 class AgencyCoordinator:
     """Evidence-aware agency facade bound to one DeveloperInterface and ledger.
 
@@ -285,9 +298,15 @@ class AgencyCoordinator:
     ) -> AssumptionChallenge:
         """Challenge a premise only with active support for a contrary claim."""
         assumption_id = PropositionId(assumption_proposition_id)
-        if self.core.get_proposition(assumption_id) is None:
+        assumption = self.core.get_proposition(assumption_id)
+        contrary = self.core.get_proposition(PropositionId(contrary_proposition_id))
+        if assumption is None:
             raise ValueError(
                 f"unknown assumption proposition: {assumption_proposition_id}"
+            )
+        if contrary is None or not _is_exact_opposition(assumption, contrary):
+            raise ValueError(
+                "assumption challenge requires the same CBit statement with opposite polarity"
             )
         review = self.review_evidence(contrary_proposition_id, evidence_ids)
         if not review.accepted:
@@ -397,15 +416,7 @@ class AgencyCoordinator:
             raise ValueError(
                 f"unknown contrary proposition: {contrary_proposition_id}"
             )
-        same_statement = (
-            instruction.predicate.casefold() == contrary.predicate.casefold()
-            and instruction.arguments == contrary.arguments
-            and instruction.scope is contrary.scope
-            and instruction.quantification is contrary.quantification
-            and instruction.context == contrary.context
-            and instruction.data == contrary.data
-        )
-        if not same_statement or instruction.polarity is contrary.polarity:
+        if not _is_exact_opposition(instruction, contrary):
             raise ValueError(
                 "creator disagreement requires the same CBit statement with opposite polarity"
             )
