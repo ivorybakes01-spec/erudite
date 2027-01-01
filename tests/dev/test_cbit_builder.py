@@ -215,6 +215,20 @@ class CBitBuilderTests(unittest.TestCase):
             result = builder.run(path)
             self.assertEqual(result.frames[0].cbit, "(A GIVE B)")
 
+    def test_delete_removes_only_selected_unlinked_frame(self):
+        answers = iter([
+            "A and C read things", "ASSERTION",
+            "a", "A", "y", "1", "B", "y", "1", "1", "1",
+            "a", "C", "y", "1", "D", "y", "1", "1", "1",
+            "d", "1", "r", "y",
+        ])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            result = builder.run(Path(folder) / "ideas.jsonl")
+            self.assertEqual(len(result.frames), 1)
+            self.assertEqual(result.frames[0].frame_id, "FRAME_2")
+            self.assertEqual(result.frames[0].cbit, "(C READ D)")
+
     def test_cancelled_input_saves_nothing(self):
         answers = iter(["A reads B", "ASSERTION", "q"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
