@@ -87,10 +87,17 @@ class CBitBuilderTests(unittest.TestCase):
     def test_conditional_links_must_be_paired(self):
         operator = CandidateFrame("FRAME_1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
         antecedent = CandidateFrame("FRAME_2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
-        with self.assertRaisesRegex(ValueError, "paired CONDITION and RESULT"):
+        with self.assertRaisesRegex(ValueError, "requires exactly one CONDITION and one RESULT"):
             CandidateEnvelope("id", "If the ferry arrives, Niko will open the gate",
                 (operator, antecedent),
                 (FrameConnection("FRAME_1", "CONDITION", "FRAME_2"),), ())
+
+    def test_time_link_requires_a_time_frame(self):
+        event = CandidateFrame("FRAME_1", "(A READ BOOK)", "A reads book")
+        other = CandidateFrame("FRAME_2", "(B AT SCHOOL)", "B is at school")
+        with self.assertRaisesRegex(ValueError, "TIME connections must originate"):
+            CandidateEnvelope("id", "A reads book at school", (event, other),
+                (FrameConnection("FRAME_2", "TIME", "FRAME_1"),), ())
 
     def test_conditional_antecedent_and_result_stay_in_one_candidate_group(self):
         operator = CandidateFrame("FRAME_1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
