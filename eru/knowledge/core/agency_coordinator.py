@@ -341,6 +341,7 @@ class AgencyCoordinator:
         contrary_claims: tuple[tuple[str, tuple[str, ...]], ...],
         explanation: str,
         context: str | None = None,
+        instruction_proposition_id: str | None = None,
     ) -> Disagreement:
         """Record an evidence-backed disagreement; never silently override."""
         if not contrary_claims:
@@ -363,6 +364,7 @@ class AgencyCoordinator:
             evidence_ids=tuple(dict.fromkeys(evidence_ids)),
             explanation=explanation,
             context=context,
+            instruction_proposition_id=instruction_proposition_id,
         )
 
     def disagree_with_creator(
