@@ -285,6 +285,15 @@ _EXPORTS: dict[str, str] = {
 }
 
 __all__ = [
+    "AgencyLedger",
+    "AgencyRecordStatus",
+    "AgencyDecision",
+    "AssumptionChallenge",
+    "CuriosityProposal",
+    "Disagreement",
+    "Objective",
+    "ObjectiveStatus",
+    "SelfEvaluation",
     "WorldUnderstanding",
     "EntityWorldView",
     "PropositionWorldView",
