@@ -323,6 +323,18 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertFalse(hasattr(envelope, "evidence"))
         self.assertFalse(hasattr(envelope, "knowledge_status"))
 
+    def test_predicate_specific_role_is_guided_and_read_back(self):
+        answers = iter([
+            "Imani gives scarf to Oren", "ASSERTION", "a",
+            "Imani", "y", "7", "Scarf", "y", "y", "1", "Oren", "y",
+            "1", "1", "1", "r", "n", "y",
+        ])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            result = builder.run(Path(folder) / "ideas.jsonl")
+            self.assertEqual(result.frames[0].cbit, "(IMANI GIVE SCARF FOURTH=RECIPIENT:OREN)")
+            self.assertIn("recipient: OREN", result.frames[0].readback)
+
     def test_interactive_multi_cbit_coordination_is_read_back_and_saved_as_one_idea(self):
         answers = iter([
             "A reads B and C reads D", "ASSERTION",
@@ -341,6 +353,7 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(result.connections[0].role, "COORDINATION")
             self.assertEqual(len(load_jsonl(path)), 1)
             self.assertTrue(any("not a causal claim" in line for line in output))
+            self.assertTrue(any("First clause -> second clause" in line for line in output))
 
     def test_whole_idea_is_one_jsonl_record_and_round_trips(self):
         frame1 = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
