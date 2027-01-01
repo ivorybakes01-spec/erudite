@@ -458,6 +458,160 @@
         "variable": "x"
       },
       "expected_refusal": true
+    },
+    {
+      "id": "M01",
+      "engine": "RELATION",
+      "relationship": "TOTAL_OF_PARTS",
+      "operands": [
+        {
+          "role": "PART",
+          "value": "18",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "PART",
+          "value": "27",
+          "unit": "ITEMS"
+        }
+      ],
+      "expected": {
+        "operation": "ADDITION",
+        "result": "45",
+        "unit": "ITEMS"
+      }
+    },
+    {
+      "id": "M02",
+      "engine": "RELATION",
+      "relationship": "NET_CHANGE",
+      "operands": [
+        {
+          "role": "BEFORE",
+          "value": "48",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "AFTER",
+          "value": "73",
+          "unit": "ITEMS"
+        }
+      ],
+      "expected": {
+        "operation": "SUBTRACTION",
+        "result": "25",
+        "unit": "ITEMS"
+      }
+    },
+    {
+      "id": "M03",
+      "engine": "RELATION",
+      "relationship": "EQUAL_GROUPS",
+      "operands": [
+        {
+          "role": "GROUPS",
+          "value": "8",
+          "unit": "GROUPS"
+        },
+        {
+          "role": "EACH",
+          "value": "6",
+          "unit": "ITEMS"
+        }
+      ],
+      "expected": {
+        "operation": "MULTIPLICATION",
+        "result": "48",
+        "unit": "(GROUPS*ITEMS)"
+      }
+    },
+    {
+      "id": "M04",
+      "engine": "RELATION",
+      "relationship": "EQUAL_SHARING",
+      "operands": [
+        {
+          "role": "TOTAL",
+          "value": "144",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "GROUPS",
+          "value": "12",
+          "unit": "GROUPS"
+        }
+      ],
+      "expected": {
+        "operation": "DIVISION",
+        "result": "12",
+        "unit": "(ITEMS/GROUPS)"
+      }
+    },
+    {
+      "id": "M05",
+      "engine": "RELATION",
+      "relationship": "PERCENT_OF",
+      "operands": [
+        {
+          "role": "BASE",
+          "value": "240",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "RATE",
+          "value": "15",
+          "unit": "PERCENT"
+        }
+      ],
+      "expected": {
+        "operation": "PERCENTAGE",
+        "result": "36",
+        "unit": "ITEMS"
+      }
+    },
+    {
+      "id": "M06",
+      "engine": "RELATION",
+      "relationship": "PERCENT_CHANGE",
+      "operands": [
+        {
+          "role": "BEFORE",
+          "value": "80",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "AFTER",
+          "value": "100",
+          "unit": "ITEMS"
+        }
+      ],
+      "expected": {
+        "operation": "PERCENT_CHANGE",
+        "result": "25",
+        "unit": "PERCENT"
+      }
+    },
+    {
+      "id": "M07",
+      "engine": "RELATION",
+      "relationship": "RATE",
+      "operands": [
+        {
+          "role": "QUANTITY",
+          "value": "150",
+          "unit": "KM"
+        },
+        {
+          "role": "TIME",
+          "value": "3",
+          "unit": "H"
+        }
+      ],
+      "expected": {
+        "operation": "RATE",
+        "result": "50",
+        "unit": "(KM/H)"
+      }
     }
   ]
 }
