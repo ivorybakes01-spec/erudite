@@ -24,7 +24,7 @@ To print the per-case reasoning trace for all 40 cases:
 python tools/cbit_sat_math_benchmark.py --trace
 ```
 
-Trace mode displays the exact input CBits and typed DATA, supporting-evidence references, selected relationship and operand roles, solver method/output, derived CBit and derivation identifiers where available, calculation trace, refusal reason, and replay-verification result. The trace is the engine's inspectable execution record; it is not a natural-language explanation or private internal thought process.
+Trace mode displays the input CBits using readable concept labels (for example, BENCHMARK_M01, RATE, and OPERAND_0). Opaque registry identifiers are shortened and shown only as secondary debugging references. It also displays typed DATA, supporting-evidence references, selected relationship and operand roles, solver method/output, derived CBit and derivation references where available, calculation trace, refusal reason, and replay-verification result. The trace is the engine's inspectable execution record; it is not a natural-language explanation or private internal thought process.
 
 The runner creates a fresh SemanticCore for each case, stores the input as typed CBit DATA or as a relationship CBit plus role-labelled quantity CBits, attaches supporting evidence, invokes the corresponding CBit math reasoner, and checks the exact expected result or refusal. A result only counts as correct if its derivation or calculation replay verifies.
 
