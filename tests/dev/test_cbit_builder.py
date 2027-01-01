@@ -29,7 +29,7 @@ class CBitBuilderTests(unittest.TestCase):
         )
         self.assertEqual(
             text,
-            "(AVERY GIVE SCARF FOURTH=RECIPIENT:OREN MODIFIER=PAST FREQUENCY=OFTEN)",
+            "(AVERY GIVE SCARF FOURTH=RECIPIENT:OREN MODIFIER=PAST)",
         )
         self.assertIn("recipient", readback.lower())
         bark, _ = build_cbit("Dog", self.specs["BARK"], "NONE", modifier="PAST", frequency="OFTEN")
@@ -57,7 +57,7 @@ class CBitBuilderTests(unittest.TestCase):
             build_cbit("NOTAPPLICABLEPARTCBIT", self.specs["READ"], "BOOK")
 
     def test_invalid_modifier_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "unsupported modifier"):
+        with self.assertRaisesRegex(ValueError, "modifier is not reviewed for READ"):
             build_cbit("A", self.specs["READ"], "B", modifier="MAYBE")
 
     def test_qualifiers_are_not_offered_for_unreviewed_predicates(self):
@@ -67,7 +67,7 @@ class CBitBuilderTests(unittest.TestCase):
             build_cbit("DOG", self.specs["BARK"], "NONE", prevalence="MOSTLY")
 
     def test_invalid_frequency_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "unsupported frequency"):
+        with self.assertRaisesRegex(ValueError, "frequency is not reviewed for BARK"):
             build_cbit("A", self.specs["BARK"], "NONE", frequency="SOMETIMES_NEVER")
 
     def test_candidate_envelope_rejects_unknown_connection_endpoint(self):
