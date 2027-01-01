@@ -273,7 +273,7 @@ class ReferenceResolutionLedger:
         for evidence_id in evidence:
             item = self._evidence.get(evidence_id)
             if item is None or item.event_id != event_id:
-                raise ValueError("assessment evidence must belong to the same event")
+                raise ValueError("assessment evidence must belong to the same reference event")
         if created_from_revision_id is not None:
             revision = self._revisions.get(created_from_revision_id)
             if revision is None or revision.event_id != event_id:
