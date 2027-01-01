@@ -297,11 +297,28 @@ class ReferenceResolutionLedger:
                for item in triggers):
             raise ValueError("revision trigger evidence must belong to the same event")
         revision_id = str(uuid4())
-        new = self.assess(prior.event_id, status, candidate_ids=candidate_ids,
-            selected_candidate_id=selected_candidate_id, rationale=rationale,
-            evidence_ids=triggers, created_from_revision_id=revision_id)
+        candidates = _unique(candidate_ids, "candidate IDs", allow_empty=True)
+        for candidate_id in candidates:
+            candidate = self._candidates.get(candidate_id)
+            if candidate is None or candidate.event_id != prior.event_id:
+                raise ValueError("assessment candidate must belong to the same reference event")
+        if selected_candidate_id is not None:
+            if selected_candidate_id not in candidates:
+                raise ValueError("selected candidate must be in assessment candidate IDs")
+            if status not in (AssessmentStatus.PROVISIONAL, AssessmentStatus.CONFIRMED_BY_CONTEXT):
+                raise ValueError("selected candidate requires a selecting assessment status")
+            if not any(self._evidence[item].candidate_id == selected_candidate_id
+                       and self._evidence[item].direction == EvidenceDirection.SUPPORTS
+                       for item in triggers):
+                raise ValueError("selected candidate requires linked supporting evidence")
+        if status == AssessmentStatus.AMBIGUOUS and len(candidates) < 2:
+            raise ValueError("ambiguous assessment requires at least two candidates")
+        new = ReferenceAssessment(str(uuid4()), prior.event_id, prior.version + 1,
+            status, candidates, selected_candidate_id, _text(rationale, "assessment rationale"),
+            triggers, revision_id)
         revision = AssessmentRevision(revision_id, prior.event_id, prior.id, new.id,
             triggers, _text(reason, "revision reason"))
+        self._assessments[new.id] = new
         self._revisions[revision.id] = revision
         return new, revision
 
@@ -369,8 +386,13 @@ class ReferenceResolutionLedger:
                 raise ValueError("assessment references unknown or cross-event candidate")
             if any(eid not in self._evidence or self._evidence[eid].event_id != item.event_id for eid in item.evidence_ids):
                 raise ValueError("assessment references unknown or cross-event evidence")
-            if item.selected_candidate_id is not None and item.selected_candidate_id not in item.candidate_ids:
-                raise ValueError("selected candidate is absent from assessment candidate set")
+            if item.selected_candidate_id is not None:
+                if item.selected_candidate_id not in item.candidate_ids:
+                    raise ValueError("selected candidate is absent from assessment candidate set")
+                if not any(self._evidence[eid].candidate_id == item.selected_candidate_id
+                           and self._evidence[eid].direction == EvidenceDirection.SUPPORTS
+                           for eid in item.evidence_ids):
+                    raise ValueError("selected candidate has no linked supporting evidence")
         for item in self._revisions.values():
             prior, new = self._assessments.get(item.prior_assessment_id), self._assessments.get(item.new_assessment_id)
             if prior is None or new is None or prior.event_id != item.event_id or new.event_id != item.event_id:
