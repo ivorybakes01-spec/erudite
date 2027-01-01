@@ -270,7 +270,7 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(len(load_jsonl(path)), 1)
 
     def test_completeness_review_reprompts_invalid_yes_no_answer(self):
-        answers = iter(["A reads B", "ASSERTION", "r", "maybe", "n", "y"])
+        answers = iter(["A reads B", "ASSERTION", "u", "Unrepresented context", "r", "maybe", "n", "y"])
         output = []
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=output.append)
         with tempfile.TemporaryDirectory() as folder:
