@@ -403,6 +403,16 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("Validated 1 candidate idea(s)", output.getvalue())
 
+    def test_cli_check_reports_corrupt_jsonl_cleanly(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            path.write_text("not-json\\n", encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = main(["--check", "--output", str(path)])
+            self.assertEqual(code, 1)
+            self.assertIn("Not saved: malformed JSONL", output.getvalue())
+
     def test_duplicate_candidate_id_is_rejected(self):
         envelope = CandidateEnvelope("same-id", "A reads B",
             (CandidateFrame("FRAME 1", "(A READ B)", "A reads B"),), (), ())
