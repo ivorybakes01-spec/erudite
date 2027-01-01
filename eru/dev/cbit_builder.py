@@ -24,6 +24,24 @@ FREQUENCIES = ("SOMETIMES", "OCCASIONALLY", "RARELY", "OFTEN", "FREQUENTLY", "US
 PREVALENCES = ("MOSTLY", "MAINLY", "PREDOMINANTLY")
 MODIFIERS = ("PAST", "FUTURE", "PROGRESSIVE")
 LINK_ROLES = ("CONTENT", "RELATIVE", "COORDINATION", "CAUSE", "BEFORE", "CONDITION", "RESULT", "TIME", "PROPERTY_OF", "RELATION_OF")
+LINK_DESCRIPTIONS = {
+    "CONTENT": "TELL frame -> the proposition it reports or embeds.",
+    "RELATIVE": "Relative-clause frame -> the exact participant it describes.",
+    "COORDINATION": "First clause -> second clause in source order; not causation.",
+    "CAUSE": "Cause event -> effect event; only with explicit causal wording.",
+    "BEFORE": "Earlier event -> later event; only with explicit temporal wording.",
+    "CONDITION": "IF/CONDITIONAL operator -> antecedent clause.",
+    "RESULT": "IF/CONDITIONAL operator -> consequence clause.",
+    "TIME": "TIME frame -> the event or proposition it locates.",
+    "PROPERTY_OF": "Property frame -> the exact participant that has the property.",
+    "RELATION_OF": "Relation frame -> the exact participant it elaborates.",
+}
+ROLE_DESCRIPTIONS = {
+    "RECIPIENT": "Participant receiving the transferred item.",
+    "SOURCE": "Participant or place from which the item or transfer originates.",
+    "RESULT_COLOR": "Colour produced by the painting event, not a separate object property.",
+    "SEASON": "Season associated with the flying event.",
+}
 EVENT_PREDICATES = frozenset({"READ", "DRINK", "FEED", "PAINT", "BORROW", "GIVE", "ARRIVE", "OPEN", "BARK", "CARRY", "RUN", "FLY", "TELL", "LEAVE", "WASH", "CLEAN", "FIND", "DRAW", "SLEEP", "SEE", "CHASE", "SEND"})
 PROPERTY_PREDICATES = frozenset({"SIZE", "MATERIAL", "COLOR", "STATE", "AMOUNTNUM"})
 RELATION_PREDICATES = frozenset({"AT", "DEPICTS"})
@@ -520,10 +538,13 @@ class GuidedCBitBuilder:
                     if answer is None:
                         return None
                     if answer:
-                        selected = self._choose("Allowed roles:", spec.roles)
+                        selected = self._choose(
+                            "Allowed roles:",
+                            (f"{role}: {ROLE_DESCRIPTIONS[role]}" for role in spec.roles),
+                        )
                         if selected is None:
                             return None
-                        values["role"] = selected
+                        values["role"] = selected.split(":", 1)[0]
                     else:
                         values.pop("role", None)
                         values.pop("role_value", None)
@@ -669,8 +690,13 @@ class GuidedCBitBuilder:
                 try:
                     source = self._choose("FROM frame:", ids)
                     if source is None: return None
-                    role = self._choose("Connection meaning:", LINK_ROLES)
-                    if role is None: return None
+                    self.output("Choose only a relation explicitly expressed by the source. 'But' has no reviewed contrast link; preserve it as unresolved.")
+                    selected_role = self._choose(
+                        "Connection meaning:",
+                        (f"{role}: {LINK_DESCRIPTIONS[role]}" for role in LINK_ROLES),
+                    )
+                    if selected_role is None: return None
+                    role = selected_role.split(":", 1)[0]
                     target = self._choose("TO frame:", ids)
                     if target is None: return None
                     if source == target: raise ValueError("a frame cannot connect to itself")
