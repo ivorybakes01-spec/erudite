@@ -323,6 +323,13 @@ def _cbit_readback(parsed) -> str:
     obj = parsed.object.replace("_", " ")
     if parsed.predicate == "CONDITIONAL":
         readback = "IF introduces a conditional operator; its CONDITION and RESULT links form one conditional idea."
+    elif parsed.modifier == "NEGATED":
+        proposition = (
+            f"{subject} {READBACK_VERBS[parsed.predicate]}."
+            if parsed.object == PAD
+            else f"{subject} {READBACK_VERBS[parsed.predicate]} {obj}."
+        )
+        readback = f"The proposition that {proposition[:-1]} is explicitly NEGATED."
     elif parsed.object == PAD:
         readback = f"{subject} {READBACK_VERBS[parsed.predicate]}."
     elif parsed.predicate == "CAN_FLY":
@@ -335,7 +342,7 @@ def _cbit_readback(parsed) -> str:
         readback += f" ({parsed.extra_role.replace('_', ' ').lower()}: {parsed.extra_value.replace('_', ' ')})."
     qualifiers = [
         value for value in (
-            parsed.modifier,
+            parsed.modifier if parsed.modifier != "NEGATED" else None,
             getattr(parsed.frequency, "value", None),
             getattr(parsed.prevalence, "value", None),
         ) if value
