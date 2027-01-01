@@ -35,6 +35,8 @@ class CBitBuilderTests(unittest.TestCase):
 
     def test_unreviewed_predicate_is_not_in_catalogue(self):
         self.assertNotIn("INVENTED_PREDICATE", self.specs)
+        self.assertNotIn("COLOR", self.specs)  # listed in prose, but no reviewed example was supplied
+
 
     def test_invalid_predicate_specific_role_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "not an allowed role"):
@@ -155,6 +157,23 @@ class CBitBuilderTests(unittest.TestCase):
             result = builder.run(path)
             self.assertEqual(result.frames[0].cbit, "(A READ B)")
             self.assertEqual(set(builder.entities), {"A", "B"})
+
+    def test_back_returns_to_idea_menu_without_partial_cbit(self):
+        answers = iter(["A reads B", "a", "b", "q"])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            self.assertIsNone(builder.run(path))
+            self.assertFalse(path.exists())
+
+    def test_edit_replaces_the_whole_cbit_and_revalidates(self):
+        answers = iter(["A reads B", "a", "A", "y", "1", "B", "y",
+                        "1", "1", "1", "e", "1", "(A GIVE B)", "r", "y"])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            result = builder.run(path)
+            self.assertEqual(result.frames[0].cbit, "(A GIVE B)")
 
     def test_cancelled_input_saves_nothing(self):
         answers = iter(["A reads B", "q"])
