@@ -12,10 +12,13 @@ Run from the repository root:
 python -m eru.dev.cbit_builder --output data/cbit_candidates.jsonl
 ```
 
-The output is JSONL: one complete idea per line. Each line preserves the
-original sentence, every CBit frame, its read-back, directed connections,
-unresolved notes, and candidate status. Appending one line stores the idea as
-one aggregate; no frame is separately asserted into SemanticCore.
+The output is JSONL: one complete idea per line, using schema version 1.
+Each line preserves the original sentence, utterance act, every CBit frame,
+its read-back, directed connections, unresolved notes, and candidate status.
+An idea may contain any number of frames; frame IDs are consecutive and are
+renumbered with link endpoints when an unlinked frame is deleted. Appending one
+line stores the idea as one aggregate; no frame is separately asserted into
+SemanticCore.
 
 ## Vocabulary boundary
 
@@ -97,7 +100,8 @@ still be saved with no frames and one or more unresolved notes.
 - The rulebook's frame wrapper has no reusable executable parser in this
   branch; builder link validation is local to the candidate envelope.
 - JSONL is append-only. A malformed existing line is reported, not silently
-  skipped or repaired.
+  skipped or repaired. Schema version 1 is explicit; unknown future versions
+  are rejected until a migration is defined.
 - The interactive flow supports cancel, back from menus, CBit editing,
   CBit deletion after unlinking, link removal, and whole-idea review. It does
   not edit an existing saved JSONL record in place; edit before confirmation.
