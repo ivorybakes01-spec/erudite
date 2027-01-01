@@ -24,6 +24,7 @@ from eru.knowledge.core.semantic_core import (
     EvidenceStance,
     PropositionAssessment,
     PropositionId,
+    Polarity,
 )
 from eru.knowledge.core.uncertain_decisions import (
     DecisionContext,
