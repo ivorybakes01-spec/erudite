@@ -25,13 +25,15 @@ class CBitBuilderTests(unittest.TestCase):
         text, readback = build_cbit(
             "Avery", self.specs["GIVE"], "scarf",
             fourth_role="RECIPIENT", fourth_value="Oren",
-            modifier="PAST", frequency="OFTEN",
+            modifier="PAST",
         )
         self.assertEqual(
             text,
             "(AVERY GIVE SCARF FOURTH=RECIPIENT:OREN MODIFIER=PAST FREQUENCY=OFTEN)",
         )
         self.assertIn("recipient", readback.lower())
+        bark, _ = build_cbit("Dog", self.specs["BARK"], "NONE", modifier="PAST", frequency="OFTEN")
+        self.assertEqual(bark, "(DOG BARK NOTAPPLICABLEPARTCBIT MODIFIER=PAST FREQUENCY=OFTEN)")
 
     def test_unreviewed_predicate_is_not_in_catalogue(self):
         self.assertNotIn("INVENTED_PREDICATE", self.specs)
@@ -58,9 +60,15 @@ class CBitBuilderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported modifier"):
             build_cbit("A", self.specs["READ"], "B", modifier="MAYBE")
 
+    def test_qualifiers_are_not_offered_for_unreviewed_predicates(self):
+        with self.assertRaisesRegex(ValueError, "frequency is not reviewed for READ"):
+            build_cbit("A", self.specs["READ"], "B", frequency="OFTEN")
+        with self.assertRaisesRegex(ValueError, "prevalence is not reviewed for BARK"):
+            build_cbit("DOG", self.specs["BARK"], "NONE", prevalence="MOSTLY")
+
     def test_invalid_frequency_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unsupported frequency"):
-            build_cbit("A", self.specs["READ"], "B", frequency="SOMETIMES_NEVER")
+            build_cbit("A", self.specs["BARK"], "NONE", frequency="SOMETIMES_NEVER")
 
     def test_candidate_envelope_rejects_unknown_connection_endpoint(self):
         frame = CandidateFrame("FRAME_1", "(A READ B)", "A reads B")
