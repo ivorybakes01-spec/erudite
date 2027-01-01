@@ -19,6 +19,7 @@ Then type `help` to see the commands.
 """
 
 from __future__ import annotations
+import argparse
 import os
 from pathlib import Path
 from eru.knowledge.graph.graph import KnowledgeGraph
@@ -342,6 +343,81 @@ grammar for questions, which is out of scope for this prototype). Phrase
 what you want to check as a plain statement, e.g. "A dog can bark." --
 the system will tell you whether it believes it, and how confident it is.
 """
+
+CBIT_HELP_TEXT = """
+CBit-only interactive commands:
+
+  message <ACT: CBit message>
+      Send an explicit CBit ASSERTION, QUESTION, or REQUEST envelope.
+      e.g. message QUESTION: ASK (DOG CAN FLY)
+      e.g. message ASSERTION: (ALICE READ BOOK)
+      e.g. message REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
+
+  request <CBit request>
+      Convenience form for an explicit REQUEST tuple.
+      e.g. request (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
+      e.g. request (ERU REQUEST_MATHEMATICAL_DERIVATION PROBLEM_A)
+
+  goalref <proposition-id> / taskref <task-id>
+      Encode an exact existing proposition or saved task ID for a CBit request.
+
+  observecbit <tuple>
+      Store CBit structure only; do not assert truth.
+
+  assertcbit <tuple>
+      Record explicit user-reported support for a CBit.
+
+  askcbit <tuple>
+      Query the exact CBit and inspect its evidence assessment.
+
+  infercbit before
+      Run the explicit positive BEFORE-transitivity rule.
+
+  causes <effect> / effects <cause>
+      Inspect explicit causal links.
+
+  causalrule <name> (<condition>) => (<effect>)
+      Register an explicit defeasible CBit explanation pattern.
+
+  abducecbit <tuple> / induce [predicate]
+      Propose evidence-grounded hypotheses; neither operation promotes them.
+
+  action <name> (<precondition>) => (<effect>)
+      Register a hypothetical CBit action schema.
+
+  plan <goal tuple>
+      Produce a bounded hypothetical plan; do not execute it.
+
+  cbitwhy <proposition-id>
+      Inspect evidence and derivation.
+
+  reason <proposition-id>
+      Run bounded reasoning on an existing proposition goal.
+
+  tasklist / taskhistory <task-id> / resume <task-id>
+      Inspect or resume saved reasoning tasks.
+
+  cbitsave [path] / cbitload [path]
+      Save or replace the canonical CBit workspace.
+
+  help
+      Show this CBit-only command reference.
+
+  quit / exit
+      Leave the shell.
+
+Older English-oriented commands are disabled in this mode. Start with
+--legacy-language only when intentionally using the separate legacy tools.
+"""
+
+
+LEGACY_LANGUAGE_COMMANDS = frozenset({
+    "teach", "equiv", "ask", "similar", "consistent", "dump", "grammar",
+    "teachg", "askg", "categories", "learn", "concept", "base", "reasonq",
+    "resumeq", "morphology", "confidence", "hypothesize", "affixes",
+    "correct", "memory", "why", "history", "conflicts", "retract", "save",
+    "load", "discourse", "extract", "retrieve", "infer", "answer",
+})
 
 
 def handle_teach(kg: KnowledgeGraph, sentence: str) -> None:
@@ -1231,7 +1307,16 @@ def handle_reasoning_question(dev: DeveloperInterface, question: str) -> None:
         print(f"  Missing information: {gap.next_question}")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Run Eru's CBit-first interactive shell.")
+    parser.add_argument(
+        "--legacy-language",
+        action="store_true",
+        help="enable the separate legacy English-oriented prototype commands",
+    )
+    args = parser.parse_args(argv)
+    legacy_language = args.legacy_language
+
     kg = KnowledgeGraph()
     sal = SAL()
     sg = StructuralGrammarLearner(learned_grammar=sal.learned_grammar)
@@ -1280,7 +1365,11 @@ def main() -> None:
         workspace_path.with_suffix(".runtime.sqlite"),
         session_id="interactive-shell",
     )
-    print("Non-LLM language architecture -- interactive mode.")
+    print(
+        "CBit-only interactive runtime."
+        if not legacy_language
+        else "CBit runtime with legacy English tools explicitly enabled."
+    )
     print("Type `help` for commands, `quit` to leave.\n")
 
     while True:
@@ -1297,6 +1386,14 @@ def main() -> None:
         else:
             cmd, rest = line, ""
         cmd = cmd.lower()
+
+        if not legacy_language and cmd in LEGACY_LANGUAGE_COMMANDS:
+            print(
+                f"  `{cmd}` belongs to the separate legacy English interface. "
+                "It is disabled in CBit-only mode; restart with --legacy-language "
+                "to enable it."
+            )
+            continue
 
         if cmd in ("quit", "exit"):
             try:
@@ -1320,7 +1417,7 @@ def main() -> None:
             except (TypeError, ValueError) as error:
                 print(f"  {error}")
         elif cmd == "help":
-            print(HELP_TEXT)
+            print(HELP_TEXT if legacy_language else CBIT_HELP_TEXT)
         elif cmd == "teach":
             handle_teach(kg, rest)
         elif cmd == "equiv":
@@ -1406,6 +1503,12 @@ def main() -> None:
             except (KeyError, ValueError) as error:
                 print(f"  {error}")
         elif cmd == "reason":
+            if not legacy_language and "||" in rest:
+                print(
+                    "  English objective text is disabled in CBit-only mode. "
+                    "Use goalref and REQUEST_REASONING_TASK instead."
+                )
+                continue
             try:
                 handle_reasoning_task(dev, rest)
             except (KeyError, TypeError, ValueError) as error:
