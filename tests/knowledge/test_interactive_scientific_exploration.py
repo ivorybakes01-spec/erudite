@@ -48,7 +48,9 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
     def test_advances_live_state_without_replaying_or_exposing_hidden_layout(self):
         adapter = SequentialBoardAdapter()
         cycle = ScientificLearningCycle()
-        report = InteractiveScientificExplorationSession(cycle, adapter).run(
+        report = InteractiveScientificExplorationSession(
+            cycle, adapter, action_guard=lambda action, state: True
+        ).run(
             max_actions=5
         )
 
@@ -78,6 +80,7 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
             ScientificLearningCycle(),
             adapter,
             context=context,
+            action_guard=lambda action, state: True,
         ).run(max_actions=2)
 
         self.assertIsNotNone(report.context)
@@ -114,6 +117,7 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
             action_policy=policy,
             context=context,
             use_discriminating_experiments=False,
+            action_guard=lambda action, state: True,
         )
 
         session.run(max_actions=1)
@@ -122,6 +126,17 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
         self.assertEqual(len(policy.received[0].recent_observations), 1)
         self.assertEqual(policy.received[0].environment_id, adapter.environment_id)
         self.assertEqual(policy.assert_visible_state["revealed"], "0")
+
+    def test_missing_action_guard_fails_closed_before_environment_execution(self):
+        adapter = SequentialBoardAdapter()
+        report = InteractiveScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            use_discriminating_experiments=False,
+        ).run(max_actions=1)
+        self.assertEqual(report.stop_reason, "ACTION_GUARD_ABSTAINED")
+        self.assertEqual(report.actions_executed, 0)
+        self.assertEqual(adapter.executed, [])
 
     def test_action_guard_can_abstain_before_live_environment_execution(self):
         adapter = SequentialBoardAdapter()
@@ -163,6 +178,7 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
             ScientificLearningCycle(),
             adapter,
             action_policy=lambda state, actions: "reveal:999",
+            action_guard=lambda action, state: True,
         )
         with self.assertRaisesRegex(ValueError, "currently legal"):
             session.run(max_actions=1)
@@ -177,7 +193,8 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "different from the current observation"):
             InteractiveScientificExplorationSession(
-                ScientificLearningCycle(), StaleAdapter()
+                ScientificLearningCycle(), StaleAdapter(),
+                action_guard=lambda action, state: True,
             ).run(max_actions=1)
 
 
