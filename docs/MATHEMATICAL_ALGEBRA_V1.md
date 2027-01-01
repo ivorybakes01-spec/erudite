@@ -18,6 +18,8 @@ evidence-backed quantity reasoner.
 - Convert a polynomial back into the shared MathExpression tree.
 - Extract rational roots using the rational-root theorem, retaining
   multiplicity and an exact residual polynomial.
+- Solve higher-degree univariate equations when rational-root extraction
+  completely resolves them, with substitution verification.
 
 Coefficients use fractions, not floating-point numbers. Irrational roots are
 not approximated or claimed as rational factors.
@@ -33,7 +35,9 @@ combined implicitly.
 
 The rational-root routine extracts rational roots; it is not a complete
 factorizer over algebraic or complex numbers. It may return an exact residual
-that has no rational roots.
+that has no rational roots. The higher-degree equation solver returns only
+when all roots are rational and the residual is constant; unresolved residuals
+are explicitly refused.
 
 ## Example
 
