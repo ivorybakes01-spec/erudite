@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The repository has a canonical CBit data model and a separate English language parser. The English parser does not parse stored parenthesized CBit tuple strings. This validator therefore does not mislabel language-parser acceptance as CBit acceptance.
+The repository has a canonical CBit data model and a separate English language parser. The English parser does not parse stored parenthesized CBit tuple strings. This validator does not mislabel language-parser acceptance as CBit acceptance.
 
 ## Validation layers
 
@@ -14,6 +14,7 @@ The repository has a canonical CBit data model and a separate English language p
 6. Check batch source and provenance references.
 7. Detect exact duplicate CBit strings across all candidate batch directories.
 8. Explicitly list legacy candidate batches that do not yet have CandidateEnvelope v2; they are not counted as validated.
+9. Continue across invalid batches and report each error rather than stopping at the first failure.
 
 ## Scope and limitations
 
@@ -22,8 +23,22 @@ The repository has a canonical CBit data model and a separate English language p
 - It supports only three-component stored tuple strings. QUAD/PENTA serialization needs an explicit canonical format and parser before being accepted.
 - It does not claim that the English parser accepts CBit tuple strings.
 - It does not independently verify external source rights or factual claims.
-- The corpus command exits non-zero if any legacy batch is skipped or an exact duplicate is found, making incomplete coverage visible.
+- The corpus command exits non-zero if any legacy batch is skipped, an invalid batch is found, or an exact duplicate is found.
 
 ## Tests
 
-Four unit tests cover tuple parsing, malformed tuple rejection, CandidateEnvelope/core-model validation, and rejection of unregistered predicates. Test execution remains pending until run in a repository environment.
+GitHub Actions run [53102284646](https://github.com/ivorybakes01-spec/erudite/actions/runs/53102284646) completed successfully on Python 3.12:
+
+```
+Ran 4 tests in 0.001s
+
+OK
+```
+
+The four tests cover canonical triple parsing, malformed tuple rejection, CandidateEnvelope/core-model validation, and rejection of unregistered predicates.
+
+## Pending validation
+
+- Run the validator against a local full corpus checkout after the envelope migration and predicate review are incorporated.
+- Add explicit support for QUAD/PENTA tuple serialization before claiming higher-arity validation.
+- Complete factual and source-rights review independently of structural validation.
