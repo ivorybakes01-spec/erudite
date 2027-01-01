@@ -35,6 +35,7 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertIsNotNone(result.conversation)
         self.assertIsNotNone(result.english_readback)
         self.assertEqual(result.trace[0].operation, "conversation_loop")
+        self.assertIsNotNone(result.reasoning_cycle)
 
     def test_agency_request_routes_by_explicit_cbit_predicate(self):
         self.integrated.agency.add_objective(
@@ -46,6 +47,8 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.operation, "agency_query")
         self.assertEqual(result.status, "OK")
         self.assertEqual(result.agency.records[0].objective_id, "objective-1")
+        self.assertIsNotNone(result.reasoning_cycle)
+        self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
 
     def test_malformed_or_unknown_requests_are_not_guessed(self):
         malformed = self.cognitive.handle("REQUEST: maybe do the thing")
@@ -88,7 +91,9 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.status, "INFERRED_PROVISIONAL")
         self.assertTrue(result.mathematics.verify(core))
         self.assertIn("7 ITEMS", result.english_readback)
-        self.assertEqual(len(result.trace), 2)
+        self.assertEqual(len(result.trace), 3)
+        self.assertIsNotNone(result.reasoning_cycle)
+        self.assertEqual(result.reasoning_cycle.final_status, "READY_WITH_CAVEATS")
 
     def test_mathematical_request_refuses_missing_and_ambiguous_problem(self):
         missing = self.cognitive.handle(
@@ -111,12 +116,20 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.operation, "evidence_reasoning")
         self.assertEqual(result.reasoning.status.value, "UNRESOLVED")
         self.assertEqual(result.trace[0].operation, "reasoning_controller")
+        self.assertIsNotNone(result.reasoning_cycle)
 
     def test_request_rejects_unhandled_optional_components(self):
         result = self.cognitive.handle(
             "REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE FOURTH=CAUSE)"
         )
         self.assertEqual(result.status, "UNSUPPORTED_COMPONENTS")
+
+
+    def test_cognitive_runtime_close_does_not_close_wrapped_runtime(self):
+        self.cognitive.close()
+        with self.assertRaisesRegex(RuntimeError, "cognitive runtime is closed"):
+            self.cognitive.handle("QUESTION: ASK (DOG CAN FLY)")
+        self.assertEqual(self.integrated.open_learning_questions(), ())
 
 
 if __name__ == "__main__":
