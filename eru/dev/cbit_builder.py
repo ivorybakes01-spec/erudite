@@ -243,7 +243,7 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
     return text, readback
 
 def save_jsonl(path: str | Path, envelope: CandidateEnvelope) -> None:
-    """Append one complete idea as one JSONL line, using a locked atomic append."""
+    """Append one complete idea with a single O_APPEND write and fsync."""
     target = Path(path).expanduser()
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(asdict(envelope), ensure_ascii=False, sort_keys=True) + "\n"
