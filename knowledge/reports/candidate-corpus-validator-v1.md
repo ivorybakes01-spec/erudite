@@ -106,3 +106,23 @@ GitHub Actions run [#53170647864](https://github.com/ivorybakes01-spec/erudite/a
 - The complete corpus validator also passed: 59/59 batches, 1,737/1,737 envelope pairs, 282 sources, 1,751 provenance records, zero invalid batches, zero missing envelopes, and two duplicate identity groups retained for review.
 
 This is read-only candidate retrieval, not yet candidate-aware multi-premise inference. Runtime inference must explicitly preserve candidate status and all premise provenance before any candidate-derived conclusion can be offered.
+
+
+## Candidate-only inference boundary
+
+The candidate knowledge index now exposes a deliberately narrow inference operation through `ReasoningWorkspace.infer_candidate_knowledge(...)`.
+
+It applies only the existing registered `IS_A` inheritance rule, and only when:
+- the requested predicate is explicitly registered as inheritable;
+- both premises are active DRAFT/CANDIDATE records (or NEEDS_REVIEW only when explicitly opted in);
+- both premises have positive polarity and ASSERTED semantic status;
+- scope, quantification, context, and modality match exactly.
+
+The result is an `INFERRED_NOT_ADJUDICATED` candidate carrying both premise candidate IDs and all premise provenance IDs. It is not written to SemanticCore, does not become an established fact, and does not infer behavior for an unregistered/open predicate.
+
+GitHub Actions run [#53170809293](https://github.com/ivorybakes01-spec/erudite/actions/runs/53170809293) passed on Python 3.12:
+- **20 / 20 focused tests passed**.
+- Full candidate index loading and workspace attachment passed.
+- Candidate-only `IS_A` inheritance passed with both premises and provenance retained.
+- An unregistered multiword predicate did not acquire inheritance semantics.
+- The complete 59-batch corpus validator passed again with 1,737 candidate/envelope pairs, 282 sources, 1,751 provenance records, zero invalid batches, and the same two duplicate identity groups.
