@@ -152,6 +152,17 @@ class AgencyCoordinatorTests(unittest.TestCase):
         self.assertEqual(challenge.assumption_id, str(assumption.id))
         self.assertEqual(challenge.status, AgencyRecordStatus.OPEN)
 
+    def test_assumption_challenge_rejects_unrelated_supported_fact(self):
+        assumption, _ = self.supported_claim("assumption-unrelated")
+        unrelated, evidence = self.supported_claim("unrelated-fact")
+        with self.assertRaisesRegex(ValueError, "same CBit statement"):
+            self.agency.challenge_assumption(
+                str(assumption.id),
+                "This evidence does not contradict the assumption.",
+                contrary_proposition_id=str(unrelated.id),
+                evidence_ids=(str(evidence.id),),
+            )
+
     def test_creator_disagreement_requires_supported_contrary_claim(self):
         contrary, evidence = self.supported_claim("creator-premise-counterexample")
         disagreement = self.agency.disagree_with_authority(
