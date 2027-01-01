@@ -118,6 +118,34 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.trace[0].operation, "reasoning_controller")
         self.assertIsNotNone(result.reasoning_cycle)
 
+    def test_cbit_request_resumes_saved_reasoning_task(self):
+        reasoner = self.interface.workspace.reasoner
+        goal = reasoner.create_triple(
+            reasoner.entity("SENSOR"), "IS_A", reasoner.entity("DEVICE"),
+            context="RESUME_TEST",
+        )
+        initial = self.interface.run_reasoning_task(
+            "Assess the sensor classification.",
+            (str(goal.id),),
+            "RESUME_TEST",
+            max_steps=2,
+        )
+        result = self.cognitive.handle(
+            f"REQUEST: (ERU REQUEST_REASONING_TASK {initial.task_id})"
+        )
+        self.assertEqual(result.operation, "evidence_reasoning")
+        self.assertEqual(result.reasoning.task_id, initial.task_id)
+        self.assertIsNotNone(result.reasoning_cycle)
+        self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
+
+    def test_cbit_request_runs_learning_review_through_shared_cycle(self):
+        result = self.cognitive.handle(
+            "REQUEST: (ERU REQUEST_LEARNING_REVIEW ACTIVE)"
+        )
+        self.assertEqual(result.operation, "learning_review")
+        self.assertEqual(result.status, "COMPLETED")
+        self.assertIsNotNone(result.reasoning_cycle)
+
     def test_request_rejects_unhandled_optional_components(self):
         result = self.cognitive.handle(
             "REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE FOURTH=CAUSE)"
