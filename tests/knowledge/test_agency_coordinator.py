@@ -178,6 +178,13 @@ class AgencyCoordinatorTests(unittest.TestCase):
         )
         self.assertEqual(disagreement.authority, "creator")
         self.assertEqual(disagreement.status, AgencyRecordStatus.REVIEW_REQUIRED)
+        self.assertEqual(disagreement.instruction_proposition_id, str(instruction.id))
+        self.assertEqual(
+            self.ledger.records(kind="AUTHORITY_DISAGREEMENT")[-1]["payload"][
+                "instruction_proposition_id"
+            ],
+            str(instruction.id),
+        )
 
     def test_creator_disagreement_rejects_unrelated_claim(self):
         instruction, _ = self.supported_claim("creator-instruction-unrelated")
