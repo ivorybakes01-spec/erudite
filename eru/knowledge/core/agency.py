@@ -369,7 +369,7 @@ class AgencyLedger:
             raise KeyError(objective_id)
         rows = self._db.execute(
             """SELECT * FROM agency_objective_events
-            WHERE objective_id=? ORDER BY created_at, event_id""",
+            WHERE objective_id=? ORDER BY rowid""",
             (objective_id,),
         ).fetchall()
         return tuple(dict(row) for row in rows)
