@@ -65,8 +65,8 @@ class CognitiveRuntime:
     })
     REVIEW_REQUIRED_STATUSES = frozenset({
         "REFUSED", "MALFORMED_REQUEST", "UNSUPPORTED_COMPONENTS",
-        "UNKNOWN_OPERATION", "UNKNOWN_PROBLEM", "AMBIGUOUS_PROBLEM",
-        "INTEGRITY_FAILURE",
+        "UNKNOWN_OPERATION", "UNKNOWN_QUERY", "UNKNOWN_PROBLEM",
+        "AMBIGUOUS_PROBLEM", "INTEGRITY_FAILURE", "NO_RESULT",
     })
 
     def __init__(self, runtime: EruditeRuntime) -> None:
@@ -169,13 +169,13 @@ class CognitiveRuntime:
                 project_id=project_id,
             )
         except (TypeError, ValueError, KeyError) as error:
-            return CognitiveRuntimeResult(
+            return self._review_result(CognitiveRuntimeResult(
                 "conversation_or_learning", "REFUSED",
                 (CognitiveTraceStep("dispatch_message", "REFUSED", str(error)),),
-            )
+            ), incoming.content, "The CBit message could not be processed safely.")
         if result.learning_answer is not None:
             answer = result.learning_answer
-            return CognitiveRuntimeResult(
+            return self._review_result(CognitiveRuntimeResult(
                 "learning_answer", "PROCESSED",
                 (CognitiveTraceStep(
                     "learning_answer", "COMPLETED",
@@ -183,7 +183,7 @@ class CognitiveRuntime:
                     getattr(getattr(answer, "resolution", None), "question_id", None),
                 ),),
                 conversation=result,
-            )
+            ), incoming.content, "The authenticated learning answer was recorded for review.")
         turn = result.conversation_turn
         return CognitiveRuntimeResult(
             "cbit_conversation",
@@ -346,8 +346,9 @@ class CognitiveRuntime:
         matches = tuple(
             item for item in core.cbits()
             if item.predicate == "MATHEMATICAL_RELATION"
-            and getattr(core.resolve_referent(item.subject), "label", "").casefold()
-            == problem_label.casefold()
+            and (
+                getattr(core.resolve_referent(item.subject), "label", None) or ""
+            ).casefold() == problem_label.casefold()
         )
         if len(matches) != 1:
             status = "UNKNOWN_PROBLEM" if not matches else "AMBIGUOUS_PROBLEM"
