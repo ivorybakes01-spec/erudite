@@ -95,6 +95,19 @@ class CBitMathematicalDerivationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             deriver.derive(self.relationship.id)
 
+    def test_user_contradiction_blocks_rederivation(self):
+        deriver = CBitMathematicalDeriver(self.core)
+        result = deriver.derive(self.relationship.id)
+        self.core.set_status(
+            result.result_cbit_id,
+            KnowledgeStatus.CONTRADICTED,
+            actor="user",
+            reason="Reviewed result and rejected it.",
+        )
+        self.assertFalse(result.verify(self.core))
+        with self.assertRaisesRegex(ValueError, "adjudicated contradicted"):
+            deriver.derive(self.relationship.id)
+
     def test_result_is_context_scoped(self):
         result = CBitMathematicalDeriver(self.core).derive(self.relationship.id)
         cbit = self.core.get_cbit(result.result_cbit_id)
