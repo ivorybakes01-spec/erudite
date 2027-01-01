@@ -51,8 +51,10 @@ class MathExpression:
             raise ValueError(f"{self.kind.value} requires {arity[self.kind]} operands")
         if self.kind is MathNodeKind.FUNCTION and len(self.operands) not in (1, 2):
             raise ValueError("mathematical functions require one or two operands")
-        if self.kind in (MathNodeKind.NUMBER, MathNodeKind.CONSTANT):
+        if self.kind is MathNodeKind.NUMBER:
             _decimal(self.value)
+        if self.kind is MathNodeKind.CONSTANT and self.value not in {"pi", "e"}:
+            raise ValueError("unsupported mathematical constant")
         if self.kind is MathNodeKind.VARIABLE and not self.value.isidentifier():
             raise ValueError("variable must be a valid identifier")
 
@@ -143,8 +145,8 @@ def parse_expression(source: str) -> MathExpression:
             return MathExpression.number(str(node.value))
         if isinstance(node, ast.Name):
             constants = {
-                "pi": "3.1415926535897932384626433832795028841971693993751",
-                "e": "2.7182818284590452353602874713526624977572470937000",
+                "pi": "pi",
+                "e": "e",
             }
             if node.id.lower() in constants:
                 return MathExpression(MathNodeKind.CONSTANT, constants[node.id.lower()])
@@ -182,7 +184,7 @@ def parse_equation(source: str) -> MathEquation:
 def solve_polynomial_equation(equation: MathEquation, variable: str) -> EquationSolution:
     """Solve a real linear or quadratic equation in one variable."""
     if not variable.isidentifier():
-        raise ValueError("unknown must be a valid variable name")
+        raise ValueError("variable must be a valid identifier")
     left = _polynomial(equation.left, variable)
     right = _polynomial(equation.right, variable)
     degree = max(len(left), len(right)) - 1
@@ -261,8 +263,10 @@ def _polynomial_multiply(a: list[Decimal], b: list[Decimal]) -> list[Decimal]:
 
 
 def _evaluate(expression: MathExpression, variables: Mapping[str, Decimal]) -> Decimal:
-    if expression.kind in (MathNodeKind.NUMBER, MathNodeKind.CONSTANT):
+    if expression.kind is MathNodeKind.NUMBER:
         return _decimal(expression.value)
+    if expression.kind is MathNodeKind.CONSTANT:
+        return Decimal("3.1415926535897932384626433832795028841971693993751") if expression.value == "pi" else Decimal("2.7182818284590452353602874713526624977572470937000")
     if expression.kind is MathNodeKind.VARIABLE:
         if expression.value not in variables:
             raise ValueError(f"no value was supplied for {expression.value}")
