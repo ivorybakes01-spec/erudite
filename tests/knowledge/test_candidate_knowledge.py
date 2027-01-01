@@ -229,6 +229,149 @@ class CandidateKnowledgeIndexTests(unittest.TestCase):
         self.assertEqual(len(workspace.reasoner.core.propositions()), 0)
         self.assertIs(workspace.candidate_knowledge, index)
 
+    def test_registered_inheritance_returns_candidate_only_derivation(self) -> None:
+        membership = CandidateKnowledgeRecord(
+            candidate_id="membership-001",
+            batch_id="fixture",
+            cbit="(DOG IS_A MAMMAL)",
+            subject="DOG",
+            predicate="IS_A",
+            object="MAMMAL",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="BIOLOGY",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=("membership-source",),
+        )
+        property_fact = CandidateKnowledgeRecord(
+            candidate_id="property-001",
+            batch_id="fixture",
+            cbit="(MAMMAL CAN BREATHE)",
+            subject="MAMMAL",
+            predicate="CAN",
+            object="BREATHE",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="BIOLOGY",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=("property-source",),
+        )
+        index = CandidateKnowledgeIndex((membership, property_fact))
+        inferred = index.infer_inheritable(
+            subject="DOG", predicate="CAN", object="BREATHE"
+        )
+
+        self.assertEqual(len(inferred), 1)
+        self.assertEqual(inferred[0].premise_candidate_ids, (
+            "membership-001", "property-001"
+        ))
+        self.assertEqual(inferred[0].provenance_ids, (
+            "membership-source", "property-source"
+        ))
+        self.assertEqual(inferred[0].epistemic_status, "INFERRED_NOT_ADJUDICATED")
+        self.assertEqual(inferred[0].rule, "IS_A inheritance for registered inheritable predicate")
+
+    def test_open_predicates_do_not_gain_inheritance_semantics_automatically(self) -> None:
+        membership = CandidateKnowledgeRecord(
+            candidate_id="membership-002",
+            batch_id="fixture",
+            cbit="(OVULE IS_A PLANT_STRUCTURE)",
+            subject="OVULE",
+            predicate="IS_A",
+            object="PLANT_STRUCTURE",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="PLANTS",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=(),
+        )
+        property_fact = CandidateKnowledgeRecord(
+            candidate_id="property-002",
+            batch_id="fixture",
+            cbit="(PLANT_STRUCTURE CAN DEVELOP_INTO SEED)",
+            subject="PLANT_STRUCTURE",
+            predicate="CAN DEVELOP_INTO",
+            object="SEED",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="PLANTS",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=(),
+        )
+        index = CandidateKnowledgeIndex((membership, property_fact))
+        self.assertEqual(
+            index.infer_inheritable(
+                subject="OVULE", predicate="CAN DEVELOP_INTO", object="SEED"
+            ),
+            (),
+        )
+
+    def test_workspace_exposes_candidate_inference_without_core_write(self) -> None:
+        membership = CandidateKnowledgeRecord(
+            candidate_id="membership-003",
+            batch_id="fixture",
+            cbit="(DOG IS_A MAMMAL)",
+            subject="DOG",
+            predicate="IS_A",
+            object="MAMMAL",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="BIOLOGY",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=(),
+        )
+        property_fact = CandidateKnowledgeRecord(
+            candidate_id="property-003",
+            batch_id="fixture",
+            cbit="(MAMMAL CAN BREATHE)",
+            subject="MAMMAL",
+            predicate="CAN",
+            object="BREATHE",
+            lifecycle_status="DRAFT",
+            scope="KIND",
+            quantification="GENERIC",
+            polarity="POSITIVE",
+            semantic_status="ASSERTED",
+            context="BIOLOGY",
+            modality=None,
+            qualifiers={},
+            source_metadata={},
+            provenance_ids=(),
+        )
+        workspace = ReasoningWorkspace(
+            candidate_knowledge=CandidateKnowledgeIndex((membership, property_fact))
+        )
+        result = workspace.infer_candidate_knowledge(
+            subject="DOG", predicate="CAN", object="BREATHE"
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(len(workspace.reasoner.core.propositions()), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

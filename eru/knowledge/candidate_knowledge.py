@@ -16,6 +16,7 @@ from eru.knowledge.candidate_corpus_validator import (
     validate_candidate_pair,
 )
 from eru.knowledge.candidate_envelope import CandidateEnvelope
+from eru.knowledge.graph.relations import is_inheritable
 
 
 _ACTIVE_STATUSES = frozenset({"DRAFT", "CANDIDATE"})
@@ -49,6 +50,22 @@ class CandidateKnowledgeRecord:
     def source_ids(self) -> tuple[str, ...]:
         value = self.source_metadata.get("source_id")
         return (value,) if isinstance(value, str) and value else ()
+
+
+@dataclass(frozen=True)
+class CandidateInference:
+    """A derived possibility whose candidate premises remain explicit."""
+
+    subject: str
+    predicate: str
+    object: str
+    scope: str
+    quantification: str
+    context: str | None
+    premise_candidate_ids: tuple[str, ...]
+    provenance_ids: tuple[str, ...]
+    rule: str
+    epistemic_status: str = "INFERRED_NOT_ADJUDICATED"
 
 
 class CandidateKnowledgeIndex:
@@ -172,6 +189,76 @@ class CandidateKnowledgeIndex:
                 for field, expected in normalized.items()
             )
         )
+
+    def infer_inheritable(
+        self,
+        *,
+        subject: str,
+        predicate: str,
+        object: str,
+        include_needs_review: bool = False,
+    ) -> tuple[CandidateInference, ...]:
+        """Apply only registered IS_A inheritance, without asserting conclusions.
+
+        The two premises must have identical polarity, scope, quantification,
+        context, and modality. Unknown/open predicates are never assigned
+        inheritance behavior merely because they appear in the corpus.
+        """
+        normalized_subject = _normalize(subject)
+        normalized_predicate = _normalize(predicate)
+        normalized_object = _normalize(object)
+        assert normalized_subject is not None
+        assert normalized_predicate is not None
+        assert normalized_object is not None
+        if not is_inheritable(normalized_predicate):
+            return ()
+
+        memberships = self.query(
+            subject=normalized_subject,
+            predicate="IS_A",
+            include_needs_review=include_needs_review,
+        )
+        results: list[CandidateInference] = []
+        seen: set[tuple[str, str]] = set()
+        for membership in memberships:
+            properties = self.query(
+                subject=membership.object,
+                predicate=normalized_predicate,
+                object=normalized_object,
+                include_needs_review=include_needs_review,
+            )
+            for property_record in properties:
+                if (
+                    membership.polarity != property_record.polarity
+                    or membership.polarity != "POSITIVE"
+                    or membership.semantic_status != property_record.semantic_status
+                    or membership.semantic_status != "ASSERTED"
+                    or membership.scope != property_record.scope
+                    or membership.quantification != property_record.quantification
+                    or membership.context != property_record.context
+                    or membership.modality != property_record.modality
+                ):
+                    continue
+                pair = (membership.candidate_id, property_record.candidate_id)
+                if pair in seen:
+                    continue
+                seen.add(pair)
+                results.append(
+                    CandidateInference(
+                        subject=normalized_subject,
+                        predicate=normalized_predicate,
+                        object=normalized_object,
+                        scope=membership.scope,
+                        quantification=membership.quantification,
+                        context=membership.context,
+                        premise_candidate_ids=pair,
+                        provenance_ids=(
+                            membership.provenance_ids + property_record.provenance_ids
+                        ),
+                        rule="IS_A inheritance for registered inheritable predicate",
+                    )
+                )
+        return tuple(results)
 
     def explain(self, candidate_id: str) -> str:
         record = self._by_id.get(candidate_id)

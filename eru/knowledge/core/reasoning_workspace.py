@@ -97,6 +97,24 @@ class ReasoningWorkspace:
         self.candidate_knowledge = index
         return index
 
+    def infer_candidate_knowledge(
+        self,
+        *,
+        subject: str,
+        predicate: str,
+        object: str,
+        include_needs_review: bool = False,
+    ):
+        """Return inspectable candidate-only inferences; never write them to core."""
+        if self.candidate_knowledge is None:
+            return ()
+        return self.candidate_knowledge.infer_inheritable(
+            subject=subject,
+            predicate=predicate,
+            object=object,
+            include_needs_review=include_needs_review,
+        )
+
     def promote_text(
         self, text: str, *, source: str = "user_input"
     ) -> SemanticPromotionResult:
