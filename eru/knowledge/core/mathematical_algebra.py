@@ -7,12 +7,12 @@ irrational roots.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from math import gcd, isqrt, lcm
 from typing import Iterable
 
-from .mathematical_expression import MathExpression, MathNodeKind
+from .mathematical_expression import EquationSolution, MathEquation, MathExpression, MathNodeKind
 
 
 _MAX_DEGREE = 32
@@ -311,3 +311,39 @@ def _divide_linear_factor(polynomial: Polynomial, root: Fraction) -> Polynomial:
     if remainder != 0:
         raise ArithmeticError("attempted division by a non-factor")
     return Polynomial(polynomial.variable, tuple(quotient))
+
+
+
+def solve_polynomial_equation_with_rational_roots(
+    equation: MathEquation, variable: str
+) -> EquationSolution:
+    """Solve a univariate polynomial when every root is rational.
+
+    Unlike the linear/quadratic formula solver, this supports higher degrees
+    when rational-root extraction completely factors the equation. It refuses
+    an unresolved residual instead of approximating or inventing roots.
+    """
+    if not isinstance(equation, MathEquation):
+        raise TypeError("equation must be a MathEquation")
+    if not isinstance(variable, str) or not variable.isidentifier():
+        raise ValueError("variable must be a valid identifier")
+    left = Polynomial.from_expression(equation.left, variable)
+    right = Polynomial.from_expression(equation.right, variable)
+    difference = left - right
+    if difference.is_zero:
+        raise ValueError("equation is an identity with infinitely many solutions")
+    factorization = difference.factor_rational_roots()
+    if factorization.residual.degree > 0:
+        raise ValueError("equation has unresolved non-rational or unsupported roots")
+    if not factorization.rational_roots:
+        raise ValueError("equation has no rational solutions")
+    with localcontext() as context:
+        context.prec = 50
+        values = tuple(
+            Decimal(root.numerator) / Decimal(root.denominator)
+            for root in sorted(set(factorization.rational_roots))
+        )
+    solution = EquationSolution(variable, values, equation, "RATIONAL_ROOT_THEOREM")
+    if not solution.verify():
+        raise ArithmeticError("rational polynomial solution failed substitution verification")
+    return solution
