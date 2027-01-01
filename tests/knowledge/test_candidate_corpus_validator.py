@@ -134,14 +134,14 @@ class CandidateCorpusValidatorTests(unittest.TestCase):
                 ("candidate_envelopes.jsonl", [envelope]),
             ):
                 (batch / filename).write_text(
-                    "\\n".join(json.dumps(record) for record in records) + "\\n",
+                    "\n".join(json.dumps(record) for record in records) + "\n",
                     encoding="utf-8",
                 )
             (source_dir / "sources.jsonl").write_text(
-                json.dumps(sources[0]) + "\\n", encoding="utf-8"
+                json.dumps(sources[0]) + "\n", encoding="utf-8"
             )
             (source_dir / "provenance.jsonl").write_text(
-                "\\n".join(json.dumps(record) for record in provenance) + "\\n",
+                "\n".join(json.dumps(record) for record in provenance) + "\n",
                 encoding="utf-8",
             )
 
