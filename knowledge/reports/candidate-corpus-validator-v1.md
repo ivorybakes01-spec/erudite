@@ -139,3 +139,19 @@ GitHub Actions run [#53171049529](https://github.com/ivorybakes01-spec/erudite/a
 - Free-form predicate parsing and lookup tests passed.
 - Candidate-only registered inheritance tests passed.
 - Full corpus validation passed again: 59/59 batches, 1,737/1,737 candidate/envelope pairs, 282 sources, 1,751 provenance records, zero invalid batches, zero missing envelopes, and two duplicate identity groups retained for review.
+
+
+## Additional registered candidate inference paths
+
+Candidate-only inference now also supports:
+- explicitly registered transitive relations, including temporal `BEFORE`;
+- explicitly registered directional implications, including `WILL` → `CAN` and the other declared modal implications.
+
+These rules do not apply to arbitrary predicates. Transitive inference requires two positive ASSERTED candidate premises with exactly matching scope, quantification, context, and modality. Implication inference retains its single premise. Every result retains premise candidate IDs and provenance IDs and remains `INFERRED_NOT_ADJUDICATED`. No inferred result is written to SemanticCore.
+
+GitHub Actions run [#53171237277](https://github.com/ivorybakes01-spec/erudite/actions/runs/53171237277) passed on Python 3.12:
+- **25 / 25 focused tests passed**.
+- Candidate-only `IS_A` inheritance, temporal transitivity, and modal implication tests passed.
+- Context mismatch blocks transitive inference.
+- Unregistered free-form predicates remain storable and retrievable but do not gain inferred semantics.
+- Full corpus validation passed: 59/59 batches, 1,737/1,737 candidate/envelope pairs, 282 sources, 1,751 provenance records, zero invalid batches, zero missing envelopes, and two duplicate identity groups.
