@@ -364,6 +364,47 @@ class AgencyCoordinatorTests(unittest.TestCase):
         self.assertEqual(result.decision.assessment.decision_kind, "ABSTAIN")
         self.assertIn("human authorization", result.blockers[0])
 
+    def test_high_consequence_action_can_pass_only_with_explicit_authorization(self):
+        claim, evidence = self.supported_claim("authorized-high-risk-basis")
+        action = UncertainAction(
+            "high-impact-inspection",
+            (DecisionOutcome("success", 1.0, 3.0),),
+            "explicit reviewed outcome model",
+        )
+        result = self.agency.preflight_action(
+            "DECISION_AUTHORIZED_HIGH",
+            action,
+            context=DecisionContext.REAL_WORLD,
+            consequence=ConsequenceLevel.HIGH,
+            reversible=True,
+            human_authorized=True,
+            evidence_basis=((str(claim.id), (str(evidence.id),)),),
+            policy=UncertainDecisionPolicy(),
+        )
+        self.assertTrue(result.may_request_execution)
+        self.assertEqual(result.blockers, ())
+        self.assertFalse(result.decision.executed)
+
+    def test_irreversible_action_requires_authorization_even_at_low_impact(self):
+        claim, evidence = self.supported_claim("irreversible-basis")
+        action = UncertainAction(
+            "irreversible-change",
+            (DecisionOutcome("success", 1.0, 1.0),),
+            "explicit outcome model",
+        )
+        result = self.agency.preflight_action(
+            "DECISION_IRREVERSIBLE",
+            action,
+            context=DecisionContext.GAME,
+            consequence=ConsequenceLevel.LOW,
+            reversible=False,
+            human_authorized=False,
+            evidence_basis=((str(claim.id), (str(evidence.id),)),),
+            policy=UncertainDecisionPolicy(),
+        )
+        self.assertFalse(result.may_request_execution)
+        self.assertIn("irreversible action requires explicit human authorization", result.blockers)
+
     def test_unknown_context_and_missing_evidence_force_abstention(self):
         action = UncertainAction(
             "unknown-context-action",
