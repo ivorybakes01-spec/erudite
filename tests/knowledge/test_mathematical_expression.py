@@ -21,6 +21,10 @@ class MathematicalExpressionTests(unittest.TestCase):
         expression = parse_expression("(3 + 5) * sqrt(4) - 2^3")
         self.assertEqual(expression.evaluate(), Decimal(8))
 
+    def test_pi_and_e_are_available_as_constants(self):
+        self.assertTrue(parse_expression("pi").evaluate() > Decimal("3.14"))
+        self.assertTrue(parse_expression("e").evaluate() > Decimal("2.71"))
+
     def test_variables_are_explicit(self):
         expression = parse_expression("x^2 + 2*x + 1")
         self.assertEqual(expression.evaluate({"x": 3}), Decimal(16))
