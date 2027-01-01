@@ -237,16 +237,16 @@ class CandidateCorpusValidatorTests(unittest.TestCase):
                 }
                 source = {"source_id": source_id, "title": f"Source {index}"}
                 (candidate_dir / "candidates.jsonl").write_text(
-                    json.dumps(candidate) + "\\n", encoding="utf-8"
+                    json.dumps(candidate) + "\n", encoding="utf-8"
                 )
                 (candidate_dir / "candidate_envelopes.jsonl").write_text(
-                    json.dumps(envelope) + "\\n", encoding="utf-8"
+                    json.dumps(envelope) + "\n", encoding="utf-8"
                 )
                 (source_dir / "provenance.jsonl").write_text(
-                    json.dumps(provenance) + "\\n", encoding="utf-8"
+                    json.dumps(provenance) + "\n", encoding="utf-8"
                 )
                 (source_dir / "sources.jsonl").write_text(
-                    json.dumps(source) + "\\n", encoding="utf-8"
+                    json.dumps(source) + "\n", encoding="utf-8"
                 )
 
             report = validate_corpus(root)
