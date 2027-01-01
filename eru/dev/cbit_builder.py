@@ -310,6 +310,7 @@ def load_jsonl(path: str | Path) -> tuple[dict, ...]:
     if not target.exists():
         return ()
     records = []
+    seen_candidate_ids: set[str] = set()
     with target.open("r", encoding="utf-8") as stream:
         for number, line in enumerate(stream, 1):
             if not line.strip():
@@ -338,6 +339,9 @@ def load_jsonl(path: str | Path) -> tuple[dict, ...]:
                 )
             except (KeyError, TypeError, ValueError) as error:
                 raise ValueError(f"invalid candidate structure at line {number}: {error}") from error
+            if envelope.candidate_id in seen_candidate_ids:
+                raise ValueError(f"duplicate candidate ID at line {number}: {envelope.candidate_id}")
+            seen_candidate_ids.add(envelope.candidate_id)
             records.append(asdict(envelope))
     return tuple(records)
 
