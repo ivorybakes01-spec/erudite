@@ -8,7 +8,9 @@ from pathlib import Path
 
 from eru.dev import DeveloperInterface
 from eru.knowledge.core.reasoning_models import ReasoningTask
-from eru.knowledge.core.semantic_core import EvidenceStance
+from eru.knowledge.core.semantic_core import (
+    Argument, EvidenceStance, Polarity, Quantification, Scope,
+)
 from eru.knowledge.core.structured_data import StructuredData
 from eru.runtime.cognitive_runtime import CognitiveRuntime
 from eru.knowledge.core.planning import PlanningPattern
@@ -270,6 +272,40 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.status, "REFUSED")
         self.assertEqual(result.trace[0].operation, "validate_reasoning_task_reference")
         self.assertEqual(result.trace[-1].operation, "universal_pre_output_review")
+
+    def test_learning_review_returns_issued_questions_as_cbit(self):
+        core = self.interface.workspace.reasoner.core
+
+        def property_for(subject, predicate):
+            proposition = core.create_proposition(
+                predicate, (Argument("SUBJECT", subject.id),),
+                polarity=Polarity.POSITIVE, scope=Scope.KIND,
+                quantification=Quantification.GENERIC, context="materials-lab",
+            )
+            core.create_evidence(
+                proposition.id, EvidenceStance.SUPPORTS,
+                f"{subject.label}:{predicate}", 1.0,
+            )
+
+        for label in ("metal-a", "metal-b"):
+            subject = core.create_concept(label=label)
+            property_for(subject, "METALLIC")
+            property_for(subject, "CONDUCTIVE")
+        unknown = core.create_concept(label="metal-unknown")
+        property_for(unknown, "METALLIC")
+
+        result = self.cognitive.handle(
+            "REQUEST: (ERU REQUEST_LEARNING_REVIEW ACTIVE)"
+        )
+        self.assertEqual(result.status, "COMPLETED")
+        self.assertTrue(result.learning_questions)
+        self.assertEqual(result.outgoing.act, MessageAct.ANSWER)
+        for index, question in enumerate(result.learning_questions, start=1):
+            self.assertIn(
+                f"QUESTION_{index}: {question.cbit}",
+                result.outgoing.content,
+            )
+        self.assertIsNotNone(result.reasoning_cycle)
 
     def test_cbit_request_runs_learning_review_through_shared_cycle(self):
         result = self.cognitive.handle(
