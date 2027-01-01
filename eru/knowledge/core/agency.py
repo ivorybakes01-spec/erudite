@@ -105,6 +105,7 @@ class Disagreement:
     context: str | None
     status: AgencyRecordStatus
     created_at: str
+    instruction_proposition_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -407,6 +408,7 @@ class AgencyLedger:
         evidence_ids: tuple[str, ...],
         explanation: str,
         context: str | None = None,
+        instruction_proposition_id: str | None = None,
     ) -> Disagreement:
         self._ensure_open()
         authority = _text(authority, "authority")
@@ -416,9 +418,15 @@ class AgencyLedger:
             contrary_proposition_ids, "contrary proposition IDs", required=True
         )
         evidence = _references(evidence_ids, "evidence IDs", required=True)
+        instruction_proposition_id = (
+            None
+            if instruction_proposition_id is None
+            else _text(instruction_proposition_id, "instruction proposition ID")
+        )
         created = _now()
         payload = {
             "authority": authority, "instruction_reference": instruction_reference,
+            "instruction_proposition_id": instruction_proposition_id,
             "contrary_proposition_ids": list(propositions),
             "evidence_ids": list(evidence), "explanation": explanation,
             "context": context, "status": AgencyRecordStatus.REVIEW_REQUIRED.value,
@@ -427,6 +435,7 @@ class AgencyLedger:
         return Disagreement(
             record_id, authority, instruction_reference, propositions, evidence,
             explanation, context, AgencyRecordStatus.REVIEW_REQUIRED, created,
+            instruction_proposition_id,
         )
 
     def evaluate_action(
