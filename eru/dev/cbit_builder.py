@@ -107,6 +107,8 @@ class CandidateEnvelope:
             if not frame.frame_id.strip() or not frame.readback.strip():
                 raise ValueError("each frame needs an ID and a human-readable read-back")
             parsed = parse_cbit_tuple(frame.cbit)
+            if parsed.context is not None or parsed.data is not None or parsed.extra_proposition is not None:
+                raise ValueError("context, DATA, and nested proposition components are not supported by this builder")
             spec = specs.get(parsed.predicate)
             if spec is None:
                 raise ValueError(f"unreviewed predicate: {parsed.predicate}")
@@ -400,6 +402,8 @@ class GuidedCBitBuilder:
                         if raw.lower() == "b":
                             continue
                         parsed = parse_cbit_tuple(raw)
+                        if parsed.context is not None or parsed.data is not None or parsed.extra_proposition is not None:
+                            raise ValueError("context, DATA, and nested proposition components are not supported by this builder")
                         spec = next((item for item in _predicate_specs() if item.name == parsed.predicate), None)
                         if spec is None:
                             raise ValueError("predicate is not in the reviewed catalogue")
