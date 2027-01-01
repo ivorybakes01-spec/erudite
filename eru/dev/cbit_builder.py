@@ -35,6 +35,9 @@ PREDICATES = (
     {"name": "PAINT", "description": "A participant paints an object; a reviewed result-colour role may be added.", "example": "(SANA PAINT MURAL FOURTH=RESULT_COLOR:EMERALD MODIFIER=PAST)", "roles": ("RESULT_COLOR",)},
     {"name": "BORROW", "description": "A participant borrows an item; a reviewed source role may be added.", "example": "(TARIN BORROW KEY FOURTH=SOURCE:IVO)", "roles": ("SOURCE",)},
     {"name": "GIVE", "description": "A participant gives an item; a reviewed recipient role may be added.", "example": "(IMANI GIVE SCARF FOURTH=RECIPIENT:OREN MODIFIER=PAST)", "roles": ("RECIPIENT",)},
+    {"name": "ARRIVE", "description": "A participant or conveyance arrives.", "example": "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "roles": ()},
+    {"name": "OPEN", "description": "A participant opens an object.", "example": "(NIKO OPEN GATE MODIFIER=FUTURE)", "roles": ()},
+    {"name": "CONDITIONAL", "description": "The operator frame for a conditional idea; link it to both condition and result frames.", "example": "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "roles": ()},
     {"name": "SIZE", "description": "A size property is attributed to an entity.", "example": "(COMPASS SIZE SMALL)", "roles": ()},
     {"name": "MATERIAL", "description": "A material property is attributed to an entity.", "example": "(COMPASS MATERIAL BRASS)", "roles": ()},
 )
@@ -113,6 +116,9 @@ class CandidateEnvelope:
                 if link.target_argument not in allowed_arguments:
                     raise ValueError("connection target argument is not present in the target CBit")
             if link.role in {"CONDITION", "RESULT"}:
+                operator = next(frame for frame in self.frames if frame.frame_id == link.source_frame)
+                if parse_cbit_tuple(operator.cbit).predicate != "CONDITIONAL":
+                    raise ValueError("CONDITION and RESULT must originate from a CONDITIONAL operator frame")
                 if not any(
                     other.source_frame == link.source_frame
                     and other.role in ({"RESULT"} if link.role == "CONDITION" else {"CONDITION"})
@@ -346,7 +352,7 @@ class GuidedCBitBuilder:
                         parsed_target = parse_cbit_tuple(target_frame.cbit)
                         args = ["SUBJECT", "OBJECT"]
                         if parsed_target.extra_role:
-                            args.append(parsed_target.extra_role)
+                            args.append("FOURTH")
                         target_argument = self._choose("TO participant:", args)
                         if target_argument is None: return None
                     proposed = FrameConnection(source, role, target, target_argument=target_argument)
