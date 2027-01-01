@@ -365,6 +365,18 @@ class CBitBuilderTests(unittest.TestCase):
                 save_jsonl(path, envelope)
             self.assertEqual(len(load_jsonl(path)), 1)
 
+    def test_duplicate_ids_in_existing_jsonl_are_rejected(self):
+        envelope = CandidateEnvelope("duplicate", "A reads B",
+            (CandidateFrame("FRAME 1", "(A READ B)", "A reads B"),), (), ())
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            save_jsonl(path, envelope)
+            line = path.read_text(encoding="utf-8")
+            with path.open("a", encoding="utf-8") as stream:
+                stream.write(line)
+            with self.assertRaisesRegex(ValueError, "duplicate candidate ID at line 2"):
+                load_jsonl(path)
+
     def test_malformed_existing_jsonl_is_not_silently_ignored(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
