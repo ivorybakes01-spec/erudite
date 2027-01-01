@@ -68,6 +68,7 @@ def run(*, trace: bool = False) -> int:
                     operand_cbits.append((operand_cbit, operand, identity))
                 if trace:
                     print("INPUT RELATION CBit: (" + subject.label + " [" + _short_id(subject.id) + "] MATHEMATICAL_RELATION " + relationship.label + ")")
+                    print("    evidence: SUPPORTS [EVIDENCE " + _short_id(core.active_evidence_for(relation_cbit.id)[0].id) + "]")
                     print("INPUT OPERAND CBits:")
                     for operand_cbit, operand, identity in operand_cbits:
                         print("  (" + subject.label + " HAS_MATH_OPERAND " + identity.label + " FOURTH=" + operand["role"] + " DATA=QUANTITY:" + str(operand["value"]) + " " + operand["unit"] + ")")
