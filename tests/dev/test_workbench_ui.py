@@ -2374,12 +2374,52 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn("identity", result["error"])
 
+    def test_cbit_mathematics_endpoint_follows_supported_cbits_and_calculates(self) -> None:
+        core = self.workbench.interface.workspace.reasoner.core
+        problem = core.create_concept(label="WORKBENCH_PROBLEM")
+        relationship = core.create_concept(label="TOTAL_OF_PARTS")
+        apples = core.create_concept(label="APPLES")
+        relation = core.create_cbit(
+            problem.id, "MATHEMATICAL_RELATION", relationship.id
+        )
+        core.create_evidence(
+            relation.id, EvidenceStance.SUPPORTS, "test:workbench", 1.0
+        )
+        for index, amount in enumerate((8, 5), start=1):
+            operand = core.create_concept(label=f"PART_{index}")
+            cbit = core.create_cbit(
+                problem.id,
+                "HAS_MATH_OPERAND",
+                operand.id,
+                fourth_component=apples.id,
+                fourth_role="PART",
+                data=parse_structured_data(
+                    "QUANTITY",
+                    json.dumps({"value": str(amount), "unit": "ITEMS"}),
+                ),
+            )
+            core.create_evidence(
+                cbit.id, EvidenceStance.SUPPORTS, "test:workbench", 1.0
+            )
+
+        status, result = self.post("/api/mathematics/solve-cbit", {
+            "relationship_cbit_id": str(relation.id),
+        })
+
+        self.assertEqual(status, 200, result)
+        self.assertEqual(result["operation"], "ADDITION")
+        self.assertEqual(result["result"], "13")
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["operand_roles"], ["PART", "PART"])
+
     def test_mathematics_workbench_page_exposes_solver(self) -> None:
         status, headers, page = self.get("/")
         self.assertEqual(status, 200)
         self.assertIn("text/html", headers["Content-Type"])
         self.assertIn(b"Let Eru do the mathematics", page)
         self.assertIn(b"/api/mathematics/solve", page)
+        self.assertIn(b"/api/mathematics/solve-cbit", page)
+        self.assertIn(b"Calculate from CBits", page)
         self.assertIn(b"Substitution check", page)
 
 
