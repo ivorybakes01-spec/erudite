@@ -21,7 +21,7 @@ from eru.runtime.cbit_conversation import parse_cbit_tuple
 _LABEL = re.compile(r"^[A-Z][A-Z0-9_]*$")
 FREQUENCIES = ("SOMETIMES", "OCCASIONALLY", "RARELY", "OFTEN", "FREQUENTLY", "USUALLY", "ALWAYS", "NEVER")
 PREVALENCES = ("MOSTLY", "MAINLY", "PREDOMINANTLY")
-MODIFIERS = ("PAST", "FUTURE", "PROGRESSIVE", "NEGATED")
+MODIFIERS = ("PAST", "FUTURE", "PROGRESSIVE")
 LINK_ROLES = ("CONTENT", "RELATIVE", "COORDINATION", "CAUSE", "BEFORE", "CONDITION", "RESULT", "TIME", "PROPERTY_OF", "RELATION_OF")
 PAD = "NOTAPPLICABLEPARTCBIT"
 MODIFIER_PREDICATES = frozenset({"READ", "DRINK", "FEED", "PAINT", "GIVE", "OPEN", "BARK", "CARRY"})
@@ -483,7 +483,14 @@ class GuidedCBitBuilder:
                 except Back:
                     continue
             elif action == "r":
-                self.output("Before confirming, check whether the sentence contains meaning not represented here (especially scope, quantification, modality, or nuanced negation). Add an unresolved note rather than omitting it.")
+                self.output("Before confirming, check whether the sentence contains negation, quantification, modality, or scope not represented by the current tuple contract.")
+                if self._ask("Does it contain any such unrepresented meaning? [y/N] ").lower() == "y":
+                    note = self._ask("Describe the unrepresented meaning (required): ")
+                    if note:
+                        unresolved.append(note)
+                    else:
+                        self.output("Review cancelled: the missing meaning needs an unresolved note.")
+                        continue
                 self.output("ACT: " + act)
                 self.output("SOURCE: " + sentence)
                 for frame in frames:
