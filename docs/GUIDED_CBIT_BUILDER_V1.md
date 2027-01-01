@@ -54,7 +54,9 @@ PROPERTY_OF and RELATION_OF can identify a specific target argument, such as
 FRAME_1.OBJECT.
 
 A link is a separate relation record, not an extra CBit component. COORDINATION
-never means CAUSE. CAUSE and BEFORE retain their documented direction.
+never means CAUSE. CAUSE and BEFORE retain their documented direction. The
+rulebook has no reviewed contrast link for English "but"; that relation must
+remain unresolved rather than being mislabeled as COORDINATION.
 CONDITION and RESULT must be paired from the same frame whose predicate is
 CONDITIONAL. The builder offers the rulebook's IF/CONDITIONAL operator example.
 All frames and links remain inside one candidate envelope, so a conditional
