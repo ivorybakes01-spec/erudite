@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from eru.knowledge.core.cbit_math_expression import (
     CBitMathExpressionDeriver, EQUATION_DATA_KIND, EXPRESSION_DATA_KIND,
-    RESULT_DATA_KIND, RESULT_PREDICATE, SYSTEM_DATA_KIND,
+    RESULT_DATA_KIND, RESULT_PREDICATE, SYSTEM_DATA_KIND, INEQUALITY_DATA_KIND,
 )
 from eru.knowledge.core.semantic_core import (
     EvidenceStance, KnowledgeStatus, PropositionAssessment, SemanticCore,
@@ -157,6 +157,32 @@ class CBitMathExpressionDeriverTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "one equation per variable"):
             CBitMathExpressionDeriver(self.core).solve(underdetermined.id)
+
+    def test_solves_supported_cbit_linear_inequality(self):
+        source = self.source(
+            "MATHEMATICAL_INEQUALITY", INEQUALITY_DATA_KIND,
+            {"inequality": "-3*x + 6 < 0", "variable": "x"},
+        )
+        outcome = CBitMathExpressionDeriver(self.core).solve(source.id)
+        payload = json.loads(outcome.payload)
+        self.assertEqual(payload["kind"], "LINEAR_INEQUALITY")
+        self.assertEqual(payload["solution_notation"], "x > 2")
+        self.assertTrue(payload["verified"])
+        self.assertTrue(outcome.verify(self.core))
+
+    def test_cbit_linear_inequality_refuses_nonlinear_and_chained_input(self):
+        nonlinear = self.source(
+            "MATHEMATICAL_INEQUALITY", INEQUALITY_DATA_KIND,
+            {"inequality": "x*x < 4", "variable": "x"},
+        )
+        with self.assertRaisesRegex(ValueError, "nonlinear"):
+            CBitMathExpressionDeriver(self.core).solve(nonlinear.id)
+        chained = self.source(
+            "MATHEMATICAL_INEQUALITY", INEQUALITY_DATA_KIND,
+            {"inequality": "1 < x < 5", "variable": "x"},
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one"):
+            CBitMathExpressionDeriver(self.core).solve(chained.id)
 
 
 if __name__ == "__main__":
