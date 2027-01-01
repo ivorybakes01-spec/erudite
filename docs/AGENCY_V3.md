@@ -161,3 +161,17 @@ Remaining gaps:
 - The supplied authority reference is not authenticated by this subsystem.
 - Instruction evaluation still needs a complete policy for authority scope, applicability, feasibility, conflicts, safety, and consequences.
 - Evidence-backed claims supplied as reasons for a challenge are not by themselves a formal proof that the requested action is invalid; the recorded disagreement remains provisional.
+
+### Batch 6 — explicit authorization for controlled environment integrations
+
+Implemented on the Agency v3 branch:
+
+- GridWorld training now supplies an explicit guard that checks the selected experiment is still a currently legal adapter action. The benchmark is a bounded local simulation; its sweep policy chooses the experiment, and the adapter owns the legal-action boundary.
+- The Minesweeper web game now supplies an explicit guard for the configured game policy. Risk-taking remains controlled by the selected decision mode and its risk policy; the guard independently rejects actions that are no longer legal.
+- Minesweeper environment tests and web-session fixtures now supply explicit guards rather than relying on the old implicit-execution behavior.
+- The generic session still refuses to execute when no guard is supplied. The fail-closed regression test remains in place.
+
+Important boundary:
+
+- These environment-specific guards restore authorization for these controlled test/demo paths; they are not substitutes for the full AgencyActionGuard consequence-and-evidence preflight. They do not establish universal coverage of external action entry points.
+- The focused test run that exposed the regression has not yet been repeated against these changes. Remote commits are implemented, not tested or independently verified.
