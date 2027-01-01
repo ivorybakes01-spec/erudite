@@ -65,6 +65,16 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             issued.question_id,
         )
 
+    def test_repeated_review_reuses_existing_question_event(self):
+        _, first, _ = self._make_question()
+        _, second_batch = self.runtime.review_and_issue()
+        second = next(
+            item for item in second_batch
+            if item.question_id == first.question_id
+        )
+        self.assertEqual(second.event_id, first.event_id)
+        self.assertEqual(second.cbit, first.cbit)
+
     def test_answer_routes_through_durable_learning_stack(self):
         _, issued, unknown = self._make_question()
         proposition, evidence = self._property(unknown, "CONDUCTIVE")
