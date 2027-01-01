@@ -24,6 +24,9 @@ PREVALENCES = ("MOSTLY", "MAINLY", "PREDOMINANTLY")
 MODIFIERS = ("PAST", "FUTURE", "PROGRESSIVE", "NEGATED")
 LINK_ROLES = ("CONTENT", "RELATIVE", "COORDINATION", "CAUSE", "BEFORE", "CONDITION", "RESULT", "TIME", "PROPERTY_OF", "RELATION_OF")
 PAD = "NOTAPPLICABLEPARTCBIT"
+MODIFIER_PREDICATES = frozenset({"READ", "DRINK", "FEED", "PAINT", "GIVE", "OPEN", "BARK", "CARRY"})
+FREQUENCY_PREDICATES = frozenset({"BARK"})
+PREVALENCE_PREDICATES = frozenset({"CAN_FLY"})
 
 # Only mappings explicitly documented in the current CBIT rulebook are offered.
 # This is deliberately a small reviewed seed, not an open-ended vocabulary.
@@ -38,6 +41,9 @@ PREDICATES = (
     {"name": "ARRIVE", "description": "A participant or conveyance arrives.", "example": "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "roles": ()},
     {"name": "OPEN", "description": "A participant opens an object.", "example": "(NIKO OPEN GATE MODIFIER=FUTURE)", "roles": ()},
     {"name": "CONDITIONAL", "description": "The operator frame for a conditional idea; link it to both condition and result frames.", "example": "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "roles": ()},
+    {"name": "BARK", "description": "An animal produces a bark sound.", "example": "(DOG BARK NOTAPPLICABLEPARTCBIT MODIFIER=PAST FREQUENCY=SOMETIMES)", "roles": ()},
+    {"name": "CAN_FLY", "description": "A participant has the ability to fly.", "example": "(BIRD CAN_FLY FLY PREVALENCE=MOSTLY)", "roles": ()},
+    {"name": "CARRY", "description": "A participant carries an object.", "example": "(OMAR CARRY BOWL MODIFIER=PROGRESSIVE)", "roles": ()},
     {"name": "SIZE", "description": "A size property is attributed to an entity.", "example": "(COMPASS SIZE SMALL)", "roles": ()},
     {"name": "MATERIAL", "description": "A material property is attributed to an entity.", "example": "(COMPASS MATERIAL BRASS)", "roles": ()},
     {"name": "TIME", "description": "A time expression locates an event or proposition.", "example": "(IMANI TIME YESTERDAY)", "roles": ()},
@@ -99,8 +105,12 @@ class CandidateEnvelope:
                 raise ValueError(f"{parsed.predicate} has no reviewed intransitive/no-object form")
             if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
                 raise ValueError(f"unreviewed role {parsed.extra_role} for {parsed.predicate}")
-            if parsed.modifier is not None and parsed.modifier not in MODIFIERS:
-                raise ValueError(f"unreviewed modifier: {parsed.modifier}")
+            if parsed.modifier is not None and (parsed.modifier not in MODIFIERS or parsed.predicate not in MODIFIER_PREDICATES):
+                raise ValueError(f"unreviewed modifier for {parsed.predicate}: {parsed.modifier}")
+            if parsed.frequency is not None and parsed.predicate not in FREQUENCY_PREDICATES:
+                raise ValueError(f"frequency is not reviewed for {parsed.predicate}")
+            if parsed.prevalence is not None and parsed.predicate not in PREVALENCE_PREDICATES:
+                raise ValueError(f"prevalence is not reviewed for {parsed.predicate}")
         seen_links = set()
         for frame in self.frames:
             if parse_cbit_tuple(frame.cbit).predicate == "CONDITIONAL":
@@ -168,16 +178,16 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
     if fourth_role is not None:
         fields.append(f"FOURTH={fourth_role}:{_label(fourth_value, 'fourth value')}")
     if modifier is not None:
-        if modifier not in MODIFIERS:
-            raise ValueError("unsupported modifier")
+        if modifier not in MODIFIERS or predicate.name not in MODIFIER_PREDICATES:
+            raise ValueError(f"modifier is not reviewed for {predicate.name}")
         fields.append(f"MODIFIER={modifier}")
     if frequency is not None:
-        if frequency not in FREQUENCIES:
-            raise ValueError("unsupported frequency")
+        if frequency not in FREQUENCIES or predicate.name not in FREQUENCY_PREDICATES:
+            raise ValueError(f"frequency is not reviewed for {predicate.name}")
         fields.append(f"FREQUENCY={frequency}")
     if prevalence is not None:
-        if prevalence not in PREVALENCES:
-            raise ValueError("unsupported prevalence")
+        if prevalence not in PREVALENCES or predicate.name not in PREVALENCE_PREDICATES:
+            raise ValueError(f"prevalence is not reviewed for {predicate.name}")
         fields.append(f"PREVALENCE={prevalence}")
     text = "(" + " ".join(fields) + ")"
     parse_cbit_tuple(text)  # existing parser is the final syntactic authority
@@ -320,11 +330,14 @@ class GuidedCBitBuilder:
                         if role is None: return None
                         value = self._entity("Role value: ")
                         if value is None: return None
-                    modifier = self._choose("Modifier (optional):", ("NONE",) + MODIFIERS)
+                    modifier_options = ("NONE",) + (MODIFIERS if spec.name in MODIFIER_PREDICATES else ())
+                    modifier = self._choose("Modifier (optional):", modifier_options)
                     if modifier is None: return None
-                    frequency = self._choose("Frequency (optional):", ("NONE",) + FREQUENCIES)
+                    frequency_options = ("NONE",) + (FREQUENCIES if spec.name in FREQUENCY_PREDICATES else ())
+                    frequency = self._choose("Frequency (optional):", frequency_options)
                     if frequency is None: return None
-                    prevalence = self._choose("Prevalence (optional):", ("NONE",) + PREVALENCES)
+                    prevalence_options = ("NONE",) + (PREVALENCES if spec.name in PREVALENCE_PREDICATES else ())
+                    prevalence = self._choose("Prevalence (optional):", prevalence_options)
                     if prevalence is None: return None
                     cbit, readback = build_cbit(subject, spec, obj, fourth_role=role, fourth_value=value,
                         modifier=None if modifier == "NONE" else modifier,
