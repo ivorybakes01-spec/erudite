@@ -67,7 +67,9 @@ class CBitMathematicalReasoner:
 
         relationships = [
             item for item in self.core.cbits()
-            if item.subject == subject and item.predicate == RELATIONSHIP_PREDICATE
+            if item.subject == subject
+            and item.predicate == RELATIONSHIP_PREDICATE
+            and item.proposition.context == problem.context
         ]
         if len(relationships) != 1:
             raise ValueError("a problem needs exactly one MATHEMATICAL_RELATION CBit")
@@ -83,7 +85,9 @@ class CBitMathematicalReasoner:
 
         operand_cb = [
             item for item in self.core.cbits()
-            if item.subject == subject and item.predicate == OPERAND_PREDICATE
+            if item.subject == subject
+            and item.predicate == OPERAND_PREDICATE
+            and item.proposition.context == problem.context
         ]
         if not operand_cb:
             raise ValueError("the problem has no HAS_MATH_OPERAND CBits")
