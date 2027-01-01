@@ -29,7 +29,8 @@ inside the builder. The seed includes READ, DRINK, FEED, AT, PAINT, BORROW,
 GIVE, ARRIVE, OPEN, CONDITIONAL, BARK, CAN_FLY, CARRY, SIZE, MATERIAL, and
 TIME. Qualifier options are also predicate-specific: BARK supports the reviewed
 frequency example, CAN_FLY the reviewed prevalence example, and only predicates
-with documented event-modifier examples offer modifiers. Predicate-specific
+with documented modifier examples (FEED, PAINT, GIVE, ARRIVE, OPEN, BARK, and
+CARRY) offer modifiers. Predicate-specific
 fourth roles are offered only for documented pairs: PAINT/RESULT_COLOR,
 BORROW/SOURCE, and GIVE/RECIPIENT. Predicates named in prose but lacking a
 reviewed example are not offered yet.
