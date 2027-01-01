@@ -1,0 +1,312 @@
+"""Guided, human-confirmed CBit candidate builder.
+
+This tool never parses the source sentence. It records the sentence as context,
+then asks the user to construct each CBit from a reviewed predicate catalogue.
+The saved JSONL record is an application-level candidate envelope, not evidence.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import tempfile
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable, Iterable
+
+from eru.runtime.cbit_conversation import parse_cbit_tuple
+
+_LABEL = re.compile(r"^[A-Z][A-Z0-9_]*$")
+FREQUENCIES = ("SOMETIMES", "OCCASIONALLY", "RARELY", "OFTEN", "FREQUENTLY", "USUALLY", "ALWAYS", "NEVER")
+PREVALENCES = ("MOSTLY", "MAINLY", "PREDOMINANTLY")
+MODIFIERS = ("PAST", "FUTURE", "PROGRESSIVE", "NEGATED")
+LINK_ROLES = ("CONTENT", "RELATIVE", "COORDINATION", "CAUSE", "BEFORE", "CONDITION", "RESULT", "TIME", "PROPERTY_OF", "RELATION_OF")
+PAD = "NOTAPPLICABLEPARTCBIT"
+
+# Only mappings explicitly documented in the current CBIT rulebook are offered.
+# This is deliberately a small reviewed seed, not an open-ended vocabulary.
+PREDICATES = (
+    {"name": "READ", "description": "A person reads a text or other readable item.", "example": "(AVERY READ BOOK)", "roles": ()},
+    {"name": "DRINK", "description": "A participant drinks a liquid.", "example": "(SANS DRINK KETCHUP)", "roles": ()},
+    {"name": "FEED", "description": "A participant feeds another participant.", "example": "(FRANKIE FEED HORSE MODIFIER=PAST)", "roles": ()},
+    {"name": "AT", "description": "A participant is located at a place.", "example": "(MARA AT SCHOOL)", "roles": ()},
+    {"name": "PAINT", "description": "A participant paints an object; a reviewed result-colour role may be added.", "example": "(SANA PAINT MURAL FOURTH=RESULT_COLOR:EMERALD MODIFIER=PAST)", "roles": ("RESULT_COLOR",)},
+    {"name": "BORROW", "description": "A participant borrows an item; a reviewed source role may be added.", "example": "(TARIN BORROW KEY FOURTH=SOURCE:IVO)", "roles": ("SOURCE",)},
+    {"name": "GIVE", "description": "A participant gives an item; a reviewed recipient role may be added.", "example": "(IMANI GIVE SCARF FOURTH=RECIPIENT:OREN MODIFIER=PAST)", "roles": ("RECIPIENT",)},
+    {"name": "SIZE", "description": "A size property is attributed to an entity.", "example": "(COMPASS SIZE SMALL)", "roles": ()},
+    {"name": "MATERIAL", "description": "A material property is attributed to an entity.", "example": "(COMPASS MATERIAL BRASS)", "roles": ()},
+    {"name": "COLOR", "description": "A colour property is attributed to an entity.", "example": "(SHELL COLOR RED)", "roles": ()},
+    {"name": "AGE", "description": "An age property is attributed to an entity.", "example": "(TREE AGE OLD)", "roles": ()},
+    {"name": "TYPE", "description": "A type property is attributed to an entity.", "example": "(OBJECT TYPE COMPASS)", "roles": ()},
+    {"name": "STATE", "description": "A state property is attributed to an entity.", "example": "(MACHINE STATE ACTIVE)", "roles": ()},
+    {"name": "CONSTRUCTION", "description": "A construction property is attributed to an entity.", "example": "(WALL CONSTRUCTION BRICK)", "roles": ()},
+)
+
+@dataclass(frozen=True)
+class PredicateSpec:
+    name: str
+    description: str
+    example: str
+    roles: tuple[str, ...] = ()
+
+@dataclass(frozen=True)
+class CandidateFrame:
+    frame_id: str
+    cbit: str
+    readback: str
+
+@dataclass(frozen=True)
+class FrameConnection:
+    source_frame: str
+    role: str
+    target_frame: str
+    status: str = "CANDIDATE"
+
+@dataclass(frozen=True)
+class CandidateEnvelope:
+    """Application-level candidate group; not a SemanticCore assertion."""
+    candidate_id: str
+    original_sentence: str
+    frames: tuple[CandidateFrame, ...]
+    connections: tuple[FrameConnection, ...]
+    unresolved: tuple[str, ...]
+    status: str = "CANDIDATE"
+    created_at: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.original_sentence.strip():
+            raise ValueError("original sentence must not be empty")
+        if self.status != "CANDIDATE":
+            raise ValueError("builder output must remain CANDIDATE")
+        ids = [frame.frame_id for frame in self.frames]
+        if len(ids) != len(set(ids)):
+            raise ValueError("frame IDs must be unique")
+        known = set(ids)
+        for frame in self.frames:
+            parsed = parse_cbit_tuple(frame.cbit)
+            if parsed.predicate not in {item["name"] for item in PREDICATES}:
+                raise ValueError(f"unreviewed predicate: {parsed.predicate}")
+        for link in self.connections:
+            if link.role not in LINK_ROLES:
+                raise ValueError(f"unsupported connection role: {link.role}")
+            if link.source_frame not in known or link.target_frame not in known:
+                raise ValueError("connection endpoints must reference frames in this idea")
+            if link.source_frame == link.target_frame:
+                raise ValueError("a frame cannot connect to itself")
+
+def _label(value: str, field_name: str) -> str:
+    normalized = re.sub(r"[^A-Za-z0-9]+", "_", value.strip()).strip("_").upper()
+    if not normalized or not _LABEL.fullmatch(normalized):
+        raise ValueError(f"{field_name} must normalize to an uppercase CBit label")
+    return normalized
+
+def _predicate_specs() -> tuple[PredicateSpec, ...]:
+    return tuple(PredicateSpec(x["name"], x["description"], x["example"], tuple(x["roles"])) for x in PREDICATES)
+
+def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role: str | None = None, fourth_value: str | None = None, modifier: str | None = None, frequency: str | None = None, prevalence: str | None = None) -> tuple[str, str]:
+    subject_label, object_label = _label(subject, "subject"), _label(obj, "object")
+    if (fourth_role is None) != (fourth_value is None):
+        raise ValueError("fourth role and value must be supplied together")
+    if fourth_role is not None and fourth_role not in predicate.roles:
+        raise ValueError(f"{fourth_role} is not an allowed role for {predicate.name}")
+    fields = [subject_label, predicate.name, object_label]
+    if fourth_role is not None:
+        fields.append(f"FOURTH={fourth_role}:{_label(fourth_value, 'fourth value')}")
+    if modifier is not None:
+        if modifier not in MODIFIERS:
+            raise ValueError("unsupported modifier")
+        fields.append(f"MODIFIER={modifier}")
+    if frequency is not None:
+        if frequency not in FREQUENCIES:
+            raise ValueError("unsupported frequency")
+        fields.append(f"FREQUENCY={frequency}")
+    if prevalence is not None:
+        if prevalence not in PREVALENCES:
+            raise ValueError("unsupported prevalence")
+        fields.append(f"PREVALENCE={prevalence}")
+    text = "(" + " ".join(fields) + ")"
+    parse_cbit_tuple(text)  # existing parser is the final syntactic authority
+    readback = f"{subject_label.replace('_', ' ')} — {predicate.description} — {object_label.replace('_', ' ')}"
+    if fourth_role:
+        readback += f"; {fourth_role.replace('_', ' ').lower()}: {fourth_value.replace('_', ' ')}"
+    qualifiers = [x for x in (modifier, frequency, prevalence) if x]
+    if qualifiers:
+        readback += "; qualifiers: " + ", ".join(qualifiers)
+    return text, readback
+
+def save_jsonl(path: str | Path, envelope: CandidateEnvelope) -> None:
+    """Append one complete idea as one JSONL line, using a locked atomic append."""
+    target = Path(path).expanduser()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(asdict(envelope), ensure_ascii=False, sort_keys=True) + "\n"
+    # A single O_APPEND write prevents interleaving under normal local filesystems.
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    try:
+        data = payload.encode("utf-8")
+        written = os.write(fd, data)
+        if written != len(data):
+            raise OSError("short JSONL append; candidate may need recovery")
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+def load_jsonl(path: str | Path) -> tuple[dict, ...]:
+    target = Path(path).expanduser()
+    if not target.exists():
+        return ()
+    records = []
+    with target.open("r", encoding="utf-8") as stream:
+        for number, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise ValueError(f"malformed JSONL at line {number}: {error}") from error
+            if not isinstance(item, dict) or item.get("status") != "CANDIDATE":
+                raise ValueError(f"invalid candidate record at line {number}")
+            records.append(item)
+    return tuple(records)
+
+class GuidedCBitBuilder:
+    def __init__(self, *, input_fn: Callable[[str], str] = input, output_fn: Callable[[str], None] = print):
+        self.input = input_fn
+        self.output = output_fn
+        self.entities: dict[str, str] = {}
+
+    def _ask(self, prompt: str) -> str:
+        return self.input(prompt).strip()
+
+    def _entity(self, prompt: str) -> str | None:
+        raw = self._ask(prompt)
+        if raw.lower() in {"cancel", "q"}:
+            return None
+        label = _label(raw, "entity")
+        if label in self.entities:
+            return self.entities[label]
+        if self._ask(f"New entity '{label}' — confirm? [y/N] ").lower() != "y":
+            raise ValueError("new entity was not confirmed")
+        self.entities[label] = label
+        return label
+
+    def _choose(self, title: str, values: Iterable[str]) -> str | None:
+        choices = tuple(values)
+        self.output(title)
+        for index, value in enumerate(choices, 1):
+            self.output(f"  {index}. {value}")
+        raw = self._ask("Choice (b=back, q=cancel): ").lower()
+        if raw == "q":
+            return None
+        if raw == "b":
+            raise Back()
+        try:
+            index = int(raw)
+            if 1 <= index <= len(choices):
+                return choices[index - 1]
+        except ValueError:
+            pass
+        raise ValueError("invalid menu choice")
+
+    def run(self, output_path: str | Path) -> CandidateEnvelope | None:
+        sentence = self._ask("Original sentence (stored verbatim; never parsed): ")
+        if not sentence:
+            return None
+        frames: list[CandidateFrame] = []
+        connections: list[FrameConnection] = []
+        unresolved: list[str] = []
+        while True:
+            action = self._ask("[a]dd CBit, [l]ink frames, [u]nresolved note, [r]eview, [q]uit: ").lower()
+            if action in {"q", "cancel"}:
+                return None
+            if action == "u":
+                note = self._ask("What cannot be represented? ")
+                if note:
+                    unresolved.append(note)
+                continue
+            if action == "a":
+                try:
+                    subject = self._entity("Subject label (b=back, q=cancel): ")
+                    if subject is None: return None
+                    predicate = self._choose("Reviewed predicates:", (f"{p.name}: {p.description} | e.g. {p.example}" for p in _predicate_specs()))
+                    if predicate is None: return None
+                    spec = next(p for p in _predicate_specs() if predicate.startswith(p.name + ":"))
+                    obj = self._entity("Object label: ")
+                    if obj is None: return None
+                    role = None
+                    value = None
+                    if spec.roles and self._ask(f"Add predicate-specific role {spec.roles}? [y/N] ").lower() == "y":
+                        role = self._choose("Allowed roles:", spec.roles)
+                        if role is None: return None
+                        value = self._entity("Role value: ")
+                        if value is None: return None
+                    modifier = self._choose("Modifier (optional):", ("NONE",) + MODIFIERS)
+                    if modifier is None: return None
+                    frequency = self._choose("Frequency (optional):", ("NONE",) + FREQUENCIES)
+                    if frequency is None: return None
+                    prevalence = self._choose("Prevalence (optional):", ("NONE",) + PREVALENCES)
+                    if prevalence is None: return None
+                    cbit, readback = build_cbit(subject, spec, obj, fourth_role=role, fourth_value=value,
+                        modifier=None if modifier == "NONE" else modifier,
+                        frequency=None if frequency == "NONE" else frequency,
+                        prevalence=None if prevalence == "NONE" else prevalence)
+                    frames.append(CandidateFrame(f"FRAME_{len(frames)+1}", cbit, readback))
+                except Back:
+                    continue
+                except (ValueError, TypeError) as error:
+                    self.output(f"Not saved: {error}")
+                    continue
+            elif action == "l":
+                if len(frames) < 2:
+                    self.output("Add at least two CBits before linking them.")
+                    continue
+                ids = tuple(frame.frame_id for frame in frames)
+                try:
+                    source = self._choose("FROM frame:", ids)
+                    if source is None: return None
+                    role = self._choose("Connection meaning:", LINK_ROLES)
+                    if role is None: return None
+                    target = self._choose("TO frame:", ids)
+                    if target is None: return None
+                    if source == target: raise ValueError("a frame cannot connect to itself")
+                    connections.append(FrameConnection(source, role, target))
+                except Back:
+                    continue
+            elif action == "r":
+                self.output("SOURCE: " + sentence)
+                for frame in frames:
+                    self.output(f"{frame.frame_id}: {frame.cbit}\n  READ-BACK: {frame.readback}")
+                for link in connections:
+                    self.output(f"{link.source_frame} --{link.role}--> {link.target_frame}")
+                for note in unresolved:
+                    self.output("UNRESOLVED: " + note)
+                if self._ask("Confirm this complete idea as a CANDIDATE? [y/N] ").lower() == "y":
+                    envelope = CandidateEnvelope(str(uuid.uuid4()), sentence, tuple(frames), tuple(connections),
+                        tuple(unresolved), created_at=datetime.now(timezone.utc).isoformat())
+                    save_jsonl(output_path, envelope)
+                    return envelope
+            else:
+                self.output("Choose a, l, u, r, or q.")
+
+class Back(Exception):
+    """Return to the preceding guided step."""
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Guided, human-confirmed CBit candidate builder")
+    parser.add_argument("--output", default="data/cbit_candidates.jsonl")
+    args = parser.parse_args(argv)
+    try:
+        result = GuidedCBitBuilder().run(args.output)
+    except (EOFError, KeyboardInterrupt):
+        print("\nCancelled; nothing was saved.")
+        return 130
+    if result is None:
+        print("Cancelled; nothing was saved.")
+        return 0
+    print(f"Saved candidate {result.candidate_id} to {args.output}")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
