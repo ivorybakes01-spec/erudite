@@ -1,0 +1,72 @@
+{
+  "manifest_version": 1,
+  "batch_id": "film-photo-anime-002",
+  "topic": "Film sound technologies and Studio Ghibli creative credits",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-30",
+  "completed_at": "2026-12-30",
+  "scope": [
+    "Historical film-sound recording and playback methods explicitly described by the British Film Institute",
+    "Film sound formats and soundtrack types explicitly named by the British Film Institute",
+    "Named creative and performance roles explicitly credited on Studio Ghibli's official film catalogue or history"
+  ],
+  "exclusions": [
+    "No undocumented creator-to-work predicates were introduced",
+    "No film-specific director/producer/composer/voice-actor links were encoded; only source-backed person-to-role classifications were recorded",
+    "No candidate was promoted or written to approved knowledge",
+    "No claims were inferred from images, film titles, fan databases, or secondary summaries"
+  ],
+  "source_ids": [
+    "src-bfi-film-sound-fpa002",
+    "src-ghibli-official-works-fpa002",
+    "src-ghibli-history-fpa002"
+  ],
+  "candidate_ids": [
+    "fpa002-c001",
+    "fpa002-c002",
+    "fpa002-c003",
+    "fpa002-c004",
+    "fpa002-c005",
+    "fpa002-c006",
+    "fpa002-c007",
+    "fpa002-c008",
+    "fpa002-c009",
+    "fpa002-c010",
+    "fpa002-c011",
+    "fpa002-c012",
+    "fpa002-c013",
+    "fpa002-c014",
+    "fpa002-c015",
+    "fpa002-c016",
+    "fpa002-c017",
+    "fpa002-c018",
+    "fpa002-c019",
+    "fpa002-c020",
+    "fpa002-c021",
+    "fpa002-c022",
+    "fpa002-c023",
+    "fpa002-c024",
+    "fpa002-c025",
+    "fpa002-c026"
+  ],
+  "unresolved_ids": [],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "JSON serialization and required-field checks",
+      "Candidate/source/provenance referential-integrity checks",
+      "CBit structure and documented IS_A predicate review",
+      "Duplicate CBit check against prior film/photo/anime batch"
+    ],
+    "results": [
+      "26 candidate propositions: 12 film-sound classifications and 14 Studio Ghibli personnel-role classifications.",
+      "All candidates use documented IS_A with three-component tuples.",
+      "Each candidate has one proposition-level provenance link; all source and provenance references resolve.",
+      "No duplicate CBit strings or candidate IDs were found against the prior film/photo/anime batch.",
+      "No new relation predicate was introduced; no person-to-film relation was inferred."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

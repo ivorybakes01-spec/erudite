@@ -1,0 +1,77 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-human-heart-anatomy-011",
+  "topic": "Source-scoped internal anatomical components of the human heart using registered HAS_PART",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "26 direct component relations drawn from OpenStax Anatomy and Physiology 2e section 19.1",
+    "Four chambers, three wall layers, three septa, four valves, cardiac skeleton, auricles, selected ventricular structures, and valve components",
+    "HAS_PART used in its registered whole-to-component direction"
+  ],
+  "exclusions": [
+    "No blood-flow sequence or physiological function claims",
+    "No disease, diagnosis, treatment, or medical-risk claims",
+    "No exhaustive inventory implied",
+    "No claims about composition of tissues beyond explicit named wall layers",
+    "No exact valve-cusp counts or individual cusp naming"
+  ],
+  "source_ids": [
+    "commonsense-human-heart-anatomy-011-s001",
+    "commonsense-human-heart-anatomy-011-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-human-heart-anatomy-011-c001",
+    "commonsense-human-heart-anatomy-011-c002",
+    "commonsense-human-heart-anatomy-011-c003",
+    "commonsense-human-heart-anatomy-011-c004",
+    "commonsense-human-heart-anatomy-011-c005",
+    "commonsense-human-heart-anatomy-011-c006",
+    "commonsense-human-heart-anatomy-011-c007",
+    "commonsense-human-heart-anatomy-011-c008",
+    "commonsense-human-heart-anatomy-011-c009",
+    "commonsense-human-heart-anatomy-011-c010",
+    "commonsense-human-heart-anatomy-011-c011",
+    "commonsense-human-heart-anatomy-011-c012",
+    "commonsense-human-heart-anatomy-011-c013",
+    "commonsense-human-heart-anatomy-011-c014",
+    "commonsense-human-heart-anatomy-011-c015",
+    "commonsense-human-heart-anatomy-011-c016",
+    "commonsense-human-heart-anatomy-011-c017",
+    "commonsense-human-heart-anatomy-011-c018",
+    "commonsense-human-heart-anatomy-011-c019",
+    "commonsense-human-heart-anatomy-011-c020",
+    "commonsense-human-heart-anatomy-011-c021",
+    "commonsense-human-heart-anatomy-011-c022",
+    "commonsense-human-heart-anatomy-011-c023",
+    "commonsense-human-heart-anatomy-011-c024",
+    "commonsense-human-heart-anatomy-011-c025",
+    "commonsense-human-heart-anatomy-011-c026"
+  ],
+  "unresolved_ids": [
+    "commonsense-human-heart-anatomy-011-u001",
+    "commonsense-human-heart-anatomy-011-u002",
+    "commonsense-human-heart-anatomy-011-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-human-heart-anatomy-011/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote structural validation of JSONL syntax, unique IDs and CBits, candidate/envelope alignment, provenance/source resolution, HAS_PART triple shape/direction, and manifest references"
+    ],
+    "results": [
+      "26 candidate propositions and 26 matching CandidateEnvelope v2 records generated.",
+      "2 source records and 26 proposition-level provenance links generated.",
+      "All 26 CBits use three-field HAS_PART triples with whole/component direction.",
+      "All envelopes preserve the candidate CBit and NOT_ADJUDICATED truth status.",
+      "2 scope/ambiguity records; no conflict sets or promotions.",
+      "Cross-batch duplicate scan and local parser/runtime tests not run.",
+      "Envelope quantification is UNRESOLVED rather than EVERY: the source describes typical human-heart anatomy but does not adjudicate universal invariance across individual anatomical variation.",
+      "RIGHTS HOLD: 26 OpenStax-derived candidate records are set to NEEDS_REVIEW pending written-permission confirmation or source replacement. No LLM ingestion clearance is inferred."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

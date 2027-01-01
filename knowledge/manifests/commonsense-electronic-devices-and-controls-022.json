@@ -1,0 +1,71 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-electronic-devices-and-controls-022",
+  "topic": "Everyday electronic devices, computer input/output peripherals, and light-switch capabilities",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "24 DRAFT propositions using registered IS_A and CAN relations",
+    "11 input/output device classifications, 11 computer-peripheral capabilities, and 2 high-level light-switch capabilities"
+  ],
+  "exclusions": [
+    "No new predicates introduced",
+    "No electrical wiring, repair, or installation instructions",
+    "No claim that device capabilities are exclusive or universal",
+    "No intended-purpose claims beyond source-described capability",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-electronic-devices-and-controls-022-s001",
+    "commonsense-electronic-devices-and-controls-022-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-electronic-devices-and-controls-022-c001",
+    "commonsense-electronic-devices-and-controls-022-c002",
+    "commonsense-electronic-devices-and-controls-022-c003",
+    "commonsense-electronic-devices-and-controls-022-c004",
+    "commonsense-electronic-devices-and-controls-022-c005",
+    "commonsense-electronic-devices-and-controls-022-c006",
+    "commonsense-electronic-devices-and-controls-022-c007",
+    "commonsense-electronic-devices-and-controls-022-c008",
+    "commonsense-electronic-devices-and-controls-022-c009",
+    "commonsense-electronic-devices-and-controls-022-c010",
+    "commonsense-electronic-devices-and-controls-022-c011",
+    "commonsense-electronic-devices-and-controls-022-c012",
+    "commonsense-electronic-devices-and-controls-022-c013",
+    "commonsense-electronic-devices-and-controls-022-c014",
+    "commonsense-electronic-devices-and-controls-022-c015",
+    "commonsense-electronic-devices-and-controls-022-c016",
+    "commonsense-electronic-devices-and-controls-022-c017",
+    "commonsense-electronic-devices-and-controls-022-c018",
+    "commonsense-electronic-devices-and-controls-022-c019",
+    "commonsense-electronic-devices-and-controls-022-c020",
+    "commonsense-electronic-devices-and-controls-022-c021",
+    "commonsense-electronic-devices-and-controls-022-c022",
+    "commonsense-electronic-devices-and-controls-022-c023",
+    "commonsense-electronic-devices-and-controls-022-c024"
+  ],
+  "unresolved_ids": [
+    "commonsense-electronic-devices-and-controls-022-u001",
+    "commonsense-electronic-devices-and-controls-022-u002",
+    "commonsense-electronic-devices-and-controls-022-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-electronic-devices-and-controls-022/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural inspection: JSONL parsing, uniqueness, candidate-envelope alignment, registered relation names, three-field tuple shape, provenance/source resolution, DRAFT lifecycle, manifest consistency."
+    ],
+    "results": [
+      "PASS: 24 candidate records, 24 envelopes, 2 sources, 24 provenance links, 3 unresolved items, and 0 conflict sets generated and aligned.",
+      "PASS: all candidate CBits use only registered IS_A or CAN relations and three-field tuple shape.",
+      "PASS: all envelopes preserve KIND scope, GENERIC quantification, and NOT_ADJUDICATED truth status.",
+      "PASS: all provenance/source references resolve; all candidates remain DRAFT; no promotion performed.",
+      "NOT RUN: canonical CBit parser acceptance, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

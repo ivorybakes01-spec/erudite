@@ -1,0 +1,75 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-social-speech-acts-024",
+  "topic": "Social communication: source-scoped speech-act categories and examples",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "24 DRAFT propositions using registered three-component IS_A classifications",
+    "Searle's five illocutionary categories and selected source-listed examples",
+    "Framework-specific taxonomy only; no inferred intent from surface form"
+  ],
+  "exclusions": [
+    "No new predicates or relation semantics introduced",
+    "No claims that utterance form uniquely determines intent",
+    "No operational dialogue rules or social obligations inferred",
+    "Agreement, disagreement, answer, acceptance, and refusal classifications held unresolved",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-social-speech-acts-024-s001",
+    "commonsense-social-speech-acts-024-s002",
+    "commonsense-social-speech-acts-024-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-social-speech-acts-024-c001",
+    "commonsense-social-speech-acts-024-c002",
+    "commonsense-social-speech-acts-024-c003",
+    "commonsense-social-speech-acts-024-c004",
+    "commonsense-social-speech-acts-024-c005",
+    "commonsense-social-speech-acts-024-c006",
+    "commonsense-social-speech-acts-024-c007",
+    "commonsense-social-speech-acts-024-c008",
+    "commonsense-social-speech-acts-024-c009",
+    "commonsense-social-speech-acts-024-c010",
+    "commonsense-social-speech-acts-024-c011",
+    "commonsense-social-speech-acts-024-c012",
+    "commonsense-social-speech-acts-024-c013",
+    "commonsense-social-speech-acts-024-c014",
+    "commonsense-social-speech-acts-024-c015",
+    "commonsense-social-speech-acts-024-c016",
+    "commonsense-social-speech-acts-024-c017",
+    "commonsense-social-speech-acts-024-c018",
+    "commonsense-social-speech-acts-024-c019",
+    "commonsense-social-speech-acts-024-c020",
+    "commonsense-social-speech-acts-024-c021",
+    "commonsense-social-speech-acts-024-c022",
+    "commonsense-social-speech-acts-024-c023",
+    "commonsense-social-speech-acts-024-c024"
+  ],
+  "unresolved_ids": [
+    "commonsense-social-speech-acts-024-u001",
+    "commonsense-social-speech-acts-024-u002",
+    "commonsense-social-speech-acts-024-u003",
+    "commonsense-social-speech-acts-024-u004",
+    "commonsense-social-speech-acts-024-u005"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-social-speech-acts-024/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural inspection: JSONL parsing, unique IDs/CBits, candidate-envelope alignment, registered IS_A relation, three-field tuple shape, provenance/source resolution, DRAFT lifecycle, manifest consistency."
+    ],
+    "results": [
+      "PASS: 24 candidate propositions and 24 CandidateEnvelope v2 records generated and aligned.",
+      "PASS: all 24 CBits use registered IS_A with three-component tuple shape.",
+      "PASS: all candidate records remain DRAFT; all envelopes retain KIND + GENERIC and NOT_ADJUDICATED.",
+      "PASS: 29 provenance links resolve to 24 candidates and 3 registered sources; 5 unresolved items recorded.",
+      "NOT RUN: canonical CBit parser acceptance, local Python tests, cross-batch duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

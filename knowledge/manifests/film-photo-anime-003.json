@@ -1,0 +1,64 @@
+{
+  "manifest_version": 1,
+  "batch_id": "film-photo-anime-003",
+  "topic": "Animation production vocabulary and foundational photographic camera concepts",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-30",
+  "completed_at": "2026-12-30",
+  "scope": [
+    "Animation-production terms explicitly defined by BFI and National Film Board educational glossaries",
+    "Foundational camera and photographic-space terms explicitly defined by national gallery glossaries"
+  ],
+  "exclusions": [
+    "No film-specific creator-to-work relations were added",
+    "No undocumented predicates were introduced",
+    "No candidates were promoted or written to approved knowledge"
+  ],
+  "source_ids": [
+    "src-bfi-animation-production",
+    "src-nfb-animation-glossary",
+    "src-national-gallery-ireland-photo",
+    "src-national-gallery-camera-obscura"
+  ],
+  "candidate_ids": [
+    "fpa003-c001",
+    "fpa003-c002",
+    "fpa003-c003",
+    "fpa003-c004",
+    "fpa003-c005",
+    "fpa003-c006",
+    "fpa003-c007",
+    "fpa003-c008",
+    "fpa003-c009",
+    "fpa003-c010",
+    "fpa003-c011",
+    "fpa003-c012",
+    "fpa003-c013",
+    "fpa003-c014",
+    "fpa003-c015",
+    "fpa003-c016",
+    "fpa003-c017",
+    "fpa003-c018",
+    "fpa003-c019",
+    "fpa003-c020"
+  ],
+  "unresolved_ids": [],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "JSON serialization and required-field checks",
+      "Candidate/source/provenance referential-integrity checks",
+      "Documented IS_A structure review",
+      "Duplicate proposition review against corpus"
+    ],
+    "results": [
+      "20 candidate propositions with 20 proposition-level provenance links.",
+      "All propositions use documented three-component IS_A tuples.",
+      "Every candidate resolves to one source and one provenance record.",
+      "No new predicates or approved-store writes."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

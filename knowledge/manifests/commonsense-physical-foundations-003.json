@@ -1,0 +1,93 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-physical-foundations-003",
+  "topic": "Manually transcribed matter classifications, water phase-change vocabulary and causal statements, and living-things survival/ecology foundations",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "States and composition-based classifications of matter",
+    "Water states, phase-change processes, selected explicit causal descriptions, and precipitation forms",
+    "Basic survival needs, habitat, and adaptation categories"
+  ],
+  "exclusions": [
+    "No unreviewed property, material, part-whole, function, or state-transition predicates",
+    "No deterministic causal claims from statements of influence or association",
+    "No species-specific survival requirements or habitat claims without source support"
+  ],
+  "source_ids": [
+    "commonsense-physical-003-s001",
+    "commonsense-physical-003-s002",
+    "commonsense-physical-003-s003",
+    "commonsense-physical-003-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-physical-003-c001",
+    "commonsense-physical-003-c002",
+    "commonsense-physical-003-c003",
+    "commonsense-physical-003-c004",
+    "commonsense-physical-003-c005",
+    "commonsense-physical-003-c006",
+    "commonsense-physical-003-c007",
+    "commonsense-physical-003-c008",
+    "commonsense-physical-003-c009",
+    "commonsense-physical-003-c010",
+    "commonsense-physical-003-c011",
+    "commonsense-physical-003-c012",
+    "commonsense-physical-003-c013",
+    "commonsense-physical-003-c014",
+    "commonsense-physical-003-c015",
+    "commonsense-physical-003-c016",
+    "commonsense-physical-003-c017",
+    "commonsense-physical-003-c018",
+    "commonsense-physical-003-c019",
+    "commonsense-physical-003-c020",
+    "commonsense-physical-003-c021",
+    "commonsense-physical-003-c022",
+    "commonsense-physical-003-c023",
+    "commonsense-physical-003-c024",
+    "commonsense-physical-003-c026",
+    "commonsense-physical-003-c027",
+    "commonsense-physical-003-c030",
+    "commonsense-physical-003-c031",
+    "commonsense-physical-003-c032",
+    "commonsense-physical-003-c033",
+    "commonsense-physical-003-c034",
+    "commonsense-physical-003-c035",
+    "commonsense-physical-003-c036",
+    "commonsense-physical-003-c037",
+    "commonsense-physical-003-c038",
+    "commonsense-physical-003-c039",
+    "commonsense-physical-003-c040",
+    "commonsense-physical-003-c041"
+  ],
+  "unresolved_ids": [
+    "commonsense-physical-003-u001",
+    "commonsense-physical-003-u002",
+    "commonsense-physical-003-u003",
+    "commonsense-physical-003-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-physical-foundations-003/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Manual transcription and referential-integrity review",
+      "Cross-check of candidate/envelope/provenance/source identifiers",
+      "Cross-batch exact CBit comparison against the existing 14 batches; removed 3 duplicate precipitation classifications"
+    ],
+    "results": [
+      "38 manually authored candidate propositions after cross-batch duplicate removal",
+      "4 source records",
+      "38 provenance links",
+      "38 CandidateEnvelope v2 records",
+      "CAUSES candidates use KIND + GENERIC; IS_A classifications use KIND + EVERY",
+      "All candidates use predicates documented in the rulebook (IS_A, CAUSES)",
+      "Every candidate has exactly one provenance link resolving to a registered source",
+      "Cross-batch duplicate classifications already present in Common Sense Foundations 001 were omitted",
+      "4 explicit unresolved scope/encoding items"
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

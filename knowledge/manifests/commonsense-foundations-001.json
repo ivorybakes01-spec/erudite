@@ -1,0 +1,97 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-foundations-001",
+  "topic": "Manually transcribed foundational common-sense classifications across living systems, water cycle, solar system, and everyday food categories",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "Source-backed broad biological domain classifications",
+    "Water-cycle process and precipitation classifications",
+    "Solar-system object classifications",
+    "USDA MyPlate food-group classifications"
+  ],
+  "exclusions": [
+    "No unsupported causal, part-whole, orbit, transformation, or property predicates",
+    "No unsourced folk wisdom, stereotypes, safety advice, or universal social rules",
+    "No claim that source-specific taxonomies are exhaustive or exclusive"
+  ],
+  "source_ids": [
+    "commonsense-001-s001",
+    "commonsense-001-s002",
+    "commonsense-001-s003",
+    "commonsense-001-s004",
+    "commonsense-001-s005",
+    "commonsense-001-s006"
+  ],
+  "candidate_ids": [
+    "commonsense-001-c001",
+    "commonsense-001-c002",
+    "commonsense-001-c003",
+    "commonsense-001-c004",
+    "commonsense-001-c005",
+    "commonsense-001-c006",
+    "commonsense-001-c007",
+    "commonsense-001-c008",
+    "commonsense-001-c009",
+    "commonsense-001-c010",
+    "commonsense-001-c011",
+    "commonsense-001-c012",
+    "commonsense-001-c013",
+    "commonsense-001-c014",
+    "commonsense-001-c015",
+    "commonsense-001-c016",
+    "commonsense-001-c017",
+    "commonsense-001-c018",
+    "commonsense-001-c019",
+    "commonsense-001-c020",
+    "commonsense-001-c021",
+    "commonsense-001-c022",
+    "commonsense-001-c023",
+    "commonsense-001-c024",
+    "commonsense-001-c025",
+    "commonsense-001-c026",
+    "commonsense-001-c027",
+    "commonsense-001-c028",
+    "commonsense-001-c029",
+    "commonsense-001-c030",
+    "commonsense-001-c031",
+    "commonsense-001-c032",
+    "commonsense-001-c033",
+    "commonsense-001-c034",
+    "commonsense-001-c035",
+    "commonsense-001-c036",
+    "commonsense-001-c037",
+    "commonsense-001-c038",
+    "commonsense-001-c039",
+    "commonsense-001-c040"
+  ],
+  "unresolved_ids": [
+    "commonsense-001-u001",
+    "commonsense-001-u002",
+    "commonsense-001-u003",
+    "commonsense-001-u004"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Manual record construction and referential-integrity review in GitHub-backed workspace",
+      "Manual envelope review against CandidateEnvelope v2 field contract; runtime from_dict/parser tests not run"
+    ],
+    "results": [
+      "40 manually authored candidate propositions",
+      "6 source records",
+      "40 proposition-level provenance links",
+      "40 version-2 candidate semantic envelopes preserving POSITIVE polarity, KIND scope, EVERY quantification, and NOT_ADJUDICATED truth status",
+      "4 explicit encoding gaps",
+      "0 conflict records",
+      "All candidates use documented IS_A triples",
+      "All candidates have exactly one provenance link resolving to a registered source",
+      "All candidate IDs have one matching semantic envelope"
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false,
+  "candidate_envelope_path": "knowledge/candidates/commonsense-foundations-001/candidate_envelopes.jsonl"
+}

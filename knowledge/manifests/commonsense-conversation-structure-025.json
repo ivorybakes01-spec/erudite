@@ -1,0 +1,78 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-conversation-structure-025",
+  "topic": "Conversation structure: turn-taking, adjacency pairs, and repair",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "25 DRAFT propositions using registered three-component IS_A classifications",
+    "Turn-constructional units, transition-relevance places, and turn-allocation techniques",
+    "Adjacency pairs and selected source-listed examples",
+    "Repair components and four initiator/resolver combinations"
+  ],
+  "exclusions": [
+    "No new predicates or relation semantics introduced",
+    "No universal timing or compulsory response rules inferred",
+    "No fixed speaker intention inferred from turn position",
+    "Self/other roles remain relative to trouble-source speaker",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-conversation-structure-025-s001",
+    "commonsense-conversation-structure-025-s002",
+    "commonsense-conversation-structure-025-s003",
+    "commonsense-conversation-structure-025-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-conversation-structure-025-c001",
+    "commonsense-conversation-structure-025-c002",
+    "commonsense-conversation-structure-025-c003",
+    "commonsense-conversation-structure-025-c004",
+    "commonsense-conversation-structure-025-c005",
+    "commonsense-conversation-structure-025-c006",
+    "commonsense-conversation-structure-025-c007",
+    "commonsense-conversation-structure-025-c008",
+    "commonsense-conversation-structure-025-c009",
+    "commonsense-conversation-structure-025-c010",
+    "commonsense-conversation-structure-025-c011",
+    "commonsense-conversation-structure-025-c012",
+    "commonsense-conversation-structure-025-c013",
+    "commonsense-conversation-structure-025-c014",
+    "commonsense-conversation-structure-025-c015",
+    "commonsense-conversation-structure-025-c016",
+    "commonsense-conversation-structure-025-c017",
+    "commonsense-conversation-structure-025-c018",
+    "commonsense-conversation-structure-025-c019",
+    "commonsense-conversation-structure-025-c020",
+    "commonsense-conversation-structure-025-c021",
+    "commonsense-conversation-structure-025-c022",
+    "commonsense-conversation-structure-025-c023",
+    "commonsense-conversation-structure-025-c024",
+    "commonsense-conversation-structure-025-c025"
+  ],
+  "unresolved_ids": [
+    "commonsense-conversation-structure-025-u001",
+    "commonsense-conversation-structure-025-u002",
+    "commonsense-conversation-structure-025-u003",
+    "commonsense-conversation-structure-025-u004",
+    "commonsense-conversation-structure-025-u005"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-conversation-structure-025/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural inspection: JSONL parsing, unique IDs/CBits, candidate-envelope alignment, registered IS_A relation, three-field tuple shape, provenance/source resolution, DRAFT lifecycle, manifest consistency."
+    ],
+    "results": [
+      "PASS: 25 candidate propositions and 25 CandidateEnvelope v2 records generated and aligned.",
+      "PASS: all 25 CBits use registered IS_A with three-component tuple shape.",
+      "PASS: all candidates remain DRAFT; all envelopes retain KIND + GENERIC and NOT_ADJUDICATED.",
+      "PASS: 25 provenance links resolve to 25 candidates and 4 registered sources; 5 unresolved items recorded.",
+      "NOT RUN: canonical CBit parser acceptance, local Python tests, cross-batch duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

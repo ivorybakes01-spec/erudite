@@ -1,0 +1,81 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-human-respiratory-anatomy-012",
+  "topic": "Source-scoped human respiratory anatomical components using registered HAS_PART",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "31 direct structural relationships from OpenStax Anatomy and Physiology 2e sections 22.1 and 22.2",
+    "Nasal cavity and pharyngeal structures, tracheal structures, lung lobes and subdivisions, pleural layers, and alveolar structures",
+    "HAS_PART used in registered whole-to-component direction; quantification left unresolved"
+  ],
+  "exclusions": [
+    "No airflow sequence or physiological function claims",
+    "No gas-exchange mechanism, blood-supply, or innervation claims",
+    "No disease, diagnosis, treatment, or medical-risk claims",
+    "No exhaustive inventory or exact population-wide counts implied",
+    "No inference of exclusivity or symmetry between left and right lungs"
+  ],
+  "source_ids": [
+    "commonsense-human-respiratory-anatomy-012-s001",
+    "commonsense-human-respiratory-anatomy-012-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-human-respiratory-anatomy-012-c001",
+    "commonsense-human-respiratory-anatomy-012-c002",
+    "commonsense-human-respiratory-anatomy-012-c003",
+    "commonsense-human-respiratory-anatomy-012-c004",
+    "commonsense-human-respiratory-anatomy-012-c005",
+    "commonsense-human-respiratory-anatomy-012-c006",
+    "commonsense-human-respiratory-anatomy-012-c007",
+    "commonsense-human-respiratory-anatomy-012-c008",
+    "commonsense-human-respiratory-anatomy-012-c009",
+    "commonsense-human-respiratory-anatomy-012-c010",
+    "commonsense-human-respiratory-anatomy-012-c011",
+    "commonsense-human-respiratory-anatomy-012-c012",
+    "commonsense-human-respiratory-anatomy-012-c013",
+    "commonsense-human-respiratory-anatomy-012-c014",
+    "commonsense-human-respiratory-anatomy-012-c015",
+    "commonsense-human-respiratory-anatomy-012-c016",
+    "commonsense-human-respiratory-anatomy-012-c017",
+    "commonsense-human-respiratory-anatomy-012-c018",
+    "commonsense-human-respiratory-anatomy-012-c019",
+    "commonsense-human-respiratory-anatomy-012-c020",
+    "commonsense-human-respiratory-anatomy-012-c021",
+    "commonsense-human-respiratory-anatomy-012-c022",
+    "commonsense-human-respiratory-anatomy-012-c023",
+    "commonsense-human-respiratory-anatomy-012-c024",
+    "commonsense-human-respiratory-anatomy-012-c025",
+    "commonsense-human-respiratory-anatomy-012-c026",
+    "commonsense-human-respiratory-anatomy-012-c027",
+    "commonsense-human-respiratory-anatomy-012-c028",
+    "commonsense-human-respiratory-anatomy-012-c029",
+    "commonsense-human-respiratory-anatomy-012-c030",
+    "commonsense-human-respiratory-anatomy-012-c031"
+  ],
+  "unresolved_ids": [
+    "commonsense-human-respiratory-anatomy-012-u001",
+    "commonsense-human-respiratory-anatomy-012-u002",
+    "commonsense-human-respiratory-anatomy-012-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-human-respiratory-anatomy-012/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote structural validation of JSONL syntax, unique IDs and CBits, candidate/envelope alignment, provenance/source resolution, HAS_PART triple shape/direction, and manifest references"
+    ],
+    "results": [
+      "31 candidate propositions and matching CandidateEnvelope v2 records generated.",
+      "2 source records and 31 proposition-level provenance links generated.",
+      "All CBits use three-field HAS_PART tuples in whole-to-component direction.",
+      "All envelopes preserve NOT_ADJUDICATED truth status and UNRESOLVED quantification.",
+      "2 scope/ambiguity records; no conflict sets or promotions.",
+      "Cross-batch duplicate scan and local parser/runtime tests not run.",
+      "RIGHTS HOLD: 31 OpenStax-derived candidate records are set to NEEDS_REVIEW pending written-permission confirmation or source replacement. No LLM ingestion clearance is inferred."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

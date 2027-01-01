@@ -1,0 +1,93 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-rodent-adrenal-anatomy-017",
+  "topic": "Source-defined rodent adrenal-gland gross and ultrastructural components",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "42 selected whole-to-component anatomical relationships from the NTP Rodent Ultrastructure Atlas adrenal-gland page",
+    "Adrenal capsule, cortex and its three zones, selected cortical-cell organelles and surface structures, and adrenal medullary cell classes and selected components",
+    "Rodent-level scope retained; species-specific claims are not inferred; registered HAS_PART used only for source-described components"
+  ],
+  "exclusions": [
+    "No human or all-mammal generalization; no single-species label where the page does not specify species",
+    "No endocrine function, hormone action, causal physiology, diagnosis, treatment, toxicology, or disease claims",
+    "No location/adjacency claims forced into HAS_PART",
+    "No negative claim based on absence from a figure; no exhaustive inventory or universal cell-structure claim"
+  ],
+  "source_ids": [
+    "commonsense-rodent-adrenal-anatomy-017-s001",
+    "commonsense-rodent-adrenal-anatomy-017-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-rodent-adrenal-anatomy-017-c001",
+    "commonsense-rodent-adrenal-anatomy-017-c002",
+    "commonsense-rodent-adrenal-anatomy-017-c003",
+    "commonsense-rodent-adrenal-anatomy-017-c004",
+    "commonsense-rodent-adrenal-anatomy-017-c005",
+    "commonsense-rodent-adrenal-anatomy-017-c006",
+    "commonsense-rodent-adrenal-anatomy-017-c007",
+    "commonsense-rodent-adrenal-anatomy-017-c008",
+    "commonsense-rodent-adrenal-anatomy-017-c009",
+    "commonsense-rodent-adrenal-anatomy-017-c010",
+    "commonsense-rodent-adrenal-anatomy-017-c011",
+    "commonsense-rodent-adrenal-anatomy-017-c012",
+    "commonsense-rodent-adrenal-anatomy-017-c013",
+    "commonsense-rodent-adrenal-anatomy-017-c014",
+    "commonsense-rodent-adrenal-anatomy-017-c015",
+    "commonsense-rodent-adrenal-anatomy-017-c016",
+    "commonsense-rodent-adrenal-anatomy-017-c017",
+    "commonsense-rodent-adrenal-anatomy-017-c018",
+    "commonsense-rodent-adrenal-anatomy-017-c019",
+    "commonsense-rodent-adrenal-anatomy-017-c020",
+    "commonsense-rodent-adrenal-anatomy-017-c021",
+    "commonsense-rodent-adrenal-anatomy-017-c022",
+    "commonsense-rodent-adrenal-anatomy-017-c023",
+    "commonsense-rodent-adrenal-anatomy-017-c024",
+    "commonsense-rodent-adrenal-anatomy-017-c025",
+    "commonsense-rodent-adrenal-anatomy-017-c026",
+    "commonsense-rodent-adrenal-anatomy-017-c027",
+    "commonsense-rodent-adrenal-anatomy-017-c028",
+    "commonsense-rodent-adrenal-anatomy-017-c029",
+    "commonsense-rodent-adrenal-anatomy-017-c030",
+    "commonsense-rodent-adrenal-anatomy-017-c031",
+    "commonsense-rodent-adrenal-anatomy-017-c032",
+    "commonsense-rodent-adrenal-anatomy-017-c033",
+    "commonsense-rodent-adrenal-anatomy-017-c034",
+    "commonsense-rodent-adrenal-anatomy-017-c035",
+    "commonsense-rodent-adrenal-anatomy-017-c036",
+    "commonsense-rodent-adrenal-anatomy-017-c037",
+    "commonsense-rodent-adrenal-anatomy-017-c038",
+    "commonsense-rodent-adrenal-anatomy-017-c039",
+    "commonsense-rodent-adrenal-anatomy-017-c040",
+    "commonsense-rodent-adrenal-anatomy-017-c041",
+    "commonsense-rodent-adrenal-anatomy-017-c042"
+  ],
+  "unresolved_ids": [
+    "commonsense-rodent-adrenal-anatomy-017-u001",
+    "commonsense-rodent-adrenal-anatomy-017-u002",
+    "commonsense-rodent-adrenal-anatomy-017-u003",
+    "commonsense-rodent-adrenal-anatomy-017-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-rodent-adrenal-anatomy-017/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local remote structural validation: parse JSONL records; verify unique candidate IDs and CBits; align candidate/envelope IDs and CBits; resolve provenance/source references; check three-field HAS_PART tuple shape; verify DRAFT lifecycle, NOT_ADJUDICATED truth status, UNRESOLVED quantification, manifest references, and no promotion."
+    ],
+    "results": [
+      "PASS: all batch JSONL records parsed; counts are 42 candidates, 42 envelopes, 2 sources, 42 provenance links, 4 unresolved items, and 0 conflict sets.",
+      "PASS: candidate IDs and CBit strings are unique within the batch; candidate and envelope IDs/CBits align.",
+      "PASS: every CBit has exactly three fields and uses HAS_PART in whole-to-component direction.",
+      "PASS: all candidates have provenance; all provenance candidate/source references resolve.",
+      "PASS: all envelopes retain NOT_ADJUDICATED truth status, KIND scope, and UNRESOLVED quantification.",
+      "PASS: all candidate statuses are DRAFT because canonical parser acceptance was not run.",
+      "PASS: manifest references align; promotion_performed is false; approved store untouched.",
+      "NOT RUN: local Python tests, canonical runtime/parser acceptance, corpus-wide duplicate scan, factual adjudication."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

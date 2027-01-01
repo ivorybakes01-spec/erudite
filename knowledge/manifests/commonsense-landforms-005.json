@@ -1,0 +1,74 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-landforms-005",
+  "topic": "Natural landform classifications from National Park Service, British Geological Survey, and USGS references",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "General landform concept",
+    "Mountains, hills, dunes, plains, deltas, valleys, canyons, mesas, buttes, spires, plateaus, gorges, islands, volcanoes, and cliffs",
+    "Coastal landforms and land-connecting features",
+    "Natural rock formations and reefs"
+  ],
+  "exclusions": [
+    "No height or size ordering between landforms",
+    "No causal claims about erosion, tectonics, volcanism, or deposition",
+    "No part-whole or adjacency relations",
+    "No universal definition where sources differ"
+  ],
+  "source_ids": [
+    "commonsense-landforms-005-s001",
+    "commonsense-landforms-005-s002",
+    "commonsense-landforms-005-s003",
+    "commonsense-landforms-005-s004",
+    "commonsense-landforms-005-s005"
+  ],
+  "candidate_ids": [
+    "commonsense-landforms-005-c001",
+    "commonsense-landforms-005-c002",
+    "commonsense-landforms-005-c003",
+    "commonsense-landforms-005-c004",
+    "commonsense-landforms-005-c005",
+    "commonsense-landforms-005-c006",
+    "commonsense-landforms-005-c007",
+    "commonsense-landforms-005-c008",
+    "commonsense-landforms-005-c009",
+    "commonsense-landforms-005-c010",
+    "commonsense-landforms-005-c011",
+    "commonsense-landforms-005-c012",
+    "commonsense-landforms-005-c013",
+    "commonsense-landforms-005-c014",
+    "commonsense-landforms-005-c015",
+    "commonsense-landforms-005-c016",
+    "commonsense-landforms-005-c017",
+    "commonsense-landforms-005-c018",
+    "commonsense-landforms-005-c019",
+    "commonsense-landforms-005-c020"
+  ],
+  "unresolved_ids": [
+    "commonsense-landforms-005-u001",
+    "commonsense-landforms-005-u002"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-landforms-005/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Cross-batch exact-CBit review against the existing 16 candidate batches",
+      "JSON parse and record-shape checks for all batch record types",
+      "Candidate/envelope alignment and provenance/source referential-integrity checks",
+      "CBit triple-shape and documented-predicate review against docs/CBIT_MODEL_RULEBOOK.md"
+    ],
+    "results": [
+      "20 candidate propositions prepared; no duplicate landform classifications identified in the existing corpus review",
+      "20 matching CandidateEnvelope v2 records; all truth_status values NOT_ADJUDICATED",
+      "5 source records and 20 provenance links; all references resolve",
+      "All 20 tuples use documented IS_A and three-component CBit form",
+      "2 unresolved scope/ambiguity items; 0 conflict sets",
+      "Local Python tests and canonical runtime parser/ingestion tests not run"
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

@@ -1,0 +1,58 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-spatial-containment-020",
+  "topic": "Everyday spatial containment and inside-location examples",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "Nine individually source-backed LOCATED_IN examples",
+    "Examples involving a box, doghouse, bookcase, car, basket, classroom, large container, and bottle"
+  ],
+  "exclusions": [
+    "No new spatial predicates introduced",
+    "No inferred CONTAINS inverse records",
+    "No above/below/behind/between/next-to/on-top-of relations because those predicates are not registered",
+    "No general claim that an entity kind is always located in a particular place",
+    "No object-function or affordance claims"
+  ],
+  "source_ids": [
+    "commonsense-spatial-containment-020-s001",
+    "commonsense-spatial-containment-020-s002",
+    "commonsense-spatial-containment-020-s003",
+    "commonsense-spatial-containment-020-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-spatial-containment-020-c001",
+    "commonsense-spatial-containment-020-c002",
+    "commonsense-spatial-containment-020-c003",
+    "commonsense-spatial-containment-020-c004",
+    "commonsense-spatial-containment-020-c005",
+    "commonsense-spatial-containment-020-c006",
+    "commonsense-spatial-containment-020-c007",
+    "commonsense-spatial-containment-020-c008",
+    "commonsense-spatial-containment-020-c009"
+  ],
+  "unresolved_ids": [
+    "commonsense-spatial-containment-020-u001"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-spatial-containment-020/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural inspection: parse JSONL; check unique candidate IDs/CBits; candidate/envelope alignment; registered relation names; three-field CBit shape; provenance/source resolution; DRAFT lifecycle; manifest consistency; no promotion."
+    ],
+    "results": [
+      "PASS: 9 candidate records, 9 envelopes, 4 sources, 9 provenance links, 1 unresolved record, and 0 conflicts are present.",
+      "PASS: candidate IDs and CBit strings are unique within this batch; envelope IDs and CBits align.",
+      "PASS: every tuple is a three-field CBit using the registered LOCATED_IN relation.",
+      "PASS: every candidate has one provenance link; all source and candidate references resolve.",
+      "PASS: envelopes preserve KIND scope, SOME quantification, and NOT_ADJUDICATED truth status.",
+      "PASS: all candidates remain DRAFT; no promotion performed.",
+      "NOT RUN: canonical CBit parser acceptance, local Python test suite, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

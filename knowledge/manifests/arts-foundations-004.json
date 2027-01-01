@@ -1,0 +1,73 @@
+{
+  "manifest_version": 1,
+  "batch_id": "arts-foundations-004",
+  "topic": "The arts — painting subtypes, print processes, instrument families, and built-work examples",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-30",
+  "completed_at": "2026-12-30",
+  "scope": [
+    "Getty AAT painting subtypes",
+    "Getty AAT intaglio and relief print forms",
+    "Getty AAT instrument classifications",
+    "Getty AAT Single Built Works examples"
+  ],
+  "exclusions": [
+    "No universal taxonomy asserted.",
+    "No claims about artistic quality, cultural importance, or exclusivity.",
+    "No additional predicates or changes to CBit semantics."
+  ],
+  "source_ids": [
+    "src-getty-painting-types-004",
+    "src-getty-etchings-004",
+    "src-getty-woodcuts-004",
+    "src-getty-brass-004",
+    "src-getty-membranophones-004",
+    "src-getty-drums-004",
+    "src-getty-built-works-guidelines-004"
+  ],
+  "candidate_ids": [
+    "arts-004-c001",
+    "arts-004-c002",
+    "arts-004-c003",
+    "arts-004-c004",
+    "arts-004-c005",
+    "arts-004-c006",
+    "arts-004-c007",
+    "arts-004-c008",
+    "arts-004-c009",
+    "arts-004-c011",
+    "arts-004-c013",
+    "arts-004-c017",
+    "arts-004-c018",
+    "arts-004-c019",
+    "arts-004-c020",
+    "arts-004-c021",
+    "arts-004-c022",
+    "arts-004-c023",
+    "arts-004-c024",
+    "arts-004-c025",
+    "arts-004-c026",
+    "arts-004-c027",
+    "arts-004-c028",
+    "arts-004-c029",
+    "arts-004-c030"
+  ],
+  "unresolved_ids": [
+    "arts-004-u001",
+    "arts-004-u002"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [],
+    "results": [
+      "All candidates use the documented three-component IS_A form.",
+      "Every candidate has one proposition-level provenance link.",
+      "All propositions remain CANDIDATE and isolated.",
+      "No automated repository tests or runtime parser validation were run.",
+      "Six repeated propositions (five painting subtypes and cow sheds) were consolidated onto their earlier canonical candidate IDs; all additional provenance links were retained."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

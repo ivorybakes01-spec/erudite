@@ -1,0 +1,72 @@
+{
+  "manifest_version": 1,
+  "batch_id": "arts-foundations-005",
+  "topic": "The arts — mosaics, enamelware, further visual works, and architecture/building classifications",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-30",
+  "completed_at": "2026-12-30",
+  "scope": [
+    "Additional Getty AAT Visual Works concepts",
+    "Mosaics and micromosaics",
+    "Getty AAT Single Built Works hierarchy and building subtypes",
+    "Bridges and structural works"
+  ],
+  "exclusions": [
+    "No universal taxonomy asserted.",
+    "No institution/building homograph conflation.",
+    "No aesthetic, cultural-value, or causal claims."
+  ],
+  "source_ids": [
+    "src-getty-mosaics-005",
+    "src-getty-micromosaics-005",
+    "src-getty-enamelware-005",
+    "src-getty-visual-works-005",
+    "src-getty-built-works-guidelines-005",
+    "src-getty-churches-005",
+    "src-getty-theaters-005",
+    "src-getty-libraries-005",
+    "src-getty-structures-005",
+    "src-getty-truss-bridges-005"
+  ],
+  "candidate_ids": [
+    "arts-005-c001",
+    "arts-005-c002",
+    "arts-005-c003",
+    "arts-005-c004",
+    "arts-005-c005",
+    "arts-005-c006",
+    "arts-005-c007",
+    "arts-005-c008",
+    "arts-005-c009",
+    "arts-005-c010",
+    "arts-005-c011",
+    "arts-005-c012",
+    "arts-005-c013",
+    "arts-005-c014",
+    "arts-005-c015",
+    "arts-005-c016",
+    "arts-005-c017",
+    "arts-005-c018",
+    "arts-005-c019",
+    "arts-005-c020",
+    "arts-005-c021",
+    "arts-005-c022",
+    "arts-005-c023"
+  ],
+  "unresolved_ids": [
+    "arts-005-u001",
+    "arts-005-u002"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [],
+    "results": [
+      "All candidates use existing three-component IS_A tuples.",
+      "Every candidate has a source-specific provenance link.",
+      "All IDs and references require local runtime validation; no local tests were run."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

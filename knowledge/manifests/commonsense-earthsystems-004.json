@@ -1,0 +1,75 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-earthsystems-004",
+  "topic": "NOAA cloud-type classifications and USGS watershed, flowing-water, surface-water, groundwater, and aquifer foundations",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "Ten NOAA-listed cloud types",
+    "Watershed and drainage-divide terminology",
+    "River, stream, creek, lake, reservoir, wetland, groundwater, and aquifer classifications"
+  ],
+  "exclusions": [
+    "No cloud-height, composition, or weather-prediction property claims",
+    "No synonym/equivalence claim between watershed and drainage basin",
+    "No strict river/stream/creek size hierarchy",
+    "No reservoir formation or subtype relation",
+    "No unsupported causal or part-whole claims"
+  ],
+  "source_ids": [
+    "commonsense-earthsystems-004-s001",
+    "commonsense-earthsystems-004-s002",
+    "commonsense-earthsystems-004-s003",
+    "commonsense-earthsystems-004-s004",
+    "commonsense-earthsystems-004-s005"
+  ],
+  "candidate_ids": [
+    "commonsense-earthsystems-004-c001",
+    "commonsense-earthsystems-004-c002",
+    "commonsense-earthsystems-004-c003",
+    "commonsense-earthsystems-004-c004",
+    "commonsense-earthsystems-004-c005",
+    "commonsense-earthsystems-004-c006",
+    "commonsense-earthsystems-004-c007",
+    "commonsense-earthsystems-004-c008",
+    "commonsense-earthsystems-004-c009",
+    "commonsense-earthsystems-004-c010",
+    "commonsense-earthsystems-004-c011",
+    "commonsense-earthsystems-004-c012",
+    "commonsense-earthsystems-004-c013",
+    "commonsense-earthsystems-004-c014",
+    "commonsense-earthsystems-004-c015",
+    "commonsense-earthsystems-004-c016",
+    "commonsense-earthsystems-004-c017",
+    "commonsense-earthsystems-004-c018",
+    "commonsense-earthsystems-004-c019",
+    "commonsense-earthsystems-004-c020"
+  ],
+  "unresolved_ids": [
+    "commonsense-earthsystems-004-u001",
+    "commonsense-earthsystems-004-u002",
+    "commonsense-earthsystems-004-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-earthsystems-004/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Cross-batch exact-CBit comparison across all 15 existing candidate batch files",
+      "JSON parse and record-shape checks for candidate, envelope, source, provenance, unresolved, conflict, and manifest records",
+      "Referential-integrity checks for candidate/envelope/provenance/source identifiers",
+      "Documented-predicate and CBit tuple-shape review against docs/CBIT_MODEL_RULEBOOK.md"
+    ],
+    "results": [
+      "20 candidate propositions; duplicate review against 475 existing CBits found no exact duplicates",
+      "20 matching CandidateEnvelope v2 records; all truth_status values NOT_ADJUDICATED",
+      "5 source records and 20 provenance links; all references resolve",
+      "All 20 tuples use documented IS_A and three-component CBit form",
+      "3 unresolved synonym/scope/encoding items; 0 conflict sets",
+      "No local parser/runtime test was available in this remote repository session"
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

@@ -1,0 +1,88 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-human-organ-systems-010",
+  "topic": "Source-scoped human organ-system component relations using registered HAS_PART",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "38 component relations directly listed in OpenStax Anatomy and Physiology Figures 1.4 and 1.5",
+    "Eleven human organ systems represented",
+    "HAS_PART used whole-to-component in its registered direction"
+  ],
+  "exclusions": [
+    "No exclusive organ-system assignments",
+    "No deeper anatomical hierarchy",
+    "No tissue/cell composition",
+    "No physiology, function, causal, or medical claims",
+    "No inference that listed components are exhaustive"
+  ],
+  "source_ids": [
+    "commonsense-human-organ-systems-010-s001",
+    "commonsense-human-organ-systems-010-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-human-organ-systems-010-c001",
+    "commonsense-human-organ-systems-010-c002",
+    "commonsense-human-organ-systems-010-c003",
+    "commonsense-human-organ-systems-010-c004",
+    "commonsense-human-organ-systems-010-c005",
+    "commonsense-human-organ-systems-010-c006",
+    "commonsense-human-organ-systems-010-c007",
+    "commonsense-human-organ-systems-010-c008",
+    "commonsense-human-organ-systems-010-c009",
+    "commonsense-human-organ-systems-010-c010",
+    "commonsense-human-organ-systems-010-c011",
+    "commonsense-human-organ-systems-010-c012",
+    "commonsense-human-organ-systems-010-c013",
+    "commonsense-human-organ-systems-010-c014",
+    "commonsense-human-organ-systems-010-c015",
+    "commonsense-human-organ-systems-010-c016",
+    "commonsense-human-organ-systems-010-c017",
+    "commonsense-human-organ-systems-010-c018",
+    "commonsense-human-organ-systems-010-c019",
+    "commonsense-human-organ-systems-010-c020",
+    "commonsense-human-organ-systems-010-c021",
+    "commonsense-human-organ-systems-010-c022",
+    "commonsense-human-organ-systems-010-c023",
+    "commonsense-human-organ-systems-010-c024",
+    "commonsense-human-organ-systems-010-c025",
+    "commonsense-human-organ-systems-010-c026",
+    "commonsense-human-organ-systems-010-c027",
+    "commonsense-human-organ-systems-010-c028",
+    "commonsense-human-organ-systems-010-c029",
+    "commonsense-human-organ-systems-010-c030",
+    "commonsense-human-organ-systems-010-c031",
+    "commonsense-human-organ-systems-010-c032",
+    "commonsense-human-organ-systems-010-c033",
+    "commonsense-human-organ-systems-010-c034",
+    "commonsense-human-organ-systems-010-c035",
+    "commonsense-human-organ-systems-010-c036",
+    "commonsense-human-organ-systems-010-c037",
+    "commonsense-human-organ-systems-010-c038"
+  ],
+  "unresolved_ids": [
+    "commonsense-human-organ-systems-010-u001",
+    "commonsense-human-organ-systems-010-u002",
+    "commonsense-human-organ-systems-010-u003"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-human-organ-systems-010/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote structural validation of JSONL syntax, unique IDs and CBits, candidate/envelope alignment, provenance and source resolution, HAS_PART triple direction, and manifest references"
+    ],
+    "results": [
+      "38 candidate propositions and 38 matching CandidateEnvelope v2 records generated.",
+      "2 source records and 38 provenance links generated; every candidate has one precise figure/system locator.",
+      "All 38 CBits use registered HAS_PART with whole system as subject and listed component as object.",
+      "All envelopes use ASSERTED, POSITIVE, KIND, EVERY, source-defined context, and NOT_ADJUDICATED.",
+      "2 non-conflict scope notes preserve overlapping system membership and non-exhaustive figure scope.",
+      "Cross-batch duplicate scan and local parser/runtime tests not run.",
+      "RIGHTS HOLD: 38 OpenStax-derived candidate records are set to NEEDS_REVIEW pending written-permission confirmation or source replacement. No LLM ingestion clearance is inferred."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

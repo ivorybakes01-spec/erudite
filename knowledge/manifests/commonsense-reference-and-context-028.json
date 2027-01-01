@@ -1,0 +1,74 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-reference-and-context-028",
+  "topic": "Reference, deixis, demonstratives, and discourse context",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "18 DRAFT propositions using registered three-component IS_A classifications",
+    "Demonstrative reference, exophoric/endophoric and discourse-deictic reference categories",
+    "Common ground, interactional history, joint attention, and referent accessibility as source-described context concepts",
+    "Physical, psychological, and referent-intrinsic factors in demonstrative reference"
+  ],
+  "exclusions": [
+    "No surface-form-to-referent mappings or pronoun-resolution rules",
+    "No event-level candidate referent, confidence, speaker perspective, or discourse-role assertions",
+    "No new predicates or relation semantics",
+    "No claims about private mental states or universal cross-linguistic rules",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-reference-and-context-028-s001",
+    "commonsense-reference-and-context-028-s002"
+  ],
+  "candidate_ids": [
+    "commonsense-reference-and-context-028-c001",
+    "commonsense-reference-and-context-028-c002",
+    "commonsense-reference-and-context-028-c003",
+    "commonsense-reference-and-context-028-c004",
+    "commonsense-reference-and-context-028-c005",
+    "commonsense-reference-and-context-028-c006",
+    "commonsense-reference-and-context-028-c007",
+    "commonsense-reference-and-context-028-c008",
+    "commonsense-reference-and-context-028-c009",
+    "commonsense-reference-and-context-028-c010",
+    "commonsense-reference-and-context-028-c011",
+    "commonsense-reference-and-context-028-c012",
+    "commonsense-reference-and-context-028-c013",
+    "commonsense-reference-and-context-028-c014",
+    "commonsense-reference-and-context-028-c015",
+    "commonsense-reference-and-context-028-c016",
+    "commonsense-reference-and-context-028-c017",
+    "commonsense-reference-and-context-028-c018"
+  ],
+  "unresolved_ids": [
+    "commonsense-reference-and-context-028-u001",
+    "commonsense-reference-and-context-028-u002",
+    "commonsense-reference-and-context-028-u003",
+    "commonsense-reference-and-context-028-u004",
+    "commonsense-reference-and-context-028-u005",
+    "commonsense-reference-and-context-028-u006"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-reference-and-context-028/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local structural inspection: JSONL parsing, unique IDs/CBits, candidate-envelope alignment, registered relation names, three-field tuple shape, provenance/source resolution, DRAFT lifecycle, manifest consistency."
+    ],
+    "results": [
+      "PASS: 18 unique candidate IDs and CBits.",
+      "PASS: 18 candidates and 18 matching CandidateEnvelope v2 records.",
+      "PASS: all tuples are registered three-part IS_A.",
+      "PASS: 18 provenance links resolve to candidate and source.",
+      "PASS: 2 source records resolve; both record CC BY 4.0 licensing.",
+      "PASS: all candidates DRAFT and envelopes NOT_ADJUDICATED.",
+      "PASS: 6 unresolved records uniquely identified.",
+      "PASS: zero conflict sets and promotions.",
+      "NOT RUN: canonical CBit parser acceptance, local Python tests, cross-batch duplicate scan, factual adjudication, and runtime reference-resolution tests."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

@@ -1,0 +1,86 @@
+{
+  "manifest_version": 1,
+  "batch_id": "arts-foundations-003",
+  "topic": "The arts — expanded visual-work vocabulary, built-work types, instrument classifications, and live-performance forms",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-30",
+  "completed_at": "2026-12-30",
+  "scope": [
+    "Additional Getty AAT Visual Works terms",
+    "Getty AAT textile art",
+    "Getty AAT Single Built Works examples",
+    "Getty AAT sound-device and instrument classifications",
+    "UNESCO performing-arts sector examples"
+  ],
+  "exclusions": [
+    "No universal arts taxonomy asserted.",
+    "No causal, influence, or aesthetic-value relations encoded.",
+    "No claim that these categories are mutually exclusive or culturally exhaustive."
+  ],
+  "source_ids": [
+    "src-getty-visual-works-003",
+    "src-getty-single-built-works-003",
+    "src-getty-fiber-art-003",
+    "src-getty-aerophones-003",
+    "src-getty-chordophones-003",
+    "src-getty-idiophones-003",
+    "src-getty-woodwinds-003",
+    "src-getty-stringed-003",
+    "src-unesco-performing-sector-003"
+  ],
+  "candidate_ids": [
+    "arts-003-c001",
+    "arts-003-c002",
+    "arts-003-c003",
+    "arts-003-c004",
+    "arts-003-c005",
+    "arts-003-c006",
+    "arts-003-c007",
+    "arts-003-c008",
+    "arts-003-c009",
+    "arts-003-c010",
+    "arts-003-c011",
+    "arts-003-c012",
+    "arts-003-c013",
+    "arts-003-c014",
+    "arts-003-c015",
+    "arts-003-c016",
+    "arts-003-c017",
+    "arts-003-c018",
+    "arts-003-c019",
+    "arts-003-c020",
+    "arts-003-c021",
+    "arts-003-c022",
+    "arts-003-c023",
+    "arts-003-c024",
+    "arts-003-c025",
+    "arts-003-c026",
+    "arts-003-c027",
+    "arts-003-c028",
+    "arts-003-c029",
+    "arts-003-c030",
+    "arts-003-c031",
+    "arts-003-c032",
+    "arts-003-c033",
+    "arts-003-c034",
+    "arts-003-c035",
+    "arts-003-c036"
+  ],
+  "unresolved_ids": [
+    "arts-003-u001",
+    "arts-003-u002"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [],
+    "results": [
+      "All candidate tuples use the established three-component IS_A pattern.",
+      "Every candidate has a proposition-level source link.",
+      "All IDs are unique within this batch and references are expected to resolve.",
+      "No automated repository tests or runtime parser validation were run; local validation is still required."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-human-digestive-anatomy-013",
+  "topic": "Selected human digestive anatomical components using registered HAS_PART",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-31",
+  "completed_at": "2026-12-31",
+  "scope": [
+    "47 selected direct structural relationships from OpenStax Anatomy and Physiology 2e sections 23.3–23.6",
+    "Oral cavity, tongue, major salivary glands, tooth structures, esophageal sphincters, stomach regions and mucosal structures, intestinal subdivisions, and selected liver structures",
+    "HAS_PART used in registered whole-to-component direction; quantification left unresolved"
+  ],
+  "exclusions": [
+    "No digestion, secretion, absorption, motility, or other physiological-function claims",
+    "No food-flow sequence, chemical process, or causal claims",
+    "No pathology, diagnosis, treatment, or medical-risk claims",
+    "No exhaustive anatomical inventory or exact universal counts implied",
+    "Optional quadrate and caudate liver-lobe nomenclature held unresolved"
+  ],
+  "source_ids": [
+    "commonsense-human-digestive-anatomy-013-s001",
+    "commonsense-human-digestive-anatomy-013-s002",
+    "commonsense-human-digestive-anatomy-013-s003",
+    "commonsense-human-digestive-anatomy-013-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-human-digestive-anatomy-013-c001",
+    "commonsense-human-digestive-anatomy-013-c002",
+    "commonsense-human-digestive-anatomy-013-c003",
+    "commonsense-human-digestive-anatomy-013-c004",
+    "commonsense-human-digestive-anatomy-013-c005",
+    "commonsense-human-digestive-anatomy-013-c006",
+    "commonsense-human-digestive-anatomy-013-c007",
+    "commonsense-human-digestive-anatomy-013-c008",
+    "commonsense-human-digestive-anatomy-013-c009",
+    "commonsense-human-digestive-anatomy-013-c010",
+    "commonsense-human-digestive-anatomy-013-c011",
+    "commonsense-human-digestive-anatomy-013-c012",
+    "commonsense-human-digestive-anatomy-013-c013",
+    "commonsense-human-digestive-anatomy-013-c014",
+    "commonsense-human-digestive-anatomy-013-c015",
+    "commonsense-human-digestive-anatomy-013-c016",
+    "commonsense-human-digestive-anatomy-013-c017",
+    "commonsense-human-digestive-anatomy-013-c018",
+    "commonsense-human-digestive-anatomy-013-c019",
+    "commonsense-human-digestive-anatomy-013-c020",
+    "commonsense-human-digestive-anatomy-013-c021",
+    "commonsense-human-digestive-anatomy-013-c022",
+    "commonsense-human-digestive-anatomy-013-c023",
+    "commonsense-human-digestive-anatomy-013-c024",
+    "commonsense-human-digestive-anatomy-013-c025",
+    "commonsense-human-digestive-anatomy-013-c026",
+    "commonsense-human-digestive-anatomy-013-c027",
+    "commonsense-human-digestive-anatomy-013-c028",
+    "commonsense-human-digestive-anatomy-013-c029",
+    "commonsense-human-digestive-anatomy-013-c030",
+    "commonsense-human-digestive-anatomy-013-c031",
+    "commonsense-human-digestive-anatomy-013-c032",
+    "commonsense-human-digestive-anatomy-013-c033",
+    "commonsense-human-digestive-anatomy-013-c034",
+    "commonsense-human-digestive-anatomy-013-c035",
+    "commonsense-human-digestive-anatomy-013-c036",
+    "commonsense-human-digestive-anatomy-013-c037",
+    "commonsense-human-digestive-anatomy-013-c038",
+    "commonsense-human-digestive-anatomy-013-c039",
+    "commonsense-human-digestive-anatomy-013-c040",
+    "commonsense-human-digestive-anatomy-013-c041",
+    "commonsense-human-digestive-anatomy-013-c042",
+    "commonsense-human-digestive-anatomy-013-c043",
+    "commonsense-human-digestive-anatomy-013-c044",
+    "commonsense-human-digestive-anatomy-013-c045",
+    "commonsense-human-digestive-anatomy-013-c046",
+    "commonsense-human-digestive-anatomy-013-c047"
+  ],
+  "unresolved_ids": [
+    "commonsense-human-digestive-anatomy-013-u001",
+    "commonsense-human-digestive-anatomy-013-u002",
+    "commonsense-human-digestive-anatomy-013-u003",
+    "commonsense-human-digestive-anatomy-013-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-human-digestive-anatomy-013/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Remote batch-local validation after final edits: parse every JSONL record; check unique candidate IDs and CBits; verify candidate/envelope CBit and ID alignment; resolve all candidate provenance IDs to provenance records and source IDs; check every CBit is a three-field HAS_PART tuple; verify allowed lifecycle state, NOT_ADJUDICATED truth status, UNRESOLVED quantification, manifest references, and no promotion."
+    ],
+    "results": [
+      "PASS: 47 candidate JSONL records, 47 envelope JSONL records, 4 source JSONL records, 47 provenance JSONL records, 3 unresolved records, and 0 conflict records parsed successfully.",
+      "PASS: candidate IDs and CBit strings are unique within the batch.",
+      "PASS: all 47 candidate IDs and CBit strings align exactly with the 47 CandidateEnvelope v2 records.",
+      "PASS: all 47 CBits match the three-field HAS_PART whole-to-component tuple shape.",
+      "PASS: all 47 candidates have provenance; all provenance candidate and source references resolve.",
+      "PASS: all candidate lifecycle states are CANDIDATE; all envelopes retain NOT_ADJUDICATED and UNRESOLVED quantification.",
+      "PASS: manifest candidate/source/unresolved/conflict references match the corresponding batch records.",
+      "PASS: promotion_performed is false; no approved-store writes were made.",
+      "NOT RUN: cross-batch duplicate scan, local Python test suite, canonical CBit parser/runtime ingestion tests, and factual adjudication.",
+      "RIGHTS HOLD: 47 OpenStax-derived candidate records are set to NEEDS_REVIEW pending written-permission confirmation or source replacement. No LLM ingestion clearance is inferred."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

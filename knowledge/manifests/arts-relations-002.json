@@ -1,0 +1,93 @@
+{
+  "manifest_version": 1,
+  "batch_id": "arts-relations-002",
+  "topic": "Arts — expanded artwork-to-creator attribution relations",
+  "branch": "knowledge/transcriber-protocol-v1",
+  "protocol_version": "1",
+  "started_at": "2026-12-30",
+  "completed_at": "2026-12-30",
+  "scope": [
+    "28 distinct paintings recorded by The Metropolitan Museum of Art",
+    "Creator-to-work attribution using the documented PAINT predicate",
+    "Four artist cohorts: Claude Monet, Vincent van Gogh, Rembrandt van Rijn, Edgar Degas"
+  ],
+  "exclusions": [
+    "No influence or stylistic relation inferred",
+    "No depiction/subject relation inferred",
+    "No claims beyond catalogue artist attribution",
+    "No new predicate vocabulary"
+  ],
+  "source_ids": [
+    "src-met-monet-chrysanthemums-r002",
+    "src-met-monet-houses-achterzaan-r002",
+    "src-met-monet-morning-seine-r002",
+    "src-met-monet-poppy-fields-r002",
+    "src-met-monet-view-vetheuil-r002",
+    "src-met-monet-water-lilies-r002",
+    "src-met-monet-vetheuil-summer-r002",
+    "src-met-monet-sunflowers-r002",
+    "src-met-vangogh-oleanders-r002",
+    "src-met-vangogh-flowering-orchard-r002",
+    "src-met-vangogh-la-berceuse-r002",
+    "src-met-vangogh-women-olives-r002",
+    "src-met-vangogh-irises-r002",
+    "src-met-vangogh-potato-peeler-r002",
+    "src-met-vangogh-bouquet-flowers-r002",
+    "src-met-vangogh-peasant-woman-r002",
+    "src-met-vangogh-olive-trees-r002",
+    "src-met-rembrandt-flora-r002",
+    "src-met-rembrandt-bellona-r002",
+    "src-met-rembrandt-standard-bearer-r002",
+    "src-met-rembrandt-young-woman-fan-r002",
+    "src-met-rembrandt-gerard-lairesse-r002",
+    "src-met-rembrandt-aristotle-homer-r002",
+    "src-met-degas-tissot-r002",
+    "src-met-degas-woman-gray-r002",
+    "src-met-degas-collector-prints-r002",
+    "src-met-degas-dancers-double-bass-r002",
+    "src-met-degas-woman-ironing-r002"
+  ],
+  "candidate_ids": [
+    "arts-rel-002-c001",
+    "arts-rel-002-c002",
+    "arts-rel-002-c003",
+    "arts-rel-002-c004",
+    "arts-rel-002-c005",
+    "arts-rel-002-c006",
+    "arts-rel-002-c007",
+    "arts-rel-002-c008",
+    "arts-rel-002-c009",
+    "arts-rel-002-c010",
+    "arts-rel-002-c011",
+    "arts-rel-002-c012",
+    "arts-rel-002-c013",
+    "arts-rel-002-c014",
+    "arts-rel-002-c015",
+    "arts-rel-002-c016",
+    "arts-rel-002-c017",
+    "arts-rel-002-c018",
+    "arts-rel-002-c019",
+    "arts-rel-002-c020",
+    "arts-rel-002-c021",
+    "arts-rel-002-c022",
+    "arts-rel-002-c023",
+    "arts-rel-002-c024",
+    "arts-rel-002-c025",
+    "arts-rel-002-c026",
+    "arts-rel-002-c027",
+    "arts-rel-002-c028"
+  ],
+  "unresolved_ids": [],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Remote JSONL parsing and referential-integrity checks",
+      "Cross-batch proposition-identity check against Arts Relations 001"
+    ],
+    "results": [
+      "28 candidate records, 28 sources, 28 provenance links; all candidate strings are unique within this batch; all sources and provenance links resolve."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
