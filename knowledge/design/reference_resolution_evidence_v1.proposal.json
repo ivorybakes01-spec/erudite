@@ -1,0 +1,212 @@
+{
+  "schema_name": "eru.reference-resolution-evidence",
+  "proposal_version": 1,
+  "status": "PROPOSAL_ONLY_NOT_IMPLEMENTED",
+  "purpose": "Represent a particular referring expression, its discourse/scene context, multiple candidate referents, evidence for and against each candidate, participant-attributed perspectives, and later revisions without silently deciding a referent.",
+  "records": {
+    "reference_event": {
+      "required": [
+        "event_id",
+        "conversation_id",
+        "expression",
+        "expression_anchor",
+        "speaker_id",
+        "addressee_ids",
+        "context_id",
+        "observed_at"
+      ],
+      "optional": [
+        "surface_form",
+        "language",
+        "utterance_id",
+        "turn_id",
+        "modality"
+      ],
+      "description": "One observed referring expression. Preserve the exact expression and source anchor; do not store a resolved referent as an intrinsic property."
+    },
+    "mention": {
+      "required": [
+        "mention_id",
+        "conversation_id",
+        "anchor",
+        "content_representation",
+        "source_kind"
+      ],
+      "optional": [
+        "speaker_id",
+        "turn_id",
+        "event_id",
+        "time",
+        "entity_link_candidates"
+      ],
+      "description": "A mention or perceptual scene item that may be relevant. Mention identity is not entity identity."
+    },
+    "candidate": {
+      "required": [
+        "candidate_id",
+        "event_id",
+        "referent_kind",
+        "referent_id_or_local_description",
+        "origin"
+      ],
+      "optional": [
+        "participant_id",
+        "introduced_by_evidence_id"
+      ],
+      "description": "One possible referent for one reference event. Candidate sets may contain zero, one, or many entries. A candidate is not a selected answer."
+    },
+    "evidence": {
+      "required": [
+        "evidence_id",
+        "event_id",
+        "candidate_id",
+        "direction",
+        "evidence_kind",
+        "content",
+        "source_anchor",
+        "epistemic_status"
+      ],
+      "optional": [
+        "participant_id",
+        "time",
+        "scope",
+        "limitations",
+        "depends_on"
+      ],
+      "description": "Evidence supporting, weakening, or not discriminating a candidate. Evidence records must preserve observed/reported/inferred distinctions and provenance."
+    },
+    "perspective": {
+      "required": [
+        "perspective_id",
+        "event_id",
+        "participant_id",
+        "candidate_id",
+        "assessment_kind",
+        "evidence_ids",
+        "recorded_at"
+      ],
+      "optional": [
+        "assessment_note",
+        "confidence_interval",
+        "unknown_reason"
+      ],
+      "description": "A participant-attributed assessment or access state, not an assertion of objective truth or shared common ground."
+    },
+    "assessment": {
+      "required": [
+        "assessment_id",
+        "event_id",
+        "status",
+        "candidate_ids",
+        "basis_evidence_ids",
+        "recorded_at"
+      ],
+      "optional": [
+        "selected_candidate_id",
+        "reason",
+        "adjudicator_id"
+      ],
+      "description": "A versioned provisional interpretation. Status may be UNRESOLVED, AMBIGUOUS, PROVISIONAL, CLARIFICATION_REQUESTED, CONFIRMED_BY_CONTEXT, or REJECTED_CANDIDATES. Human adjudication/approval remains a separate governance action."
+    },
+    "revision": {
+      "required": [
+        "revision_id",
+        "event_id",
+        "supersedes_assessment_id",
+        "new_assessment_id",
+        "trigger_evidence_ids",
+        "recorded_at"
+      ],
+      "optional": [
+        "revision_reason"
+      ],
+      "description": "Append-only record that a later interpretation supersedes an earlier provisional assessment. Never delete or rewrite the earlier assessment."
+    }
+  },
+  "controlled_values": {
+    "evidence_direction": [
+      "SUPPORTS",
+      "WEAKENS",
+      "NONDISCRIMINATING"
+    ],
+    "evidence_kind": [
+      "DISCOURSE_RECENCY",
+      "SYNTACTIC_COMPATIBILITY",
+      "SEMANTIC_COMPATIBILITY",
+      "EVENT_ROLE_COMPATIBILITY",
+      "PHYSICAL_SCENE",
+      "GESTURE_OR_GAZE",
+      "INTERACTIONAL_HISTORY",
+      "PARTICIPANT_REPORT",
+      "EXPLICIT_CLARIFICATION",
+      "OTHER"
+    ],
+    "epistemic_status": [
+      "OBSERVED",
+      "REPORTED",
+      "INFERRED",
+      "ASSUMED"
+    ],
+    "assessment_status": [
+      "UNRESOLVED",
+      "AMBIGUOUS",
+      "PROVISIONAL",
+      "CLARIFICATION_REQUESTED",
+      "CONFIRMED_BY_CONTEXT",
+      "REJECTED_CANDIDATES"
+    ],
+    "candidate_origin": [
+      "DISCOURSE_MENTION",
+      "PHYSICAL_SCENE",
+      "INTERACTIONAL_MEMORY",
+      "PARTICIPANT_SUGGESTION",
+      "OTHER"
+    ]
+  },
+  "invariants": [
+    "Reference event, mention, candidate referent, evidence, perspective, assessment, and revision are distinct identities.",
+    "Candidate referents are scoped to a reference event; no global entity merge follows from a referring expression.",
+    "Every selected candidate must already exist in that event's candidate set and have inspectable supporting evidence.",
+    "Evidence must identify its source anchor and epistemic status; inferred evidence must not be relabelled observed.",
+    "Evidence that weakens a candidate is retained alongside supporting evidence.",
+    "Participant perspectives are attributed to the participant and context; one participant's knowledge is not automatically common ground.",
+    "Do not use a single confidence score as a substitute for evidence. If a score is later supported, retain its method, calibration, interval, and provenance.",
+    "An unresolved or ambiguous event is a valid completed record; the system is not required to select a referent.",
+    "Later clarification adds evidence and a new assessment; it does not mutate or erase earlier assessments.",
+    "Reference resolution never writes an approved world fact merely because a candidate was selected for one utterance.",
+    "Translator output may preserve expression spans and structural anchors but may not select, rank, or adjudicate referents.",
+    "Conversation-local or scene-local IDs must not be treated as persistent real-world identity without independent identity evidence."
+  ],
+  "serialization": {
+    "format": "JSONL records with explicit record_type and schema_version; one record per line",
+    "versioning": "Unknown major versions rejected; additive optional fields only within a compatible minor version; preserve raw source anchors.",
+    "identity": "Stable IDs within a conversation namespace; collision checks required.",
+    "ordering": "Event and revision timestamps are metadata, not sole ordering authority; explicit supersedes links define revision lineage.",
+    "cbit_relationship": "No new CBit predicate is proposed. The evidence structure is a typed adjunct ledger until the canonical semantic model explicitly adopts it."
+  },
+  "example": {
+    "record_type": "reference_event",
+    "schema_version": 1,
+    "event_id": "conv-17-ref-004",
+    "conversation_id": "conv-17",
+    "expression": "it",
+    "expression_anchor": {
+      "utterance_id": "u-12",
+      "start_token": 3,
+      "end_token": 3
+    },
+    "speaker_id": "speaker-a",
+    "addressee_ids": [
+      "speaker-b"
+    ],
+    "context_id": "conv-17-turn-12",
+    "observed_at": "2026-12-31T20:00:00-05:00"
+  },
+  "open_decisions": [
+    "Whether this belongs under eru/knowledge/core or a dedicated eru/knowledge/reference package.",
+    "Whether confidence intervals should be permitted in version 1 or deferred until calibration exists.",
+    "Whether participant identity and referent identity should use existing ConceptId or a conversation-local opaque identifier with an explicit linking step.",
+    "How evidence anchors map to the current EvidenceRecord and discourse WorkingContext without introducing hidden mutation.",
+    "Which assessment statuses are runtime states versus human-governance states."
+  ]
+}
