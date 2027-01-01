@@ -38,7 +38,7 @@ PREVALENCE_PREDICATES = frozenset({"CAN_FLY", "FLY"})
 # This is deliberately a small reviewed seed, not an open-ended vocabulary.
 PREDICATES = (
     {"name": "READ", "description": "A person reads a text or other readable item.", "example": "(AVERY READ BOOK)", "roles": ()},
-    {"name": "DRINK", "description": "A participant drinks a liquid.", "example": "(SANS DRINK KETCHUP)", "roles": ()},
+    {"name": "DRINK", "description": "A participant drinks a substance.", "example": "(SANS DRINK KETCHUP)", "roles": ()},
     {"name": "FEED", "description": "A participant feeds another participant.", "example": "(FRANKIE FEED HORSE MODIFIER=PAST)", "roles": ()},
     {"name": "AT", "description": "A participant is located at a place.", "example": "(MARA AT SCHOOL)", "roles": ()},
     {"name": "PAINT", "description": "A participant paints an object; a reviewed result-colour role may be added.", "example": "(SANA PAINT MURAL FOURTH=RESULT_COLOR:EMERALD MODIFIER=PAST)", "roles": ("RESULT_COLOR",)},
