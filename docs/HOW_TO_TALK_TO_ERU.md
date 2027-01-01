@@ -494,8 +494,10 @@ In particular:
   this terminal shell does not automatically turn every conversation into
   autobiographical memory. The conversation-memory integration is optional
   and separately documented.
-- The shell's legacy English commands are separate from the native CBit
-  workflow. Do not assume they are a general English-to-CBit translator.
+- The shell defaults to CBit-only communication. Older English-oriented
+  prototype commands are disabled unless the operator explicitly starts
+  `interactive.py --legacy-language`. That opt-in is a separate legacy path,
+  not a general English-to-CBit translator.
 
 When in doubt, preserve the exact structure, provenance, and uncertainty.
 A careful UNKNOWN is better than an invented answer.
