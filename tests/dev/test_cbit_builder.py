@@ -259,6 +259,18 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertIsNone(builder.run(path))
             self.assertFalse(path.exists())
 
+    def test_back_returns_to_previous_field_instead_of_abandoning_addition(self):
+        answers = iter([
+            "A reads B", "ASSERTION", "a",
+            "A", "y", "b",
+            "C", "y", "1", "D", "y", "1", "1", "1",
+            "r", "n", "y",
+        ])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            result = builder.run(Path(folder) / "ideas.jsonl")
+            self.assertEqual(result.frames[0].cbit, "(C READ D)")
+
     def test_edit_replaces_the_whole_cbit_and_revalidates(self):
         answers = iter(["A reads B", "ASSERTION", "a", "A", "y", "1", "B", "y",
                         "1", "1", "1", "e", "1", "(A GIVE B)", "r", "n", "y"])
