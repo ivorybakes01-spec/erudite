@@ -30,10 +30,14 @@ from eru.runtime.output import (
     ResponseRule, RuleManager, ScopePolicy, StructuralTransformation,
     TextRuleTransformation, Transformation,
 )
+from eru.runtime.integrated_runtime import (
+    EruditeRuntime, IntegratedLearningQuestion, IntegratedRuntimeTurn,
+)
 
 __all__ = [
     "LearningDialogueAnswer", "LearningDialogueBridge", "LearningDialogueQuestion",
     "LearningAnswerIntent", "RecoverableLearningDialogue",
+    "EruditeRuntime", "IntegratedLearningQuestion", "IntegratedRuntimeTurn",
     "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
     "ReasoningCycleRequest", "ContentDeliberation", "CommunicationDeliberation",
     "ContextDeliberation", "OutputDisposition", "PreOutputDeliberation",
