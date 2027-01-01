@@ -72,6 +72,7 @@ class ObjectWorldEnvironmentTests(unittest.TestCase):
             world,
             action_policy=policy,
             use_discriminating_experiments=False,
+            action_guard=lambda action, state: action in world.available_actions(),
         ).run(max_actions=10)
 
         self.assertEqual(report.actions_executed, 10)
