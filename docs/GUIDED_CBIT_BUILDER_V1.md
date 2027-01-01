@@ -35,7 +35,8 @@ with documented modifier examples support PAST, FUTURE, or PROGRESSIVE.
 Predicate-specific fourth roles are offered only for documented pairs:
 PAINT/RESULT_COLOR, BORROW/SOURCE, GIVE/RECIPIENT, SEND/RECIPIENT, and
 FLY/SEASON. Predicates named in prose but lacking a reviewed example are not
-offered yet.
+offered yet. MOVE is also withheld: its current reviewed example requires
+`MODALITY=CAPABILITY`, which this builder cannot represent without loss.
 
 The builder preserves the sentence-level ACT separately as ASSERTION,
 QUESTION, CORRECTION, EXPLANATION, or UNRESOLVED. The builder calls
