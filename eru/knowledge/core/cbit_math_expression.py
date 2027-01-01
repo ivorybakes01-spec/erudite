@@ -1,6 +1,6 @@
 """Evidence-backed CBit entry point for symbolic expressions and equations.
 
-The input is one supported CBit with DATA=MATH_EXPRESSION or DATA=MATH_EQUATION.
+The input is one supported CBit with a supported mathematical DATA kind.
 This module deliberately handles mathematics only after the CBit meaning and
 source evidence have been supplied; it is not a language translator.
 """
@@ -128,7 +128,7 @@ class CBitMathExpressionDeriver:
     def _compute(self, source: Any) -> str:
         data = source.proposition.data
         if data is None or data.kind not in {EXPRESSION_DATA_KIND, EQUATION_DATA_KIND, SYSTEM_DATA_KIND, INEQUALITY_DATA_KIND}:
-            raise ValueError("source CBit DATA must be MATH_EXPRESSION, MATH_EQUATION, or MATH_SYSTEM")
+            raise ValueError("source CBit DATA must be a supported mathematical kind")
         try:
             value = json.loads(data.value)
         except (json.JSONDecodeError, TypeError) as error:
