@@ -111,9 +111,21 @@ class EruditeRuntime:
         )
         selected = review.questions if max_questions is None else review.questions[:max_questions]
         issued = []
+        outstanding = {
+            item.question_id: item for item in self.dialogue.open_questions()
+        }
         for question in selected:
-            event_id = f"ERU_EVENT_{uuid4().hex.upper()}"
-            record = self.dialogue.issue(question, event_id=event_id)
+            question_id = self.dialogue.question_id(question)
+            record = outstanding.get(question_id)
+            if record is None:
+                try:
+                    self.dialogue.answer_record(question_id)
+                except KeyError:
+                    event_id = f"ERU_EVENT_{uuid4().hex.upper()}"
+                    record = self.dialogue.issue(question, event_id=event_id)
+                else:
+                    # A previously answered question is not silently re-issued.
+                    continue
             issued.append(IntegratedLearningQuestion(
                 question=record.question,
                 question_id=record.question_id,
