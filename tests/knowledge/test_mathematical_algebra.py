@@ -1,8 +1,8 @@
 import unittest
 from fractions import Fraction
 
-from eru.knowledge.core.mathematical_algebra import Polynomial
-from eru.knowledge.core.mathematical_expression import parse_expression
+from eru.knowledge.core.mathematical_algebra import Polynomial, solve_polynomial_equation_with_rational_roots
+from eru.knowledge.core.mathematical_expression import parse_equation, parse_expression
 
 
 class PolynomialAlgebraTests(unittest.TestCase):
@@ -45,6 +45,24 @@ class PolynomialAlgebraTests(unittest.TestCase):
         self.assertEqual(factorization.rational_roots, ())
         self.assertEqual(factorization.residual, result)
         self.assertTrue(factorization.verify())
+
+
+    def test_cubic_with_all_rational_roots_is_solved_exactly(self):
+        equation = parse_equation("x^3 - 6*x^2 + 11*x - 6 = 0")
+        solution = solve_polynomial_equation_with_rational_roots(equation, "x")
+        self.assertEqual(solution.values, (Decimal(1), Decimal(2), Decimal(3)))
+        self.assertEqual(solution.method, "RATIONAL_ROOT_THEOREM")
+        self.assertTrue(solution.verify())
+
+    def test_cubic_with_irrational_residual_is_refused(self):
+        equation = parse_equation("x^3 - 2 = 0")
+        with self.assertRaisesRegex(ValueError, "unresolved"):
+            solve_polynomial_equation_with_rational_roots(equation, "x")
+
+    def test_polynomial_identity_is_not_misreported_as_a_solution(self):
+        equation = parse_equation("x^2 + 2*x + 1 = (x + 1)^2")
+        with self.assertRaisesRegex(ValueError, "infinitely many"):
+            solve_polynomial_equation_with_rational_roots(equation, "x")
 
     def test_non_polynomial_and_unbound_inputs_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "functions"):
