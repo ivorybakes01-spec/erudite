@@ -9,7 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Iterable
+from typing import Callable, Iterable, Mapping
+from uuid import uuid4
 
 from eru.knowledge.core.agency import (
     AgencyDecision,
@@ -71,6 +72,61 @@ class ActionPreflight:
     @property
     def may_request_execution(self) -> bool:
         return not self.blockers and self.decision.assessment.selected_action == self.action_id
+
+
+
+@dataclass(frozen=True)
+class ActionDeliberationSpec:
+    """Trusted action model and evidence basis supplied by an environment."""
+
+    model: UncertainAction
+    context: DecisionContext
+    consequence: ConsequenceLevel
+    reversible: bool
+    human_authorized: bool
+    evidence_basis: tuple[tuple[str, tuple[str, ...]], ...]
+    policy: UncertainDecisionPolicy
+
+
+class AgencyActionGuard:
+    """Adapt AgencyCoordinator preflight into an environment ActionGuard.
+
+    The provider must construct a fresh action model and current evidence basis
+    from each immediately observed action/state pair. The coordinator persists
+    every preflight. This callable only returns a boolean authorization result;
+    it never executes the action.
+    """
+
+    def __init__(
+        self,
+        coordinator: "AgencyCoordinator",
+        spec_provider: Callable[[str, Mapping[str, str]], ActionDeliberationSpec],
+    ) -> None:
+        if not isinstance(coordinator, AgencyCoordinator):
+            raise TypeError("coordinator must be an AgencyCoordinator")
+        if not callable(spec_provider):
+            raise TypeError("spec_provider must be callable")
+        self.coordinator = coordinator
+        self.spec_provider = spec_provider
+        self.last_preflight: ActionPreflight | None = None
+
+    def __call__(self, action_id: str, state: Mapping[str, str]) -> bool:
+        spec = self.spec_provider(action_id, dict(state))
+        if not isinstance(spec, ActionDeliberationSpec):
+            raise TypeError("spec_provider must return ActionDeliberationSpec")
+        if spec.model.action_id != action_id:
+            raise ValueError("action model ID does not match the requested action")
+        self.last_preflight = self.coordinator.preflight_action(
+            f"AGENCY_PREFLIGHT_{uuid4().hex.upper()}",
+            spec.model,
+            context=spec.context,
+            consequence=spec.consequence,
+            reversible=spec.reversible,
+            human_authorized=spec.human_authorized,
+            evidence_basis=spec.evidence_basis,
+            policy=spec.policy,
+        )
+        return self.last_preflight.may_request_execution
 
 
 def _unique_text(values: Iterable[str], name: str, *, required: bool) -> tuple[str, ...]:
