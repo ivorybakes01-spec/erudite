@@ -1,0 +1,27 @@
+name: Candidate corpus beta integration validation
+
+on:
+  push:
+    branches:
+      - knowledge/beta-integration-v1
+  pull_request:
+    branches:
+      - knowledge/transcriber-protocol-v1
+
+permissions:
+  contents: read
+
+jobs:
+  candidate-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run focused validator tests
+        run: python -m unittest discover -s tests/knowledge -p "test_candidate_corpus_validator.py" -v
+      - name: Validate complete candidate corpus
+        run: python -m eru.knowledge.candidate_corpus_validator knowledge
