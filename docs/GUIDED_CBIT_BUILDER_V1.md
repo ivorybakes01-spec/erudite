@@ -101,8 +101,9 @@ assertion, an inference, or established knowledge. The builder does not call
 CandidateEnvelope is not a pre-existing SemanticCore CandidateEnvelope type.
 
 New entity labels require explicit confirmation and can be reused within the
-current idea. Refusing a new label does not add it to the builder's entity
-cache. Editing a CBit requires a complete replacement tuple and revalidation.
+current idea. Refusing a new label does not add it to the builder's label
+cache. Editing a CBit reopens the same guided field-by-field builder; raw
+unreviewed tuple entry is not required.
 Back navigation returns to the preceding construction step; it does not
 silently preserve a partially edited CBit. Deleting an unlinked frame
 renumbers remaining frames and updates their connection endpoints so frame
