@@ -252,6 +252,8 @@ class EruditeRuntime:
         if incoming.act is MessageAct.REQUEST:
             if proposition_id is not None or answer_event_id is not None:
                 raise ValueError("answer bindings are valid only for ANSWER messages")
+            if project_id is not None:
+                raise ValueError("project_id is not supported for CBit REQUEST messages")
             return IntegratedRuntimeTurn(
                 incoming,
                 cognitive_result=self.cognitive.handle(incoming),
