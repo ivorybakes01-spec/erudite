@@ -110,6 +110,41 @@ class MathematicalExpressionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one equation per variable"):
             solve_linear_system((parse_equation("x + y = 2"),), ("x", "y"))
 
+    def test_linear_inequality_solves_and_reverses_negative_coefficient(self):
+        from eru.knowledge.core.mathematical_expression import parse_inequality, solve_linear_inequality
+        left, relation, right = parse_inequality("2*x + 4 <= 10")
+        solution = solve_linear_inequality(left, relation, right, "x")
+        self.assertEqual((solution.relation, solution.boundary), ("<=", Decimal(3)))
+        self.assertTrue(solution.contains(3))
+        self.assertFalse(solution.contains(4))
+        left, relation, right = parse_inequality("-3*x + 6 < 0")
+        solution = solve_linear_inequality(left, relation, right, "x")
+        self.assertEqual((solution.relation, solution.boundary), (">", Decimal(2)))
+        self.assertTrue(solution.contains(3))
+        self.assertFalse(solution.contains(2))
+
+    def test_linear_inequality_supports_fractional_boundary_and_strictness(self):
+        from eru.knowledge.core.mathematical_expression import parse_inequality, solve_linear_inequality
+        left, relation, right = parse_inequality("x/2 > 1/3")
+        solution = solve_linear_inequality(left, relation, right, "x")
+        self.assertEqual(solution.boundary, Decimal(2) / Decimal(3))
+        self.assertFalse(solution.contains(solution.boundary))
+        self.assertTrue(solution.contains(1))
+
+    def test_linear_inequality_refuses_nonlinear_and_constant_cases(self):
+        from eru.knowledge.core.mathematical_expression import parse_inequality, solve_linear_inequality
+        left, relation, right = parse_inequality("x*x < 4")
+        with self.assertRaisesRegex(ValueError, "nonlinear"):
+            solve_linear_inequality(left, relation, right, "x")
+        left, relation, right = parse_inequality("2 + 3 < 9")
+        with self.assertRaisesRegex(ValueError, "no variable boundary"):
+            solve_linear_inequality(left, relation, right, "x")
+
+    def test_inequality_parser_rejects_chained_comparisons(self):
+        from eru.knowledge.core.mathematical_expression import parse_inequality
+        with self.assertRaisesRegex(ValueError, "exactly one"):
+            parse_inequality("1 < x < 5")
+
 
 if __name__ == "__main__":
     unittest.main()
