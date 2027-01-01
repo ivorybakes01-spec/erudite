@@ -5,10 +5,10 @@
 This benchmark is a deterministic regression and capability-measurement suite for Eru's existing CBit mathematical execution layer. It contains 40 original, synthetic items:
 
 - 5 arithmetic expression evaluations
-- 10 equation-solving cases
-- 6 linear systems
-- 6 linear inequalities
-- 6 quadratic inequalities
+- 10 equation cases (including two expected-refusal checks)
+- 6 linear-system cases (including one expected-refusal check)
+- 6 linear-inequality cases (including one expected-refusal check)
+- 6 quadratic-inequality cases (including one expected-refusal check)
 - 7 explicit CBit quantity-relationship cases: totals, net change, equal groups, equal sharing, percentage of, percentage change, and rate
 - 5 deliberately unsupported cases that should be refused
 
