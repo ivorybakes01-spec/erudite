@@ -123,6 +123,32 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
         self.assertEqual(policy.received[0].environment_id, adapter.environment_id)
         self.assertEqual(policy.assert_visible_state["revealed"], "0")
 
+    def test_action_guard_can_abstain_before_live_environment_execution(self):
+        adapter = SequentialBoardAdapter()
+        received = []
+        session = InteractiveScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            use_discriminating_experiments=False,
+            action_guard=lambda action, state: received.append((action, dict(state))) or False,
+        )
+        report = session.run(max_actions=2)
+        self.assertEqual(report.stop_reason, "ACTION_GUARD_ABSTAINED")
+        self.assertEqual(report.actions_executed, 0)
+        self.assertEqual(adapter.executed, [])
+        self.assertEqual(received, [("reveal:0", {"revealed": "0", "status": "playing"})])
+
+    def test_action_guard_must_return_a_boolean(self):
+        adapter = SequentialBoardAdapter()
+        session = InteractiveScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            action_guard=lambda action, state: "yes",
+        )
+        with self.assertRaisesRegex(TypeError, "must return a boolean"):
+            session.run(max_actions=1)
+        self.assertEqual(adapter.executed, [])
+
     def test_rejects_context_for_a_different_environment(self):
         adapter = SequentialBoardAdapter()
         context = WorldContextEngine(WorldModel("another-environment"))
