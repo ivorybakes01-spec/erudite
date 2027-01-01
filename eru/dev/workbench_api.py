@@ -7,6 +7,7 @@ Domain operations remain on the workbench facade and its dedicated services.
 from __future__ import annotations
 
 from pathlib import Path
+import json
 from decimal import Decimal
 from typing import Any
 from uuid import uuid4
@@ -16,6 +17,7 @@ from eru.dev.scenarios import run_scenario
 from eru.knowledge.core.inference_rules import category_transitivity_rule, transitivity_rule
 from eru.knowledge.core.mathematical_expression import parse_equation, solve_polynomial_equation
 from eru.knowledge.core.cbit_mathematical_derivation import CBitMathematicalDeriver
+from eru.knowledge.core.cbit_math_expression import CBitMathExpressionDeriver
 from eru.knowledge.core.mathematical_algebra import Polynomial, solve_polynomial_equation_with_rational_roots
 from eru.knowledge.core.semantic_core import (
     EvidenceOrigin,
@@ -91,6 +93,24 @@ def handle_workbench_request(
                     {"proposition_id": str(proposition_id), "evidence_id": str(evidence_id)}
                     for proposition_id, evidence_id in result.premises
                 ],
+            }
+        if path == "/api/mathematics/solve-cbit-expression":
+            source_id = payload.get("source_cbit_id")
+            if not isinstance(source_id, str) or not source_id.strip():
+                raise ValueError("enter the ID of a supported mathematical expression or equation CBit")
+            core = workbench.interface.workspace.reasoner.core
+            outcome = CBitMathExpressionDeriver(core).solve(source_id.strip())
+            result = json.loads(outcome.payload)
+            return 200, {
+                "status": outcome.status,
+                "source_cbit_id": str(outcome.source_cbit_id),
+                "result_cbit_id": str(outcome.result_cbit_id),
+                "derivation_id": str(outcome.derivation_id),
+                "knowledge_assessment": core.assessment_for(outcome.result_cbit_id).value,
+                "knowledge_status": core.status_for(outcome.result_cbit_id).value,
+                "direct_evidence_count": len(core.evidence_for(outcome.result_cbit_id)),
+                "result_data": result,
+                "verified": outcome.verify(core),
             }
         if path == "/api/mathematics/solve":
             source = payload.get("equation")
