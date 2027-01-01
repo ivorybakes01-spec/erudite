@@ -1,0 +1,100 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-moral-foundations-048",
+  "topic": "Human morality: ethical frameworks, normative concepts, moral psychology, responsibility, and prosocial behavior",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "Normative ethics and ethical-theory families",
+    "Metaethical and descriptive/normative distinction",
+    "Duties, permissions, prohibitions, rights, virtues, and vices",
+    "Moral judgment, reasoning, motivation, empathy, and prosocial behavior",
+    "Moral responsibility, causal responsibility, praise, blame, and accountability",
+    "Selected developmental framing"
+  ],
+  "exclusions": [
+    "No moral theory endorsed as correct",
+    "No universal ranking of cultures or moral systems",
+    "No individual personality, motive, moral-status, or responsibility inference",
+    "No clinical diagnosis or legal advice",
+    "Detailed moral emotions and cross-cultural frameworks reserved for later batches"
+  ],
+  "source_ids": [
+    "human-moral-foundations-048-s001",
+    "human-moral-foundations-048-s002",
+    "human-moral-foundations-048-s003",
+    "human-moral-foundations-048-s004",
+    "human-moral-foundations-048-s005",
+    "human-moral-foundations-048-s006"
+  ],
+  "candidate_ids": [
+    "human-moral-foundations-048-c001",
+    "human-moral-foundations-048-c002",
+    "human-moral-foundations-048-c003",
+    "human-moral-foundations-048-c004",
+    "human-moral-foundations-048-c005",
+    "human-moral-foundations-048-c006",
+    "human-moral-foundations-048-c007",
+    "human-moral-foundations-048-c008",
+    "human-moral-foundations-048-c009",
+    "human-moral-foundations-048-c010",
+    "human-moral-foundations-048-c011",
+    "human-moral-foundations-048-c012",
+    "human-moral-foundations-048-c013",
+    "human-moral-foundations-048-c014",
+    "human-moral-foundations-048-c015",
+    "human-moral-foundations-048-c016",
+    "human-moral-foundations-048-c017",
+    "human-moral-foundations-048-c018",
+    "human-moral-foundations-048-c019",
+    "human-moral-foundations-048-c020",
+    "human-moral-foundations-048-c021",
+    "human-moral-foundations-048-c022",
+    "human-moral-foundations-048-c023",
+    "human-moral-foundations-048-c024",
+    "human-moral-foundations-048-c025",
+    "human-moral-foundations-048-c026",
+    "human-moral-foundations-048-c027",
+    "human-moral-foundations-048-c028",
+    "human-moral-foundations-048-c029",
+    "human-moral-foundations-048-c030",
+    "human-moral-foundations-048-c031",
+    "human-moral-foundations-048-c032",
+    "human-moral-foundations-048-c033",
+    "human-moral-foundations-048-c034",
+    "human-moral-foundations-048-c035",
+    "human-moral-foundations-048-c036",
+    "human-moral-foundations-048-c037",
+    "human-moral-foundations-048-c038",
+    "human-moral-foundations-048-c039",
+    "human-moral-foundations-048-c040",
+    "human-moral-foundations-048-c041",
+    "human-moral-foundations-048-c042",
+    "human-moral-foundations-048-c043",
+    "human-moral-foundations-048-c044",
+    "human-moral-foundations-048-c045",
+    "human-moral-foundations-048-c046",
+    "human-moral-foundations-048-c047"
+  ],
+  "unresolved_ids": [
+    "human-moral-foundations-048-u001",
+    "human-moral-foundations-048-u002",
+    "human-moral-foundations-048-u003",
+    "human-moral-foundations-048-u004",
+    "human-moral-foundations-048-u005",
+    "human-moral-foundations-048-u006"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; all CBits three-component IS_A tuples; candidate/envelope alignment; all provenance and source references resolve; all lifecycle states DRAFT; all truth statuses NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
