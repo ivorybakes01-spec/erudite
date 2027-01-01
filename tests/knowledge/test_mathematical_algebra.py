@@ -12,7 +12,7 @@ class PolynomialAlgebraTests(unittest.TestCase):
     def test_expansion_multiplies_polynomials_exactly(self):
         result = self.polynomial("(x + 2) * (x - 3)")
         self.assertEqual(result.coefficients, (Fraction(-6), Fraction(-1), Fraction(1)))
-        self.assertEqual(result.to_expression().evaluate({"x": 5}), Fraction(4))
+        self.assertEqual(result.to_expression().evaluate({"x": 5}), Fraction(14))
 
     def test_like_terms_and_zero_coefficients_are_combined(self):
         result = self.polynomial("3*x^2 + 2*x - x^2 + 5*x - 7")
