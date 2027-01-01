@@ -188,6 +188,8 @@ _EXPORTS: dict[str, str] = {
     "parse_expression": "eru.knowledge.core.mathematical_expression",
     "parse_equation": "eru.knowledge.core.mathematical_expression",
     "solve_polynomial_equation": "eru.knowledge.core.mathematical_expression",
+    "LinearSystemSolution": "eru.knowledge.core.mathematical_expression",
+    "solve_linear_system": "eru.knowledge.core.mathematical_expression",
     "Polynomial": "eru.knowledge.core.mathematical_algebra",
     "RationalFactorization": "eru.knowledge.core.mathematical_algebra",
     "solve_polynomial_equation_with_rational_roots": "eru.knowledge.core.mathematical_algebra",
