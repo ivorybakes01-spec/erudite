@@ -2411,6 +2411,10 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertEqual(result["result"], "13")
         self.assertTrue(result["verified"])
         self.assertEqual(result["operand_roles"], ["PART", "PART"])
+        self.assertTrue(result["result_cbit_id"])
+        self.assertTrue(result["derivation_id"])
+        self.assertEqual(result["knowledge_assessment"], "INFERRED")
+        self.assertEqual(result["direct_evidence_count"], 0)
 
     def test_mathematics_workbench_page_exposes_solver(self) -> None:
         status, headers, page = self.get("/")
@@ -2420,6 +2424,8 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertIn(b"/api/mathematics/solve", page)
         self.assertIn(b"/api/mathematics/solve-cbit", page)
         self.assertIn(b"Calculate from CBits", page)
+        self.assertIn(b"HAS_MATHEMATICAL_RESULT", page)
+        self.assertIn(b"remains an inference until reviewed", page)
         self.assertIn(b"Substitution check", page)
 
 
