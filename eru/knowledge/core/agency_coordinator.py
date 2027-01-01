@@ -320,6 +320,7 @@ class AgencyCoordinator:
             reason,
             evidence_ids=review.active_supporting_evidence,
             context=context,
+            contrary_proposition_id=contrary_proposition_id,
         )
 
     def evaluate_self(
