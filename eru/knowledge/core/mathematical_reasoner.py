@@ -10,7 +10,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
-from typing import Iterable
 
 from eru.knowledge.core.calculator import CalculationTrace, calculate_with_trace
 from eru.knowledge.core.quantity_units import convert_value, unit_definition
@@ -191,6 +190,6 @@ class MathematicalReasoner:
             values, units, trace.result, result_unit, trace,
             tuple((item.proposition_id, item.evidence_id) for item in problem.operands),
         )
-        if not result.verify(self.core):
-            raise ArithmeticError("mathematical result failed independent replay")
+        if not trace.verify():
+            raise ArithmeticError("mathematical calculation trace failed replay")
         return result
