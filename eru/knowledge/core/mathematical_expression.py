@@ -185,9 +185,10 @@ def solve_polynomial_equation(equation: MathEquation, variable: str) -> Equation
     """Solve a real linear or quadratic equation in one variable."""
     if not variable.isidentifier():
         raise ValueError("variable must be a valid identifier")
-    left = _polynomial(equation.left, variable)
-    right = _polynomial(equation.right, variable)
-    degree = max(len(left), len(right)) - 1
+    with localcontext() as ctx:
+        ctx.prec = 50
+        left = _polynomial(equation.left, variable)
+        right = _polynomial(equation.right, variable)
     coefficients = [
         (left[i] if i < len(left) else Decimal(0)) -
         (right[i] if i < len(right) else Decimal(0))
