@@ -72,6 +72,14 @@ Every dispatch returns an operation name, status, and trace steps explaining
 why the operation was selected or refused. Reasoning, agency, and mathematical
 services remain responsible for their own evidence checks and lifecycle rules.
 
+For larger explicitly structured tasks, CognitiveRuntime.run_cycle() accepts a
+ReasoningCycleRequest. The caller can supply a ReasoningTask, hypothetical
+scenario state and action models, planning goals, or an ethical deliberation
+case with an approved principle registry and decision inputs. The shared
+ReasoningCycle coordinates only the supplied services and preserves each
+stage's skipped, completed, or blocked status. It does not infer scenario
+outcomes, probabilities, principles, or action models from free text.
+
 This version does not:
 - parse English into CBit or guess a user's intended operation;
 - autonomously invent missing operands, relations, assumptions, or evidence;
@@ -82,9 +90,10 @@ This version does not:
 The primary EruditeRuntime.handle() now routes REQUEST messages through
 CognitiveRuntime. The runtime integrates conversation, durable learning
 dialogue, agency queries, saved reasoning-task resumption, bounded evidence
-reasoning, learning review, and CBit mathematical derivation. Scenario/ethical deliberation and external
-environment action remain available through their existing typed APIs and are
-not yet automatically selected by this dispatcher. Persistent memory can be supplied when constructing EruditeRuntime
+reasoning, learning review, and CBit mathematical derivation. Scenario/ethical deliberation are available through run_cycle() when their
+structured inputs are supplied; they are not guessed from CBit request prose.
+External environment action remains adapter-specific and is not executed by
+this dispatcher. Persistent memory can be supplied when constructing EruditeRuntime
 through memory_core and project_memory. The runtime does not silently create a
 memory database or choose a persistence location. If no memory store is
 provided, conversation memory capture remains disabled.
