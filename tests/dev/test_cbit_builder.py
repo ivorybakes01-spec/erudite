@@ -85,6 +85,12 @@ class CBitBuilderTests(unittest.TestCase):
     def test_negation_marker_is_not_offered_as_a_modifier(self):
         self.assertNotIn("NEGATED", __import__("eru.dev.cbit_builder", fromlist=["MODIFIERS"]).MODIFIERS)
 
+    def test_modifier_is_only_available_for_reviewed_predicate_examples(self):
+        with self.assertRaisesRegex(ValueError, "modifier is not reviewed for READ"):
+            build_cbit("A", self.specs["READ"], "BOOK", modifier="PAST")
+        ferry, _ = build_cbit("FERRY", self.specs["ARRIVE"], "NONE", modifier="FUTURE")
+        self.assertEqual(ferry, "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT MODIFIER=FUTURE)")
+
     def test_invalid_modifier_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "modifier is not reviewed for READ"):
             build_cbit("A", self.specs["READ"], "B", modifier="MAYBE")
