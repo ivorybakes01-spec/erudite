@@ -272,14 +272,44 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
         fields.append(f"PREVALENCE={prevalence}")
     text = "(" + " ".join(fields) + ")"
     parse_cbit_tuple(text)  # existing parser is the final syntactic authority
-    object_readback = "no object" if object_label == PAD else object_label.replace("_", " ")
-    readback = f"{subject_label.replace('_', ' ')} — {predicate.description} — {object_readback}"
-    if fourth_role:
-        readback += f"; {fourth_role.replace('_', ' ').lower()}: {fourth_value.replace('_', ' ')}"
-    qualifiers = [x for x in (modifier, frequency, prevalence) if x]
+    return text, _cbit_readback(parse_cbit_tuple(text), predicate)
+
+READBACK_VERBS = {
+    "READ": "reads", "DRINK": "drinks", "FEED": "feeds", "AT": "is at",
+    "PAINT": "paints", "BORROW": "borrows", "GIVE": "gives", "ARRIVE": "arrives",
+    "OPEN": "opens", "BARK": "barks", "CAN_FLY": "can fly", "CARRY": "carries",
+    "SIZE": "has size", "MATERIAL": "is made of", "TIME": "has time",
+    "RUN": "runs", "FLY": "flies toward", "TELL": "tells", "LEAVE": "leaves",
+    "WASH": "washes", "CLEAN": "cleans", "FIND": "finds", "AMOUNTNUM": "has amount",
+    "COLOR": "has color", "DRAW": "draws", "DEPICTS": "depicts", "STATE": "is in state",
+    "SLEEP": "sleeps", "SEE": "sees", "CHASE": "chases", "SEND": "sends",
+}
+
+
+def _cbit_readback(parsed, predicate: PredicateSpec) -> str:
+    subject = parsed.subject.replace("_", " ")
+    obj = parsed.object.replace("_", " ")
+    if parsed.predicate == "CONDITIONAL":
+        readback = "IF introduces a conditional operator; its CONDITION and RESULT links form one conditional idea."
+    elif parsed.object == PAD:
+        readback = f"{subject} {READBACK_VERBS[parsed.predicate]}."
+    elif parsed.predicate == "TIME":
+        readback = f"{subject}'s time is {obj}."
+    else:
+        readback = f"{subject} {READBACK_VERBS[parsed.predicate]} {obj}."
+    if parsed.extra_role and parsed.extra_value:
+        readback += f" {parsed.extra_role.replace('_', ' ').lower()}: {parsed.extra_value.replace('_', ' ')}."
+    qualifiers = [
+        value for value in (
+            parsed.modifier,
+            getattr(parsed.frequency, "value", None),
+            getattr(parsed.prevalence, "value", None),
+        ) if value
+    ]
     if qualifiers:
-        readback += "; qualifiers: " + ", ".join(qualifiers)
-    return text, readback
+        readback += " Qualifiers: " + ", ".join(qualifiers) + "."
+    return readback
+
 
 def save_jsonl(path: str | Path, envelope: CandidateEnvelope) -> None:
     """Validate existing records, then append one complete idea under an exclusive file lock."""
@@ -624,13 +654,7 @@ class GuidedCBitBuilder:
                                 if self._ask(f"New label '{label}' — confirm? [y/N] ").lower() != "y":
                                     raise ValueError(f"new entity {label} was not confirmed")
                                 self.entities[label] = label
-                        object_readback = "no object" if parsed.object == PAD else parsed.object.replace("_", " ")
-                        readback = f"{parsed.subject.replace('_', ' ')} — {spec.description} — {object_readback}"
-                        if parsed.extra_role and parsed.extra_value:
-                            readback += f"; {parsed.extra_role.replace('_', ' ').lower()}: {parsed.extra_value.replace('_', ' ')}"
-                        qualifiers = [x for x in (parsed.modifier, getattr(parsed.frequency, "value", None), getattr(parsed.prevalence, "value", None)) if x]
-                        if qualifiers:
-                            readback += "; qualifiers: " + ", ".join(qualifiers)
+                        readback = _cbit_readback(parsed, spec)
                         frames[index] = CandidateFrame(frame_id, raw, readback)
                 except Back:
                     continue
