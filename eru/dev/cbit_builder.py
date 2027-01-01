@@ -40,6 +40,7 @@ PREDICATES = (
     {"name": "CONDITIONAL", "description": "The operator frame for a conditional idea; link it to both condition and result frames.", "example": "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "roles": ()},
     {"name": "SIZE", "description": "A size property is attributed to an entity.", "example": "(COMPASS SIZE SMALL)", "roles": ()},
     {"name": "MATERIAL", "description": "A material property is attributed to an entity.", "example": "(COMPASS MATERIAL BRASS)", "roles": ()},
+    {"name": "TIME", "description": "A time expression locates an event or proposition.", "example": "(IMANI TIME YESTERDAY)", "roles": ()},
 )
 
 @dataclass(frozen=True)
@@ -101,6 +102,11 @@ class CandidateEnvelope:
             if parsed.modifier is not None and parsed.modifier not in MODIFIERS:
                 raise ValueError(f"unreviewed modifier: {parsed.modifier}")
         seen_links = set()
+        for frame in self.frames:
+            if parse_cbit_tuple(frame.cbit).predicate == "CONDITIONAL":
+                roles = {link.role for link in self.connections if link.source_frame == frame.frame_id}
+                if roles != {"CONDITION", "RESULT"}:
+                    raise ValueError("a CONDITIONAL frame requires exactly one CONDITION and one RESULT link")
         for link in self.connections:
             identity = (link.source_frame, link.role, link.target_frame, link.target_argument)
             if identity in seen_links:
@@ -113,8 +119,8 @@ class CandidateEnvelope:
             if link.source_frame == link.target_frame:
                 raise ValueError("a frame cannot connect to itself")
             if link.target_argument is not None:
-                if link.role not in {"PROPERTY_OF", "RELATION_OF"}:
-                    raise ValueError("participant endpoints are only valid for PROPERTY_OF or RELATION_OF")
+                if link.role not in {"RELATIVE", "PROPERTY_OF", "RELATION_OF"}:
+                    raise ValueError("participant endpoints are only valid for RELATIVE, PROPERTY_OF, or RELATION_OF")
                 target = next(frame for frame in self.frames if frame.frame_id == link.target_frame)
                 parsed_target = parse_cbit_tuple(target.cbit)
                 allowed_arguments = {"SUBJECT", "OBJECT"}
@@ -122,6 +128,10 @@ class CandidateEnvelope:
                     allowed_arguments.add("FOURTH")
                 if link.target_argument not in allowed_arguments:
                     raise ValueError("connection target argument is not present in the target CBit")
+            if link.role == "TIME":
+                source = next(frame for frame in self.frames if frame.frame_id == link.source_frame)
+                if parse_cbit_tuple(source.cbit).predicate != "TIME":
+                    raise ValueError("TIME connections must originate from a TIME frame")
             if link.role in {"CONDITION", "RESULT"}:
                 operator = next(frame for frame in self.frames if frame.frame_id == link.source_frame)
                 if parse_cbit_tuple(operator.cbit).predicate != "CONDITIONAL":
@@ -385,7 +395,7 @@ class GuidedCBitBuilder:
                     if target is None: return None
                     if source == target: raise ValueError("a frame cannot connect to itself")
                     target_argument = None
-                    if role in {"PROPERTY_OF", "RELATION_OF"}:
+                    if role in {"RELATIVE", "PROPERTY_OF", "RELATION_OF"}:
                         target_frame = next(frame for frame in frames if frame.frame_id == target)
                         parsed_target = parse_cbit_tuple(target_frame.cbit)
                         args = ["SUBJECT", "OBJECT"]
