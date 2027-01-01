@@ -25,6 +25,16 @@ class CBitSatMathBenchmarkTests(unittest.TestCase):
         self.assertIn("CASE R01", output)
         self.assertIn("DISPOSITION: REFUSED", output)
 
+    def test_extended_cbit_math_benchmark_v2(self):
+        report = io.StringIO()
+        with contextlib.redirect_stdout(report):
+            status = run()
+        output = report.getvalue()
+        self.assertEqual(status, 0, output)
+        self.assertIn("ERUDITE_CBIT_MATH_BENCHMARK_V2", output)
+        self.assertIn("(58 cases)", output)
+        self.assertIn("All benchmark cases passed.", output)
+
     def test_original_cbit_math_benchmark(self):
         report = io.StringIO()
         with contextlib.redirect_stdout(report):
