@@ -314,6 +314,22 @@ class AgencyCoordinator:
         )
         if decision.assessment.selected_action is None and not blockers:
             blockers.append(decision.assessment.stop_reason or "decision policy abstained")
+        final_blockers = tuple(dict.fromkeys(blockers))
+        self.ledger.record_preflight(
+            decision_id,
+            action.action_id,
+            context=context,
+            consequence=consequence.name,
+            reversible=reversible,
+            human_authorized=human_authorized,
+            evidence_ids=tuple(
+                evidence_id
+                for review in reviews
+                for evidence_id in review.active_supporting_evidence
+            ),
+            blockers=final_blockers,
+            selected=decision.assessment.selected_action == action.action_id,
+        )
         return ActionPreflight(
             decision_id,
             action.action_id,
@@ -322,6 +338,6 @@ class AgencyCoordinator:
             reversible,
             human_authorized,
             tuple(reviews),
-            tuple(dict.fromkeys(blockers)),
+            final_blockers,
             decision,
         )
