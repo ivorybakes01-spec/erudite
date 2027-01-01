@@ -144,7 +144,9 @@ current idea. Refusing a new label does not add it to the builder's label
 cache. Editing a CBit reopens the same guided field-by-field builder; raw
 unreviewed tuple entry is not required.
 Back navigation returns to the preceding construction step; it does not
-silently preserve a partially edited CBit. Deleting an unlinked frame
+silently preserve a partially edited CBit. Cancelling an add/edit/link wizard
+returns to the idea menu without discarding previously completed work; only
+quitting from the main idea menu cancels the whole unsaved idea. Deleting an unlinked frame
 renumbers remaining frames and updates their connection endpoints so frame
 numbers remain consecutive.
 A linked frame cannot be deleted until its links are removed. Cancel exits
