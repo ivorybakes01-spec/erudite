@@ -136,7 +136,12 @@ def _predicate_specs() -> tuple[PredicateSpec, ...]:
     return tuple(PredicateSpec(x["name"], x["description"], x["example"], tuple(x["roles"])) for x in PREDICATES)
 
 def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role: str | None = None, fourth_value: str | None = None, modifier: str | None = None, frequency: str | None = None, prevalence: str | None = None) -> tuple[str, str]:
-    subject_label, object_label = _label(subject, "subject"), _label(obj, "object")
+    subject_label = _label(subject, "subject")
+    if subject_label == PAD:
+        raise ValueError("NOTAPPLICABLEPARTCBIT cannot be a subject")
+    object_label = PAD if obj.strip().upper() in {PAD, "NONE"} else _label(obj, "object")
+    if object_label == PAD and predicate.name not in {"ARRIVE", "CONDITIONAL"}:
+        raise ValueError(f"{predicate.name} has no reviewed intransitive/no-object form")
     if (fourth_role is None) != (fourth_value is None):
         raise ValueError("fourth role and value must be supplied together")
     if fourth_role is not None and fourth_role not in predicate.roles:
@@ -209,13 +214,17 @@ class GuidedCBitBuilder:
     def _ask(self, prompt: str) -> str:
         return self.input(prompt).strip()
 
-    def _entity(self, prompt: str) -> str | None:
+    def _entity(self, prompt: str, *, allow_no_object: bool = False) -> str | None:
         raw = self._ask(prompt)
         if raw.lower() in {"cancel", "q"}:
             return None
         if raw.lower() == "b":
             raise Back()
+        if allow_no_object and raw.upper() in {"NONE", PAD}:
+            return PAD
         label = _label(raw, "entity")
+        if label == PAD:
+            raise ValueError("NOTAPPLICABLEPARTCBIT is not an entity label")
         if label in self.entities:
             return self.entities[label]
         if self._ask(f"New entity '{label}' — confirm? [y/N] ").lower() != "y":
@@ -264,7 +273,7 @@ class GuidedCBitBuilder:
                     predicate = self._choose("Reviewed predicates:", (f"{p.name}: {p.description} | e.g. {p.example}" for p in _predicate_specs()))
                     if predicate is None: return None
                     spec = next(p for p in _predicate_specs() if predicate.startswith(p.name + ":"))
-                    obj = self._entity("Object label: ")
+                    obj = self._entity("Object label (NONE only for documented intransitive predicates): ", allow_no_object=spec.name in {"ARRIVE", "CONDITIONAL"})
                     if obj is None: return None
                     role = None
                     value = None
