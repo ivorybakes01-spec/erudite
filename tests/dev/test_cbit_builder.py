@@ -221,6 +221,13 @@ class CBitBuilderTests(unittest.TestCase):
             CandidateEnvelope("id", "Mara reads compass with small shell", (event, property_frame),
                 (FrameConnection("FRAME 2", "PROPERTY_OF", "FRAME 1", target_argument="OBJECT"),), ())
 
+    def test_not_applicable_object_is_not_a_linkable_participant(self):
+        event = CandidateFrame("FRAME 1", "(FOX RUN NOTAPPLICABLEPARTCBIT MODIFIER=PAST)", "Fox runs")
+        property_frame = CandidateFrame("FRAME 2", "(FOX SIZE SMALL)", "Fox has size small")
+        with self.assertRaisesRegex(ValueError, "target argument is not present"):
+            CandidateEnvelope("id", "Fox runs and is small", (event, property_frame),
+                (FrameConnection("FRAME 2", "PROPERTY_OF", "FRAME 1", target_argument="OBJECT"),), ())
+
     def test_property_attachment_requires_explicit_argument_endpoint(self):
         event = CandidateFrame("FRAME 1", "(MARA READ COMPASS)", "Mara reads compass")
         property_frame = CandidateFrame("FRAME 2", "(COMPASS SIZE SMALL)", "Compass is small")
