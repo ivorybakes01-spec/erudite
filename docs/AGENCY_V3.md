@@ -146,3 +146,18 @@ Implemented on the Agency v3 branch:
 Remaining gaps:
 - This is a read-only query surface, not the full CBit command interface. Mutation requests, authorization envelopes, response serialization as CBit, replay protection, and session binding remain outstanding.
 - The query vocabulary is an explicit runtime-level convention; it does not alter the canonical CBit grammar or proposition schema.
+
+### Batch 5 — creator instruction/factual-claim separation
+
+Implemented on the Agency v3 branch:
+
+- Creator instructions are persisted as authority-bearing directives with requested action, scope, and authority reference. Their truth assessment is explicitly `NOT_APPLICABLE`.
+- Creator factual assertions are reviewed as SemanticCore propositions. Without evidence they are recorded as `UNVERIFIED`; creator identity alone is explicitly not treated as evidence.
+- Supported evidence is revalidated through the ordinary coordinator evidence-review path.
+- A creator instruction can be challenged with evidence-backed claims without fabricating an opposite-polarity proposition for the instruction itself. The disagreement remains `REVIEW_REQUIRED`; no silent override occurs.
+- Tests cover directive/fact separation, unsupported factual claims, and review-required instruction challenges.
+
+Remaining gaps:
+- The supplied authority reference is not authenticated by this subsystem.
+- Instruction evaluation still needs a complete policy for authority scope, applicability, feasibility, conflicts, safety, and consequences.
+- Evidence-backed claims supplied as reasons for a challenge are not by themselves a formal proof that the requested action is invalid; the recorded disagreement remains provisional.
