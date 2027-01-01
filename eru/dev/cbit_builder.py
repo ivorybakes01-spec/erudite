@@ -486,7 +486,7 @@ class GuidedCBitBuilder:
     def _add_cbit(self) -> tuple[str, str] | None | bool:
         """Run a reversible field-by-field wizard.
 
-        None means cancel the whole idea; False means back to the idea menu.
+        False means back or cancel this CBit and return to the idea menu.
         """
         values: dict[str, object] = {}
         stage = 0
@@ -510,7 +510,7 @@ class GuidedCBitBuilder:
                 if current == "subject":
                     result = self._entity("Subject entity label (b=back, q=cancel): ")
                     if result is None:
-                        return None
+                        return False
                     values["subject"] = result
                 elif current == "predicate":
                     selected = self._choose(
@@ -518,7 +518,7 @@ class GuidedCBitBuilder:
                         (f"{item.name}: {item.description} | e.g. {item.example}" for item in _predicate_specs()),
                     )
                     if selected is None:
-                        return None
+                        return False
                     selected_spec = next(item for item in _predicate_specs() if selected.startswith(item.name + ":"))
                     if selected_spec != spec:
                         values.pop("object", None)
@@ -534,19 +534,19 @@ class GuidedCBitBuilder:
                         allow_no_object=spec.name in INTRANSITIVE_PREDICATES,
                     )
                     if result is None:
-                        return None
+                        return False
                     values["object"] = result
                 elif current == "role":
                     answer = self._yes_no(f"Add predicate-specific role {spec.roles}? [y/N] ")
                     if answer is None:
-                        return None
+                        return False
                     if answer:
                         selected = self._choose(
                             "Allowed roles:",
                             (f"{role}: {ROLE_DESCRIPTIONS[role]}" for role in spec.roles),
                         )
                         if selected is None:
-                            return None
+                            return False
                         values["role"] = selected.split(":", 1)[0]
                     else:
                         values.pop("role", None)
@@ -554,25 +554,25 @@ class GuidedCBitBuilder:
                 elif current == "role_value":
                     result = self._entity("Role value label: ")
                     if result is None:
-                        return None
+                        return False
                     values["role_value"] = result
                 elif current == "modifier":
                     options = ("NONE",) + (MODIFIERS if spec.name in MODIFIER_PREDICATES else ())
                     selected = self._choose("Modifier (optional):", options)
                     if selected is None:
-                        return None
+                        return False
                     values["modifier"] = None if selected == "NONE" else selected
                 elif current == "frequency":
                     options = ("NONE",) + (FREQUENCIES if spec.name in FREQUENCY_PREDICATES else ())
                     selected = self._choose("Frequency (qualitative; NEVER is not general sentence negation):", options)
                     if selected is None:
-                        return None
+                        return False
                     values["frequency"] = None if selected == "NONE" else selected
                 elif current == "prevalence":
                     options = ("NONE",) + (PREVALENCES if spec.name in PREVALENCE_PREDICATES else ())
                     selected = self._choose("Prevalence (optional):", options)
                     if selected is None:
-                        return None
+                        return False
                     values["prevalence"] = None if selected == "NONE" else selected
                 stage += 1
             except Back:
@@ -602,7 +602,7 @@ class GuidedCBitBuilder:
                 if current == "source":
                     selected = self._choose("FROM frame:", ids)
                     if selected is None:
-                        return None
+                        return False
                     values["source"] = selected
                 elif current == "role":
                     self.output("Choose only a relation explicitly expressed by the source. 'But' has no reviewed contrast link; preserve it as unresolved.")
@@ -611,13 +611,13 @@ class GuidedCBitBuilder:
                         (f"{role}: {LINK_DESCRIPTIONS[role]}" for role in LINK_ROLES),
                     )
                     if selected is None:
-                        return None
+                        return False
                     values["role"] = selected.split(":", 1)[0]
                     values.pop("target_argument", None)
                 elif current == "target":
                     selected = self._choose("TO frame:", ids)
                     if selected is None:
-                        return None
+                        return False
                     if selected == values["source"]:
                         self.output("A frame cannot connect to itself; choose a different target.")
                         continue
@@ -632,7 +632,7 @@ class GuidedCBitBuilder:
                         arguments.append("FOURTH")
                     selected = self._choose("TO participant:", arguments)
                     if selected is None:
-                        return None
+                        return False
                     values["target_argument"] = selected
                 stage += 1
             except Back:
@@ -687,8 +687,6 @@ class GuidedCBitBuilder:
             if action == "a":
                 try:
                     result = self._add_cbit()
-                    if result is None:
-                        return None
                     if result is False:
                         continue
                     cbit, readback = result
@@ -725,8 +723,6 @@ class GuidedCBitBuilder:
                         ]
                     else:
                         replacement = self._add_cbit()
-                        if replacement is None:
-                            return None
                         if replacement is False:
                             continue
                         cbit, readback = replacement
@@ -751,8 +747,6 @@ class GuidedCBitBuilder:
                     self.output("Invalid link selection.")
             elif action == "l":
                 result = self._add_link(frames)
-                if result is None:
-                    return None
                 if result is False:
                     continue
                 connections.append(result)
@@ -785,7 +779,7 @@ class GuidedCBitBuilder:
                     try:
                         envelope = CandidateEnvelope(str(uuid.uuid4()), sentence, tuple(frames), tuple(connections),
                             tuple(unresolved), created_at=datetime.now(timezone.utc).isoformat(), act=act)
-                    except ValueError as error:
+                    except (ValueError, TypeError) as error:
                         self.output(f"Candidate not saved: {error}")
                         continue
                     save_jsonl(output_path, envelope)
