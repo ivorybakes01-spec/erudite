@@ -206,11 +206,7 @@ class CognitiveRuntime:
         report = self.reasoning_cycle.run(ReasoningCycleRequest(
             question=task.objective,
             draft="Reasoning completed; inspect the report for supported conclusions and unresolved goals.",
-            upstream_status=(
-                "COMPLETE" if report.reasoning is not None
-                and report.reasoning.status.value == "COMPLETE"
-                else "NEEDS_REVIEW"
-            ),
+            upstream_status="NEEDS_REVIEW",
             answer_basis="The structured ReasoningTask and its inspectable controller report.",
             reasoning_task=task,
         ))
