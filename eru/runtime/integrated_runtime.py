@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
+from typing import TYPE_CHECKING
 
 from eru.dev.interface import DeveloperInterface
 from eru.contracts.cbit import CBitInput
@@ -34,6 +35,9 @@ from eru.runtime.learning_recovery import (
     RecoverableLearningDialogue,
 )
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
+
+if TYPE_CHECKING:
+    from eru.runtime.cognitive_runtime import CognitiveRuntimeResult
 
 
 @dataclass(frozen=True)
@@ -63,7 +67,7 @@ class IntegratedRuntimeTurn:
     message: ConversationMessage
     conversation_turn: ConversationTurn | None = None
     learning_answer: LearningDialogueAnswer | None = None
-    cognitive_result: object | None = None
+    cognitive_result: CognitiveRuntimeResult | None = None
 
 
 class EruditeRuntime:
