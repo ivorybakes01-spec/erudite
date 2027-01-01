@@ -116,3 +116,19 @@ Remaining gaps:
 - Authorization references are identifiers supplied by trusted ingress; this subsystem does not authenticate the authorizer.
 - There is not yet a connected-source executor, budget enforcement at the connector boundary, or a complete defer/reopen/retry state machine.
 - The lifecycle is therefore a durable authorization and evidence-review foundation, not yet complete autonomous information-seeking.
+
+### Batch 3 — mistake signals and provisional corrections
+
+Implemented on the Agency v3 branch:
+
+- The coordinator can discover recorded prediction/outcome mismatches and revalidate every referenced evidence item against current SemanticCore state.
+- Withdrawn, missing, foreign, or otherwise unsupported evidence makes the signal non-current.
+- A correction candidate can be recorded only against a current mistake signal, existing original/candidate propositions, and currently supporting evidence for the candidate.
+- Correction records retain the originating mistake signal and are explicitly marked `REVIEW_REQUIRED` and `adjudicated: false`.
+- Creating a correction candidate does not modify proposition status, retract evidence, or promote the candidate.
+- Tests cover supported correction proposals and withdrawn-evidence rejection.
+
+Remaining gaps:
+- Mismatch discovery currently starts from recorded self-evaluations. It does not yet autonomously detect every failed inference, contradiction, or invalid proof replay across the reasoning engine.
+- Root-cause diagnosis and correction validation against held-out evidence are not yet automated.
+- Explicit user adjudication is still required before any correction changes established knowledge.
