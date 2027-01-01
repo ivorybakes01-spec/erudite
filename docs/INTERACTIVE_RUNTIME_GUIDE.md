@@ -14,10 +14,17 @@ From the repository root, run the original demonstration:
 python demo.py
 ```
 
-Run the interactive shell:
+Run the interactive shell in CBit-only mode (the default):
 
 ```bash
 python interactive.py
+```
+
+Older English-oriented prototype commands are disabled by default. Enable
+them only as a separate legacy toolset with:
+
+```bash
+python interactive.py --legacy-language
 ```
 
 Run the small proof-driven conversation demo:
