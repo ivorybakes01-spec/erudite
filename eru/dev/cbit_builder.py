@@ -760,6 +760,9 @@ def main(argv: list[str] | None = None) -> int:
     except (EOFError, KeyboardInterrupt):
         print("\nCancelled; nothing was saved.")
         return 130
+    except (OSError, ValueError) as error:
+        print(f"Not saved: {error}")
+        return 1
     if result is None:
         print("Cancelled; nothing was saved.")
         return 0
