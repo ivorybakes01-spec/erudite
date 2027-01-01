@@ -318,22 +318,31 @@ class GuidedCBitBuilder:
         return self.input(prompt).strip()
 
     def _entity(self, prompt: str, *, allow_no_object: bool = False) -> str | None:
-        raw = self._ask(prompt)
-        if raw.lower() in {"cancel", "q"}:
-            return None
-        if raw.lower() == "b":
-            raise Back()
-        if allow_no_object and raw.upper() in {"NONE", PAD}:
-            return PAD
-        label = _label(raw, "entity")
-        if label == PAD:
-            raise ValueError("NOTAPPLICABLEPARTCBIT is not an entity label")
-        if label in self.entities:
-            return self.entities[label]
-        if self._ask(f"New entity '{label}' — confirm? [y/N] ").lower() != "y":
-            raise ValueError("new entity was not confirmed")
-        self.entities[label] = label
-        return label
+        while True:
+            raw = self._ask(prompt)
+            if raw.lower() in {"cancel", "q"}:
+                return None
+            if raw.lower() == "b":
+                raise Back()
+            if allow_no_object and raw.upper() in {"NONE", PAD}:
+                return PAD
+            try:
+                label = _label(raw, "entity")
+            except ValueError as error:
+                self.output(f"Invalid entity label: {error}")
+                continue
+            if label == PAD:
+                self.output("NOTAPPLICABLEPARTCBIT is not an entity label.")
+                continue
+            if label in self.entities:
+                return self.entities[label]
+            confirmation = self._ask(f"New entity '{label}' — confirm? [y/N] ")
+            if confirmation.lower() in {"y", "yes"}:
+                self.entities[label] = label
+                return label
+            if confirmation.lower() in {"q", "cancel"}:
+                return None
+            self.output("Entity not added; enter another label or q to cancel.")
 
     def _yes_no(self, prompt: str) -> bool | None:
         while True:
@@ -348,21 +357,24 @@ class GuidedCBitBuilder:
 
     def _choose(self, title: str, values: Iterable[str]) -> str | None:
         choices = tuple(values)
-        self.output(title)
-        for index, value in enumerate(choices, 1):
-            self.output(f"  {index}. {value}")
-        raw = self._ask("Choice (b=back, q=cancel): ").lower()
-        if raw == "q":
-            return None
-        if raw == "b":
-            raise Back()
-        try:
-            index = int(raw)
-            if 1 <= index <= len(choices):
-                return choices[index - 1]
-        except ValueError:
-            pass
-        raise ValueError("invalid menu choice")
+        if not choices:
+            raise ValueError("no reviewed choices are available")
+        while True:
+            self.output(title)
+            for index, value in enumerate(choices, 1):
+                self.output(f"  {index}. {value}")
+            raw = self._ask("Choice (b=back, q=cancel): ").lower()
+            if raw == "q":
+                return None
+            if raw == "b":
+                raise Back()
+            try:
+                index = int(raw)
+                if 1 <= index <= len(choices):
+                    return choices[index - 1]
+            except ValueError:
+                pass
+            self.output("Invalid menu choice; choose one of the listed numbers.")
 
     def _add_cbit(self) -> tuple[str, str] | None | bool:
         """Run a reversible field-by-field wizard.
