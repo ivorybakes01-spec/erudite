@@ -479,7 +479,8 @@
         "operation": "ADDITION",
         "result": "45",
         "unit": "ITEMS"
-      }
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
     },
     {
       "id": "M02",
@@ -501,7 +502,8 @@
         "operation": "SUBTRACTION",
         "result": "25",
         "unit": "ITEMS"
-      }
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
     },
     {
       "id": "M03",
@@ -523,7 +525,8 @@
         "operation": "MULTIPLICATION",
         "result": "48",
         "unit": "(GROUPS*ITEMS)"
-      }
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
     },
     {
       "id": "M04",
@@ -545,7 +548,8 @@
         "operation": "DIVISION",
         "result": "12",
         "unit": "(ITEMS/GROUPS)"
-      }
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
     },
     {
       "id": "M05",
@@ -567,7 +571,8 @@
         "operation": "PERCENTAGE",
         "result": "36",
         "unit": "ITEMS"
-      }
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
     },
     {
       "id": "M06",
@@ -589,7 +594,8 @@
         "operation": "PERCENT_CHANGE",
         "result": "25",
         "unit": "PERCENT"
-      }
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
     },
     {
       "id": "M07",
@@ -611,7 +617,8 @@
         "operation": "RATE",
         "result": "50",
         "unit": "(KM/H)"
-      }
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
     }
   ]
 }
