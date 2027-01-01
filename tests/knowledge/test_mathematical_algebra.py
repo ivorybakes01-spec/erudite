@@ -1,4 +1,5 @@
 import unittest
+from decimal import Decimal
 from fractions import Fraction
 
 from eru.knowledge.core.mathematical_algebra import Polynomial, solve_polynomial_equation_with_rational_roots
