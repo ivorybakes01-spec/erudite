@@ -10,7 +10,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from eru.knowledge.candidate_envelope import CandidateEnvelope
 from eru.knowledge.core.triple_reasoner import TripleReasoner
@@ -25,10 +25,10 @@ class CandidateCorpusValidationError(ValueError):
 
 
 def parse_cbit_triple(value: str) -> tuple[str, str, str]:
-    """Parse the repository's stored three-component parenthesized CBit form.
+    """Parse the stored three-component parenthesized CBit triple form.
 
-    This is intentionally not the English language parser. It accepts only
-    the canonical uppercase entity/predicate/entity triple serialization.
+    This is deliberately not the English language parser. It accepts only
+    uppercase entity/predicate/entity tuple serialization.
     """
     if not isinstance(value, str):
         raise CandidateCorpusValidationError("CBit must be a string")
@@ -115,18 +115,19 @@ def validate_batch(batch_dir: Path) -> dict[str, Any]:
     reasoner = TripleReasoner()
     predicates: Counter[str] = Counter()
     for candidate in candidates:
-        parse = validate_candidate_pair(
+        parsed = validate_candidate_pair(
             candidate, envelope_by_id[candidate["candidate_id"]], reasoner
         )
-        predicates[parse[1]] += 1
+        predicates[parsed[1]] += 1
 
-    root = batch_dir.parents[1]
-    source_path = root / "sources" / batch_id / "sources.jsonl"
-    provenance_path = root / "sources" / batch_id / "provenance.jsonl"
+    knowledge_root = batch_dir.parents[1]
+    source_path = knowledge_root / "sources" / batch_id / "sources.jsonl"
+    provenance_path = knowledge_root / "sources" / batch_id / "provenance.jsonl"
     sources = _read_jsonl(source_path)
     provenance = _read_jsonl(provenance_path)
     source_ids = {record.get("source_id") for record in sources}
     candidate_id_set = set(candidate_ids)
+    provenance_ids = {record.get("provenance_id") for record in provenance}
     for record in provenance:
         if record.get("candidate_id") not in candidate_id_set:
             raise CandidateCorpusValidationError(
@@ -138,7 +139,7 @@ def validate_batch(batch_dir: Path) -> dict[str, Any]:
             )
     for candidate in candidates:
         for provenance_id in candidate.get("provenance_ids", []):
-            if provenance_id not in {record.get("provenance_id") for record in provenance}:
+            if provenance_id not in provenance_ids:
                 raise CandidateCorpusValidationError(
                     f"{candidate['candidate_id']}: missing provenance record {provenance_id}"
                 )
@@ -154,13 +155,19 @@ def validate_batch(batch_dir: Path) -> dict[str, Any]:
 
 
 def validate_corpus(knowledge_root: Path) -> dict[str, Any]:
-    """Validate all candidate batches and report exact duplicate CBit strings."""
+    """Validate supported batches and scan all batches for exact CBit duplicates.
+
+    Legacy candidate batches without CandidateEnvelope v2 are counted and
+    reported as skipped rather than silently treated as validated.
+    """
     candidate_root = knowledge_root / "candidates"
     batch_dirs = sorted(
         path for path in candidate_root.iterdir()
         if path.is_dir() and (path / "candidates.jsonl").is_file()
     )
-    reports = [validate_batch(path) for path in batch_dirs]
+    supported = [path for path in batch_dirs if (path / "candidate_envelopes.jsonl").is_file()]
+    skipped = [path.name for path in batch_dirs if path not in supported]
+    reports = [validate_batch(path) for path in supported]
     seen: dict[str, str] = {}
     duplicates: list[dict[str, str]] = []
     for batch_dir in batch_dirs:
@@ -175,12 +182,14 @@ def validate_corpus(knowledge_root: Path) -> dict[str, Any]:
             else:
                 seen[cbit] = batch_dir.name
     return {
-        "batches": len(reports),
-        "candidates": sum(r["candidates"] for r in reports),
-        "envelopes": sum(r["envelopes"] for r in reports),
-        "sources": sum(r["sources"] for r in reports),
-        "provenance": sum(r["provenance"] for r in reports),
-        "duplicate_cbits": duplicates,
+        "candidate_batches": len(batch_dirs),
+        "validated_batches": len(reports),
+        "skipped_legacy_batches_without_envelope_v2": skipped,
+        "validated_candidates": sum(r["candidates"] for r in reports),
+        "validated_envelopes": sum(r["envelopes"] for r in reports),
+        "validated_sources": sum(r["sources"] for r in reports),
+        "validated_provenance": sum(r["provenance"] for r in reports),
+        "duplicate_cbits_across_all_batches": duplicates,
         "batch_reports": reports,
     }
 
@@ -202,7 +211,10 @@ def main() -> int:
     except (CandidateCorpusValidationError, OSError, ValueError) as exc:
         print(json.dumps({"valid": False, "error": str(exc)}, indent=2))
         return 1
-    report["valid"] = not report["duplicate_cbits"]
+    report["valid"] = (
+        not report["duplicate_cbits_across_all_batches"]
+        and not report["skipped_legacy_batches_without_envelope_v2"]
+    )
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["valid"] else 1
 

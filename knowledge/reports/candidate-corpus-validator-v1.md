@@ -6,13 +6,14 @@ The repository has a canonical CBit data model and a separate English language p
 
 ## Validation layers
 
-1. Parse the repository's current three-component stored tuple notation.
+1. Parse the stored three-component parenthesized CBit tuple form.
 2. Validate CandidateEnvelope v2 using the production `CandidateEnvelope.from_dict` loader and production semantic enums.
 3. Check predicate names against the production `RELATIONS` registry.
 4. Construct each triple through the production `TripleReasoner.create_cbit` core-model path.
 5. Check candidate/envelope ID and CBit alignment.
 6. Check batch source and provenance references.
 7. Detect exact duplicate CBit strings across all candidate batch directories.
+8. Explicitly list legacy candidate batches that do not yet have CandidateEnvelope v2; they are not counted as validated.
 
 ## Scope and limitations
 
@@ -21,6 +22,7 @@ The repository has a canonical CBit data model and a separate English language p
 - It supports only three-component stored tuple strings. QUAD/PENTA serialization needs an explicit canonical format and parser before being accepted.
 - It does not claim that the English parser accepts CBit tuple strings.
 - It does not independently verify external source rights or factual claims.
+- The corpus command exits non-zero if any legacy batch is skipped or an exact duplicate is found, making incomplete coverage visible.
 
 ## Tests
 
