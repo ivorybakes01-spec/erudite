@@ -21,6 +21,7 @@ automatically define current behavior.
 
 - [CBit rulebook](CBIT_RULEBOOK.md) — current CBit structures, roles, modifiers, and reasoning boundaries.
 - [CBit mathematical expression solving](CBIT_MATH_EXPRESSION_V1.md) — evidence-backed expression evaluation and polynomial equation solving.
+- [SAT Math CBit smoke benchmark](SAT_MATH_CBIT_SMOKE_BENCHMARK_V1.md) — original regression cases and accuracy-measurement limits.
 - [CBit model rulebook](CBIT_MODEL_RULEBOOK.md) — model-level representation and semantics reference.
 - [CBit wiki](CBIT_WIKI.md) — CBit concepts and examples.
 - [Recursive propositions and CBits](ERU_BETA_TRIPLES.md) — canonical SemanticCore model and triple-only inference behavior.
