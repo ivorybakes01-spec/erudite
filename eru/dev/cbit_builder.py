@@ -63,6 +63,7 @@ class FrameConnection:
     role: str
     target_frame: str
     status: str = "CANDIDATE"
+    target_argument: str | None = None
 
 @dataclass(frozen=True)
 class CandidateEnvelope:
@@ -96,7 +97,7 @@ class CandidateEnvelope:
                 raise ValueError(f"unreviewed modifier: {parsed.modifier}")
         seen_links = set()
         for link in self.connections:
-            identity = (link.source_frame, link.role, link.target_frame)
+            identity = (link.source_frame, link.role, link.target_frame, link.target_argument)
             if identity in seen_links:
                 raise ValueError("duplicate frame connection")
             seen_links.add(identity)
@@ -106,6 +107,23 @@ class CandidateEnvelope:
                 raise ValueError("connection endpoints must reference frames in this idea")
             if link.source_frame == link.target_frame:
                 raise ValueError("a frame cannot connect to itself")
+            if link.target_argument is not None:
+                if link.role not in {"PROPERTY_OF", "RELATION_OF"}:
+                    raise ValueError("participant endpoints are only valid for PROPERTY_OF or RELATION_OF")
+                target = next(frame for frame in self.frames if frame.frame_id == link.target_frame)
+                parsed_target = parse_cbit_tuple(target.cbit)
+                allowed_arguments = {"SUBJECT", "OBJECT"}
+                if parsed_target.extra_role:
+                    allowed_arguments.add(parsed_target.extra_role)
+                if link.target_argument not in allowed_arguments:
+                    raise ValueError("connection target argument is not present in the target CBit")
+            if link.role in {"CONDITION", "RESULT"}:
+                if not any(
+                    other.source_frame == link.source_frame
+                    and other.role in ({"RESULT"} if link.role == "CONDITION" else {"CONDITION"})
+                    for other in self.connections
+                ):
+                    raise ValueError("conditional links require paired CONDITION and RESULT records from the same operator frame")
 
 def _label(value: str, field_name: str) -> str:
     normalized = re.sub(r"[^A-Za-z0-9]+", "_", value.strip()).strip("_").upper()
@@ -305,7 +323,7 @@ class GuidedCBitBuilder:
                     self.output("There are no links to remove.")
                     continue
                 try:
-                    labels = tuple(f"{i + 1}. {link.source_frame} --{link.role}--> {link.target_frame}" for i, link in enumerate(connections))
+                    labels = tuple(f"{i + 1}. {link.source_frame} --{link.role}--> {link.target_frame}{'.' + link.target_argument if link.target_argument else ''}" for i, link in enumerate(connections))
                     selected = self._choose("Select a link:", labels)
                     if selected is None:
                         return None
@@ -327,7 +345,18 @@ class GuidedCBitBuilder:
                     target = self._choose("TO frame:", ids)
                     if target is None: return None
                     if source == target: raise ValueError("a frame cannot connect to itself")
-                    connections.append(FrameConnection(source, role, target))
+                    target_argument = None
+                    if role in {"PROPERTY_OF", "RELATION_OF"}:
+                        target_frame = next(frame for frame in frames if frame.frame_id == target)
+                        parsed_target = parse_cbit_tuple(target_frame.cbit)
+                        args = ["SUBJECT", "OBJECT"]
+                        if parsed_target.extra_role:
+                            args.append(parsed_target.extra_role)
+                        target_argument = self._choose("TO participant:", args)
+                        if target_argument is None: return None
+                    proposed = FrameConnection(source, role, target, target_argument=target_argument)
+                    # Conditional operator links must be paired; the envelope validates the completed pair.
+                    connections.append(proposed)
                 except Back:
                     continue
             elif action == "r":
@@ -335,7 +364,8 @@ class GuidedCBitBuilder:
                 for frame in frames:
                     self.output(f"{frame.frame_id}: {frame.cbit}\n  READ-BACK: {frame.readback}")
                 for link in connections:
-                    self.output(f"{link.source_frame} --{link.role}--> {link.target_frame}")
+                    endpoint = f".{link.target_argument}" if link.target_argument else ""
+                    self.output(f"{link.source_frame} --{link.role}--> {link.target_frame}{endpoint}")
                 for note in unresolved:
                     self.output("UNRESOLVED: " + note)
                 if self._ask("Confirm this complete idea as a CANDIDATE? [y/N] ").lower() == "y":
