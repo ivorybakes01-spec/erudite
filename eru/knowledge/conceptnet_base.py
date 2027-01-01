@@ -237,7 +237,7 @@ class ConceptNetEnglish:
         if relation:
             query += " AND predicate = ?"
             parameters.append(_relation_predicate(relation))
-        query += " ORDER BY assertion_uri  # stable order; weight is not confidence"
+        query += " ORDER BY assertion_uri"
         if limit is not None:
             query += " LIMIT ?"
             parameters.append(limit)
