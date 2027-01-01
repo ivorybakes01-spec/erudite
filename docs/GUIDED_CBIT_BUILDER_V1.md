@@ -14,8 +14,9 @@ python -m eru.dev.cbit_builder --output data/cbit_candidates.jsonl
 
 The output is JSONL: one complete idea per line, using schema version 1.
 Appending is protected by an exclusive Linux file lock and fsync; existing
-records are validated before a new record is appended. A malformed existing
-file blocks further appends rather than being silently extended.
+records are validated before a new record is appended. Duplicate candidate IDs
+are rejected. A malformed existing file blocks further appends rather than
+being silently extended.
 Each line preserves the original sentence, utterance act, every CBit frame,
 its read-back, directed connections, unresolved notes, and candidate status.
 An idea may contain any number of frames; frame IDs are consecutive and are
