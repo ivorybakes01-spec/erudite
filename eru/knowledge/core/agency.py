@@ -162,7 +162,7 @@ class AgencyLedger:
     """SQLite-backed agency history with explicit provenance and no auto-execution."""
 
     FORMAT = "eru.agency-ledger"
-    VERSION = 1
+    VERSION = 2
 
     def __init__(self, database_path: str | Path) -> None:
         self.database_path = str(database_path)
