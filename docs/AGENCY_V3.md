@@ -81,3 +81,22 @@ For each acceptance criterion report separately:
 - known limitations and remaining backlog.
 
 No overall "independent agency complete" claim until all six criteria are implemented and cross-system tests pass. A passing unit suite alone is not evidence of general autonomy, consciousness, or reliable real-world behavior.
+
+## Implementation log
+
+### Batch 1 — action-gate hardening and runtime composition
+
+Implemented on the Agency v3 branch:
+
+- Interactive scientific exploration now fails closed when no action guard is supplied. A missing guard no longer implicitly authorizes an action.
+- The environment's visible state and currently legal action are rechecked after guard approval and immediately before calling the adapter's execution method.
+- Regression tests cover absent-guard refusal and a state change between authorization and execution.
+- `EruditeRuntime` now exposes an `AgencyCoordinator` bound to the same `DeveloperInterface` and persistent `AgencyLedger`; an integration test checks those shared references.
+
+Not yet established:
+
+- This is one known action pathway, not proof that every external action entry point in every adapter is centrally gated.
+- The post-authorization observation check narrows the race but cannot provide atomicity against a concurrent environment change between the final observation and adapter side effect. Adapters need a state-version/token or atomic conditional-execution contract for that guarantee.
+- The current guard callback remains environment-supplied; this batch does not yet provide a universal trusted consequence classifier or authorization provider.
+- Curiosity lifecycle, autonomous error diagnosis/correction, creator instruction-vs-fact separation, and CBit-native agency command dispatch remain unimplemented.
+- No test execution is claimed from remote repository writes. Local focused and full-suite validation is pending.
