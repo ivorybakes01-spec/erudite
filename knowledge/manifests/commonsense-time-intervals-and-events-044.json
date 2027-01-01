@@ -1,0 +1,79 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-time-intervals-and-events-044",
+  "topic": "Events, instants, time intervals, duration, clocks, frequency, and period",
+  "branch": "knowledge/space-time-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "25 DRAFT propositions using registered IS_A, HAS_PART, HAS_PROPERTY, DOES, and CAN relations",
+    "Event, instant, and interval distinctions",
+    "Interval boundaries and event sequences",
+    "Clock and atomic-clock measurement roles",
+    "Second as a unit of duration/time interval",
+    "Frequency and period concepts"
+  ],
+  "exclusions": [
+    "No atomic-clock construction or operating procedures",
+    "No numerical time conversions or frequency calculations",
+    "No calendar/time-zone rules",
+    "No event-boundary inclusion conventions",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-time-intervals-and-events-044-s001",
+    "commonsense-time-intervals-and-events-044-s002",
+    "commonsense-time-intervals-and-events-044-s003",
+    "commonsense-time-intervals-and-events-044-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-time-intervals-and-events-044-c001",
+    "commonsense-time-intervals-and-events-044-c002",
+    "commonsense-time-intervals-and-events-044-c003",
+    "commonsense-time-intervals-and-events-044-c004",
+    "commonsense-time-intervals-and-events-044-c005",
+    "commonsense-time-intervals-and-events-044-c006",
+    "commonsense-time-intervals-and-events-044-c007",
+    "commonsense-time-intervals-and-events-044-c008",
+    "commonsense-time-intervals-and-events-044-c009",
+    "commonsense-time-intervals-and-events-044-c010",
+    "commonsense-time-intervals-and-events-044-c011",
+    "commonsense-time-intervals-and-events-044-c012",
+    "commonsense-time-intervals-and-events-044-c013",
+    "commonsense-time-intervals-and-events-044-c014",
+    "commonsense-time-intervals-and-events-044-c015",
+    "commonsense-time-intervals-and-events-044-c016",
+    "commonsense-time-intervals-and-events-044-c017",
+    "commonsense-time-intervals-and-events-044-c018",
+    "commonsense-time-intervals-and-events-044-c019",
+    "commonsense-time-intervals-and-events-044-c020",
+    "commonsense-time-intervals-and-events-044-c021",
+    "commonsense-time-intervals-and-events-044-c022",
+    "commonsense-time-intervals-and-events-044-c023",
+    "commonsense-time-intervals-and-events-044-c024",
+    "commonsense-time-intervals-and-events-044-c025"
+  ],
+  "unresolved_ids": [
+    "commonsense-time-intervals-and-events-044-u001",
+    "commonsense-time-intervals-and-events-044-u002",
+    "commonsense-time-intervals-and-events-044-u003",
+    "commonsense-time-intervals-and-events-044-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-time-intervals-and-events-044/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 25 candidate records, 25 envelopes, 4 sources, 25 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, HAS_PART, HAS_PROPERTY, DOES, or CAN with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
