@@ -471,6 +471,44 @@ class AgencyLedger:
         self._append("ACTION_DECISION", payload)
         return AgencyDecision(decision_id, context, assessment, executed=False)
 
+    def record_preflight(
+        self,
+        decision_id: str,
+        action_id: str,
+        *,
+        context: DecisionContext,
+        consequence: str,
+        reversible: bool,
+        human_authorized: bool,
+        evidence_ids: tuple[str, ...],
+        blockers: tuple[str, ...],
+        selected: bool,
+    ) -> str:
+        """Persist the full consequence/authority gate result without execution."""
+        self._ensure_open()
+        decision_id = _text(decision_id, "decision ID")
+        action_id = _text(action_id, "action ID")
+        if not isinstance(context, DecisionContext):
+            raise TypeError("context must be DecisionContext")
+        if not isinstance(reversible, bool) or not isinstance(human_authorized, bool):
+            raise TypeError("reversible and human_authorized must be booleans")
+        refs = _references(evidence_ids, "evidence IDs", required=False)
+        reasons = _references(blockers, "blockers", required=False)
+        if not isinstance(selected, bool):
+            raise TypeError("selected must be a boolean")
+        return self._append("ACTION_PREFLIGHT", {
+            "decision_id": decision_id,
+            "action_id": action_id,
+            "context": context.value,
+            "consequence": _text(consequence, "consequence level"),
+            "reversible": reversible,
+            "human_authorized": human_authorized,
+            "evidence_ids": list(refs),
+            "blockers": list(reasons),
+            "selected": selected,
+            "executed": False,
+        })
+
     def records(self, *, kind: str | None = None) -> tuple[dict[str, object], ...]:
         self._ensure_open()
         if kind is None:
