@@ -1,0 +1,327 @@
+"""Evidence-gated agency orchestration over the persistent AgencyLedger.
+
+The coordinator connects existing agency records to the live SemanticCore.
+It validates provenance at the point of use, treats disagreement as review
+rather than override, and makes consequence checks mandatory before an action
+can be recommended. It never executes an action or creates semantic evidence.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import IntEnum
+from typing import Iterable
+
+from eru.knowledge.core.agency import (
+    AgencyDecision,
+    AgencyLedger,
+    AssumptionChallenge,
+    CuriosityProposal,
+    Disagreement,
+    SelfEvaluation,
+)
+from eru.knowledge.core.semantic_core import (
+    EvidenceId,
+    EvidenceStance,
+    PropositionAssessment,
+    PropositionId,
+)
+from eru.knowledge.core.uncertain_decisions import (
+    DecisionContext,
+    UncertainAction,
+    UncertainDecisionPolicy,
+)
+
+
+class ConsequenceLevel(IntEnum):
+    """Declared consequence severity; supplied by a trusted environment."""
+
+    LOW = 0
+    MODERATE = 1
+    HIGH = 2
+    CRITICAL = 3
+
+
+@dataclass(frozen=True)
+class EvidenceReview:
+    """A point-in-time audit of evidence references against SemanticCore."""
+
+    proposition_id: str
+    evidence_ids: tuple[str, ...]
+    assessment: PropositionAssessment
+    active_supporting_evidence: tuple[str, ...]
+    accepted: bool
+    reasons: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ActionPreflight:
+    """Consequence and authority gate; a recommendation is not execution."""
+
+    decision_id: str
+    action_id: str
+    context: DecisionContext
+    consequence: ConsequenceLevel
+    reversible: bool
+    human_authorized: bool
+    evidence_reviews: tuple[EvidenceReview, ...]
+    blockers: tuple[str, ...]
+    decision: AgencyDecision
+
+    @property
+    def may_request_execution(self) -> bool:
+        return not self.blockers and self.decision.assessment.selected_action == self.action_id
+
+
+def _unique_text(values: Iterable[str], name: str, *, required: bool) -> tuple[str, ...]:
+    result = tuple(values)
+    if required and not result:
+        raise ValueError(f"{name} must contain at least one reference")
+    if any(not isinstance(value, str) or not value.strip() for value in result):
+        raise ValueError(f"{name} must contain only non-empty strings")
+    if len(result) != len(set(result)):
+        raise ValueError(f"{name} must not contain duplicates")
+    return tuple(value.strip() for value in result)
+
+
+class AgencyCoordinator:
+    """Evidence-aware agency facade bound to one DeveloperInterface and ledger.
+
+    Evidence is revalidated on every call, so withdrawn evidence cannot
+    continue authorizing an old assumption challenge or action preflight.
+    """
+
+    def __init__(self, interface: object, ledger: AgencyLedger) -> None:
+        from eru.dev.interface import DeveloperInterface
+
+        if not isinstance(interface, DeveloperInterface):
+            raise TypeError("interface must be a DeveloperInterface")
+        if not isinstance(ledger, AgencyLedger):
+            raise TypeError("ledger must be an AgencyLedger")
+        self.interface = interface
+        self.ledger = ledger
+
+    @property
+    def core(self):
+        return self.interface.workspace.reasoner.core
+
+    def review_evidence(
+        self,
+        proposition_id: str,
+        evidence_ids: Iterable[str],
+        *,
+        require_supported: bool = True,
+    ) -> EvidenceReview:
+        proposition_text = proposition_id.strip() if isinstance(proposition_id, str) else ""
+        if not proposition_text:
+            raise ValueError("proposition ID must be a non-empty string")
+        refs = _unique_text(evidence_ids, "evidence IDs", required=True)
+        identifier = PropositionId(proposition_text)
+        proposition = self.core.get_proposition(identifier)
+        if proposition is None:
+            raise ValueError(f"unknown proposition ID: {proposition_text}")
+        assessment = self.core.assessment_for(identifier)
+        reasons: list[str] = []
+        active_supporting: list[str] = []
+        for raw_id in refs:
+            evidence = self.core.get_evidence(EvidenceId(raw_id))
+            if evidence is None:
+                reasons.append(f"unknown evidence: {raw_id}")
+                continue
+            if evidence.proposition_id != identifier:
+                reasons.append(f"evidence {raw_id} belongs to a different proposition")
+                continue
+            if not self.core.is_evidence_active(evidence.id):
+                reasons.append(f"evidence {raw_id} is inactive")
+                continue
+            if evidence.stance is not EvidenceStance.SUPPORTS:
+                reasons.append(f"evidence {raw_id} does not support the proposition")
+                continue
+            active_supporting.append(raw_id)
+        if require_supported and assessment is not PropositionAssessment.SUPPORTED:
+            reasons.append(f"proposition assessment is {assessment.value}, not SUPPORTED")
+        return EvidenceReview(
+            proposition_text,
+            refs,
+            assessment,
+            tuple(active_supporting),
+            not reasons and bool(active_supporting),
+            tuple(reasons),
+        )
+
+    def propose_curiosity(
+        self,
+        question: str,
+        rationale: str,
+        *,
+        priority: int,
+        evidence_basis: tuple[tuple[str, tuple[str, ...]], ...] = (),
+        context: str | None = None,
+    ) -> CuriosityProposal:
+        """Persist a question after validating any evidence used to motivate it."""
+        validated: list[str] = []
+        for proposition_id, evidence_ids in evidence_basis:
+            review = self.review_evidence(proposition_id, evidence_ids)
+            if not review.accepted:
+                raise ValueError(
+                    "curiosity evidence basis is not currently supported: "
+                    + "; ".join(review.reasons)
+                )
+            validated.extend(review.active_supporting_evidence)
+        if len(validated) != len(set(validated)):
+            raise ValueError("curiosity evidence basis contains duplicate evidence")
+        return self.ledger.propose_curiosity(
+            question,
+            rationale,
+            priority=priority,
+            evidence_ids=tuple(validated),
+            context=context,
+        )
+
+    def challenge_assumption(
+        self,
+        assumption_proposition_id: str,
+        reason: str,
+        *,
+        contrary_proposition_id: str,
+        evidence_ids: tuple[str, ...],
+        context: str | None = None,
+    ) -> AssumptionChallenge:
+        """Challenge a premise only with active support for a contrary claim."""
+        review = self.review_evidence(contrary_proposition_id, evidence_ids)
+        if not review.accepted:
+            raise ValueError(
+                "assumption challenge lacks currently supported contrary evidence: "
+                + "; ".join(review.reasons)
+            )
+        return self.ledger.question_assumption(
+            assumption_proposition_id,
+            reason,
+            evidence_ids=review.active_supporting_evidence,
+            context=context,
+        )
+
+    def evaluate_self(
+        self,
+        decision_id: str,
+        expected_outcome: str,
+        observed_outcome: str,
+        *,
+        evidence_basis: tuple[tuple[str, tuple[str, ...]], ...],
+        source: str,
+        context: str | None = None,
+    ) -> SelfEvaluation:
+        """Detect an outcome mismatch without asserting its cause."""
+        validated: list[str] = []
+        for proposition_id, evidence_ids in evidence_basis:
+            review = self.review_evidence(proposition_id, evidence_ids)
+            if not review.accepted:
+                raise ValueError(
+                    "self-evaluation evidence is not currently supported: "
+                    + "; ".join(review.reasons)
+                )
+            validated.extend(review.active_supporting_evidence)
+        if not validated:
+            raise ValueError("self-evaluation requires supported outcome evidence")
+        return self.ledger.evaluate_self(
+            decision_id,
+            expected_outcome,
+            observed_outcome,
+            evidence_ids=tuple(dict.fromkeys(validated)),
+            source=source,
+            context=context,
+        )
+
+    def disagree_with_authority(
+        self,
+        authority: str,
+        instruction_reference: str,
+        *,
+        contrary_claims: tuple[tuple[str, tuple[str, ...]], ...],
+        explanation: str,
+        context: str | None = None,
+    ) -> Disagreement:
+        """Record an evidence-backed disagreement; never silently override."""
+        if not contrary_claims:
+            raise ValueError("at least one contrary claim is required")
+        proposition_ids: list[str] = []
+        evidence_ids: list[str] = []
+        for proposition_id, refs in contrary_claims:
+            review = self.review_evidence(proposition_id, refs)
+            if not review.accepted:
+                raise ValueError(
+                    f"contrary claim {proposition_id} is not established: "
+                    + "; ".join(review.reasons)
+                )
+            proposition_ids.append(proposition_id)
+            evidence_ids.extend(review.active_supporting_evidence)
+        return self.ledger.record_disagreement(
+            authority,
+            instruction_reference,
+            contrary_proposition_ids=tuple(dict.fromkeys(proposition_ids)),
+            evidence_ids=tuple(dict.fromkeys(evidence_ids)),
+            explanation=explanation,
+            context=context,
+        )
+
+    def preflight_action(
+        self,
+        decision_id: str,
+        action: UncertainAction,
+        *,
+        context: DecisionContext,
+        consequence: ConsequenceLevel,
+        reversible: bool,
+        human_authorized: bool,
+        evidence_basis: tuple[tuple[str, tuple[str, ...]], ...],
+        policy: UncertainDecisionPolicy,
+    ) -> ActionPreflight:
+        """Require evidence, known context, consequence review and authority.
+
+        HIGH/CRITICAL actions require explicit human authorization. Any
+        irreversible action requires authorization. Missing/withdrawn evidence,
+        UNKNOWN context, or policy rejection produces ABSTAIN. No action runs.
+        """
+        if not isinstance(context, DecisionContext):
+            raise TypeError("context must be DecisionContext")
+        if not isinstance(consequence, ConsequenceLevel):
+            raise TypeError("consequence must be ConsequenceLevel")
+        if not isinstance(reversible, bool) or not isinstance(human_authorized, bool):
+            raise TypeError("reversible and human_authorized must be booleans")
+        if action.action_id.strip() == "":
+            raise ValueError("action ID must not be empty")
+        reviews: list[EvidenceReview] = []
+        blockers: list[str] = []
+        if context is DecisionContext.UNKNOWN:
+            blockers.append("environment context is unknown")
+        if not evidence_basis:
+            blockers.append("no evidence basis was supplied")
+        for proposition_id, evidence_ids in evidence_basis:
+            review = self.review_evidence(proposition_id, evidence_ids)
+            reviews.append(review)
+            if not review.accepted:
+                blockers.extend(review.reasons)
+        if consequence >= ConsequenceLevel.HIGH and not human_authorized:
+            blockers.append("high-consequence action requires explicit human authorization")
+        if not reversible and not human_authorized:
+            blockers.append("irreversible action requires explicit human authorization")
+
+        eligible_actions = () if blockers else (action,)
+        decision = self.ledger.evaluate_action(
+            decision_id,
+            eligible_actions,
+            context=context,
+            policy=policy,
+        )
+        if decision.assessment.selected_action is None and not blockers:
+            blockers.append(decision.assessment.stop_reason or "decision policy abstained")
+        return ActionPreflight(
+            decision_id,
+            action.action_id,
+            context,
+            consequence,
+            reversible,
+            human_authorized,
+            tuple(reviews),
+            tuple(dict.fromkeys(blockers)),
+            decision,
+        )
