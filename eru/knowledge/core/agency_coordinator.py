@@ -16,6 +16,8 @@ from eru.knowledge.core.agency import (
     AgencyDecision,
     AgencyLedger,
     AssumptionChallenge,
+    CuriosityInformationRequest,
+    CuriosityInformationResult,
     CuriosityProposal,
     Disagreement,
     SelfEvaluation,
@@ -287,6 +289,86 @@ class AgencyCoordinator:
             evidence_ids=tuple(validated),
             context=context,
         )
+
+    def authorize_curiosity_request(
+        self,
+        proposal_id: str,
+        *,
+        source: str,
+        scope: str,
+        budget: int,
+        expected_evidence_shape: str,
+        authorized_by: str,
+    ) -> CuriosityInformationRequest:
+        """Authorize a bounded information request after rechecking proposal evidence.
+
+        This records permission and a retrieval contract only. A separate
+        trusted connector must perform the retrieval and ingest any resulting
+        claims/evidence; this method never accesses an external source.
+        """
+        proposal = next(
+            (item for item in self.ledger.records(kind="CURIOSITY")
+             if item["record_id"] == proposal_id),
+            None,
+        )
+        if proposal is None:
+            raise ValueError(f"unknown curiosity proposal: {proposal_id}")
+        grouped: dict[str, list[str]] = {}
+        for evidence_id in proposal["payload"].get("evidence_ids", []):
+            evidence = self.core.get_evidence(EvidenceId(evidence_id))
+            if evidence is None:
+                raise ValueError("curiosity proposal contains unknown evidence")
+            grouped.setdefault(str(evidence.proposition_id), []).append(evidence_id)
+        for proposition_id, refs in grouped.items():
+            review = self.review_evidence(proposition_id, refs)
+            if not review.accepted:
+                raise ValueError(
+                    "curiosity proposal evidence is no longer supported: "
+                    + "; ".join(review.reasons)
+                )
+        return self.ledger.authorize_curiosity_request(
+            proposal_id,
+            source=source,
+            scope=scope,
+            budget=budget,
+            expected_evidence_shape=expected_evidence_shape,
+            authorized_by=authorized_by,
+        )
+
+    def record_curiosity_result(
+        self,
+        request_id: str,
+        *,
+        source: str,
+        result_reference: str,
+        evidence_basis: tuple[tuple[str, tuple[str, ...]], ...],
+        resolved: bool,
+        rationale: str,
+    ) -> CuriosityInformationResult:
+        """Record a connector result only after current evidence is revalidated."""
+        validated: list[str] = []
+        for proposition_id, refs in evidence_basis:
+            review = self.review_evidence(proposition_id, refs)
+            if not review.accepted:
+                raise ValueError(
+                    "curiosity result evidence is not currently supported: "
+                    + "; ".join(review.reasons)
+                )
+            validated.extend(review.active_supporting_evidence)
+        if resolved and not validated:
+            raise ValueError("a resolved curiosity request requires supported result evidence")
+        return self.ledger.record_curiosity_result(
+            request_id,
+            source=source,
+            result_reference=result_reference,
+            evidence_ids=tuple(dict.fromkeys(validated)),
+            resolved=resolved,
+            rationale=rationale,
+        )
+
+    def curiosity_history(self, proposal_id: str):
+        """Return the durable proposal/request/result lifecycle."""
+        return self.ledger.curiosity_history(proposal_id)
 
     def challenge_assumption(
         self,
