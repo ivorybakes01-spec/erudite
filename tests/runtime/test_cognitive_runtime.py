@@ -14,8 +14,9 @@ from eru.runtime.cognitive_runtime import CognitiveRuntime
 from eru.knowledge.core.planning import PlanningPattern
 from eru.knowledge.core.scenario_reasoner import ScenarioAction, ScenarioOutcome, ScenarioState
 from eru.runtime.integrated_runtime import EruditeRuntime
-from eru.runtime.message import ConversationMessage, MessageAct
+from eru.runtime.message import ConversationMessage, MessageAct, format_message, parse_message
 from eru.runtime.reasoning_cycle import ReasoningCycleRequest
+from eru.runtime.cbit_conversation import parse_cbit_tuple
 
 
 class CognitiveRuntimeTests(unittest.TestCase):
@@ -43,6 +44,7 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.outgoing.act.value, "ANSWER")
         self.assertIn("STATUS: UNKNOWN", result.outgoing.content)
         self.assertIn("CBIT: NONE", result.outgoing.content)
+        self.assertEqual(parse_message(format_message(result.outgoing)), result.outgoing)
 
     def test_dispatch_failure_still_receives_universal_pre_output_review(self):
         with patch.object(
@@ -112,6 +114,9 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertIn("HAS_MATHEMATICAL_RESULT", result.cbit_output)
         self.assertEqual(result.outgoing.act.value, "ANSWER")
         self.assertIn(result.cbit_output, result.outgoing.content)
+        parsed_output = parse_cbit_tuple(result.cbit_output)
+        self.assertEqual(parsed_output.predicate, "HAS_MATHEMATICAL_RESULT")
+        self.assertEqual(parse_message(format_message(result.outgoing)), result.outgoing)
         self.assertEqual(len(result.trace), 3)
         self.assertIsNotNone(result.reasoning_cycle)
         self.assertEqual(result.reasoning_cycle.final_status, "READY_WITH_CAVEATS")
