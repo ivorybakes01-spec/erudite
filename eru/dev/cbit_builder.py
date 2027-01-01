@@ -86,6 +86,12 @@ class CandidateEnvelope:
     def __post_init__(self) -> None:
         if self.schema_version != 1:
             raise ValueError("unsupported candidate envelope schema version")
+        if not isinstance(self.candidate_id, str) or not isinstance(self.original_sentence, str):
+            raise ValueError("candidate ID and original sentence must be text")
+        if not isinstance(self.frames, tuple) or not isinstance(self.connections, tuple) or not isinstance(self.unresolved, tuple):
+            raise ValueError("frames, connections, and unresolved notes must be tuples")
+        if not isinstance(self.created_at, str):
+            raise ValueError("created_at must be text")
         if not self.candidate_id.strip():
             raise ValueError("candidate ID must not be empty")
         if not self.original_sentence.strip():
@@ -107,6 +113,8 @@ class CandidateEnvelope:
         known = set(ids)
         specs = {item.name: item for item in _predicate_specs()}
         for frame in self.frames:
+            if not all(isinstance(value, str) for value in (frame.frame_id, frame.cbit, frame.readback)):
+                raise ValueError("frame ID, CBit, and read-back must be text")
             if not frame.frame_id.strip() or not frame.readback.strip():
                 raise ValueError("each frame needs an ID and a human-readable read-back")
             parsed = parse_cbit_tuple(frame.cbit)
@@ -136,6 +144,10 @@ class CandidateEnvelope:
                 if roles.count("CONDITION") != 1 or roles.count("RESULT") != 1 or len(roles) != 2:
                     raise ValueError("a CONDITIONAL frame requires exactly one CONDITION and one RESULT link")
         for link in self.connections:
+            if not all(isinstance(value, str) for value in (link.source_frame, link.role, link.target_frame, link.status)):
+                raise ValueError("connection endpoints, role, and status must be text")
+            if link.target_argument is not None and not isinstance(link.target_argument, str):
+                raise ValueError("connection target argument must be text")
             if link.status != "CANDIDATE":
                 raise ValueError("frame connections must remain CANDIDATE")
             identity = (link.source_frame, link.role, link.target_frame, link.target_argument)
@@ -262,6 +274,8 @@ def load_jsonl(path: str | Path) -> tuple[dict, ...]:
             if not isinstance(item, dict) or item.get("status") != "CANDIDATE":
                 raise ValueError(f"invalid candidate record at line {number}")
             try:
+                if not all(isinstance(item.get(key), list) for key in ("frames", "connections", "unresolved")):
+                    raise ValueError("frames, connections, and unresolved must be JSON arrays")
                 frames = tuple(CandidateFrame(**frame) for frame in item["frames"])
                 connections = tuple(FrameConnection(**link) for link in item["connections"])
                 envelope = CandidateEnvelope(
