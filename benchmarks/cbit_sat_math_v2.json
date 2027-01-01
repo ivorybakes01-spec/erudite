@@ -1,0 +1,921 @@
+{
+  "schema": "ERUDITE_CBIT_MATH_BENCHMARK_V2",
+  "title": "Original extended SAT-style symbolic mathematics benchmark",
+  "note": "Synthetic original items. Expanded difficulty tests multi-step expressions, polynomial roots, larger linear systems, compound inequalities and richer CBit quantity relations. It measures symbolic CBit math execution only, not natural-language translation or semantic extraction from word problems.",
+  "cases": [
+    {
+      "id": "E01",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "18 + 27",
+        "variables": {}
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "45"
+      }
+    },
+    {
+      "id": "E02",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "(3/4 + 1/2) * 8",
+        "variables": {}
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "10"
+      }
+    },
+    {
+      "id": "E03",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "5*(12 - 7) + 9",
+        "variables": {}
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "34"
+      }
+    },
+    {
+      "id": "E04",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "2*x + 3*y",
+        "variables": {
+          "x": "4",
+          "y": "5"
+        }
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "23"
+      }
+    },
+    {
+      "id": "E05",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "sqrt(144) + 2^3",
+        "variables": {}
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "20"
+      }
+    },
+    {
+      "id": "Q01",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "3*x + 7 = 28",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "7"
+        ]
+      }
+    },
+    {
+      "id": "Q02",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "5*x - 9 = 16",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "5"
+        ]
+      }
+    },
+    {
+      "id": "Q03",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^2 - 9 = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "-3",
+          "3"
+        ]
+      }
+    },
+    {
+      "id": "Q04",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^2 - 7*x + 12 = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "3",
+          "4"
+        ]
+      }
+    },
+    {
+      "id": "Q05",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^3 - 6*x^2 + 11*x - 6 = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    },
+    {
+      "id": "Q06",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "2*(x - 4) = 10",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "9"
+        ]
+      }
+    },
+    {
+      "id": "Q07",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "(x + 2)*(x - 5) = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "-2",
+          "5"
+        ]
+      }
+    },
+    {
+      "id": "Q08",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "4*x/3 = 8",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "6"
+        ]
+      }
+    },
+    {
+      "id": "S01",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "x + y = 10",
+          "x - y = 2"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "6",
+          "y": "4"
+        }
+      }
+    },
+    {
+      "id": "S02",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "2*x + y = 11",
+          "x - y = 1"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "4",
+          "y": "3"
+        }
+      }
+    },
+    {
+      "id": "S03",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "3*x + 2*y = 16",
+          "x + y = 6"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "4",
+          "y": "2"
+        }
+      }
+    },
+    {
+      "id": "S04",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "x + 2*y = 11",
+          "2*x - y = 7"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "5",
+          "y": "3"
+        }
+      }
+    },
+    {
+      "id": "S05",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "2*x + 3*y = 13",
+          "x - y = 1"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "3.2",
+          "y": "2.2"
+        }
+      }
+    },
+    {
+      "id": "I01",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "2*x + 3 < 11",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x < 4"
+      }
+    },
+    {
+      "id": "I02",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "-3*x + 6 < 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x > 2"
+      }
+    },
+    {
+      "id": "I03",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "x/2 >= 7",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x >= 14"
+      }
+    },
+    {
+      "id": "I04",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "5 - 2*x <= 1",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x >= 2"
+      }
+    },
+    {
+      "id": "I05",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "3*(x - 1) > 12",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x > 5"
+      }
+    },
+    {
+      "id": "P01",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "x^2 - 5*x + 6 >= 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "x <= 2 or x >= 3"
+      }
+    },
+    {
+      "id": "P02",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "x^2 - 5*x + 6 < 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "2 < x < 3"
+      }
+    },
+    {
+      "id": "P03",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "-x^2 + 4 >= 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "-2 <= x <= 2"
+      }
+    },
+    {
+      "id": "P04",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "(x - 3)^2 > 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "x != 3"
+      }
+    },
+    {
+      "id": "P05",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "x^2 + 4 < 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "NO_REAL_VALUES"
+      }
+    },
+    {
+      "id": "R01",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^3 - 2 = 0",
+        "variable": "x"
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "R02",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "x*y = 6",
+          "x + y = 5"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "R03",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "1 < x < 5",
+        "variable": "x"
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "R04",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "x^3 - 2 > 0",
+        "variable": "x"
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "R05",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^2 + 1 = 0",
+        "variable": "x"
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "M01",
+      "engine": "RELATION",
+      "relationship": "TOTAL_OF_PARTS",
+      "operands": [
+        {
+          "role": "PART",
+          "value": "18",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "PART",
+          "value": "27",
+          "unit": "ITEMS"
+        }
+      ],
+      "expected": {
+        "operation": "ADDITION",
+        "result": "45",
+        "unit": "ITEMS"
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
+    },
+    {
+      "id": "M02",
+      "engine": "RELATION",
+      "relationship": "NET_CHANGE",
+      "operands": [
+        {
+          "role": "BEFORE",
+          "value": "48",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "AFTER",
+          "value": "73",
+          "unit": "ITEMS"
+        }
+      ],
+      "expected": {
+        "operation": "SUBTRACTION",
+        "result": "25",
+        "unit": "ITEMS"
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
+    },
+    {
+      "id": "M03",
+      "engine": "RELATION",
+      "relationship": "EQUAL_GROUPS",
+      "operands": [
+        {
+          "role": "GROUPS",
+          "value": "8",
+          "unit": "GROUPS"
+        },
+        {
+          "role": "EACH",
+          "value": "6",
+          "unit": "ITEMS"
+        }
+      ],
+      "expected": {
+        "operation": "MULTIPLICATION",
+        "result": "48",
+        "unit": "(GROUPS*ITEMS)"
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
+    },
+    {
+      "id": "M04",
+      "engine": "RELATION",
+      "relationship": "EQUAL_SHARING",
+      "operands": [
+        {
+          "role": "TOTAL",
+          "value": "144",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "GROUPS",
+          "value": "12",
+          "unit": "GROUPS"
+        }
+      ],
+      "expected": {
+        "operation": "DIVISION",
+        "result": "12",
+        "unit": "(ITEMS/GROUPS)"
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
+    },
+    {
+      "id": "M05",
+      "engine": "RELATION",
+      "relationship": "PERCENT_OF",
+      "operands": [
+        {
+          "role": "BASE",
+          "value": "240",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "RATE",
+          "value": "15",
+          "unit": "PERCENT"
+        }
+      ],
+      "expected": {
+        "operation": "PERCENTAGE",
+        "result": "36",
+        "unit": "ITEMS"
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
+    },
+    {
+      "id": "M06",
+      "engine": "RELATION",
+      "relationship": "PERCENT_CHANGE",
+      "operands": [
+        {
+          "role": "BEFORE",
+          "value": "80",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "AFTER",
+          "value": "100",
+          "unit": "ITEMS"
+        }
+      ],
+      "expected": {
+        "operation": "PERCENT_CHANGE",
+        "result": "25",
+        "unit": "PERCENT"
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
+    },
+    {
+      "id": "M07",
+      "engine": "RELATION",
+      "relationship": "RATE",
+      "operands": [
+        {
+          "role": "QUANTITY",
+          "value": "150",
+          "unit": "KM"
+        },
+        {
+          "role": "TIME",
+          "value": "3",
+          "unit": "H"
+        }
+      ],
+      "expected": {
+        "operation": "RATE",
+        "result": "50",
+        "unit": "(KM/H)"
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
+    },
+    {
+      "id": "E06",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "(7/8 + 5/12)*24 - 3^3",
+        "variables": {}
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "4"
+      }
+    },
+    {
+      "id": "E07",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "sqrt(625) + 3^4/9",
+        "variables": {}
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "34"
+      }
+    },
+    {
+      "id": "E08",
+      "kind": "MATH_EXPRESSION",
+      "payload": {
+        "expression": "2*(a-b)^2 + 3*c",
+        "variables": {
+          "a": "7",
+          "b": "2",
+          "c": "4"
+        }
+      },
+      "expected": {
+        "kind": "EXPRESSION",
+        "result": "62"
+      }
+    },
+    {
+      "id": "Q09",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "2*(3*x - 4) + 5 = 4*(x + 3) - 7",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "4"
+        ]
+      }
+    },
+    {
+      "id": "Q10",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "6*x^2 - 17*x + 7 = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "0.5",
+          "2.3333333333333333333333333333333333333333333333333"
+        ]
+      }
+    },
+    {
+      "id": "Q11",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^4 - 10*x^3 + 35*x^2 - 50*x + 24 = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      }
+    },
+    {
+      "id": "Q12",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^3 - 3*x^2 + 3*x - 1 = 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "EQUATION",
+        "solutions": [
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "S06",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "x + y + z = 12",
+          "2*x - y + 3*z = 19",
+          "-x + 4*y + z = 10"
+        ],
+        "variables": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "5.3636363636363636363636363636363636363636363636364",
+          "y": "2.9090909090909090909090909090909090909090909090909",
+          "z": "3.7272727272727272727272727272727272727272727272727"
+        }
+      }
+    },
+    {
+      "id": "S07",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "x + y + z + w = 10",
+          "2*x - y + z + w = 10",
+          "x + 2*y - z + w = 5",
+          "x + y + 2*z - w = 7"
+        ],
+        "variables": [
+          "x",
+          "y",
+          "z",
+          "w"
+        ]
+      },
+      "expected": {
+        "kind": "LINEAR_SYSTEM",
+        "solutions": {
+          "x": "2",
+          "y": "1",
+          "z": "3",
+          "w": "4"
+        }
+      }
+    },
+    {
+      "id": "I06",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "5 - 3*(2*x - 1) >= 2*(x + 4)",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x <= 0"
+      }
+    },
+    {
+      "id": "I07",
+      "kind": "MATH_INEQUALITY",
+      "payload": {
+        "inequality": "(3*x - 2)/4 < (x + 5)/2",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "LINEAR_INEQUALITY",
+        "solution_notation": "x < 12"
+      }
+    },
+    {
+      "id": "P06",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "2*x^2 - 8*x + 6 <= 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "1 <= x <= 3"
+      }
+    },
+    {
+      "id": "P07",
+      "kind": "MATH_QUADRATIC_INEQUALITY",
+      "payload": {
+        "inequality": "-2*x^2 + 8*x - 6 > 0",
+        "variable": "x"
+      },
+      "expected": {
+        "kind": "QUADRATIC_INEQUALITY",
+        "solution_notation": "1 < x < 3"
+      }
+    },
+    {
+      "id": "R06",
+      "kind": "MATH_EQUATION",
+      "payload": {
+        "equation": "x^3 - 2 = 0",
+        "variable": "x"
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "R07",
+      "kind": "MATH_SYSTEM",
+      "payload": {
+        "equations": [
+          "x*y = 6",
+          "x + y = 5"
+        ],
+        "variables": [
+          "x",
+          "y"
+        ]
+      },
+      "expected_refusal": true
+    },
+    {
+      "id": "M08",
+      "engine": "RELATION",
+      "relationship": "TOTAL_OF_PARTS",
+      "operands": [
+        {
+          "role": "PART",
+          "value": "125",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "PART",
+          "value": "87",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "PART",
+          "value": "38",
+          "unit": "ITEMS"
+        }
+      ],
+      "expected": {
+        "operation": "ADDITION",
+        "result": "250",
+        "unit": "ITEMS"
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
+    },
+    {
+      "id": "M09",
+      "engine": "RELATION",
+      "relationship": "PERCENT_OF",
+      "operands": [
+        {
+          "role": "BASE",
+          "value": "680",
+          "unit": "ITEMS"
+        },
+        {
+          "role": "RATE",
+          "value": "12.5",
+          "unit": "PERCENT"
+        }
+      ],
+      "expected": {
+        "operation": "PERCENTAGE",
+        "result": "85",
+        "unit": "ITEMS"
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
+    },
+    {
+      "id": "M10",
+      "engine": "RELATION",
+      "relationship": "RATE",
+      "operands": [
+        {
+          "role": "QUANTITY",
+          "value": "425",
+          "unit": "KM"
+        },
+        {
+          "role": "TIME",
+          "value": "5",
+          "unit": "H"
+        }
+      ],
+      "expected": {
+        "operation": "RATE",
+        "result": "85",
+        "unit": "(KM/H)"
+      },
+      "kind": "CBIT_QUANTITY_RELATION"
+    }
+  ]
+}
