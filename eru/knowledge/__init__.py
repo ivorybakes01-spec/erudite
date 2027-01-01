@@ -172,6 +172,8 @@ _EXPORTS: dict[str, str] = {
     "HypothesisStatus": "eru.knowledge.core.hypotheses",
     "SemanticHypothesis": "eru.knowledge.core.hypotheses",
     "AcquisitionQuantityReasoner": "eru.knowledge.core.acquisition_quantity_reasoner",
+    "CBitMathExpressionDeriver": "eru.knowledge.core.cbit_math_expression",
+    "CBitMathOutcome": "eru.knowledge.core.cbit_math_expression",
     "MathematicalDisposition": "eru.knowledge.core.mathematical_reasoner",
     "MathematicalProblem": "eru.knowledge.core.mathematical_reasoner",
     "MathematicalReasoner": "eru.knowledge.core.mathematical_reasoner",
