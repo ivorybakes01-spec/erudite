@@ -357,6 +357,7 @@ class AgencyCoordinator:
             contrary_claims=((contrary_proposition_id, evidence_ids),),
             explanation=explanation,
             context=context,
+            instruction_proposition_id=instruction_proposition_id,
         )
 
     def preflight_action(
