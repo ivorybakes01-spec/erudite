@@ -67,6 +67,18 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             "agency-core",
         )
 
+    def test_agency_coordinator_is_bound_to_runtime_interface_and_ledger(self):
+        self.assertIs(self.runtime.agency_coordinator.interface, self.interface)
+        self.assertIs(self.runtime.agency_coordinator.ledger, self.runtime.agency)
+        proposition, evidence = self._property(
+            self.core.create_concept(label="agency-runtime-subject"),
+            "AGENCY_BASIS",
+        )
+        review = self.runtime.agency_coordinator.review_evidence(
+            str(proposition.id), (str(evidence.id),)
+        )
+        self.assertTrue(review.accepted)
+
     def test_review_issues_questions_as_cbit_without_inventing_unary_triple(self):
         review, issued, _ = self._make_question()
         self.assertTrue(review.questions)
