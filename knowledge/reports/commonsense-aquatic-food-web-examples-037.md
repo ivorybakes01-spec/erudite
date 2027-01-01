@@ -47,3 +47,8 @@ Add concrete, source-scoped feeding relationships from NOAA's Gulf of Maine food
 - **Factual adjudication and source-rights clearance:** NOT RUN.
 
 **All 18 candidates remain DRAFT. No candidate was promoted. Approved knowledge was not modified.**
+
+
+## Envelope scope correction
+
+The 18 species-level feeding and ecological interaction propositions use `KIND` scope with `SOME` quantification. The earlier `INSTANCE` scope value was not part of the canonical semantic enum and did not describe individual organism records. Candidate CBits, source excerpts, quantification, IDs, statuses, and provenance remain unchanged.
