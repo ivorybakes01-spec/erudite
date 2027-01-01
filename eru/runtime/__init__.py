@@ -31,13 +31,14 @@ from eru.runtime.output import (
     TextRuleTransformation, Transformation,
 )
 from eru.runtime.integrated_runtime import (
-    EruditeRuntime, IntegratedLearningQuestion, IntegratedRuntimeTurn,
+    AgencyCBitQueryResult, EruditeRuntime, IntegratedLearningQuestion, IntegratedRuntimeTurn,
 )
 
 __all__ = [
     "LearningDialogueAnswer", "LearningDialogueBridge", "LearningDialogueQuestion",
     "LearningAnswerIntent", "RecoverableLearningDialogue",
     "EruditeRuntime", "IntegratedLearningQuestion", "IntegratedRuntimeTurn",
+    "AgencyCBitQueryResult",
     "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
     "ReasoningCycleRequest", "ContentDeliberation", "CommunicationDeliberation",
     "ContextDeliberation", "OutputDisposition", "PreOutputDeliberation",
