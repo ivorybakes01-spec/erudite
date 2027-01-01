@@ -46,6 +46,19 @@ PAGE = r"""<!doctype html>
     </form>
     <div id="english-translation-result" class="event" aria-live="polite" hidden></div>
   </section>
+  <section class="card simple-card" id="mathematics-card">
+    <h2>Let Eru do the mathematics</h2>
+    <p class="sub">Enter a polynomial equation and watch Eru parse it, normalize both sides, rearrange it, solve it, and check the answer by substitution. This is a real solver, not a preset example.</p>
+    <form id="mathematics-form">
+      <div class="grid2">
+        <div class="field"><label for="mathematics-equation">Equation</label><input id="mathematics-equation" name="equation" required value="2*x + 7 = 19" placeholder="e.g. 2*x + 7 = 19"></div>
+        <div class="field"><label for="mathematics-variable">Unknown</label><input id="mathematics-variable" name="variable" required value="x" maxlength="32"></div>
+      </div>
+      <button type="submit" id="mathematics-submit">Solve and show working</button>
+      <p class="hint">Try: 2*x + 7 = 19 · x^2 - 5*x + 6 = 0 · (x - 2)*(x + 3)*(x - 4) = 0</p>
+    </form>
+    <div id="mathematics-result" class="event" aria-live="polite" hidden></div>
+  </section>
   <div class="layout">
     <section class="stack">
       <article class="card simple-card" id="scenarios-card">
@@ -342,6 +355,27 @@ $('#compare-button').onclick=async()=>{try{const result=await request('/api/comp
 $('#hypothesis-form').addEventListener('submit',async e=>{e.preventDefault();try{const result=await request('/api/hypothesize',values(e.currentTarget));showResult('Hypothesis candidate created',result);await refresh()}catch(err){showNotice(err.message,true)}});
 $('#restore-button').onclick=async()=>{try{const payload=JSON.parse($('#snapshot-input').value);const result=await request('/api/restore',payload);showResult('Snapshot restored',result);await refresh()}catch(err){showNotice(err.message,true)}};
 $('#reset-button').onclick=async()=>{if(!confirm('Replace the autosaved local workspace with a new empty workspace? Download a snapshot first if you need the current data.'))return;try{const result=await request('/api/reset',{});showResult('Saved workspace reset',result);await refresh()}catch(err){showNotice(err.message,true)}};
+$('#mathematics-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=$('#mathematics-submit'), panel=$('#mathematics-result');
+  button.disabled=true;button.textContent='Working through the equation…';
+  try{
+    const result=await request('/api/mathematics/solve',values(e.currentTarget));
+    panel.hidden=false;panel.className='event';panel.replaceChildren();
+    const heading=document.createElement('strong');
+    heading.textContent=result.verified?'Solved and verified':'Solution needs review';panel.append(heading);
+    const summary=document.createElement('p');
+    summary.textContent='Solution: '+result.variable+' = '+result.solutions.join(' or ');panel.append(summary);
+    const equation=document.createElement('p');equation.textContent='Normalized: '+result.normalized_equation;panel.append(equation);
+    const list=document.createElement('ol');
+    for(const item of result.steps){const row=document.createElement('li');const label=document.createElement('strong');label.textContent=item.title+': ';row.append(label,document.createTextNode(item.detail));list.append(row)}
+    panel.append(list);
+    const verify=document.createElement('p');verify.textContent='Substitution check: '+(result.verified?'passed':'failed');panel.append(verify);
+    for(const check of result.verification){const row=document.createElement('p');row.textContent=result.variable+' = '+check.value+' → left '+check.left+'; right '+check.right+'; '+(check.verified?'equal':'not equal');panel.append(row)}
+    const limits=document.createElement('p');limits.className='hint';limits.textContent='Method: '+result.method+'. '+result.limitations.join(' ');panel.append(limits);
+  }catch(error){panel.hidden=false;panel.className='event unknown';panel.textContent=error.message}
+  finally{button.disabled=false;button.textContent='Solve and show working'}
+});
 $('#english-translation-form').addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.currentTarget;
