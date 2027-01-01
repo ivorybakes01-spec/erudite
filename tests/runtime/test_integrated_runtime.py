@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from eru.dev import DeveloperInterface
+from eru.knowledge.core.semantic_core import (
+    Argument, EvidenceStance, Polarity, Quantification, Scope,
+)
+from eru.runtime.integrated_runtime import EruditeRuntime
+from eru.runtime.message import ConversationMessage, MessageAct
+
+
+class EruditeRuntimeIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.interface = DeveloperInterface()
+        self.core = self.interface.workspace.reasoner.core
+        self.directory = tempfile.TemporaryDirectory()
+        self.database = Path(self.directory.name) / "integrated.sqlite"
+        self.runtime = EruditeRuntime(
+            self.interface, self.database, session_id="integration-session"
+        )
+
+    def tearDown(self):
+        self.runtime.close()
+        self.directory.cleanup()
+
+    def _property(self, subject, predicate, polarity=Polarity.POSITIVE):
+        proposition = self.core.create_proposition(
+            predicate, (Argument("SUBJECT", subject.id),),
+            polarity=polarity, scope=Scope.KIND,
+            quantification=Quantification.GENERIC, context="materials-lab",
+        )
+        evidence = self.core.create_evidence(
+            proposition.id, EvidenceStance.SUPPORTS,
+            f"{subject.label}:{predicate}:{polarity.value}", 1.0,
+        )
+        return proposition, evidence
+
+    def _make_question(self):
+        for label in ("metal-a", "metal-b"):
+            known = self.core.create_concept(label=label)
+            self._property(known, "METALLIC")
+            self._property(known, "CONDUCTIVE")
+        unknown = self.core.create_concept(label="metal-unknown")
+        self._property(unknown, "METALLIC")
+        review, issued = self.runtime.review_and_issue()
+        target = next(
+            item for item in issued
+            if item.question.subject_id == unknown.id
+            and item.question.predicate == "conductive"
+            and item.question.expected_polarity is Polarity.POSITIVE
+        )
+        return review, target, unknown
+
+    def test_review_issues_questions_as_cbit_without_inventing_unary_triple(self):
+        review, issued, _ = self._make_question()
+        self.assertTrue(review.questions)
+        self.assertTrue(issued.cbit.startswith("(ERU ASK USER FOURTH=QUESTION:"))
+        self.assertEqual(issued.question.proposition_shape, "UNARY_PROPERTY_QUERY")
+        self.assertEqual(len(issued.question.arguments), 1)
+        self.assertEqual(
+            self.runtime.open_learning_questions()[0].question_id,
+            issued.question_id,
+        )
+
+    def test_answer_routes_through_durable_learning_stack(self):
+        _, issued, unknown = self._make_question()
+        proposition, evidence = self._property(unknown, "CONDUCTIVE")
+        message = ConversationMessage(
+            MessageAct.ANSWER,
+            f"(USER ANSWER ERU FOURTH=ANSWERS:{issued.question_id})",
+            speaker="USER",
+        )
+        result = self.runtime.handle(
+            message,
+            proposition_id=str(proposition.id),
+            answer_event_id="AUTHENTICATED_EVENT_42",
+        )
+        self.assertIsNotNone(result.learning_answer)
+        self.assertEqual(
+            result.learning_answer.resolution.evidence_ids,
+            (str(evidence.id),),
+        )
+        self.assertEqual(self.runtime.open_learning_questions(), ())
+        self.assertEqual(self.runtime.pending_answers(), ())
+
+    def test_answer_without_canonical_proposition_is_refused(self):
+        _, issued, _ = self._make_question()
+        message = ConversationMessage(
+            MessageAct.ANSWER,
+            f"(USER ANSWER ERU FOURTH=ANSWERS:{issued.question_id})",
+        )
+        with self.assertRaisesRegex(ValueError, "proposition_id"):
+            self.runtime.handle(message)
+
+    def test_non_answer_messages_use_existing_conversation_loop(self):
+        message = ConversationMessage(
+            MessageAct.ASSERTION, "(COPPER CONDUCTIVE)", speaker="USER"
+        )
+        result = self.runtime.handle(message)
+        self.assertIsNotNone(result.conversation_turn)
+        self.assertIsNone(result.learning_answer)
+        self.assertEqual(result.conversation_turn.status, "EVIDENCE_RECORDED")
+
+    def test_session_isolation_is_preserved_by_integrated_runtime(self):
+        _, issued, _ = self._make_question()
+        other = EruditeRuntime(
+            self.interface, self.database, session_id="other-session"
+        )
+        try:
+            self.assertEqual(other.open_learning_questions(), ())
+            self.assertEqual(issued.question_id, self.runtime.open_learning_questions()[0].question_id)
+        finally:
+            other.close()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
