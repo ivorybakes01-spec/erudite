@@ -121,6 +121,7 @@ class CandidateEnvelope:
                     raise ValueError("CONDITION and RESULT must originate from a CONDITIONAL operator frame")
                 if not any(
                     other.source_frame == link.source_frame
+                    and other.target_frame != link.target_frame
                     and other.role in ({"RESULT"} if link.role == "CONDITION" else {"CONDITION"})
                     for other in self.connections
                 ):
@@ -163,7 +164,8 @@ def build_cbit(subject: str, predicate: PredicateSpec, obj: str, *, fourth_role:
         fields.append(f"PREVALENCE={prevalence}")
     text = "(" + " ".join(fields) + ")"
     parse_cbit_tuple(text)  # existing parser is the final syntactic authority
-    readback = f"{subject_label.replace('_', ' ')} — {predicate.description} — {object_label.replace('_', ' ')}"
+    object_readback = "no object" if object_label == PAD else object_label.replace("_", " ")
+    readback = f"{subject_label.replace('_', ' ')} — {predicate.description} — {object_readback}"
     if fourth_role:
         readback += f"; {fourth_role.replace('_', ' ').lower()}: {fourth_value.replace('_', ' ')}"
     qualifiers = [x for x in (modifier, frequency, prevalence) if x]
@@ -322,7 +324,8 @@ class GuidedCBitBuilder:
                             raise ValueError("predicate is not in the reviewed catalogue")
                         if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
                             raise ValueError("fourth-component role is not approved for this predicate")
-                        readback = f"{parsed.subject.replace('_', ' ')} — {spec.description} — {parsed.object.replace('_', ' ')}"
+                        object_readback = "no object" if parsed.object == PAD else parsed.object.replace("_", " ")
+                        readback = f"{parsed.subject.replace('_', ' ')} — {spec.description} — {object_readback}"
                         frames[index] = CandidateFrame(frame_id, raw, readback)
                 except Back:
                     continue
