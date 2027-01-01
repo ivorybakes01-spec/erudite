@@ -260,6 +260,67 @@ class AgencyCoordinatorTests(unittest.TestCase):
             False,
         )
 
+    def test_agency_action_guard_builds_fresh_preflight_for_environment(self):
+        from eru.knowledge.core.agency_coordinator import (
+            ActionDeliberationSpec,
+            AgencyActionGuard,
+        )
+
+        claim, evidence = self.supported_claim("guard-basis")
+
+        def provide(action_id, state):
+            self.assertEqual(state, {"visible": "current"})
+            return ActionDeliberationSpec(
+                model=UncertainAction(
+                    action_id,
+                    (DecisionOutcome("success", 1.0, 1.0),),
+                    "fresh state-specific outcome model",
+                ),
+                context=DecisionContext.GAME,
+                consequence=ConsequenceLevel.LOW,
+                reversible=True,
+                human_authorized=False,
+                evidence_basis=((str(claim.id), (str(evidence.id),)),),
+                policy=UncertainDecisionPolicy(),
+            )
+
+        guard = AgencyActionGuard(self.agency, provide)
+        self.assertTrue(guard("inspect-current-state", {"visible": "current"}))
+        self.assertIsNotNone(guard.last_preflight)
+        self.assertEqual(
+            guard.last_preflight.action_id,
+            "inspect-current-state",
+        )
+        self.assertEqual(
+            len(self.ledger.records(kind="ACTION_PREFLIGHT")),
+            1,
+        )
+
+    def test_agency_action_guard_rejects_mismatched_action_model(self):
+        from eru.knowledge.core.agency_coordinator import (
+            ActionDeliberationSpec,
+            AgencyActionGuard,
+        )
+
+        guard = AgencyActionGuard(
+            self.agency,
+            lambda action_id, state: ActionDeliberationSpec(
+                model=UncertainAction(
+                    "different-action",
+                    (DecisionOutcome("success", 1.0, 1.0),),
+                    "mismatched model",
+                ),
+                context=DecisionContext.GAME,
+                consequence=ConsequenceLevel.LOW,
+                reversible=True,
+                human_authorized=False,
+                evidence_basis=(),
+                policy=UncertainDecisionPolicy(),
+            ),
+        )
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            guard("requested-action", {})
+
     def test_high_consequence_action_abstains_without_human_authorization(self):
         claim, evidence = self.supported_claim("high-risk-basis")
         action = UncertainAction(
