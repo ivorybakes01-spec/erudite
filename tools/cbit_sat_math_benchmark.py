@@ -2,6 +2,7 @@
 """Run the original, deterministic CBit SAT-style mathematics benchmark."""
 from __future__ import annotations
 
+import argparse
 import json
 from decimal import Decimal
 from collections import defaultdict
@@ -22,7 +23,7 @@ from eru.knowledge.core.structured_data import StructuredData
 DATASET = Path(__file__).resolve().parents[1] / "benchmarks" / "cbit_sat_math_v1.json"
 
 
-def run() -> int:
+def run(*, trace: bool = False) -> int:
     dataset = json.loads(DATASET.read_text(encoding="utf-8"))
     totals = defaultdict(lambda: {"total": 0, "correct": 0, "solved": 0, "refused": 0})
     failures: list[str] = []
@@ -34,6 +35,10 @@ def run() -> int:
         stats["total"] += 1
         core = SemanticCore()
         subject = core.create_concept(label=f"BENCHMARK_{case['id']}")
+        if trace:
+            print("\n" + "=" * 78)
+            print("CASE " + case["id"] + " · " + category)
+            print("=" * 78)
         try:
             if case.get("engine") == "RELATION":
                 relationship = core.create_concept(label=case["relationship"])
@@ -43,6 +48,7 @@ def run() -> int:
                 )
                 core.create_evidence(relation_cbit.id, EvidenceStance.SUPPORTS, "benchmark-fixture", 1.0)
                 measured = core.create_concept(label="MEASURED_QUANTITY")
+                operand_cbits = []
                 for index, operand in enumerate(case["operands"]):
                     identity = core.create_concept(label=f"OPERAND_{index}")
                     operand_cbit = core.create_cbit(
@@ -54,7 +60,22 @@ def run() -> int:
                         }, sort_keys=True)),
                     )
                     core.create_evidence(operand_cbit.id, EvidenceStance.SUPPORTS, "benchmark-fixture", 1.0)
+                    operand_cbits.append((operand_cbit, operand))
+                if trace:
+                    print("INPUT RELATION CBit: (" + subject.label + " MATHEMATICAL_RELATION " + relationship.label + ")")
+                    print("INPUT OPERAND CBits:")
+                    for operand_cbit, operand in operand_cbits:
+                        print("  (" + subject.label + " HAS_MATH_OPERAND " + operand_cbit.object_id + " FOURTH=" + operand["role"] + " DATA=QUANTITY:" + str(operand["value"]) + " " + operand["unit"] + ")")
+                        print("    evidence: SUPPORTS (" + operand_cbit.id + ")")
+                    print("SELECTED RELATIONSHIP: " + case["relationship"])
+                    print("SELECTED OPERAND ROLES: " + ", ".join(item["role"] for item in case["operands"]))
                 outcome = CBitMathematicalReasoner(core).solve(relation_cbit.id)
+                if trace:
+                    print("OPERATION SELECTED: " + str(outcome.result.operation))
+                    print("OPERANDS: " + repr(list(zip(outcome.result.operand_roles, outcome.result.operand_values, outcome.result.operand_units))))
+                    print("CALCULATION: " + repr(outcome.result.trace))
+                    print("RESULT: " + str(outcome.result.result) + " " + str(outcome.result.result_unit))
+                    print("REPLAY VERIFICATION: " + ("PASS" if outcome.verify(core) else "FAIL"))
                 result = {
                     "operation": outcome.result.operation,
                     "result": str(outcome.result.result),
@@ -73,8 +94,21 @@ def run() -> int:
                     data=StructuredData(category, json.dumps(case["payload"], sort_keys=True)),
                 )
                 core.create_evidence(source.id, EvidenceStance.SUPPORTS, "benchmark-fixture", 1.0)
+                if trace:
+                    print("INPUT CBit: (" + subject.label + " HAS_MATHEMATICAL_INPUT MATH_INPUT DATA=" + category + ":" + json.dumps(case["payload"], sort_keys=True) + ")")
+                    print("EVIDENCE: SUPPORTS (" + source.id + "); source=benchmark-fixture")
+                    print("MATHEMATICAL INPUT: " + repr(case["payload"]))
                 outcome = CBitMathExpressionDeriver(core).solve(source.id)
                 result = json.loads(outcome.payload)
+                if trace:
+                    print("METHOD: " + str(result.get("method", "not specified by solver")))
+                    for key in ("expression", "equation", "equations", "inequality", "variable", "degree", "solutions", "solution_set"):
+                        if key in result:
+                            print(key.upper() + ": " + str(result[key]))
+                    print("RESULT CBit: " + str(outcome.result_cbit_id))
+                    print("DERIVATION: " + str(outcome.derivation_id))
+                    print("DERIVED DATA: " + outcome.payload)
+                    print("REPLAY VERIFICATION: " + ("PASS" if outcome.verify(core) else "FAIL"))
                 correct = outcome.verify(core) and all(
                     (
                         Decimal(str(result.get(key))) == Decimal(str(value))
@@ -96,6 +130,9 @@ def run() -> int:
             else:
                 failures.append(f"{case['id']}: expected {expected!r}, received {result!r}")
         except (ValueError, ArithmeticError, KeyError, TypeError) as error:
+            if trace:
+                print("DISPOSITION: REFUSED")
+                print("REFUSAL REASON: " + type(error).__name__ + ": " + str(error))
             stats["refused"] += 1
             if case.get("expected_refusal"):
                 refusal_total += 1
@@ -124,4 +161,7 @@ def run() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(run())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--trace", action="store_true", help="print each case's CBit inputs, evidence, solver output, and replay verification")
+    arguments = parser.parse_args()
+    raise SystemExit(run(trace=arguments.trace))
