@@ -201,6 +201,28 @@ class AgencyLedger:
                 created_at TEXT NOT NULL
             );
         """)
+        # Existing v1 objectives predate the append-only event table. Preserve
+        # their current state as imported, while explicitly noting that earlier
+        # priority/status changes cannot be reconstructed.
+        import uuid
+        legacy = self._db.execute(
+            """SELECT o.* FROM agency_objectives o
+            WHERE NOT EXISTS (
+                SELECT 1 FROM agency_objective_events e
+                WHERE e.objective_id=o.objective_id
+            )"""
+        ).fetchall()
+        for row in legacy:
+            self._db.execute(
+                """INSERT INTO agency_objective_events
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    str(uuid.uuid4()), row["objective_id"], "IMPORTED",
+                    None, row["status"], None, row["priority"], row["source"],
+                    "v1 objective imported; earlier revision history is unavailable",
+                    row["updated_at"],
+                ),
+            )
         self._db.commit()
         self._closed = False
 
