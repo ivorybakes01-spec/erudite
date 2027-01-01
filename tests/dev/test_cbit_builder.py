@@ -381,6 +381,20 @@ class CBitBuilderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "needs an unresolved note"):
             CandidateEnvelope("id", "Something was said", (), (), ())
 
+    def test_legacy_candidate_record_gets_verified_source_hash_on_load(self):
+        envelope = CandidateEnvelope("legacy", "A reads B",
+            (CandidateFrame("FRAME 1", "(A READ B)", "A reads B"),), (), ())
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ideas.jsonl"
+            save_jsonl(path, envelope)
+            record = json.loads(path.read_text(encoding="utf-8"))
+            record.pop("source_kind")
+            record.pop("source_sha256")
+            path.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            loaded = load_jsonl(path)
+            self.assertEqual(loaded[0]["source_kind"], "USER_SUPPLIED")
+            self.assertEqual(loaded[0]["source_sha256"], hashlib.sha256(b"A reads B").hexdigest())
+
     def test_source_provenance_hash_mismatch_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "source sentence hash"):
             CandidateEnvelope("id", "A reads B",
