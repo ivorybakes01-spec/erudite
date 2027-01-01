@@ -13,8 +13,9 @@ protocol or change the meaning of a CBit.
 
 ## Dispatch
 
-The runtime accepts a `ConversationMessage` or an explicit message envelope.
-It does not infer a task from arbitrary prose.
+The primary `EruditeRuntime.handle()` routes CBit `REQUEST` messages through
+its owned `CognitiveRuntime`. The runtime accepts a `ConversationMessage` or
+an explicit message envelope. It does not infer a task from arbitrary prose.
 
 | Message/request | Route |
 | --- | --- |
@@ -65,6 +66,9 @@ pre-output review. Review does not promote knowledge or rewrite the result.
 - Agency queries are read-only. This runtime does not execute external actions.
 - Reasoning tasks must be supplied as typed tasks or referenced by an existing
   saved task ID. The runtime does not manufacture goal propositions from prose.
+- `run_cycle(ReasoningCycleRequest)` exposes the existing structured scenario,
+  planning, ethical-deliberation, and decision-evaluation stages through the
+  same coordinator; it does not infer missing scenario or consequence inputs.
 
 ## Current limitations
 
@@ -80,9 +84,10 @@ This is the first unified orchestration slice, not a finished general assistant.
 4. Memory recall depends on the configured `ConversationLoop` and supplied
    memory stores. The runtime does not silently create or assume a memory
    database.
-5. The orchestration layer does not automatically invent missing inputs for
-   ethical deliberation, scenario simulation, or action models. Those services
-   still require explicit structured inputs.
+5. Scenario simulation, planning, ethical deliberation, and decision evaluation
+   are available through `run_cycle()`, but still require explicit structured
+   inputs. The runtime does not invent missing scenarios, consequences, or
+   action models.
 6. A common dispatch entry point does not by itself guarantee every separate
    adapter or direct service call is forced through this entry point.
 
