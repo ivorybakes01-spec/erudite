@@ -154,6 +154,44 @@ class CandidateCorpusValidatorTests(unittest.TestCase):
             self.assertEqual(report["candidates"], 1)
             self.assertEqual(report["provenance"], 2)
 
+    def test_parses_multiword_predicate(self):
+        self.assertEqual(
+            parse_cbit_triple("(KRILL DOES EAT PHYTOPLANKTON)"),
+            ("KRILL", "DOES EAT", "PHYTOPLANKTON"),
+        )
+
+    def test_accepts_multiword_open_predicate_in_core_model(self):
+        candidate = {
+            "record_type": "candidate_proposition",
+            "candidate_id": "fixture-c003",
+            "cbit": "(OVULE CAN DEVELOP_INTO SEED)",
+            "status": "DRAFT",
+            "provenance_ids": [],
+        }
+        envelope = {
+            "record_type": "candidate_envelope",
+            "envelope_version": 2,
+            "candidate_id": "fixture-c003",
+            "cbit": "(OVULE CAN DEVELOP_INTO SEED)",
+            "semantic": {
+                "status": "ASSERTED",
+                "polarity": "POSITIVE",
+                "scope": "KIND",
+                "quantification": "GENERIC",
+            },
+            "source": {
+                "assertion_uri": None,
+                "relation_uri": None,
+                "weight": None,
+                "metadata": {},
+            },
+            "truth_status": "NOT_ADJUDICATED",
+        }
+        self.assertEqual(
+            validate_candidate_pair(candidate, envelope),
+            ("OVULE", "CAN DEVELOP_INTO", "SEED"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
