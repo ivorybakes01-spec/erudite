@@ -126,3 +126,16 @@ GitHub Actions run [#53170809293](https://github.com/ivorybakes01-spec/erudite/a
 - Candidate-only `IS_A` inheritance passed with both premises and provenance retained.
 - An unregistered multiword predicate did not acquire inheritance semantics.
 - The complete 59-batch corpus validator passed again with 1,737 candidate/envelope pairs, 282 sources, 1,751 provenance records, zero invalid batches, and the same two duplicate identity groups.
+
+
+## Open predicate syntax correction
+
+The stored CBit tuple parser no longer restricts the predicate field to uppercase identifier tokens. It accepts any non-empty predicate text that does not break the enclosing tuple delimiters, including multiword, lowercase, and punctuation-bearing predicate text. Subject and object retain their current canonical identifier syntax.
+
+Predicate registry membership remains optional metadata only. Unknown predicates are structurally valid and retrievable; they simply receive no automatic inference behavior. Candidate predicate lookup is case-insensitive while the original predicate text is preserved in the record.
+
+GitHub Actions run [#53171049529](https://github.com/ivorybakes01-spec/erudite/actions/runs/53171049529) passed on Python 3.12:
+- **22 / 22 focused tests passed**.
+- Free-form predicate parsing and lookup tests passed.
+- Candidate-only registered inheritance tests passed.
+- Full corpus validation passed again: 59/59 batches, 1,737/1,737 candidate/envelope pairs, 282 sources, 1,751 provenance records, zero invalid batches, zero missing envelopes, and two duplicate identity groups retained for review.
