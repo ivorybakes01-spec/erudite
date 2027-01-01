@@ -100,3 +100,19 @@ Not yet established:
 - The current guard callback remains environment-supplied; this batch does not yet provide a universal trusted consequence classifier or authorization provider.
 - Curiosity lifecycle, autonomous error diagnosis/correction, creator instruction-vs-fact separation, and CBit-native agency command dispatch remain unimplemented.
 - No test execution is claimed from remote repository writes. Local focused and full-suite validation is pending.
+
+### Batch 2 — bounded curiosity lifecycle
+
+Implemented on the Agency v3 branch:
+
+- Curiosity proposals can now be converted into durable, explicitly authorized information-request records.
+- Each request records source/tool identity, scope, bounded budget, expected evidence shape, and authorization reference.
+- Authorization revalidates the proposal's original evidence against current SemanticCore state; withdrawn, missing, mismatched, or unsupported evidence blocks the request.
+- Results must match the authorized source. A result marked resolved must include currently supported evidence bound to the exact propositions.
+- Proposal, request, and result records are append-only and can be retrieved as one lifecycle history.
+- The coordinator does not perform external retrieval. A trusted connector must execute the authorized request, preserve source provenance, and ingest claims/evidence before result review.
+
+Remaining gaps:
+- Authorization references are identifiers supplied by trusted ingress; this subsystem does not authenticate the authorizer.
+- There is not yet a connected-source executor, budget enforcement at the connector boundary, or a complete defer/reopen/retry state machine.
+- The lifecycle is therefore a durable authorization and evidence-review foundation, not yet complete autonomous information-seeking.
