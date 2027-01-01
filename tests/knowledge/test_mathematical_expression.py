@@ -80,5 +80,36 @@ class MathematicalExpressionTests(unittest.TestCase):
         self.assertEqual(parse_expression("sin(0)").evaluate(), Decimal(0))
 
 
+    def test_linear_system_uses_gaussian_elimination_and_verifies(self):
+        from eru.knowledge.core.mathematical_expression import solve_linear_system
+        equations = (
+            parse_equation("2*x + y = 11"),
+            parse_equation("x - y = 1"),
+        )
+        solution = solve_linear_system(equations, ("x", "y"))
+        self.assertEqual(solution.as_mapping(), {"x": Decimal(4), "y": Decimal(3)})
+        self.assertTrue(solution.verify())
+
+    def test_linear_system_refuses_non_linear_equations(self):
+        from eru.knowledge.core.mathematical_expression import solve_linear_system
+        equations = (
+            parse_equation("x*y = 6"),
+            parse_equation("x + y = 5"),
+        )
+        with self.assertRaisesRegex(ValueError, "nonlinear"):
+            solve_linear_system(equations, ("x", "y"))
+
+    def test_linear_system_refuses_singular_and_underdetermined_systems(self):
+        from eru.knowledge.core.mathematical_expression import solve_linear_system
+        singular = (
+            parse_equation("x + y = 2"),
+            parse_equation("2*x + 2*y = 4"),
+        )
+        with self.assertRaisesRegex(ValueError, "no unique solution"):
+            solve_linear_system(singular, ("x", "y"))
+        with self.assertRaisesRegex(ValueError, "one equation per variable"):
+            solve_linear_system((parse_equation("x + y = 2"),), ("x", "y"))
+
+
 if __name__ == "__main__":
     unittest.main()
