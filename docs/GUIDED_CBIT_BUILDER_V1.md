@@ -115,8 +115,9 @@ still be saved with no frames and one or more unresolved notes.
 
 - The predicate catalogue is intentionally small; it must grow only through
   reviewed, source-backed additions.
-- Predicate descriptions/read-backs are compact guidance, not a full English
-  realization system.
+- Predicate descriptions and deterministic read-back templates are compact
+  guidance, not a full English realization system. They preserve the selected
+  labels and qualifiers but do not infer articles, pronouns, or richer syntax.
 - The current parser contract lacks polarity, scope, quantification, and
   modality input fields. The builder preserves such meaning as unresolved
   notes; extending the contract requires a separate reviewed design.
