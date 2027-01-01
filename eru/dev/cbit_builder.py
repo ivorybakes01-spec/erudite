@@ -87,6 +87,8 @@ PREDICATES = (
     {"name": "SEE", "description": "A participant sees another participant or object.", "example": "(MARA SEE BIRD MODIFIER=PAST)", "roles": ()},
     {"name": "CHASE", "description": "A participant chases another participant or object.", "example": "(BIRD CHASE FISH MODIFIER=PAST)", "roles": ()},
     {"name": "SEND", "description": "A participant sends an item to a recipient.", "example": "(KIAN SEND FLAG FOURTH=RECIPIENT:ELIA MODIFIER=PAST)", "roles": ("RECIPIENT",)},
+    {"name": "CAUSES", "description": "A direct CBit causal relation; distinct from the sentence-level CAUSE frame connection.", "example": "(RAIN CAUSES FLOOD)", "roles": ()},
+    {"name": "BEFORE", "description": "A direct CBit event-order relation; distinct from the sentence-level BEFORE frame connection.", "example": "(EVENT_A BEFORE EVENT_B)", "roles": ()},
 )
 
 @dataclass(frozen=True)
@@ -304,6 +306,7 @@ READBACK_VERBS = {
     "WASH": "washes", "CLEAN": "cleans", "FIND": "finds", "AMOUNTNUM": "has amount",
     "COLOR": "has color", "DRAW": "draws", "DEPICTS": "depicts", "STATE": "is in state",
     "SLEEP": "sleeps", "SEE": "sees", "CHASE": "chases", "SEND": "sends",
+    "CAUSES": "causes", "BEFORE": "occurs before",
 }
 
 
