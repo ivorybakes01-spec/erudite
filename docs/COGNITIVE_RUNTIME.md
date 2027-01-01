@@ -26,6 +26,7 @@ an explicit message envelope. It does not infer a task from arbitrary prose.
 | `(ERU REQUEST_MISTAKE_SIGNALS ALL)` | Current mistake-signal review |
 | `(ID REQUEST_CURIOSITY_HISTORY HISTORY)` | Curiosity lifecycle query |
 | `(ERU REQUEST_MATHEMATICAL_DERIVATION PROBLEM)` | Supported CBit mathematical derivation |
+| `(ERU REQUEST_REASONING_TASK GOAL_REFERENCE)` | Run bounded reasoning on one existing canonical CBit goal |
 | `(ERU REQUEST_REASONING_TASK TASK_REFERENCE)` | Resume an existing saved reasoning task using its CBit-safe reference |
 | `(ERU REQUEST_LEARNING_REVIEW ACTIVE)` | Run bounded learning review and issue selected CBit questions |
 
@@ -33,11 +34,15 @@ Unknown operations, malformed requests, and unsupported CBit components are
 refused. The runtime never silently drops a role, modifier, typed payload, or
 other component to make a request fit.
 
-Saved task IDs may contain characters that are not legal CBit labels. Obtain
-the reversible CBit-safe reference with
-`CognitiveRuntime.reasoning_task_reference(task_id)`; the resulting
-`TASK_<uppercase UTF-8 hex>` label is what the request carries. The runtime
-validates and decodes the reference before looking up the saved task.
+Saved task IDs and proposition IDs may contain characters that are not legal
+CBit labels. Obtain reversible CBit-safe references with
+`CognitiveRuntime.reasoning_task_reference(task_id)` for a saved task or
+`CognitiveRuntime.reasoning_goal_reference(proposition_id)` for an existing
+canonical CBit goal. The resulting `TASK_<uppercase UTF-8 hex>` label resumes
+a task; `GOAL_<uppercase UTF-8 hex>` runs the bounded controller against that
+exact existing CBit proposition. Goal requests do not create or assert a goal,
+and the objective wording is fixed metadata rather than an interpretation of
+free text. Both references are validated and decoded before lookup.
 
 The Python API also exposes `run_cycle(ReasoningCycleRequest)` for explicitly
 structured reasoning, scenario exploration, planning, ethical deliberation,
@@ -83,8 +88,9 @@ Review does not promote knowledge or rewrite the result.
 - Mathematical derivations use supported relationship/operand CBits, preserve
   provenance, and remain inferred/provisional.
 - Agency queries are read-only. This runtime does not execute external actions.
-- Reasoning tasks must be supplied as typed tasks or referenced by an existing
-  saved task ID. The runtime does not manufacture goal propositions from prose.
+- CBit reasoning requests can reference an existing canonical CBit goal or a
+  saved task. They cannot create a proposition from prose or silently turn a
+  query into an assertion.
 - `run_cycle(ReasoningCycleRequest)` exposes the existing structured scenario,
   planning, ethical-deliberation, and decision-evaluation stages through the
   same coordinator; it does not infer missing scenario or consequence inputs.
@@ -114,9 +120,9 @@ This is the first unified orchestration slice, not a finished general assistant.
 
 Focused regression coverage is in
 `tests/runtime/test_cognitive_runtime.py`. It covers CBit conversation
-routing, agency queries, CBit answer envelopes, verified mathematical CBit
-output and provisional status,
-saved reasoning-task resumption and CBit-safe task references, learning review,
+routing, agency queries, CBit answer envelopes, replay-verified mathematical
+CBit output and provisional status, CBit goal execution, saved reasoning-task
+resumption and CBit-safe task references, learning review,
 structured-cycle orchestration, malformed and unknown requests, unsupported
 components, request-context rejection, and dispatcher ownership.
 
