@@ -71,66 +71,66 @@ class CBitBuilderTests(unittest.TestCase):
             build_cbit("A", self.specs["BARK"], "NONE", frequency="SOMETIMES_NEVER")
 
     def test_candidate_envelope_rejects_unknown_connection_endpoint(self):
-        frame = CandidateFrame("FRAME_1", "(A READ B)", "A reads B")
+        frame = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
         with self.assertRaisesRegex(ValueError, "endpoints"):
             CandidateEnvelope("id", "A reads B", (frame,),
-                              (FrameConnection("FRAME_1", "CAUSE", "FRAME_2"),), ())
+                              (FrameConnection("FRAME 1", "CAUSE", "FRAME 2"),), ())
 
     def test_coordination_is_not_rewritten_as_cause(self):
-        a = CandidateFrame("FRAME_1", "(A READ B)", "A reads B")
-        b = CandidateFrame("FRAME_2", "(C READ D)", "C reads D")
+        a = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
+        b = CandidateFrame("FRAME 2", "(C READ D)", "C reads D")
         envelope = CandidateEnvelope("id", "A reads B and C reads D", (a, b),
-            (FrameConnection("FRAME_1", "COORDINATION", "FRAME_2"),), ())
+            (FrameConnection("FRAME 1", "COORDINATION", "FRAME 2"),), ())
         self.assertEqual(envelope.connections[0].role, "COORDINATION")
         self.assertNotEqual(envelope.connections[0].role, "CAUSE")
 
     def test_property_connection_preserves_exact_target_argument(self):
-        a = CandidateFrame("FRAME_1", "(MARA READ COMPASS)", "Mara reads compass")
-        b = CandidateFrame("FRAME_2", "(COMPASS SIZE SMALL)", "Compass has size small")
+        a = CandidateFrame("FRAME 1", "(MARA READ COMPASS)", "Mara reads compass")
+        b = CandidateFrame("FRAME 2", "(COMPASS SIZE SMALL)", "Compass has size small")
         envelope = CandidateEnvelope("id", "Mara cleans a small compass", (a, b),
-            (FrameConnection("FRAME_2", "PROPERTY_OF", "FRAME_1",
+            (FrameConnection("FRAME 2", "PROPERTY_OF", "FRAME 1",
                              target_argument="OBJECT"),), ())
         self.assertEqual(envelope.connections[0].target_argument, "OBJECT")
 
     def test_conditional_links_must_be_paired(self):
-        operator = CandidateFrame("FRAME_1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
-        antecedent = CandidateFrame("FRAME_2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
+        operator = CandidateFrame("FRAME 1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
+        antecedent = CandidateFrame("FRAME 2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
         with self.assertRaisesRegex(ValueError, "requires exactly one CONDITION and one RESULT"):
             CandidateEnvelope("id", "If the ferry arrives, Niko will open the gate",
                 (operator, antecedent),
-                (FrameConnection("FRAME_1", "CONDITION", "FRAME_2"),), ())
+                (FrameConnection("FRAME 1", "CONDITION", "FRAME 2"),), ())
 
     def test_time_link_requires_a_time_frame(self):
-        event = CandidateFrame("FRAME_1", "(A READ BOOK)", "A reads book")
-        other = CandidateFrame("FRAME_2", "(B AT SCHOOL)", "B is at school")
+        event = CandidateFrame("FRAME 1", "(A READ BOOK)", "A reads book")
+        other = CandidateFrame("FRAME 2", "(B AT SCHOOL)", "B is at school")
         with self.assertRaisesRegex(ValueError, "TIME connections must originate"):
             CandidateEnvelope("id", "A reads book at school", (event, other),
-                (FrameConnection("FRAME_2", "TIME", "FRAME_1"),), ())
+                (FrameConnection("FRAME 2", "TIME", "FRAME 1"),), ())
 
     def test_conditional_antecedent_and_result_stay_in_one_candidate_group(self):
-        operator = CandidateFrame("FRAME_1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
-        antecedent = CandidateFrame("FRAME_2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
-        consequence = CandidateFrame("FRAME_3", "(NIKO OPEN GATE MODIFIER=FUTURE)", "Niko opens gate")
+        operator = CandidateFrame("FRAME 1", "(IF CONDITIONAL NOTAPPLICABLEPARTCBIT)", "Conditional operator")
+        antecedent = CandidateFrame("FRAME 2", "(FERRY ARRIVE NOTAPPLICABLEPARTCBIT)", "Ferry arrives")
+        consequence = CandidateFrame("FRAME 3", "(NIKO OPEN GATE MODIFIER=FUTURE)", "Niko opens gate")
         envelope = CandidateEnvelope("id", "If the ferry arrives, Niko will open the gate",
             (operator, antecedent, consequence),
-            (FrameConnection("FRAME_1", "CONDITION", "FRAME_2"),
-             FrameConnection("FRAME_1", "RESULT", "FRAME_3")), ())
+            (FrameConnection("FRAME 1", "CONDITION", "FRAME 2"),
+             FrameConnection("FRAME 1", "RESULT", "FRAME 3")), ())
         self.assertEqual(len(envelope.frames), 3)
         self.assertEqual({x.role for x in envelope.connections}, {"CONDITION", "RESULT"})
 
     def test_candidate_is_not_asserted_or_promoted(self):
-        frame = CandidateFrame("FRAME_1", "(A READ B)", "A reads B")
+        frame = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
         envelope = CandidateEnvelope("id", "A reads B", (frame,), (), ())
         self.assertEqual(envelope.status, "CANDIDATE")
         self.assertFalse(hasattr(envelope, "evidence"))
         self.assertFalse(hasattr(envelope, "knowledge_status"))
 
     def test_whole_idea_is_one_jsonl_record_and_round_trips(self):
-        frame1 = CandidateFrame("FRAME_1", "(A READ B)", "A reads B")
-        frame2 = CandidateFrame("FRAME_2", "(B AT C)", "B is at C")
+        frame1 = CandidateFrame("FRAME 1", "(A READ B)", "A reads B")
+        frame2 = CandidateFrame("FRAME 2", "(B AT C)", "B is at C")
         envelope = CandidateEnvelope("id", "A reads B before B is at C",
             (frame1, frame2),
-            (FrameConnection("FRAME_1", "BEFORE", "FRAME_2"),),
+            (FrameConnection("FRAME 1", "BEFORE", "FRAME 2"),),
             ("The original sentence has an unresolved nuance.",))
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
@@ -149,7 +149,7 @@ class CBitBuilderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
             envelope = CandidateEnvelope("id", "A reads B",
-                (CandidateFrame("FRAME_1", "(A READ B)", "A reads B"),), (), ())
+                (CandidateFrame("FRAME 1", "(A READ B)", "A reads B"),), (), ())
             save_jsonl(path, envelope)
             with path.open("a", encoding="utf-8") as stream:
                 stream.write("not-json\n")
@@ -226,7 +226,7 @@ class CBitBuilderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             result = builder.run(Path(folder) / "ideas.jsonl")
             self.assertEqual(len(result.frames), 1)
-            self.assertEqual(result.frames[0].frame_id, "FRAME_2")
+            self.assertEqual(result.frames[0].frame_id, "FRAME 2")
             self.assertEqual(result.frames[0].cbit, "(C READ D)")
 
     def test_cancelled_input_saves_nothing(self):
