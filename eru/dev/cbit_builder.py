@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -427,6 +428,8 @@ def _read_jsonl_unlocked(target: Path) -> tuple[dict, ...]:
                     created_at=item.get("created_at", ""),
                     act=item.get("act", "UNRESOLVED"),
                     schema_version=item.get("schema_version", 1),
+                    source_kind=item.get("source_kind", "USER_SUPPLIED"),
+                    source_sha256=item.get("source_sha256", ""),
                 )
             except (KeyError, TypeError, ValueError) as error:
                 raise ValueError(f"invalid candidate structure at line {number}: {error}") from error
