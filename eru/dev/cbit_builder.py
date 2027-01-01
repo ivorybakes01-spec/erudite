@@ -281,11 +281,11 @@ def save_jsonl(path: str | Path, envelope: CandidateEnvelope) -> None:
     """Validate existing records, then append one complete idea under an exclusive file lock."""
     target = Path(path).expanduser()
     target.parent.mkdir(parents=True, exist_ok=True)
-    load_jsonl(target)  # refuse to append behind malformed or unsupported records
     payload = json.dumps(asdict(envelope), ensure_ascii=False, sort_keys=True) + "\n"
     fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
+        load_jsonl(target)  # refuse to append behind malformed or unsupported records
         data = memoryview(payload.encode("utf-8"))
         while data:
             written = os.write(fd, data)
