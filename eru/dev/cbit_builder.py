@@ -10,7 +10,6 @@ import argparse
 import json
 import os
 import re
-import tempfile
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -85,11 +84,22 @@ class CandidateEnvelope:
         if len(ids) != len(set(ids)):
             raise ValueError("frame IDs must be unique")
         known = set(ids)
+        specs = {item.name: item for item in _predicate_specs()}
         for frame in self.frames:
             parsed = parse_cbit_tuple(frame.cbit)
-            if parsed.predicate not in {item["name"] for item in PREDICATES}:
+            spec = specs.get(parsed.predicate)
+            if spec is None:
                 raise ValueError(f"unreviewed predicate: {parsed.predicate}")
+            if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
+                raise ValueError(f"unreviewed role {parsed.extra_role} for {parsed.predicate}")
+            if parsed.modifier is not None and parsed.modifier not in MODIFIERS:
+                raise ValueError(f"unreviewed modifier: {parsed.modifier}")
+        seen_links = set()
         for link in self.connections:
+            identity = (link.source_frame, link.role, link.target_frame)
+            if identity in seen_links:
+                raise ValueError("duplicate frame connection")
+            seen_links.add(identity)
             if link.role not in LINK_ROLES:
                 raise ValueError(f"unsupported connection role: {link.role}")
             if link.source_frame not in known or link.target_frame not in known:
@@ -184,6 +194,8 @@ class GuidedCBitBuilder:
         raw = self._ask(prompt)
         if raw.lower() in {"cancel", "q"}:
             return None
+        if raw.lower() == "b":
+            raise Back()
         label = _label(raw, "entity")
         if label in self.entities:
             return self.entities[label]
@@ -218,7 +230,7 @@ class GuidedCBitBuilder:
         connections: list[FrameConnection] = []
         unresolved: list[str] = []
         while True:
-            action = self._ask("[a]dd CBit, [l]ink frames, [u]nresolved note, [r]eview, [q]uit: ").lower()
+            action = self._ask("[a]dd CBit, [e]dit CBit, [d]elete CBit, [l]ink, [x]unlink, [u]nresolved note, [r]eview, [q]uit: ").lower()
             if action in {"q", "cancel"}:
                 return None
             if action == "u":
@@ -258,6 +270,50 @@ class GuidedCBitBuilder:
                 except (ValueError, TypeError) as error:
                     self.output(f"Not saved: {error}")
                     continue
+            elif action in {"e", "d"}:
+                if not frames:
+                    self.output("There are no CBits to edit or delete.")
+                    continue
+                try:
+                    frame_id = self._choose("Select a frame:", (frame.frame_id for frame in frames))
+                    if frame_id is None:
+                        return None
+                    index = next(i for i, frame in enumerate(frames) if frame.frame_id == frame_id)
+                    if action == "d":
+                        if any(link.source_frame == frame_id or link.target_frame == frame_id for link in connections):
+                            self.output("Remove links to this frame first; no linked information was discarded.")
+                            continue
+                        del frames[index]
+                    else:
+                        raw = self._ask("Enter the complete replacement CBit tuple (or b=back): ")
+                        if raw.lower() == "b":
+                            continue
+                        parsed = parse_cbit_tuple(raw)
+                        spec = next((item for item in _predicate_specs() if item.name == parsed.predicate), None)
+                        if spec is None:
+                            raise ValueError("predicate is not in the reviewed catalogue")
+                        if parsed.extra_role is not None and parsed.extra_role not in spec.roles:
+                            raise ValueError("fourth-component role is not approved for this predicate")
+                        readback = f"{parsed.subject.replace('_', ' ')} — {spec.description} — {parsed.object.replace('_', ' ')}"
+                        frames[index] = CandidateFrame(frame_id, raw, readback)
+                except Back:
+                    continue
+                except (ValueError, TypeError, StopIteration) as error:
+                    self.output(f"Edit rejected: {error}")
+            elif action == "x":
+                if not connections:
+                    self.output("There are no links to remove.")
+                    continue
+                try:
+                    labels = tuple(f"{i + 1}. {link.source_frame} --{link.role}--> {link.target_frame}" for i, link in enumerate(connections))
+                    selected = self._choose("Select a link:", labels)
+                    if selected is None:
+                        return None
+                    connections.pop(labels.index(selected))
+                except Back:
+                    continue
+                except (ValueError, IndexError):
+                    self.output("Invalid link selection.")
             elif action == "l":
                 if len(frames) < 2:
                     self.output("Add at least two CBits before linking them.")
