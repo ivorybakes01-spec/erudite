@@ -13,6 +13,7 @@ from eru.dev.cbit_builder import (
     FrameConnection,
     GuidedCBitBuilder,
     PredicateSpec,
+    READBACK_VERBS,
     _predicate_specs,
     build_cbit,
     load_jsonl,
@@ -58,6 +59,9 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertEqual(builder._entity("Entity:"), "A")
         self.assertEqual(builder.entities, {"A": "A"})
         self.assertTrue(any("Invalid entity label" in line for line in output))
+
+    def test_every_predicate_has_a_deterministic_readback_template(self):
+        self.assertEqual(set(self.specs) - {"CONDITIONAL"}, set(READBACK_VERBS))
 
     def test_every_catalogue_example_passes_parser_and_candidate_validation(self):
         for spec in _predicate_specs():
