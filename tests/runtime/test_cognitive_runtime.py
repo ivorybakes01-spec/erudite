@@ -257,6 +257,25 @@ class CognitiveRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(resumed.reasoning.task_id, result.reasoning.task_id)
 
+    def test_supported_cbit_goal_is_returned_as_cbit_not_english_guess(self):
+        reasoner = self.interface.workspace.reasoner
+        core = self.interface.workspace.reasoner.core
+        goal = reasoner.create_triple(
+            reasoner.entity("DOG"), "IS_A", reasoner.entity("ANIMAL"),
+            context="SUPPORTED_GOAL_TEST",
+        )
+        core.create_evidence(
+            goal.id, EvidenceStance.SUPPORTS, "test:supported-goal", 1.0
+        )
+        reference = self.cognitive.reasoning_goal_reference(str(goal.id))
+        result = self.cognitive.handle(
+            f"REQUEST: (ERU REQUEST_REASONING_TASK {reference})"
+        )
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertIsNotNone(result.cbit_output)
+        self.assertEqual(parse_cbit_tuple(result.cbit_output).predicate, "IS_A")
+        self.assertIn(result.cbit_output, result.outgoing.content)
+
     def test_cbit_request_rejects_missing_explicit_goal(self):
         reference = self.cognitive.reasoning_goal_reference("missing-proposition")
         result = self.cognitive.handle(
