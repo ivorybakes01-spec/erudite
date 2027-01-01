@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - knowledge/beta-integration-v1
+      - knowledge/full-beta-integration-v1
   pull_request:
     branches:
       - knowledge/transcriber-protocol-v1

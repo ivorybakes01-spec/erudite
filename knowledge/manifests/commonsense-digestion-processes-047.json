@@ -1,0 +1,81 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-digestion-processes-047",
+  "topic": "Digestive processes, peristalsis, digestive juices, nutrient breakdown and absorption, and waste formation",
+  "branch": "knowledge/living-world-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "32 DRAFT propositions using registered IS_A, CAN, CAUSES, and ENABLES relations",
+    "Peristalsis and food movement",
+    "Digestive juices and organ capabilities",
+    "Nutrient breakdown and absorption",
+    "Digestive waste and stool formation"
+  ],
+  "exclusions": [
+    "No diagnosis, treatment, diet, or personal health recommendations",
+    "No clinical or symptom claims",
+    "No numeric digestion times",
+    "No detailed biochemical reaction pathways",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-digestion-processes-047-s001",
+    "commonsense-digestion-processes-047-s002",
+    "commonsense-digestion-processes-047-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-digestion-processes-047-c001",
+    "commonsense-digestion-processes-047-c002",
+    "commonsense-digestion-processes-047-c003",
+    "commonsense-digestion-processes-047-c004",
+    "commonsense-digestion-processes-047-c005",
+    "commonsense-digestion-processes-047-c006",
+    "commonsense-digestion-processes-047-c007",
+    "commonsense-digestion-processes-047-c008",
+    "commonsense-digestion-processes-047-c009",
+    "commonsense-digestion-processes-047-c010",
+    "commonsense-digestion-processes-047-c011",
+    "commonsense-digestion-processes-047-c012",
+    "commonsense-digestion-processes-047-c013",
+    "commonsense-digestion-processes-047-c014",
+    "commonsense-digestion-processes-047-c015",
+    "commonsense-digestion-processes-047-c016",
+    "commonsense-digestion-processes-047-c017",
+    "commonsense-digestion-processes-047-c018",
+    "commonsense-digestion-processes-047-c019",
+    "commonsense-digestion-processes-047-c020",
+    "commonsense-digestion-processes-047-c021",
+    "commonsense-digestion-processes-047-c022",
+    "commonsense-digestion-processes-047-c023",
+    "commonsense-digestion-processes-047-c024",
+    "commonsense-digestion-processes-047-c025",
+    "commonsense-digestion-processes-047-c026",
+    "commonsense-digestion-processes-047-c027",
+    "commonsense-digestion-processes-047-c028",
+    "commonsense-digestion-processes-047-c029",
+    "commonsense-digestion-processes-047-c030",
+    "commonsense-digestion-processes-047-c031",
+    "commonsense-digestion-processes-047-c032"
+  ],
+  "unresolved_ids": [
+    "commonsense-digestion-processes-047-u001",
+    "commonsense-digestion-processes-047-u002",
+    "commonsense-digestion-processes-047-u003",
+    "commonsense-digestion-processes-047-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-digestion-processes-047/candidate_envelopes.jsonl",
+  "validation": {
+    "results": [
+      "PASS: 32 candidates, envelopes, 3 sources, provenance links, 4 unresolved items structurally generated.",
+      "PASS: all relations are registered and all tuples have three components.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: production CandidateEnvelope loader, core CBit model, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

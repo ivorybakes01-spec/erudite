@@ -1,0 +1,76 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-surface-and-groundwater-pathways-033",
+  "topic": "Surface runoff, infiltration, groundwater movement, aquifer storage, discharge, and plant water pathways",
+  "branch": "knowledge/actions-events-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "22 DRAFT propositions using registered CAUSES, BEFORE, LOCATED_IN, and CAN relations",
+    "Precipitation pathways into runoff and infiltration",
+    "Groundwater storage, movement, and discharge",
+    "Surface runoff into streams and rivers",
+    "Plant root water uptake and transpiration",
+    "Environmental conditions affecting infiltration and runoff"
+  ],
+  "exclusions": [
+    "No local flood prediction or safety guidance",
+    "No numerical hydrological rates or groundwater travel-time estimates",
+    "No universal route from every stream to an ocean",
+    "No unconditional precipitation-to-runoff claims",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-surface-and-groundwater-pathways-033-s001",
+    "commonsense-surface-and-groundwater-pathways-033-s002",
+    "commonsense-surface-and-groundwater-pathways-033-s003",
+    "commonsense-surface-and-groundwater-pathways-033-s004"
+  ],
+  "candidate_ids": [
+    "commonsense-surface-and-groundwater-pathways-033-c001",
+    "commonsense-surface-and-groundwater-pathways-033-c002",
+    "commonsense-surface-and-groundwater-pathways-033-c003",
+    "commonsense-surface-and-groundwater-pathways-033-c004",
+    "commonsense-surface-and-groundwater-pathways-033-c005",
+    "commonsense-surface-and-groundwater-pathways-033-c006",
+    "commonsense-surface-and-groundwater-pathways-033-c007",
+    "commonsense-surface-and-groundwater-pathways-033-c008",
+    "commonsense-surface-and-groundwater-pathways-033-c009",
+    "commonsense-surface-and-groundwater-pathways-033-c010",
+    "commonsense-surface-and-groundwater-pathways-033-c011",
+    "commonsense-surface-and-groundwater-pathways-033-c012",
+    "commonsense-surface-and-groundwater-pathways-033-c013",
+    "commonsense-surface-and-groundwater-pathways-033-c014",
+    "commonsense-surface-and-groundwater-pathways-033-c015",
+    "commonsense-surface-and-groundwater-pathways-033-c016",
+    "commonsense-surface-and-groundwater-pathways-033-c017",
+    "commonsense-surface-and-groundwater-pathways-033-c018",
+    "commonsense-surface-and-groundwater-pathways-033-c019",
+    "commonsense-surface-and-groundwater-pathways-033-c020",
+    "commonsense-surface-and-groundwater-pathways-033-c021",
+    "commonsense-surface-and-groundwater-pathways-033-c022"
+  ],
+  "unresolved_ids": [
+    "commonsense-surface-and-groundwater-pathways-033-u001",
+    "commonsense-surface-and-groundwater-pathways-033-u002",
+    "commonsense-surface-and-groundwater-pathways-033-u003",
+    "commonsense-surface-and-groundwater-pathways-033-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-surface-and-groundwater-pathways-033/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 22 candidate records, 22 envelopes, 4 sources, 22 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered CAUSES, BEFORE, LOCATED_IN, or CAN with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

@@ -1,0 +1,77 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-simple-machines-042",
+  "topic": "Six simple machines, compound machines, components, and abstract mechanical capabilities",
+  "branch": "knowledge/everyday-world-beta-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "24 DRAFT propositions using registered IS_A, HAS_PART, and CAN relations",
+    "Six simple-machine categories",
+    "Compound-machine classification",
+    "Lever, pulley, and wheel-and-axle component relations",
+    "Screw, wedge, and inclined-plane definitions",
+    "Abstract force/motion capabilities"
+  ],
+  "exclusions": [
+    "No sharp-tool examples or use instructions",
+    "No construction or fastening procedures",
+    "No load-lifting instructions or equipment operation",
+    "No quantitative mechanical advantage or force calculations",
+    "No candidate promotions or approved-store writes"
+  ],
+  "source_ids": [
+    "commonsense-simple-machines-042-s001",
+    "commonsense-simple-machines-042-s002",
+    "commonsense-simple-machines-042-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-simple-machines-042-c001",
+    "commonsense-simple-machines-042-c002",
+    "commonsense-simple-machines-042-c003",
+    "commonsense-simple-machines-042-c004",
+    "commonsense-simple-machines-042-c005",
+    "commonsense-simple-machines-042-c006",
+    "commonsense-simple-machines-042-c007",
+    "commonsense-simple-machines-042-c008",
+    "commonsense-simple-machines-042-c009",
+    "commonsense-simple-machines-042-c010",
+    "commonsense-simple-machines-042-c011",
+    "commonsense-simple-machines-042-c012",
+    "commonsense-simple-machines-042-c013",
+    "commonsense-simple-machines-042-c014",
+    "commonsense-simple-machines-042-c015",
+    "commonsense-simple-machines-042-c016",
+    "commonsense-simple-machines-042-c017",
+    "commonsense-simple-machines-042-c018",
+    "commonsense-simple-machines-042-c019",
+    "commonsense-simple-machines-042-c020",
+    "commonsense-simple-machines-042-c021",
+    "commonsense-simple-machines-042-c022",
+    "commonsense-simple-machines-042-c023",
+    "commonsense-simple-machines-042-c024"
+  ],
+  "unresolved_ids": [
+    "commonsense-simple-machines-042-u001",
+    "commonsense-simple-machines-042-u002",
+    "commonsense-simple-machines-042-u003",
+    "commonsense-simple-machines-042-u004"
+  ],
+  "conflict_ids": [],
+  "candidate_envelope_path": "knowledge/candidates/commonsense-simple-machines-042/candidate_envelopes.jsonl",
+  "validation": {
+    "commands": [
+      "Batch-local structural validation: parse JSONL; check uniqueness; candidate/envelope alignment; registered relation names; three-field tuple shape; provenance/source resolution; DRAFT lifecycle; manifest consistency."
+    ],
+    "results": [
+      "PASS: 24 candidate records, 24 envelopes, 3 sources, 24 provenance links, 4 unresolved items, and 0 conflict sets structurally generated.",
+      "PASS: all tuples use registered IS_A, HAS_PART, or CAN with three-field shape.",
+      "PASS: candidate/envelope IDs and CBits align; all source/provenance references resolve.",
+      "PASS: all candidates remain DRAFT and envelopes NOT_ADJUDICATED.",
+      "NOT RUN: canonical CBit parser, local Python tests, corpus-wide duplicate scan, factual adjudication, and source-rights clearance."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
