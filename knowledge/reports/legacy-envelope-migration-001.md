@@ -12,7 +12,7 @@ Added CandidateEnvelope v2 records to all twelve older arts/film candidate batch
 |---|---:|---|
 | arts-foundations-001 through 006 | 200 | Source-scoped KIND / GENERIC; two NEEDS_REVIEW records remain UNRESOLVED |
 | film-photo-anime-001 through 003 | 104 | Source-scoped KIND / GENERIC |
-| arts-relations-001 through 003 | 55 | Specific creator/work propositions framed INDIVIDUAL / NONE; predicate-registry review hold |
+| arts-relations-001 through 003 | 55 | Specific creator/work propositions framed INDIVIDUAL / NONE; predicate-definition review note |
 | **Total** | **359** | **359 v2 envelopes** |
 
 Existing candidate status is preserved:
@@ -29,7 +29,7 @@ Existing candidate status is preserved:
 - The two arts-foundations-001 NEEDS_REVIEW records retain UNRESOLVED scope and quantification.
 - The 54 arts-relations CANDIDATE records receive INDIVIDUAL / NONE framing because they concern specific named creator/work pairs.
 - The one arts-relations-001 NEEDS_REVIEW record retains UNRESOLVED scope and quantification.
-- The 55 arts-relations envelopes explicitly record that `PAINT`, `DRAW`, and `DEPICTS` are not registered predicates in the current relation registry. They carry `requires_predicate_review=true`; this migration does not register or validate those predicates.
+- The 55 arts-relations envelopes explicitly record that `PAINT`, `DRAW`, and `DEPICTS` do not currently have optional metadata entries in the relation registry. They carry `requires_predicate_review=true` as a semantic-definition review note, not as a CBit validity gate. CBit predicates are open vocabulary; these predicates are structurally valid and can be stored without registry entries. Their precise meanings and any predicate-specific inference behavior still need documented definitions.
 - No candidate is promoted, rejected, or adjudicated.
 - No approved knowledge is modified.
 
@@ -37,6 +37,6 @@ Existing candidate status is preserved:
 
 The envelope files were generated from existing candidate and provenance records. The production CandidateEnvelope loader and core CBit model have not been executed in this environment. Local tests and the full corpus validator remain pending.
 
-The three arts-relations batches remain blocked from strict predicate-registry validation until the predicate semantics are reviewed and either mapped to existing relations without distortion or explicitly added through the separate predicate governance process.
+The three arts-relations batches are not blocked from structural CBit validation by their predicate names. Semantic review remains useful to document the meanings of `PAINT`, `DRAW`, and `DEPICTS` and decide whether any optional inference metadata is warranted. Do not map them to existing predicates if that would distort their meanings.
 
 This migration does not independently verify source rights or underlying factual claims.
