@@ -77,7 +77,8 @@ class AgencyLedgerTests(unittest.TestCase):
 
     def test_existing_v1_objectives_are_imported_with_history_limitation(self):
         self.ledger.close()
-        with sqlite3.connect(self.database) as connection:
+        legacy_database = Path(self.temp.name) / "legacy.sqlite"
+        with sqlite3.connect(legacy_database) as connection:
             connection.execute(
                 """CREATE TABLE agency_objectives (
                     objective_id TEXT PRIMARY KEY,
@@ -99,7 +100,7 @@ class AgencyLedgerTests(unittest.TestCase):
                     "2026-12-02T00:00:00+00:00",
                 ),
             )
-        self.ledger = AgencyLedger(self.database)
+        self.ledger = AgencyLedger(legacy_database)
         history = self.ledger.objective_history("legacy-goal")
         self.assertEqual(len(history), 1)
         self.assertEqual(history[0]["event_kind"], "IMPORTED")
