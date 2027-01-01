@@ -54,6 +54,19 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         )
         return review, target, unknown
 
+    def test_agency_ledger_is_connected_to_integrated_runtime(self):
+        objective = self.runtime.agency.add_objective(
+            "agency-core",
+            "Develop persistent independent deliberation",
+            priority=100,
+            source="creator",
+        )
+        self.assertEqual(objective.objective_id, "agency-core")
+        self.assertEqual(
+            self.runtime.agency.prioritized_objectives()[0].objective_id,
+            "agency-core",
+        )
+
     def test_review_issues_questions_as_cbit_without_inventing_unary_triple(self):
         review, issued, _ = self._make_question()
         self.assertTrue(review.questions)
