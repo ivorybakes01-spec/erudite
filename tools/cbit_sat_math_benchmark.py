@@ -70,7 +70,11 @@ def run() -> int:
                 outcome = CBitMathExpressionDeriver(core).solve(source.id)
                 result = json.loads(outcome.payload)
                 correct = outcome.verify(core) and all(
-                    result.get(key) == value for key, value in case["expected"].items()
+                    (
+                        Decimal(str(result.get(key))) == Decimal(str(value))
+                        if key == "result" else result.get(key) == value
+                    )
+                    for key, value in case["expected"].items()
                 )
             if case.get("expected_refusal"):
                 stats["solved"] += 1
