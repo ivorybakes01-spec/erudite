@@ -345,6 +345,18 @@ class CBitBuilderTests(unittest.TestCase):
         self.assertEqual(len(envelope.frames), 3)
         self.assertEqual({x.role for x in envelope.connections}, {"CONDITION", "RESULT"})
 
+    def test_candidate_rejects_ambiguous_negation_and_qualifier_combinations(self):
+        frame = CandidateFrame("FRAME 1",
+            "(DOG BARK NOTAPPLICABLEPARTCBIT MODIFIER=NEGATED FREQUENCY=OFTEN)",
+            "Dog does not bark.")
+        with self.assertRaisesRegex(ValueError, "NEGATED cannot be combined"):
+            CandidateEnvelope("id", "Dog does not often bark", (frame,), (), ())
+        frame = CandidateFrame("FRAME 1",
+            "(BIRD FLY SOUTH FOURTH=SEASON:WINTER FREQUENCY=NEVER PREVALENCE=MOSTLY)",
+            "Bird never flies mostly.")
+        with self.assertRaisesRegex(ValueError, "FREQUENCY=NEVER conflicts"):
+            CandidateEnvelope("id", "Bird never mostly flies", (frame,), (), ())
+
     def test_candidate_rejects_unrepresented_context_data_and_nested_cbit(self):
         frame = CandidateFrame("FRAME 1", "context=ROOM (A READ B)", "A reads B")
         with self.assertRaisesRegex(ValueError, "context, DATA"):
