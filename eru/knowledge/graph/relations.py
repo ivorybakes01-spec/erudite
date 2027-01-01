@@ -2,9 +2,10 @@
 relations.py
 ------------
 Layer 2 (the "relationship / implication" layer), minus the graph storage
-itself (that lives in graph.py). This module defines *what relation types
-exist* and *how they relate to each other* -- independent of any specific
-subject/object pair.
+itself (that lives in graph.py). This module defines metadata and inference behavior for *known predicate
+semantics* -- independent of any specific subject/object pair. It is not an
+exhaustive vocabulary: CBit predicates are open-ended strings, and a predicate
+does not need an entry here to be structurally valid or storable.
 
 Two different kinds of structure live here, and they are kept distinct on
 purpose because they answer different questions:
@@ -44,11 +45,12 @@ class RelationType:
     implication: tuple[str, ...] = ()
 
 
-# --- The relation registry -------------------------------------------------
-# Deliberately small. New relation types can be added here without touching
-# the graph or parser logic (that's the "expandable" requirement from the
-# prompt) -- as long as they're registered here and (optionally) given
-# pattern(s) in parser.py.
+# --- Optional known-predicate metadata ------------------------------------
+# This registry is deliberately non-exhaustive. CBit predicates are open
+# vocabulary: any non-empty predicate string may be stored in a structurally
+# valid proposition. Entries here add inspectable semantic metadata and
+# opt-in inference behavior (symmetry, transitivity, inverses, inheritance,
+# implications); absence from this mapping must never be treated as invalid CBit.
 
 RELATIONS: dict[str, RelationType] = {
     "IS_A": RelationType(
