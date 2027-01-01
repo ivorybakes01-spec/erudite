@@ -36,6 +36,21 @@ class CBitBuilderTests(unittest.TestCase):
         bark, _ = build_cbit("Dog", self.specs["BARK"], "NONE", modifier="PAST", frequency="OFTEN")
         self.assertEqual(bark, "(DOG BARK NOTAPPLICABLEPARTCBIT MODIFIER=PAST FREQUENCY=OFTEN)")
 
+    def test_invalid_menu_choice_is_rejected_and_reprompted(self):
+        answers = iter(["0", "2"])
+        output = []
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=output.append)
+        self.assertEqual(builder._choose("Options:", ("FIRST", "SECOND")), "SECOND")
+        self.assertTrue(any("Invalid menu choice" in line for line in output))
+
+    def test_invalid_entity_label_is_rejected_and_reprompted(self):
+        answers = iter(["!!!", "A", "y"])
+        output = []
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=output.append)
+        self.assertEqual(builder._entity("Entity:"), "A")
+        self.assertEqual(builder.entities, {"A": "A"})
+        self.assertTrue(any("Invalid entity label" in line for line in output))
+
     def test_unreviewed_predicate_is_not_in_catalogue(self):
         self.assertNotIn("INVENTED_PREDICATE", self.specs)
         self.assertNotIn("COLOR", self.specs)  # listed in prose, but no reviewed example was supplied
