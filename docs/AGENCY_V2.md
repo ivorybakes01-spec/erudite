@@ -156,10 +156,13 @@ if preflight.may_request_execution:
 4. **Goal conflict and revision:** explicit priority ordering exists, but a
    unified cross-system goal-conflict resolver, dependency-aware reprioritising,
    and outcome-driven objective revision remain incomplete.
-5. **External action enforcement:** this coordinator records a preflight and
-   recommendation only. Every environment adapter must enforce the same gate
-   at the actual execution boundary; a prior preflight must not be reused after
-   evidence, context, or state changes.
+5. **External action enforcement:** the live scientific experiment runner
+   and interactive exploration session now expose an optional `ActionGuard`
+   callback immediately before execution. It is not enabled by default for
+   backwards compatibility, so deployments must explicitly wire it to
+   `AgencyCoordinator.preflight_action()`. Other environment adapters,
+   including game-specific runtimes, still need equivalent enforcement. A
+   prior preflight must not be reused after evidence, context, or state changes.
 6. **Persistence boundary:** agency records and SemanticCore evidence remain
    separate logical stores. The coordinator validates references at use time,
    but a transaction spanning both stores is not provided.
