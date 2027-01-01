@@ -152,6 +152,22 @@ class CBitBuilderTests(unittest.TestCase):
                 (operator, antecedent),
                 (FrameConnection("FRAME 1", "CONDITION", "FRAME 2"),), ())
 
+    def test_cause_and_before_require_reviewed_event_frames(self):
+        event = CandidateFrame("FRAME 1", "(A READ BOOK)", "A reads book")
+        property_frame = CandidateFrame("FRAME 2", "(BOOK SIZE LARGE)", "Book is large")
+        for role in ("CAUSE", "BEFORE"):
+            with self.subTest(role=role):
+                with self.assertRaisesRegex(ValueError, "reviewed event predicates"):
+                    CandidateEnvelope("id", "A reads a large book", (event, property_frame),
+                        (FrameConnection("FRAME 1", role, "FRAME 2"),), ())
+
+    def test_property_of_requires_property_predicate(self):
+        event = CandidateFrame("FRAME 1", "(A READ BOOK)", "A reads book")
+        other = CandidateFrame("FRAME 2", "(BOOK AT SHELF)", "Book is at shelf")
+        with self.assertRaisesRegex(ValueError, "reviewed property predicate"):
+            CandidateEnvelope("id", "A reads a book at shelf", (event, other),
+                (FrameConnection("FRAME 1", "PROPERTY_OF", "FRAME 2", target_argument="OBJECT"),), ())
+
     def test_time_link_requires_a_time_frame(self):
         event = CandidateFrame("FRAME 1", "(A READ BOOK)", "A reads book")
         other = CandidateFrame("FRAME 2", "(B AT SCHOOL)", "B is at school")
@@ -210,7 +226,7 @@ class CBitBuilderTests(unittest.TestCase):
             "A reads B and C reads D", "ASSERTION",
             "a", "A", "y", "1", "B", "y", "1", "1", "1",
             "a", "C", "y", "1", "D", "y", "1", "1", "1",
-            "l", "1", "3", "2",
+            "l", "1", "2", "2",
             "r", "n", "y",
         ])
         output = []
