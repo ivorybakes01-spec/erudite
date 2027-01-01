@@ -124,6 +124,19 @@ class SelfEvaluation:
 
 
 @dataclass(frozen=True)
+class CorrectionCandidate:
+    """A proposed correction linked to CBit claims and evidence, not auto-adjudicated."""
+
+    correction_id: str
+    original_proposition_id: str
+    candidate_proposition_id: str
+    evidence_ids: tuple[str, ...]
+    rationale: str
+    status: str
+    created_at: str
+
+
+@dataclass(frozen=True)
 class Disagreement:
     record_id: str
     authority: str
@@ -617,6 +630,37 @@ class AgencyLedger:
         return SelfEvaluation(
             record_id, decision_id, expected, observed, refs, source, context,
             assessment, explanation, created,
+        )
+
+    def propose_correction(
+        self,
+        original_proposition_id: str,
+        candidate_proposition_id: str,
+        *,
+        evidence_ids: tuple[str, ...],
+        rationale: str,
+    ) -> CorrectionCandidate:
+        """Persist a candidate correction without changing proposition status."""
+        self._ensure_open()
+        original = _text(original_proposition_id, "original proposition ID")
+        candidate = _text(candidate_proposition_id, "candidate proposition ID")
+        if original == candidate:
+            raise ValueError("correction candidate must differ from the original proposition")
+        refs = _references(evidence_ids, "evidence IDs", required=True)
+        rationale = _text(rationale, "correction rationale")
+        created = _now()
+        payload = {
+            "original_proposition_id": original,
+            "candidate_proposition_id": candidate,
+            "evidence_ids": list(refs),
+            "rationale": rationale,
+            "status": "REVIEW_REQUIRED",
+            "adjudicated": False,
+        }
+        correction_id = self._append("CORRECTION_CANDIDATE", payload)
+        return CorrectionCandidate(
+            correction_id, original, candidate, refs, rationale,
+            "REVIEW_REQUIRED", created,
         )
 
     def record_disagreement(
