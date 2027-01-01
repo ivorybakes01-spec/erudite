@@ -65,8 +65,10 @@ The returned `CognitiveRuntimeResult` preserves:
 - optional English readback;
 - the shared `ReasoningCycleReport` for the final review.
 
-A provisional mathematical result is explicitly treated as provisional by
-pre-output review. Review does not promote knowledge or rewrite the result.
+Provisional mathematical results, unresolved reasoning tasks, exhausted
+reasoning budgets, unknown task references, and integrity failures are
+explicitly treated as requiring caveats or review by pre-output deliberation.
+Review does not promote knowledge or rewrite the result.
 
 ## Ownership and safety boundaries
 
