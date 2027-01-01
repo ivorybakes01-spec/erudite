@@ -26,8 +26,9 @@ canonical input representation.
   another operation.
 - A caller can submit a structured ReasoningTask to the existing bounded
   ReasoningController. The task is not inferred from prose.
-- Learning review is delegated to the existing LearningCoordinator and
-  durable learning dialogue bridge.
+- REQUEST_REASONING_TASK resumes an existing saved reasoning task by ID.
+- REQUEST_LEARNING_REVIEW runs the existing LearningCoordinator and durable
+  learning dialogue bridge.
 
 ## Example CBit requests
 
@@ -42,6 +43,18 @@ PROBLEM_A:
 
 ~~~text
 REQUEST: (ERU REQUEST_MATHEMATICAL_DERIVATION PROBLEM_A)
+~~~
+
+Resume a saved reasoning task:
+
+~~~text
+REQUEST: (ERU REQUEST_REASONING_TASK TASK_ID)
+~~~
+
+Run a bounded learning review and issue eligible CBit questions:
+
+~~~text
+REQUEST: (ERU REQUEST_LEARNING_REVIEW ACTIVE)
 ~~~
 
 The mathematical operation is not inferred from the numbers. The referenced
@@ -63,9 +76,10 @@ This version does not:
 - execute external actions;
 - claim every existing subsystem is automatically invoked on every message.
 
-The runtime currently integrates five concrete pathways: conversation,
-durable learning dialogue, agency queries, bounded evidence reasoning, and
-CBit mathematical derivation. Scenario/ethical deliberation and external
+The primary EruditeRuntime.handle() now routes REQUEST messages through
+CognitiveRuntime. The runtime integrates conversation, durable learning
+dialogue, agency queries, saved reasoning-task resumption, bounded evidence
+reasoning, learning review, and CBit mathematical derivation. Scenario/ethical deliberation and external
 environment action remain available through their existing typed APIs and are
 not yet automatically selected by this dispatcher. Persistent memory remains
 configurable through the supplied ConversationLoop and is not automatically
