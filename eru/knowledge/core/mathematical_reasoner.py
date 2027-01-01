@@ -27,6 +27,9 @@ class MathematicalRelationship(str, Enum):
     NET_CHANGE = "NET_CHANGE"
     EQUAL_GROUPS = "EQUAL_GROUPS"
     EQUAL_SHARING = "EQUAL_SHARING"
+    PERCENT_OF = "PERCENT_OF"
+    PERCENT_CHANGE = "PERCENT_CHANGE"
+    RATE = "RATE"
 
 
 class MathematicalDisposition(str, Enum):
@@ -128,6 +131,9 @@ class MathematicalReasoner:
             MathematicalRelationship.NET_CHANGE: (2, 2),
             MathematicalRelationship.EQUAL_GROUPS: (2, 2),
             MathematicalRelationship.EQUAL_SHARING: (2, 2),
+            MathematicalRelationship.PERCENT_OF: (2, 2),
+            MathematicalRelationship.PERCENT_CHANGE: (2, 2),
+            MathematicalRelationship.RATE: (2, 2),
         }[relationship]
         minimum, maximum = required
         if len(problem.operands) < minimum or (maximum is not None and len(problem.operands) != maximum):
@@ -152,7 +158,7 @@ class MathematicalReasoner:
 
         values = tuple(item.value for item in measurements)
         units = tuple(item.unit for item in measurements)
-        if relationship in (MathematicalRelationship.TOTAL_OF_PARTS, MathematicalRelationship.NET_CHANGE):
+        if relationship in (MathematicalRelationship.TOTAL_OF_PARTS, MathematicalRelationship.NET_CHANGE, MathematicalRelationship.PERCENT_CHANGE):
             base = measurements[0]
             dimension = unit_definition(base.unit).dimension
             if any(unit_definition(item.unit).dimension != dimension for item in measurements):
@@ -161,10 +167,32 @@ class MathematicalReasoner:
             if relationship is MathematicalRelationship.TOTAL_OF_PARTS:
                 expression = " + ".join(f"v{i}" for i in range(len(normalized)))
                 variables = {f"v{i}": value for i, value in enumerate(normalized)}
-            else:
+                result_unit = base.unit
+            elif relationship is MathematicalRelationship.NET_CHANGE:
                 expression = "after - before"
                 variables = {"after": normalized[1], "before": normalized[0]}
-            result_unit = base.unit
+                result_unit = base.unit
+            else:
+                if normalized[0] == 0:
+                    raise ValueError("percentage change requires a non-zero starting value")
+                expression = "(after - before) / before * 100"
+                variables = {"after": normalized[1], "before": normalized[0]}
+                result_unit = "PERCENT"
+        elif relationship is MathematicalRelationship.PERCENT_OF:
+            base_value, rate_value = values
+            if unit_definition(units[1]).dimension != "dimensionless":
+                raise ValueError("PERCENT_OF requires a dimensionless percentage operand")
+            expression = "base * rate"
+            variables = {"base": base_value, "rate": convert_value(rate_value, units[1], "PERCENT") / Decimal(100)}
+            result_unit = units[0]
+        elif relationship is MathematicalRelationship.RATE:
+            if unit_definition(units[1]).dimension != "time":
+                raise ValueError("RATE requires the second operand to be a time quantity")
+            expression = "quantity / time"
+            variables = {"quantity": values[0], "time": values[1]}
+            if values[1] == 0:
+                raise ValueError("rate cannot divide by zero time")
+            result_unit = f"({units[0]}/{units[1]})"
         else:
             if relationship is MathematicalRelationship.EQUAL_GROUPS:
                 expression, variables = "groups * each", {
@@ -184,6 +212,9 @@ class MathematicalReasoner:
             MathematicalRelationship.NET_CHANGE: "SUBTRACTION",
             MathematicalRelationship.EQUAL_GROUPS: "MULTIPLICATION",
             MathematicalRelationship.EQUAL_SHARING: "DIVISION",
+            MathematicalRelationship.PERCENT_OF: "PERCENTAGE",
+            MathematicalRelationship.PERCENT_CHANGE: "PERCENT_CHANGE",
+            MathematicalRelationship.RATE: "RATE",
         }[relationship]
         result = MathematicalResult(
             relationship, operation, tuple(item.role for item in problem.operands),
