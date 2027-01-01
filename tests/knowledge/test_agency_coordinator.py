@@ -425,6 +425,32 @@ class AgencyCoordinatorTests(unittest.TestCase):
         self.assertEqual(result.decision.assessment.decision_kind, "ABSTAIN")
         self.assertGreaterEqual(len(result.blockers), 2)
 
+    def test_preflight_rechecks_withdrawn_evidence_and_preserves_failed_reference(self):
+        claim, evidence = self.supported_claim("stale-action-basis")
+        self.core.retract_evidence(
+            evidence.id, actor="test", reason="evidence withdrawn before action"
+        )
+        action = UncertainAction(
+            "stale-evidence-action",
+            (DecisionOutcome("success", 1.0, 2.0),),
+            "synthetic model",
+        )
+        result = self.agency.preflight_action(
+            "DECISION_STALE",
+            action,
+            context=DecisionContext.GAME,
+            consequence=ConsequenceLevel.LOW,
+            reversible=True,
+            human_authorized=False,
+            evidence_basis=((str(claim.id), (str(evidence.id),)),),
+            policy=UncertainDecisionPolicy(),
+        )
+        self.assertFalse(result.may_request_execution)
+        self.assertTrue(any("inactive" in item for item in result.blockers))
+        record = self.ledger.records(kind="ACTION_PREFLIGHT")[-1]["payload"]
+        self.assertEqual(record["evidence_ids"], [str(evidence.id)])
+        self.assertFalse(record["selected"])
+
     def test_policy_rejection_is_preserved_as_abstention(self):
         claim, evidence = self.supported_claim("policy-basis")
         action = UncertainAction(
