@@ -285,7 +285,9 @@ def save_jsonl(path: str | Path, envelope: CandidateEnvelope) -> None:
     fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
-        load_jsonl(target)  # refuse to append behind malformed or unsupported records
+        existing = load_jsonl(target)  # refuse malformed records and duplicate candidate IDs
+        if any(item["candidate_id"] == envelope.candidate_id for item in existing):
+            raise ValueError(f"candidate ID already exists: {envelope.candidate_id}")
         data = memoryview(payload.encode("utf-8"))
         while data:
             written = os.write(fd, data)
