@@ -142,7 +142,7 @@ class CBitBuilderTests(unittest.TestCase):
                 load_jsonl(path)
 
     def test_unresolved_sentence_can_be_saved_without_invented_cbits(self):
-        answers = iter(["A sentence with an unrepresentable meaning", "u",
+        answers = iter(["A sentence with an unrepresentable meaning", "ASSERTION", "u",
                         "The predicate meaning is not in the reviewed catalogue.",
                         "r", "y"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
@@ -151,11 +151,21 @@ class CBitBuilderTests(unittest.TestCase):
             result = builder.run(path)
             self.assertEqual(result.frames, ())
             self.assertEqual(result.original_sentence, "A sentence with an unrepresentable meaning")
+            self.assertEqual(result.act, "ASSERTION")
             self.assertTrue(result.unresolved)
             self.assertEqual(len(load_jsonl(path)), 1)
 
+    def test_question_act_is_preserved_separately_from_cbits(self):
+        answers = iter(["Did Avery read a book?", "QUESTION", "u",
+                        "Question scope not represented by current CBitInput.", "r", "y"])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            result = builder.run(Path(folder) / "ideas.jsonl")
+            self.assertEqual(result.act, "QUESTION")
+            self.assertEqual(result.frames, ())
+
     def test_new_entity_requires_confirmation(self):
-        answers = iter(["A reads B", "a", "A", "n", "q"])
+        answers = iter(["A reads B", "ASSERTION", "a", "A", "n", "q"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
@@ -164,7 +174,7 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertFalse(path.exists())
 
     def test_confirmed_entities_can_be_reused(self):
-        answers = iter(["A reads B", "a", "A", "y", "1", "B", "y",
+        answers = iter(["A reads B", "ASSERTION", "a", "A", "y", "1", "B", "y",
                         "1", "1", "1", "r", "y"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
@@ -174,7 +184,7 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(set(builder.entities), {"A", "B"})
 
     def test_back_returns_to_idea_menu_without_partial_cbit(self):
-        answers = iter(["A reads B", "a", "b", "q"])
+        answers = iter(["A reads B", "ASSERTION", "a", "b", "q"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
@@ -191,7 +201,7 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertEqual(result.frames[0].cbit, "(A GIVE B)")
 
     def test_cancelled_input_saves_nothing(self):
-        answers = iter(["A reads B", "q"])
+        answers = iter(["A reads B", "ASSERTION", "q"])
         builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ideas.jsonl"
