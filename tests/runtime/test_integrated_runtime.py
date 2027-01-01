@@ -210,6 +210,13 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         self.assertEqual(result.cognitive_result.operation, "agency_query")
         self.assertEqual(result.cognitive_result.agency.records[0].objective_id, "primary-dispatch")
 
+    def test_request_rejects_ignored_project_context(self):
+        with self.assertRaisesRegex(ValueError, "project_id is not supported"):
+            self.runtime.handle(
+                "REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)",
+                project_id="project-1",
+            )
+
     def test_runtime_rejects_ambiguous_cbit_agency_query_components(self):
         from eru.contracts.cbit import CBitInput
 
