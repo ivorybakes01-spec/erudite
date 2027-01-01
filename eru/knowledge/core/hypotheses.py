@@ -135,7 +135,7 @@ class HypothesisRegistry:
         has_support = any(entry.stance == "SUPPORTS" for entry in evidence)
         has_challenge = any(entry.stance == "CHALLENGES" for entry in evidence)
         next_status = (
-            HypothesisStatus.CHALLENGED if has_support and has_challenge
+            HypothesisStatus.CHALLENGED if has_challenge
             else HypothesisStatus.SUPPORTED if has_support
             else HypothesisStatus.CANDIDATE
         )

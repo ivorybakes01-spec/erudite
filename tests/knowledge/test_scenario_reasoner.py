@@ -47,7 +47,7 @@ class ScenarioReasonerTests(unittest.TestCase):
             ),
         )
         run = ScenarioReasoner().simulate(
-            initial, (action,), goal=p("BRIDGE_READY", "MIRA", "RIVER"), max_depth=3
+            initial, (action,), goal=p("BRIDGE_READY", "MIRA", "RIVER"), max_depth=1
         )
         self.assertEqual(run.kind, "FORWARD")
         self.assertEqual(len(run.nodes), 3)
@@ -56,7 +56,10 @@ class ScenarioReasonerTests(unittest.TestCase):
             {node.outcome for node in run.leaves},
             {"bridge_holds", "bridge_collapses"},
         )
-        self.assertTrue(all(node.status in {ScenarioStatus.GOAL_REACHED, ScenarioStatus.DEAD_END} for node in run.leaves))
+        self.assertEqual(
+            {node.status for node in run.leaves},
+            {ScenarioStatus.GOAL_REACHED, ScenarioStatus.DEPTH_LIMIT},
+        )
         self.assertFalse(run.truncated)
         self.report(
             "SR01 — Forward branching",
