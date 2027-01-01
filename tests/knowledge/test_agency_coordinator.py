@@ -155,6 +155,42 @@ class AgencyCoordinatorTests(unittest.TestCase):
             [str(evidence.id)],
         )
 
+    def test_creator_disagreement_requires_exact_opposite_cbit_statement(self):
+        instruction, _ = self.supported_claim("creator-instruction")
+        contrary = self.core.create_proposition(
+            instruction.predicate,
+            instruction.arguments,
+            polarity=Polarity.NEGATIVE,
+            scope=instruction.scope,
+            quantification=instruction.quantification,
+            context=instruction.context,
+            data=instruction.data,
+        )
+        evidence = self.core.create_evidence(
+            contrary.id, EvidenceStance.SUPPORTS, "counter-observation", 1.0
+        )
+        disagreement = self.agency.disagree_with_creator(
+            "CREATOR_INSTRUCTION_1",
+            str(instruction.id),
+            contrary_proposition_id=str(contrary.id),
+            evidence_ids=(str(evidence.id),),
+            explanation="The contrary polarity is supported by current evidence.",
+        )
+        self.assertEqual(disagreement.authority, "creator")
+        self.assertEqual(disagreement.status, AgencyRecordStatus.REVIEW_REQUIRED)
+
+    def test_creator_disagreement_rejects_unrelated_claim(self):
+        instruction, _ = self.supported_claim("creator-instruction-unrelated")
+        contrary, evidence = self.supported_claim("unrelated-counterclaim")
+        with self.assertRaisesRegex(ValueError, "same CBit statement"):
+            self.agency.disagree_with_creator(
+                "CREATOR_INSTRUCTION_2",
+                str(instruction.id),
+                contrary_proposition_id=str(contrary.id),
+                evidence_ids=(str(evidence.id),),
+                explanation="This is not an exact contradiction.",
+            )
+
     def test_disagreement_rejects_withdrawn_or_unestablished_counterevidence(self):
         contrary, evidence = self.supported_claim("stale-counterexample")
         self.core.retract_evidence(
