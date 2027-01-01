@@ -17,7 +17,7 @@ from eru.knowledge.core.triple_reasoner import TripleReasoner
 from eru.knowledge.graph.relations import RELATIONS
 
 
-_CBIT_TRIPLE = re.compile(r"^\\(([A-Z][A-Z0-9_]*) ([A-Z][A-Z0-9_]*) ([A-Z][A-Z0-9_]*)\\)$")
+_CBIT_TRIPLE = re.compile(r"^\(([A-Z][A-Z0-9_]*) ([A-Z][A-Z0-9_]*) ([A-Z][A-Z0-9_]*)\)$")
 
 
 class CandidateCorpusValidationError(ValueError):
