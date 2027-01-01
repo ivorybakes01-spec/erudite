@@ -1,8 +1,8 @@
-# CBit SAT-Style Mathematics Benchmark v1
+# CBit SAT-Style Mathematics Benchmarks v1 and v2
 
 ## Purpose
 
-This benchmark is a deterministic regression and capability-measurement suite for Eru's existing CBit mathematical execution layer. It contains 40 original, synthetic items:
+These deterministic regression suites measure Eru's existing CBit mathematical execution layer. V1 is the 40-case baseline; V2 is the 58-case extended-difficulty suite and is the default runner target.
 
 - 5 arithmetic expression evaluations
 - 10 equation cases (including two expected-refusal checks)
