@@ -35,6 +35,8 @@ class CBitBuilderTests(unittest.TestCase):
             "(AVERY GIVE SCARF FOURTH=RECIPIENT:OREN MODIFIER=PAST)",
         )
         self.assertIn("recipient", readback.lower())
+        _, simple_readback = build_cbit("Avery", self.specs["READ"], "Book")
+        self.assertEqual(simple_readback, "AVERY reads BOOK.")
         bark, _ = build_cbit("Dog", self.specs["BARK"], "NONE", modifier="PAST", frequency="OFTEN")
         self.assertEqual(bark, "(DOG BARK NOTAPPLICABLEPARTCBIT MODIFIER=PAST FREQUENCY=OFTEN)")
         fly, _ = build_cbit("Bird", self.specs["FLY"], "South", fourth_role="SEASON",
