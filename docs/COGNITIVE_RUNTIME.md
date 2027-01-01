@@ -56,8 +56,8 @@ The returned `CognitiveRuntimeResult` preserves:
 
 - selected operation and status;
 - an outgoing `ANSWER` message envelope for direct CBit requests;
-- canonical CBit output when an operation produces a verified proposition (for
-  example, a verified mathematical derivation); unsupported or non-propositional
+- canonical CBit output when an operation produces a replay-verified derivation
+  result (for example, a mathematical result that remains provisional); unsupported or non-propositional
   service results explicitly report `CBIT: NONE` rather than inventing a
   predicate to encode them;
 - ordered operation trace and rationale;
