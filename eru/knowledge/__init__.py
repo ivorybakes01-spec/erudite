@@ -13,6 +13,10 @@ from typing import Any
 _EXPORTS: dict[str, str] = {
     "WorldUnderstanding": "eru.knowledge.world_understanding",
     "AgencyLedger": "eru.knowledge.core.agency",
+    "AgencyCoordinator": "eru.knowledge.core.agency_coordinator",
+    "ActionPreflight": "eru.knowledge.core.agency_coordinator",
+    "ConsequenceLevel": "eru.knowledge.core.agency_coordinator",
+    "EvidenceReview": "eru.knowledge.core.agency_coordinator",
     "AgencyRecordStatus": "eru.knowledge.core.agency",
     "AssumptionChallenge": "eru.knowledge.core.agency",
     "CuriosityProposal": "eru.knowledge.core.agency",
