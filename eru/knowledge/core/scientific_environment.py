@@ -106,10 +106,14 @@ class ScientificExperimentRunner:
         if proposal.is_evaluated:
             raise ValueError("proposal has already been evaluated")
 
-        if self.action_guard is not None and not self.action_guard(
-            proposal.action, dict(proposal.state_before)
-        ):
-            raise PermissionError("agency action guard refused the experiment")
+        if self.action_guard is not None:
+            authorized = self.action_guard(
+                proposal.action, dict(proposal.state_before)
+            )
+            if not isinstance(authorized, bool):
+                raise TypeError("action_guard must return a boolean")
+            if not authorized:
+                raise PermissionError("agency action guard refused the experiment")
         result = self.adapter.execute_experiment(proposal)
         if not isinstance(result, EnvironmentExperimentResult):
             raise TypeError("adapter must return EnvironmentExperimentResult")
