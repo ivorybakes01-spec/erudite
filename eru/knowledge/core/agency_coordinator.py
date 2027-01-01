@@ -518,6 +518,82 @@ class AgencyCoordinator:
             rationale=rationale,
         )
 
+    def record_creator_instruction(
+        self,
+        instruction_reference: str,
+        *,
+        requested_action: str,
+        scope: str,
+        authority: str = "creator",
+    ) -> dict[str, object]:
+        """Persist a directive as an authority-bearing request, not a factual claim."""
+        return self.ledger.record_creator_instruction(
+            instruction_reference,
+            requested_action=requested_action,
+            scope=scope,
+            authority=authority,
+        )
+
+    def review_creator_factual_claim(
+        self,
+        reference: str,
+        proposition_id: str,
+        *,
+        evidence_ids: tuple[str, ...] = (),
+    ) -> dict[str, object]:
+        """Review a creator factual assertion through ordinary evidence rules."""
+        if self.core.get_proposition(PropositionId(proposition_id)) is None:
+            raise ValueError("creator factual claim proposition does not exist")
+        if not evidence_ids:
+            return self.ledger.record_creator_fact_review(
+                reference,
+                proposition_id,
+                evidence_ids=(),
+                assessment="UNVERIFIED",
+                reasons=("no evidence was supplied; creator identity is not evidence of truth",),
+            )
+        review = self.review_evidence(
+            proposition_id, evidence_ids, require_supported=False
+        )
+        assessment = (
+            "SUPPORTED"
+            if review.accepted and review.assessment is PropositionAssessment.SUPPORTED
+            else "NOT_ESTABLISHED"
+        )
+        return self.ledger.record_creator_fact_review(
+            reference,
+            proposition_id,
+            evidence_ids=review.active_supporting_evidence,
+            assessment=assessment,
+            reasons=review.reasons,
+        )
+
+    def challenge_creator_instruction(
+        self,
+        instruction_record_id: str,
+        *,
+        contrary_claims: tuple[tuple[str, tuple[str, ...]], ...],
+        explanation: str,
+        context: str | None = None,
+    ) -> Disagreement:
+        """Challenge an instruction without pretending it is a factual proposition."""
+        instruction = next(
+            (item for item in self.ledger.records(kind="CREATOR_INSTRUCTION")
+             if item["record_id"] == instruction_record_id),
+            None,
+        )
+        if instruction is None:
+            raise ValueError(f"unknown creator instruction: {instruction_record_id}")
+        payload = instruction["payload"]
+        return self.disagree_with_authority(
+            str(payload["authority"]),
+            str(payload["instruction_reference"]),
+            contrary_claims=contrary_claims,
+            explanation=explanation,
+            context=context,
+            instruction_proposition_id=None,
+        )
+
     def disagree_with_authority(
         self,
         authority: str,
