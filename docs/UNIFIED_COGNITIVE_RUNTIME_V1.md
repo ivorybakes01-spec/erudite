@@ -51,7 +51,7 @@ returns TASK_ followed by the uppercase hexadecimal encoding of the original
 task ID, so the complete reference remains a legal CBit label:
 
 ~~~text
-REQUEST: (ERU REQUEST_REASONING_TASK TASK_<escape>...</escape>)
+REQUEST: (ERU REQUEST_REASONING_TASK TASK_REFERENCE)
 ~~~
 
 Run a bounded learning review and issue eligible CBit questions:
