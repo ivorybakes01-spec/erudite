@@ -323,6 +323,14 @@ class CBitBuilderTests(unittest.TestCase):
             self.assertIsNone(builder.run(path))
             self.assertFalse(path.exists())
 
+    def test_original_sentence_is_preserved_verbatim(self):
+        source = "  Keep my wording exactly.  "
+        answers = iter([source, "UNRESOLVED", "u", "Meaning not represented", "r", "n", "y"])
+        builder = GuidedCBitBuilder(input_fn=lambda _prompt: next(answers), output_fn=lambda _text: None)
+        with tempfile.TemporaryDirectory() as folder:
+            result = builder.run(Path(folder) / "ideas.jsonl")
+            self.assertEqual(result.original_sentence, source)
+
     def test_question_act_is_preserved_separately_from_cbits(self):
         answers = iter(["Did Avery read a book?", "QUESTION", "u",
                         "Question scope not represented by current CBitInput.", "r", "n", "y"])
