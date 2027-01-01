@@ -489,5 +489,81 @@ class AgencyCoordinatorTests(unittest.TestCase):
             self.agency.review_evidence(str(claim.id), ())
 
 
+    def test_curiosity_lifecycle_requires_authorization_and_tracks_supported_result(self):
+        claim, evidence = self.supported_claim("curiosity-lifecycle")
+        proposal = self.agency.propose_curiosity(
+            "What explains this observation?",
+            "The current model leaves a causal gap.",
+            priority=70,
+            evidence_basis=((str(claim.id), (str(evidence.id),)),),
+        )
+        request = self.agency.authorize_curiosity_request(
+            proposal.record_id,
+            source="approved-knowledge-index",
+            scope="current project knowledge only",
+            budget=20,
+            expected_evidence_shape="CBit proposition with source reference",
+            authorized_by="CREATOR_PERMISSION_1",
+        )
+        result = self.agency.record_curiosity_result(
+            request.request_id,
+            source="approved-knowledge-index",
+            result_reference="RESULT_REF_1",
+            evidence_basis=((str(claim.id), (str(evidence.id),)),),
+            resolved=True,
+            rationale="The returned supported proposition addresses the question.",
+        )
+        self.assertTrue(result.resolved)
+        history = self.agency.curiosity_history(proposal.record_id)
+        self.assertEqual(
+            [item["kind"] for item in history],
+            ["CURIOSITY", "CURIOSITY_REQUEST", "CURIOSITY_RESULT"],
+        )
+
+    def test_curiosity_lifecycle_rejects_stale_proposal_evidence_and_unbound_result(self):
+        claim, evidence = self.supported_claim("stale-curiosity")
+        proposal = self.agency.propose_curiosity(
+            "Why did this occur?",
+            "A model gap remains.",
+            priority=50,
+            evidence_basis=((str(claim.id), (str(evidence.id),)),),
+        )
+        self.core.retract_evidence(
+            evidence.id, actor="test", reason="withdraw before authorization"
+        )
+        with self.assertRaisesRegex(ValueError, "no longer supported"):
+            self.agency.authorize_curiosity_request(
+                proposal.record_id,
+                source="approved-knowledge-index",
+                scope="bounded test scope",
+                budget=5,
+                expected_evidence_shape="supported CBit",
+                authorized_by="CREATOR_PERMISSION_2",
+            )
+
+        fresh_claim, fresh_evidence = self.supported_claim("curiosity-result")
+        fresh_proposal = self.agency.propose_curiosity(
+            "What is the answer?",
+            "Information is missing.",
+            priority=40,
+        )
+        request = self.agency.authorize_curiosity_request(
+            fresh_proposal.record_id,
+            source="approved-knowledge-index",
+            scope="bounded test scope",
+            budget=5,
+            expected_evidence_shape="supported CBit",
+            authorized_by="CREATOR_PERMISSION_3",
+        )
+        with self.assertRaisesRegex(ValueError, "currently supported"):
+            self.agency.record_curiosity_result(
+                request.request_id,
+                source="approved-knowledge-index",
+                result_reference="FORGED_RESULT",
+                evidence_basis=((str(fresh_claim.id), ("NOT_REAL_EVIDENCE",)),),
+                resolved=True,
+                rationale="Attempted forged evidence binding.",
+            )
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
