@@ -1,7 +1,6 @@
-"""Integrated CBit conversation and evidence-backed learning runtime.
+"""Integrated CBit conversation, learning, and evidence-backed agency runtime.
 
-This is the composition boundary for the existing conversation loop and the
-learning v1-v5 services. CBit remains the only message representation. Unary
+This is the composition boundary for the existing conversation loop, learning services, and agency coordinator. CBit remains the only message representation. Unary
 learning properties remain unary SemanticCore propositions; they are never
 padded into triples.
 
