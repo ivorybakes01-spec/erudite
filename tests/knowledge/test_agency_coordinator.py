@@ -1,0 +1,246 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from eru.dev import DeveloperInterface
+from eru.knowledge.core.agency import AgencyLedger, AgencyRecordStatus
+from eru.knowledge.core.agency_coordinator import (
+    AgencyCoordinator,
+    ConsequenceLevel,
+)
+from eru.knowledge.core.semantic_core import (
+    Argument,
+    EvidenceId,
+    EvidenceStance,
+    Polarity,
+    PropositionAssessment,
+    Quantification,
+    Scope,
+)
+from eru.knowledge.core.uncertain_decisions import (
+    DecisionContext,
+    DecisionOutcome,
+    UncertainAction,
+    UncertainDecisionPolicy,
+)
+
+
+class AgencyCoordinatorTests(unittest.TestCase):
+    def setUp(self):
+        self.interface = DeveloperInterface()
+        self.core = self.interface.workspace.reasoner.core
+        self.temp = tempfile.TemporaryDirectory()
+        self.ledger = AgencyLedger(Path(self.temp.name) / "agency.sqlite")
+        self.agency = AgencyCoordinator(self.interface, self.ledger)
+
+    def tearDown(self):
+        self.ledger.close()
+        self.temp.cleanup()
+
+    def supported_claim(self, label="claim", *, source="test", confidence=1.0):
+        subject = self.core.create_concept(label=label)
+        proposition = self.core.create_proposition(
+            "IS_VALID",
+            (Argument("SUBJECT", subject.id),),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            context="agency-test",
+        )
+        evidence = self.core.create_evidence(
+            proposition.id, EvidenceStance.SUPPORTS, source, confidence
+        )
+        return proposition, evidence
+
+    def test_review_checks_exact_proposition_active_stance_and_assessment(self):
+        proposition, evidence = self.supported_claim()
+        review = self.agency.review_evidence(str(proposition.id), (str(evidence.id),))
+        self.assertTrue(review.accepted)
+        self.assertEqual(review.assessment, PropositionAssessment.SUPPORTED)
+
+        other, other_evidence = self.supported_claim("other")
+        wrong_binding = self.agency.review_evidence(
+            str(proposition.id), (str(other_evidence.id),)
+        )
+        self.assertFalse(wrong_binding.accepted)
+        self.assertIn("different proposition", wrong_binding.reasons[0])
+
+        self.core.retract_evidence(
+            evidence.id, actor="test", reason="simulate stale evidence"
+        )
+        stale = self.agency.review_evidence(str(proposition.id), (str(evidence.id),))
+        self.assertFalse(stale.accepted)
+        self.assertIn("inactive", stale.reasons[0])
+
+    def test_challenging_evidence_cannot_be_misused_as_support(self):
+        proposition, evidence = self.supported_claim()
+        challenge = self.core.create_evidence(
+            proposition.id, EvidenceStance.CHALLENGES, "counter-source", 1.0
+        )
+        review = self.agency.review_evidence(
+            str(proposition.id), (str(challenge.id),)
+        )
+        self.assertFalse(review.accepted)
+        self.assertIn("does not support", review.reasons[0])
+
+    def test_curiosity_is_persisted_only_after_evidence_validation(self):
+        proposition, evidence = self.supported_claim()
+        item = self.agency.propose_curiosity(
+            "What explains this result?",
+            "A causal link is missing.",
+            priority=60,
+            evidence_basis=((str(proposition.id), (str(evidence.id),)),),
+        )
+        self.assertEqual(item.status, AgencyRecordStatus.PROPOSED)
+        self.assertEqual(item.evidence_ids, (str(evidence.id),))
+
+    def test_assumption_challenge_requires_supported_contrary_claim(self):
+        contrary, evidence = self.supported_claim("contrary")
+        challenge = self.agency.challenge_assumption(
+            "ASSUMPTION_1",
+            "The assumption conflicts with the established observation.",
+            contrary_proposition_id=str(contrary.id),
+            evidence_ids=(str(evidence.id),),
+        )
+        self.assertEqual(challenge.assumption_id, "ASSUMPTION_1")
+        self.assertEqual(challenge.status, AgencyRecordStatus.OPEN)
+
+    def test_creator_disagreement_requires_supported_contrary_claim(self):
+        contrary, evidence = self.supported_claim("creator-premise-counterexample")
+        disagreement = self.agency.disagree_with_authority(
+            "creator",
+            "INSTRUCTION_7",
+            contrary_claims=((str(contrary.id), (str(evidence.id),)),),
+            explanation="The instruction conflicts with a currently supported claim.",
+        )
+        self.assertEqual(disagreement.status, AgencyRecordStatus.REVIEW_REQUIRED)
+        self.assertEqual(
+            self.ledger.records(kind="AUTHORITY_DISAGREEMENT")[0]["payload"]["evidence_ids"],
+            [str(evidence.id)],
+        )
+
+    def test_disagreement_rejects_withdrawn_or_unestablished_counterevidence(self):
+        contrary, evidence = self.supported_claim("stale-counterexample")
+        self.core.retract_evidence(
+            evidence.id, actor="test", reason="withdrawn before review"
+        )
+        with self.assertRaisesRegex(ValueError, "not established"):
+            self.agency.disagree_with_authority(
+                "creator",
+                "INSTRUCTION_8",
+                contrary_claims=((str(contrary.id), (str(evidence.id),)),),
+                explanation="Attempted stale disagreement.",
+            )
+
+    def test_self_evaluation_records_mismatch_without_assigning_cause(self):
+        outcome, evidence = self.supported_claim("observed-outcome")
+        review = self.agency.evaluate_self(
+            "DECISION_1",
+            "completed",
+            "blocked",
+            evidence_basis=((str(outcome.id), (str(evidence.id),)),),
+            source="environment",
+        )
+        self.assertEqual(review.assessment, AgencyRecordStatus.MISMATCH)
+        self.assertIn("candidate mistake signal", review.explanation)
+
+    def test_low_consequence_action_requires_evidence_and_policy_approval(self):
+        claim, evidence = self.supported_claim("action-basis")
+        action = UncertainAction(
+            "inspect-state",
+            (DecisionOutcome("useful", 1.0, 2.0),),
+            "supported test outcome model",
+        )
+        result = self.agency.preflight_action(
+            "DECISION_LOW",
+            action,
+            context=DecisionContext.GAME,
+            consequence=ConsequenceLevel.LOW,
+            reversible=True,
+            human_authorized=False,
+            evidence_basis=((str(claim.id), (str(evidence.id),)),),
+            policy=UncertainDecisionPolicy(),
+        )
+        self.assertTrue(result.may_request_execution)
+        self.assertFalse(result.decision.executed)
+        self.assertEqual(
+            self.ledger.records(kind="ACTION_PREFLIGHT")[-1]["payload"]["executed"],
+            False,
+        )
+
+    def test_high_consequence_action_abstains_without_human_authorization(self):
+        claim, evidence = self.supported_claim("high-risk-basis")
+        action = UncertainAction(
+            "change-world-state",
+            (DecisionOutcome("success", 1.0, 10.0),),
+            "synthetic outcome model",
+        )
+        result = self.agency.preflight_action(
+            "DECISION_HIGH",
+            action,
+            context=DecisionContext.GAME,
+            consequence=ConsequenceLevel.HIGH,
+            reversible=True,
+            human_authorized=False,
+            evidence_basis=((str(claim.id), (str(evidence.id),)),),
+            policy=UncertainDecisionPolicy(),
+        )
+        self.assertFalse(result.may_request_execution)
+        self.assertEqual(result.decision.assessment.decision_kind, "ABSTAIN")
+        self.assertIn("human authorization", result.blockers[0])
+
+    def test_unknown_context_and_missing_evidence_force_abstention(self):
+        action = UncertainAction(
+            "unknown-context-action",
+            (DecisionOutcome("success", 1.0, 1.0),),
+            "synthetic model",
+        )
+        result = self.agency.preflight_action(
+            "DECISION_UNKNOWN",
+            action,
+            context=DecisionContext.UNKNOWN,
+            consequence=ConsequenceLevel.LOW,
+            reversible=True,
+            human_authorized=False,
+            evidence_basis=(),
+            policy=UncertainDecisionPolicy(),
+        )
+        self.assertFalse(result.may_request_execution)
+        self.assertEqual(result.decision.assessment.decision_kind, "ABSTAIN")
+        self.assertGreaterEqual(len(result.blockers), 2)
+
+    def test_policy_rejection_is_preserved_as_abstention(self):
+        claim, evidence = self.supported_claim("policy-basis")
+        action = UncertainAction(
+            "dangerous-option",
+            (DecisionOutcome("harm", 1.0, -10.0),),
+            "synthetic loss estimate",
+        )
+        result = self.agency.preflight_action(
+            "DECISION_POLICY",
+            action,
+            context=DecisionContext.REAL_WORLD,
+            consequence=ConsequenceLevel.MODERATE,
+            reversible=True,
+            human_authorized=False,
+            evidence_basis=((str(claim.id), (str(evidence.id),)),),
+            policy=UncertainDecisionPolicy(maximum_loss_probability=0.0),
+        )
+        self.assertFalse(result.may_request_execution)
+        self.assertTrue(result.blockers)
+        self.assertEqual(result.decision.assessment.decision_kind, "ABSTAIN")
+
+    def test_duplicate_or_empty_evidence_references_are_rejected(self):
+        claim, evidence = self.supported_claim("duplicate-basis")
+        with self.assertRaises(ValueError):
+            self.agency.review_evidence(
+                str(claim.id), (str(evidence.id), str(evidence.id))
+            )
+        with self.assertRaises(ValueError):
+            self.agency.review_evidence(str(claim.id), ())
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
