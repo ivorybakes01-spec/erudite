@@ -2417,6 +2417,31 @@ class DeveloperWorkbenchHttpTests(unittest.TestCase):
         self.assertEqual(result["knowledge_status"], "PROVISIONAL")
         self.assertEqual(result["direct_evidence_count"], 0)
 
+    def test_cbit_expression_endpoint_solves_supported_equation_and_derives_result(self) -> None:
+        core = self.workbench.interface.workspace.reasoner.core
+        subject = core.create_concept(label="SAT_EQUATION_PROBLEM")
+        expression = core.create_concept(label="EQUATION")
+        cbit = core.create_cbit(
+            subject.id, "MATHEMATICAL_EQUATION", expression.id,
+            context="SAT_MATH_TEST",
+            data=parse_structured_data(
+                "MATH_EQUATION",
+                json.dumps({"equation": "x**2 - 5*x + 6 = 0", "variable": "x"}),
+            ),
+        )
+        core.create_evidence(cbit.id, EvidenceStance.SUPPORTS, "test:workbench", 1.0)
+
+        status, result = self.post("/api/mathematics/solve-cbit-expression", {
+            "source_cbit_id": str(cbit.id),
+        })
+
+        self.assertEqual(status, 200, result)
+        self.assertEqual(result["result_data"]["solutions"], ["2", "3"])
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["knowledge_assessment"], "INFERRED")
+        self.assertEqual(result["knowledge_status"], "PROVISIONAL")
+        self.assertEqual(result["direct_evidence_count"], 0)
+
     def test_mathematics_workbench_page_exposes_solver(self) -> None:
         status, headers, page = self.get("/")
         self.assertEqual(status, 200)
