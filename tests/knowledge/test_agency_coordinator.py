@@ -130,9 +130,10 @@ class AgencyCoordinatorTests(unittest.TestCase):
         self.assertEqual(item.evidence_ids, (str(evidence.id),))
 
     def test_assumption_challenge_requires_supported_contrary_claim(self):
+        assumption, _ = self.supported_claim("assumption")
         contrary, evidence = self.supported_claim("contrary")
         challenge = self.agency.challenge_assumption(
-            "ASSUMPTION_1",
+            str(assumption.id),
             "The assumption conflicts with the established observation.",
             contrary_proposition_id=str(contrary.id),
             evidence_ids=(str(evidence.id),),
