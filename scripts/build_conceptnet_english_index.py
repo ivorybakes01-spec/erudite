@@ -19,6 +19,7 @@ from pathlib import Path
 # sys.path. Add the checkout root explicitly so the repository package imports.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from eru.knowledge.conceptnet_quality import audit_database
 from eru.knowledge.conceptnet_base import (
     DATASET_LICENSE,
     DATASET_NAME,
@@ -97,6 +98,8 @@ def main() -> None:
             f"invalid rows: non-English endpoints={bad_language}, missing metadata={missing_metadata}"
         )
 
+    quality_audit = audit_database(database)
+
     manifest = {
         "format": "eru.conceptnet-ingestion-audit",
         "version": 1,
@@ -119,6 +122,7 @@ def main() -> None:
         "truth_status": "UNVERIFIED_SOURCE_ASSERTION",
         "database_file": database.name,
         "database_bytes": database.stat().st_size,
+        "quality_audit": quality_audit,
         "provenance": "Every row retains the canonical ConceptNet assertion URI, endpoint URIs, relation-derived predicate, source weight, and full source metadata JSON.",
         "attribution": (
             "This work includes data from ConceptNet 5, compiled by the Commonsense "
