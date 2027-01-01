@@ -2,13 +2,13 @@
 
 ## Purpose
 
-This benchmark is a deterministic regression and capability-measurement suite for Eru's existing CBit mathematical execution layer. It contains 37 original, synthetic items:
+This benchmark is a deterministic regression and capability-measurement suite for Eru's existing CBit mathematical execution layer. It contains 40 original, synthetic items:
 
 - 5 arithmetic expression evaluations
-- 8 equation-solving cases
-- 5 linear systems
-- 5 linear inequalities
-- 5 quadratic inequalities
+- 10 equation-solving cases
+- 6 linear systems
+- 6 linear inequalities
+- 6 quadratic inequalities
 - 7 explicit CBit quantity-relationship cases: totals, net change, equal groups, equal sharing, percentage of, percentage change, and rate
 - 5 deliberately unsupported cases that should be refused
 
