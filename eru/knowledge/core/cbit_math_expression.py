@@ -249,9 +249,12 @@ class CBitMathExpressionDeriver:
 
 
 def _canonical_decimal(value: Decimal) -> str:
-    """Serialize a finite Decimal without insignificant trailing zeroes."""
+    """Serialize finite values, snapping numerical noise near exact integers."""
     if not value.is_finite():
         raise ValueError("mathematical results must be finite")
+    nearest_integer = value.to_integral_value()
+    if abs(value - nearest_integer) <= Decimal("1e-40"):
+        value = nearest_integer
     text = format(value, "f")
     if "." in text:
         text = text.rstrip("0").rstrip(".")
