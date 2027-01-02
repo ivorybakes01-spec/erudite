@@ -411,8 +411,8 @@ class LongTermMemoryStore:
                 # serializes competing adjudications and prevents reciprocal
                 # supersessions from both passing a stale cycle check.
                 self._connection.execute("BEGIN IMMEDIATE")
-                prior = self.get(prior_memory_id)
-                successor = self.get(successor_memory_id)
+                prior = self.get(prior_memory_id, include_archived=False)
+                successor = self.get(successor_memory_id, include_archived=False)
                 if prior.kind is not successor.kind:
                     raise ValueError("supersession requires matching memory kinds")
                 cursor, seen = successor_memory_id, set()
