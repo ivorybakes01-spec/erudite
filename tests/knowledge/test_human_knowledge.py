@@ -30,7 +30,7 @@ class HumanKnowledgeCatalogTests(unittest.TestCase):
         entries = human_knowledge_v1()
         sources = human_knowledge_sources()
         self.assertGreaterEqual(len(entries), 35)
-        self.assertGreaterEqual(len(sources), 9)
+        self.assertGreaterEqual(len(sources), 18)
         self.assertEqual(validate_human_knowledge(entries, sources), ())
         self.assertTrue(all(item.cbit.context for item in entries))
         self.assertTrue(all(item.source_ids for item in entries))
@@ -62,7 +62,7 @@ class HumanKnowledgeCatalogTests(unittest.TestCase):
         self.assertEqual(report.reused_evidence, 0)
         self.assertEqual(len(report.proposition_ids), len(entries))
         self.assertEqual(len(set(report.proposition_ids)), len(entries))
-        self.assertEqual(len(report.source_record_ids), len(sources))
+        self.assertEqual(len(report.source_record_ids), len({(item.publisher, item.publication) for item in sources}))
         self.assertEqual(len(report.origin_record_ids), len(sources))
         self.assertGreater(report.new_provenance_relations, 0)
 
