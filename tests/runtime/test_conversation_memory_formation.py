@@ -65,6 +65,25 @@ class ConversationMemoryFormationTests(unittest.TestCase):
         )
         self.assertEqual(self.store.count(), 0)
 
+    def test_repeated_assertion_reuses_working_memory_and_triggers_review(self):
+        message = ConversationMessage(
+            MessageAct.ASSERTION, "(GATE CLOSED EASTERN_GATE)", speaker="USER"
+        )
+        first = self.loop.handle(message)
+        second = self.loop.handle(message)
+        third = self.loop.handle(message)
+        self.assertEqual(first.memory_rehearsals, 0)
+        self.assertEqual(second.memory_capture_id, first.memory_capture_id)
+        self.assertEqual(second.memory_rehearsals, 1)
+        self.assertEqual(third.memory_capture_id, first.memory_capture_id)
+        self.assertEqual(third.memory_rehearsals, 2)
+        self.assertEqual(
+            third.memory_assessment.recommendation,
+            RetentionRecommendation.REVIEW_REQUIRED,
+        )
+        self.assertEqual(len(self.core.working.ids()), 1)
+        self.assertEqual(self.store.count(), 0)
+
     def test_every_message_act_has_a_defined_retention_profile(self):
         for act in MessageAct:
             with self.subTest(act=act):
