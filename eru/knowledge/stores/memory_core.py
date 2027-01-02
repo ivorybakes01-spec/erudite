@@ -94,6 +94,18 @@ class MemoryEvent:
     occurred_at: str
 
 
+
+@dataclass(frozen=True)
+class MemorySupersession:
+    """Append-only adjudication that one memory supersedes another."""
+    supersession_id: int
+    prior_memory_id: str
+    successor_memory_id: str
+    adjudicator: str
+    source: str
+    note: str
+    occurred_at: str
+
 @dataclass
 class _WorkingEntry:
     draft: MemoryDraft
@@ -159,6 +171,23 @@ class LongTermMemoryStore:
             "CREATE INDEX IF NOT EXISTS memory_events_by_memory "
             "ON memory_events(memory_id, event_id)"
         )
+
+        self._connection.execute("""
+            CREATE TABLE IF NOT EXISTS memory_supersessions (
+                supersession_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                prior_memory_id TEXT NOT NULL REFERENCES memory_records(id),
+                successor_memory_id TEXT NOT NULL REFERENCES memory_records(id),
+                adjudicator TEXT NOT NULL,
+                source TEXT NOT NULL,
+                note TEXT NOT NULL,
+                occurred_at TEXT NOT NULL,
+                UNIQUE(prior_memory_id),
+                UNIQUE(successor_memory_id),
+                CHECK(prior_memory_id <> successor_memory_id)
+            )
+        """)
+        self._connection.execute("PRAGMA busy_timeout=5000")
+        self._connection.execute("PRAGMA synchronous=FULL")
         self._connection.commit()
 
     @staticmethod
@@ -340,6 +369,71 @@ class LongTermMemoryStore:
              record.epistemic_status.value, record.source, _now()),
         )
         self._connection.commit()
+
+
+    def supersede(
+        self, prior_memory_id: str, successor_memory_id: str, *,
+        adjudicator: str, source: str, note: str, approved: bool,
+    ) -> MemorySupersession:
+        """Append explicit adjudication without overwriting either record."""
+        if not isinstance(approved, bool) or not approved:
+            raise PermissionError("supersession requires explicit approved=True")
+        for name, value in (("adjudicator", adjudicator), ("source", source), ("note", note)):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be non-empty")
+        if prior_memory_id == successor_memory_id:
+            raise ValueError("a memory cannot supersede itself")
+        prior, successor = self.get(prior_memory_id), self.get(successor_memory_id)
+        if prior.kind is not successor.kind:
+            raise ValueError("supersession requires matching memory kinds")
+        cursor, seen = successor_memory_id, set()
+        while True:
+            if cursor == prior_memory_id:
+                raise ValueError("supersession would create a cycle")
+            if cursor in seen:
+                raise ValueError("existing supersession chain is cyclic")
+            seen.add(cursor)
+            row = self._connection.execute(
+                "SELECT successor_memory_id FROM memory_supersessions WHERE prior_memory_id=?",
+                (cursor,),
+            ).fetchone()
+            if row is None:
+                break
+            cursor = row["successor_memory_id"]
+        timestamp = _now()
+        try:
+            with self._connection:
+                result = self._connection.execute(
+                    """INSERT INTO memory_supersessions
+                       (prior_memory_id, successor_memory_id, adjudicator, source, note, occurred_at)
+                       VALUES (?, ?, ?, ?, ?, ?)""",
+                    (prior_memory_id, successor_memory_id, adjudicator.strip(),
+                     source.strip(), note.strip(), timestamp),
+                )
+                identifier = int(result.lastrowid)
+        except sqlite3.IntegrityError as error:
+            raise ValueError("memory already has a supersession predecessor or successor") from error
+        return MemorySupersession(
+            identifier, prior_memory_id, successor_memory_id,
+            adjudicator.strip(), source.strip(), note.strip(), timestamp,
+        )
+
+    def supersession_for(self, memory_id: str):
+        """Return (record this supersedes, record that supersedes this)."""
+        self.get(memory_id)
+        rows = []
+        for column in ("prior_memory_id", "successor_memory_id"):
+            rows.append(self._connection.execute(
+                f"SELECT * FROM memory_supersessions WHERE {column}=?", (memory_id,)
+            ).fetchone())
+        def convert(row):
+            if row is None:
+                return None
+            return MemorySupersession(
+                row["supersession_id"], row["prior_memory_id"], row["successor_memory_id"],
+                row["adjudicator"], row["source"], row["note"], row["occurred_at"],
+            )
+        return convert(rows[0]), convert(rows[1])
 
     def count(self, *, include_archived: bool = True) -> int:
         where = "" if include_archived else " WHERE archived=0"
