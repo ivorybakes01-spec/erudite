@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 import tempfile
 import unittest
 from pathlib import Path
@@ -166,7 +167,7 @@ class ContinuousLearningCoordinatorTests(unittest.TestCase):
         )
         summary = self.learning.outcome_summary(context="lab-A")
         self.assertEqual(summary, (("strategy-X", 2, summary[0][2]),))
-        self.assertEqual(summary[0][2], 0.6)
+        self.assertEqual(summary[0][2], Decimal('0.6'))
         self.learning.close()
         reopened = ContinuousLearningCoordinator(self.interface, self.path)
         try:
