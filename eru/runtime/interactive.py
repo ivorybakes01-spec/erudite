@@ -1316,7 +1316,7 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="enable the separate legacy English-oriented prototype commands",
     )
-    args = parser.parse_args(argv)
+    args = parser.parse_args([] if argv is None else argv)
     legacy_language = args.legacy_language
 
     if legacy_language:
