@@ -321,6 +321,8 @@ class PlanLifecycleLedger:
         if any(not isinstance(key, str) or not key.strip() for key in risks):
             raise ValueError("risk estimate action names must be non-empty text")
         used_actions = {step.action for step in result.steps}
+        for alternative in result.alternatives:
+            used_actions.update(step.action for step in alternative.steps)
         unknown_risks = set(risks) - used_actions
         if unknown_risks:
             raise ValueError("risk estimates contain unknown actions: " + ", ".join(sorted(unknown_risks)))
