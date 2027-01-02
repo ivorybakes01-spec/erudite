@@ -468,6 +468,69 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.status, "EVIDENCE_REJECTED")
         self.assertEqual(self.integrated.agency.records(kind="SELF_EVALUATION"), ())
 
+    def test_stale_outcome_evidence_cannot_create_mistake_signal(self):
+        core = self.interface.workspace.reasoner.core
+        subject = core.create_concept(label="STALE_OUTCOME_SUBJECT")
+        state = core.create_concept(label="STALE_OUTCOME_STATE")
+        proposition = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", subject.id), Argument("OBJECT", state.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        evidence = core.create_evidence(
+            proposition.id, EvidenceStance.SUPPORTS, "outcome-sensor", 0.9
+        )
+        core.retract_evidence(
+            evidence.id, actor="test", reason="outcome evidence withdrawn"
+        )
+        predicted, observed = self._action_evaluations((str(evidence.id),))
+        result = self.cognitive.review_action_outcome(
+            predicted, observed,
+            decision_id="decision-outcome-stale",
+            evidence_basis=((str(proposition.id), (str(evidence.id),)),),
+            source="outcome-review-test",
+        )
+        self.assertEqual(result.status, "EVIDENCE_REJECTED")
+        self.assertEqual(self.integrated.agency.records(kind="SELF_EVALUATION"), ())
+
+    def test_extra_unrelated_evidence_is_not_attached_to_mismatch(self):
+        core = self.interface.workspace.reasoner.core
+        concepts = [core.create_concept(label=f"EXTRA_EVIDENCE_{i}") for i in range(4)]
+        observed_claim = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", concepts[0].id), Argument("OBJECT", concepts[1].id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        unrelated_claim = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", concepts[2].id), Argument("OBJECT", concepts[3].id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        observed_evidence = core.create_evidence(
+            observed_claim.id, EvidenceStance.SUPPORTS, "outcome-sensor", 0.9
+        )
+        unrelated_evidence = core.create_evidence(
+            unrelated_claim.id, EvidenceStance.SUPPORTS, "other-sensor", 0.9
+        )
+        predicted, observed = self._action_evaluations((str(observed_evidence.id),))
+        result = self.cognitive.review_action_outcome(
+            predicted, observed,
+            decision_id="decision-outcome-extra",
+            evidence_basis=(
+                (str(observed_claim.id), (str(observed_evidence.id),)),
+                (str(unrelated_claim.id), (str(unrelated_evidence.id),)),
+            ),
+            source="outcome-review-test",
+        )
+        self.assertEqual(result.status, "UNVERIFIED_MISMATCH")
+        self.assertEqual(self.integrated.agency.records(kind="SELF_EVALUATION"), ())
+
     def test_matching_action_outcome_does_not_create_mistake_signal(self):
         predicted, observed = self._action_evaluations(("prediction:observed",))
         matching = ActionEvaluation(
