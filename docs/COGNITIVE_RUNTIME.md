@@ -35,6 +35,9 @@ an explicit message envelope. It does not infer a task from arbitrary prose.
 | `(ERU REQUEST_SELF_MODEL_SNAPSHOT LATEST)` | Read capabilities, internal state, commitments, and action attribution |
 | `(ERU REQUEST_SELF_MODEL_GUIDANCE LATEST)` | Read current self-model deliberation guidance |
 | `(ERU REQUEST_SELF_MODEL_GUIDANCE CONTEXT_<UTF8HEX>)` | Read guidance for one explicit context |
+| `(ERU REQUEST_PLAN_PROPOSAL OBJECTIVE_<UTF8HEX>)` | Create a persistent, unactivated plan proposal using the existing planner |
+| `(ERU REQUEST_PLAN_PROGRESS PLAN_<UTF8HEX>)` | Read plan and step progress |
+| `(ERU REQUEST_PLAN_HISTORY PLAN_<UTF8HEX>)` | Read append-only plan lifecycle events |
 
 Unknown operations, malformed requests, and unsupported CBit components are
 refused. The runtime never silently drops a role, modifier, typed payload, or
