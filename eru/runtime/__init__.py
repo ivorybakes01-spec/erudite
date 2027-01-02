@@ -56,8 +56,9 @@ from eru.runtime.memory_runtime import (
 )
 from eru.knowledge.core.self_model import (
     ActionAttributionRecord, CapabilityAssessment, CapabilityStatus,
-    InternalSignal, InternalStateSnapshot, SelfModelCoordinator,
-    SelfModelGuidance, SelfModelLedger, SelfModelSnapshot,
+    InternalSignal, InternalStateSnapshot, SelfModelActionGate,
+    SelfModelActionGuard, SelfModelCoordinator, SelfModelGuidance,
+    SelfModelLedger, SelfModelSnapshot,
 )
 
 __all__ = [
@@ -70,6 +71,7 @@ __all__ = [
     "SelfModelLedger", "SelfModelCoordinator", "SelfModelSnapshot",
     "SelfModelGuidance", "CapabilityAssessment", "CapabilityStatus",
     "InternalSignal", "InternalStateSnapshot", "ActionAttributionRecord",
+    "SelfModelActionGate", "SelfModelActionGuard",
     "ActionLearningRecommendation", "ContinuousLearningCoordinator",
     "ContinuousLearningReview",
     "EvidenceFreshness", "FreshnessPolicy", "LearningJournalEvent",
