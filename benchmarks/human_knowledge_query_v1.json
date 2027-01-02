@@ -1,7 +1,7 @@
 {
   "schema": "ERUDITE_HUMAN_KNOWLEDGE_QUERY_BENCHMARK_V1",
   "purpose": "Visible regression benchmark for CBit-native retrieval over the manually authored Human Knowledge v1 catalog.",
-  "catalog_claim_count": 188,
+  "catalog_claim_count": 220,
   "limitations": [
     "This is a deterministic regression set, not a hidden holdout or an estimate of general human-level knowledge.",
     "Queries are already expressed in CBit; the benchmark does not measure English understanding or translation.",
@@ -398,6 +398,156 @@
       "question": "QUESTION[ASK context=\"PSYCHOLOGY:FAMILY_COMMUNICATION\" (? ? ?)]",
       "expected_status": "ANSWERED",
       "expected_match_count": 3
+    },
+    {
+      "id": "HK49",
+      "domain": "development-systems",
+      "question": "QUESTION[ASK context=\"HUMAN:DEVELOPMENT_SYSTEMS\" (BIOECOLOGICAL_SYSTEMS_THEORY EXPLAINS_DEVELOPMENT_THROUGH INTERACTING_ENVIRONMENTAL_CONTEXTS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(BIOECOLOGICAL_SYSTEMS_THEORY EXPLAINS_DEVELOPMENT_THROUGH INTERACTING_ENVIRONMENTAL_CONTEXTS)"
+      ]
+    },
+    {
+      "id": "HK50",
+      "domain": "development-systems",
+      "question": "QUESTION[ASK context=\"HUMAN:DEVELOPMENT_SYSTEMS\" (MICROSYSTEM INCLUDES DIRECT_SETTINGS_AND_RELATIONSHIPS_SUCH_AS_FAMILY_PEERS_AND_SCHOOL)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(MICROSYSTEM INCLUDES DIRECT_SETTINGS_AND_RELATIONSHIPS_SUCH_AS_FAMILY_PEERS_AND_SCHOOL)"
+      ]
+    },
+    {
+      "id": "HK51",
+      "domain": "family-systems",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY_SYSTEMS\" (FAMILY_SYSTEMS_THEORY MODELS_FAMILY_AS A_COMPLEX_DYNAMIC_INTERDEPENDENT_SYSTEM)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(FAMILY_SYSTEMS_THEORY MODELS_FAMILY_AS A_COMPLEX_DYNAMIC_INTERDEPENDENT_SYSTEM)"
+      ]
+    },
+    {
+      "id": "HK52",
+      "domain": "socialization",
+      "question": "QUESTION[ASK context=\"HUMAN:SOCIALIZATION\" (SOCIALIZATION CAN_BE_INFLUENCED_BY FAMILY_PEERS_SCHOOLS_WORKPLACES_GOVERNMENT_AND_MASS_MEDIA)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(SOCIALIZATION CAN_BE_INFLUENCED_BY FAMILY_PEERS_SCHOOLS_WORKPLACES_GOVERNMENT_AND_MASS_MEDIA)"
+      ]
+    },
+    {
+      "id": "HK53",
+      "domain": "parenting",
+      "question": "QUESTION[ASK context=\"HUMAN:PARENTING\" (PARENTING_STYLE DESCRIBES A_BROAD_PATTERN_OF_PARENTING_BEHAVIOURS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(PARENTING_STYLE DESCRIBES A_BROAD_PATTERN_OF_PARENTING_BEHAVIOURS)"
+      ]
+    },
+    {
+      "id": "HK54",
+      "domain": "parenting",
+      "question": "QUESTION[ASK context=\"HUMAN:PARENTING\" (AUTHORITATIVE_PARENTING COMBINES HIGH_RESPONSIVENESS_AND_HIGH_DEMANDINGNESS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(AUTHORITATIVE_PARENTING COMBINES HIGH_RESPONSIVENESS_AND_HIGH_DEMANDINGNESS)"
+      ]
+    },
+    {
+      "id": "HK55",
+      "domain": "parenting",
+      "question": "QUESTION[ASK context=\"HUMAN:PARENTING\" (PARENTING_STYLE IS_ASSOCIATED_WITH CHILD_SOCIAL_ACADEMIC_AND_PSYCHOSOCIAL_OUTCOMES)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(PARENTING_STYLE IS_ASSOCIATED_WITH CHILD_SOCIAL_ACADEMIC_AND_PSYCHOSOCIAL_OUTCOMES)"
+      ]
+    },
+    {
+      "id": "HK56",
+      "domain": "family-engagement",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY_ENGAGEMENT\" (FAMILY_PROGRAM_PARTNERSHIPS ARE_CHARACTERIZED_BY TRUST_SHARED_VALUES_TWO_WAY_COMMUNICATION_AND_MUTUAL_RESPECT)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(FAMILY_PROGRAM_PARTNERSHIPS ARE_CHARACTERIZED_BY TRUST_SHARED_VALUES_TWO_WAY_COMMUNICATION_AND_MUTUAL_RESPECT)"
+      ]
+    },
+    {
+      "id": "HK57",
+      "domain": "family-engagement",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY_ENGAGEMENT\" (FAMILY_INPUT CAN_INFORM PROGRAM_PLANNING_AND_DECISIONS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(FAMILY_INPUT CAN_INFORM PROGRAM_PLANNING_AND_DECISIONS)"
+      ]
+    },
+    {
+      "id": "HK58",
+      "domain": "family-engagement",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY_ENGAGEMENT\" (STRENGTHS_BASED_ATTITUDE BEGINS_WITH FAMILY_STRENGTHS_AND_CAPACITIES)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(STRENGTHS_BASED_ATTITUDE BEGINS_WITH FAMILY_STRENGTHS_AND_CAPACITIES)"
+      ]
+    },
+    {
+      "id": "HK59",
+      "domain": "family",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY\" (FAMILY_FORMS VARY_ACROSS TIME_AND_PLACE)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(FAMILY_FORMS VARY_ACROSS TIME_AND_PLACE)"
+      ]
+    },
+    {
+      "id": "HK60",
+      "domain": "family-systems",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY_SYSTEMS\" (FAMILY_BOUNDARIES DISTINGUISH EMOTIONAL_PSYCHOLOGICAL_OR_PHYSICAL_SEPARATENESS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(FAMILY_BOUNDARIES DISTINGUISH EMOTIONAL_PSYCHOLOGICAL_OR_PHYSICAL_SEPARATENESS)"
+      ]
+    },
+    {
+      "id": "HK61",
+      "domain": "development-systems-pattern",
+      "question": "QUESTION[ASK context=\"HUMAN:DEVELOPMENT_SYSTEMS\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 6
+    },
+    {
+      "id": "HK62",
+      "domain": "family-systems-pattern",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY_SYSTEMS\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 3
+    },
+    {
+      "id": "HK63",
+      "domain": "parenting-pattern",
+      "question": "QUESTION[ASK context=\"HUMAN:PARENTING\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 10
+    },
+    {
+      "id": "HK64",
+      "domain": "family-engagement-pattern",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY_ENGAGEMENT\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 10
+    },
+    {
+      "id": "HK65",
+      "domain": "socialization-pattern",
+      "question": "QUESTION[ASK context=\"HUMAN:SOCIALIZATION\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 5
+    },
+    {
+      "id": "HK66",
+      "domain": "family-pattern",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 5
     }
   ]
 }
