@@ -241,6 +241,18 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
                 "FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE",
                 scoped.conversation_turn.outgoing.content,
             )
+            culture = runtime.handle(
+                'QUESTION: ASK context="HUMAN:CULTURE" '
+                "(CULTURE INCLUDES SHARED_PRACTICES_AND_MEANINGS)"
+            )
+            self.assertIn(
+                "STATUS: ANSWERED",
+                culture.conversation_turn.outgoing.content,
+            )
+            self.assertIn(
+                "CULTURE INCLUDES SHARED_PRACTICES_AND_MEANINGS",
+                culture.conversation_turn.outgoing.content,
+            )
         finally:
             runtime.close()
 
