@@ -19,7 +19,9 @@ from uuid import uuid4
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.agency import AgencyLedger
 from eru.knowledge.core.agency_coordinator import AgencyCoordinator
-from eru.knowledge.stores.memory_core import MemoryCore, MemoryDraft, MemoryRecord
+from eru.knowledge.stores.memory_core import (
+    MemoryCore, MemoryDraft, MemoryRecord, MemorySupersession,
+)
 from eru.knowledge.stores.project_memory import ProjectMemory
 from eru.knowledge.stores.memory_intelligence import MemoryIntelligence, UnifiedMemoryResult
 from eru.knowledge.stores.memory_formation import MemoryFormationAssessment, MemoryFormationPolicy, RetentionRecommendation
@@ -281,6 +283,28 @@ class EruditeRuntime:
         if assessment.recommendation is not RetentionRecommendation.PERSISTENT_CANDIDATE:
             raise ValueError("memory does not meet the persistent-candidate policy")
         return self.memory_intelligence.long_term.add(draft)
+
+    def supersede_memory(
+        self, prior_memory_id: str, successor_memory_id: str, *,
+        adjudicator: str, source: str, note: str, approved: bool,
+    ) -> MemorySupersession:
+        """Record explicit supersession without deleting either memory."""
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        if self.memory_intelligence is None:
+            raise RuntimeError("memory supersession requires memory_core configuration")
+        return self.memory_intelligence.long_term.supersede(
+            prior_memory_id, successor_memory_id, adjudicator=adjudicator,
+            source=source, note=note, approved=approved,
+        )
+
+    def memory_supersession(self, memory_id: str):
+        """Inspect predecessor and successor adjudications for a memory."""
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        if self.memory_intelligence is None:
+            raise RuntimeError("memory supersession requires memory_core configuration")
+        return self.memory_intelligence.long_term.supersession_for(memory_id)
 
     def retrieve_associated_memories(
         self,
