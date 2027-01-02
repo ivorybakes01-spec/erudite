@@ -103,11 +103,13 @@ class MemoryFormationPolicy:
             and future_relevance >= self.persistent_future_relevance
             and uniqueness >= self.persistent_uniqueness
             and source_quality >= self.persistent_source_quality
+            and draft.importance >= self.review_importance
         ):
             reasons.extend((
                 "The experience was repeatedly rehearsed.",
                 "The supplied future-relevance signal meets the persistent threshold.",
                 "The experience is sufficiently unique and its source-quality signal meets threshold.",
+                "The importance rating meets the persistent review threshold.",
             ))
             recommendation = RetentionRecommendation.PERSISTENT_CANDIDATE
         elif (
