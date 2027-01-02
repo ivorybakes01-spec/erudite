@@ -100,6 +100,19 @@ class SelfModelGuidance:
 
 
 @dataclass(frozen=True)
+class SelfModelActionGate:
+    gate_id: int
+    action_id: str
+    context: str | None
+    state_available: bool
+    allowed: bool
+    directives: tuple[str, ...]
+    blockers: tuple[str, ...]
+    evidence_refs: tuple[str, ...]
+    occurred_at: str
+
+
+@dataclass(frozen=True)
 class SelfModelSnapshot:
     capabilities: tuple[CapabilityAssessment, ...]
     internal_state: InternalStateSnapshot | None
@@ -165,6 +178,25 @@ class SelfModelLedger:
         self._connection.execute(
             "CREATE INDEX IF NOT EXISTS self_action_latest "
             "ON self_action_attributions(action_id, event_id)"
+        )
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS self_model_action_gates (
+                gate_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                action_id TEXT NOT NULL,
+                context TEXT,
+                state_available INTEGER NOT NULL CHECK (state_available IN (0, 1)),
+                allowed INTEGER NOT NULL CHECK (allowed IN (0, 1)),
+                directives_json TEXT NOT NULL,
+                blockers_json TEXT NOT NULL,
+                evidence_refs_json TEXT NOT NULL,
+                occurred_at TEXT NOT NULL
+            )
+            """
+        )
+        self._connection.execute(
+            "CREATE INDEX IF NOT EXISTS self_model_action_gates_latest "
+            "ON self_model_action_gates(action_id, gate_id)"
         )
         self._connection.commit()
         self._closed = False
@@ -319,6 +351,61 @@ class SelfModelLedger:
             ).fetchall()
         return tuple(self._state_from_row(row) for row in reversed(rows))
 
+    def record_action_gate(
+        self,
+        action_id: str,
+        *,
+        context: str | None,
+        state_available: bool,
+        allowed: bool,
+        directives: Iterable[str],
+        blockers: Iterable[str],
+        evidence_refs: Iterable[str] = (),
+    ) -> SelfModelActionGate:
+        self._ensure_open()
+        action_id = _text(action_id, "action ID")
+        if context is not None:
+            context = _text(context, "action-gate context")
+        if not isinstance(state_available, bool) or not isinstance(allowed, bool):
+            raise TypeError("state_available and allowed must be booleans")
+        directive_values = _references(directives, "directives", required=False)
+        blocker_values = _references(blockers, "blockers", required=False)
+        refs = _references(evidence_refs, "action-gate evidence references", required=False)
+        occurred = _now()
+        self._connection.execute(
+            """INSERT INTO self_model_action_gates
+               (action_id, context, state_available, allowed, directives_json,
+                blockers_json, evidence_refs_json, occurred_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (action_id, context, int(state_available), int(allowed),
+             json.dumps(directive_values), json.dumps(blocker_values),
+             json.dumps(refs), occurred),
+        )
+        self._connection.commit()
+        row = self._connection.execute(
+            "SELECT * FROM self_model_action_gates WHERE gate_id=last_insert_rowid()"
+        ).fetchone()
+        return self._gate_from_row(row)
+
+    def action_gate_history(
+        self, action_id: str | None = None, *, limit: int = 100
+    ) -> tuple[SelfModelActionGate, ...]:
+        self._ensure_open()
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            raise ValueError("limit must be a positive integer")
+        if action_id is None:
+            rows = self._connection.execute(
+                "SELECT * FROM self_model_action_gates ORDER BY gate_id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        else:
+            action_id = _text(action_id, "action ID")
+            rows = self._connection.execute(
+                "SELECT * FROM self_model_action_gates WHERE action_id=? "
+                "ORDER BY gate_id DESC LIMIT ?", (action_id, limit)
+            ).fetchall()
+        return tuple(self._gate_from_row(row) for row in reversed(rows))
+
     def record_action_attribution(
         self,
         action_id: str,
@@ -392,6 +479,16 @@ class SelfModelLedger:
         ))
         return InternalStateSnapshot(
             row["state_id"], row["context"], signals, row["source"],
+            tuple(json.loads(row["evidence_refs_json"])), row["occurred_at"],
+        )
+
+    @staticmethod
+    def _gate_from_row(row: sqlite3.Row) -> SelfModelActionGate:
+        return SelfModelActionGate(
+            row["gate_id"], row["action_id"], row["context"],
+            bool(row["state_available"]), bool(row["allowed"]),
+            tuple(json.loads(row["directives_json"])),
+            tuple(json.loads(row["blockers_json"])),
             tuple(json.loads(row["evidence_refs_json"])), row["occurred_at"],
         )
 
@@ -493,3 +590,64 @@ class SelfModelCoordinator:
     def close(self) -> None:
         """The coordinator does not own either supplied ledger."""
         return None
+
+
+class SelfModelActionGuard:
+    """Combine agency preflight with a persistent self-state safety gate.
+
+    The agency guard always runs first so its evidence and consequence preflight
+    is retained. If a current internal-state snapshot signals high uncertainty,
+    low confidence, unresolved goal conflict, high cognitive load, or high risk,
+    this wrapper abstains and records the self-model gate. Missing state is
+    recorded but does not silently override the existing agency policy.
+    """
+
+    BLOCKING_DIRECTIVES = frozenset({
+        "REQUEST_ADDITIONAL_INFORMATION",
+        "QUALIFY_CONCLUSIONS",
+        "REVIEW_OBJECTIVE_PRIORITY",
+        "REDUCE_TASK_SCOPE",
+        "REQUIRE_STRICTER_ACTION_PREFLIGHT",
+    })
+
+    def __init__(self, agency_guard, coordinator: SelfModelCoordinator) -> None:
+        if not callable(agency_guard):
+            raise TypeError("agency_guard must be callable")
+        if not isinstance(coordinator, SelfModelCoordinator):
+            raise TypeError("coordinator must be a SelfModelCoordinator")
+        self.agency_guard = agency_guard
+        self.coordinator = coordinator
+        self.last_guidance: SelfModelGuidance | None = None
+        self.last_gate: SelfModelActionGate | None = None
+
+    @property
+    def last_preflight(self):
+        return getattr(self.agency_guard, "last_preflight", None)
+
+    def __call__(self, action_id: str, state: Mapping[str, str]) -> bool:
+        action_id = _text(action_id, "action ID")
+        if not isinstance(state, Mapping):
+            raise TypeError("state must be a mapping")
+        agency_allowed = bool(self.agency_guard(action_id, dict(state)))
+        raw_context = state.get("context")
+        context = raw_context if isinstance(raw_context, str) and raw_context.strip() else None
+        snapshot = self.coordinator.ledger.latest_internal_state(context=context)
+        self.last_guidance = self.coordinator.deliberation_guidance(context=context)
+        blockers = (
+            tuple(
+                directive for directive in self.last_guidance.directives
+                if directive in self.BLOCKING_DIRECTIVES
+            )
+            if snapshot is not None else ()
+        )
+        allowed = agency_allowed and not blockers
+        self.last_gate = self.coordinator.ledger.record_action_gate(
+            action_id,
+            context=context,
+            state_available=snapshot is not None,
+            allowed=allowed,
+            directives=self.last_guidance.directives,
+            blockers=blockers,
+            evidence_refs=self.last_guidance.evidence_refs,
+        )
+        return allowed
