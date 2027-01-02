@@ -8,6 +8,7 @@ from eru.dev.interface import DeveloperInterface
 from eru.knowledge.stores.memory_core import LongTermMemoryStore, MemoryCore
 from eru.knowledge.stores.memory_formation import RetentionRecommendation
 from eru.runtime.conversation_loop import ConversationLoop
+from eru.runtime.integrated_runtime import EruditeRuntime
 from eru.runtime.message import ConversationMessage, MessageAct
 
 
@@ -93,6 +94,24 @@ class ConversationMemoryFormationTests(unittest.TestCase):
                 self.assertTrue(0.0 <= importance <= 1.0)
                 self.assertTrue(0.0 <= future_relevance <= 1.0)
                 self.assertTrue(0.0 <= consequence <= 1.0)
+
+    def test_integrated_runtime_attaches_memory_to_supplied_conversation_loop(self):
+        custom_loop = ConversationLoop(DeveloperInterface())
+        runtime = EruditeRuntime(
+            DeveloperInterface(), self.path, session_id="custom-conversation",
+            conversation_loop=custom_loop, memory_core=self.core,
+        )
+        try:
+            self.assertIs(runtime.memory_runtime, custom_loop.memory_runtime)
+            self.assertIs(custom_loop.memory_core, self.core)
+            self.assertIs(
+                custom_loop.memory_runtime.episodic, custom_loop.episodic_memory
+            )
+            self.assertTrue(runtime._owns_memory_runtime)
+            self.assertTrue(runtime._owns_episodic_memory)
+        finally:
+            runtime.close()
+            custom_loop.close()
 
     def test_conversation_loop_uses_one_shared_memory_runtime(self):
         self.assertIsNotNone(self.loop.memory_runtime)
