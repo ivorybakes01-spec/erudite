@@ -500,6 +500,7 @@ class LearningEvolutionEngine:
     def assess_environment_change(self, event_id: str, earlier: SituationSnapshot, later: SituationSnapshot) -> tuple[EnvironmentChangeAssessment, ...]:
         """Classify a change as recurring only after repeated observed comparisons."""
         self._ensure_open()
+        event_id = _nonempty(event_id, "event_id")
         for snapshot in (earlier, later):
             for observation in snapshot.observations:
                 canonical = self.core.get_proposition(observation.proposition.id)
@@ -634,7 +635,10 @@ class LearningEvolutionEngine:
 
     def record_strategy_trial(self, trial_id: str, task_family: str, strategy: str, reward: Decimal | int | float | str,
                               *, context: str, source: str, evidence_ids: Iterable[str] = ()) -> LearningStrategyAssessment:
+        self._ensure_open()
         trial_id, task_family, strategy = _nonempty(trial_id, "trial_id"), _nonempty(task_family, "task_family"), _nonempty(strategy, "strategy")
+        if self._db.execute("SELECT 1 FROM strategy_trials WHERE trial_id=?", (trial_id,)).fetchone() is not None:
+            raise ValueError("strategy trial ID has already been used")
         context, source = _nonempty(context, "context"), _nonempty(source, "source")
         value = _reward(reward)
         eids = tuple(dict.fromkeys(str(item) for item in evidence_ids))
