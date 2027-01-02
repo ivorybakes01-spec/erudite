@@ -70,7 +70,7 @@ class InteractiveCognitiveCommandTests(unittest.TestCase):
         )
         self.assertEqual(len(matching), 1)
         evidence = self.runtime.interface.workspace.reasoner.core.evidence_for(
-            matching[0].id
+            matching[0].proposition.id
         )
         self.assertTrue(evidence)
         self.assertIn("ACKNOWLEDGMENT", output.getvalue())
