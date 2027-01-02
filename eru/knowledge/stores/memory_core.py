@@ -275,7 +275,7 @@ class LongTermMemoryStore:
 
     def list(
         self, *, kind: MemoryKind | None = None, include_archived: bool = False,
-        limit: int = 100,
+        include_superseded: bool = False, limit: int = 100,
     ) -> tuple[MemoryRecord, ...]:
         if limit < 1:
             raise ValueError("limit must be positive")
@@ -288,6 +288,10 @@ class LongTermMemoryStore:
             values.append(kind.value)
         if not include_archived:
             clauses.append("archived=0")
+        if not include_superseded:
+            clauses.append(
+                "id NOT IN (SELECT prior_memory_id FROM memory_supersessions)"
+            )
         where = " WHERE " + " AND ".join(clauses) if clauses else ""
         rows = self._connection.execute(
             f"SELECT * FROM memory_records{where} ORDER BY updated_at DESC, id LIMIT ?",
