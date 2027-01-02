@@ -155,6 +155,8 @@ class EruditeRuntime:
                 )
                 self.conversation.memory_runtime = self.memory_runtime
                 self._owns_memory_runtime = True
+            elif getattr(self.memory_runtime, "episodic", None) is None:
+                self.memory_runtime.episodic = self.conversation.episodic_memory
         self.learning = LearningCoordinator(interface)
         self.dialogue = LearningDialogueBridge(
             self.learning, database_path, session_id=session_id
