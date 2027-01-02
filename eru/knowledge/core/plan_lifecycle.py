@@ -677,7 +677,8 @@ class PlanLifecycleLedger:
         if any(step.status is PlanStepStatus.IN_PROGRESS for step in self.steps(plan_id)):
             raise ValueError("cannot replan while a step is in progress")
         new_plan = self.create_plan(
-            old.objective_id, result, description=old.description, source=source,
+            old.objective_id, result, description=old.description,
+            source=f"{_text(source, 'replan source')}:{plan_id}",
             risk_estimates=risk_estimates, resource_budget=resource_budget,
             resource_requirements=resource_requirements,
         )
