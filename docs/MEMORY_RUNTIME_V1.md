@@ -109,8 +109,9 @@ envelope is fully specified.
 
 ## Conversation integration
 
-ConversationLoop and EruditeRuntime share one MemoryRuntime instance. Every
-incoming turn is retained in working memory and the episodic history, while a
+When a MemoryCore is configured, ConversationLoop and EruditeRuntime share one
+MemoryRuntime instance. Every incoming turn is retained in working memory and
+the episodic history, while a
 typed message-act heuristic supplies an inspectable retention assessment:
 
 - DISAGREEMENT: persistent candidate, pending explicit review.
@@ -120,9 +121,12 @@ typed message-act heuristic supplies an inspectable retention assessment:
 - GREETING, THANKS, and GOODBYE remain working-only.
 
 The heuristic does not interpret free text as truth and does not automatically
-promote any turn. The recommendation and its reasons are included in the
-conversation trace. A later explicit review/adjudication is still required to
-consolidate a record into long-term memory.
+promote any turn. Exact repeated messages from the same speaker reuse the
+working-memory record and increment its rehearsal count when the act has
+meaningful future relevance. Repeated rehearsal can trigger REVIEW_REQUIRED.
+The recommendation and its reasons are included in the conversation trace. A
+later explicit review/adjudication is still required to consolidate a record
+into long-term memory.
 
 ## Safeguards
 
