@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from eru.knowledge.core.semantic_core import (
     Argument, EvidenceStance, Polarity, Quantification, Scope, SemanticCore,
 )
+from eru.knowledge.core.structured_data import StructuredData
 from eru.knowledge.situation_model import SituationSnapshot
 from eru.knowledge.world_transition import (
     TransitionReviewStatus, review_action_transition,
@@ -30,6 +31,18 @@ class WorldTransitionReviewTests(unittest.TestCase):
         self.action_evidence = self.core.create_evidence(
             self.action.id, EvidenceStance.SUPPORTS, "action-observer", 0.95,
         )
+        self.before_effect = self.core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", self.device.id), Argument("OBJECT", self.state.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            context="ROOM_A",
+            data=StructuredData("STATE", "OFF"),
+        )
+        self.core.create_evidence(
+            self.before_effect.id, EvidenceStance.SUPPORTS, "state-sensor-before", 0.95,
+        )
         self.effect = self.core.create_proposition(
             "HAS_STATE",
             (Argument("SUBJECT", self.device.id), Argument("OBJECT", self.state.id)),
@@ -37,14 +50,15 @@ class WorldTransitionReviewTests(unittest.TestCase):
             scope=Scope.INDIVIDUAL,
             quantification=Quantification.NONE,
             context="ROOM_A",
+            data=StructuredData("STATE", "ON"),
         )
         self.effect_evidence = self.core.create_evidence(
-            self.effect.id, EvidenceStance.SUPPORTS, "state-sensor", 0.95,
+            self.effect.id, EvidenceStance.SUPPORTS, "state-sensor-after", 0.95,
         )
 
     def snapshots(self, *, event_at=None, scope="DEVICE_SESSION"):
         before = SituationSnapshot.capture(
-            self.core, (), captured_at=T0, scope=scope,
+            self.core, (self.before_effect.id,), captured_at=T0, scope=scope,
         )
         after = SituationSnapshot.capture(
             self.core, (self.effect.id,), captured_at=T0 + timedelta(seconds=5),
