@@ -174,8 +174,8 @@ The following work remains open even when focused unit tests pass:
       experience-to-memory integration.
 - [ ] Agency: unified self-model, persistent goal lifecycle, and integrated
       disagreement review.
-- [ ] Planning: durable plans, progress monitoring, and evidence-backed
-      replanning after failed outcomes.
+- [ ] Planning: parallel dependency graphs, resource inventory integration,
+      calibrated risk estimates, and outcome-to-learning integration.
 - [ ] Communication: add CBit-native, adjudication-safe mutation envelopes for
       memory promotion/revision/associations and complete remaining capability
       request surfaces without free-text command guessing.
