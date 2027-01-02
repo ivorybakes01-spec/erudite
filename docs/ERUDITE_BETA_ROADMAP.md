@@ -1,0 +1,285 @@
+# Erudite Beta Capability Roadmap
+
+## Purpose and status
+
+This document is the active integration roadmap for the seven beta capability
+areas. It distinguishes existing implementation from integrated behavior and
+remaining work. A module or passing unit test does not, by itself, mean a
+capability is complete in the running system.
+
+The current engineering target is one coherent Eru runtime that connects
+memory, world understanding, evidence-grounded learning, agency, planning,
+communication, and self-model services without collapsing their separate
+responsibilities.
+
+**Validation note:** the user reported that the full suite passed with 2,109
+tests and one skipped test before the latest memory-integration commits. The
+latest commits have not yet been run in the user's environment. This report is
+not an independent verification by the assistant.
+
+## Architectural invariants
+
+1. CBit remains the underlying communication protocol. This roadmap does not
+   authorise translation or natural-language parsing changes.
+2. Evidence, observation, testimony, inference, hypotheses, adjudication, and
+   established knowledge remain distinct.
+3. A memory records what was experienced or represented; it is not
+   automatically a world fact.
+4. Hypotheses remain provisional until their explicit review and promotion
+   lifecycle permits a status change.
+5. Causal attribution requires more than temporal proximity or co-occurrence.
+6. Plans and action evaluations are not execution. Live execution requires a
+   current, fail-closed authorisation and adapter-side atomic validation.
+7. Self-records and computational affect signals do not establish subjective
+   experience, consciousness, or human-like emotions.
+8. Historical records are revised or superseded without silently erasing their
+   provenance or prior contents.
+
+## Capability assessment
+
+Status labels:
+- **Implemented component:** a concrete module/API exists.
+- **Partially integrated:** connected at one or more composition points, but
+  important runtime paths remain opt-in or caller-managed.
+- **Not complete:** required behavior is missing, too narrow, or not yet
+  demonstrated end-to-end.
+- **Validation pending:** latest changes need tests in the project environment.
+
+### 1. Memory and experience
+
+**Existing components**
+- Memory Core: bounded working memory and SQLite long-term memory, typed
+  origins and epistemic status, retrieval, explicit consolidation, revision,
+  archive/restore, and append-only event history.
+- Memory Architecture v2: typed memory links, link history, waypoints, and
+  volatile working-context snapshots.
+- Episodic Memory: ordered experience steps with actor, action, result,
+  source, epistemic status, and action attribution.
+- Memory Intelligence: cross-store retrieval, association candidates,
+  revision candidates, entity-label candidates, experience-pattern summaries,
+  goal-aware retrieval, and review-priority heuristics.
+- Project Memory: explicit project membership, updates, open questions,
+  next steps, and append-only corrections.
+
+**Integration state**
+- ConversationLoop optionally captures incoming messages as TOLD/REPORTED,
+  captures Eru replies separately as SELF_RECORDED/UNKNOWN, recalls memories
+  before capture, and stores episodes.
+- Project context is attached only when a caller supplies an explicit project
+  ID. Lexical project candidates are not automatic project selection.
+- The integrated runtime previously did not expose MemoryCore or ProjectMemory
+  configuration. The current branch now accepts both and passes them to its
+  owned ConversationLoop. A caller-supplied ConversationLoop remains the
+  owner of its own memory configuration.
+
+**Remaining work**
+- Define and test a memory-formation policy using durable relevance, future
+  utility, uniqueness, source quality, and user confirmation; do not infer
+  importance from repetition alone.
+- Add cross-store associative retrieval that follows typed links while
+  retaining source store, provenance, epistemic status, and traversal path.
+- Make consolidation/retrieval policy available through the integrated runtime
+  without silently persisting every working-memory item.
+- Add explicit contradiction and supersession review that proposes changes but
+  never overwrites earlier experience.
+- Test database reopen/recovery, concurrent access, corrupt snapshots, archived
+  records, stale project references, and store ownership/close behavior.
+- Measure retrieval quality on held-out queries; lexical overlap is only a
+  baseline and must not be described as semantic understanding.
+
+### 2. Understanding the world
+
+**Existing components**
+- SemanticCore and the CBit model represent propositions, arguments, roles,
+  scopes, typed data, evidence, and assessment.
+- WorldModel stores observations separately from interpretations.
+- WorldContextEngine records actions, before/after observations, changes, and
+  provisional SELF/WORLD/MIXED/UNKNOWN attribution candidates.
+- Spatial, temporal, quantity, and event/situation reasoning components exist.
+
+**Remaining work**
+- Connect live perception adapters to a common observation contract with
+  timestamps, source, visibility, confidence/quality metadata, and environment
+  scope.
+- Maintain entity identity across observations without merging colliding names
+  or labels.
+- Integrate event/state transition records with the world model and memory
+  while retaining observation provenance.
+- Add explicit causal hypothesis generation and tests that distinguish
+  intervention evidence from correlation and temporal order.
+- Make incomplete coverage explicit: unknown properties, unobserved regions,
+  stale observations, and adapter limitations must remain visible.
+- Test conflicting sensors, delayed observations, out-of-order timestamps,
+  environment resets, and external changes during an Eru action.
+
+### 3. Learning
+
+**Existing components**
+- Evidence-backed learning, hypothesis registry, challenge evidence, explicit
+  predictions, experiment proposals, scientific learning cycles, and
+  observation-driven candidate generation.
+- Contradictory outcomes are retained as challenges; missing predictions are
+  not counted as failures.
+- Candidate generalisations are bounded and provisional.
+
+**Remaining work**
+- Integrate learning results with Memory Intelligence and world-model
+  observation history through provenance-preserving references, not copied
+  untyped facts.
+- Add explicit held-out evaluation and drift detection to every generalisation
+  path.
+- Track why a hypothesis was proposed, which evidence supports/challenges it,
+  what tests were run, and why a later adjudication occurred.
+- Add noise, missing-feature, irrelevant-feature, duplicate-source, adversarial
+  observation, and environment-reset tests.
+- Ensure all autonomous experiment entry points use the same current agency
+  guard; audit direct adapter execution helpers beyond the scientific runner.
+
+### 4. Agency and independent thought
+
+**Existing components**
+- Persistent AgencyLedger for objectives, priorities, curiosity proposals,
+  assumption challenges, self-evaluations, disagreements, and action records.
+- AgencyCoordinator validates evidence and proposition references against the
+  current SemanticCore.
+- Evidence-backed disagreement with authority/creator is recorded for review,
+  not automatically imposed.
+- Consequence-aware action preflight and reusable AgencyActionGuard exist.
+- Scientific experiment and live exploration execution boundaries require
+  explicit guards and fail closed.
+
+**Remaining work**
+- Unify objective IDs and references across AgencyLedger, ProjectMemory,
+  planning, and experience records.
+- Add dependency-aware goal conflict resolution, explicit goal revision, and
+  outcome-linked completion evidence.
+- Let curiosity proposals become bounded information-seeking tasks only through
+  a policy-controlled tool broker with permission, cost, scope, and provenance.
+- Discover relevant evidence candidates automatically, then require the
+  coordinator to validate exact proposition/evidence links at use time.
+- Audit every direct execution path, including game runtimes, demos, and helper
+  methods. The adapter must enforce legality atomically at execution time.
+- Add lifecycle recovery tests for interrupted action, stale preflight,
+  permission revocation, duplicate execution, and partially recorded outcomes.
+
+### 5. Decision-making and planning
+
+**Existing components**
+- Symbolic planning, scenario reasoning, uncertain decision evaluation,
+  consequence levels, action evaluation, outcome prediction, and explicit
+  decision reports.
+- Plans can be inspected and revised; decision reports are not execution.
+- Agency preflight provides a separate action permission gate.
+
+**Remaining work**
+- Introduce one stable plan record linking objective, subgoals, dependencies,
+  resources, predicted outcomes, decision evidence, action authorisations,
+  execution records, and observed results.
+- Add progress monitoring against explicit success criteria.
+- Detect blocked, stale, infeasible, and failed plans separately.
+- Require replanning to preserve the failed plan and its outcome history.
+- Compare predictions with observed results and feed discrepancies into
+  provisional learning/self-evaluation records.
+- Test partial completion, resource changes, competing goals, uncertain
+  branches, and irreversible consequences.
+
+### 6. Communication
+
+**Existing components**
+- CBit message envelopes and conversation loop.
+- CBit question interpretation, answer planning/realisation, communicative
+  reasoning, dialogue continuity, and durable learning dialogue.
+- ReasoningCycle and PreOutputDeliberator review answer basis, communication
+  choices, and contextual safeguards before output.
+- Output intelligence plans intent, scope, and format, while unsupported
+  composition remains explicitly unavailable.
+
+**Remaining work**
+- Add a single CBit-native command contract for agency, memory, planning,
+  clarification, and adjudication operations.
+- Link each explanation to exact reasoning trace, proposition, evidence,
+  hypothesis, and decision IDs rather than free-form summaries alone.
+- Track unresolved references and dialogue commitments across sessions.
+- Detect mismatches between a requested communicative act and available
+  supported operation; ask clarification instead of silently reinterpreting.
+- Expand detailed answer construction only when the underlying reasoning
+  service supports the requested scope.
+- Keep translation outside this workstream.
+
+### 7. Self-model and internal state
+
+**Existing components**
+- SelfReasoningLedger records candidate self-model claims, capability
+  declarations, motivations, decision reflections, and belief-revision
+  candidates.
+- EmotionalReasoning records typed computational affect-like states,
+  interpretations, preferences, and motivation signals.
+- ReasoningCycle and PreOutputDeliberator expose structured reasoning and
+  communication review traces.
+- WorldContextEngine distinguishes SELF, WORLD, MIXED, and UNKNOWN action
+  attribution.
+
+**Remaining work**
+- Persist self-model records and computational state across sessions with
+  explicit provenance and lifecycle.
+- Connect capability declarations to executable capability tests and runtime
+  health checks; distinguish declared, tested, and unavailable capabilities.
+- Track active commitments and current computational state in a bounded,
+  inspectable state snapshot.
+- Connect affect-like signals to decision features only through explicit,
+  testable policies; measure whether they alter prioritisation or abstention.
+- Add calibration tests for self-assessment, including overclaiming,
+  underclaiming, stale capability declarations, and unavailable dependencies.
+- Never represent computational affect as proof of subjective feelings.
+
+## Integration order
+
+The order is dependency-driven, not a claim that later areas are less
+important.
+
+1. **Runtime composition and persistence:** finish memory/project integration,
+   ownership rules, lifecycle recovery, and stable runtime configuration.
+2. **Shared identity and provenance references:** connect memory, world,
+   hypothesis, agency, plan, and episode records without merging their stores
+   or epistemic meanings.
+3. **Unified objective-to-plan lifecycle:** connect goals, subgoals, plans,
+   execution authorisation, observed outcomes, and revision history.
+4. **World-to-learning loop:** route observations into candidate hypotheses,
+   tests, and challenge evidence; retain exceptions and environment scope.
+5. **CBit command and explanation surface:** expose existing capabilities
+   through explicit CBit contracts and trace references.
+6. **Self-model and computational state:** persist capability/commitment state
+   and connect it to the integrated decision cycle.
+7. **End-to-end beta evaluation:** test multi-session continuity, contradictory
+   evidence, stale state, failed plans, unavailable tools, and recovery.
+
+## Persistent engineering backlog
+
+The following are open until implemented and covered by focused tests:
+
+- [ ] Integrated runtime owns or receives a single, explicit memory lifecycle;
+      no hidden duplicate connections or ambiguous ownership.
+- [ ] Memory formation policy and cross-store associative retrieval.
+- [ ] Memory contradiction/supersession review with preserved history.
+- [ ] Common observation contract and entity continuity across perception.
+- [ ] Causal hypothesis and intervention-evidence workflow.
+- [ ] Shared provenance references across memory/world/learning/agency/plans.
+- [ ] Audit all direct environment execution paths for current authorisation.
+- [ ] Unified objective, dependency, plan, and outcome lifecycle.
+- [ ] CBit-native commands for memory, agency, planning, and adjudication.
+- [ ] Trace-linked explanations and cross-session dialogue commitments.
+- [ ] Persisted self-model and computational state with calibration.
+- [ ] End-to-end multi-session beta benchmark and failure-recovery campaign.
+
+## Validation discipline
+
+For each item, report separately:
+- **Implemented:** code and public contract exist.
+- **Tested:** named tests ran and passed in the project environment.
+- **Independently verified:** validation was repeated by a separate process or
+  reviewer.
+- **Remaining limitation:** behavior not covered or not guaranteed.
+
+A full passing test suite does not prove general intelligence, semantic
+understanding, complete knowledge, reliable causal discovery, or safe
+unrestricted autonomy.
