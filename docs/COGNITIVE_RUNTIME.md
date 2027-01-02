@@ -106,9 +106,10 @@ wrapping the existing `AgencyActionGuard`, the persistent
 `AgencyCoordinator`, and this runtime's `SelfModelCoordinator`. The
 environment/application supplies a fresh `ActionDeliberationSpec` for each
 exact action and visible-state pair. The agency preflight runs first and is
-persisted. A current self-model snapshot can then add a conservative blocker
+persisted. A context-matching self-model snapshot can then add a conservative blocker
 for high uncertainty, low confidence, objective conflict, cognitive load, or
-risk. The self-model gate is persisted separately and the callable returns only
+risk. Global or unrelated-context state is never silently reused. The
+self-model gate is persisted separately and the callable returns only
 an authorization boolean; it never executes the action. Missing internal state
 is recorded but does not override the existing agency policy in this version.
 
