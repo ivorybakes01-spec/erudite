@@ -61,17 +61,13 @@ class InteractiveScientificExplorationReport:
 
 
 class InteractiveScientificExplorationSession:
-    """Explore a stateful environment using only its current visible interface.
+    """Explore a stateful environment through a mandatory agency action gate.
 
     A discriminating proposal is executed only if its exact visible starting
-    state and action are still current/legal. Otherwise, the session delegates
-    to the caller's action policy. A policy may return None to abstain. Domain
-    agents can disable discriminating experiments when exploratory actions
-    could conflict with their strategy or safety constraints. When supplied,
-    an action_guard is called with the exact current action and visible state
-    immediately before execution; a false result stops the session without
-    executing. The default policy chooses the first legal action and is not a
-    game solver.
+    state and action are still current/legal. The mandatory action_guard is
+    called with the exact current action and visible state immediately before
+    every environment mutation. A false result stops the session without
+    executing. Guard exceptions and invalid return values fail closed.
     """
 
     def __init__(
@@ -79,22 +75,22 @@ class InteractiveScientificExplorationSession:
         cycle: ScientificLearningCycle,
         adapter: InteractiveScientificEnvironmentAdapter,
         *,
+        action_guard: ActionGuard,
         action_policy: ActionPolicy | None = None,
         use_discriminating_experiments: bool = True,
         context: WorldContextEngine | None = None,
-        action_guard: ActionGuard | None = None,
     ) -> None:
         if not adapter.environment_id.strip():
             raise ValueError("adapter environment_id must not be empty")
         for name in ("observe", "available_actions", "execute_action"):
             if not callable(getattr(adapter, name, None)):
                 raise TypeError(f"adapter must implement {name}")
+        if not callable(action_guard):
+            raise TypeError("action_guard must be callable")
         self.cycle = cycle
         self.adapter = adapter
         self.action_policy = action_policy or self._first_legal_action
         self.use_discriminating_experiments = use_discriminating_experiments
-        if action_guard is not None and not callable(action_guard):
-            raise TypeError("action_guard must be callable or None")
         self.action_guard = action_guard
         if context is not None and context.world.environment_id != adapter.environment_id:
             raise ValueError("context environment does not match the live adapter")
@@ -204,9 +200,7 @@ class InteractiveScientificExplorationSession:
         )
 
     def _authorize_action(self, action: str, state: Mapping[str, str]) -> bool:
-        """Run the optional agency gate immediately before environment execution."""
-        if self.action_guard is None:
-            return True
+        """Run the mandatory agency gate immediately before execution."""
         result = self.action_guard(action, dict(state))
         if not isinstance(result, bool):
             raise TypeError("action_guard must return a boolean")
