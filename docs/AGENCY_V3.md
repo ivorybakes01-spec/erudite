@@ -118,6 +118,7 @@ Implemented:
 - `ScientificExperimentRunner.execute()` now refuses to execute when no action guard is supplied, and rejects non-boolean or refused authorization.
 - `ScientificExplorationSession` applies the same guard to bootstrap trials and routes selected experiments through the guarded runner. Missing or refused authorization stops the session before the environment call.
 - `GridWorldBenchmark.train()` and `evaluate()` now require explicit action guards. Evaluation rechecks visible state and action legality after approval and immediately before execution.
+- `CognitiveRuntime.create_action_guard()` now exposes the existing `AgencyActionGuard` bound to the runtime's shared persistent `AgencyCoordinator`, so the same preflight contract can be supplied to the guarded scientific entry points.
 - Added regression coverage for missing/refused/non-boolean guards and state-change-after-authorization behavior.
 - Added a typed `ActionAuthorizationError` so sessions distinguish explicit guard refusal from unrelated adapter/provider exceptions. Provider failures still propagate and no environment call is made.
 
