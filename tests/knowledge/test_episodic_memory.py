@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sqlite3
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -146,6 +147,20 @@ class EpisodicMemoryStoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.record(self.draft(), (EpisodeStepDraft("", "invalid"),))
         self.assertEqual(self.store.count(), 0)
+
+    def test_interrupted_step_insert_rolls_back_episode(self):
+        self.store._connection.execute("""
+            CREATE TRIGGER fail_episode_step BEFORE INSERT ON episodic_steps
+            BEGIN SELECT RAISE(ABORT, 'simulated interrupted episode write'); END
+        """)
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "simulated interrupted episode write"):
+            self.store.record(self.draft(), (
+                EpisodeStepDraft("Eru", "attempted step"),
+            ))
+        self.assertEqual(self.store.count(), 0)
+        self.assertEqual(self.store._connection.execute(
+            "SELECT COUNT(*) FROM episodic_steps"
+        ).fetchone()[0], 0)
 
     def test_invalid_importance_rejected(self):
         with self.assertRaisesRegex(ValueError, "importance"):
