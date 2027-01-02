@@ -867,9 +867,12 @@ class PlanLifecycleCoordinator:
         self, plan_id: str, step_id: str, *, observed_outcome: str,
         success: bool, source: str, evidence_refs,
     ) -> PlanProgress:
+        refs = _refs(
+            evidence_refs, "outcome evidence references", required=True
+        )
         progress = self.ledger.record_step_outcome(
             plan_id, step_id, observed_outcome=observed_outcome,
-            success=success, source=source, evidence_refs=evidence_refs,
+            success=success, source=source, evidence_refs=refs,
         )
         if self.continuous_learning is None:
             return progress
@@ -887,7 +890,7 @@ class PlanLifecycleCoordinator:
                 event_id, progress.plan.context, step.action,
                 1.0 if success else 0.0,
                 source=source,
-                evidence_ids=tuple(evidence_refs),
+                evidence_ids=refs,
                 notes=(
                     f"Plan {plan_id} v{progress.plan.version}; "
                     f"expected={step.expected_outcome}; observed={observed_outcome}"
@@ -901,7 +904,7 @@ class PlanLifecycleCoordinator:
                     "step_id": step_id, "event_id": event_id,
                     "context": progress.plan.context, "action": step.action,
                     "reward": 1.0 if success else 0.0,
-                    "evidence_refs": tuple(evidence_refs),
+                    "evidence_refs": refs,
                 },
             )
             return PlanProgress(
