@@ -108,11 +108,20 @@ class EruditeRuntime:
         self.interface = interface
         self.human_knowledge_report = None
         self.human_knowledge_audit = None
+        self.human_knowledge_reliability_ledger = None
         if load_human_knowledge_catalog:
             from eru.knowledge.core.human_knowledge import load_human_knowledge
-            from eru.knowledge.core.human_knowledge_quality import audit_human_knowledge
+            from eru.knowledge.core.human_knowledge_quality import (
+                HumanKnowledgeSourceReliabilityLedger,
+                audit_human_knowledge,
+            )
             self.human_knowledge_report = load_human_knowledge(self.interface)
-            self.human_knowledge_audit = audit_human_knowledge()
+            self.human_knowledge_reliability_ledger = HumanKnowledgeSourceReliabilityLedger(
+                str(database_path)
+            )
+            self.human_knowledge_audit = audit_human_knowledge(
+                assessments=self.human_knowledge_reliability_ledger.assessments()
+            )
         self.conversation = conversation_loop or ConversationLoop(
             interface,
             memory_core=memory_core,
@@ -307,6 +316,32 @@ class EruditeRuntime:
             raise RuntimeError("runtime is closed")
         return self.recovery.recover_pending()
 
+    def record_human_knowledge_source_assessment(self, assessment: object) -> str:
+        """Append an explicit publication-level review without mutating propositions."""
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        if self.human_knowledge_reliability_ledger is None:
+            raise RuntimeError("human knowledge catalog is not enabled")
+        assessment_id = self.human_knowledge_reliability_ledger.record_assessment(
+            assessment
+        )
+        from eru.knowledge.core.human_knowledge_quality import audit_human_knowledge
+        self.human_knowledge_audit = audit_human_knowledge(
+            assessments=self.human_knowledge_reliability_ledger.assessments()
+        )
+        return assessment_id
+
+    def human_knowledge_source_reliability_history(
+        self, publisher: str, publication: str
+    ):
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        if self.human_knowledge_reliability_ledger is None:
+            raise RuntimeError("human knowledge catalog is not enabled")
+        return self.human_knowledge_reliability_ledger.history(
+            publisher, publication
+        )
+
     def close(self) -> None:
         if self._closed:
             return
@@ -314,6 +349,8 @@ class EruditeRuntime:
         self.recovery.close()
         self.dialogue.close()
         self.agency.close()
+        if self.human_knowledge_reliability_ledger is not None:
+            self.human_knowledge_reliability_ledger.close()
         if self._owns_conversation:
             self.conversation.close()
         self._closed = True
