@@ -207,6 +207,14 @@ class LearningEvolutionEngineTests(unittest.TestCase):
         self.assertIn(str(derived.id), review.dependent_proposition_ids)
         self.assertIn(str(derived.id), review.unresolved_dependents)
 
+        replay = self.learning.evolution.replay_dependent_conclusions(str(self.p1.id))
+        self.assertEqual(len(replay), 1)
+        self.assertEqual(replay[0].disposition, "CURRENT_TRACE_CONSISTENT")
+        self.core.retract_evidence(self.e1.id, actor="reviewer", reason="premise withdrawn")
+        replay_after_withdrawal = self.learning.evolution.replay_dependent_conclusions(str(self.p1.id))
+        self.assertEqual(replay_after_withdrawal[0].disposition, "REASSESSMENT_REQUIRED")
+        self.assertIn(str(self.p1.id), replay_after_withdrawal[0].unresolved_premise_ids)
+
     def test_review_report_composes_capabilities(self):
         report = self.learning.evolution.review(acquisition_limit=5)
         self.assertGreaterEqual(report.experience_count, 0)
