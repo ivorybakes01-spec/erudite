@@ -27,7 +27,7 @@ class HumanKnowledgeQualityAuditTests(unittest.TestCase):
         self.assertEqual(len(report.unassessed_publications), 14)
         self.assertTrue(report.structurally_clean, report)
         assessments = source_reliability_assessments()
-        self.assertEqual(len(assessments), 13)
+        self.assertEqual(len(assessments), 14)
         self.assertTrue(all(
             item.status is SourceReliabilityStatus.UNASSESSED
             and item.level is SourceReliabilityLevel.NOT_ASSESSED
