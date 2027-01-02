@@ -45,10 +45,14 @@ class GridWorldBenchmarkTests(unittest.TestCase):
         training = benchmark.train(
             (("..G", ".#.", "..."), ("...", "#..", "..G")),
             max_actions_per_layout=30,
+            action_guard=lambda action, state: True,
         )
         before_count = len(training.cycle.learning.observations())
         held_out = GridWorldAdapter(("...", ".#G", "..."))
-        report = benchmark.evaluate(held_out, training.models, max_actions=12)
+        report = benchmark.evaluate(
+            held_out, training.models, max_actions=12,
+            action_guard=lambda action, state: True,
+        )
 
         self.assertGreater(before_count, 0)
         self.assertGreater(len(report.cases), 0)
@@ -63,10 +67,46 @@ class GridWorldBenchmarkTests(unittest.TestCase):
         self.assertGreaterEqual(report.coverage, 0.0)
         self.assertLessEqual(report.coverage, 1.0)
 
+    def test_training_requires_explicit_action_authorization(self):
+        with self.assertRaisesRegex(PermissionError, "requires an action guard"):
+            GridWorldBenchmark().train((("..G",),), max_actions_per_layout=2)
+
+    def test_evaluation_refusal_prevents_environment_side_effect(self):
+        adapter = GridWorldAdapter((".G",))
+        with self.assertRaisesRegex(PermissionError, "refused"):
+            GridWorldBenchmark().evaluate(
+                adapter, (), max_actions=1,
+                action_guard=lambda action, state: False,
+            )
+        self.assertEqual(adapter._steps, 0)
+
+    def test_evaluation_rechecks_state_after_authorization(self):
+        class ChangingAdapter(GridWorldAdapter):
+            def __init__(self):
+                super().__init__((".G",))
+                self.observation_calls = 0
+
+            def observe(self):
+                self.observation_calls += 1
+                if self.observation_calls == 2:
+                    return {"state": "changed"}
+                return super().observe()
+
+        adapter = ChangingAdapter()
+        with self.assertRaisesRegex(ValueError, "changed after action authorization"):
+            GridWorldBenchmark().evaluate(
+                adapter, (), max_actions=1,
+                action_guard=lambda action, state: True,
+            )
+        self.assertEqual(adapter._steps, 0)
+
     def test_unmatched_conditions_are_reported_as_unknown(self):
         benchmark = GridWorldBenchmark()
         adapter = GridWorldAdapter((".G",))
-        report = benchmark.evaluate(adapter, (), max_actions=1)
+        report = benchmark.evaluate(
+            adapter, (), max_actions=1,
+            action_guard=lambda action, state: True,
+        )
         self.assertEqual(report.unknown, 1)
         self.assertEqual(report.cases[0].predicted_outcome, "UNKNOWN")
 
