@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import unittest
 from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from eru.contracts.cbit import CBitInput
 from eru.knowledge.core.human_knowledge import human_knowledge_sources, human_knowledge_v1
@@ -9,6 +11,7 @@ from eru.knowledge.core.human_knowledge_quality import (
     SourceReliabilityAssessment,
     SourceReliabilityLevel,
     SourceReliabilityStatus,
+    HumanKnowledgeSourceReliabilityLedger,
     audit_human_knowledge,
     source_reliability_assessments,
 )
@@ -138,6 +141,85 @@ class HumanKnowledgeQualityAuditTests(unittest.TestCase):
             "orphan source reliability assessment" in error
             for error in report.catalog_errors
         ))
+
+    def test_source_reliability_ledger_persists_append_only_review_history(self):
+        assessment = source_reliability_assessments()[0]
+        reviewed = replace(
+            assessment,
+            status=SourceReliabilityStatus.REVIEWED,
+            level=SourceReliabilityLevel.MODERATE_CONFIDENCE_FOR_SCOPE,
+            scope=("INTRODUCTORY_TEXTBOOK_CONTENT",),
+            basis="Reviewed for introductory definitions within the stated scope.",
+            reviewed_by="HUMAN_REVIEWER_1",
+            reviewed_on="2027-01-01",
+            review_evidence_source_ids=(assessment.source_ids[0],),
+        )
+        disputed = replace(
+            reviewed,
+            status=SourceReliabilityStatus.DISPUTED,
+            level=SourceReliabilityLevel.DISPUTED,
+            basis="A later review identified a documented dispute in this scope.",
+            reviewed_by="HUMAN_REVIEWER_2",
+            reviewed_on="2027-01-02",
+        )
+        with TemporaryDirectory() as directory:
+            database = Path(directory) / "knowledge.sqlite"
+            ledger = HumanKnowledgeSourceReliabilityLedger(str(database))
+            try:
+                self.assertEqual(len(ledger.assessments()), 13)
+                first_id = ledger.record_assessment(reviewed)
+                second_id = ledger.record_assessment(disputed)
+                self.assertNotEqual(first_id, second_id)
+                self.assertEqual(len(ledger.history(
+                    reviewed.publisher, reviewed.publication
+                )), 2)
+                latest = ledger.assessments()
+                selected = next(
+                    item for item in latest
+                    if item.publisher == reviewed.publisher
+                    and item.publication == reviewed.publication
+                )
+                self.assertIs(selected.status, SourceReliabilityStatus.DISPUTED)
+            finally:
+                ledger.close()
+            reopened = HumanKnowledgeSourceReliabilityLedger(str(database))
+            try:
+                self.assertEqual(len(reopened.history(
+                    reviewed.publisher, reviewed.publication
+                )), 2)
+                self.assertEqual(
+                    sum(item.status is not SourceReliabilityStatus.UNASSESSED
+                        for item in reopened.assessments()),
+                    1,
+                )
+            finally:
+                reopened.close()
+
+    def test_source_reliability_ledger_rejects_partial_page_sets_and_unreviewed_writes(self):
+        assessment = source_reliability_assessments()[0]
+        reviewed = replace(
+            assessment,
+            status=SourceReliabilityStatus.REVIEWED,
+            level=SourceReliabilityLevel.LIMITED_SCOPE,
+            scope=("HISTORICAL_CONTEXT_ONLY",),
+            basis="Reviewed only for its historical context.",
+            reviewed_by="HUMAN_REVIEWER_1",
+            reviewed_on="2027-01-01",
+            review_evidence_source_ids=(assessment.source_ids[0],),
+        )
+        with TemporaryDirectory() as directory:
+            ledger = HumanKnowledgeSourceReliabilityLedger(
+                str(Path(directory) / "knowledge.sqlite")
+            )
+            try:
+                with self.assertRaisesRegex(ValueError, "every exact page"):
+                    ledger.record_assessment(replace(
+                        reviewed, source_ids=(reviewed.source_ids[0],)
+                    ))
+                with self.assertRaisesRegex(ValueError, "UNASSESSED"):
+                    ledger.record_assessment(assessment)
+            finally:
+                ledger.close()
 
     def test_reliability_is_publication_scoped_not_concept_scoped(self):
         entries = human_knowledge_v1()
