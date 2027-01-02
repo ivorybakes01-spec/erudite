@@ -239,5 +239,32 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
             for connection in report.pattern_discovery.connections
         ))
 
+    def test_pattern_discovery_does_not_cross_contexts(self):
+        first, _ = self.assert_fact("MIRA", "OWNS", "HAMMER", context="context-a")
+        self.assert_fact("MIRA", "OWNS", "SAW", context="context-b")
+        discovery = self.coordinator.discover_patterns(context="context-a")
+        self.assertFalse(any(
+            str(first.id) in cluster.cbit_ids and len(cluster.cbit_ids) > 1
+            for cluster in discovery.clusters
+        ))
+        self.assertTrue(all(
+            item[0] == str(first.id) for item in discovery.included_assessments
+        ))
+
+    def test_unassessed_observations_are_not_used_as_patterns(self):
+        self.interface.workspace.observe_cbit(
+            "MIRA", "MAY_USE", "UNKNOWN_TOOL", context="observation-only"
+        )
+        discovery = self.coordinator.discover_patterns(context="observation-only")
+        self.assertEqual(discovery.clusters, ())
+        self.assertEqual(discovery.connections, ())
+        self.assertEqual(discovery.included_assessments, ())
+
+    def test_invalid_causal_and_pattern_references_are_rejected_early(self):
+        with self.assertRaisesRegex(ValueError, "different"):
+            CausalQuestion("same", "same")
+        with self.assertRaisesRegex(ValueError, "different"):
+            PatternPair("same", "same")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
