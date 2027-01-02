@@ -141,6 +141,7 @@ Implemented:
 - Missing, extra, stale, foreign, or incorrectly bound evidence cannot create a mistake signal.
 - Successful mismatch review records `SELF_EVALUATION` only. It does not diagnose root cause, rewrite a proposition, or automatically create/promote a correction.
 - Results pass through the shared pre-output review and return a CBit ANSWER envelope.
+- Integrated tests now carry a recorded mismatch through the existing correction-proposal path, verify that a supported candidate remains `REVIEW_REQUIRED`, and verify that withdrawing the original mismatch evidence blocks correction proposal.
 
 Limitations:
 
