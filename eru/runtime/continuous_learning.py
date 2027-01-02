@@ -289,6 +289,27 @@ class ContinuousLearningCoordinator:
             "SELECT 1 FROM continuous_learning_events WHERE event_id=?", (event_id,)
         ).fetchone() is not None:
             raise ValueError("feedback event ID has already been used")
+        actual = self.core.get_proposition(PropositionId(str(actual_proposition_id)))
+        if actual is None:
+            raise KeyError(f"unknown actual proposition: {actual_proposition_id}")
+        if len(actual.arguments) != 2 or tuple(
+            item.role for item in actual.arguments
+        ) != ("SUBJECT", "OBJECT"):
+            raise ValueError(
+                "AdaptationLedger feedback currently requires a canonical SUBJECT/OBJECT triple"
+            )
+        if corrected_proposition_id is not None:
+            corrected = self.core.get_proposition(
+                PropositionId(str(corrected_proposition_id))
+            )
+            if corrected is None:
+                raise KeyError(f"unknown corrected proposition: {corrected_proposition_id}")
+            if len(corrected.arguments) != 2 or tuple(
+                item.role for item in corrected.arguments
+            ) != ("SUBJECT", "OBJECT"):
+                raise ValueError(
+                    "AdaptationLedger correction currently requires a canonical SUBJECT/OBJECT triple"
+                )
         record = self.adaptation.record_feedback(
             self.interface.workspace.reasoner,
             PropositionId(str(actual_proposition_id)),
