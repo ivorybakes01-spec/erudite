@@ -387,26 +387,31 @@ class LongTermMemoryStore:
                 raise ValueError(f"{name} must be non-empty")
         if prior_memory_id == successor_memory_id:
             raise ValueError("a memory cannot supersede itself")
-        prior, successor = self.get(prior_memory_id), self.get(successor_memory_id)
-        if prior.kind is not successor.kind:
-            raise ValueError("supersession requires matching memory kinds")
-        cursor, seen = successor_memory_id, set()
-        while True:
-            if cursor == prior_memory_id:
-                raise ValueError("supersession would create a cycle")
-            if cursor in seen:
-                raise ValueError("existing supersession chain is cyclic")
-            seen.add(cursor)
-            row = self._connection.execute(
-                "SELECT successor_memory_id FROM memory_supersessions WHERE prior_memory_id=?",
-                (cursor,),
-            ).fetchone()
-            if row is None:
-                break
-            cursor = row["successor_memory_id"]
         timestamp = _now()
         try:
             with self._connection:
+                # Acquire the write reservation before checking the chain. This
+                # serializes competing adjudications and prevents reciprocal
+                # supersessions from both passing a stale cycle check.
+                self._connection.execute("BEGIN IMMEDIATE")
+                prior = self.get(prior_memory_id)
+                successor = self.get(successor_memory_id)
+                if prior.kind is not successor.kind:
+                    raise ValueError("supersession requires matching memory kinds")
+                cursor, seen = successor_memory_id, set()
+                while True:
+                    if cursor == prior_memory_id:
+                        raise ValueError("supersession would create a cycle")
+                    if cursor in seen:
+                        raise ValueError("existing supersession chain is cyclic")
+                    seen.add(cursor)
+                    row = self._connection.execute(
+                        "SELECT successor_memory_id FROM memory_supersessions WHERE prior_memory_id=?",
+                        (cursor,),
+                    ).fetchone()
+                    if row is None:
+                        break
+                    cursor = row["successor_memory_id"]
                 result = self._connection.execute(
                     """INSERT INTO memory_supersessions
                        (prior_memory_id, successor_memory_id, adjudicator, source, note, occurred_at)
