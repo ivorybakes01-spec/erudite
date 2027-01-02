@@ -99,10 +99,14 @@ class ProjectMemory:
         project = self.store.get(project_id, include_archived=False)
         if project.kind is not MemoryKind.PROJECT or "PROJECT_ROOT" not in project.tags:
             raise ValueError("project_id must identify an active project root")
+        if self.store.supersession_for(project_id)[0] is not None:
+            raise ValueError("project root has been superseded")
         related_ids = [project_id]
         tags = [entry_kind.value, f"PROJECT:{project_id}"]
         if corrected_memory_id is not None:
             corrected = self.store.get(corrected_memory_id, include_archived=False)
+            if self.store.supersession_for(corrected_memory_id)[0] is not None:
+                raise ValueError("corrected memory has already been superseded")
             if (project_id not in corrected.related_ids
                     or f"PROJECT:{project_id}" not in corrected.tags):
                 raise ValueError("corrected memory must belong to the same project")
@@ -138,10 +142,12 @@ class ProjectMemory:
         project = self.store.get(project_id, include_archived=False)
         if project.kind is not MemoryKind.PROJECT or "PROJECT_ROOT" not in project.tags:
             raise ValueError("project_id must identify an active project root")
+        if self.store.supersession_for(project_id)[0] is not None:
+            raise ValueError("project root has been superseded")
         entries = []
         for entry_id in project.related_ids:
             entry = self.store.get(entry_id, include_archived=True)
-            if entry.archived:
+            if entry.archived or self.store.supersession_for(entry_id)[0] is not None:
                 continue
             if project_id not in entry.related_ids or f"PROJECT:{project_id}" not in entry.tags:
                 raise ValueError(f"project link integrity failure for memory {entry_id}")
