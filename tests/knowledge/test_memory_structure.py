@@ -151,6 +151,22 @@ class MemoryStructureTests(unittest.TestCase):
         self.assertTrue(self.structure.get_link(link.id).active)
         self.assertEqual(self.structure.link_events(link.id)[0].event_type, "CREATED")
 
+    def test_traversal_skips_superseded_link_endpoints_without_erasing_links(self):
+        link = self.structure.add_link(
+            self.project.id, MemoryRelationKind.RELATED_TO, self.goal.id,
+            origin=MemoryOrigin.TOLD, source="historical relation",
+        )
+        replacement = add_record(
+            self.memory, MemoryKind.GOAL, "Finish the revised memory architecture"
+        )
+        self.memory.supersede(
+            self.goal.id, replacement.id, adjudicator="user", source="confirmed update",
+            note="The previous goal wording is outdated.", approved=True,
+        )
+        self.assertEqual(self.structure.traverse(self.project.id), ())
+        self.assertTrue(self.structure.get_link(link.id).active)
+        self.assertEqual(self.structure.link_events(link.id)[0].event_type, "CREATED")
+
     def test_traversal_can_filter_relationship_type(self):
         self.structure.add_link(
             self.project.id, MemoryRelationKind.WORKS_TOWARD, self.goal.id,
