@@ -196,7 +196,10 @@ class HumanKnowledgeQualityAuditTests(unittest.TestCase):
                 reopened.close()
 
     def test_source_reliability_ledger_rejects_partial_page_sets_and_unreviewed_writes(self):
-        assessment = source_reliability_assessments()[0]
+        assessment = next(
+            item for item in source_reliability_assessments()
+            if len(item.source_ids) > 1
+        )
         reviewed = replace(
             assessment,
             status=SourceReliabilityStatus.REVIEWED,
