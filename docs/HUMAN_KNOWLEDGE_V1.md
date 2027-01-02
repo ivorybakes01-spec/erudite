@@ -3,9 +3,10 @@
 ## Scope
 
 Human Knowledge v1 is the first source-backed CBit catalog for personality,
-motivation, emotion, social behaviour, relationships, development, historical
-psychology, and ethical theory. It contains **73 manually authored CBit claims**
-linked to **18 exact source pages** and **10 publication identities**.
+motivation, emotion, social behaviour, relationships, development, learning,
+memory, cognition, intelligence, historical psychology, stress, coping, and
+ethical theory. It contains **122 manually authored CBit claims** linked to
+**28 exact source pages** and **10 publication identities**.
 
 | Area | Claims |
 |---|---:|
@@ -16,8 +17,13 @@ linked to **18 exact source pages** and **10 publication identities**.
 | Social behaviour, conformity, and prosocial behaviour | 13 |
 | Relationships and friendship | 9 |
 | Lifespan development | 4 |
+| Learning and conditioning | 15 |
+| Memory | 12 |
+| Cognition and problem solving | 10 |
+| Intelligence | 5 |
+| Stress and coping | 7 |
 | Ethical frameworks | 10 |
-| **Total** | **73** |
+| **Total** | **122** |
 
 This is a foundation, not a complete account of humanity. It does not yet
 contain a comprehensive moral psychology model, a large cross-cultural
@@ -48,6 +54,16 @@ Source pages used:
 - [71 Conformity, Compliance, and Obedience](https://opentextbc.ca/h5ppsychology/chapter/conformity-compliance-and-obedience/)
 - [74 Prosocial Behavior](https://opentextbc.ca/h5ppsychology/chapter/prosocial-behavior/)
 - [48 What Is Lifespan Development?](https://opentextbc.ca/h5ppsychology/chapter/what-is-lifespan-development/)
+- [31 What Is Learning?](https://opentextbc.ca/h5ppsychology/chapter/what-is-learning/)
+- [32 Classical Conditioning](https://opentextbc.ca/h5ppsychology/chapter/classical-conditioning/)
+- [33 Operant Conditioning](https://opentextbc.ca/h5ppsychology/chapter/operant-conditioning/)
+- [34 Observational Learning (Modeling)](https://opentextbc.ca/h5ppsychology/chapter/observational-learning-modeling/)
+- [43 How Memory Functions](https://opentextbc.ca/h5ppsychology/chapter/how-memory-functions/)
+- [45 Problems with Memory](https://opentextbc.ca/h5ppsychology/chapter/problems-with-memory/)
+- [38 Problem Solving](https://opentextbc.ca/h5ppsychology/chapter/problem-solving/)
+- [39 What Are Intelligence and Creativity?](https://opentextbc.ca/h5ppsychology/chapter/what-are-intelligence-and-creativity/)
+- [81 What Is Stress?](https://opentextbc.ca/h5ppsychology/chapter/what-is-stress/)
+- [84 Regulation of Stress](https://opentextbc.ca/h5ppsychology/chapter/regulation-of-stress/)
 
 The later OpenStax Psychology 2e edition is deliberately not used: its preface
 contains an explicit restriction on ingestion into AI offerings. Do not
@@ -134,7 +150,7 @@ a calibrated probability. It must not be interpreted as a truth score.
 
 ## Known limitations and next work
 
-- The 73 claims are an introductory seed, not comprehensive human knowledge.
+- The 122 claims are an introductory seed, not comprehensive human knowledge.
 - The H5P psychology edition is based on an older first edition. Modern
   empirical claims need corroboration from newer permissively licensed or
   public-domain research.
