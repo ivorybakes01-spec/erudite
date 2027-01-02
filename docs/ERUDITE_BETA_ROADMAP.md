@@ -102,7 +102,8 @@ Status labels:
   records an explicit adjudication in an append-only table; it requires
   approval, adjudicator, source, and note, rejects cycles and enforces a
   linear one-to-one version chain. SQLite triggers reject edits or deletion of
-  adjudication rows, and neither memory record is rewritten or deleted. Default
+  adjudication rows. A superseded predecessor cannot be revised in place;
+  corrections must create a new successor record. Neither memory is deleted. Default
   list/search omit superseded predecessors by default; explicit
   `include_superseded=True` history access can include them, and their
   source/event history remains intact. Superseded endpoints are also excluded
