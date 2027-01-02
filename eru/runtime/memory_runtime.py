@@ -370,7 +370,7 @@ class MemoryRuntime:
             row["adjudicator"], row["rationale"], row["status"], row["occurred_at"],
         ) for row in rows)
 
-    def record_episode(self, draft: EpisodeDraft, *, steps=()):
+    def record_episode(self, draft: EpisodeDraft, steps=()):
         self._ensure_open()
         if self.episodic is None:
             raise RuntimeError("episodic memory is not configured")
