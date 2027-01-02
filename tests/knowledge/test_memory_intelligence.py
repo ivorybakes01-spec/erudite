@@ -235,7 +235,7 @@ class MemoryIntelligenceTests(unittest.TestCase):
         reviews = self.intelligence.review_revisions(first.id, minimum_similarity=0.5)
         self.assertTrue(reviews)
         self.assertIn("POSSIBLE_VALUE_DIFFERENCE", reviews[0].signals)
-        self.assertEqual(reviews[0].review_kind, "POSSIBLE_UPDATE")
+        self.assertEqual(reviews[0].review_kind, "POSSIBLE_VALUE_CONFLICT")
 
 
 if __name__ == "__main__":
