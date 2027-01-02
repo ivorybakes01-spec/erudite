@@ -62,6 +62,7 @@ automatically define current behavior.
 - [Memory Architecture v2](MEMORY_ARCHITECTURE_V2.md) — typed memory relationships, waypoint lifecycle, and volatile scoped working context.
 - [Memory Runtime v1](MEMORY_RUNTIME_V1.md) — coordinated capture, retention review, explicit promotion, association, revision, and cross-store retrieval.
 - [Self-Model v1](SELF_MODEL_V1.md) — persistent capability assessments, internal computational signals, commitments, action attribution, and deliberation guidance.
+- [Plan Lifecycle v1](PLAN_LIFECYCLE_V1.md) — persistent plan proposals, explicit activation, step progress, evidence-backed outcomes, blockers, and versioned replanning.
 - [Temporal reasoning](TEMPORAL_REASONING.md) — conservative classification of persistent, temporary, and unconfirmed outcome shifts.
 - [Project Memory v1](PROJECT_MEMORY_V1.md) — explicit project links, updates, unresolved questions, and next steps.
 - [Backstory instances](BACKSTORY_INSTANCES.md) — instance-specific background and context.
