@@ -48,6 +48,7 @@ from eru.knowledge.world_transition import (
     ActionTransitionReview,
     review_action_transition as assess_action_transition,
 )
+from eru.knowledge.core.self_model import SelfModelGuidance, SelfModelSnapshot
 
 @dataclass(frozen=True)
 class CognitiveTraceStep:
@@ -129,6 +130,18 @@ class CognitiveRuntime:
         self.advanced_reasoning = AdvancedReasoningCoordinator(runtime.interface)
         self.output_planner = OutputPlanner()
         self._closed = False
+
+    def inspect_self_model(self, *, action_limit: int = 50) -> SelfModelSnapshot:
+        """Return persisted capabilities, internal state, commitments, and attribution."""
+        self._ensure_open()
+        return self.runtime.self_model.snapshot(action_limit=action_limit)
+
+    def self_model_guidance(
+        self, *, context: str | None = None
+    ) -> SelfModelGuidance:
+        """Return explicit review directives derived from the latest recorded state."""
+        self._ensure_open()
+        return self.runtime.self_model.deliberation_guidance(context=context)
 
     def reason_advanced(self, request: AdvancedReasoningRequest) -> AdvancedReasoningReport:
         """Run the integrated symbolic problem-solving pipeline over explicit inputs."""
