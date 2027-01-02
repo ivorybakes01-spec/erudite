@@ -96,7 +96,9 @@ Status labels:
   heuristic review candidates, not semantic proof. `runtime.supersede_memory()`
   records an explicit adjudication in an append-only table; it requires
   approval, adjudicator, source, and note, rejects cycles and ambiguous
-  one-to-many chains, and never deletes or rewrites either memory.
+  one-to-many chains, and never deletes or rewrites either memory. Default
+  list/search omit superseded predecessors; explicit history access can include
+  them, and their source/event history remains intact.
 - Runtime shutdown closes its owned auxiliary memory-structure and
   conversation/episodic connections while leaving caller-owned long-term
   memory stores open. Durable episodic and adjudication records survive
