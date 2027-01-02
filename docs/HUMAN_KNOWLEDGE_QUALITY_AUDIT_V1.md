@@ -79,4 +79,10 @@ history through `human_knowledge_source_reliability_history(...)`.
 - Structural audit is read-only and conservative.
 - Review evidence currently references source-page IDs from the catalog.
 - There is no automatic source ranking, reputation score, or truth promotion.
+- Reviewer identifiers and review dates are caller-supplied; the runtime does
+  not authenticate the reviewer.
+- Review evidence references catalog page IDs; the audit does not independently
+  verify the quality of the review argument.
+- Reviews are currently recorded through a programmatic runtime API; there is
+  not yet a CBit-native review/mutation envelope.
 - A human reviewer must supply and justify every reliability assessment.
