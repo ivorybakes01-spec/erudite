@@ -127,6 +127,24 @@ Limitations:
 - The guard is still supplied by the environment/application caller; a trusted consequence classifier and common authorization provider remain unfinished.
 - Adapter-level atomic state-token execution is still needed to close races between the final state check and a side effect.
 
+### Batch 8 — evidence-backed action outcome mismatch review
+
+Implemented:
+
+- Added `CognitiveRuntime.review_action_outcome()` to compose the existing `ActionEvaluator` with `AgencyCoordinator.evaluate_self()`.
+- Prediction/observation comparison remains dimension-wise; no aggregate utility score is invented.
+- Only concrete `DIFFERENT` dimensions create a candidate mismatch signal. Unknown or unpaired dimensions remain inconclusive.
+- Every mismatched observed dimension must have an exact evidence-ID-to-proposition binding. The agency coordinator revalidates the current proposition/evidence support before persisting the self-evaluation.
+- Missing, extra, stale, foreign, or incorrectly bound evidence cannot create a mistake signal.
+- Successful mismatch review records `SELF_EVALUATION` only. It does not diagnose root cause, rewrite a proposition, or automatically create/promote a correction.
+- Results pass through the shared pre-output review and return a CBit ANSWER envelope.
+
+Limitations:
+
+- The decision reference and evidence-to-dimension mapping are caller-supplied; they are not authenticated by this method.
+- Semantic relevance of a cited proposition to a particular evaluation dimension remains an explicit caller responsibility.
+- Root-cause diagnosis and held-out correction validation remain separate unfinished work.
+
 ### Batch 1 — action-gate hardening and runtime composition
 
 Implemented on the Agency v3 branch:
