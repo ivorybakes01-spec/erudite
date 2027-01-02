@@ -76,6 +76,20 @@ goal is already satisfied.
 - Plan events preserve actor, rationale, source, evidence references, and
   expected/observed outcome details.
 
+## CBit read-only/proposal interface
+
+CognitiveRuntime supports:
+
+- `(ERU REQUEST_PLAN_PROPOSAL OBJECTIVE_<UTF8HEX>)`
+- `(ERU REQUEST_PLAN_PROGRESS PLAN_<UTF8HEX>)`
+- `(ERU REQUEST_PLAN_HISTORY PLAN_<UTF8HEX>)`
+
+Encode references with `CognitiveRuntime.encode_reference("OBJECTIVE_", id)`
+or `CognitiveRuntime.encode_reference("PLAN_", id)`. A proposal request
+persists a PROPOSED plan only. Activation and all step-state mutations remain
+explicit adjudicated runtime operations; these CBit requests never execute
+actions.
+
 ## Safeguards
 
 - A proposal is not an activated plan.
