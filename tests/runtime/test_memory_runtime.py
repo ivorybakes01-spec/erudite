@@ -59,6 +59,12 @@ class MemoryRuntimeTests(unittest.TestCase):
         self.assertEqual(self.store.count(), 0)
         self.assertIn("capture-1", self.core.working.ids())
 
+    def test_capture_rejects_an_id_already_used_by_long_term_memory(self):
+        self.store.add(self.draft("Existing persistent record"), memory_id="occupied")
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            self.runtime.capture(self.draft("Different temporary record"), memory_id="occupied")
+        self.assertNotIn("occupied", self.core.working.ids())
+
     def test_invalid_retention_signals_do_not_mutate_working_memory(self):
         with self.assertRaises(ValueError):
             self.runtime.capture(
