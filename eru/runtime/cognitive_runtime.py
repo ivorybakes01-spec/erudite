@@ -343,10 +343,10 @@ class CognitiveRuntime:
                 for _, evidence_ids in normalized_basis
                 for evidence_id in evidence_ids
             }
-            if not required_evidence or not required_evidence.issubset(supplied_evidence):
+            if not required_evidence or required_evidence != supplied_evidence:
                 status = ActionOutcomeReviewStatus.UNVERIFIED_MISMATCH
                 reasons.append(
-                    "EVERY_MISMATCHED_OBSERVED_DIMENSION_REQUIRES_EXPLICIT_PROPOSITION_EVIDENCE_BINDING"
+                    "EVIDENCE_BINDING_MUST_MATCH_MISMATCHED_OBSERVATIONS_EXACTLY"
                 )
             else:
                 expected = "; ".join(
