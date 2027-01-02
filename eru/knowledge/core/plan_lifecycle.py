@@ -957,6 +957,13 @@ class PlanLifecycleCoordinator:
         )
 
 
+    def _require_active_objective(self, plan: PlanRecord) -> None:
+        objective = self.agency.ledger.get_objective(plan.objective_id)
+        if objective.status is not ObjectiveStatus.ACTIVE:
+            raise ValueError(
+                f"plan objective is not active: {objective.status.value}"
+            )
+
     def alternatives(self, plan_id: str) -> tuple[PlanAlternativeRecord, ...]:
         return self.ledger.alternatives(plan_id)
 
@@ -969,6 +976,7 @@ class PlanLifecycleCoordinator:
         plan = self.ledger.get_plan(plan_id)
         if plan.status is not PlanStatus.PROPOSED:
             raise ValueError("alternatives can be selected only from a proposed plan")
+        self._require_active_objective(plan)
         if isinstance(ordinal, bool) or not isinstance(ordinal, int) or ordinal < 0:
             raise ValueError("alternative ordinal must be a non-negative integer")
         alternatives = self.ledger.alternatives(plan_id)
@@ -1014,6 +1022,7 @@ class PlanLifecycleCoordinator:
     def activate(
         self, plan_id: str, *, adjudicator: str, rationale: str, evidence_refs
     ) -> PlanActivation:
+        self._require_active_objective(self.ledger.get_plan(plan_id))
         return self.ledger.activate_plan(
             plan_id, adjudicator=adjudicator, rationale=rationale,
             evidence_refs=evidence_refs,
@@ -1023,6 +1032,7 @@ class PlanLifecycleCoordinator:
         self, plan_id: str, step_id: str, *, actor: str, rationale: str,
         evidence_refs,
     ) -> PlanStepRecord:
+        self._require_active_objective(self.ledger.get_plan(plan_id))
         return self.ledger.start_step(
             plan_id, step_id, actor=actor, rationale=rationale,
             evidence_refs=evidence_refs,
@@ -1119,6 +1129,7 @@ class PlanLifecycleCoordinator:
         self, plan_id: str, step_id: str, *, adjudicator: str,
         rationale: str, evidence_refs,
     ) -> PlanProgress:
+        self._require_active_objective(self.ledger.get_plan(plan_id))
         return self.ledger.unblock_step(
             plan_id, step_id, adjudicator=adjudicator,
             rationale=rationale, evidence_refs=evidence_refs,
@@ -1132,6 +1143,7 @@ class PlanLifecycleCoordinator:
         resource_requirements: Mapping[int, Mapping[str, float]] | None = None,
         source: str = "replanning",
     ) -> PlanRecord:
+        self._require_active_objective(self.ledger.get_plan(plan_id))
         return self.ledger.replan(
             plan_id, result, adjudicator=adjudicator, rationale=rationale,
             evidence_refs=evidence_refs, risk_estimates=risk_estimates,
