@@ -150,7 +150,7 @@ class ContinuousLearningCoordinatorTests(unittest.TestCase):
             "ENV-CHANGE-1", earlier, later
         )
         self.assertEqual(len(packet.candidates), 1)
-        self.assertEqual(packet.candidates[0].kind.value, "EXPLICIT_CONTRADICTION")
+        self.assertEqual(packet.candidates[0].kind.value, "SUPPORT_WITHDRAWN")
         self.assertIn(str(challenge.id), tuple(
             str(item) for item in packet.candidates[0].new_evidence_ids
         ))
