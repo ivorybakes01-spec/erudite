@@ -152,7 +152,12 @@ class GridWorldBenchmark:
         layouts: tuple[tuple[str, ...], ...],
         *,
         max_actions_per_layout: int = 80,
+        action_guard: Callable[[str, dict[str, str]], bool] | None = None,
     ) -> GridWorldTrainingReport:
+        if action_guard is None:
+            raise PermissionError("grid-world training requires an action guard")
+        if not callable(action_guard):
+            raise TypeError("action_guard must be callable")
         if not layouts:
             raise ValueError("at least one training layout is required")
         episodes = []
@@ -168,7 +173,7 @@ class GridWorldBenchmark:
             episodes.append(
                 InteractiveScientificExplorationSession(
                     self.cycle, adapter, action_policy=sweep_policy,
-                    action_guard=lambda action, state: action in adapter.available_actions(),
+                    action_guard=action_guard,
                 ).run(max_actions=max_actions_per_layout)
             )
         models = SymbolicActionOutcomeModeler(self.cycle.learning).generate()
@@ -180,6 +185,7 @@ class GridWorldBenchmark:
         models: tuple[ActionOutcomeModel, ...],
         *,
         max_actions: int = 80,
+        action_guard: Callable[[str, dict[str, str]], bool] | None = None,
     ) -> GridWorldEvaluationReport:
         if isinstance(max_actions, bool) or not isinstance(max_actions, int) or max_actions < 1:
             raise ValueError("max_actions must be a positive integer")
@@ -204,6 +210,19 @@ class GridWorldBenchmark:
             ]
             concrete = [item for item in predictions if item.outcome != UNKNOWN]
             outcomes = sorted({item.outcome for item in concrete})
+            if action_guard is None:
+                raise PermissionError("grid-world evaluation requires an action guard")
+            if not callable(action_guard):
+                raise TypeError("action_guard must be callable")
+            authorized = action_guard(action, dict(state))
+            if not isinstance(authorized, bool):
+                raise TypeError("action_guard must return a boolean")
+            if not authorized:
+                raise PermissionError("agency action guard refused grid-world evaluation")
+            if adapter.observe() != state:
+                raise ValueError("grid-world state changed after action authorization")
+            if action not in adapter.available_actions():
+                raise ValueError("grid-world action is no longer legal after authorization")
             result = adapter.execute_action(action)
             if not outcomes:
                 predicted, status = UNKNOWN, "UNKNOWN"
