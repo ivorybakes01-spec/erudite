@@ -394,6 +394,7 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             memory_core=memory,
         )
         runtime.close()
+        runtime.close()
         with self.assertRaisesRegex(RuntimeError, "conversation loop is closed"):
             runtime.conversation.handle(ConversationMessage(
                 MessageAct.GREETING, "Should be refused", speaker="USER"
