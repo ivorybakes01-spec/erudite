@@ -358,5 +358,57 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(self.integrated.open_learning_questions(), ())
 
 
+    def test_action_transition_review_uses_shared_cycle_without_promoting_causation(self):
+        core = self.interface.workspace.reasoner.core
+        actor = core.create_concept(label="TRANSITION_ACTOR")
+        device = core.create_concept(label="TRANSITION_DEVICE")
+        on = core.create_concept(label="TRANSITION_ON")
+        action = core.create_proposition(
+            "SWITCH_ON",
+            (Argument("AGENT", actor.id), Argument("OBJECT", device.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            context="TRANSITION_TEST",
+        )
+        core.create_evidence(action.id, EvidenceStance.SUPPORTS, "action-observer", 0.9)
+        effect = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", device.id), Argument("OBJECT", on.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            context="TRANSITION_TEST",
+        )
+        core.create_evidence(effect.id, EvidenceStance.SUPPORTS, "state-sensor", 0.9)
+        t0 = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+        before = SituationSnapshot.capture(
+            core, (), captured_at=t0, scope="TRANSITION_SESSION"
+        )
+        after = SituationSnapshot.capture(
+            core, (effect.id,), captured_at=t0 + timedelta(seconds=5),
+            event_times={effect.id: t0 + timedelta(seconds=2)},
+            scope="TRANSITION_SESSION",
+        )
+        original = core.to_dict()
+
+        result = self.cognitive.review_action_transition(
+            before, after,
+            action_proposition_id=str(action.id),
+            action_observed_at=t0 + timedelta(seconds=1),
+        )
+
+        self.assertEqual(result.operation, "action_transition_review")
+        self.assertEqual(result.status, "REVIEW_REQUIRED")
+        self.assertIsNotNone(result.transition_review)
+        self.assertEqual(len(result.transition_review.effect_reviews), 1)
+        self.assertEqual(
+            result.transition_review.effect_reviews[0].causal_assessment.kind.value,
+            "TEMPORAL_PRECEDENCE_ONLY",
+        )
+        self.assertIsNotNone(result.reasoning_cycle)
+        self.assertEqual(result.reasoning_cycle.final_status, "READY_WITH_CAVEATS")
+        self.assertEqual(core.to_dict(), original)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
