@@ -336,6 +336,31 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             store.close()
 
 
+    def test_runtime_exposes_provenance_bearing_memory_revision_review(self):
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        old = store.add(MemoryDraft(
+            MemoryKind.NOTE, "The service previously ran on port 8080",
+            MemoryOrigin.TOLD, "old deployment note", EpistemicStatus.REPORTED,
+        ))
+        new = store.add(MemoryDraft(
+            MemoryKind.NOTE, "The service currently runs on port 8081",
+            MemoryOrigin.USER_CONFIRMED, "operator confirmation",
+            EpistemicStatus.ADJUDICATED,
+        ))
+        runtime = EruditeRuntime(
+            self.interface, self.database, session_id="revision-review-runtime",
+            memory_core=memory,
+        )
+        try:
+            reviews = runtime.review_memory_revisions(old.id, minimum_similarity=0.3)
+            self.assertEqual(len(reviews), 1)
+            self.assertEqual(reviews[0].proposed_supersession, (old.id, new.id))
+            self.assertEqual(reviews[0].second_evidence.source, "operator confirmation")
+        finally:
+            runtime.close()
+            store.close()
+
     def test_runtime_supersession_api_and_borrowed_store_survive_shutdown(self):
         store = LongTermMemoryStore(self.database)
         memory = MemoryCore(store)
