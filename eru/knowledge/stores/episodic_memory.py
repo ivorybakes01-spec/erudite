@@ -129,8 +129,8 @@ class EpisodicMemoryStore:
         self.path = str(path)
         self._connection = sqlite3.connect(self.path)
         self._connection.row_factory = sqlite3.Row
-        self._connection.execute("PRAGMA foreign_keys=ON")
         self._connection.execute("PRAGMA busy_timeout=5000")
+        self._connection.execute("PRAGMA foreign_keys=ON")
         self._connection.execute("PRAGMA synchronous=FULL")
         self._connection.execute("""
             CREATE TABLE IF NOT EXISTS episodic_records (
