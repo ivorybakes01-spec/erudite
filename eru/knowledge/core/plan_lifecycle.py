@@ -970,6 +970,93 @@ class PlanLifecycleCoordinator:
     def abandon(self, plan_id: str, *, actor: str, reason: str) -> PlanRecord:
         return self.ledger.abandon(plan_id, actor=actor, reason=reason)
 
+
+    def retry_learning_outcome(
+        self, plan_id: str, step_id: str
+    ) -> PlanProgress:
+        """Idempotently retry forwarding one already-recorded outcome."""
+        if self.continuous_learning is None:
+            raise RuntimeError("ContinuousLearning is not configured")
+        plan_id = _text(plan_id, "plan ID")
+        step_id = _text(step_id, "step ID")
+        plan = self.ledger.get_plan(plan_id)
+        if plan.context is None:
+            progress = self.ledger.progress(plan_id)
+            return PlanProgress(
+                progress.plan, progress.steps, progress.completed_steps,
+                progress.total_steps, progress.completion_ratio, progress.blockers,
+                False,
+                "Plan has no explicit context; outcome was not assigned to a fabricated context.",
+            )
+        outcome_events = tuple(
+            event for event in self.ledger.history(plan_id)
+            if event.step_id == step_id
+            and event.event_type in {"STEP_COMPLETED", "STEP_FAILED", "PLAN_COMPLETED"}
+            and isinstance(event.payload, dict)
+            and isinstance(event.payload.get("success"), bool)
+        )
+        if not outcome_events:
+            raise KeyError(f"no recorded outcome for plan step: {step_id}")
+        outcome_event = outcome_events[-1]
+        event_id = f"plan-outcome:{plan_id}:{step_id}"
+        already_recorded = any(
+            event.event_type == "LEARNING_OUTCOME_RECORDED"
+            and event.payload.get("event_id") == event_id
+            for event in self.ledger.history(plan_id)
+        )
+        if already_recorded:
+            progress = self.ledger.progress(plan_id)
+            return PlanProgress(
+                progress.plan, progress.steps, progress.completed_steps,
+                progress.total_steps, progress.completion_ratio, progress.blockers,
+                True, None,
+            )
+        step = self.ledger.get_step(plan_id, step_id)
+        success = outcome_event.payload["success"]
+        refs = tuple(outcome_event.payload.get("evidence_refs", ()))
+        observed = str(outcome_event.payload.get("observed_outcome", ""))
+        try:
+            self.continuous_learning.record_outcome(
+                event_id, plan.context, step.action, 1.0 if success else 0.0,
+                source=outcome_event.actor, evidence_ids=refs,
+                notes=(
+                    f"Plan {plan_id} v{plan.version}; "
+                    f"expected={step.expected_outcome}; observed={observed}"
+                ),
+                strategy=f"plan-v{plan.version}",
+            )
+            self.ledger.record_integration_event(
+                plan_id, "LEARNING_OUTCOME_RECORDED", actor=outcome_event.actor,
+                reason="Retried plan outcome forwarding to ContinuousLearning.",
+                payload={
+                    "step_id": step_id, "event_id": event_id,
+                    "context": plan.context, "action": step.action,
+                    "reward": 1.0 if success else 0.0,
+                    "evidence_refs": refs, "retry": True,
+                },
+            )
+            progress = self.ledger.progress(plan_id)
+            return PlanProgress(
+                progress.plan, progress.steps, progress.completed_steps,
+                progress.total_steps, progress.completion_ratio, progress.blockers,
+                True, None,
+            )
+        except Exception as error:
+            try:
+                self.ledger.record_integration_event(
+                    plan_id, "LEARNING_INTEGRATION_FAILED", actor=outcome_event.actor,
+                    reason="Retry of plan outcome forwarding failed.",
+                    payload={"step_id": step_id, "event_id": event_id, "error": str(error)},
+                )
+            except Exception:
+                pass
+            progress = self.ledger.progress(plan_id)
+            return PlanProgress(
+                progress.plan, progress.steps, progress.completed_steps,
+                progress.total_steps, progress.completion_ratio, progress.blockers,
+                False, str(error),
+            )
+
     def progress(self, plan_id: str) -> PlanProgress:
         return self.ledger.progress(plan_id)
 
