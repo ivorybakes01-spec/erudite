@@ -13,6 +13,8 @@ from eru.knowledge.stores.memory_core import (
 )
 from eru.knowledge.stores.memory_structure import MemoryRelationKind
 from eru.runtime.memory_runtime import MemoryRetentionSignals, MemoryRuntime
+from eru.dev import DeveloperInterface
+from eru.runtime.integrated_runtime import EruditeRuntime
 
 
 class MemoryRuntimeTests(unittest.TestCase):
@@ -197,6 +199,31 @@ class MemoryRuntimeTests(unittest.TestCase):
     def test_experience_pattern_review_requires_episodic_memory(self):
         with self.assertRaises(ValueError):
             self.runtime.experience_patterns(minimum_episodes=1)
+
+    def test_integrated_runtime_exposes_memory_runtime_when_memory_is_configured(self):
+        integrated = EruditeRuntime(
+            DeveloperInterface(), self.path, session_id="memory-integration",
+            memory_core=self.core,
+        )
+        try:
+            self.assertIsNotNone(integrated.memory_runtime)
+            captured = integrated.memory_runtime.capture(
+                self.draft("Integrated observatory project"),
+                memory_id="integrated-memory",
+            )
+            self.assertEqual(captured.memory_id, "integrated-memory")
+            self.assertEqual(self.store.count(), 0)
+        finally:
+            integrated.close()
+
+    def test_integrated_runtime_leaves_memory_runtime_disabled_without_memory_store(self):
+        integrated = EruditeRuntime(
+            DeveloperInterface(), self.path, session_id="no-memory",
+        )
+        try:
+            self.assertIsNone(integrated.memory_runtime)
+        finally:
+            integrated.close()
 
     def test_runtime_close_is_idempotent_and_blocks_later_use(self):
         self.runtime.close()
