@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Mapping
 from uuid import uuid4
 
-from eru.knowledge.core.agency import AgencyCoordinator, ObjectiveStatus
+from eru.knowledge.core.agency import ObjectiveStatus
+from eru.knowledge.core.agency_coordinator import AgencyCoordinator
 from eru.knowledge.core.planning import PlanResult, PlannedStep
 
 
