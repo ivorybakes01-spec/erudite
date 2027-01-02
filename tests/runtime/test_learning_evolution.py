@@ -167,6 +167,28 @@ class LearningEvolutionEngineTests(unittest.TestCase):
         self.assertEqual(assessment.reliability, Decimal("0.7"))
         self.assertEqual(self.core.get_concept(self.copper.id).label, "copper")
 
+    def test_source_reliability_bounds_and_history_are_enforced(self):
+        with self.assertRaises(ValueError):
+            self.learning.evolution.assess_source(
+                "SOURCE-BAD", "lab-A", "1.2", reviewer="user",
+                evidence_ids=(str(self.e1.id),), reason="out of range",
+            )
+        history = self.learning.evolution.proposition_history(str(self.p1.id))
+        self.assertEqual(history.proposition_id, str(self.p1.id))
+        self.assertTrue(history.evidence_lifecycle == ())
+        self.assertEqual(history.status_revisions, ())
+
+    def test_retention_checkpoint_detects_missing_ids_without_erasing_history(self):
+        engine = self.learning.evolution
+        first = engine.review_retention((str(self.p1.id), str(self.p2.id)))
+        self.assertEqual(first.missing_proposition_ids, ())
+        second = engine.review_retention((str(self.p1.id),))
+        self.assertEqual(second.missing_proposition_ids, (str(self.p2.id),))
+        self.assertIn(
+            "CANONICAL_PROPOSITIONS_MISSING_SINCE_PREVIOUS_CHECKPOINT",
+            second.warnings,
+        )
+
     def test_dependent_conclusion_review_uses_derivation_provenance(self):
         derived = self.core.create_proposition(
             "DERIVED_PROPERTY",
