@@ -355,6 +355,13 @@ class LearningEvolutionEngine:
     def _role_signature(proposition) -> tuple[str, ...]:
         return tuple(sorted(argument.role for argument in proposition.arguments))
 
+    def _experienced_proposition_ids(self) -> set[str]:
+        return {
+            proposition_id
+            for experience in self.experiences()
+            for proposition_id in experience.proposition_ids
+        }
+
     def discover_concepts(self, *, minimum_predicates: int = 2, minimum_examples: int = 2) -> tuple[ConceptDiscoveryCandidate, ...]:
         """Find recurring referent roles across distinct supported predicates.
 
@@ -362,10 +369,13 @@ class LearningEvolutionEngine:
         """
         if min(minimum_predicates, minimum_examples) < 2:
             raise ValueError("concept discovery thresholds must be at least two")
+        experienced_ids = self._experienced_proposition_ids()
         populations: dict[tuple[str | None, str], dict[str, set[str]]] = {}
         proposition_ids: dict[tuple[str | None, str, str], set[str]] = {}
         evidence_ids: dict[tuple[str | None, str, str], set[str]] = {}
         for proposition in self.core.propositions():
+            if str(proposition.id) not in experienced_ids:
+                continue
             if self.core.assessment_for(proposition.id) is not PropositionAssessment.SUPPORTED:
                 continue
             for argument in proposition.arguments:
@@ -422,8 +432,11 @@ class LearningEvolutionEngine:
         """Group repeated predicate/role patterns and preserve explicit exceptions."""
         if isinstance(minimum_examples, bool) or not isinstance(minimum_examples, int) or minimum_examples < 2:
             raise ValueError("minimum_examples must be at least two")
+        experienced_ids = self._experienced_proposition_ids()
         groups: dict[tuple[str, str | None, tuple[str, ...]], list[Any]] = {}
         for proposition in self.core.propositions():
+            if str(proposition.id) not in experienced_ids:
+                continue
             if self.core.assessment_for(proposition.id) is not PropositionAssessment.SUPPORTED:
                 continue
             key = (proposition.predicate, proposition.context, self._role_signature(proposition))
@@ -471,9 +484,11 @@ class LearningEvolutionEngine:
             ):
                 raise ValueError("generalization candidate examples are stale or do not match its signature")
         target_context = _nonempty(target_context, "target_context")
+        experienced_ids = self._experienced_proposition_ids()
         matching = tuple(
             item for item in self.core.propositions()
-            if item.predicate == candidate.predicate and item.context == target_context
+            if str(item.id) in experienced_ids
+            and item.predicate == candidate.predicate and item.context == target_context
             and self._role_signature(item) == candidate.role_signature
         )
         supported = tuple(
