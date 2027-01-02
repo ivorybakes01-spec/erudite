@@ -456,7 +456,9 @@ class LongTermMemoryStore:
             adjudicator.strip(), source.strip(), note.strip(), timestamp,
         )
 
-    def supersession_for(self, memory_id: str):
+    def supersession_for(
+        self, memory_id: str,
+    ) -> tuple[MemorySupersession | None, MemorySupersession | None]:
         """Return (record this supersedes, record that supersedes this)."""
         self.get(memory_id)
         rows = []
