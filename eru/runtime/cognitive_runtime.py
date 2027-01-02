@@ -55,6 +55,7 @@ from eru.knowledge.stores.episodic_memory import Episode
 from eru.knowledge.stores.memory_core import MemoryRecord
 from eru.knowledge.stores.memory_intelligence import UnifiedMemoryResult
 from eru.runtime.memory_runtime import MemoryDecision, MemoryRuntimeReview
+from eru.knowledge.core.plan_lifecycle import PlanEvent, PlanProgress, PlanRecord
 
 @dataclass(frozen=True)
 class CognitiveTraceStep:
@@ -106,6 +107,9 @@ class CognitiveRuntimeResult:
     memory_decisions: tuple[MemoryDecision, ...] = ()
     self_model_snapshot: SelfModelSnapshot | None = None
     self_model_guidance_result: SelfModelGuidance | None = None
+    plan_record: PlanRecord | None = None
+    plan_progress: PlanProgress | None = None
+    plan_history: tuple[PlanEvent, ...] = ()
 
 
 class CognitiveRuntime:
@@ -121,6 +125,11 @@ class CognitiveRuntime:
         "REQUEST_MEMORY_SEARCH",
         "REQUEST_MEMORY_REVIEW",
         "REQUEST_MEMORY_DECISIONS",
+    })
+    PLAN_REQUESTS = frozenset({
+        "REQUEST_PLAN_PROPOSAL",
+        "REQUEST_PLAN_PROGRESS",
+        "REQUEST_PLAN_HISTORY",
     })
     SELF_MODEL_REQUESTS = frozenset({
         "REQUEST_SELF_MODEL_SNAPSHOT",
@@ -235,6 +244,8 @@ class CognitiveRuntime:
                 return self._query_memory_cbit(request, incoming.content)
             if predicate in self.SELF_MODEL_REQUESTS:
                 return self._query_self_model_cbit(request, incoming.content)
+            if predicate in self.PLAN_REQUESTS:
+                return self._query_plan_cbit(request, incoming.content)
             if predicate == "REQUEST_MATHEMATICAL_DERIVATION":
                 return self._derive_for_subject(
                     request.subject, request.object, incoming.content
@@ -1008,6 +1019,108 @@ class CognitiveRuntime:
                 (CognitiveTraceStep("validate_self_model_request", "REFUSED", str(error)),),
             ), request_text, "The self-model request was refused.")
 
+
+    def _query_plan_cbit(self, request, request_text: str) -> CognitiveRuntimeResult:
+        if request.subject.strip().upper() != "ERU":
+            return self._review_result(CognitiveRuntimeResult(
+                "plan_query", "REFUSED",
+                (CognitiveTraceStep(
+                    "validate_plan_request", "REFUSED",
+                    "Plan requests must use ERU as the subject.",
+                ),),
+            ), request_text, "The plan request used an invalid subject.")
+        predicate = request.predicate.upper()
+        try:
+            if predicate == "REQUEST_PLAN_PROPOSAL":
+                objective_id = self._decode_cbit_reference(request.object, "OBJECTIVE_")
+                plan = self.runtime.planning.propose_for_objective(objective_id)
+                token = self._encode_cbit_reference("PLAN_", plan.plan_id)
+                readback = (
+                    f"Created plan proposal {plan.plan_id} version {plan.version} "
+                    f"for objective {objective_id} with {len(self.runtime.plan_lifecycle_ledger.steps(plan.plan_id))} step(s). "
+                    "The proposal is not activated and no action was executed. "
+                    "Risk and resource assessments are required before activation."
+                )
+                result = CognitiveRuntimeResult(
+                    "plan_proposal", "PROPOSAL_CREATED",
+                    (CognitiveTraceStep(
+                        "propose_objective_plan", "COMPLETED",
+                        "Existing symbolic planner produced a persistent proposal; no action was executed.",
+                        plan.plan_id,
+                    ),),
+                    plan_record=plan,
+                    english_readback=readback,
+                    cbit_output=f"(ERU RETURN_PLAN {token})",
+                )
+                return self._review_result(result, request_text, readback)
+            if predicate == "REQUEST_PLAN_PROGRESS":
+                plan_id = self._decode_cbit_reference(request.object, "PLAN_")
+                progress = self.runtime.planning.progress(plan_id)
+                output = [f"(ERU RETURN_PLAN_STATUS {progress.plan.status.value})"]
+                output.extend(
+                    f"(ERU RETURN_PLAN_STEP_{step.status.value} "
+                    f"{self._encode_cbit_reference('STEP_', step.step_id)})"
+                    for step in progress.steps
+                )
+                lines = [
+                    f"- Step {step.ordinal + 1} {step.step_id}: {step.status.value}; "
+                    f"action={step.action}; risk={step.risk}; "
+                    f"expected={step.expected_outcome}; observed={step.observed_outcome or 'NOT_RECORDED'}"
+                    for step in progress.steps
+                ]
+                readback = (
+                    f"Plan {plan_id}: {progress.plan.status.value}; "
+                    f"{progress.completed_steps}/{progress.total_steps} steps completed; "
+                    f"progress={progress.completion_ratio:.1%}."
+                    + ("\n" + "\n".join(lines) if lines else "")
+                    + ("\nBlockers: " + "; ".join(progress.blockers) if progress.blockers else "")
+                )
+                result = CognitiveRuntimeResult(
+                    "plan_progress", "COMPLETED",
+                    (CognitiveTraceStep(
+                        "inspect_plan_progress", "COMPLETED",
+                        "Read-only inspection of persisted plan and step state.",
+                        plan_id,
+                    ),),
+                    plan_progress=progress,
+                    english_readback=readback,
+                    cbit_output="\n".join(output),
+                )
+                return self._review_result(result, request_text, readback)
+            if predicate == "REQUEST_PLAN_HISTORY":
+                plan_id = self._decode_cbit_reference(request.object, "PLAN_")
+                events = self.runtime.plan_lifecycle_ledger.history(plan_id)
+                output = "\n".join(
+                    f"(ERU RETURN_PLAN_EVENT EVENT_{event.event_id})"
+                    for event in events
+                )
+                lines = [
+                    f"- [{event.event_id}] {event.event_type}; actor={event.actor}; "
+                    f"reason={event.reason}; payload={event.payload}"
+                    for event in events
+                ]
+                readback = (
+                    f"Plan {plan_id} has {len(events)} historical event(s)."
+                    + ("\n" + "\n".join(lines) if lines else "")
+                )
+                result = CognitiveRuntimeResult(
+                    "plan_history", "COMPLETED" if events else "NO_HISTORY",
+                    (CognitiveTraceStep(
+                        "inspect_plan_history", "COMPLETED",
+                        "Read-only retrieval of append-only plan lifecycle events.",
+                        plan_id,
+                    ),),
+                    plan_history=events,
+                    english_readback=readback,
+                    cbit_output=output or None,
+                )
+                return self._review_result(result, request_text, readback)
+        except (TypeError, ValueError, KeyError, RuntimeError) as error:
+            return self._review_result(CognitiveRuntimeResult(
+                "plan_query", "REFUSED",
+                (CognitiveTraceStep("validate_plan_request", "REFUSED", str(error)),),
+            ), request_text, "The plan request was refused; no action was executed.")
+
     def _derive_for_subject(
         self, subject: str, problem_label: str, request_text: str
     ) -> CognitiveRuntimeResult:
@@ -1130,6 +1243,9 @@ class CognitiveRuntime:
             memory_decisions=result.memory_decisions,
             self_model_snapshot=result.self_model_snapshot,
             self_model_guidance_result=result.self_model_guidance_result,
+            plan_record=result.plan_record,
+            plan_progress=result.plan_progress,
+            plan_history=result.plan_history,
             outgoing=ConversationMessage(
                 act=MessageAct.ANSWER,
                 content=(
