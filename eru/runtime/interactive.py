@@ -1143,6 +1143,8 @@ def handle_cbit_message(runtime: EruditeRuntime, envelope: str):
             print("  " + format_message(turn.outgoing))
         if turn.english:
             print("  English readback: " + turn.english)
+        if turn.reasoning:
+            print("  Deliberation trace: " + turn.reasoning)
         if turn.reasoning_cycle is not None:
             print("  Pre-output review: " + turn.reasoning_cycle.final_status)
         return result
