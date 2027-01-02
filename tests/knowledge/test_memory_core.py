@@ -306,6 +306,26 @@ class MemoryCoreTests(unittest.TestCase):
                     "SELECT COUNT(*) FROM memory_supersessions"
                 ).fetchone()[0], 1)
 
+    def test_supersession_requires_active_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with LongTermMemoryStore(Path(directory) / "memory.sqlite") as store:
+                old = store.add(draft("Old active record"), memory_id="old")
+                new = store.add(draft("New active record"), memory_id="new")
+                store.archive(old.id)
+                with self.assertRaises(KeyError):
+                    store.supersede(
+                        old.id, new.id, adjudicator="user", source="test",
+                        note="archived predecessor", approved=True,
+                    )
+                store.restore(old.id)
+                store.archive(new.id)
+                with self.assertRaises(KeyError):
+                    store.supersede(
+                        old.id, new.id, adjudicator="user", source="test",
+                        note="archived successor", approved=True,
+                    )
+                self.assertEqual(store.supersession_for(old.id), (None, None))
+
     def test_supersession_rejects_cycles_kind_mismatch_and_duplicate_successors(self):
         with tempfile.TemporaryDirectory() as directory:
             with LongTermMemoryStore(Path(directory) / "memory.sqlite") as store:
