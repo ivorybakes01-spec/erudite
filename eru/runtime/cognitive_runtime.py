@@ -51,6 +51,10 @@ from eru.knowledge.world_transition import (
 from eru.knowledge.core.self_model import (
     SelfModelActionGuard, SelfModelGuidance, SelfModelSnapshot,
 )
+from eru.knowledge.stores.episodic_memory import Episode
+from eru.knowledge.stores.memory_core import MemoryRecord
+from eru.knowledge.stores.memory_intelligence import UnifiedMemoryResult
+from eru.runtime.memory_runtime import MemoryDecision, MemoryRuntimeReview
 
 @dataclass(frozen=True)
 class CognitiveTraceStep:
@@ -97,6 +101,11 @@ class CognitiveRuntimeResult:
     learning_questions: tuple[IntegratedLearningQuestion, ...] = ()
     transition_review: ActionTransitionReview | None = None
     action_outcome_review: ActionOutcomeReview | None = None
+    memory_results: tuple[UnifiedMemoryResult, ...] = ()
+    memory_review: MemoryRuntimeReview | None = None
+    memory_decisions: tuple[MemoryDecision, ...] = ()
+    self_model_snapshot: SelfModelSnapshot | None = None
+    self_model_guidance_result: SelfModelGuidance | None = None
 
 
 class CognitiveRuntime:
@@ -108,6 +117,15 @@ class CognitiveRuntime:
     agency ledger; this class routes requests to those services.
     """
 
+    MEMORY_REQUESTS = frozenset({
+        "REQUEST_MEMORY_SEARCH",
+        "REQUEST_MEMORY_REVIEW",
+        "REQUEST_MEMORY_DECISIONS",
+    })
+    SELF_MODEL_REQUESTS = frozenset({
+        "REQUEST_SELF_MODEL_SNAPSHOT",
+        "REQUEST_SELF_MODEL_GUIDANCE",
+    })
     AGENCY_REQUESTS = frozenset({
         "REQUEST_AGENCY_OBJECTIVES",
         "REQUEST_AGENCY_RECORDS",
