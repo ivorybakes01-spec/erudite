@@ -133,13 +133,14 @@ class ContinuousLearningCoordinator:
                 payload_json TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS evidence_freshness (
-                evidence_id TEXT PRIMARY KEY,
+                evidence_id TEXT NOT NULL,
                 proposition_id TEXT NOT NULL,
                 observed_at TEXT NOT NULL,
                 expires_at TEXT NOT NULL,
                 reason TEXT NOT NULL,
                 event_id TEXT NOT NULL
-                    REFERENCES continuous_learning_events(event_id)
+                    REFERENCES continuous_learning_events(event_id),
+                PRIMARY KEY(evidence_id, event_id)
             );
             CREATE INDEX IF NOT EXISTS idx_continuous_events_kind_time
                 ON continuous_learning_events(kind, created_at);
@@ -256,10 +257,7 @@ class ContinuousLearningCoordinator:
                     self._db.execute(
                         "INSERT INTO evidence_freshness "
                         "(evidence_id, proposition_id, observed_at, expires_at, reason, event_id) "
-                        "VALUES (?, ?, ?, ?, ?, ?) "
-                        "ON CONFLICT(evidence_id) DO UPDATE SET "
-                        "proposition_id=excluded.proposition_id, observed_at=excluded.observed_at, "
-                        "expires_at=excluded.expires_at, reason=excluded.reason, event_id=excluded.event_id",
+                        "VALUES (?, ?, ?, ?, ?, ?)",
                         (str(evidence.id), str(pid), payload["observed_at"],
                          payload["expires_at"], freshness_reason, event_id),
                     )
@@ -278,6 +276,10 @@ class ContinuousLearningCoordinator:
         self._ensure_open()
         if not event_id.strip():
             raise ValueError("event_id must not be empty")
+        if self._db.execute(
+            "SELECT 1 FROM continuous_learning_events WHERE event_id=?", (event_id,)
+        ).fetchone() is not None:
+            raise ValueError("feedback event ID has already been used")
         record = self.adaptation.record_feedback(
             self.interface.workspace.reasoner,
             PropositionId(str(actual_proposition_id)),
@@ -405,7 +407,12 @@ class ContinuousLearningCoordinator:
     def stale_candidates(self, *, now: datetime | None = None) -> tuple[StaleEvidenceCandidate, ...]:
         self._ensure_open()
         result = []
+        latest: dict[str, EvidenceFreshness] = {}
         for item in self.freshness_records(now=now):
+            previous = latest.get(item.evidence_id)
+            if previous is None or item.observed_at >= previous.observed_at:
+                latest[item.evidence_id] = item
+        for item in latest.values():
             if not item.stale:
                 continue
             pid = PropositionId(item.proposition_id)
@@ -448,13 +455,19 @@ class ContinuousLearningCoordinator:
         evidence = self.core.get_evidence(EvidenceId(candidate.evidence_id))
         if evidence is None or not self.core.is_evidence_active(evidence.id):
             raise ValueError("stale evidence is no longer active")
+        adjudication_event_id = f"STALE_REVIEW:{candidate.evidence_id}:{reason}"
+        if self._db.execute(
+            "SELECT 1 FROM continuous_learning_events WHERE event_id=?",
+            (adjudication_event_id,),
+        ).fetchone() is not None:
+            raise ValueError("this stale-evidence adjudication was already recorded")
         replacement = self.core.correct_evidence(
             evidence.id, stance=replacement_stance, source=replacement_source,
             confidence=replacement_confidence, actor="user", reason=reason,
             content=replacement_content, origin=replacement_origin,
         )
         self._append(
-            f"STALE_REVIEW:{candidate.evidence_id}:{replacement.id}",
+            adjudication_event_id,
             "STALE_EVIDENCE_ADJUDICATION",
             {
                 "old_evidence_id": candidate.evidence_id,
