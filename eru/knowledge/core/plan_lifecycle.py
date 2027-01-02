@@ -814,8 +814,73 @@ class PlanLifecycleCoordinator:
             resource_requirements=resource_requirements,
         )
 
+    def activate(
+        self, plan_id: str, *, adjudicator: str, rationale: str, evidence_refs
+    ) -> PlanActivation:
+        return self.ledger.activate_plan(
+            plan_id, adjudicator=adjudicator, rationale=rationale,
+            evidence_refs=evidence_refs,
+        )
+
+    def start_step(
+        self, plan_id: str, step_id: str, *, actor: str, rationale: str,
+        evidence_refs,
+    ) -> PlanStepRecord:
+        return self.ledger.start_step(
+            plan_id, step_id, actor=actor, rationale=rationale,
+            evidence_refs=evidence_refs,
+        )
+
+    def record_step_outcome(
+        self, plan_id: str, step_id: str, *, observed_outcome: str,
+        success: bool, source: str, evidence_refs,
+    ) -> PlanProgress:
+        return self.ledger.record_step_outcome(
+            plan_id, step_id, observed_outcome=observed_outcome,
+            success=success, source=source, evidence_refs=evidence_refs,
+        )
+
+    def block_step(
+        self, plan_id: str, step_id: str, *, actor: str, reason: str,
+        evidence_refs,
+    ) -> PlanProgress:
+        return self.ledger.block_step(
+            plan_id, step_id, actor=actor, reason=reason,
+            evidence_refs=evidence_refs,
+        )
+
+    def unblock_step(
+        self, plan_id: str, step_id: str, *, adjudicator: str,
+        rationale: str, evidence_refs,
+    ) -> PlanProgress:
+        return self.ledger.unblock_step(
+            plan_id, step_id, adjudicator=adjudicator,
+            rationale=rationale, evidence_refs=evidence_refs,
+        )
+
+    def replan(
+        self, plan_id: str, result: PlanResult, *, adjudicator: str,
+        rationale: str, evidence_refs,
+        risk_estimates: Mapping[str, float] | None = None,
+        resource_budget: Mapping[str, float] | None = None,
+        resource_requirements: Mapping[int, Mapping[str, float]] | None = None,
+        source: str = "replanning",
+    ) -> PlanRecord:
+        return self.ledger.replan(
+            plan_id, result, adjudicator=adjudicator, rationale=rationale,
+            evidence_refs=evidence_refs, risk_estimates=risk_estimates,
+            resource_budget=resource_budget,
+            resource_requirements=resource_requirements, source=source,
+        )
+
+    def abandon(self, plan_id: str, *, actor: str, reason: str) -> PlanRecord:
+        return self.ledger.abandon(plan_id, actor=actor, reason=reason)
+
     def progress(self, plan_id: str) -> PlanProgress:
         return self.ledger.progress(plan_id)
+
+    def history(self, plan_id: str) -> tuple[PlanEvent, ...]:
+        return self.ledger.history(plan_id)
 
     def close(self) -> None:
         return None
