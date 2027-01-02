@@ -79,12 +79,16 @@ Review does not promote knowledge or rewrite the result.
 
 ## Shared action authorization adapter
 
-`create_action_guard(spec_provider)` returns the existing
-`AgencyActionGuard` bound to this runtime's persistent `AgencyCoordinator`.
-The environment/application supplies a fresh `ActionDeliberationSpec` for
-each exact action and visible-state pair. The guard validates the action ID,
-runs and persists the agency preflight, and returns only an authorization
-boolean; it never executes the action.
+`create_action_guard(spec_provider)` returns a `SelfModelActionGuard`
+wrapping the existing `AgencyActionGuard`, the persistent
+`AgencyCoordinator`, and this runtime's `SelfModelCoordinator`. The
+environment/application supplies a fresh `ActionDeliberationSpec` for each
+exact action and visible-state pair. The agency preflight runs first and is
+persisted. A current self-model snapshot can then add a conservative blocker
+for high uncertainty, low confidence, objective conflict, cognitive load, or
+risk. The self-model gate is persisted separately and the callable returns only
+an authorization boolean; it never executes the action. Missing internal state
+is recorded but does not override the existing agency policy in this version.
 
 The returned callable can be supplied to the scientific runner, scientific
 exploration session, and grid-world benchmark. This composes the existing
