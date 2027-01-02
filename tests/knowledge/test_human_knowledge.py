@@ -30,7 +30,7 @@ class HumanKnowledgeCatalogTests(unittest.TestCase):
         entries = human_knowledge_v1()
         sources = human_knowledge_sources()
         self.assertGreaterEqual(len(entries), 35)
-        self.assertGreaterEqual(len(sources), 40)
+        self.assertGreaterEqual(len(sources), 51)
         self.assertEqual(validate_human_knowledge(entries, sources), ())
         self.assertTrue(all(item.cbit.context for item in entries))
         self.assertTrue(all(item.source_ids for item in entries))
@@ -40,6 +40,9 @@ class HumanKnowledgeCatalogTests(unittest.TestCase):
             "learning", "memory", "problem-solving", "intelligence", "stress", "coping",
             "culture", "socialization", "groups", "family", "power", "virtue-ethics",
             "egoism", "social-contract", "utilitarianism", "deontology",
+            "self-perception", "self-disclosure", "emotion-communication",
+            "listening", "conflict", "relationships", "friendship",
+            "family-communication",
         }.issubset(topics))
 
     def test_sources_without_explicit_reuse_terms_are_rejected(self):
