@@ -16,6 +16,10 @@ from eru.knowledge.core.scientific_learning import (
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
 
 
+class ActionAuthorizationError(PermissionError):
+    """A required action guard was absent or explicitly refused execution."""
+
+
 ActionGuard = Callable[[str, Mapping[str, str]], bool]
 
 
@@ -111,14 +115,14 @@ class ScientificExperimentRunner:
             raise ValueError("proposal has already been evaluated")
 
         if self.action_guard is None:
-            raise PermissionError("scientific experiment execution requires an action guard")
+            raise ActionAuthorizationError("scientific experiment execution requires an action guard")
         authorized = self.action_guard(
             proposal.action, dict(proposal.state_before)
         )
         if not isinstance(authorized, bool):
             raise TypeError("action_guard must return a boolean")
         if not authorized:
-            raise PermissionError("agency action guard refused the experiment")
+            raise ActionAuthorizationError("agency action guard refused the experiment")
         result = self.adapter.execute_experiment(proposal)
         if not isinstance(result, EnvironmentExperimentResult):
             raise TypeError("adapter must return EnvironmentExperimentResult")
