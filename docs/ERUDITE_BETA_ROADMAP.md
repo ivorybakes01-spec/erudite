@@ -12,10 +12,11 @@ memory, world understanding, evidence-grounded learning, agency, planning,
 communication, and self-model services without collapsing their separate
 responsibilities.
 
-**Validation note:** the user reported that the full suite passed with 2,109
-tests and one skipped test before the latest memory-integration commits. The
-latest commits have not yet been run in the user's environment. This report is
-not an independent verification by the assistant.
+**Validation note:** the user confirmed that the full suite passed after the
+previous memory-integration fix. The associative-retrieval and expanded
+formation-policy batch below has been implemented with focused tests authored;
+this new batch still requires execution in the project environment. No
+independent test run is claimed here.
 
 ## Architectural invariants
 
@@ -75,15 +76,28 @@ Status labels:
   retrieval while retaining LONG_TERM versus EPISODIC source labels. It is
   unavailable when memory is not configured and refuses calls after runtime
   closure.
+- `runtime.retrieve_associated_memories()` follows explicitly stored typed
+  MemoryStructure links and Episode.related_memory_ids across long-term,
+  episodic, and project records. Results preserve source layer, seed identity,
+  depth, path, exact typed link records, link provenance, and each record's
+  original epistemic status. Inactive links are excluded; lexical similarity
+  never creates an association.
+- Conversation episodes created with an explicitly selected project record
+  retain references to that project and its attached updates, open questions,
+  next steps, and corrections. Project selection remains explicit.
+- `runtime.assess_memory_formation()` evaluates importance, rehearsals,
+  explicit keep intent, future relevance, consequence, uniqueness, and source
+  quality, returning an inspectable recommendation without writing memory.
+  `runtime.retain_memory()` persists only a persistent candidate after an
+  explicit approval argument. It does not alter epistemic status.
 
 **Remaining work**
-- Define and test a memory-formation policy using durable relevance, future
-  utility, uniqueness, source quality, and user confirmation; do not infer
-  importance from repetition alone.
-- Add cross-store associative retrieval that follows typed links while
-  retaining source store, provenance, epistemic status, and traversal path.
-- Make consolidation/retrieval policy available through the integrated runtime
-  without silently persisting every working-memory item.
+- Add evidence-backed calibration of uniqueness and source-quality signals;
+  current values are explicit caller-supplied assessments, not automatically
+  inferred reliability scores. Keep this separate from epistemic truth.
+- Add policy-controlled working-memory consolidation/retrieval scheduling;
+  durable retention is now available through explicit runtime approval, but
+  conversation capture remains working-memory-first.
 - Add explicit contradiction and supersession review that proposes changes but
   never overwrites earlier experience.
 - Test database reopen/recovery, concurrent access, corrupt snapshots, archived
@@ -263,7 +277,10 @@ The following are open until implemented and covered by focused tests:
 
 - [ ] Define and test caller-owned memory-store lifecycle, shared SQLite
       connection behavior, concurrent access, and shutdown/reopen recovery.
-- [ ] Memory formation policy and cross-store associative retrieval.
+- [ ] Calibrate caller-supplied uniqueness and source-quality assessments
+      against source registries and duplicate/near-duplicate evaluation data.
+- [ ] Add policy-controlled background consolidation scheduling without
+      silently persisting all conversation captures.
 - [ ] Memory contradiction/supersession review with preserved history.
 - [ ] Common observation contract and entity continuity across perception.
 - [ ] Causal hypothesis and intervention-evidence workflow.
