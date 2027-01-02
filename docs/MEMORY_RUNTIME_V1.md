@@ -109,8 +109,9 @@ envelope is fully specified.
 
 ## Safeguards
 
-- Retention signals are explicit caller inputs. The runtime does not infer
-  importance, consequence, or future relevance from arbitrary prose.
+- Caller-supplied retention signals are accepted. When omitted, conservative
+  defaults are derived from typed memory kind and epistemic status, never from
+  arbitrary prose. The signal basis is returned with each assessment.
 - Capture never automatically promotes a record.
 - Promotion requires an explicit boolean decision, adjudicator, and rationale.
 - Declining promotion leaves the working-memory record available.
