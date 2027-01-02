@@ -98,6 +98,13 @@ class PlanLifecycleTests(unittest.TestCase):
         self.assertIn("MISSING_RESOURCE_BUDGET:key", activation.blockers)
         self.assertEqual(activation.progress.plan.status, PlanStatus.PROPOSED)
 
+    def test_zero_resource_requirement_does_not_require_a_budget(self):
+        plan = self.create_proposal(
+            risk_estimates={"unlock": 0.1, "cross": 0.2},
+            resource_requirements={0: {"key": 0.0}},
+        )
+        self.assertTrue(self.activate(plan).activated)
+
     def test_activation_rejects_insufficient_resource_budget(self):
         plan = self.create_proposal(
             risk_estimates={"unlock": 0.1, "cross": 0.2},
