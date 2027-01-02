@@ -219,9 +219,14 @@ class MemoryIntelligence:
             polarity = {"not", "no", "never", "neither", "without"}
             if bool(first_terms & polarity) != bool(second_terms & polarity):
                 signals.append("POSSIBLE_POLARITY_DIFFERENCE")
-            temporal = {"now", "currently", "formerly", "previously", "today",
-                        "yesterday", "since", "until", "still"}
-            if (first_terms & temporal) != (second_terms & temporal):
+            earlier_markers = {"previously", "formerly", "earlier", "yesterday"}
+            current_markers = {"currently", "now", "today", "still"}
+            first_earlier = bool(first_terms & earlier_markers)
+            second_earlier = bool(second_terms & earlier_markers)
+            first_current = bool(first_terms & current_markers)
+            second_current = bool(second_terms & current_markers)
+            if (first_earlier != second_earlier
+                    or first_current != second_current):
                 signals.append("POSSIBLE_TEMPORAL_DIFFERENCE")
             first_numbers = set(re.findall(r"(?<![\w.])-?\d+(?:\.\d+)?", source.content))
             second_numbers = set(re.findall(r"(?<![\w.])-?\d+(?:\.\d+)?", target.content))
@@ -236,12 +241,6 @@ class MemoryIntelligence:
                 if "POSSIBLE_VALUE_DIFFERENCE" in signals
                 else "RELATED_OR_UNCLEAR"
             )
-            earlier_markers = {"previously", "formerly", "earlier"}
-            current_markers = {"currently", "now", "today"}
-            first_earlier = bool(first_terms & earlier_markers)
-            second_earlier = bool(second_terms & earlier_markers)
-            first_current = bool(first_terms & current_markers)
-            second_current = bool(second_terms & current_markers)
             proposed_supersession = None
             if first_earlier and second_current and not second_earlier:
                 proposed_supersession = (source.id, target.id)
