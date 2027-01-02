@@ -13,7 +13,10 @@ from eru.knowledge.core.interactive_scientific_exploration import (
     InteractiveScientificExplorationReport,
     InteractiveScientificExplorationSession,
 )
-from eru.knowledge.core.scientific_environment import EnvironmentExperimentResult
+from eru.knowledge.core.scientific_environment import (
+    ActionAuthorizationError,
+    EnvironmentExperimentResult,
+)
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
 from eru.knowledge.core.symbolic_action_outcome_models import (
     ActionOutcomeModel,
@@ -155,7 +158,7 @@ class GridWorldBenchmark:
         action_guard: Callable[[str, dict[str, str]], bool] | None = None,
     ) -> GridWorldTrainingReport:
         if action_guard is None:
-            raise PermissionError("grid-world training requires an action guard")
+            raise ActionAuthorizationError("grid-world training requires an action guard")
         if not callable(action_guard):
             raise TypeError("action_guard must be callable")
         if not layouts:
@@ -211,14 +214,14 @@ class GridWorldBenchmark:
             concrete = [item for item in predictions if item.outcome != UNKNOWN]
             outcomes = sorted({item.outcome for item in concrete})
             if action_guard is None:
-                raise PermissionError("grid-world evaluation requires an action guard")
+                raise ActionAuthorizationError("grid-world evaluation requires an action guard")
             if not callable(action_guard):
                 raise TypeError("action_guard must be callable")
             authorized = action_guard(action, dict(state))
             if not isinstance(authorized, bool):
                 raise TypeError("action_guard must return a boolean")
             if not authorized:
-                raise PermissionError("agency action guard refused grid-world evaluation")
+                raise ActionAuthorizationError("agency action guard refused grid-world evaluation")
             if adapter.observe() != state:
                 raise ValueError("grid-world state changed after action authorization")
             if action not in adapter.available_actions():
