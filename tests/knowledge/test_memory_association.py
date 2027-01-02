@@ -34,7 +34,7 @@ class AssociativeMemoryRetrieverTests(unittest.TestCase):
     def add(self, content, *, kind=MemoryKind.NOTE, status=EpistemicStatus.REPORTED):
         return self.memory.add(MemoryDraft(
             kind, content, MemoryOrigin.TOLD, "user testimony",
-            status, 0.7, ("memory",),
+            status, 0.7, (),
         ))
 
     def test_follows_typed_links_and_episode_references_with_provenance(self):
