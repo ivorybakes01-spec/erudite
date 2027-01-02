@@ -21,6 +21,7 @@ Then type `help` to see the commands.
 from __future__ import annotations
 import argparse
 import os
+import sys
 from pathlib import Path
 from eru.knowledge.graph.graph import KnowledgeGraph
 from eru.language.similarity import sentence_similarity
@@ -1649,4 +1650,4 @@ def main(argv: list[str] | None = None) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
