@@ -885,6 +885,7 @@ class PlanLifecycleCoordinator:
                 "Plan has no explicit context; outcome was not assigned to a fabricated context.",
             )
         event_id = f"plan-outcome:{plan_id}:{step_id}"
+        learning_committed = False
         try:
             self.continuous_learning.record_outcome(
                 event_id, progress.plan.context, step.action,
@@ -897,6 +898,7 @@ class PlanLifecycleCoordinator:
                 ),
                 strategy=f"plan-v{progress.plan.version}",
             )
+            learning_committed = True
             self.ledger.record_integration_event(
                 plan_id, "LEARNING_OUTCOME_RECORDED", actor=source,
                 reason="Plan step outcome forwarded to ContinuousLearning.",
@@ -913,15 +915,23 @@ class PlanLifecycleCoordinator:
                 True, None,
             )
         except Exception as error:
-            self.ledger.record_integration_event(
-                plan_id, "LEARNING_INTEGRATION_FAILED", actor=source,
-                reason="Plan outcome was recorded, but ContinuousLearning integration failed.",
-                payload={"step_id": step_id, "event_id": event_id, "error": str(error)},
-            )
+            try:
+                self.ledger.record_integration_event(
+                    plan_id, "LEARNING_INTEGRATION_FAILED", actor=source,
+                    reason="Plan outcome and learning integration did not fully complete.",
+                    payload={
+                        "step_id": step_id, "event_id": event_id,
+                        "learning_committed": learning_committed,
+                        "error": str(error),
+                    },
+                )
+            except Exception:
+                # Preserve the primary error in the returned progress report.
+                pass
             return PlanProgress(
                 progress.plan, progress.steps, progress.completed_steps,
                 progress.total_steps, progress.completion_ratio, progress.blockers,
-                False, str(error),
+                learning_committed, str(error),
             )
 
     def block_step(
