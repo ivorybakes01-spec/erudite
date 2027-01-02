@@ -37,6 +37,12 @@ class SandboxSession:
         self.policy = CuriosityPolicy()
         self.session = InteractiveScientificExplorationSession(
             self.cycle, self.world, action_policy=self.policy,
+            # This local toy sandbox authorizes only actions still legal in the
+            # exact visible state checked immediately before execution.
+            action_guard=lambda action, state: (
+                dict(self.world.observe()) == dict(state)
+                and action in self.world.available_actions()
+            ),
             # Keep the sandbox's action choice with its spatial novelty policy.
             # Hypothesis generation remains observational; it must not turn every
             # candidate explanation into another world-configuration experiment.
