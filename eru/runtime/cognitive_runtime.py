@@ -140,6 +140,7 @@ class CognitiveRuntime:
         "UNVERIFIED_MISMATCH", "EVIDENCE_REJECTED", "INCONCLUSIVE",
         "BUDGET_EXHAUSTED", "UNKNOWN_TASK",
         "AMBIGUOUS_TASK_REFERENCE", "NOT_ESTABLISHED", "UNVERIFIED",
+        "REVIEW_READY",
     })
 
     def __init__(self, runtime: EruditeRuntime) -> None:
