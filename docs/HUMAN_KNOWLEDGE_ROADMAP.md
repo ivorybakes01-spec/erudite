@@ -142,18 +142,20 @@ separate questions.
 ## Current implementation status
 
 The CBit communication runtime is implemented and its latest GitHub Actions
-run passed. Human Knowledge v1 contains 122 CBit claims and 28 source pages,
-with document-level provenance, persisted reuse/attribution terms, and
-idempotent import. The CBit-only interactive shell loads the catalog by
-default; other EruditeRuntime clients can opt in. A scoped CBit question test
-confirms that an unscoped query does not silently cross proposition contexts.
+run passed. Human Knowledge v1 now contains 155 CBit claims and 40 exact source
+pages from 12 publication identities. Every claim is manually authored as a
+CBit, scoped, assigned an epistemic kind, and linked to one or more document
+origins. The catalog includes introductory psychology, learning, memory,
+cognition, culture, social groups, family, power, and several competing
+ethical frameworks. The CBit-only interactive shell loads it by default;
+other EruditeRuntime clients can opt in. Runtime tests cover exact-context
+retrieval and confirm that unscoped queries do not cross into scoped claims.
 
-The expanded 122-claim catalog passed 75 focused tests and 2,047 full-suite
-tests (14 optional skips) in GitHub Actions on commits
-636beb670c9e6001cd1dac53b3b54507e07dd45d and
-341c7794e69c187636da59e6c611b4b4f22a6ae1. The latter run is the current
-branch-head run and passed the same focused and full suites.
+The earlier 122-claim catalog passed 75 focused tests and 2,047 full-suite
+tests (14 optional skips) in GitHub Actions. The 155-claim expansion, including
+new sociology and ethics sources, updated licensing validation, and new
+runtime-query coverage, is awaiting its own CI run. Do not treat the earlier
+green run as validation of this expansion.
 
-Later commits in this branch update documentation only. Keep the limitations
-and backlog above open; 122 claims are a foundation, not comprehensive human
-knowledge.
+Keep the limitations and backlog above open; 155 claims are a broader seed,
+not comprehensive human knowledge.
