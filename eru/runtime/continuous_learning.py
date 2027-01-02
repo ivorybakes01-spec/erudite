@@ -42,7 +42,7 @@ class EvidenceFreshness:
     evidence_id: str
     proposition_id: str
     observed_at: str
-    expires_at: str
+    expires_at: str | None
     reason: str
     active: bool
     stale: bool
@@ -155,7 +155,7 @@ class ContinuousLearningCoordinator:
                 evidence_id TEXT NOT NULL,
                 proposition_id TEXT NOT NULL,
                 observed_at TEXT NOT NULL,
-                expires_at TEXT NOT NULL,
+                expires_at TEXT,
                 reason TEXT NOT NULL,
                 event_id TEXT NOT NULL
                     REFERENCES continuous_learning_events(event_id),
@@ -372,7 +372,7 @@ class ContinuousLearningCoordinator:
         }
         # Persist the audit event before its optional freshness index.
         event = self._append(event_id, "OBSERVATION", payload)
-        if expires is not None:
+        if expires is not None or policy is not None:
             with self._db:
                 for evidence in checked:
                     self._db.execute(
