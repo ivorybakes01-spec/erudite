@@ -29,6 +29,9 @@ class CognitivePlanRequestTests(unittest.TestCase):
         self.interface.register_action(parse_action_schema(
             "unlock (?PERSON HAS_KEY IRON_KEY) => (?PERSON AT GATE)"
         ))
+        self.interface.register_action(parse_action_schema(
+            "open_gate (?PERSON HAS_KEY IRON_KEY) => (?PERSON AT GATE)"
+        ))
         self.runtime.agency.add_objective(
             "reach-gate", "Reach the gate", priority=80, source="user",
             context="quest",
@@ -59,11 +62,39 @@ class CognitivePlanRequestTests(unittest.TestCase):
         self.assertEqual(len(result.plan_progress.steps) if result.plan_progress else 0, 0)
         self.assertIn("RETURN_PLAN", result.cbit_output)
         self.assertIn("no action was executed", result.english_readback.lower())
+        self.assertIn("alternative(s)", result.english_readback)
         for cbit in result.cbit_output.splitlines():
             self.assertIsNotNone(parse_cbit_tuple(cbit))
+        alternatives = self.runtime.planning.alternatives(result.plan_record.plan_id)
+        self.assertGreaterEqual(len(alternatives), 1)
+        self.assertIn("RETURN_PLAN_ALTERNATIVE", result.cbit_output)
         steps = self.runtime.plan_lifecycle_ledger.steps(result.plan_record.plan_id)
         self.assertEqual(len(steps), 1)
         self.assertEqual(steps[0].status.value, "PENDING")
+
+    def test_cbit_can_propose_a_stored_alternative_without_activating_it(self):
+        objective = CognitiveRuntime.encode_reference("OBJECTIVE_", "reach-gate")
+        proposal = self.cognitive.handle(
+            self.request("REQUEST_PLAN_PROPOSAL", objective)
+        )
+        alternatives = self.runtime.planning.alternatives(proposal.plan_record.plan_id)
+        self.assertGreaterEqual(len(alternatives), 1)
+        alternative_token = CognitiveRuntime.encode_reference(
+            "ALTERNATIVE_", f"{proposal.plan_record.plan_id}:0"
+        )
+        selected = self.cognitive.handle(
+            self.request("REQUEST_PLAN_ALTERNATIVE", alternative_token)
+        )
+        self.assertEqual(selected.status, "PROPOSAL_CREATED")
+        self.assertEqual(selected.plan_record.status.value, "PROPOSED")
+        self.assertEqual(selected.plan_record.version, 2)
+        self.assertEqual(
+            self.runtime.plan_lifecycle_ledger.steps(
+                selected.plan_record.plan_id
+            )[0].action,
+            alternatives[0].steps[0].action,
+        )
+        self.assertIn("no action was activated or executed", selected.english_readback)
 
     def test_cbit_plan_progress_returns_persisted_status_and_step_references(self):
         objective = CognitiveRuntime.encode_reference("OBJECTIVE_", "reach-gate")
