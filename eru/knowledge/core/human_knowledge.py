@@ -65,7 +65,7 @@ class HumanKnowledgeSource:
             marker in reuse_note
             for marker in (
                 "public domain", "cc by 4.0", "copyright as",
-                "creative commons attribution (cc by)",
+                "creative commons attribution (cc by)", "cc by 3.0",
             )
         ):
             raise ValueError(
