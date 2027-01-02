@@ -23,7 +23,7 @@ from eru.knowledge.stores.memory_core import (
     MemoryCore, MemoryDraft, MemoryRecord, MemorySupersession,
 )
 from eru.knowledge.stores.project_memory import ProjectMemory
-from eru.knowledge.stores.memory_intelligence import MemoryIntelligence, UnifiedMemoryResult
+from eru.knowledge.stores.memory_intelligence import MemoryIntelligence, RevisionReview, UnifiedMemoryResult
 from eru.knowledge.stores.memory_formation import MemoryFormationAssessment, MemoryFormationPolicy, RetentionRecommendation
 from eru.knowledge.stores.memory_structure import MemoryRelationKind, MemoryStructureStore
 from eru.knowledge.stores.memory_association import AssociativeMemoryRetriever, AssociatedMemoryResult
