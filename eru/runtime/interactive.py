@@ -1371,12 +1371,24 @@ def main(argv: list[str] | None = None) -> None:
         dev,
         workspace_path.with_suffix(".runtime.sqlite"),
         session_id="interactive-shell",
+        load_human_knowledge_catalog=True,
     )
     print(
         "CBit-only interactive runtime."
         if not legacy_language
         else "CBit runtime with legacy English tools explicitly enabled."
     )
+    if runtime.human_knowledge_report is not None:
+        report = runtime.human_knowledge_report
+        print(
+            f"  Human knowledge: {report.total_entries} CBit claims; "
+            f"{report.new_evidence} new evidence records; "
+            f"{report.reused_evidence} reused."
+        )
+        print(
+            "  Domains: "
+            + ", ".join(f"{domain}={count}" for domain, count in report.domain_counts)
+        )
     print("Type `help` for commands, `quit` to leave.\n")
 
     while True:
@@ -1558,6 +1570,7 @@ def main(argv: list[str] | None = None) -> None:
                     loaded,
                     new_workspace_path.with_suffix(".runtime.sqlite"),
                     session_id="interactive-shell",
+                    load_human_knowledge_catalog=True,
                 )
                 runtime.close()
                 runtime = replacement_runtime
