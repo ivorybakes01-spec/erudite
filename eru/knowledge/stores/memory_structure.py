@@ -503,27 +503,34 @@ class MemoryStructureStore:
         self, memory_id: str, *, target_memory_id: str | None = None,
         due_at: str | None = None,
     ) -> WaypointRecord:
-        record = self._active_record(memory_id)
-        if record.kind is not MemoryKind.WAYPOINT:
-            raise ValueError("waypoint memory must have kind WAYPOINT")
-        if target_memory_id is not None:
-            self._active_record(target_memory_id)
-            if target_memory_id == memory_id:
-                raise ValueError("a waypoint cannot target itself")
         due_at = _validate_due_at(due_at)
         timestamp = _now()
         try:
-            self._connection.execute(
-                """INSERT INTO memory_waypoints
-                   (memory_id, status, target_memory_id, due_at, completed_at, updated_at)
-                   VALUES (?, ?, ?, ?, NULL, ?)""",
-                (memory_id, WaypointStatus.PLANNED.value, target_memory_id, due_at, timestamp),
-            )
+            with self._connection:
+                self._connection.execute("BEGIN IMMEDIATE")
+                record = self._active_record(memory_id)
+                if record.kind is not MemoryKind.WAYPOINT:
+                    raise ValueError("waypoint memory must have kind WAYPOINT")
+                if target_memory_id is not None:
+                    self._active_record(target_memory_id)
+                    if target_memory_id == memory_id:
+                        raise ValueError("a waypoint cannot target itself")
+                self._connection.execute(
+                    """INSERT INTO memory_waypoints
+                       (memory_id, status, target_memory_id, due_at, completed_at, updated_at)
+                       VALUES (?, ?, ?, ?, NULL, ?)""",
+                    (memory_id, WaypointStatus.PLANNED.value, target_memory_id, due_at, timestamp),
+                )
+                self._record_waypoint_event(memory_id, None, WaypointStatus.PLANNED, "created")
+                waypoint = self.get_waypoint(memory_id)
         except sqlite3.IntegrityError as error:
-            raise ValueError(f"waypoint already exists or target is invalid: {memory_id}") from error
-        self._record_waypoint_event(memory_id, None, WaypointStatus.PLANNED, "created")
-        self._connection.commit()
-        return self.get_waypoint(memory_id)
+            existing = self._connection.execute(
+                "SELECT 1 FROM memory_waypoints WHERE memory_id=?", (memory_id,)
+            ).fetchone()
+            if existing is not None:
+                raise ValueError(f"waypoint already exists: {memory_id}") from error
+            raise
+        return waypoint
 
     def get_waypoint(self, memory_id: str) -> WaypointRecord:
         row = self._connection.execute(
@@ -564,22 +571,24 @@ class MemoryStructureStore:
             raise TypeError("status must be a WaypointStatus")
         if not isinstance(note, str) or not note.strip():
             raise ValueError("a non-empty transition note is required")
-        self._active_record(memory_id)
-        current = self.get_waypoint(memory_id)
-        if status not in _WAYPOINT_TRANSITIONS[current.status]:
-            raise ValueError(
-                f"invalid waypoint transition: {current.status.value} -> {status.value}"
+        with self._connection:
+            self._connection.execute("BEGIN IMMEDIATE")
+            self._active_record(memory_id)
+            current = self.get_waypoint(memory_id)
+            if status not in _WAYPOINT_TRANSITIONS[current.status]:
+                raise ValueError(
+                    f"invalid waypoint transition: {current.status.value} -> {status.value}"
+                )
+            timestamp = _now()
+            completed_at = timestamp if status is WaypointStatus.ACHIEVED else None
+            self._connection.execute(
+                """UPDATE memory_waypoints SET status=?, completed_at=?, updated_at=?
+                   WHERE memory_id=?""",
+                (status.value, completed_at, timestamp, memory_id),
             )
-        timestamp = _now()
-        completed_at = timestamp if status is WaypointStatus.ACHIEVED else None
-        self._connection.execute(
-            """UPDATE memory_waypoints SET status=?, completed_at=?, updated_at=?
-               WHERE memory_id=?""",
-            (status.value, completed_at, timestamp, memory_id),
-        )
-        self._record_waypoint_event(memory_id, current.status, status, note.strip())
-        self._connection.commit()
-        return self.get_waypoint(memory_id)
+            self._record_waypoint_event(memory_id, current.status, status, note.strip())
+            updated = self.get_waypoint(memory_id)
+        return updated
 
     def waypoint_events(self, memory_id: str) -> tuple[WaypointEvent, ...]:
         self.get_waypoint(memory_id)
