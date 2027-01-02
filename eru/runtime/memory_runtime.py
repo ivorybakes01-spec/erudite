@@ -12,11 +12,10 @@ import sqlite3
 from typing import Iterable
 
 from eru.knowledge.stores.episodic_memory import (
-    EpisodeDraft, EpisodeSearchResult, EpisodicMemoryStore,
+    EpisodeDraft, EpisodicMemoryStore,
 )
 from eru.knowledge.stores.memory_core import (
-    EpistemicStatus, LongTermMemoryStore, MemoryCore, MemoryDraft, MemoryRecord,
-    MemorySearchResult,
+    EpistemicStatus, MemoryCore, MemoryDraft, MemoryOrigin, MemoryRecord,
 )
 from eru.knowledge.stores.memory_formation import (
     MemoryFormationAssessment, MemoryFormationPolicy,
@@ -296,9 +295,7 @@ class MemoryRuntime:
             raise TypeError("relation must be a MemoryRelationKind")
         link = self.structure.add_link(
             source_memory_id, relation, target_memory_id,
-            origin=__import__(
-                "eru.knowledge.stores.memory_core", fromlist=["MemoryOrigin"]
-            ).MemoryOrigin.USER_CONFIRMED,
+            origin=MemoryOrigin.USER_CONFIRMED,
             source=f"adjudicated by {adjudicator}: {rationale}",
             epistemic_status=EpistemicStatus.ADJUDICATED,
             importance=importance,
