@@ -944,11 +944,22 @@ class CognitiveRuntime:
                         f"- Action {item.action_id}: {item.attribution.value}; "
                         f"source={item.source}; evidence={','.join(item.evidence_refs)}"
                     )
+                for item in snapshot.action_gates:
+                    output.append(
+                        f"(ERU RETURN_SELF_MODEL_ACTION_GATE GATE_{item.gate_id})"
+                    )
+                    lines.append(
+                        f"- Action gate {item.gate_id} for {item.action_id}: "
+                        f"{'ALLOWED' if item.allowed else 'BLOCKED'}; "
+                        f"state_available={item.state_available}; "
+                        f"blockers={','.join(item.blockers) or 'NONE'}"
+                    )
                 readback = (
                     f"Self-model snapshot: {len(snapshot.capabilities)} capability(s), "
                     f"{len(snapshot.commitments)} commitment(s), "
                     f"{1 if snapshot.internal_state is not None else 0} latest internal-state snapshot, "
-                    f"{len(snapshot.action_attributions)} action-attribution record(s)."
+                    f"{len(snapshot.action_attributions)} action-attribution record(s), "
+                    f"{len(snapshot.action_gates)} action-gate record(s)."
                     + ("\n" + "\n".join(lines) if lines else "")
                 )
                 result = CognitiveRuntimeResult(
