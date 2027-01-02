@@ -8,6 +8,7 @@ automatically define current behavior.
 
 ## Start here
 
+- [Erudite Beta Scope](ERUDITE_BETA_SCOPE.md) — beta capabilities, cross-cutting acceptance requirements, incomplete-work backlog, and explicitly deferred post-beta practical capabilities.
 - [Project README](../README.md) — project scope, quick start, and architecture.
 - [User manual](../USER_MANUAL.md) — basic use, persistence, and supported CBit forms.
 - [How to have a conversation with Eru](HOW_TO_TALK_TO_ERU.md) — practical CBit-first walkthroughs, examples, question patterns, troubleshooting, and workspace continuity.
