@@ -301,6 +301,11 @@ class PlanLifecycleLedger:
             ):
                 raise ValueError("alternative total cost must be finite and non-negative")
             validate_steps(option.steps)
+            if not isinstance(option.state_trace, tuple) or any(
+                not isinstance(item, str) or not item.strip()
+                for item in option.state_trace
+            ):
+                raise ValueError("alternative state trace must contain non-empty text")
             alternatives_payload.append({
                 "ordinal": ordinal,
                 "total_cost": float(option.total_cost),
