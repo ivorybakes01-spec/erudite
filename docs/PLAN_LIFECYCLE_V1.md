@@ -1,0 +1,117 @@
+# Plan Lifecycle v1
+
+## Purpose
+
+Plan Lifecycle v1 adds durable tracking around the existing symbolic planner.
+It composes the canonical AgencyLedger and AgencyCoordinator planner; it does
+not create a second reasoning engine and does not execute actions.
+
+A generated plan begins as a proposal. Activation, step progress, outcomes,
+unblocking, replanning, and abandonment are explicit lifecycle operations.
+
+## Lifecycle
+
+1. **Propose:** plan an active AgencyLedger objective using the existing
+   DeveloperInterface planner and persist the resulting ordered steps.
+2. **Assess:** retain caller-supplied action-risk estimates, resource budget,
+   and per-step resource requirements. Missing risk/resource assessments block
+   activation.
+3. **Activate:** require an adjudicator, rationale, and evidence references.
+   Activation does not execute the first action; it only makes the first step
+   READY for an external executor.
+4. **Start:** explicitly mark the next ready step IN_PROGRESS.
+5. **Verify:** record observed outcome, success/failure, source, and evidence.
+   A failed step marks the plan FAILED; it does not automatically replan.
+6. **Block/unblock:** blockers require evidence; unblocking requires explicit
+   adjudication and new evidence.
+7. **Replan:** preserve the old plan as SUPERSEDED and create a new version
+   from a fresh PlanResult with a provenance-linked reason.
+8. **Inspect:** retrieve current progress and append-only plan event history.
+
+## State model
+
+Plan statuses:
+
+- PROPOSED
+- ACTIVE
+- BLOCKED
+- COMPLETED
+- FAILED
+- SUPERSEDED
+- ABANDONED
+
+Step statuses:
+
+- PENDING
+- READY
+- IN_PROGRESS
+- BLOCKED
+- COMPLETED
+- FAILED
+
+Steps are sequential in v1. Only the next READY step can start. A later
+PENDING step cannot be started or blocked out of order. A plan with no steps
+can be marked COMPLETED only after explicit activation with evidence that the
+goal is already satisfied.
+
+## Risk and resources
+
+- Every step requires a caller-supplied action-risk estimate before activation.
+- Risk values are bounded to [0, 1], but are declared estimates, not calibrated
+  probabilities.
+- Resource budgets and per-step requirements are optional when no resource
+  constraints apply.
+- If a step declares resource requirements, activation requires a budget and
+  enough available quantity for each resource.
+- Resource requirements are treated as per-step availability needs, not as
+  automatically consumed inventory.
+- The lifecycle ledger does not invent risk or resource estimates.
+
+## Integration
+
+- `EruditeRuntime.plan_lifecycle_ledger` owns the persistent SQLite ledger.
+- `EruditeRuntime.planning` composes it with the shared AgencyCoordinator.
+- `propose_for_objective` uses the existing planner and requires an active
+  persistent objective with a grounded planning pattern.
+- Plan events preserve actor, rationale, source, evidence references, and
+  expected/observed outcome details.
+
+## Safeguards
+
+- A proposal is not an activated plan.
+- Activation requires explicit adjudication and evidence.
+- No step execution occurs in this module.
+- Outcomes require evidence references and a declared success/failure result.
+- Failure does not silently trigger a replacement plan.
+- Replanning preserves prior plan versions and their histories.
+- Stale, blocked, failed, or superseded plans cannot be advanced through
+  ordinary step operations.
+- Unknown risk or resource availability blocks activation.
+- Plan effects are predictions; they are not inserted into SemanticCore as
+  observations or facts.
+
+## Limitations and backlog
+
+- Steps are sequential; parallel task graphs and explicit step dependencies
+  beyond order are not yet supported.
+- Risk and resource estimates are caller-supplied; no calibrated estimator is
+  implemented.
+- Resource requirements are availability checks, not a full inventory or
+  reservation system.
+- The lifecycle ledger and AgencyLedger use separate connections; plan
+  proposal/replan operations do not provide a cross-ledger distributed
+  transaction.
+- Outcome records are not yet automatically forwarded to ContinuousLearning
+  as training/experience events.
+- No general executor is provided. External adapters remain responsible for
+  action execution and immediate verification.
+- CBit proposal/progress/history requests are the communication integration
+  target; CBit activation and other mutation envelopes remain deferred until
+  their adjudication and evidence fields are specified.
+
+## Verification
+
+```bash
+python -m unittest tests.knowledge.test_plan_lifecycle -v
+python -m unittest discover -s tests -v
+```
