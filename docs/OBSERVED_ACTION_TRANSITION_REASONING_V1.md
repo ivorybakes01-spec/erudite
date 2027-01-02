@@ -18,6 +18,9 @@ without treating an observed sequence as proof that an action caused a change.
 The action proposition must currently be assessed `SUPPORTED` and have
 active supporting evidence. Candidate effects must be supported in the later
 snapshot, have active evidence, and share the action proposition's context.
+Only explicit value or role-binding changes between snapshots are treated as
+candidate effects. A proposition appearing only in the later observation set
+is not assumed to be a newly occurring physical effect.
 
 For each candidate effect, Eru calls the existing `assess_causality`
 service. It uses the effect's explicit `event_at` timestamp. It never
@@ -40,6 +43,7 @@ missing support, or insufficient evidence produces an insufficient assessment.
 ## Safety and epistemic boundaries
 
 - Missing propositions are unobserved, not false.
+- Newly supported claims are not assumed to represent newly occurring world effects.
 - Loss of support is not treated as a delete effect.
 - Context mismatches are not combined.
 - Inactive evidence is rejected by the causal assessment path.
