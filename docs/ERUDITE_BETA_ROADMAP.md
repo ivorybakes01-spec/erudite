@@ -93,8 +93,11 @@ Status labels:
 - `MemoryIntelligence.review_revisions()` labels candidate pairs as
   POSSIBLE_CONTRADICTION, POSSIBLE_UPDATE, or RELATED_OR_UNCLEAR from
   polarity, temporal, and numeric-difference signals. Each review now carries
-  both source records' origin, epistemic status, and source provenance. These
-  labels are heuristic review candidates, not semantic proof. `runtime.supersede_memory()`
+  both source records' origin, epistemic status, and source provenance.
+  `runtime.review_memory_revisions()` exposes these reports. Directional
+  supersession is proposed only when explicit earlier/current temporal wording
+  supports it; polarity or value differences alone never choose which record
+  wins. These labels remain heuristic candidates, not semantic proof. `runtime.supersede_memory()`
   records an explicit adjudication in an append-only table; it requires
   approval, adjudicator, source, and note, rejects cycles and ambiguous
   one-to-many chains, and never deletes or rewrites either memory. Default
