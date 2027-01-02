@@ -17,6 +17,7 @@ from eru.knowledge.stores.memory_core import (
 from eru.runtime.cognitive_runtime import CognitiveRuntime
 from eru.runtime.integrated_runtime import EruditeRuntime
 from eru.runtime.message import ConversationMessage, MessageAct
+from eru.runtime.cbit_conversation import parse_cbit_tuple
 
 
 class CognitiveMemoryRequestTests(unittest.TestCase):
@@ -90,6 +91,8 @@ class CognitiveMemoryRequestTests(unittest.TestCase):
         )
         self.assertIn("RETURN_MEMORY_MATCH", result.cbit_output)
         self.assertIn("RETURN_EPISODE_MATCH", result.cbit_output)
+        for cbit in result.cbit_output.splitlines():
+            self.assertIsNotNone(parse_cbit_tuple(cbit))
         self.assertIn("not proof of current truth", result.english_readback)
         self.assertEqual(result.outgoing.act, MessageAct.ANSWER)
 
@@ -184,6 +187,8 @@ class CognitiveMemoryRequestTests(unittest.TestCase):
         self.assertIsNotNone(result.self_model_snapshot.internal_state)
         self.assertEqual(len(result.self_model_snapshot.action_attributions), 1)
         self.assertEqual(len(result.self_model_snapshot.action_gates), 1)
+        for cbit in result.cbit_output.splitlines():
+            self.assertIsNotNone(parse_cbit_tuple(cbit))
         for predicate in (
             "RETURN_SELF_MODEL_CAPABILITY",
             "RETURN_SELF_MODEL_COMMITMENT",
@@ -210,6 +215,8 @@ class CognitiveMemoryRequestTests(unittest.TestCase):
             result.self_model_guidance_result.directives,
         )
         self.assertIn("RETURN_SELF_MODEL_DIRECTIVE", result.cbit_output)
+        for cbit in result.cbit_output.splitlines():
+            self.assertIsNotNone(parse_cbit_tuple(cbit))
 
     def test_self_model_guidance_latest_reports_missing_state(self):
         result = self.cognitive.handle(
