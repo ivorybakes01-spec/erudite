@@ -38,6 +38,7 @@ jobs:
         run: |
           python -m unittest \
             tests.knowledge.test_human_knowledge \
+            tests.knowledge.test_advanced_reasoning \
             tests.runtime.test_cognitive_runtime \
             tests.runtime.test_interactive_cognitive \
             tests.runtime.test_interactive_controller \
