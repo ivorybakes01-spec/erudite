@@ -15,7 +15,7 @@ from eru.knowledge.stores.episodic_memory import (
     Episode, EpisodeDraft, EpisodeStepDraft, EpisodicMemoryStore,
 )
 from eru.knowledge.stores.memory_core import (
-    EpistemicStatus, MemoryCore, MemoryDraft, MemoryOrigin, MemoryRecord,
+    EpistemicStatus, MemoryCore, MemoryDraft, MemoryKind, MemoryOrigin, MemoryRecord,
 )
 from eru.knowledge.stores.memory_formation import (
     MemoryFormationAssessment, MemoryFormationPolicy,
@@ -41,6 +41,7 @@ class MemoryRetentionSignals:
     explicitly_keep: bool = False
     future_relevance: float = 0.0
     consequence: float = 0.0
+    basis: str = "CALLER_SUPPLIED"
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,7 @@ class MemoryCaptureResult:
     memory_id: str
     assessment: MemoryFormationAssessment
     persisted: bool = False
+    signal_basis: str = "CALLER_SUPPLIED"
 
 
 @dataclass(frozen=True)
@@ -57,6 +59,7 @@ class MemoryRuntimeReview:
     associations: tuple[AssociationProposal, ...]
     revisions: tuple[RevisionReview, ...]
     limitations: tuple[str, ...]
+    signal_basis: str = "CALLER_SUPPLIED"
 
 
 @dataclass(frozen=True)
@@ -141,6 +144,8 @@ class MemoryRuntime:
             raise ValueError("rehearsals must be a non-negative integer")
         if not isinstance(signals.explicitly_keep, bool):
             raise TypeError("explicitly_keep must be bool")
+        if not isinstance(signals.basis, str) or not signals.basis.strip():
+            raise ValueError("signal basis must be non-empty text")
         for name, value in (
             ("future_relevance", signals.future_relevance),
             ("consequence", signals.consequence),
@@ -157,15 +162,45 @@ class MemoryRuntime:
         if not isinstance(rationale, str) or not rationale.strip():
             raise ValueError("rationale must be non-empty")
 
+    @staticmethod
+    def _default_signals(draft: MemoryDraft) -> MemoryRetentionSignals:
+        """Derive conservative retention signals from typed memory metadata only."""
+        if not isinstance(draft, MemoryDraft):
+            raise TypeError("draft must be a MemoryDraft")
+        defaults = {
+            MemoryKind.GOAL: (0.90, 0.90),
+            MemoryKind.PROJECT: (0.85, 0.85),
+            MemoryKind.RELATIONSHIP: (0.80, 0.80),
+            MemoryKind.WAYPOINT: (0.80, 0.80),
+            MemoryKind.ATTITUDE: (0.70, 0.70),
+            MemoryKind.CONCEPT: (0.60, 0.60),
+            MemoryKind.EXPERIENCE: (0.55, 0.55),
+            MemoryKind.NOTE: (0.20, 0.20),
+        }
+        future_relevance, consequence = defaults[draft.kind]
+        if (
+            draft.origin is MemoryOrigin.INFERRED
+            or draft.epistemic_status in {EpistemicStatus.INFERRED, EpistemicStatus.UNKNOWN}
+        ):
+            future_relevance = min(future_relevance, 0.65)
+            consequence = min(consequence, 0.65)
+        return MemoryRetentionSignals(
+            future_relevance=future_relevance,
+            consequence=consequence,
+            basis="TYPED_KIND_AND_EPISTEMIC_STATUS_HEURISTIC",
+        )
+
     def capture(
         self,
         draft: MemoryDraft,
         *,
-        signals: MemoryRetentionSignals = MemoryRetentionSignals(),
+        signals: MemoryRetentionSignals | None = None,
         memory_id: str | None = None,
     ) -> MemoryCaptureResult:
         """Assess and place a new record in working memory, never auto-persisting."""
         self._ensure_open()
+        if signals is None:
+            signals = self._default_signals(draft)
         self._validate_signals(signals)
         if memory_id is not None:
             if not isinstance(memory_id, str) or not memory_id.strip():
@@ -184,7 +219,7 @@ class MemoryRuntime:
             consequence=signals.consequence,
         )
         identifier = self.memory_core.remember_now(draft, memory_id=memory_id)
-        return MemoryCaptureResult(identifier, assessment, False)
+        return MemoryCaptureResult(identifier, assessment, False, signals.basis)
 
     def rehearse(self, memory_id: str) -> int:
         self._ensure_open()
@@ -195,13 +230,28 @@ class MemoryRuntime:
         self,
         memory_id: str,
         *,
-        signals: MemoryRetentionSignals = MemoryRetentionSignals(),
+        signals: MemoryRetentionSignals | None = None,
         association_limit: int = 10,
         revision_limit: int = 10,
     ) -> MemoryRuntimeReview:
         """Return a read-only retention/association/revision review packet."""
         self._ensure_open()
         self._validate_memory_id(memory_id)
+        if signals is None:
+            if memory_id in self.memory_core.working.ids():
+                signals = self._default_signals(self.memory_core.working.get(memory_id))
+            else:
+                record_for_signals = self.long_term.get(memory_id, include_archived=False)
+                signals = self._default_signals(MemoryDraft(
+                    kind=record_for_signals.kind,
+                    content=record_for_signals.content,
+                    origin=record_for_signals.origin,
+                    source=record_for_signals.source,
+                    epistemic_status=record_for_signals.epistemic_status,
+                    importance=record_for_signals.importance,
+                    tags=record_for_signals.tags,
+                    related_ids=record_for_signals.related_ids,
+                ))
         self._validate_signals(signals)
         for name, value in (
             ("association_limit", association_limit),
@@ -245,7 +295,9 @@ class MemoryRuntime:
                 "Retention signals are caller-supplied; text is not treated as proof of importance.",
                 "Associations and revision candidates are suggestions, not established relationships or contradictions.",
                 "This review does not write, promote, revise, archive, or adjudicate any memory.",
+                "Default retention signals, when used, are derived from typed memory kind and epistemic status rather than free-text meaning.",
             ),
+            signals.basis,
         )
 
     def promote(
