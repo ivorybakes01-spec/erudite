@@ -1,7 +1,7 @@
 {
   "schema": "ERUDITE_HUMAN_KNOWLEDGE_QUERY_BENCHMARK_V1",
   "purpose": "Visible regression benchmark for CBit-native retrieval over the manually authored Human Knowledge v1 catalog.",
-  "catalog_claim_count": 155,
+  "catalog_claim_count": 188,
   "limitations": [
     "This is a deterministic regression set, not a hidden holdout or an estimate of general human-level knowledge.",
     "Queries are already expressed in CBit; the benchmark does not measure English understanding or translation.",
@@ -270,6 +270,134 @@
       "question": "QUESTION[ASK context=\"ETHICS:ARISTOTELIAN_VIRTUE_ETHICS\" (? ? ?)]",
       "expected_status": "ANSWERED",
       "expected_match_count": 4
+    },
+    {
+      "id": "HK33",
+      "domain": "self-perception",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:SELF_PERCEPTION\" (SELF_EFFICACY IS_JUDGMENT_ABOUT ABILITY_TO_PERFORM_A_TASK_IN_A_CONTEXT)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(SELF_EFFICACY IS_JUDGMENT_ABOUT ABILITY_TO_PERFORM_A_TASK_IN_A_CONTEXT)"
+      ]
+    },
+    {
+      "id": "HK34",
+      "domain": "self-disclosure",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:INTERPERSONAL_COMMUNICATION\" (SELF_DISCLOSURE IS PURPOSEFUL_DISCLOSURE_OF_PERSONAL_INFORMATION_TO_ANOTHER_PERSON)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(SELF_DISCLOSURE IS PURPOSEFUL_DISCLOSURE_OF_PERSONAL_INFORMATION_TO_ANOTHER_PERSON)"
+      ]
+    },
+    {
+      "id": "HK35",
+      "domain": "emotion-communication",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:EMOTION_COMMUNICATION\" (EMPATHY CAN_STRENGTHEN INTERPERSONAL_BONDS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(EMPATHY CAN_STRENGTHEN INTERPERSONAL_BONDS)"
+      ]
+    },
+    {
+      "id": "HK36",
+      "domain": "listening",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:LISTENING\" (ACTIVE_LISTENING CAN_INCLUDE PARAPHRASING_AND_CLARIFYING_QUESTIONS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(ACTIVE_LISTENING CAN_INCLUDE PARAPHRASING_AND_CLARIFYING_QUESTIONS)"
+      ]
+    },
+    {
+      "id": "HK37",
+      "domain": "conflict",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:CONFLICT\" (VALIDATION CAN_DEESCALATE CONFLICT_WITHOUT_REQUIRING_AGREEMENT)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(VALIDATION CAN_DEESCALATE CONFLICT_WITHOUT_REQUIRING_AGREEMENT)"
+      ]
+    },
+    {
+      "id": "HK38",
+      "domain": "relationships",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:RELATIONSHIPS\" (PERSONAL_RELATIONSHIPS MEET EMOTIONAL_RELATIONAL_AND_INSTRUMENTAL_NEEDS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(PERSONAL_RELATIONSHIPS MEET EMOTIONAL_RELATIONAL_AND_INSTRUMENTAL_NEEDS)"
+      ]
+    },
+    {
+      "id": "HK39",
+      "domain": "friendship",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:FRIENDSHIP\" (FRIENDSHIP IS VOLUNTARY_INTERPERSONAL_RELATIONSHIP_WITH_MUTUAL_INFLUENCE)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(FRIENDSHIP IS VOLUNTARY_INTERPERSONAL_RELATIONSHIP_WITH_MUTUAL_INFLUENCE)"
+      ]
+    },
+    {
+      "id": "HK40",
+      "domain": "family-communication",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:FAMILY_COMMUNICATION\" (FAMILY_RITUALS INCLUDE PATTERNED_INTERACTIONS_TRADITIONS_AND_CELEBRATIONS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(FAMILY_RITUALS INCLUDE PATTERNED_INTERACTIONS_TRADITIONS_AND_CELEBRATIONS)"
+      ]
+    },
+    {
+      "id": "HK41",
+      "domain": "self-perception-pattern",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:SELF_PERCEPTION\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 5
+    },
+    {
+      "id": "HK42",
+      "domain": "self-disclosure-pattern",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:INTERPERSONAL_COMMUNICATION\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 3
+    },
+    {
+      "id": "HK43",
+      "domain": "emotion-communication-pattern",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:EMOTION_COMMUNICATION\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 4
+    },
+    {
+      "id": "HK44",
+      "domain": "listening-pattern",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:LISTENING\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 5
+    },
+    {
+      "id": "HK45",
+      "domain": "conflict-pattern",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:CONFLICT\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 7
+    },
+    {
+      "id": "HK46",
+      "domain": "relationships-pattern",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:RELATIONSHIPS\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 8
+    },
+    {
+      "id": "HK47",
+      "domain": "friendship-pattern",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:FRIENDSHIP\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 2
+    },
+    {
+      "id": "HK48",
+      "domain": "family-communication-pattern",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:FAMILY_COMMUNICATION\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 3
     }
   ]
 }
