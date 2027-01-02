@@ -78,6 +78,12 @@ class HumanKnowledgeCatalogTests(unittest.TestCase):
             item.kind is EvidenceOriginKind.DOCUMENT
             for item in origin_records.values()
         ))
+        for source in sources:
+            self.assertTrue(any(
+                source.url in origin.description
+                and source.license_note in origin.description
+                for origin in origin_records.values()
+            ))
 
         for proposition_id in report.proposition_ids:
             record = interface.inspect(proposition_id)
