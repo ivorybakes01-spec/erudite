@@ -168,12 +168,22 @@ class ContinuousLearningCoordinatorTests(unittest.TestCase):
         summary = self.learning.outcome_summary(context="lab-A")
         self.assertEqual(summary, (("strategy-X", 2, summary[0][2]),))
         self.assertEqual(summary[0][2], Decimal('0.6'))
+        self.assertIsNone(self.learning.recommend_action(context="lab-A"))
+        for index in range(3):
+            self.learning.record_outcome(
+                f"DECISION-Y-{index}", "lab-A", "strategy-Y", "0.9",
+                source="experiment",
+            )
+        recommendation = self.learning.recommend_action(context="lab-A")
+        self.assertEqual(recommendation.action, "strategy-Y")
+        self.assertEqual(recommendation.observations, 3)
+        self.assertEqual(recommendation.disposition, "RECOMMENDATION_ONLY")
         self.learning.close()
         reopened = ContinuousLearningCoordinator(self.interface, self.path)
         try:
             self.assertEqual(reopened.outcome_summary(context="lab-A")[0][1], 2)
             self.assertEqual(
-                len(reopened.events(kind="OUTCOME")), 3
+                len(reopened.events(kind="OUTCOME")), 6
             )
         finally:
             reopened.close()
