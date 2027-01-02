@@ -377,6 +377,8 @@ class PlanLifecycleLedger:
             if step.risk is None:
                 blockers.append(f"MISSING_RISK:{step.action}")
             for resource, amount in step.resource_requirements:
+                if amount == 0:
+                    continue
                 if resource not in budget:
                     blockers.append(f"MISSING_RESOURCE_BUDGET:{resource}")
                 elif amount > budget[resource]:
