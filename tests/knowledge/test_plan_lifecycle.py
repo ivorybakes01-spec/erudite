@@ -475,12 +475,16 @@ class PlanLifecycleTests(unittest.TestCase):
         self.interface.register_action(parse_action_schema(
             "unlock (?PERSON HAS_KEY IRON_KEY) => (?PERSON AT GATE)"
         ))
+        self.interface.register_action(parse_action_schema(
+            "open_gate (?PERSON HAS_KEY IRON_KEY) => (?PERSON AT GATE)"
+        ))
         plan = self.coordinator.propose_for_objective(
-            "reach-gate", risk_estimates={"unlock": 0.1}
+            "reach-gate", risk_estimates={"unlock": 0.1, "open_gate": 0.2}
         )
         self.assertEqual(plan.objective_id, "reach-gate")
         self.assertEqual(plan.status, PlanStatus.PROPOSED)
         self.assertEqual(self.ledger.steps(plan.plan_id)[0].action, "unlock")
+        self.assertGreaterEqual(len(self.coordinator.alternatives(plan.plan_id)), 1)
 
     def test_coordinator_rejects_inactive_objective(self):
         self.agency_ledger.update_objective(
