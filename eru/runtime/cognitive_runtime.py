@@ -10,8 +10,13 @@ import json
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
+from typing import Callable, Mapping
 
 from eru.knowledge.core.agency import SelfEvaluation
+from eru.knowledge.core.agency_coordinator import (
+    ActionDeliberationSpec,
+    AgencyActionGuard,
+)
 from eru.knowledge.core.action_evaluation import (
     ActionEvaluation,
     ActionEvaluator,
@@ -287,6 +292,19 @@ class CognitiveRuntime:
             reasoning=cycle.reasoning,
             reasoning_cycle=cycle,
         )
+
+    def create_action_guard(
+        self,
+        spec_provider: Callable[[str, Mapping[str, str]], ActionDeliberationSpec],
+    ) -> AgencyActionGuard:
+        """Build the shared agency preflight adapter for environment action guards.
+
+        The environment supplies a fresh, state-specific ActionDeliberationSpec
+        for each exact action/state pair. The returned callable can be passed
+        to scientific runners and interactive environment sessions.
+        """
+        self._ensure_open()
+        return AgencyActionGuard(self.runtime.agency_coordinator, spec_provider)
 
     def review_action_outcome(
         self,
