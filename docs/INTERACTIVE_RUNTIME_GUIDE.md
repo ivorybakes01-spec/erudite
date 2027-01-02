@@ -332,6 +332,7 @@ interpret free-form English as a command:
 
 ```text
 message QUESTION: ASK (DOG CAN FLY)
+message QUESTION: ASK context="PSYCHOLOGY:PERSONALITY" (FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE)
 message ASSERTION: (ALICE READ BOOK)
 message REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
 ```
@@ -362,7 +363,8 @@ request (ERU REQUEST_REASONING_TASK TASK_<uppercase-hex-id>)
 encode identifiers; they do not create knowledge. Direct requests use the
 existing ANSWER message act, include a canonical CBit result when one exists,
 and may additionally provide an English readback. Unknown operations and
-unsupported CBit components are refused.
+unsupported CBit components are refused. Context is exact scope, not a
+wildcard: use the stored context prefix when querying a scoped proposition.
 
 The shell stores integrated learning and agency journals in
 `cbit_workspace.runtime.sqlite` beside the default workspace. This is local
