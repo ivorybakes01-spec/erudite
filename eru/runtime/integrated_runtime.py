@@ -19,9 +19,12 @@ from uuid import uuid4
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.agency import AgencyLedger
 from eru.knowledge.core.agency_coordinator import AgencyCoordinator
-from eru.knowledge.stores.memory_core import MemoryCore
+from eru.knowledge.stores.memory_core import MemoryCore, MemoryDraft, MemoryRecord
 from eru.knowledge.stores.project_memory import ProjectMemory
 from eru.knowledge.stores.memory_intelligence import MemoryIntelligence, UnifiedMemoryResult
+from eru.knowledge.stores.memory_formation import MemoryFormationAssessment, MemoryFormationPolicy, RetentionRecommendation
+from eru.knowledge.stores.memory_structure import MemoryRelationKind, MemoryStructureStore
+from eru.knowledge.stores.memory_association import AssociativeMemoryRetriever, AssociatedMemoryResult
 from eru.knowledge.core.learning import LearningCoordinator, LearningQuestion, LearningReview
 from eru.runtime.conversation_loop import ConversationLoop, ConversationTurn
 from eru.runtime.learning_dialogue import (
@@ -108,12 +111,26 @@ class EruditeRuntime:
         )
         self.recovery = RecoverableLearningDialogue(self.dialogue, database_path)
         configured_memory = memory_core or self.conversation.memory_core
+        self.memory_formation = MemoryFormationPolicy()
+        self.memory_structure = (
+            MemoryStructureStore(configured_memory.long_term)
+            if configured_memory is not None else None
+        )
         self.memory_intelligence = (
             MemoryIntelligence(
                 configured_memory.long_term,
                 episodic=self.conversation.episodic_memory,
+                formation_policy=self.memory_formation,
             )
             if configured_memory is not None else None
+        )
+        self.associative_memory = (
+            AssociativeMemoryRetriever(
+                self.memory_intelligence, self.memory_structure,
+                configured_memory.long_term, self.conversation.episodic_memory,
+            )
+            if configured_memory is not None and self.conversation.episodic_memory is not None
+            else None
         )
         self.agency = AgencyLedger(database_path)
         self.agency_coordinator = AgencyCoordinator(interface, self.agency)
@@ -215,6 +232,73 @@ class EruditeRuntime:
             raise RuntimeError("memory retrieval requires memory_core configuration")
         return self.memory_intelligence.retrieve(query, limit=limit)
 
+    def assess_memory_formation(
+        self,
+        draft: MemoryDraft,
+        *,
+        rehearsals: int = 0,
+        explicitly_keep: bool = False,
+        future_relevance: float = 0.0,
+        consequence: float = 0.0,
+        uniqueness: float = 0.5,
+        source_quality: float = 0.5,
+    ) -> MemoryFormationAssessment:
+        """Assess durable-memory value without writing or changing epistemic status."""
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        if self.memory_intelligence is None:
+            raise RuntimeError("memory formation requires memory_core configuration")
+        return self.memory_formation.assess(
+            draft, rehearsals=rehearsals, explicitly_keep=explicitly_keep,
+            future_relevance=future_relevance, consequence=consequence,
+            uniqueness=uniqueness, source_quality=source_quality,
+        )
+
+    def retain_memory(
+        self,
+        draft: MemoryDraft,
+        *,
+        approved: bool,
+        rehearsals: int = 0,
+        explicitly_keep: bool = False,
+        future_relevance: float = 0.0,
+        consequence: float = 0.0,
+        uniqueness: float = 0.5,
+        source_quality: float = 0.5,
+    ) -> MemoryRecord:
+        """Persist only an approved persistent candidate; never infer approval."""
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        if self.memory_intelligence is None:
+            raise RuntimeError("memory formation requires memory_core configuration")
+        if not isinstance(approved, bool) or not approved:
+            raise PermissionError("durable memory requires explicit approved=True")
+        assessment = self.assess_memory_formation(
+            draft, rehearsals=rehearsals, explicitly_keep=explicitly_keep,
+            future_relevance=future_relevance, consequence=consequence,
+            uniqueness=uniqueness, source_quality=source_quality,
+        )
+        if assessment.recommendation is not RetentionRecommendation.PERSISTENT_CANDIDATE:
+            raise ValueError("memory does not meet the persistent-candidate policy")
+        return self.memory_intelligence.long_term.add(draft)
+
+    def retrieve_associated_memories(
+        self,
+        query: str,
+        *,
+        limit: int = 20,
+        max_depth: int = 2,
+        relation: MemoryRelationKind | None = None,
+    ) -> tuple[AssociatedMemoryResult, ...]:
+        """Follow explicit typed links and episode references across memory layers."""
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        if self.associative_memory is None:
+            raise RuntimeError("associative retrieval requires memory_core configuration")
+        return self.associative_memory.retrieve(
+            query, limit=limit, max_depth=max_depth, relation=relation
+        )
+
     def open_learning_questions(self) -> tuple[LearningDialogueQuestion, ...]:
         if self._closed:
             raise RuntimeError("runtime is closed")
@@ -237,6 +321,8 @@ class EruditeRuntime:
         self.recovery.close()
         self.dialogue.close()
         self.agency.close()
+        if self.memory_structure is not None:
+            self.memory_structure.close()
         if self._owns_conversation:
             self.conversation.close()
         self._closed = True
