@@ -152,13 +152,14 @@ class EruditeRuntime:
         self.agency = AgencyLedger(database_path)
         self.agency_coordinator = AgencyCoordinator(interface, self.agency)
         self.plan_lifecycle_ledger = PlanLifecycleLedger(database_path)
-        self.planning = PlanLifecycleCoordinator(
-            self.plan_lifecycle_ledger, self.agency_coordinator
-        )
         self.self_model_ledger = SelfModelLedger(database_path)
         self.self_model = SelfModelCoordinator(self.self_model_ledger, self.agency)
         self.continuous_learning = ContinuousLearningCoordinator(
             interface, database_path
+        )
+        self.planning = PlanLifecycleCoordinator(
+            self.plan_lifecycle_ledger, self.agency_coordinator,
+            continuous_learning=self.continuous_learning,
         )
         # Lazy import avoids a module cycle: CognitiveRuntime composes this runtime.
         from eru.runtime.cognitive_runtime import CognitiveRuntime
