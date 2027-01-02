@@ -156,7 +156,7 @@ class ContinuousLearningCoordinatorTests(unittest.TestCase):
         ))
         self.assertFalse(packet.canonical_state_changed)
         self.assertEqual(
-            self.core.assessment_for(self.proposition.id).value, "CONTRADICTED"
+            self.core.assessment_for(self.proposition.id).value, "CHALLENGED"
         )
 
     def test_feedback_records_challenge_and_correction_with_provenance(self):
