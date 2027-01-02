@@ -8,6 +8,7 @@ from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.agency import AgencyLedger, ObjectiveStatus
 from eru.knowledge.core.agency_coordinator import AgencyCoordinator
 from eru.knowledge.core.planning import PlanResult, PlannedStep, PlanningPattern
+from eru.runtime.continuous_learning import ContinuousLearningCoordinator
 from eru.knowledge.core.plan_lifecycle import (
     PlanLifecycleCoordinator, PlanLifecycleLedger, PlanStatus, PlanStepStatus,
 )
@@ -259,6 +260,91 @@ class PlanLifecycleTests(unittest.TestCase):
         self.assertEqual(progress.plan.status, PlanStatus.ACTIVE)
         self.assertEqual(progress.steps[0].status, PlanStepStatus.READY)
         self.assertEqual(len(self.ledger.history(plan.plan_id)), 2)
+
+    def test_verified_plan_outcome_flows_into_continuous_learning(self):
+        learning = ContinuousLearningCoordinator(self.interface, self.path)
+        coordinator = PlanLifecycleCoordinator(
+            self.ledger, self.agency, continuous_learning=learning
+        )
+        try:
+            plan = self.create_proposal(
+                actions=("unlock",),
+                risk_estimates={"unlock": 0.1},
+            )
+            coordinator.activate(
+                plan.plan_id, adjudicator="USER",
+                rationale="Approve the reviewed plan",
+                evidence_refs=("evidence:world-state",),
+            )
+            step = self.ledger.steps(plan.plan_id)[0]
+            coordinator.start_step(
+                plan.plan_id, step.step_id, actor="ERU",
+                rationale="Begin reviewed step",
+                evidence_refs=("observation:preconditions-current",),
+            )
+            progress = coordinator.record_step_outcome(
+                plan.plan_id, step.step_id,
+                observed_outcome="Gate unlocked",
+                success=True, source="environment-observer",
+                evidence_refs=("observation:gate-unlocked",),
+            )
+            self.assertTrue(progress.learning_outcome_recorded)
+            self.assertIsNone(progress.learning_error)
+            summary = learning.outcome_summary(context="quest")
+            self.assertEqual(len(summary), 1)
+            self.assertEqual(summary[0][0], "unlock")
+            self.assertEqual(summary[0][1], 1)
+            self.assertEqual(str(summary[0][2]), "1.0")
+            self.assertIn(
+                "LEARNING_OUTCOME_RECORDED",
+                [event.event_type for event in self.ledger.history(plan.plan_id)],
+            )
+        finally:
+            learning.close()
+
+    def test_missing_plan_context_is_not_fabricated_for_learning(self):
+        learning = ContinuousLearningCoordinator(self.interface, self.path)
+        coordinator = PlanLifecycleCoordinator(
+            self.ledger, self.agency, continuous_learning=learning
+        )
+        try:
+            result = PlanResult(
+                goal="(MIRA AT GATE)", context=None, found=True,
+                steps=(PlannedStep(
+                    "unlock", (("PERSON", "MIRA"),),
+                    ("(MIRA COMPLETED_UNLOCK)",), cost=1.0,
+                ),),
+                explored_states=1, total_cost=1.0,
+            )
+            plan = self.ledger.create_plan(
+                "reach-gate", result, description="No context plan",
+                source="test-planner", risk_estimates={"unlock": 0.1},
+            )
+            coordinator.activate(
+                plan.plan_id, adjudicator="USER",
+                rationale="Approve the plan",
+                evidence_refs=("evidence:world-state",),
+            )
+            step = self.ledger.steps(plan.plan_id)[0]
+            coordinator.start_step(
+                plan.plan_id, step.step_id, actor="ERU",
+                rationale="Begin step",
+                evidence_refs=("observation:preconditions-current",),
+            )
+            progress = coordinator.record_step_outcome(
+                plan.plan_id, step.step_id,
+                observed_outcome="Gate unlocked",
+                success=True, source="environment-observer",
+                evidence_refs=("observation:gate-unlocked",),
+            )
+            self.assertFalse(progress.learning_outcome_recorded)
+            self.assertIn("no explicit context", progress.learning_error)
+            self.assertFalse(any(
+                event.event_type == "LEARNING_OUTCOME_RECORDED"
+                for event in self.ledger.history(plan.plan_id)
+            ))
+        finally:
+            learning.close()
 
     def test_coordinator_uses_existing_agency_planner(self):
         self.interface.assert_cbit(
