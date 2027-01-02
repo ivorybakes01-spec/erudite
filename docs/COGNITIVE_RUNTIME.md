@@ -77,6 +77,23 @@ reasoning budgets, unknown task references, and integrity failures are
 explicitly treated as requiring caveats or review by pre-output deliberation.
 Review does not promote knowledge or rewrite the result.
 
+## Shared action authorization adapter
+
+`create_action_guard(spec_provider)` returns the existing
+`AgencyActionGuard` bound to this runtime's persistent `AgencyCoordinator`.
+The environment/application supplies a fresh `ActionDeliberationSpec` for
+each exact action and visible-state pair. The guard validates the action ID,
+runs and persists the agency preflight, and returns only an authorization
+boolean; it never executes the action.
+
+The returned callable can be supplied to the scientific runner, scientific
+exploration session, and grid-world benchmark. This composes the existing
+authorization service rather than creating a parallel policy. The
+`spec_provider` remains responsible for constructing an accurate state-bound
+action model, consequence classification, reversibility, authority, and
+evidence basis. Its identity and supplied claims are not authenticated by this
+adapter.
+
 ## Prediction/outcome mistake review
 
 The cognitive runtime exposes `review_action_outcome(predicted, observed,
