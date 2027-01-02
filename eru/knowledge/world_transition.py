@@ -134,6 +134,7 @@ def review_action_transition(
         "TEMPORAL_PRECEDENCE_IS_NOT_CAUSATION",
         "ALTERNATIVE_CAUSES_AND_CONFOUNDERS_HAVE_NOT_BEEN_EXCLUDED",
         "ONE_OBSERVED_SEQUENCE_IS_NOT_A_VALIDATED_TRANSITION_MODEL",
+        "CALLER_SUPPLIED_EVENT_TIMESTAMPS_ARE_NOT_AUTHENTICATED_BY_THIS_REVIEW",
         "NO_PLANNING_ACTION_SCHEMA_WAS_REGISTERED",
     ]
 
@@ -167,12 +168,19 @@ def review_action_transition(
         evidence_ids = tuple(dict.fromkeys(
             (*[str(item.id) for item in action_evidence], *effect_evidence)
         ))
+        effect_event_time = later.event_at
+        if effect_event_time is not None and not (
+            before.captured_at <= effect_event_time <= after.captured_at
+        ):
+            effect_event_time = None
+            if "EFFECT_EVENT_TIME_OUTSIDE_SNAPSHOT_INTERVAL" not in warnings:
+                warnings.append("EFFECT_EVENT_TIME_OUTSIDE_SNAPSHOT_INTERVAL")
         assessment = assess_causality(
             core,
             action.id,
             effect.id,
             cause_observed_at=action_time,
-            effect_observed_at=later.event_at,
+            effect_observed_at=effect_event_time,
             temporal_evidence_ids=evidence_ids,
         )
         effect_reviews.append(TransitionEffectReview(
