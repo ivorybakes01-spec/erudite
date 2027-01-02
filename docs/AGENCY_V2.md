@@ -109,6 +109,18 @@ fresh action model, consequence level, authority result, and current
 proposition/evidence basis for each observed state. A stale or generic
 authorization must not be reused.
 
+**The execution boundary now fails closed.** `ScientificExperimentRunner`
+requires an action guard before it can execute a selected experiment.
+`ScientificExplorationSession` applies the same guard before every bootstrap
+trial and every later discriminating experiment. The live
+`InteractiveScientificExplorationSession` also requires a guard and calls it
+immediately before every live-environment mutation. A missing guard is a
+construction error; a false result, non-boolean result, or guard exception
+prevents the adapter call. The toy object-world demos provide an explicit
+state-and-legality guard for their isolated simulated environments; real
+environment adapters should wire `AgencyActionGuard` to the current
+SemanticCore evidence and consequence policy.
+
 ## Example
 
 ```python
@@ -176,13 +188,13 @@ if preflight.may_request_execution:
 4. **Goal conflict and revision:** explicit priority ordering exists, but a
    unified cross-system goal-conflict resolver, dependency-aware reprioritising,
    and outcome-driven objective revision remain incomplete.
-5. **External action enforcement:** the live scientific experiment runner
-   and interactive exploration session now expose an optional `ActionGuard`
-   callback immediately before execution. It is not enabled by default for
-   backwards compatibility, so deployments must explicitly wire it to
-   `AgencyCoordinator.preflight_action()`. Other environment adapters,
-   including game-specific runtimes, still need equivalent enforcement. A
-   prior preflight must not be reused after evidence, context, or state changes.
+5. **External action enforcement:** the scientific experiment runner,
+   bootstrap exploration session, and live interactive exploration session now
+   require an `ActionGuard` before execution. This closes the previous
+   unguarded bootstrap and live-action paths. Other environment adapters,
+   including game-specific runtimes and direct execution helpers, still need
+   equivalent enforcement. A prior preflight must not be reused after
+   evidence, context, or state changes.
 6. **Persistence boundary:** agency records and SemanticCore evidence remain
    separate logical stores. The coordinator validates references at use time,
    but a transaction spanning both stores is not provided.
@@ -190,10 +202,30 @@ if preflight.may_request_execution:
 ## Validation commands
 
 ```bash
-python -m unittest tests.knowledge.test_agency tests.knowledge.test_agency_coordinator tests.runtime.test_integrated_runtime -v
+python -m unittest tests.knowledge.test_agency tests.knowledge.test_agency_coordinator tests.runtime.test_integrated_runtime tests.knowledge.test_scientific_exploration_session tests.knowledge.test_interactive_scientific_exploration -v
 python -m unittest discover -s tests -v
 ```
 
 Do not mark Agency v2 complete until both commands pass in the target
 environment and the runtime's external action adapters have been audited for
 preflight enforcement.
+
+
+## Agency v2 execution-gate hardening
+
+The scientific execution path no longer treats agency authorization as an
+optional integration:
+
+- Selected experiments require a guard.
+- Bootstrap observations require the same guard; they are not a bypass around
+  the selected-experiment runner.
+- Live interactive actions require a guard against the current visible state.
+- Refusal, malformed authorization results, and raised guard errors all fail
+  closed before environment execution.
+- Synthetic demos use explicit local state/legality guards. Production adapters
+  must supply the evidence-backed `AgencyActionGuard`.
+
+This is implementation status, not validation status. The focused tests and
+full suite must still be run in the target project environment. In particular,
+audit direct adapter calls outside these three orchestration classes before
+claiming universal action-gate coverage.
