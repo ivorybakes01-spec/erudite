@@ -990,6 +990,7 @@ class PlanLifecycleCoordinator:
             steps=alternative.steps,
             explored_states=int(metadata.get("explored_states", 0)),
             total_cost=alternative.total_cost,
+            stop_reason=metadata.get("stop_reason"),
         )
         replacement = self.ledger.create_plan(
             plan.objective_id, result,
