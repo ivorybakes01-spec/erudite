@@ -63,7 +63,10 @@ class HumanKnowledgeSource:
         reuse_note = self.license_note.casefold()
         if not any(
             marker in reuse_note
-            for marker in ("public domain", "cc by 4.0", "copyright as")
+            for marker in (
+                "public domain", "cc by 4.0", "copyright as",
+                "creative commons attribution (cc by)",
+            )
         ):
             raise ValueError(
                 "source must document an explicit public-domain or permissive reuse basis"
