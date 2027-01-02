@@ -101,8 +101,7 @@ class PlanLifecycleTests(unittest.TestCase):
             goal="(MIRA AT GATE)", context="quest", found=True,
             steps=(primary,), explored_states=8, total_cost=1.0,
             alternatives=(PlanOption(
-                actions=("open",), total_cost=2.0,
-                steps=(alternative,), state_trace=(),
+                steps=(alternative,), total_cost=2.0,
             ),),
         )
         plan = self.ledger.create_plan(
