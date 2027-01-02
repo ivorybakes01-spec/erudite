@@ -13,11 +13,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Iterable
+from uuid import uuid4
 
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.causal_reasoning import CausalAssessment, CausalMechanism, assess_causality
 from eru.knowledge.core.cbit_comparison import CBitComparison, compare_cbits
 from eru.knowledge.core.reasoning_controller import ReasoningController
+from eru.knowledge.core.planning import PlanningPattern
 from eru.knowledge.core.reasoning_models import (
     ReasoningQueryPattern,
     ReasoningReport,
@@ -270,8 +272,10 @@ class AdvancedReasoningCoordinator:
                 concerns.append("PREMISE_CHALLENGED")
             if assessment is PropositionAssessment.CONFLICTING:
                 concerns.append("PREMISE_CONFLICTING")
-            if not support:
-                concerns.append("NO_ACTIVE_DIRECT_SUPPORT")
+            if assessment is PropositionAssessment.SUPPORTED and not support:
+                concerns.append("SUPPORTED_ASSESSMENT_WITHOUT_ACTIVE_SUPPORT")
+            if assessment is PropositionAssessment.INFERRED and not core.derivations_for(proposition_id):
+                concerns.append("INFERRED_PREMISE_HAS_NO_DERIVATION")
             if challenge:
                 concerns.append("ACTIVE_CHALLENGE_EVIDENCE_PRESENT")
             if opposite:
@@ -323,7 +327,9 @@ class AdvancedReasoningCoordinator:
                 plan_unresolved_goals=part.plan_unresolved_goals,
                 query_patterns=part.query_patterns,
             )
-            report = self.controller.run(task, task_id=f"advanced:{part.part_id}")
+            report = self.controller.run(
+                task, task_id=f"advanced:{part.part_id}:{uuid4().hex}"
+            )
             status = "COMPLETE" if report.status is ReasoningStatus.COMPLETE else "UNRESOLVED"
             results.append(ProblemPartResult(part.part_id, status, report))
             if status == "COMPLETE":
@@ -333,8 +339,8 @@ class AdvancedReasoningCoordinator:
         core = self.interface.workspace.reasoner.core
         comparisons: list[tuple[PatternPair, CBitComparison]] = []
         for pair in request.pattern_pairs:
-            left = core.get_cbit(pair.left_cbit_id)
-            right = core.get_cbit(pair.right_cbit_id)
+            left = core.get_cbit(PropositionId(pair.left_cbit_id))
+            right = core.get_cbit(PropositionId(pair.right_cbit_id))
             if left is None or right is None:
                 raise KeyError(
                     f"pattern pair references unknown CBit: {pair.left_cbit_id}, {pair.right_cbit_id}"
