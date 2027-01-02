@@ -832,7 +832,10 @@ def _get_or_create_source(core, source: HumanKnowledgeSource):
 
 
 def _get_or_create_origin(core, source: HumanKnowledgeSource):
-    description = f"{source.title} | {source.locator} | {source.url}"
+    description = (
+        f"{source.title} | {source.locator} | {source.url} | "
+        f"reuse-and-attribution: {source.license_note}"
+    )
     existing = next(
         (
             item for item in core.evidence_origins()
