@@ -40,6 +40,7 @@ from eru.knowledge.stores.memory_core import (
     MemoryKind,
     MemoryOrigin,
     MemoryRecord,
+    MemorySupersession,
     MemorySearchResult,
     WorkingMemory,
 )
@@ -87,6 +88,7 @@ __all__ = [
     "MemoryKind",
     "MemoryOrigin",
     "MemoryRecord",
+    "MemorySupersession",
     "MemorySearchResult",
     "WorkingMemory",
     "MemoryLink",
