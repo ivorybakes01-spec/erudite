@@ -223,15 +223,23 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         try:
             self.assertIsNotNone(runtime.human_knowledge_report)
             self.assertEqual(runtime.human_knowledge_report.total_entries, 73)
-            turn = runtime.handle(
+            unscoped = runtime.handle(
                 "QUESTION: ASK "
                 "(FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE)"
             )
-            self.assertIsNotNone(turn.conversation_turn)
-            self.assertIn("STATUS: SUPPORTED", turn.conversation_turn.outgoing.content)
+            self.assertEqual(
+                unscoped.conversation_turn.outgoing.content.splitlines()[0],
+                "STATUS: UNKNOWN",
+            )
+            scoped = runtime.handle(
+                'QUESTION: ASK context="PSYCHOLOGY:PERSONALITY" '
+                "(FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE)"
+            )
+            self.assertIsNotNone(scoped.conversation_turn)
+            self.assertIn("STATUS: ANSWERED", scoped.conversation_turn.outgoing.content)
             self.assertIn(
                 "FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE",
-                turn.conversation_turn.outgoing.content,
+                scoped.conversation_turn.outgoing.content,
             )
         finally:
             runtime.close()
