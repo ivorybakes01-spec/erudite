@@ -24,6 +24,12 @@ from eru.runtime.integrated_runtime import (
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
 from eru.runtime.output_intelligence import OutputPlanner, OutputRequest
 from eru.runtime.reasoning_cycle import ReasoningCycle, ReasoningCycleReport, ReasoningCycleRequest
+from eru.knowledge.situation_model import SituationSnapshot
+from eru.knowledge.world_transition import (
+    ActionTransitionReview,
+    review_action_transition as assess_action_transition,
+)
+from datetime import datetime
 
 
 @dataclass(frozen=True)
@@ -50,6 +56,7 @@ class CognitiveRuntimeResult:
     cbit_output: str | None = None
     outgoing: ConversationMessage | None = None
     learning_questions: tuple[IntegratedLearningQuestion, ...] = ()
+    transition_review: ActionTransitionReview | None = None
 
 
 class CognitiveRuntime:
@@ -252,6 +259,63 @@ class CognitiveRuntime:
             trace,
             reasoning=cycle.reasoning,
             reasoning_cycle=cycle,
+        )
+
+    def review_action_transition(
+        self,
+        before: SituationSnapshot,
+        after: SituationSnapshot,
+        *,
+        action_proposition_id: str,
+        action_observed_at: datetime,
+    ) -> CognitiveRuntimeResult:
+        """Review one observed action/state sequence without promoting a model."""
+        self._ensure_open()
+        review = assess_action_transition(
+            self.runtime.interface.workspace.reasoner.core,
+            before,
+            after,
+            action_proposition_id=action_proposition_id,
+            action_observed_at=action_observed_at,
+        )
+        readback = (
+            f"Action-transition review: {review.status.value}; "
+            f"{len(review.effect_reviews)} supported post-action change candidate(s); "
+            f"{len(review.causal_effect_ids)} with temporal precedence evidence. "
+            "No causal fact or planning action was established."
+        )
+        cycle = self.reasoning_cycle.run(ReasoningCycleRequest(
+            question="Review the supplied observed action-to-state transition.",
+            draft=readback,
+            upstream_status="NEEDS_REVIEW",
+            answer_basis=(
+                "The caller supplied before/after SituationSnapshots, an exact "
+                "supported action proposition, and its observed event time."
+            ),
+            context_considerations=review.warnings,
+        ))
+        trace = (
+            CognitiveTraceStep(
+                "action_transition_review",
+                review.status.value,
+                "Existing situation comparison and conservative causal assessment were composed; no transition was promoted.",
+                action_proposition_id,
+            ),
+            *tuple(
+                CognitiveTraceStep(
+                    stage.name, stage.status.value,
+                    f"{stage.rationale} {stage.summary}",
+                )
+                for stage in cycle.stages
+            ),
+        )
+        return CognitiveRuntimeResult(
+            "action_transition_review",
+            review.status.value,
+            trace,
+            english_readback=readback,
+            reasoning_cycle=cycle,
+            transition_review=review,
         )
 
     def review_learning(
