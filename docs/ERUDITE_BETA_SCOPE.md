@@ -174,8 +174,9 @@ The following work remains open even when focused unit tests pass:
       disagreement review.
 - [ ] Planning: durable plans, progress monitoring, and evidence-backed
       replanning after failed outcomes.
-- [ ] Communication: complete CBit-native memory and capability request
-      surfaces without free-text command guessing.
+- [ ] Communication: add CBit-native, adjudication-safe mutation envelopes for
+      memory promotion/revision/associations and complete remaining capability
+      request surfaces without free-text command guessing.
 - [ ] Self-model: explicit computational state and measurable emotion-like
       signals, with tests showing how they influence decisions.
 - [ ] Beta integration: cross-system failure injection, persistence/restart
