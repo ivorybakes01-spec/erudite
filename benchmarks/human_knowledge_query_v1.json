@@ -235,7 +235,7 @@
       "domain": "ethics-pattern",
       "question": "QUESTION[ASK context=\"PHILOSOPHY:ETHICS\" (? ? ?)]",
       "expected_status": "ANSWERED",
-      "expected_match_count": 21
+      "expected_match_count": 11
     },
     {
       "id": "HK28",
@@ -249,6 +249,27 @@
       "domain": "invalid",
       "question": "QUESTION[ASK context=\"HUMAN:CULTURE\" (CULTURE INCLUDES)]",
       "expected_status": "REFUSED"
+    },
+    {
+      "id": "HK30",
+      "domain": "mill-utilitarianism-pattern",
+      "question": "QUESTION[ASK context=\"ETHICS:MILL_UTILITARIANISM\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 3
+    },
+    {
+      "id": "HK31",
+      "domain": "kantian-ethics-pattern",
+      "question": "QUESTION[ASK context=\"ETHICS:KANTIAN_ETHICS\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 3
+    },
+    {
+      "id": "HK32",
+      "domain": "aristotelian-virtue-pattern",
+      "question": "QUESTION[ASK context=\"ETHICS:ARISTOTELIAN_VIRTUE_ETHICS\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 4
     }
   ]
 }
