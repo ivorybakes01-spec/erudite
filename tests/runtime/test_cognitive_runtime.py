@@ -372,6 +372,18 @@ class CognitiveRuntimeTests(unittest.TestCase):
             context="TRANSITION_TEST",
         )
         core.create_evidence(action.id, EvidenceStance.SUPPORTS, "action-observer", 0.9)
+        before_effect = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", device.id), Argument("OBJECT", on.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            context="TRANSITION_TEST",
+            data=StructuredData("STATE", "OFF"),
+        )
+        core.create_evidence(
+            before_effect.id, EvidenceStance.SUPPORTS, "state-sensor-before", 0.9
+        )
         effect = core.create_proposition(
             "HAS_STATE",
             (Argument("SUBJECT", device.id), Argument("OBJECT", on.id)),
@@ -379,11 +391,12 @@ class CognitiveRuntimeTests(unittest.TestCase):
             scope=Scope.INDIVIDUAL,
             quantification=Quantification.NONE,
             context="TRANSITION_TEST",
+            data=StructuredData("STATE", "ON"),
         )
-        core.create_evidence(effect.id, EvidenceStance.SUPPORTS, "state-sensor", 0.9)
+        core.create_evidence(effect.id, EvidenceStance.SUPPORTS, "state-sensor-after", 0.9)
         t0 = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
         before = SituationSnapshot.capture(
-            core, (), captured_at=t0, scope="TRANSITION_SESSION"
+            core, (before_effect.id,), captured_at=t0, scope="TRANSITION_SESSION"
         )
         after = SituationSnapshot.capture(
             core, (effect.id,), captured_at=t0 + timedelta(seconds=5),
