@@ -233,7 +233,12 @@ class LongTermMemoryStore:
                 record = self.get(identifier)
                 self._record_event(record, "CREATED")
         except sqlite3.IntegrityError as error:
-            raise ValueError(f"memory ID already exists: {identifier}") from error
+            existing = self._connection.execute(
+                "SELECT 1 FROM memory_records WHERE id=?", (identifier,)
+            ).fetchone()
+            if existing is not None:
+                raise ValueError(f"memory ID already exists: {identifier}") from error
+            raise
         return record
 
     def revise(
