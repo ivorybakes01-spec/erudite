@@ -72,10 +72,10 @@ history through `human_knowledge_source_reliability_history(...)`.
 
 ## Current state and limitations
 
-- 188 manually authored CBit claims.
-- 51 exact source pages.
-- 13 publication identities.
-- 13 publication reliability records, initially unassessed.
+- 220 manually authored CBit claims.
+- 58 exact source pages.
+- 14 publication identities.
+- 14 publication reliability records, initially unassessed.
 - The current catalog audit has no self-reference or directed-cycle findings.
 - The 76 focused and 2,060 full-suite tests passed on commit
   57176c82957221de771c6df44258442541871faf (14 optional skips).
