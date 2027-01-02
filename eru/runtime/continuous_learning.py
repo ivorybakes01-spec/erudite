@@ -25,6 +25,7 @@ from eru.knowledge.situation_model import SituationSnapshot
 from eru.knowledge.world_learning import (
     ExperienceReviewPacket, WorldExperienceLearner,
 )
+from eru.runtime.learning_evolution import LearningEvolutionEngine
 
 
 @dataclass(frozen=True)
@@ -179,6 +180,9 @@ class ContinuousLearningCoordinator:
         """)
         self._db.commit()
         self._closed = False
+        # Share the canonical workspace and durable database; evolution only
+        # adds review candidates and audit records, never a second truth store.
+        self.evolution = LearningEvolutionEngine(self, database_path)
 
     def _ensure_open(self) -> None:
         if self._closed:
@@ -662,6 +666,7 @@ class ContinuousLearningCoordinator:
     def close(self) -> None:
         if self._closed:
             return
+        self.evolution.close()
         self._db.close()
         self._closed = True
 
