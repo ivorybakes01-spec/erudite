@@ -56,6 +56,7 @@ automatically define current behavior.
 - [Outcome valuation](OUTCOME_VALUATION.md) — outcome valuation model and boundaries.
 - [Action evaluation](ACTION_EVALUATION.md) — explicit action and consequence evaluation.
 - [World context and change attribution](WORLD_CONTEXT_AND_CHANGE_ATTRIBUTION.md) — action attribution and observed world changes.
+- [Observed action-transition reasoning v1](OBSERVED_ACTION_TRANSITION_REASONING_V1.md) — semantic snapshot comparison and evidence-linked temporal review without causal promotion.
 - [Memory Core v1](MEMORY_CORE_V1.md) — typed autobiographical memory, working/long-term separation, provenance, retrieval, and consolidation.
 - [Memory Architecture v2](MEMORY_ARCHITECTURE_V2.md) — typed memory relationships, waypoint lifecycle, and volatile scoped working context.
 - [Temporal reasoning](TEMPORAL_REASONING.md) — conservative classification of persistent, temporary, and unconfirmed outcome shifts.
