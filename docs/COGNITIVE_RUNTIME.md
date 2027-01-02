@@ -47,9 +47,11 @@ Obtain reversible uppercase-hex references with
 `CognitiveRuntime.encode_reference("CONTEXT_", context)`. Search results
 return `RETURN_MEMORY_MATCH` or `RETURN_EPISODE_MATCH` references; the
 corresponding records remain in their source stores. Memory review and
-self-model requests are read-only. Promotion, revision, and relationship
-adjudication remain explicit runtime API operations; CBit mutation commands
-are not enabled until their adjudication envelope is specified.
+self-model requests are read-only. Their `RETURN_*` CBit tuples are typed
+references to records or review directives, not new SemanticCore world
+assertions. Promotion, revision, and relationship adjudication remain explicit
+runtime API operations; CBit mutation commands are not enabled until their
+adjudication envelope is specified.
 
 Saved task IDs and proposition IDs may contain characters that are not legal
 CBit labels. Obtain reversible CBit-safe references with
