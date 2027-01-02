@@ -90,8 +90,8 @@ class MemoryIntelligenceTests(unittest.TestCase):
         self.assertIn("POSSIBLE_POLARITY_DIFFERENCE", review.signals)
         self.assertIn("POSSIBLE_VALUE_DIFFERENCE", review.signals)
 
-        third = self.add("The server currently runs on port 8080")
-        fourth = self.add("The server previously ran on port 8081")
+        third = self.add("The gateway service currently runs on port 8080")
+        fourth = self.add("The gateway service previously ran on port 8081")
         update = self.intelligence.review_revisions(third.id, minimum_similarity=0.3)[0]
         self.assertEqual(update.second_memory_id, fourth.id)
         self.assertEqual(update.review_kind, "POSSIBLE_UPDATE")
