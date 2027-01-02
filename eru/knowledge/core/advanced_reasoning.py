@@ -62,6 +62,16 @@ class ProblemPart:
                 raise TypeError(f"{name} must be a tuple")
         if not self.goal_ids and not self.query_patterns:
             raise ValueError("each problem part needs a goal or query pattern")
+        if any(not isinstance(item, str) or not item.strip() for item in self.goal_ids):
+            raise ValueError("problem part goal IDs must be non-empty text")
+        if not all(isinstance(item, ReasoningQueryPattern) for item in self.query_patterns):
+            raise TypeError("problem part query patterns must be ReasoningQueryPattern records")
+        if any(not isinstance(item, str) or not item.strip() for item in self.depends_on):
+            raise ValueError("problem part dependencies must be non-empty IDs")
+        if any(not isinstance(item, str) or not item.strip() for item in self.focus_referents):
+            raise ValueError("focus referents must be non-empty IDs")
+        if not isinstance(self.plan_unresolved_goals, bool):
+            raise TypeError("plan_unresolved_goals must be bool")
         if len(set(self.goal_ids)) != len(self.goal_ids):
             raise ValueError("problem part goal IDs must be unique")
         if len(set(self.depends_on)) != len(self.depends_on):
@@ -141,8 +151,11 @@ class CausalQuestion:
     alternative_cause_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if not self.cause_id.strip() or not self.effect_id.strip():
-            raise ValueError("causal endpoint IDs must be non-empty")
+        if (
+            not isinstance(self.cause_id, str) or not self.cause_id.strip()
+            or not isinstance(self.effect_id, str) or not self.effect_id.strip()
+        ):
+            raise ValueError("causal endpoint IDs must be non-empty text")
         if self.cause_id == self.effect_id:
             raise ValueError("cause and effect IDs must be different")
         for name in ("temporal_evidence_ids", "co_observation_evidence_ids",
@@ -162,8 +175,10 @@ class CausalQuestion:
             value = getattr(self, name)
             if value is not None and not isinstance(value, datetime):
                 raise TypeError(f"{name} must be a datetime or None")
-        if self.reported_claim_id is not None and not self.reported_claim_id.strip():
-            raise ValueError("reported claim ID must be non-empty when supplied")
+        if self.reported_claim_id is not None and (
+            not isinstance(self.reported_claim_id, str) or not self.reported_claim_id.strip()
+        ):
+            raise ValueError("reported claim ID must be non-empty text when supplied")
         if self.mechanism is not None and not isinstance(self.mechanism, CausalMechanism):
             raise TypeError("mechanism must be a CausalMechanism or None")
 
@@ -174,8 +189,11 @@ class PatternPair:
     right_cbit_id: str
 
     def __post_init__(self) -> None:
-        if not self.left_cbit_id.strip() or not self.right_cbit_id.strip():
-            raise ValueError("pattern pair CBit IDs must be non-empty")
+        if (
+            not isinstance(self.left_cbit_id, str) or not self.left_cbit_id.strip()
+            or not isinstance(self.right_cbit_id, str) or not self.right_cbit_id.strip()
+        ):
+            raise ValueError("pattern pair CBit IDs must be non-empty text")
         if self.left_cbit_id == self.right_cbit_id:
             raise ValueError("pattern pair must reference two different CBits")
 
