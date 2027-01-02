@@ -35,7 +35,8 @@ from eru.runtime.cognitive_runtime import (
     CognitiveTraceStep, CognitiveRuntime, CognitiveRuntimeResult,
 )
 from eru.runtime.continuous_learning import (
-    ContinuousLearningCoordinator, ContinuousLearningReview, EvidenceFreshness,
+    ActionLearningRecommendation, ContinuousLearningCoordinator,
+    ContinuousLearningReview, EvidenceFreshness,
     LearningJournalEvent, StaleEvidenceCandidate,
 )
 from eru.runtime.integrated_runtime import (
@@ -47,7 +48,8 @@ __all__ = [
     "LearningAnswerIntent", "RecoverableLearningDialogue",
     "EruditeRuntime", "IntegratedLearningQuestion", "IntegratedRuntimeTurn",
     "AgencyCBitQueryResult",
-    "ContinuousLearningCoordinator", "ContinuousLearningReview",
+    "ActionLearningRecommendation", "ContinuousLearningCoordinator",
+    "ContinuousLearningReview",
     "EvidenceFreshness", "LearningJournalEvent", "StaleEvidenceCandidate",
     "CognitiveRuntime", "CognitiveRuntimeResult", "CognitiveTraceStep",
     "ActionOutcomeReview", "ActionOutcomeReviewStatus",
