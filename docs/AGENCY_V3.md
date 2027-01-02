@@ -84,6 +84,41 @@ No overall "independent agency complete" claim until all six criteria are implem
 
 ## Implementation log
 
+### Batch 6 — semantic action-transition review
+
+Implemented:
+
+- Added `eru/knowledge/world_transition.py`, composing existing situation comparison and causal assessment rather than creating a second truth store.
+- A review requires an exact action proposition that is currently SUPPORTED with active supporting evidence, an explicit action timestamp, and two comparable snapshots.
+- Candidate effects must be currently supported, evidence-backed, and in the same context as the action. Only explicit event timestamps are used.
+- Event timestamps outside the snapshot interval are not used for temporal assessment. Caller-supplied timestamps are explicitly marked unauthenticated.
+- Temporal precedence remains a non-causal classification. Confounders and alternative explanations remain open.
+- Missing observations and withdrawn support are not converted into delete effects. The review does not mutate SemanticCore or register a planning action.
+- Added `CognitiveRuntime.review_action_transition()` and a CBit ANSWER envelope, with the same pre-output review path.
+- Added focused knowledge and runtime regression cases for temporal order, reverse order, missing timestamps, timestamp bounds, context mismatch, unsupported action, unknown action, no mutation, and runtime response.
+
+Limitations:
+
+- This is one observed sequence, not a validated reusable transition model.
+- Existing `WorldContextEngine`, `ActionOutcomeHypothesisGenerator`, `SymbolicActionOutcomeModeler`, and `ActionEvaluator` remain separate systems. Their records are not silently copied into SemanticCore.
+- The semantic review is not yet connected to multi-trial experiment learning, no-action controls, or an authenticated timestamp provider.
+- No local or CI test execution is claimed for these remote repository writes.
+
+### Batch 7 — fail-closed scientific execution entry points
+
+Implemented:
+
+- `ScientificExperimentRunner.execute()` now refuses to execute when no action guard is supplied, and rejects non-boolean or negative authorization.
+- `ScientificExplorationSession` applies the same guard to bootstrap trials and routes selected experiments through the guarded runner. Missing or refused authorization stops the session before the environment call.
+- `GridWorldBenchmark.train()` and `evaluate()` now require explicit action guards. Evaluation rechecks visible state and action legality after approval and immediately before execution.
+- Added regression coverage for missing/refused/non-boolean guards and state-change-after-authorization behavior.
+
+Limitations:
+
+- This closes the audited scientific runner, bootstrap session, and grid-world benchmark pathways. It does not prove every environment adapter or every direct caller is protected by a universal action gate.
+- The guard is still supplied by the environment/application caller; a trusted consequence classifier and common authorization provider remain unfinished.
+- Adapter-level atomic state-token execution is still needed to close races between the final state check and a side effect.
+
 ### Batch 1 — action-gate hardening and runtime composition
 
 Implemented on the Agency v3 branch:
