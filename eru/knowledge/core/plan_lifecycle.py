@@ -131,7 +131,6 @@ class PlanAlternativeRecord:
     ordinal: int
     total_cost: float
     steps: tuple[PlannedStep, ...]
-    state_trace: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -301,15 +300,9 @@ class PlanLifecycleLedger:
             ):
                 raise ValueError("alternative total cost must be finite and non-negative")
             validate_steps(option.steps)
-            if not isinstance(option.state_trace, tuple) or any(
-                not isinstance(item, str) or not item.strip()
-                for item in option.state_trace
-            ):
-                raise ValueError("alternative state trace must contain non-empty text")
             alternatives_payload.append({
                 "ordinal": ordinal,
                 "total_cost": float(option.total_cost),
-                "state_trace": option.state_trace,
                 "steps": [
                     {
                         "action": step.action,
@@ -825,7 +818,6 @@ class PlanLifecycleLedger:
             result.append(
                 PlanAlternativeRecord(
                     int(item["ordinal"]), float(item["total_cost"]), steps,
-                    tuple(item.get("state_trace", ())),
                 )
             )
         return tuple(result)
