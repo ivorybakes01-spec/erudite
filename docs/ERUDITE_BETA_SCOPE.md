@@ -110,11 +110,12 @@ invent a new CBit form where the existing parser/schema does not support it.
 - Understanding how internal state affects decisions.
 - Recognising when additional information or assistance is needed.
 
-**Current foundation:** Agency self-evaluation, objective history, action
-attribution records, reasoning traces, and capability boundaries. Remaining
-work includes a unified persistent self-model and testable internal-state
-signals. Emotion-like signals must be operationally defined, not treated as
-human feelings or evidence of consciousness.
+**Current foundation:** Agency self-evaluation, objective history, and the
+new Self-Model v1 capability ledger, computational-state snapshots, action
+attribution, and deliberation guidance. Remaining work includes broader
+automatic state measurement, calibration, and making the guidance a reviewed
+input across reasoning and planning paths. Emotion-like signals are operational
+indicators, not human feelings or evidence of consciousness.
 
 ## Explicitly deferred: practical capabilities
 
@@ -195,14 +196,14 @@ Update this section only with evidence from actual test runs or demonstrations.
 | Capability | Implementation status | Automated tests | Integrated demonstration |
 |---|---|---|---|
 | Memory stores and structure | Implemented | Existing suite and memory tests | Partial |
-| Memory Runtime v1 | Implemented on its feature branch | CI pending for this branch | Not yet independently demonstrated |
+| Memory Runtime v1 | Implemented on its feature branch | Focused and full CI passed on commit 8c06675; later hardening is undergoing CI | Not yet independently demonstrated |
 | World Understanding v4 | Implemented | User-confirmed passing tests | Partial |
 | Learning v1-v6 | Implemented | User-confirmed passing tests | Partial |
 | Continuous Learning Evolution | Implemented | User-confirmed full suite passing after provenance fallback | Partial |
 | Agency v1-v3 | Implemented | Agency v2 user-confirmed; v3 branch requires its own validation | Partial |
 | Advanced Reasoning | Implemented | CI previously passed its reasoning regression and full suite | Partial |
 | Communication and CognitiveRuntime | Implemented | Existing CI suite | Partial |
-| Unified self-model | Incomplete | Not yet complete | Not yet demonstrated |
+| Self-Model v1 | Implemented on this feature branch | CI pending for latest integration | Not yet independently demonstrated |
 | Practical capabilities | Deferred | Not a beta requirement | Post-beta |
 
 A passing test suite validates only the behavior exercised by that suite. It
