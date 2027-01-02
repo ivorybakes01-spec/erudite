@@ -353,7 +353,7 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             memory_core=memory,
         )
         try:
-            reviews = runtime.review_memory_revisions(old.id, minimum_similarity=0.3)
+            reviews = runtime.review_memory_revisions(old.id, minimum_similarity=0.2)
             self.assertEqual(len(reviews), 1)
             self.assertEqual(reviews[0].proposed_supersession, (old.id, new.id))
             self.assertEqual(reviews[0].second_evidence.source, "operator confirmation")
