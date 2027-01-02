@@ -63,6 +63,10 @@ class MinesweeperEnvironmentTests(unittest.TestCase):
             adapter,
             action_policy=MinesweeperReasoningPolicy(),
             use_discriminating_experiments=False,
+            action_guard=lambda action, state: (
+                dict(adapter.observe()) == dict(state)
+                and action in adapter.available_actions()
+            ),
         ).run(max_actions=5)
 
         self.assertEqual(report.actions_executed, 1)
@@ -83,6 +87,10 @@ class MinesweeperEnvironmentTests(unittest.TestCase):
             adapter,
             action_policy=MinesweeperReasoningPolicy(),
             use_discriminating_experiments=False,
+            action_guard=lambda action, state: (
+                dict(adapter.observe()) == dict(state)
+                and action in adapter.available_actions()
+            ),
         ).run(max_actions=5)
 
         # The opening zero flood-reveals every safe cell. Standard Minesweeper
@@ -115,6 +123,10 @@ class MinesweeperEnvironmentTests(unittest.TestCase):
             adapter,
             action_policy=MinesweeperReasoningPolicy(),
             use_discriminating_experiments=False,
+            action_guard=lambda action, state: (
+                dict(adapter.observe()) == dict(state)
+                and action in adapter.available_actions()
+            ),
         ).run(max_actions=5)
 
         self.assertEqual(report.actions_executed, 0)
