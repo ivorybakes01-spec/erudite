@@ -225,6 +225,15 @@ class ConversationLoop:
                     importance=0.3,
                     tags=("conversation", f"ACT:{incoming.act.value}"),
                     participants=(incoming.speaker, "ERU"),
+                    related_memory_ids=(
+                        tuple(record.id for record in (
+                            project_context.project,
+                            *project_context.updates,
+                            *project_context.open_questions,
+                            *project_context.next_steps,
+                            *project_context.corrections,
+                        )) if project_context is not None else ()
+                    ),
                 ),
                 (
                     EpisodeStepDraft(
