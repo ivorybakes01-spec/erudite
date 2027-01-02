@@ -12,7 +12,8 @@ unblocking, replanning, and abandonment are explicit lifecycle operations.
 ## Lifecycle
 
 1. **Propose:** plan an active AgencyLedger objective using the existing
-   DeveloperInterface planner and persist the resulting ordered steps.
+   DeveloperInterface planner and persist the primary ordered steps plus any
+   returned alternative paths.
 2. **Assess:** retain caller-supplied action-risk estimates, resource budget,
    and per-step resource requirements. Missing risk/resource assessments block
    activation.
@@ -90,6 +91,7 @@ CognitiveRuntime supports:
 - `(ERU REQUEST_PLAN_PROPOSAL OBJECTIVE_<UTF8HEX>)`
 - `(ERU REQUEST_PLAN_PROGRESS PLAN_<UTF8HEX>)`
 - `(ERU REQUEST_PLAN_HISTORY PLAN_<UTF8HEX>)`
+- `(ERU REQUEST_PLAN_ALTERNATIVE ALTERNATIVE_<UTF8HEX>)`
 
 Encode references with `CognitiveRuntime.encode_reference("OBJECTIVE_", id)`
 or `CognitiveRuntime.encode_reference("PLAN_", id)`. A proposal request
@@ -117,6 +119,9 @@ actions.
 
 - Steps are sequential; parallel task graphs and explicit step dependencies
   beyond order are not yet supported.
+- Alternative paths are preserved from the existing planner, but alternative
+  comparison currently exposes cost and ordered actions rather than a richer
+  multi-criteria ranking or automatic selection.
 - Risk and resource estimates are caller-supplied; no calibrated estimator is
   implemented.
 - Resource requirements are availability checks, not a full inventory or
