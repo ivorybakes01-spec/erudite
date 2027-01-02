@@ -13,6 +13,11 @@ from enum import Enum
 from typing import Callable, Mapping
 
 from eru.knowledge.core.agency import SelfEvaluation
+from eru.knowledge.core.advanced_reasoning import (
+    AdvancedReasoningCoordinator,
+    AdvancedReasoningReport,
+    AdvancedReasoningRequest,
+)
 from eru.knowledge.core.agency_coordinator import (
     ActionDeliberationSpec,
     AgencyActionGuard,
@@ -121,8 +126,16 @@ class CognitiveRuntime:
             raise TypeError("runtime must be an EruditeRuntime")
         self.runtime = runtime
         self.reasoning_cycle = ReasoningCycle(runtime.interface)
+        self.advanced_reasoning = AdvancedReasoningCoordinator(runtime.interface)
         self.output_planner = OutputPlanner()
         self._closed = False
+
+    def reason_advanced(self, request: AdvancedReasoningRequest) -> AdvancedReasoningReport:
+        """Run the integrated symbolic problem-solving pipeline over explicit inputs."""
+        self._ensure_open()
+        if not isinstance(request, AdvancedReasoningRequest):
+            raise TypeError("request must be an AdvancedReasoningRequest")
+        return self.advanced_reasoning.reason(request)
 
     def handle(
         self,
