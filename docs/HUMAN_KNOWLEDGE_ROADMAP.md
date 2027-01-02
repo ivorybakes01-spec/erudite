@@ -67,21 +67,34 @@ claim-level sources, scope, uncertainty, and disagreement preserved.
 | Culture and society | Institutions, customs, social structures, cultural variation |
 | People and biography | Publicly documented people, actions, roles, contributions, disputed accounts |
 
-The first batch focuses on personality, motivation, emotion, social psychology,
-and the distinction between descriptive moral psychology and normative
-ethical frameworks. Later batches can broaden into development, relationships,
-culture, institutions, and carefully sourced public biography.
+The first batch now covers public-domain personality measurement references,
+historical psychology from William James and Charles Darwin, Aristotle's
+account of friendship, and ethical frameworks as argued by Mill, Kant, and
+Aristotle. These historical theories are attributed to their authors rather
+than presented as modern consensus. Later batches must add modern empirical
+research, social behaviour, development, culture, institutions, and carefully
+sourced public biography.
 
 ## Source policy
 
-The initial reference set uses introductory academic psychology sources and
-scholarly philosophy references, including OpenStax Psychology 2e, the
-American Psychological Association, and the Stanford Encyclopedia of
-Philosophy. OpenStax Psychology 2e is CC BY-NC-SA 4.0; its attribution and
-share-alike conditions must be respected for any adapted material. The CBit
-entries are original concise propositions, not copied textbook passages.
-Copyrighted scholarly pages are cited as references; their prose is not copied
-into the knowledge corpus.
+The initial source set is deliberately restricted to resources with explicit
+public-domain or permissive reuse statements:
+
+- The International Personality Item Pool states that its items and scales are
+  public domain; no questionnaire items are copied.
+- NIH's IPIP NEO Common Data Elements page lists the instrument copyright as
+  "No"; the catalog records the instrument description, not its items.
+- Carnegie Mellon's IPIP Big-Five Factor Markers page identifies the measure as
+  public domain.
+- The Project Gutenberg editions of William James, Charles Darwin, John Stuart
+  Mill, Immanuel Kant, and Aristotle are identified as public domain in the
+  United States. Their original texts are summarized in new CBit propositions,
+  not copied. Verify jurisdiction-specific status before distribution outside
+  the United States.
+
+Sources that explicitly prohibit ingestion into AI offerings, or whose reuse
+terms are incompatible with the intended project, are excluded from the
+imported catalog unless written permission is obtained.
 
 Every imported source identity remains UNKNOWN unless the source identity is
 independently verified. Source identity verification and claim truth are
@@ -123,6 +136,7 @@ separate questions.
 ## Current implementation status
 
 The CBit communication runtime is implemented and its latest GitHub Actions
-run passed. The human-knowledge source-backed catalog and importer are the next
-implementation batch. Do not describe the backlog items above as completed
-until their tests and provenance checks exist.
+run passed. Human Knowledge v1 now contains 36 CBit claims and 9 source pages,
+with document-level provenance and idempotent import logic. Focused tests are
+written; their current CI result is pending. Do not describe the importer as
+validated until that run passes.
