@@ -93,11 +93,22 @@ class ConversationLoop:
         self.output_planner = OutputPlanner()
         self.output_composer = output_composer or OutputComposer()
         self.reasoning_cycle = ReasoningCycle(interface, style_id=style_id)
+        self._closed = False
+
+    def close(self) -> None:
+        """Close only the episodic connection created and owned by this loop."""
+        if self._closed:
+            return
+        if self.episodic_memory is not None:
+            self.episodic_memory.close()
+        self._closed = True
 
     def handle(
         self, message: ConversationMessage | str, *, project_id: str | None = None
     ) -> ConversationTurn:
         """Handle a message; project context is attached only by explicit ID."""
+        if self._closed:
+            raise RuntimeError("conversation loop is closed")
         incoming = parse_message(message) if isinstance(message, str) else message
         recalled: tuple[MemorySearchResult, ...] = ()
         recalled_episodes: tuple[EpisodeSearchResult, ...] = ()
