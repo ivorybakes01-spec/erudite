@@ -266,6 +266,37 @@ class PlanLifecycleTests(unittest.TestCase):
                 rationale="Cannot skip first step",
             )
 
+    def test_future_pending_step_cannot_be_blocked_out_of_order(self):
+        plan = self.create_proposal(risk_estimates={"unlock": 0.1, "cross": 0.2})
+        self.activate(plan)
+        second = self.ledger.steps(plan.plan_id)[1]
+        with self.assertRaises(ValueError):
+            self.ledger.block_step(
+                plan.plan_id, second.step_id, actor="environment",
+                reason="Cannot block an unready step",
+                evidence_refs=("observation:future-blocker",),
+            )
+
+    def test_in_progress_plan_cannot_be_abandoned(self):
+        plan = self.create_proposal(risk_estimates={"unlock": 0.1, "cross": 0.2})
+        self.activate(plan)
+        first = self.ledger.steps(plan.plan_id)[0]
+        self.ledger.start_step(
+            plan.plan_id, first.step_id, actor="ERU",
+            rationale="Begin current step",
+        )
+        with self.assertRaisesRegex(ValueError, "in progress"):
+            self.ledger.abandon(
+                plan.plan_id, actor="USER", reason="Cannot abandon an active step",
+            )
+
+    def test_invalid_resource_requirement_container_is_rejected(self):
+        with self.assertRaises(TypeError):
+            self.create_proposal(
+                risk_estimates={"unlock": 0.1, "cross": 0.2},
+                resource_requirements=[],
+            )
+
     def test_abandonment_is_append_only_and_terminal(self):
         plan = self.create_proposal(risk_estimates={"unlock": 0.1, "cross": 0.2})
         abandoned = self.ledger.abandon(
