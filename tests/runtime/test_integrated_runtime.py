@@ -222,7 +222,7 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         )
         try:
             self.assertIsNotNone(runtime.human_knowledge_report)
-            self.assertEqual(runtime.human_knowledge_report.total_entries, 122)
+            self.assertEqual(runtime.human_knowledge_report.total_entries, 155)
             unscoped = runtime.handle(
                 "QUESTION: ASK "
                 "(FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE)"
