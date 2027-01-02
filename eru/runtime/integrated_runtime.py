@@ -138,13 +138,19 @@ class EruditeRuntime:
             memory_core if memory_core is not None
             else getattr(self.conversation, "memory_core", None)
         )
-        self.memory_runtime = (
-            MemoryRuntime(
-                configured_memory_core,
-                episodic=self.conversation.episodic_memory,
-            )
-            if configured_memory_core is not None else None
-        )
+        self.memory_runtime = getattr(self.conversation, "memory_runtime", None)
+        if configured_memory_core is not None:
+            if getattr(self.conversation, "memory_core", None) is None:
+                self.conversation.memory_core = configured_memory_core
+            if getattr(self.conversation, "episodic_memory", None) is None:
+                self.conversation.episodic_memory = EpisodicMemoryStore(
+                    configured_memory_core.long_term.path
+                )
+            if self.memory_runtime is None:
+                self.memory_runtime = MemoryRuntime(
+                    configured_memory_core, episodic=self.conversation.episodic_memory
+                )
+                self.conversation.memory_runtime = self.memory_runtime
         self.learning = LearningCoordinator(interface)
         self.dialogue = LearningDialogueBridge(
             self.learning, database_path, session_id=session_id
