@@ -24,6 +24,7 @@ from eru.knowledge.core.agency_coordinator import AgencyCoordinator
 from eru.knowledge.core.learning import LearningCoordinator, LearningQuestion, LearningReview
 from eru.runtime.conversation_loop import ConversationLoop, ConversationTurn
 from eru.knowledge.stores.memory_core import MemoryCore
+from eru.knowledge.stores.episodic_memory import EpisodicMemoryStore
 from eru.runtime.memory_runtime import MemoryRuntime
 from eru.knowledge.core.self_model import SelfModelCoordinator, SelfModelLedger
 from eru.knowledge.core.plan_lifecycle import PlanLifecycleCoordinator, PlanLifecycleLedger
