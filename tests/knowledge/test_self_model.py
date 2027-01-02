@@ -10,6 +10,8 @@ from eru.knowledge.core.self_model import (
     CapabilityStatus, InternalSignal, SelfModelCoordinator, SelfModelLedger,
 )
 from eru.knowledge.stores.episodic_memory import ActionAttribution
+from eru.dev import DeveloperInterface
+from eru.runtime.integrated_runtime import EruditeRuntime
 
 
 class SelfModelLedgerTests(unittest.TestCase):
@@ -197,6 +199,34 @@ class SelfModelLedgerTests(unittest.TestCase):
         self.model = SelfModelCoordinator(self.ledger, self.agency)
         self.assertEqual(self.ledger.capability("dialogue").status, CapabilityStatus.LIMITED)
         self.assertIsNotNone(self.ledger.latest_internal_state())
+
+    def test_integrated_runtime_and_cognitive_runtime_expose_self_model(self):
+        runtime = EruditeRuntime(
+            DeveloperInterface(), self.path, session_id="self-model-integration"
+        )
+        try:
+            self.assertIs(runtime.self_model.ledger, runtime.self_model_ledger)
+            self.assertIs(runtime.self_model.agency, runtime.agency)
+            runtime.agency.add_objective(
+                "self-model-goal", "Maintain a capability inventory",
+                priority=50, source="creator",
+            )
+            runtime.self_model_ledger.record_capability(
+                "CBit dialogue", CapabilityStatus.AVAILABLE,
+                "Handles supported CBit dialogue",
+                source="ci", evidence_refs=("workflow:dialogue",),
+            )
+            snapshot = runtime.cognitive.inspect_self_model()
+            self.assertEqual(snapshot.capabilities[0].name, "CBIT DIALOGUE")
+            self.assertEqual(snapshot.commitments[0].objective_id, "self-model-goal")
+            guidance = runtime.cognitive.self_model_guidance()
+            self.assertEqual(
+                guidance.directives, ("REQUEST_INTERNAL_STATE_ASSESSMENT",)
+            )
+        finally:
+            runtime.close()
+        with self.assertRaisesRegex(RuntimeError, "closed"):
+            runtime.self_model_ledger.capabilities()
 
     def test_closed_ledger_rejects_operations(self):
         self.ledger.close()
