@@ -142,7 +142,17 @@ separate questions.
 ## Current implementation status
 
 The CBit communication runtime is implemented and its latest GitHub Actions
-run passed. Human Knowledge v1 now contains 73 CBit claims and 18 source pages,
-with document-level provenance and idempotent import logic. The focused and
-full test suites are being run against the expanded catalog; do not describe
-this expansion as validated until the latest run passes.
+run passed. Human Knowledge v1 contains 73 CBit claims and 18 source pages,
+with document-level provenance, persisted reuse/attribution terms, and
+idempotent import. The CBit-only interactive shell loads the catalog by
+default; other EruditeRuntime clients can opt in. A scoped CBit question test
+confirms that an unscoped query does not silently cross proposition contexts.
+
+Validation on commit c8fe96014cb3239e2a04b83111a563bf1d5d65d8:
+- 75 focused runtime and knowledge tests passed.
+- 2,047 full-suite tests passed; 14 optional tests skipped.
+- No failures.
+
+Later commits in this branch update documentation only. Keep the limitations
+and backlog above open; 73 claims are a foundation, not comprehensive human
+knowledge.
