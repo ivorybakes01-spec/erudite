@@ -241,20 +241,24 @@ class LongTermMemoryStore:
         tags: Iterable[str] | None = None, related_ids: Iterable[str] | None = None,
         epistemic_status: EpistemicStatus | None = None,
     ) -> MemoryRecord:
-        current = self.get(memory_id)
         if not isinstance(content, str) or not content.strip():
             raise ValueError("memory content must be non-empty")
-        new_importance = current.importance if importance is None else float(importance)
-        if not 0.0 <= new_importance <= 1.0:
-            raise ValueError("importance must be between 0 and 1")
-        new_tags = current.tags if tags is None else tuple(tags)
-        new_related = current.related_ids if related_ids is None else tuple(related_ids)
-        if any(not isinstance(item, str) or not item.strip() for item in (*new_tags, *new_related)):
-            raise ValueError("tags and related IDs must be non-empty strings")
-        status = current.epistemic_status if epistemic_status is None else epistemic_status
-        if not isinstance(status, EpistemicStatus):
-            raise TypeError("epistemic_status must be an EpistemicStatus")
         with self._connection:
+            # Read and write under one reserved transaction so concurrent
+            # revisions cannot silently overwrite fields based on stale state.
+            self._connection.execute("BEGIN IMMEDIATE")
+            current = self.get(memory_id)
+            new_importance = current.importance if importance is None else float(importance)
+            if not 0.0 <= new_importance <= 1.0:
+                raise ValueError("importance must be between 0 and 1")
+            new_tags = current.tags if tags is None else tuple(tags)
+            new_related = current.related_ids if related_ids is None else tuple(related_ids)
+            if any(not isinstance(item, str) or not item.strip()
+                   for item in (*new_tags, *new_related)):
+                raise ValueError("tags and related IDs must be non-empty strings")
+            status = current.epistemic_status if epistemic_status is None else epistemic_status
+            if not isinstance(status, EpistemicStatus):
+                raise TypeError("epistemic_status must be an EpistemicStatus")
             self._connection.execute(
                 """UPDATE memory_records SET content=?, importance=?, tags_json=?,
                    related_ids_json=?, epistemic_status=?, updated_at=? WHERE id=?""",
