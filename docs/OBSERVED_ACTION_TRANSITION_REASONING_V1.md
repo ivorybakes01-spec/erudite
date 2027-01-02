@@ -43,6 +43,7 @@ missing support, or insufficient evidence produces an insufficient assessment.
 - Loss of support is not treated as a delete effect.
 - Context mismatches are not combined.
 - Inactive evidence is rejected by the causal assessment path.
+- Caller-supplied event timestamps are not independently authenticated.
 - The review does not mutate SemanticCore.
 - No planning `ActionSchema` is registered.
 - No probabilities are inferred.
