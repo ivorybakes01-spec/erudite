@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from eru.knowledge.core.semantic_core import (
     Argument, EvidenceStance, Polarity, Quantification, Scope,
 )
 from eru.knowledge.core.structured_data import StructuredData
+from eru.knowledge.situation_model import SituationSnapshot
 from eru.runtime.cognitive_runtime import CognitiveRuntime
 from eru.knowledge.core.planning import PlanningPattern
 from eru.knowledge.core.scenario_reasoner import ScenarioAction, ScenarioOutcome, ScenarioState
