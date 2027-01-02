@@ -472,8 +472,13 @@ class MemoryStructureStore:
                     )
                     if neighbor in visited:
                         continue
+                    try:
+                        record = self._active_record(neighbor)
+                    except KeyError:
+                        # Keep the historical link, but do not traverse into an
+                        # archived or otherwise inactive endpoint.
+                        continue
                     visited.add(neighbor)
-                    record = self._active_record(neighbor)
                     link_ids = path_ids + (link.id,)
                     relationships = path_relations + (link.relation,)
                     results.append(MemoryTraversalResult(
