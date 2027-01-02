@@ -213,6 +213,29 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         self.assertEqual(result.cognitive_result.outgoing.act, MessageAct.ANSWER)
         self.assertIn("STATUS: OK", result.cognitive_result.outgoing.content)
 
+    def test_runtime_loads_source_backed_human_knowledge_for_cbit_questions(self):
+        interface = DeveloperInterface()
+        database = Path(self.directory.name) / "human-knowledge.sqlite"
+        runtime = EruditeRuntime(
+            interface, database, session_id="human-knowledge-session",
+            load_human_knowledge_catalog=True,
+        )
+        try:
+            self.assertIsNotNone(runtime.human_knowledge_report)
+            self.assertEqual(runtime.human_knowledge_report.total_entries, 73)
+            turn = runtime.handle(
+                "QUESTION: ASK "
+                "(FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE)"
+            )
+            self.assertIsNotNone(turn.conversation_turn)
+            self.assertIn("STATUS: SUPPORTED", turn.conversation_turn.outgoing.content)
+            self.assertIn(
+                "FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE",
+                turn.conversation_turn.outgoing.content,
+            )
+        finally:
+            runtime.close()
+
     def test_request_rejects_ignored_project_context(self):
         with self.assertRaisesRegex(ValueError, "project_id is not supported"):
             self.runtime.handle(
