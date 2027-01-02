@@ -836,7 +836,8 @@ class CognitiveRuntime:
                     for item in review.revisions
                 )
                 readback = (
-                    f"Memory review for {memory_id}: {review.assessment.recommendation.value}. "
+                    f"Memory review for {memory_id}: {review.assessment.recommendation.value} "
+                    f"using {review.signal_basis}. "
                     f"{len(review.associations)} association candidate(s), "
                     f"{len(review.revisions)} possible revision candidate(s). "
                     + " ".join(review.assessment.reasons)
