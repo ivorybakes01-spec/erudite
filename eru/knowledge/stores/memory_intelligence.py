@@ -218,7 +218,7 @@ class MemoryIntelligence:
             if (first_terms & temporal) != (second_terms & temporal):
                 signals.append("POSSIBLE_TEMPORAL_DIFFERENCE")
             first_numbers = set(re.findall(r"(?<![\w.])-?\d+(?:\.\d+)?", source.content))
-            second_numbers = set(re.findall(r"(?<![\\w.])-?\\d+(?:\\.\\d+)?", target.content))
+            second_numbers = set(re.findall(r"(?<![\w.])-?\d+(?:\.\d+)?", target.content))
             if first_numbers and second_numbers and first_numbers != second_numbers:
                 signals.append("POSSIBLE_VALUE_DIFFERENCE")
             review_kind = (
