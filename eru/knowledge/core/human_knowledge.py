@@ -83,6 +83,18 @@ class HumanKnowledgeEntry:
             raise ValueError(f"unsupported human-knowledge claim kind: {self.claim_kind}")
         if not isinstance(self.cbit, CBitInput):
             raise TypeError("cbit must be a CBitInput")
+        if self.cbit.context is None or not self.cbit.context.strip():
+            raise ValueError("human-knowledge CBits require an explicit scope context")
+        if any((
+            self.cbit.extra_role is not None,
+            self.cbit.extra_value is not None,
+            self.cbit.modifier is not None,
+            self.cbit.extra_proposition is not None,
+            self.cbit.data is not None,
+            self.cbit.frequency is not None,
+            self.cbit.prevalence is not None,
+        )):
+            raise ValueError("v1 human-knowledge entries must be simple CBit triples")
         if not isinstance(self.source_ids, tuple) or not self.source_ids:
             raise ValueError("every human-knowledge entry needs source IDs")
         if any(not isinstance(item, str) or not item.strip() for item in self.source_ids):
@@ -437,6 +449,11 @@ _ENTRIES = (
         "Groupthink describes a tendency to prioritize group cohesion over critical evaluation.",
         "A social-psychological concept; it is not a claim that every cohesive group reasons poorly.",
         ("openstax-conformity",), context="PSYCHOLOGY:SOCIAL"),
+    _entry("social-007", "psychology", "prosocial-behaviour", "THEORETICAL_MODEL",
+        "ALTRUISM", "INVOLVES", "HELPING_OTHER_PEOPLE",
+        "Altruism is discussed as a form of helping behaviour directed toward others.",
+        "Introductory account; theories differ about whether and when helping is genuinely selfless.",
+        ("openstax-prosocial",), context="PSYCHOLOGY:SOCIAL"),
     _entry("relationship-001", "psychology", "relationships", "EMPIRICAL_SUMMARY",
         "INTERPERSONAL_RELATIONSHIPS", "CAN_INVOLVE", "RECIPROCITY",
         "Reciprocity is one feature discussed in research on forming and maintaining relationships.",
@@ -545,20 +562,37 @@ def validate_human_knowledge(
     selected_entries = tuple(human_knowledge_v1() if entries is None else entries)
     selected_sources = tuple(human_knowledge_sources() if sources is None else sources)
     errors: list[str] = []
-    source_ids = [item.id for item in selected_sources]
+    invalid_sources = tuple(
+        item for item in selected_sources
+        if not isinstance(item, HumanKnowledgeSource)
+    )
+    invalid_entries = tuple(
+        item for item in selected_entries
+        if not isinstance(item, HumanKnowledgeEntry)
+    )
+    if invalid_sources:
+        errors.append("all sources must be HumanKnowledgeSource records")
+    if invalid_entries:
+        errors.append("all entries must be HumanKnowledgeEntry records")
+    valid_sources = tuple(
+        item for item in selected_sources
+        if isinstance(item, HumanKnowledgeSource)
+    )
+    valid_entries = tuple(
+        item for item in selected_entries
+        if isinstance(item, HumanKnowledgeEntry)
+    )
+    source_ids = [item.id for item in valid_sources]
     if len(source_ids) != len(set(source_ids)):
         errors.append("duplicate source IDs")
-    entry_ids = [item.id for item in selected_entries]
+    source_urls = [item.url for item in valid_sources]
+    if len(source_urls) != len(set(source_urls)):
+        errors.append("duplicate source URLs")
+    entry_ids = [item.id for item in valid_entries]
     if len(entry_ids) != len(set(entry_ids)):
         errors.append("duplicate entry IDs")
     known_sources = set(source_ids)
-    for item in selected_sources:
-        if not isinstance(item, HumanKnowledgeSource):
-            errors.append("all sources must be HumanKnowledgeSource records")
-    for item in selected_entries:
-        if not isinstance(item, HumanKnowledgeEntry):
-            errors.append("all entries must be HumanKnowledgeEntry records")
-            continue
+    for item in valid_entries:
         missing = set(item.source_ids) - known_sources
         if missing:
             errors.append(f"{item.id}: unknown source IDs {sorted(missing)}")
@@ -737,7 +771,11 @@ def load_human_knowledge(
         new_provenance_relations=new_relations,
         proposition_ids=tuple(proposition_ids),
         evidence_ids=tuple(evidence_ids),
-        source_record_ids=tuple(str(item.id) for item in source_records.values()),
-        origin_record_ids=tuple(str(item.id) for item in origin_records.values()),
+        source_record_ids=tuple(dict.fromkeys(
+            str(item.id) for item in source_records.values()
+        )),
+        origin_record_ids=tuple(dict.fromkeys(
+            str(item.id) for item in origin_records.values()
+        )),
         domain_counts=tuple(sorted(Counter(item.domain for item in selected_entries).items())),
     )
