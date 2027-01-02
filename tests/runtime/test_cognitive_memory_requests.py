@@ -31,6 +31,9 @@ class CognitiveMemoryRequestTests(unittest.TestCase):
             memory_core=self.core,
         )
         self.cognitive = self.runtime.cognitive
+        self.assertIs(
+            self.runtime.memory_runtime, self.runtime.conversation.memory_runtime
+        )
 
     def tearDown(self):
         self.runtime.close()
