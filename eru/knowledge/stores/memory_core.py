@@ -188,6 +188,16 @@ class LongTermMemoryStore:
                 CHECK(prior_memory_id <> successor_memory_id)
             )
         """)
+        self._connection.execute("""
+            CREATE TRIGGER IF NOT EXISTS memory_supersessions_no_update
+            BEFORE UPDATE ON memory_supersessions
+            BEGIN SELECT RAISE(ABORT, 'memory supersession history is append-only'); END
+        """)
+        self._connection.execute("""
+            CREATE TRIGGER IF NOT EXISTS memory_supersessions_no_delete
+            BEFORE DELETE ON memory_supersessions
+            BEGIN SELECT RAISE(ABORT, 'memory supersession history is append-only'); END
+        """)
         self._connection.execute("PRAGMA synchronous=FULL")
         self._connection.commit()
 
