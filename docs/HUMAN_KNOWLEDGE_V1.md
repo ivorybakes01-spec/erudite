@@ -4,11 +4,11 @@
 
 Human Knowledge v1 is a source-backed CBit catalog for personality,
 motivation, emotion, social behaviour, relationships, development, learning,
-memory, cognition, intelligence, culture, social groups, family, power, stress,
-coping, interpersonal communication, self-perception, listening, conflict,
-friendship, and competing ethical frameworks. It contains **188 manually
-authored CBit claims** linked to **51 exact source pages** and **13 publication
-identities**.
+memory, cognition, intelligence, culture, social groups, family, family
+systems, parenting, power, stress, coping, interpersonal communication,
+self-perception, listening, conflict, friendship, and competing ethical
+frameworks. It contains **220 manually authored CBit claims** linked to
+**58 exact source pages** and **14 publication identities**.
 
 | Area | Claims |
 |---|---:|
@@ -25,9 +25,9 @@ identities**.
 | Intelligence | 5 |
 | Stress and coping | 7 |
 | Culture | 6 |
-| Socialization and identity | 3 |
+| Socialization and identity | 5 |
 | Social groups | 6 |
-| Family and marriage | 4 |
+| Family and marriage | 5 |
 | Power and authority | 3 |
 | Ethical frameworks (including virtue ethics, egoism, contract theory, utilitarianism, and deontology) | 21 |
 | Interpersonal self-perception | 5 |
@@ -36,7 +36,11 @@ identities**.
 | Listening | 5 |
 | Conflict management | 7 |
 | Family communication | 3 |
-| **Total** | **188** |
+| Family systems | 3 |
+| Development systems | 6 |
+| Parenting | 10 |
+| Family engagement | 10 |
+| **Total** | **220** |
 
 The read-only quality audit and append-only publication-level reliability
 ledger are documented in [Human Knowledge Quality Audit v1](HUMAN_KNOWLEDGE_QUALITY_AUDIT_V1.md).
@@ -108,6 +112,30 @@ Source sections include:
 - [7.2 Groups](https://opentextbc.ca/introductiontosociology3rdedition/chapter/7-2-groups/)
 - [14.1 What Is Marriage? What Is a Family?](https://opentextbc.ca/introductiontosociology3rdedition/chapter/14-1-what-is-marriage-what-is-a-family/)
 - [17.1 Power and Authority](https://opentextbc.ca/introductiontosociology3rdedition/chapter/17-1-power-and-authority/)
+
+### Family systems, parenting, and family engagement: CC BY 4.0
+
+[Child, Family, and Community (Laff and Ruiz)](https://socialsci.libretexts.org/Bookshelves/Early_Childhood_Education/General_Child_Development/Child_Family_and_Community_%28Laff_and_Ruiz%29)
+by Rebecca Laff and Wendy Ruiz is licensed CC BY 4.0. The catalog uses
+original concise paraphrases of selected author-written sections only; it
+does not copy images or separately licensed excerpts.
+
+Selected source pages:
+
+- [1.1 Theories Developed for Understanding the Family](https://socialsci.libretexts.org/Bookshelves/Early_Childhood_Education/General_Child_Development/Child_Family_and_Community_%28Laff_and_Ruiz%29/01%3A_Theories_That_Help_Us_Understand_Families/1.01%3A_Theories_Developed_for_Understanding_the_Family)
+- [2.1 Agents of Socialization](https://socialsci.libretexts.org/Bookshelves/Early_Childhood_Education/General_Child_Development/Child_Family_and_Community_%28Laff_and_Ruiz%29/02%3A_How_Children_Learn_and_Understand_Their_World/2.01%3A_Agents_of_Socialization)
+- [5.1 Diversity of Families](https://socialsci.libretexts.org/Bookshelves/Early_Childhood_Education/General_Child_Development/Child_Family_and_Community_%28Laff_and_Ruiz%29/05%3A__What_is_a_Family/5.01%3A_Diversity_of_Families)
+- [6.1 Parenting Styles](https://socialsci.libretexts.org/Bookshelves/Early_Childhood_Education/General_Child_Development/Child_Family_and_Community_%28Laff_and_Ruiz%29/06%3A__A_Closer_Look_at_Parenting/6.01%3A_Parenting_styles)
+- [7 Building Trusting Collaborative Relationships with Families](https://socialsci.libretexts.org/Bookshelves/Early_Childhood_Education/General_Child_Development/Child_Family_and_Community_%28Laff_and_Ruiz%29/07%3A_Building_Trusting_Collaborative_Relationships_with_Families)
+- [9.2 Strengths-based Attitudes and Relationship-based Practices](https://socialsci.libretexts.org/Bookshelves/Early_Childhood_Education/General_Child_Development/Child_Family_and_Community_%28Laff_and_Ruiz%29/09%3A_Creating_Positive_Goal-Oriented_Relationships_with_Strengths-Based_Attitudes_and_Relationship-Based_Practices/9.02%3A_Strengths-based_Attitudes_and_Relationship-based_Practices)
+
+The 1.1 page contains several cited or third-party sections; only its
+Bioecological Systems Theory and Family Systems Theory summaries are used.
+Its OpenStax-derived and other third-party excerpts are excluded. The book's
+3.2 and 3.3 culture pages are also excluded because their footnotes identify
+material derived from OpenStax, which this project excludes due to explicit
+AI-ingestion restrictions. No CBits in this batch are derived from those
+sections.
 
 ### Interpersonal communication and relationships: CC BY 3.0
 
@@ -229,7 +257,7 @@ a calibrated probability. It must not be interpreted as a truth score.
 
 ## Known limitations and next work
 
-- The 188 claims are an introductory seed, not comprehensive human knowledge.
+- The 220 claims are an introductory seed, not comprehensive human knowledge.
 - The H5P psychology edition is based on an older first edition. Modern
   empirical claims need corroboration from newer permissively licensed or
   public-domain research.
