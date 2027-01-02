@@ -140,11 +140,44 @@ class CausalQuestion:
     mechanism: CausalMechanism | None = None
     alternative_cause_ids: tuple[str, ...] = ()
 
+    def __post_init__(self) -> None:
+        if not self.cause_id.strip() or not self.effect_id.strip():
+            raise ValueError("causal endpoint IDs must be non-empty")
+        if self.cause_id == self.effect_id:
+            raise ValueError("cause and effect IDs must be different")
+        for name in ("temporal_evidence_ids", "co_observation_evidence_ids",
+                     "alternative_cause_ids"):
+            values = getattr(self, name)
+            if not isinstance(values, tuple) or any(
+                not isinstance(item, str) or not item.strip() for item in values
+            ):
+                raise ValueError(f"{name} must be a tuple of non-empty IDs")
+        if len(set(self.temporal_evidence_ids)) != len(self.temporal_evidence_ids):
+            raise ValueError("temporal evidence IDs must be unique")
+        if len(set(self.co_observation_evidence_ids)) != len(self.co_observation_evidence_ids):
+            raise ValueError("co-observation evidence IDs must be unique")
+        if len(set(self.alternative_cause_ids)) != len(self.alternative_cause_ids):
+            raise ValueError("alternative cause IDs must be unique")
+        for name in ("cause_observed_at", "effect_observed_at"):
+            value = getattr(self, name)
+            if value is not None and not isinstance(value, datetime):
+                raise TypeError(f"{name} must be a datetime or None")
+        if self.reported_claim_id is not None and not self.reported_claim_id.strip():
+            raise ValueError("reported claim ID must be non-empty when supplied")
+        if self.mechanism is not None and not isinstance(self.mechanism, CausalMechanism):
+            raise TypeError("mechanism must be a CausalMechanism or None")
+
 
 @dataclass(frozen=True)
 class PatternPair:
     left_cbit_id: str
     right_cbit_id: str
+
+    def __post_init__(self) -> None:
+        if not self.left_cbit_id.strip() or not self.right_cbit_id.strip():
+            raise ValueError("pattern pair CBit IDs must be non-empty")
+        if self.left_cbit_id == self.right_cbit_id:
+            raise ValueError("pattern pair must reference two different CBits")
 
 
 @dataclass(frozen=True)
@@ -168,7 +201,7 @@ class EntityConnection:
 class PatternDiscovery:
     clusters: tuple[PatternCluster, ...]
     connections: tuple[EntityConnection, ...]
-    included_assessments: tuple[str, ...]
+    included_assessments: tuple[tuple[str, str], ...]
 
 
 @dataclass(frozen=True)
@@ -205,14 +238,46 @@ class AdvancedReasoningRequest:
                      "scenario_actions", "scenario_changes"):
             if not isinstance(getattr(self, name), tuple):
                 raise TypeError(f"{name} must be a tuple")
+        if any(not isinstance(item, str) or not item.strip() for item in self.premise_ids):
+            raise ValueError("premise IDs must be non-empty text")
         if len(set(self.premise_ids)) != len(self.premise_ids):
             raise ValueError("premise IDs must be unique")
         if any(not isinstance(item, str) or not item.strip() for item in self.assumptions):
             raise ValueError("assumptions must be non-empty text")
-        if self.max_steps_per_part < 1 or self.max_inferences_per_part < 1:
-            raise ValueError("reasoning budgets must be positive")
-        if self.scenario_max_depth < 0 or self.scenario_max_count < 1:
-            raise ValueError("scenario budgets are invalid")
+        if not all(isinstance(item, PatternPair) for item in self.pattern_pairs):
+            raise TypeError("pattern_pairs must contain PatternPair records")
+        if not all(isinstance(item, CausalQuestion) for item in self.causal_questions):
+            raise TypeError("causal_questions must contain CausalQuestion records")
+        if not all(isinstance(item, ScenarioAction) for item in self.scenario_actions):
+            raise TypeError("scenario_actions must contain ScenarioAction records")
+        if not all(isinstance(item, ScenarioChange) for item in self.scenario_changes):
+            raise TypeError("scenario_changes must contain ScenarioChange records")
+        if self.context is not None and (
+            not isinstance(self.context, str) or not self.context.strip()
+        ):
+            raise ValueError("context must be non-empty text or None")
+        if self.pattern_context is not None and (
+            not isinstance(self.pattern_context, str) or not self.pattern_context.strip()
+        ):
+            raise ValueError("pattern_context must be non-empty text or None")
+        if not isinstance(self.include_inferred_patterns, bool):
+            raise TypeError("include_inferred_patterns must be bool")
+        for name in ("max_steps_per_part", "max_inferences_per_part", "scenario_max_count"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        if (
+            isinstance(self.scenario_max_depth, bool)
+            or not isinstance(self.scenario_max_depth, int)
+            or self.scenario_max_depth < 0
+        ):
+            raise ValueError("scenario_max_depth must be a non-negative integer")
+        if self.scenario_initial_state is not None and not isinstance(
+            self.scenario_initial_state, ScenarioState
+        ):
+            raise TypeError("scenario_initial_state must be a ScenarioState")
+        if self.scenario_goal is not None and not isinstance(self.scenario_goal, PlanningPattern):
+            raise TypeError("scenario_goal must be a PlanningPattern or None")
         if (self.scenario_initial_state is None) != (not self.scenario_actions):
             raise ValueError("scenario state and non-empty action models must be supplied together")
         if self.scenario_changes and self.scenario_initial_state is None:
@@ -338,7 +403,7 @@ class AdvancedReasoningCoordinator:
             allowed.add(PropositionAssessment.INFERRED)
         grouped: dict[tuple[str, str | None, tuple[str, ...]], list[tuple[str, str]]] = {}
         entity_uses: dict[tuple[str, str | None], list[tuple[str, str, str]]] = {}
-        included: list[str] = []
+        included: list[tuple[str, str]] = []
         labels: dict[tuple[str, str | None], str] = {}
         for cbit in core.cbits():
             proposition = cbit.proposition
@@ -348,7 +413,7 @@ class AdvancedReasoningCoordinator:
             if assessment not in allowed:
                 continue
             cbit_id = str(cbit.id)
-            included.append(assessment.value)
+            included.append((cbit_id, assessment.value))
             roles = tuple(sorted(argument.role for argument in proposition.arguments))
             key = (proposition.predicate.casefold(), proposition.context, roles)
             grouped.setdefault(key, []).append((cbit_id, assessment.value))
