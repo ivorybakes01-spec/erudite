@@ -263,6 +263,8 @@ class LongTermMemoryStore:
             # revisions cannot silently overwrite fields based on stale state.
             self._connection.execute("BEGIN IMMEDIATE")
             current = self.get(memory_id)
+            if self.supersession_for(memory_id)[0] is not None:
+                raise ValueError("superseded memories are immutable; create a successor record")
             new_importance = current.importance if importance is None else float(importance)
             if not 0.0 <= new_importance <= 1.0:
                 raise ValueError("importance must be between 0 and 1")
