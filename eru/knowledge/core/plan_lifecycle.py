@@ -134,6 +134,8 @@ class PlanProgress:
     total_steps: int
     completion_ratio: float
     blockers: tuple[str, ...]
+    learning_outcome_recorded: bool = False
+    learning_error: str | None = None
 
 
 @dataclass(frozen=True)
@@ -720,6 +722,28 @@ class PlanLifecycleLedger:
         ).fetchall()
         return tuple(self._plan_from_row(row) for row in rows)
 
+    def record_integration_event(
+        self, plan_id: str, event_type: str, *, actor: str,
+        reason: str, payload: dict[str, object],
+    ) -> PlanEvent:
+        self._ensure_open()
+        plan_id = _text(plan_id, "plan ID")
+        event_type = _text(event_type, "integration event type")
+        actor = _text(actor, "integration event actor")
+        reason = _text(reason, "integration event reason")
+        if not isinstance(payload, dict):
+            raise TypeError("integration event payload must be a dict")
+        with self._connection:
+            self._append_event(plan_id, None, event_type, actor, reason, payload)
+            row = self._connection.execute(
+                "SELECT * FROM lifecycle_plan_events WHERE event_id=last_insert_rowid()"
+            ).fetchone()
+        return PlanEvent(
+            row["event_id"], row["plan_id"], row["step_id"], row["event_type"],
+            row["actor"], row["reason"], json.loads(row["payload_json"]),
+            row["occurred_at"],
+        )
+
     def history(self, plan_id: str) -> tuple[PlanEvent, ...]:
         self._ensure_open()
         plan_id = _text(plan_id, "plan ID")
@@ -780,13 +804,21 @@ class PlanLifecycleLedger:
 class PlanLifecycleCoordinator:
     """Compose AgencyCoordinator's planner with durable plan tracking."""
 
-    def __init__(self, ledger: PlanLifecycleLedger, agency: AgencyCoordinator) -> None:
+    def __init__(
+        self, ledger: PlanLifecycleLedger, agency: AgencyCoordinator,
+        continuous_learning=None,
+    ) -> None:
         if not isinstance(ledger, PlanLifecycleLedger):
             raise TypeError("ledger must be a PlanLifecycleLedger")
         if not isinstance(agency, AgencyCoordinator):
             raise TypeError("agency must be an AgencyCoordinator")
+        if continuous_learning is not None and not callable(
+            getattr(continuous_learning, "record_outcome", None)
+        ):
+            raise TypeError("continuous_learning must expose record_outcome")
         self.ledger = ledger
         self.agency = agency
+        self.continuous_learning = continuous_learning
 
     def propose_for_objective(
         self,
@@ -835,10 +867,59 @@ class PlanLifecycleCoordinator:
         self, plan_id: str, step_id: str, *, observed_outcome: str,
         success: bool, source: str, evidence_refs,
     ) -> PlanProgress:
-        return self.ledger.record_step_outcome(
+        progress = self.ledger.record_step_outcome(
             plan_id, step_id, observed_outcome=observed_outcome,
             success=success, source=source, evidence_refs=evidence_refs,
         )
+        if self.continuous_learning is None:
+            return progress
+        step = self.ledger.get_step(plan_id, step_id)
+        if progress.plan.context is None:
+            return PlanProgress(
+                progress.plan, progress.steps, progress.completed_steps,
+                progress.total_steps, progress.completion_ratio, progress.blockers,
+                False,
+                "Plan has no explicit context; outcome was not assigned to a fabricated context.",
+            )
+        event_id = f"plan-outcome:{plan_id}:{step_id}"
+        try:
+            self.continuous_learning.record_outcome(
+                event_id, progress.plan.context, step.action,
+                1.0 if success else 0.0,
+                source=source,
+                evidence_ids=tuple(evidence_refs),
+                notes=(
+                    f"Plan {plan_id} v{progress.plan.version}; "
+                    f"expected={step.expected_outcome}; observed={observed_outcome}"
+                ),
+                strategy=f"plan-v{progress.plan.version}",
+            )
+            self.ledger.record_integration_event(
+                plan_id, "LEARNING_OUTCOME_RECORDED", actor=source,
+                reason="Plan step outcome forwarded to ContinuousLearning.",
+                payload={
+                    "step_id": step_id, "event_id": event_id,
+                    "context": progress.plan.context, "action": step.action,
+                    "reward": 1.0 if success else 0.0,
+                    "evidence_refs": tuple(evidence_refs),
+                },
+            )
+            return PlanProgress(
+                progress.plan, progress.steps, progress.completed_steps,
+                progress.total_steps, progress.completion_ratio, progress.blockers,
+                True, None,
+            )
+        except Exception as error:
+            self.ledger.record_integration_event(
+                plan_id, "LEARNING_INTEGRATION_FAILED", actor=source,
+                reason="Plan outcome was recorded, but ContinuousLearning integration failed.",
+                payload={"step_id": step_id, "event_id": event_id, "error": str(error)},
+            )
+            return PlanProgress(
+                progress.plan, progress.steps, progress.completed_steps,
+                progress.total_steps, progress.completion_ratio, progress.blockers,
+                False, str(error),
+            )
 
     def block_step(
         self, plan_id: str, step_id: str, *, actor: str, reason: str,
