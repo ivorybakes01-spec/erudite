@@ -118,7 +118,7 @@ class CognitivePlanRequestTests(unittest.TestCase):
 
     def test_cbit_progress_reports_verified_outcome_learning(self):
         plan = self.runtime.planning.propose_for_objective(
-            "reach-gate", risk_estimates={"unlock": 0.1}
+            "reach-gate", risk_estimates={"unlock": 0.1, "open_gate": 0.2}
         )
         activation = self.runtime.planning.activate(
             plan.plan_id, adjudicator="USER",
