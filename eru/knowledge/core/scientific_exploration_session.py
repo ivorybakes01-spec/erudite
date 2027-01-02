@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from eru.knowledge.core.initial_exploration_policy import InitialExplorationPolicy
 from eru.knowledge.core.scientific_environment import (
+    ActionGuard,
     EnvironmentExperimentResult,
     ScientificEnvironmentAdapter,
     ScientificExperimentRunner,
@@ -34,13 +35,12 @@ class ScientificExplorationReport:
 
 
 class ScientificExplorationSession:
-    """Coordinate bootstrap observations and subsequent model-disagreement tests.
+    """Coordinate guarded bootstrap observations and model-disagreement tests.
 
-    All candidate states/actions are caller supplied. Initial trials use the
-    adapter's observation-only execution method; later trials use registered
-    explicit-prediction proposals and the standard experiment runner.
-    The session is bounded by max_trials and stops when no discriminating
-    proposal is available. It never promotes a hypothesis to truth.
+    All candidate states/actions are caller supplied. Both initial observations
+    and later selected experiments pass through the same mandatory action guard.
+    The guard is called immediately before each adapter execution. The session
+    is bounded by max_trials and never promotes a hypothesis to truth.
     """
 
     def __init__(
@@ -48,16 +48,22 @@ class ScientificExplorationSession:
         cycle: ScientificLearningCycle,
         adapter: ScientificEnvironmentAdapter,
         *,
+        action_guard: ActionGuard,
         initial_policy: InitialExplorationPolicy | None = None,
     ) -> None:
         if not adapter.environment_id.strip():
             raise ValueError("adapter environment_id must not be empty")
         if not callable(getattr(adapter, "execute_trial", None)):
             raise TypeError("adapter must implement execute_trial for initial observations")
+        if not callable(action_guard):
+            raise TypeError("action_guard must be callable")
         self.cycle = cycle
         self.adapter = adapter
+        self.action_guard = action_guard
         self.initial_policy = initial_policy or InitialExplorationPolicy()
-        self.runner = ScientificExperimentRunner(cycle, adapter)
+        self.runner = ScientificExperimentRunner(
+            cycle, adapter, action_guard=action_guard
+        )
 
     def run(
         self,
@@ -100,6 +106,7 @@ class ScientificExplorationSession:
 
         for trial in schedule:
             requested_state = dict(trial.state_before)
+            self._authorize(trial.action, requested_state)
             result = self.adapter.execute_trial(requested_state, trial.action)
             self._validate_result(result, requested_state)
             cycle_report = self.cycle.process_observation(
@@ -151,6 +158,14 @@ class ScientificExplorationSession:
             experiment_evaluations=tuple(evaluations),
             stop_reason=stop_reason,
         )
+
+    def _authorize(self, action: str, state: dict[str, str]) -> None:
+        """Fail closed on refusal, invalid result, or guard exception."""
+        authorized = self.action_guard(action, dict(state))
+        if not isinstance(authorized, bool):
+            raise TypeError("action_guard must return a boolean")
+        if not authorized:
+            raise PermissionError("agency action guard refused the bootstrap trial")
 
     def _validate_result(
         self,
