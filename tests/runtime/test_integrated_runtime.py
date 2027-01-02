@@ -420,6 +420,40 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             supplied_loop.close()
             store.close()
 
+    def test_approved_long_term_memory_survives_runtime_restart(self):
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        first_runtime = EruditeRuntime(
+            self.interface, self.database, session_id="durable-memory-first",
+            memory_core=memory,
+        )
+        draft = MemoryDraft(
+            MemoryKind.EXPERIENCE, "Persistent milestone marker for restart recovery",
+            MemoryOrigin.OBSERVED, "verified project event", EpistemicStatus.OBSERVED,
+            0.95, ("persistent", "milestone"),
+        )
+        record = first_runtime.retain_memory(
+            draft, approved=True, rehearsals=4, future_relevance=0.95,
+            uniqueness=0.95, source_quality=0.95,
+        )
+        first_runtime.close()
+        store.close()
+
+        reopened_store = LongTermMemoryStore(self.database)
+        reopened_memory = MemoryCore(reopened_store)
+        reopened_runtime = EruditeRuntime(
+            self.interface, self.database, session_id="durable-memory-second",
+            memory_core=reopened_memory,
+        )
+        try:
+            recalled = reopened_runtime.retrieve_memories("persistent milestone marker")
+            self.assertTrue(any(item.record.id == record.id for item in recalled))
+            self.assertEqual(reopened_store.get(record.id).epistemic_status,
+                             EpistemicStatus.OBSERVED)
+        finally:
+            reopened_runtime.close()
+            reopened_store.close()
+
     def test_runtime_reopens_memory_and_episode_history_after_restart(self):
         store = LongTermMemoryStore(self.database)
         memory = MemoryCore(store)
