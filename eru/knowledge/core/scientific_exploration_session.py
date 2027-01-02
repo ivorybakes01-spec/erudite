@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from eru.knowledge.core.initial_exploration_policy import InitialExplorationPolicy
 from eru.knowledge.core.scientific_environment import (
+    ActionAuthorizationError,
     ActionGuard,
     EnvironmentExperimentResult,
     ScientificEnvironmentAdapter,
@@ -153,7 +154,7 @@ class ScientificExplorationSession:
                 break
             try:
                 evaluations.append(self.runner.execute(selected))
-            except PermissionError:
+            except ActionAuthorizationError:
                 stop_reason = "ACTION_GUARD_ABSTAINED"
                 break
             experiment_count += 1
