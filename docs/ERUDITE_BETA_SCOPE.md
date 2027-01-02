@@ -1,0 +1,210 @@
+# Erudite Beta Scope and Acceptance Backlog
+
+## Scope decision
+
+The beta includes the first seven capability areas below. **Practical
+capabilities are explicitly deferred until after beta** and must not expand the
+beta acceptance target.
+
+This document is a scope and backlog record. It does not claim that every
+listed capability is complete. Implementation, automated test coverage, and
+integrated demonstration are tracked separately.
+
+## Beta capability areas
+
+### 1. Memory and experience
+
+- Meaningful memory formation from explicit, inspectable retention signals.
+- Associative links among people, events, ideas, projects, goals, and experiences.
+- Ordered experience history, including Eru's own actions and recorded outcomes.
+- Relevant retrieval across working, long-term, and episodic stores.
+- Non-destructive revision and contradiction review.
+- Bounded short-term awareness and durable long-term continuity.
+
+**Current foundation:** Memory Core, episodic memory, memory formation review,
+typed memory relationships, waypoints, memory intelligence, and Memory Runtime
+v1. Remaining work includes stronger semantic salience, deeper associative
+retrieval, robust cross-session integration, and failure recovery across store
+and adjudication-journal boundaries.
+
+### 2. Understanding the world
+
+- Entities, objects, concepts, and typed relationships.
+- Events and situation changes.
+- Observation/interpretation separation.
+- Conservative causal reasoning.
+- Time, space, quantities, dimensions, and constraints.
+- Explicit unknowns and incomplete environment models.
+
+**Current foundation:** World Understanding v4, situation models, world
+constraints, causal candidate assessment, action-transition review, and
+experience-linked learning. Remaining work includes broader event semantics
+and stronger integration with memory and the self-model.
+
+### 3. Learning
+
+- Evidence-backed relationship learning.
+- Provisional hypotheses and explicit review.
+- Testing against existing knowledge and held-out cases.
+- Cautious generalisation and transfer.
+- Pattern and exception recognition.
+- Missing-information questions.
+- Inspectable learning history and provenance.
+
+**Current foundation:** Learning v1-v6 integration and Continuous Learning
+Evolution. Remaining work includes stronger integration of learning with
+semantic memory, active information acquisition, and real integrated
+demonstrations across changing environments.
+
+### 4. Agency and independent thought
+
+- Persistent objectives and prioritisation.
+- Self-evaluation and curiosity.
+- Mistake recognition and correction review.
+- Assumption challenges and evidence-backed disagreement.
+- Consequence evaluation and restraint.
+
+**Current foundation:** Agency v1-v3 and the shared agency/action guard.
+Remaining work includes stronger self-model integration, broader persistent
+goal continuity, and end-to-end validation of disagreements and action
+preflight in real adapters.
+
+### 5. Decision-making and planning
+
+- Objective decomposition.
+- Alternative comparison and outcome assessment.
+- Risk and uncertainty evaluation.
+- Resource-aware plans.
+- Progress monitoring and failure recognition.
+- Plan revision and outcome-based learning.
+
+**Current foundation:** Advanced Reasoning, ReasoningCycle, ScenarioReasoner,
+planning services, action evaluation, and agency preflight. Remaining work
+includes durable plan state, progress tracking, and integrated plan revision
+based on observed outcomes.
+
+### 6. Communication
+
+CBit remains the underlying communication protocol.
+
+- Question interpretation and answer construction.
+- Dialogue continuity.
+- Clarification and misunderstanding detection.
+- Reasoning-trace explanations.
+- Consistent uncertainty communication.
+- Appropriate response detail.
+
+**Current foundation:** CBit message envelopes, ConversationLoop, learning
+dialogue, CognitiveRuntime, shared pre-output review, and output intelligence.
+Remaining work includes a complete CBit-native interface for memory and other
+integrated capabilities, plus broader dialogue acceptance testing. Do not
+invent a new CBit form where the existing parser/schema does not support it.
+
+### 7. Self-model and internal state
+
+- Capability and limitation tracking.
+- Current goals and commitments.
+- Self-action versus external-event attribution.
+- Internal computational state.
+- Computational emotion-like signals with explicit definitions.
+- Understanding how internal state affects decisions.
+- Recognising when additional information or assistance is needed.
+
+**Current foundation:** Agency self-evaluation, objective history, action
+attribution records, reasoning traces, and capability boundaries. Remaining
+work includes a unified persistent self-model and testable internal-state
+signals. Emotion-like signals must be operationally defined, not treated as
+human feelings or evidence of consciousness.
+
+## Explicitly deferred: practical capabilities
+
+These are **post-beta**, not beta blockers:
+
+- Coding and code comprehension.
+- General file and project management.
+- Broad tool selection and execution.
+- General environment observation and interaction.
+- General action verification and error recovery.
+- Physical robotics.
+
+Existing infrastructure and experiments may remain in the repository, but
+they are not required for beta acceptance. New work on these capabilities
+should be placed in a post-beta backlog unless needed to validate a beta
+capability through a narrowly scoped test fixture.
+
+## Cross-cutting acceptance requirements
+
+Every beta capability must satisfy all of the following:
+
+1. **Provenance:** preserve where each record, observation, hypothesis, and
+   conclusion came from.
+2. **Epistemic separation:** evidence, reported memory, observation, inference,
+   and adjudicated knowledge remain distinct.
+3. **Provisionality:** candidate conclusions do not become established facts
+   without the required review and adjudication.
+4. **History:** corrections and revisions preserve earlier states and events.
+5. **Failure closure:** malformed, stale, ambiguous, contradictory, or
+   unauthorised inputs fail closed with inspectable reasons.
+6. **Integration:** capabilities use existing canonical stores and services
+   rather than creating competing representations.
+7. **Traceability:** outputs expose the actual evidence and reasoning basis
+   available to the system, not fabricated explanations.
+8. **Validation honesty:** report implementation, automated test results, and
+   independent integrated demonstrations separately.
+
+## Persistent incomplete-work backlog
+
+The following work remains open even when focused unit tests pass:
+
+- [ ] Memory salience: move beyond caller-supplied retention signals while
+      preserving inspectable reasons and explicit adjudication.
+- [ ] Memory associations: improve beyond lexical/tag overlap; distinguish
+      candidate identity, relation, contradiction, and causation without
+      collapsing them.
+- [ ] Memory durability: close the failure window between memory-store
+      mutation and adjudication-journal write; add recovery tests.
+- [ ] Memory continuity: integrate working context, episodic recall, long-term
+      memory, project memory, and objective history in one reviewed retrieval
+      path.
+- [ ] World model: richer event/situation semantics and unknown-state tracking.
+- [ ] Learning: stronger transfer, active information acquisition, and
+      experience-to-memory integration.
+- [ ] Agency: unified self-model, persistent goal lifecycle, and integrated
+      disagreement review.
+- [ ] Planning: durable plans, progress monitoring, and evidence-backed
+      replanning after failed outcomes.
+- [ ] Communication: complete CBit-native memory and capability request
+      surfaces without free-text command guessing.
+- [ ] Self-model: explicit computational state and measurable emotion-like
+      signals, with tests showing how they influence decisions.
+- [ ] Beta integration: cross-system failure injection, persistence/restart
+      tests, stale-state tests, and end-to-end acceptance scenarios.
+
+Post-beta backlog:
+
+- [ ] Coding and code comprehension.
+- [ ] General file/project management.
+- [ ] General tool orchestration and execution.
+- [ ] General environment interaction, action verification, and recovery.
+- [ ] Physical robotics.
+
+## Validation ledger
+
+Update this section only with evidence from actual test runs or demonstrations.
+
+| Capability | Implementation status | Automated tests | Integrated demonstration |
+|---|---|---|---|
+| Memory stores and structure | Implemented | Existing suite and memory tests | Partial |
+| Memory Runtime v1 | Implemented on its feature branch | CI pending for this branch | Not yet independently demonstrated |
+| World Understanding v4 | Implemented | User-confirmed passing tests | Partial |
+| Learning v1-v6 | Implemented | User-confirmed passing tests | Partial |
+| Continuous Learning Evolution | Implemented | User-confirmed full suite passing after provenance fallback | Partial |
+| Agency v1-v3 | Implemented | Agency v2 user-confirmed; v3 branch requires its own validation | Partial |
+| Advanced Reasoning | Implemented | CI previously passed its reasoning regression and full suite | Partial |
+| Communication and CognitiveRuntime | Implemented | Existing CI suite | Partial |
+| Unified self-model | Incomplete | Not yet complete | Not yet demonstrated |
+| Practical capabilities | Deferred | Not a beta requirement | Post-beta |
+
+A passing test suite validates only the behavior exercised by that suite. It
+does not establish general intelligence, consciousness, or unrestricted
+real-world competence.
