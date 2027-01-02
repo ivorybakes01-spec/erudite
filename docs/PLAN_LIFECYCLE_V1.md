@@ -70,6 +70,8 @@ goal is already satisfied.
 - Start evidence is recorded, but v1 does not independently replay every
   planner precondition against a fresh environment snapshot; the adapter must
   supply trustworthy current-state references.
+- Verified outcomes are forwarded to ContinuousLearning, but cross-store
+  failure recovery remains incomplete.
 
 ## Integration
 
@@ -121,8 +123,13 @@ actions.
 - The lifecycle ledger and AgencyLedger use separate connections; plan
   proposal/replan operations do not provide a cross-ledger distributed
   transaction.
-- Outcome records are not yet automatically forwarded to ContinuousLearning
-  as training/experience events.
+- The runtime coordinator forwards verified step outcomes to
+  ContinuousLearning using the plan's explicit context, action, binary reward,
+  source, and evidence references. Missing context is not fabricated.
+- Plan outcome persistence and ContinuousLearning journaling use separate
+  transactions. Integration failure is recorded in plan history and surfaced
+  on the returned progress report, but automatic replay/recovery is not yet
+  implemented.
 - No general executor is provided. External adapters remain responsible for
   action execution and immediate verification.
 - CBit proposal/progress/history requests are the communication integration
