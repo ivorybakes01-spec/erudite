@@ -675,7 +675,7 @@ class LearningEvolutionEngine:
         """Detect missing prior knowledge and likely duplicate evidence origins."""
         ids = tuple(str(value) for value in (
             proposition_ids if proposition_ids is not None
-            else (item.proposition_id for item in self.core.revisions())
+            else (item.id for item in self.core.propositions())
         ))
         missing = tuple(sorted(value for value in set(ids) if self.core.get_proposition(PropositionId(value)) is None))
         groups: dict[str, list[str]] = {}
