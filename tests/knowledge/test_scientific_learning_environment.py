@@ -226,7 +226,9 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
             {resonant.id: "resonant", silent.id: "silent"},
         )
 
-        evaluation = ScientificExperimentRunner(cycle, adapter).execute(proposal)
+        evaluation = ScientificExperimentRunner(
+            cycle, adapter, action_guard=lambda action, state: True
+        ).execute(proposal)
 
         self.assertEqual(evaluation.observation.outcome, "resonant")
         self.assertEqual(evaluation.observation.state_before, proposal.state_before)
@@ -317,7 +319,11 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
                     source="mismatched-test-adapter",
                 )
 
-        runner = ScientificExperimentRunner(cycle, MismatchedAdapter())
+        runner = ScientificExperimentRunner(
+            cycle,
+            MismatchedAdapter(),
+            action_guard=lambda action, state: True,
+        )
         with self.assertRaisesRegex(ValueError, "different from the proposed"):
             runner.execute(proposal)
         self.assertFalse(cycle.learning.proposals()[0].is_evaluated)
