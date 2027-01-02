@@ -67,19 +67,22 @@ claim-level sources, scope, uncertainty, and disagreement preserved.
 | Culture and society | Institutions, customs, social structures, cultural variation |
 | People and biography | Publicly documented people, actions, roles, contributions, disputed accounts |
 
-The first batch now covers public-domain personality measurement references,
-historical psychology from William James and Charles Darwin, Aristotle's
-account of friendship, and ethical frameworks as argued by Mill, Kant, and
-Aristotle. These historical theories are attributed to their authors rather
-than presented as modern consensus. Later batches must add modern empirical
-research, social behaviour, development, culture, institutions, and carefully
-sourced public biography.
+The first batch now covers personality measurement, introductory psychology
+from the CC BY 4.0 Psychology - H5P Edition, historical psychology from
+William James and Charles Darwin, Aristotle's account of friendship, and
+ethical frameworks as argued by Mill, Kant, and Aristotle. Historical theories
+are attributed to their authors rather than presented as modern consensus.
+Later batches must add newer empirical research, culture, institutions, and
+carefully sourced public biography.
 
 ## Source policy
 
 The initial source set is deliberately restricted to resources with explicit
 public-domain or permissive reuse statements:
 
+- The BCcampus Psychology - H5P Edition is CC BY 4.0 except where otherwise
+  noted. Only text-section facts are paraphrased; no images, H5P activities,
+  or third-party materials are copied.
 - The International Personality Item Pool states that its items and scales are
   public domain; no questionnaire items are copied.
 - NIH's IPIP NEO Common Data Elements page lists the instrument copyright as
@@ -94,7 +97,10 @@ public-domain or permissive reuse statements:
 
 Sources that explicitly prohibit ingestion into AI offerings, or whose reuse
 terms are incompatible with the intended project, are excluded from the
-imported catalog unless written permission is obtained.
+imported catalog unless written permission is obtained. In particular, the
+later OpenStax Psychology 2e edition is excluded because its preface contains
+an explicit AI-ingestion restriction; the CC BY 4.0 H5P edition is a distinct
+adaptation of the first edition.
 
 Every imported source identity remains UNKNOWN unless the source identity is
 independently verified. Source identity verification and claim truth are
@@ -136,7 +142,7 @@ separate questions.
 ## Current implementation status
 
 The CBit communication runtime is implemented and its latest GitHub Actions
-run passed. Human Knowledge v1 now contains 36 CBit claims and 9 source pages,
-with document-level provenance and idempotent import logic. Focused tests are
-written; their current CI result is pending. Do not describe the importer as
-validated until that run passes.
+run passed. Human Knowledge v1 now contains 73 CBit claims and 18 source pages,
+with document-level provenance and idempotent import logic. The focused and
+full test suites are being run against the expanded catalog; do not describe
+this expansion as validated until the latest run passes.
