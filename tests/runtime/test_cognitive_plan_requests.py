@@ -81,6 +81,7 @@ class CognitivePlanRequestTests(unittest.TestCase):
         self.assertEqual(result.plan_progress.steps[0].status.value, "PENDING")
         self.assertIn("RETURN_PLAN_STATUS PROPOSED", result.cbit_output)
         self.assertIn("RETURN_PLAN_STEP_PENDING", result.cbit_output)
+        self.assertIn("RETURN_PLAN_LEARNING_OUTCOME_RECORDED FALSE", result.cbit_output)
         for cbit in result.cbit_output.splitlines():
             self.assertIsNotNone(parse_cbit_tuple(cbit))
 
