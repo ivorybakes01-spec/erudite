@@ -22,11 +22,11 @@ integrated demonstration are tracked separately.
 - Bounded short-term awareness and durable long-term continuity.
 
 **Current foundation:** Memory Core, episodic memory, conversation-act and
-typed-kind salience review, typed memory relationships, waypoints, memory
-intelligence, Memory Runtime v1, and CBit read-only retrieval/review.
-Remaining work includes stronger semantic salience, deeper associative
-retrieval, robust cross-session integration, and failure recovery across store
-and adjudication-journal boundaries.
+typed-kind salience review, repeated-message rehearsal, typed memory
+relationships, waypoints, memory intelligence, Memory Runtime v1, and CBit
+read-only retrieval/review. Remaining work includes stronger semantic salience,
+deeper associative retrieval, robust cross-session integration, and failure
+recovery across store and adjudication-journal boundaries.
 
 ### 2. Understanding the world
 
@@ -80,9 +80,12 @@ action preflight in real adapters.
 - Plan revision and outcome-based learning.
 
 **Current foundation:** Advanced Reasoning, ReasoningCycle, ScenarioReasoner,
-planning services, action evaluation, and agency preflight. Remaining work
-includes durable plan state, progress tracking, and integrated plan revision
-based on observed outcomes.
+planning services, action evaluation, agency preflight, and Plan Lifecycle v1
+with persistent proposals, explicit activation, sequential progress tracking,
+evidence-backed outcomes, blockers, versioned replanning, and forwarding of
+verified outcomes into ContinuousLearning. Remaining work includes parallel
+dependency graphs, resource inventory integration, calibrated risk estimates,
+and automatic pending-outcome replay after runtime restart.
 
 ### 6. Communication
 
@@ -113,12 +116,13 @@ does not support it.
 - Understanding how internal state affects decisions.
 - Recognising when additional information or assistance is needed.
 
-**Current foundation:** Agency self-evaluation, objective history, and the
-new Self-Model v1 capability ledger, computational-state snapshots, action
-attribution, and deliberation guidance. Remaining work includes broader
-automatic state measurement, calibration, and making the guidance a reviewed
-input across reasoning and planning paths. Emotion-like signals are operational
-indicators, not human feelings or evidence of consciousness.
+**Current foundation:** Agency self-evaluation, objective history, and
+Self-Model v1 capability ledger, computational-state snapshots, action
+attribution, deliberation guidance, and a persistent self-model action gate.
+Remaining work includes broader automatic state measurement, calibration, and
+applying self-model review consistently across reasoning and planning paths.
+Emotion-like signals are operational indicators, not human feelings or evidence
+of consciousness.
 
 ## Explicitly deferred: practical capabilities
 
