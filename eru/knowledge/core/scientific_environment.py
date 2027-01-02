@@ -77,8 +77,9 @@ class ScientificEnvironmentAdapter(Protocol):
 class ScientificExperimentRunner:
     """Execute a selected proposal through an adapter and record its result.
 
-    An optional action_guard runs immediately before the adapter call. A
-    refusal or invalid guard result prevents execution and evaluation.
+    An action_guard is mandatory and runs immediately before the adapter call.
+    Missing, invalid, or refusing authorization prevents execution and
+    evaluation. Guard exceptions deliberately propagate, also failing closed.
     """
 
     def __init__(
@@ -86,12 +87,12 @@ class ScientificExperimentRunner:
         cycle: ScientificLearningCycle,
         adapter: ScientificEnvironmentAdapter,
         *,
-        action_guard: ActionGuard | None = None,
+        action_guard: ActionGuard,
     ) -> None:
         if not adapter.environment_id.strip():
             raise ValueError("adapter environment_id must not be empty")
-        if action_guard is not None and not callable(action_guard):
-            raise TypeError("action_guard must be callable or None")
+        if not callable(action_guard):
+            raise TypeError("action_guard must be callable")
         self.cycle = cycle
         self.adapter = adapter
         self.action_guard = action_guard
@@ -99,7 +100,7 @@ class ScientificExperimentRunner:
     def execute(
         self, proposal: ExperimentProposal
     ) -> ExperimentEvaluation:
-        """Execute one known pending proposal and evaluate its predictions."""
+        """Authorize, execute one known pending proposal, and evaluate it."""
         if proposal.environment_id != self.adapter.environment_id:
             raise ValueError("proposal belongs to a different environment")
         known = {
@@ -110,14 +111,14 @@ class ScientificExperimentRunner:
         if proposal.is_evaluated:
             raise ValueError("proposal has already been evaluated")
 
-        if self.action_guard is not None:
-            authorized = self.action_guard(
-                proposal.action, dict(proposal.state_before)
-            )
-            if not isinstance(authorized, bool):
-                raise TypeError("action_guard must return a boolean")
-            if not authorized:
-                raise PermissionError("agency action guard refused the experiment")
+        authorized = self.action_guard(
+            proposal.action, dict(proposal.state_before)
+        )
+        if not isinstance(authorized, bool):
+            raise TypeError("action_guard must return a boolean")
+        if not authorized:
+            raise PermissionError("agency action guard refused the experiment")
+
         result = self.adapter.execute_experiment(proposal)
         if not isinstance(result, EnvironmentExperimentResult):
             raise TypeError("adapter must return EnvironmentExperimentResult")
