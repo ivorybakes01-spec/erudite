@@ -165,6 +165,7 @@ class LearningEvolutionEngineTests(unittest.TestCase):
             evidence_ids=(str(self.e1.id),), reason="Initial calibration review.",
         )
         self.assertEqual(assessment.reliability, Decimal("0.7"))
+        self.assertEqual(self.learning.evolution.source_assessments(source="lab-A"), (assessment,))
         self.assertEqual(self.core.get_concept(self.copper.id).label, "copper")
 
     def test_source_reliability_bounds_and_history_are_enforced(self):
@@ -173,9 +174,10 @@ class LearningEvolutionEngineTests(unittest.TestCase):
                 "SOURCE-BAD", "lab-A", "1.2", reviewer="user",
                 evidence_ids=(str(self.e1.id),), reason="out of range",
             )
+        self.core.retract_evidence(self.e1.id, actor="reviewer", reason="source withdrawn")
         history = self.learning.evolution.proposition_history(str(self.p1.id))
         self.assertEqual(history.proposition_id, str(self.p1.id))
-        self.assertTrue(history.evidence_lifecycle == ())
+        self.assertEqual(len(history.evidence_lifecycle), 1)
         self.assertEqual(history.status_revisions, ())
 
     def test_retention_checkpoint_detects_missing_ids_without_erasing_history(self):
