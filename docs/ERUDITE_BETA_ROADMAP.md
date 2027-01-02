@@ -103,7 +103,10 @@ Status labels:
   conversation/episodic connections while leaving caller-owned long-term
   memory stores open. Durable episodic and adjudication records survive
   reopening the same SQLite database; working memory remains session-local
-  and is not silently persisted.
+  and is not silently persisted. Long-term record mutations and their audit
+  events now commit atomically; episodic multi-row writes and supersession
+  adjudications use SQLite transactions with foreign-key enforcement, busy
+  timeouts, and full synchronous durability.
 
 **Remaining work**
 - Add evidence-backed calibration of uniqueness and source-quality signals;
