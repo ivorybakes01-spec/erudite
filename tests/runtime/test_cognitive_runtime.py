@@ -9,6 +9,10 @@ from pathlib import Path
 
 from eru.dev import DeveloperInterface
 from eru.knowledge.core.reasoning_models import ReasoningTask
+from eru.knowledge.core.action_evaluation import (
+    ActionEvaluation, AssessmentBasis, AssessmentDirection, AssessmentMagnitude,
+    ConfidenceLevel, DimensionAssessment, EvaluationDimension,
+)
 from eru.knowledge.core.semantic_core import (
     Argument, EvidenceStance, Polarity, Quantification, Scope,
 )
@@ -357,6 +361,136 @@ class CognitiveRuntimeTests(unittest.TestCase):
             self.cognitive.handle("QUESTION: ASK (DOG CAN FLY)")
         self.assertEqual(self.integrated.open_learning_questions(), ())
 
+
+    def _action_evaluations(self, evidence_ids):
+        predicted = ActionEvaluation(
+            "switch-on", "test-lab",
+            (DimensionAssessment(
+                EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+                AssessmentMagnitude.HIGH,
+                AssessmentBasis.PREDICTED,
+                ConfidenceLevel.MODERATE,
+                ("prediction:goal-progress",),
+                "The action is expected to make strong goal progress.",
+            ),),
+        )
+        observed = ActionEvaluation(
+            "switch-on", "test-lab",
+            (DimensionAssessment(
+                EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+                AssessmentMagnitude.LOW,
+                AssessmentBasis.OBSERVED,
+                ConfidenceLevel.HIGH,
+                tuple(evidence_ids),
+                "The observed goal progress was smaller than predicted.",
+            ),),
+        )
+        return predicted, observed
+
+    def test_action_outcome_mismatch_creates_evidence_backed_mistake_signal(self):
+        core = self.interface.workspace.reasoner.core
+        subject = core.create_concept(label="OUTCOME_SUBJECT")
+        state = core.create_concept(label="OUTCOME_STATE")
+        proposition = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", subject.id), Argument("OBJECT", state.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            context="OUTCOME_TEST",
+        )
+        evidence = core.create_evidence(
+            proposition.id, EvidenceStance.SUPPORTS, "outcome-sensor", 0.95
+        )
+        predicted, observed = self._action_evaluations((str(evidence.id),))
+        original_status = core.status_for(proposition.id)
+
+        result = self.cognitive.review_action_outcome(
+            predicted, observed,
+            decision_id="decision-outcome-1",
+            evidence_basis=((str(proposition.id), (str(evidence.id),)),),
+            source="outcome-review-test",
+        )
+
+        self.assertEqual(result.status, "MISMATCH_RECORDED")
+        self.assertEqual(
+            result.action_outcome_review.self_evaluation.assessment.value, "MISMATCH"
+        )
+        signals = self.integrated.agency_coordinator.mistake_signals()
+        self.assertEqual(len(signals), 1)
+        self.assertTrue(signals[0].evidence_current)
+        self.assertEqual(core.status_for(proposition.id), original_status)
+        self.assertEqual(self.integrated.agency.records(kind="CORRECTION_CANDIDATE"), ())
+        self.assertEqual(result.outgoing.act, MessageAct.ANSWER)
+
+    def test_action_outcome_mismatch_without_explicit_evidence_binding_is_unverified(self):
+        predicted, observed = self._action_evaluations(("unbound-evidence",))
+        result = self.cognitive.review_action_outcome(
+            predicted, observed,
+            decision_id="decision-outcome-2",
+            evidence_basis=(),
+            source="outcome-review-test",
+        )
+        self.assertEqual(result.status, "UNVERIFIED_MISMATCH")
+        self.assertIsNone(result.action_outcome_review.self_evaluation)
+        self.assertEqual(self.integrated.agency.records(kind="SELF_EVALUATION"), ())
+
+    def test_action_outcome_mismatch_with_wrong_proposition_binding_is_rejected(self):
+        core = self.interface.workspace.reasoner.core
+        first = core.create_concept(label="OUTCOME_FIRST")
+        second = core.create_concept(label="OUTCOME_SECOND")
+        first_claim = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", first.id), Argument("OBJECT", second.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        second_claim = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", second.id), Argument("OBJECT", first.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        evidence = core.create_evidence(
+            first_claim.id, EvidenceStance.SUPPORTS, "outcome-sensor", 0.9
+        )
+        predicted, observed = self._action_evaluations((str(evidence.id),))
+        result = self.cognitive.review_action_outcome(
+            predicted, observed,
+            decision_id="decision-outcome-3",
+            evidence_basis=((str(second_claim.id), (str(evidence.id),)),),
+            source="outcome-review-test",
+        )
+        self.assertEqual(result.status, "EVIDENCE_REJECTED")
+        self.assertEqual(self.integrated.agency.records(kind="SELF_EVALUATION"), ())
+
+    def test_matching_action_outcome_does_not_create_mistake_signal(self):
+        predicted, observed = self._action_evaluations(("prediction:observed",))
+        matching = ActionEvaluation(
+            observed.action_id, observed.environment_id,
+            (DimensionAssessment(
+                EvaluationDimension.GOAL_PROGRESS,
+                AssessmentDirection.INCREASE,
+                AssessmentMagnitude.HIGH,
+                AssessmentBasis.OBSERVED,
+                ConfidenceLevel.HIGH,
+                ("observation:matched",),
+                "Observed outcome matched the prediction.",
+            ),),
+        )
+        result = self.cognitive.review_action_outcome(
+            predicted, matching,
+            decision_id="decision-outcome-4",
+            evidence_basis=(),
+            source="outcome-review-test",
+        )
+        self.assertEqual(result.status, "MATCH")
+        self.assertIsNone(result.action_outcome_review.self_evaluation)
+        self.assertEqual(self.integrated.agency.records(kind="SELF_EVALUATION"), ())
 
     def test_action_transition_review_uses_shared_cycle_without_promoting_causation(self):
         core = self.interface.workspace.reasoner.core
