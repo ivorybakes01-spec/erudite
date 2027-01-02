@@ -112,7 +112,7 @@ class CognitivePlanRequestTests(unittest.TestCase):
         malformed = self.cognitive.handle(
             self.request("REQUEST_PLAN_PROGRESS", "PLAN_NOTHEX")
         )
-        self.assertEqual(malformed.status, "MALFORMED_REQUEST")
+        self.assertEqual(malformed.status, "REFUSED")
 
     def test_plan_proposal_requires_existing_grounded_objective(self):
         self.runtime.agency.add_objective(
