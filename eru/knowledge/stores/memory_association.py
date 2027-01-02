@@ -106,6 +106,8 @@ class AssociativeMemoryRetriever:
                 for memory_id in seed.record.related_memory_ids:
                     try:
                         record = self.long_term.get(memory_id, include_archived=False)
+                        if self.long_term.supersession_for(memory_id)[0] is not None:
+                            continue
                     except KeyError:
                         continue
                     linked = UnifiedMemoryResult(
