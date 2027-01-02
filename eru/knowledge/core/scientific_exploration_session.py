@@ -49,6 +49,7 @@ class ScientificExplorationSession:
         adapter: ScientificEnvironmentAdapter,
         *,
         initial_policy: InitialExplorationPolicy | None = None,
+        action_guard=None,
     ) -> None:
         if not adapter.environment_id.strip():
             raise ValueError("adapter environment_id must not be empty")
@@ -57,7 +58,12 @@ class ScientificExplorationSession:
         self.cycle = cycle
         self.adapter = adapter
         self.initial_policy = initial_policy or InitialExplorationPolicy()
-        self.runner = ScientificExperimentRunner(cycle, adapter)
+        if action_guard is not None and not callable(action_guard):
+            raise TypeError("action_guard must be callable or None")
+        self.action_guard = action_guard
+        self.runner = ScientificExperimentRunner(
+            cycle, adapter, action_guard=action_guard
+        )
 
     def run(
         self,
@@ -97,9 +103,15 @@ class ScientificExplorationSession:
         queued_proposals = []
         initial_count = 0
         experiment_count = 0
+        stop_reason = "TRIAL_BUDGET_REACHED"
+        guard_abstained = False
 
         for trial in schedule:
             requested_state = dict(trial.state_before)
+            if not self._authorize_action(trial.action, requested_state):
+                stop_reason = "ACTION_GUARD_ABSTAINED"
+                guard_abstained = True
+                break
             result = self.adapter.execute_trial(requested_state, trial.action)
             self._validate_result(result, requested_state)
             cycle_report = self.cycle.process_observation(
@@ -118,8 +130,7 @@ class ScientificExplorationSession:
             )
             initial_count += 1
 
-        stop_reason = "TRIAL_BUDGET_REACHED"
-        while initial_count + experiment_count < max_trials:
+        while initial_count + experiment_count < max_trials and not guard_abstained:
             selected = None
             while queued_proposals and selected is None:
                 candidate = queued_proposals.pop(0)
@@ -139,7 +150,11 @@ class ScientificExplorationSession:
             if selected is None:
                 stop_reason = "NO_DISCRIMINATING_EXPERIMENT_AVAILABLE"
                 break
-            evaluations.append(self.runner.execute(selected))
+            try:
+                evaluations.append(self.runner.execute(selected))
+            except PermissionError:
+                stop_reason = "ACTION_GUARD_ABSTAINED"
+                break
             experiment_count += 1
 
         return ScientificExplorationReport(
@@ -151,6 +166,17 @@ class ScientificExplorationSession:
             experiment_evaluations=tuple(evaluations),
             stop_reason=stop_reason,
         )
+
+    def _authorize_action(
+        self, action: str, state_before: dict[str, str]
+    ) -> bool:
+        """Fail closed before bootstrap trial execution."""
+        if self.action_guard is None:
+            return False
+        authorized = self.action_guard(action, dict(state_before))
+        if not isinstance(authorized, bool):
+            raise TypeError("action_guard must return a boolean")
+        return authorized
 
     def _validate_result(
         self,
