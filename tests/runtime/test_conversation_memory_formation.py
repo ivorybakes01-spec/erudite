@@ -96,9 +96,10 @@ class ConversationMemoryFormationTests(unittest.TestCase):
                 self.assertTrue(0.0 <= consequence <= 1.0)
 
     def test_integrated_runtime_attaches_memory_to_supplied_conversation_loop(self):
-        custom_loop = ConversationLoop(DeveloperInterface())
+        interface = DeveloperInterface()
+        custom_loop = ConversationLoop(interface)
         runtime = EruditeRuntime(
-            DeveloperInterface(), self.path, session_id="custom-conversation",
+            interface, self.path, session_id="custom-conversation",
             conversation_loop=custom_loop, memory_core=self.core,
         )
         try:
