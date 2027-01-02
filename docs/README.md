@@ -35,6 +35,7 @@ automatically define current behavior.
 
 ## Reasoning, learning, and decision systems
 
+- [Erudite beta capability roadmap](ERUDITE_BETA_ROADMAP.md) — seven capability areas, current integration state, dependency order, and persistent engineering backlog.
 - [Reasoning architecture proposal](REASONING_ARCHITECTURE_PROPOSAL.md) — staged architecture proposal; distinguish proposal from implementation.
 - [General reasoning controller audit](GENERAL_REASONING_CONTROLLER_AUDIT.md) — controller coverage and known limitations.
 - [Reasoning evidence-independence design](REASONING_EVIDENCE_INDEPENDENCE_DESIGN.md) — evidence-source independence model.
