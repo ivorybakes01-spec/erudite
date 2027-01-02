@@ -30,11 +30,15 @@ class HumanKnowledgeCatalogTests(unittest.TestCase):
         entries = human_knowledge_v1()
         sources = human_knowledge_sources()
         self.assertGreaterEqual(len(entries), 35)
-        self.assertGreaterEqual(len(sources), 18)
+        self.assertGreaterEqual(len(sources), 28)
         self.assertEqual(validate_human_knowledge(entries, sources), ())
         self.assertTrue(all(item.cbit.context for item in entries))
         self.assertTrue(all(item.source_ids for item in entries))
         self.assertTrue(all(item.claim_kind for item in entries))
+        topics = {item.topic for item in entries}
+        self.assertTrue({
+            "learning", "memory", "problem-solving", "intelligence", "stress", "coping"
+        }.issubset(topics))
 
     def test_sources_without_explicit_reuse_terms_are_rejected(self):
         source = human_knowledge_sources()[0]
