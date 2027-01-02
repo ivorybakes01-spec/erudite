@@ -57,6 +57,8 @@ class RevisionReview:
     reason: str
     signals: tuple[str, ...] = ()
     review_kind: str = "RELATED_OR_UNCLEAR"
+    first_evidence: EntityEvidence | None = None
+    second_evidence: EntityEvidence | None = None
 
 
 @dataclass(frozen=True)
@@ -222,15 +224,27 @@ class MemoryIntelligence:
             if first_numbers and second_numbers and first_numbers != second_numbers:
                 signals.append("POSSIBLE_VALUE_DIFFERENCE")
             review_kind = (
-                "POSSIBLE_CONTRADICTION" if "POSSIBLE_POLARITY_DIFFERENCE" in signals
-                else "POSSIBLE_UPDATE" if "POSSIBLE_TEMPORAL_DIFFERENCE" in signals
+                "POSSIBLE_CONTRADICTION"
+                if "POSSIBLE_POLARITY_DIFFERENCE" in signals
+                or ("POSSIBLE_VALUE_DIFFERENCE" in signals
+                    and "POSSIBLE_TEMPORAL_DIFFERENCE" not in signals)
+                else "POSSIBLE_UPDATE"
+                if "POSSIBLE_TEMPORAL_DIFFERENCE" in signals
                 or "POSSIBLE_VALUE_DIFFERENCE" in signals
                 else "RELATED_OR_UNCLEAR"
             )
             candidates.append(RevisionReview(
                 source.id, target.id, shared, similarity,
-                "Similar content may reflect a correction, changed circumstances, a conflicting value, or a related but distinct record; adjudication required.",
+                "Similar content may reflect a correction, changed circumstances, a conflicting value, or a related but distinct record; inspect both provenance records before adjudication.",
                 tuple(signals), review_kind,
+                EntityEvidence(
+                    "LONG_TERM", source.id, source.content, source.origin.value,
+                    source.epistemic_status.value, source.source,
+                ),
+                EntityEvidence(
+                    "LONG_TERM", target.id, target.content, target.origin.value,
+                    target.epistemic_status.value, target.source,
+                ),
             ))
         candidates.sort(key=lambda item: (-item.similarity, item.second_memory_id))
         return tuple(candidates[:limit])
