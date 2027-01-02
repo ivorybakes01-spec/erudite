@@ -12,7 +12,7 @@ import sqlite3
 from typing import Iterable
 
 from eru.knowledge.stores.episodic_memory import (
-    EpisodeDraft, EpisodeStepDraft, EpisodicMemoryStore,
+    Episode, EpisodeDraft, EpisodeStepDraft, EpisodicMemoryStore,
 )
 from eru.knowledge.stores.memory_core import (
     EpistemicStatus, MemoryCore, MemoryDraft, MemoryOrigin, MemoryRecord,
@@ -372,7 +372,7 @@ class MemoryRuntime:
 
     def record_episode(
         self, draft: EpisodeDraft, steps: Iterable[EpisodeStepDraft] = ()
-    ):
+    ) -> Episode:
         self._ensure_open()
         if self.episodic is None:
             raise RuntimeError("episodic memory is not configured")
