@@ -142,30 +142,31 @@ separate questions.
 ## Current implementation status
 
 The CBit communication runtime is implemented and its latest GitHub Actions
-run passed. Human Knowledge v1 now contains 155 CBit claims and 40 exact source
-pages from 12 publication identities. Every claim is manually authored as a
+run passed. Human Knowledge v1 now contains 188 CBit claims and 51 exact source
+pages from 13 publication identities. Every claim is manually authored as a
 CBit, scoped, assigned an epistemic kind, and linked to one or more document
-origins. The catalog includes introductory psychology, learning, memory,
-cognition, culture, social groups, family, power, and several competing
+origins. The catalog includes introductory psychology, learning, memory, cognition,
+culture, social groups, family, power, interpersonal communication,
+self-perception, listening, conflict, friendship, and several competing
 ethical frameworks. The CBit-only interactive shell loads it by default;
 other EruditeRuntime clients can opt in. Runtime tests cover exact-context
 retrieval and confirm that unscoped queries do not cross into scoped claims.
 
-The earlier 122-claim catalog passed 75 focused tests and 2,047 full-suite
-tests (14 optional skips). The 155-claim expansion passed 76 focused tests and
-2,048 full-suite tests (14 optional skips) in GitHub Actions on commit
-2d5513c2ea92b5c4261c7f2ef13a61c86cead895. This run includes the sociology
-and ethics sources, explicit reuse metadata, and CBit runtime-query coverage.
+The 155-claim catalog passed 76 focused tests and 2,048 full-suite tests
+(14 optional skips) in GitHub Actions. The interpersonal-communication
+expansion adds 33 claims from 10 chapter pages with explicit CC BY 3.0
+page-level metadata. The 188-claim catalog and 48-case retrieval benchmark
+are awaiting their own CI run; do not carry earlier green results forward.
 
-A visible 32-case CBit retrieval regression benchmark is now implemented and
-passed with the expanded catalog. GitHub Actions on commit
-38c1a9a9572b1c75c5989162db66ca74ab19467d reports 76 focused tests and 2,049
-full-suite tests passed (14 optional skips). The benchmark checks exact
-retrieval, context-scoped open-slot queries, unknown results, malformed-query
-refusal, and workspace immutability. It is a visible regression set, not a
-hidden holdout or natural-language understanding evaluation.
+The earlier 32-case visible CBit retrieval regression benchmark passed
+32/32 cases in CI. It checks exact retrieval, context-scoped open-slot
+queries, unknown results, malformed-query refusal, and workspace immutability.
+The expanded 48-case set adds listening, self-perception, self-disclosure,
+emotion communication, conflict, friendship, and family communication.
+Neither visible benchmark is a hidden holdout or a natural-language
+understanding evaluation.
 
-Keep the limitations and backlog above open; 155 claims are a broader seed,
+Keep the limitations and backlog above open; 188 claims are a broader seed,
 not comprehensive human knowledge. The next knowledge expansion needs more
-independent source families and deeper coverage of relationships, empathy,
-moral psychology, culture, and institutions.
+independent source families and deeper coverage of moral psychology,
+institutions, cross-cultural perspectives, and everyday practical knowledge.
