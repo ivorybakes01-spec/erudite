@@ -105,6 +105,11 @@ class PlanLifecycleTests(unittest.TestCase):
         self.assertEqual(first.status, PlanStepStatus.READY)
         self.assertEqual(second.status, PlanStepStatus.PENDING)
 
+        with self.assertRaises(ValueError):
+            self.ledger.start_step(
+                plan.plan_id, first.step_id, actor="ERU",
+                rationale="Missing fresh evidence", evidence_refs=(),
+            )
         started = self.ledger.start_step(
             plan.plan_id, first.step_id, actor="ERU",
             rationale="Begin the first reviewed step",
