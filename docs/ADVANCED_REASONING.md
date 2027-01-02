@@ -86,4 +86,9 @@ report = cognitive_runtime.reason_advanced(request)
 
 ## Verification record
 
-The implementation and regression tests are committed on reasoning/advanced-reasoning. Automated CI status and local full-suite status must be recorded separately; a commit is not proof that its tests passed.
+The implementation and regression tests are committed on reasoning/advanced-reasoning. GitHub Actions validated commit 74807381825fd656bd7e9cbe3617e85df74362a0:
+
+- Reasoning regression: 96 tests passed.
+- Python full suite: 2,111 tests passed, 14 skipped.
+
+These are automated CI results for that exact commit. They are not a claim of independent real-world verification or general intelligence.
