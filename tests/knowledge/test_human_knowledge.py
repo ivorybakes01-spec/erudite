@@ -26,6 +26,16 @@ from eru.knowledge.core.semantic_core_models import (
 
 
 class HumanKnowledgeCatalogTests(unittest.TestCase):
+    def test_methodological_limit_is_a_supported_claim_kind(self):
+        entry = next(
+            item for item in human_knowledge_v1()
+            if item.id == "parenting-007"
+        )
+        self.assertEqual(entry.claim_kind, "METHODOLOGICAL_LIMIT")
+        self.assertIn(entry.claim_kind, __import__(
+            "eru.knowledge.core.human_knowledge", fromlist=["CLAIM_KINDS"]
+        ).CLAIM_KINDS)
+
     def test_catalog_is_parser_valid_scoped_and_source_complete(self):
         entries = human_knowledge_v1()
         sources = human_knowledge_sources()
