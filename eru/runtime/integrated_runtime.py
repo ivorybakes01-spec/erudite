@@ -284,6 +284,19 @@ class EruditeRuntime:
             raise ValueError("memory does not meet the persistent-candidate policy")
         return self.memory_intelligence.long_term.add(draft)
 
+    def review_memory_revisions(
+        self, memory_id: str, *, minimum_similarity: float = 0.45,
+        limit: int = 10,
+    ) -> tuple[RevisionReview, ...]:
+        """Return provenance-bearing contradiction/update candidates for review."""
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        if self.memory_intelligence is None:
+            raise RuntimeError("memory review requires memory_core configuration")
+        return self.memory_intelligence.review_revisions(
+            memory_id, minimum_similarity=minimum_similarity, limit=limit,
+        )
+
     def supersede_memory(
         self, prior_memory_id: str, successor_memory_id: str, *,
         adjudicator: str, source: str, note: str, approved: bool,
