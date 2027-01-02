@@ -62,6 +62,17 @@ class ScientificExperimentAuthorizationTests(unittest.TestCase):
         self.assertEqual(self.adapter.calls, 1)
         self.assertEqual(result.observation.outcome, "on")
 
+    def test_guard_provider_exception_propagates_without_execution(self):
+        def unavailable(action, state):
+            raise RuntimeError("authorization provider unavailable")
+
+        runner = ScientificExperimentRunner(
+            self.cycle, self.adapter, action_guard=unavailable
+        )
+        with self.assertRaisesRegex(RuntimeError, "provider unavailable"):
+            runner.execute(self.proposal)
+        self.assertEqual(self.adapter.calls, 0)
+
     def test_non_boolean_guard_result_is_rejected_before_execution(self):
         runner = ScientificExperimentRunner(
             self.cycle, self.adapter,
