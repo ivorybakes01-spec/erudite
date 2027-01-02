@@ -1389,6 +1389,17 @@ def main(argv: list[str] | None = None) -> None:
             "  Domains: "
             + ", ".join(f"{domain}={count}" for domain, count in report.domain_counts)
         )
+    if runtime.human_knowledge_audit is not None:
+        audit = runtime.human_knowledge_audit
+        print(
+            f"  Source reliability: {audit.assessed_publication_count}/"
+            f"{audit.publication_count} publications reviewed; "
+            f"{len(audit.unassessed_publications)} unassessed."
+        )
+        print(
+            f"  Structural review: {len(audit.findings)} flags; "
+            f"{len(audit.catalog_errors)} catalog errors."
+        )
     print("Type `help` for commands, `quit` to leave.\n")
 
     while True:
