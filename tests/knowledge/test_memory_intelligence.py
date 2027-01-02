@@ -229,6 +229,15 @@ class MemoryIntelligenceTests(unittest.TestCase):
         self.assertIn("POSSIBLE_TEMPORAL_DIFFERENCE", reviews[0].signals)
         self.assertEqual(reviews[0].review_kind, "POSSIBLE_VALUE_CONFLICT")
 
+    def test_temporal_synonyms_do_not_create_false_update_signal(self):
+        first = self.add("The service currently runs on port 8080")
+        self.add("The service now runs on port 8080")
+        reviews = self.intelligence.review_revisions(first.id, minimum_similarity=0.5)
+        self.assertEqual(len(reviews), 1)
+        self.assertNotIn("POSSIBLE_TEMPORAL_DIFFERENCE", reviews[0].signals)
+        self.assertEqual(reviews[0].review_kind, "RELATED_OR_UNCLEAR")
+        self.assertIsNone(reviews[0].proposed_supersession)
+
     def test_revision_review_detects_possible_numeric_value_change(self):
         first = self.add("The machine operates at 40 units")
         self.add("The machine operates at 60 units")
