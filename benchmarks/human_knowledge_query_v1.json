@@ -1,0 +1,254 @@
+{
+  "schema": "ERUDITE_HUMAN_KNOWLEDGE_QUERY_BENCHMARK_V1",
+  "purpose": "Visible regression benchmark for CBit-native retrieval over the manually authored Human Knowledge v1 catalog.",
+  "catalog_claim_count": 155,
+  "limitations": [
+    "This is a deterministic regression set, not a hidden holdout or an estimate of general human-level knowledge.",
+    "Queries are already expressed in CBit; the benchmark does not measure English understanding or translation.",
+    "A successful match means supported documentary evidence was retrieved, not that the claim is established truth."
+  ],
+  "cases": [
+    {
+      "id": "HK01",
+      "domain": "personality",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:PERSONALITY\" (FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE)"
+      ]
+    },
+    {
+      "id": "HK02",
+      "domain": "learning",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:LEARNING\" (REINFORCEMENT INCREASES_LIKELIHOOD_OF A_BEHAVIOUR)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(REINFORCEMENT INCREASES_LIKELIHOOD_OF A_BEHAVIOUR)"
+      ]
+    },
+    {
+      "id": "HK03",
+      "domain": "memory",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:MEMORY\" (ENCODING IS_THE_INPUT_OF_INFORMATION_INTO THE_MEMORY_SYSTEM)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(ENCODING IS_THE_INPUT_OF_INFORMATION_INTO THE_MEMORY_SYSTEM)"
+      ]
+    },
+    {
+      "id": "HK04",
+      "domain": "cognition",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:COGNITION\" (HEURISTIC IS_A GENERAL_MENTAL_SHORTCUT)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(HEURISTIC IS_A GENERAL_MENTAL_SHORTCUT)"
+      ]
+    },
+    {
+      "id": "HK05",
+      "domain": "coping",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:COPING\" (PROBLEM_FOCUSED_COPING AIMS_TO_CHANGE THE_STRESSOR_OR_ITS_CAUSE)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(PROBLEM_FOCUSED_COPING AIMS_TO_CHANGE THE_STRESSOR_OR_ITS_CAUSE)"
+      ]
+    },
+    {
+      "id": "HK06",
+      "domain": "culture",
+      "question": "QUESTION[ASK context=\"HUMAN:CULTURE\" (CULTURE INCLUDES SHARED_PRACTICES_AND_MEANINGS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(CULTURE INCLUDES SHARED_PRACTICES_AND_MEANINGS)"
+      ]
+    },
+    {
+      "id": "HK07",
+      "domain": "culture",
+      "question": "QUESTION[ASK context=\"HUMAN:CULTURE\" (CULTURAL_VALUES IDENTIFY DESIRABLE_STATES_IN_A_SOCIETY)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(CULTURAL_VALUES IDENTIFY DESIRABLE_STATES_IN_A_SOCIETY)"
+      ]
+    },
+    {
+      "id": "HK08",
+      "domain": "socialization",
+      "question": "QUESTION[ASK context=\"HUMAN:SOCIALIZATION\" (SELF IS A_PERSONS_DISTINCT_SENSE_OF_IDENTITY)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(SELF IS A_PERSONS_DISTINCT_SENSE_OF_IDENTITY)"
+      ]
+    },
+    {
+      "id": "HK09",
+      "domain": "groups",
+      "question": "QUESTION[ASK context=\"HUMAN:SOCIAL_GROUPS\" (SOCIAL_GROUP REQUIRES RECURRING_INTERACTION_AND_SHARED_IDENTITY)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(SOCIAL_GROUP REQUIRES RECURRING_INTERACTION_AND_SHARED_IDENTITY)"
+      ]
+    },
+    {
+      "id": "HK10",
+      "domain": "groups",
+      "question": "QUESTION[ASK context=\"HUMAN:SOCIAL_GROUPS\" (AGGREGATE IS A_COLLECTION_WITHOUT_RECURRING_GROUP_INTERACTION)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(AGGREGATE IS A_COLLECTION_WITHOUT_RECURRING_GROUP_INTERACTION)"
+      ]
+    },
+    {
+      "id": "HK11",
+      "domain": "family",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY\" (FAMILY_FORMS VARY_ACROSS CULTURAL_AND_HISTORICAL_CONTEXTS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(FAMILY_FORMS VARY_ACROSS CULTURAL_AND_HISTORICAL_CONTEXTS)"
+      ]
+    },
+    {
+      "id": "HK12",
+      "domain": "family",
+      "question": "QUESTION[ASK context=\"HUMAN:FAMILY\" (MARRIAGE_AND_FAMILY ARE RELATED_BUT_DISTINCT_SOCIAL_INSTITUTIONS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(MARRIAGE_AND_FAMILY ARE RELATED_BUT_DISTINCT_SOCIAL_INSTITUTIONS)"
+      ]
+    },
+    {
+      "id": "HK13",
+      "domain": "power",
+      "question": "QUESTION[ASK context=\"HUMAN:POWER\" (SOCIAL_POWER CAN_SHAPE THE_BEHAVIOUR_OF_OTHERS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(SOCIAL_POWER CAN_SHAPE THE_BEHAVIOUR_OF_OTHERS)"
+      ]
+    },
+    {
+      "id": "HK14",
+      "domain": "virtue-ethics",
+      "question": "QUESTION[ASK context=\"PHILOSOPHY:ETHICS\" (VIRTUE_ETHICS EMPHASIZES DEVELOPMENT_OF_MORAL_CHARACTER)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(VIRTUE_ETHICS EMPHASIZES DEVELOPMENT_OF_MORAL_CHARACTER)"
+      ]
+    },
+    {
+      "id": "HK15",
+      "domain": "egoism",
+      "question": "QUESTION[ASK context=\"PHILOSOPHY:ETHICS\" (PSYCHOLOGICAL_EGOISM CLAIMS HUMAN_ACTIONS_ARE_ULTIMATELY_SELF_INTERESTED)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(PSYCHOLOGICAL_EGOISM CLAIMS HUMAN_ACTIONS_ARE_ULTIMATELY_SELF_INTERESTED)"
+      ]
+    },
+    {
+      "id": "HK16",
+      "domain": "social-contract",
+      "question": "QUESTION[ASK context=\"PHILOSOPHY:ETHICS\" (SOCIAL_CONTRACT_THEORY CONNECTS MORAL_RULES_WITH_MUTUAL_INTEREST)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(SOCIAL_CONTRACT_THEORY CONNECTS MORAL_RULES_WITH_MUTUAL_INTEREST)"
+      ]
+    },
+    {
+      "id": "HK17",
+      "domain": "utilitarianism",
+      "question": "QUESTION[ASK context=\"PHILOSOPHY:ETHICS\" (UTILITARIANISM IS_A_FORM_OF CONSEQUENTIALISM)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(UTILITARIANISM IS_A_FORM_OF CONSEQUENTIALISM)"
+      ]
+    },
+    {
+      "id": "HK18",
+      "domain": "deontology",
+      "question": "QUESTION[ASK context=\"PHILOSOPHY:ETHICS\" (DEONTOLOGY EMPHASIZES DUTIES_AND_OBLIGATIONS)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(DEONTOLOGY EMPHASIZES DUTIES_AND_OBLIGATIONS)"
+      ]
+    },
+    {
+      "id": "HK19",
+      "domain": "deontology",
+      "question": "QUESTION[ASK context=\"PHILOSOPHY:ETHICS\" (KANTIAN_CATEGORICAL_IMPERATIVE IS AN_UNCONDITIONAL_MORAL_IMPERATIVE)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(KANTIAN_CATEGORICAL_IMPERATIVE IS AN_UNCONDITIONAL_MORAL_IMPERATIVE)"
+      ]
+    },
+    {
+      "id": "HK20",
+      "domain": "virtue-ethics",
+      "question": "QUESTION[ASK context=\"PHILOSOPHY:ETHICS\" (ARISTOTELIAN_VIRTUE USES PRACTICAL_WISDOM_IN_ETHICAL_JUDGEMENT)]",
+      "expected_status": "ANSWERED",
+      "expected_matches": [
+        "(ARISTOTELIAN_VIRTUE USES PRACTICAL_WISDOM_IN_ETHICAL_JUDGEMENT)"
+      ]
+    },
+    {
+      "id": "HK21",
+      "domain": "unknown",
+      "question": "QUESTION[ASK context=\"HUMAN:UNKNOWN\" (HUMAN_CONSCIOUSNESS IS_FULLY_EXPLAINED_BY QUANTUM_COMPUTATION)]",
+      "expected_status": "UNKNOWN",
+      "expected_matches": []
+    },
+    {
+      "id": "HK22",
+      "domain": "scope",
+      "question": "QUESTION[ASK context=\"HUMAN:POWER\" (CULTURE INCLUDES SHARED_PRACTICES_AND_MEANINGS)]",
+      "expected_status": "UNKNOWN",
+      "expected_matches": []
+    },
+    {
+      "id": "HK23",
+      "domain": "scope",
+      "question": "QUESTION[ASK (CULTURE INCLUDES SHARED_PRACTICES_AND_MEANINGS)]",
+      "expected_status": "UNKNOWN",
+      "expected_matches": []
+    },
+    {
+      "id": "HK24",
+      "domain": "culture-pattern",
+      "question": "QUESTION[ASK context=\"HUMAN:CULTURE\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 6
+    },
+    {
+      "id": "HK25",
+      "domain": "groups-pattern",
+      "question": "QUESTION[ASK context=\"HUMAN:SOCIAL_GROUPS\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 6
+    },
+    {
+      "id": "HK26",
+      "domain": "learning-pattern",
+      "question": "QUESTION[ASK context=\"PSYCHOLOGY:LEARNING\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 15
+    },
+    {
+      "id": "HK27",
+      "domain": "ethics-pattern",
+      "question": "QUESTION[ASK context=\"PHILOSOPHY:ETHICS\" (? ? ?)]",
+      "expected_status": "ANSWERED",
+      "expected_match_count": 21
+    },
+    {
+      "id": "HK28",
+      "domain": "empty-pattern",
+      "question": "QUESTION[ASK context=\"HUMAN:NOT_A_REAL_CONTEXT\" (? ? ?)]",
+      "expected_status": "UNKNOWN",
+      "expected_matches": []
+    },
+    {
+      "id": "HK29",
+      "domain": "invalid",
+      "question": "QUESTION[ASK context=\"HUMAN:CULTURE\" (CULTURE INCLUDES)]",
+      "expected_status": "REFUSED"
+    }
+  ]
+}
