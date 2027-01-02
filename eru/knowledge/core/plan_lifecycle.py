@@ -405,6 +405,8 @@ class PlanLifecycleLedger:
                     "resource_budget": budget,
                     "resource_requirements": normalized_requirements,
                     "goal": result.goal,
+                    "explored_states": result.explored_states,
+                    "stop_reason": result.stop_reason,
                     "alternatives": alternatives_payload,
                 },
             )
@@ -986,7 +988,7 @@ class PlanLifecycleCoordinator:
             context=plan.context,
             found=True,
             steps=alternative.steps,
-            explored_states=0,
+            explored_states=int(metadata.get("explored_states", 0)),
             total_cost=alternative.total_cost,
         )
         replacement = self.ledger.create_plan(
