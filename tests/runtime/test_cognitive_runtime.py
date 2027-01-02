@@ -8,6 +8,8 @@ from unittest.mock import patch
 from pathlib import Path
 
 from eru.dev import DeveloperInterface
+from eru.contracts.cbit import CBitInput
+from eru.knowledge.core.advanced_reasoning import AdvancedReasoningRequest, ProblemDecomposition, ProblemPart
 from eru.knowledge.core.reasoning_models import ReasoningTask
 from eru.knowledge.core.agency_coordinator import (
     ActionDeliberationSpec, ConsequenceLevel,
@@ -763,6 +765,19 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertIn("STATUS: REVIEW_REQUIRED", result.outgoing.content)
         self.assertEqual(result.transition_review.action_proposition_id, str(action.id))
         self.assertEqual(core.to_dict(), original)
+
+    def test_advanced_reasoning_is_exposed_through_cognitive_runtime(self):
+        proposition, _ = self.interface.assert_cbit(
+            CBitInput("DEVICE", "IS_A", "APPLIANCE", context="ADVANCED_RUNTIME"),
+            source="test:advanced-runtime",
+        )
+        request = AdvancedReasoningRequest(ProblemDecomposition((
+            ProblemPart("classification", "Check the device classification.", (str(proposition.id),)),
+        )))
+        report = self.cognitive.reason_advanced(request)
+        self.assertEqual(report.completed_parts, ("classification",))
+        self.assertEqual(report.part_results[0].status, "COMPLETE")
+        self.assertIn("No external action is executed", report.limitations[-2])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
