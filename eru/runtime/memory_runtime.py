@@ -332,6 +332,14 @@ class MemoryRuntime:
         self, *, minimum_episodes: int = 2, limit: int = 50
     ) -> tuple[ExperiencePattern, ...]:
         self._ensure_open()
+        if (
+            isinstance(minimum_episodes, bool)
+            or not isinstance(minimum_episodes, int)
+            or minimum_episodes < 2
+        ):
+            raise ValueError("minimum_episodes must be an integer of at least 2")
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            raise ValueError("limit must be a positive integer")
         return self.intelligence.experience_patterns(
             minimum_episodes=minimum_episodes, limit=limit
         )
