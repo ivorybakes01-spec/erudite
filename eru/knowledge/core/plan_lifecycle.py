@@ -17,7 +17,7 @@ from uuid import uuid4
 
 from eru.knowledge.core.agency import ObjectiveStatus
 from eru.knowledge.core.agency_coordinator import AgencyCoordinator
-from eru.knowledge.core.planning import PlanResult, PlannedStep
+from eru.knowledge.core.planning import PlanOption, PlanResult, PlannedStep
 
 
 def _now() -> str:
@@ -124,6 +124,13 @@ class PlanEvent:
     reason: str
     payload: dict[str, object]
     occurred_at: str
+
+
+@dataclass(frozen=True)
+class PlanAlternativeRecord:
+    ordinal: int
+    total_cost: float
+    steps: tuple[PlannedStep, ...]
 
 
 @dataclass(frozen=True)
@@ -252,23 +259,61 @@ class PlanLifecycleLedger:
             _text(result.context, "plan context")
         if any(not isinstance(step, PlannedStep) for step in result.steps):
             raise TypeError("planning result contains an invalid step")
-        for step in result.steps:
-            _text(step.action, "planned action")
+        def validate_steps(steps: tuple[PlannedStep, ...]) -> None:
+            for step in steps:
+                if not isinstance(step, PlannedStep):
+                    raise TypeError("planning result contains an invalid step")
+                _text(step.action, "planned action")
+                if (
+                    isinstance(step.cost, bool)
+                    or not isinstance(step.cost, (int, float))
+                    or not math.isfinite(float(step.cost))
+                    or step.cost < 0
+                ):
+                    raise ValueError("planned step cost must be finite and non-negative")
+                if not isinstance(step.bindings, tuple) or any(
+                    not isinstance(pair, tuple) or len(pair) != 2
+                    or not all(isinstance(value, str) and value.strip() for value in pair)
+                    for pair in step.bindings
+                ):
+                    raise ValueError("planned step bindings must be non-empty text pairs")
+                if not isinstance(step.effects, tuple) or not isinstance(step.deleted_effects, tuple):
+                    raise TypeError("planned step effects must be tuples")
+                if any(
+                    not isinstance(item, str) or not item.strip()
+                    for item in (*step.effects, *step.deleted_effects)
+                ):
+                    raise ValueError("planned step effects must be non-empty text")
+
+        validate_steps(result.steps)
+        if not isinstance(result.alternatives, tuple):
+            raise TypeError("planning result alternatives must be a tuple")
+        alternatives_payload = []
+        for ordinal, option in enumerate(result.alternatives):
+            if not isinstance(option, PlanOption):
+                raise TypeError("planning result contains an invalid alternative")
             if (
-                isinstance(step.cost, bool)
-                or not isinstance(step.cost, (int, float))
-                or not math.isfinite(float(step.cost))
-                or step.cost < 0
+                isinstance(option.total_cost, bool)
+                or not isinstance(option.total_cost, (int, float))
+                or not math.isfinite(float(option.total_cost))
+                or option.total_cost < 0
             ):
-                raise ValueError("planned step cost must be finite and non-negative")
-            if any(
-                not isinstance(pair, tuple) or len(pair) != 2
-                or not all(isinstance(value, str) and value.strip() for value in pair)
-                for pair in step.bindings
-            ):
-                raise ValueError("planned step bindings must be non-empty text pairs")
-            if any(not isinstance(item, str) or not item.strip() for item in (*step.effects, *step.deleted_effects)):
-                raise ValueError("planned step effects must be non-empty text")
+                raise ValueError("alternative total cost must be finite and non-negative")
+            validate_steps(option.steps)
+            alternatives_payload.append({
+                "ordinal": ordinal,
+                "total_cost": float(option.total_cost),
+                "steps": [
+                    {
+                        "action": step.action,
+                        "bindings": step.bindings,
+                        "effects": step.effects,
+                        "deleted_effects": step.deleted_effects,
+                        "cost": float(step.cost),
+                    }
+                    for step in option.steps
+                ],
+            })
         identifier = _text(plan_id, "plan ID") if plan_id is not None else f"PLAN_{uuid4().hex.upper()}"
         if risk_estimates is not None and not isinstance(risk_estimates, Mapping):
             raise TypeError("risk_estimates must be a mapping")
@@ -350,6 +395,8 @@ class PlanLifecycleLedger:
                     "risk_estimates": normalized_risks,
                     "resource_budget": budget,
                     "resource_requirements": normalized_requirements,
+                    "goal": result.goal,
+                    "alternatives": alternatives_payload,
                 },
             )
         return self.get_plan(identifier)
@@ -738,6 +785,39 @@ class PlanLifecycleLedger:
         ).fetchall()
         return tuple(self._step_from_row(row) for row in rows)
 
+    def proposal_metadata(self, plan_id: str) -> dict[str, object]:
+        self._ensure_open()
+        plan_id = _text(plan_id, "plan ID")
+        row = self._connection.execute(
+            "SELECT payload_json FROM lifecycle_plan_events "
+            "WHERE plan_id=? AND event_type='PROPOSED' ORDER BY event_id LIMIT 1",
+            (plan_id,),
+        ).fetchone()
+        if row is None:
+            raise KeyError(f"proposal metadata unavailable for plan: {plan_id}")
+        return json.loads(row["payload_json"])
+
+    def alternatives(self, plan_id: str) -> tuple[PlanAlternativeRecord, ...]:
+        metadata = self.proposal_metadata(plan_id)
+        result = []
+        for item in metadata.get("alternatives", ()):
+            steps = tuple(
+                PlannedStep(
+                    action=step["action"],
+                    bindings=tuple((str(pair[0]), str(pair[1])) for pair in step["bindings"]),
+                    effects=tuple(step["effects"]),
+                    deleted_effects=tuple(step["deleted_effects"]),
+                    cost=float(step["cost"]),
+                )
+                for step in item["steps"]
+            )
+            result.append(
+                PlanAlternativeRecord(
+                    int(item["ordinal"]), float(item["total_cost"]), steps
+                )
+            )
+        return tuple(result)
+
     def plans_for_objective(self, objective_id: str) -> tuple[PlanRecord, ...]:
         self._ensure_open()
         objective_id = _text(objective_id, "objective ID")
@@ -855,7 +935,7 @@ class PlanLifecycleCoordinator:
         max_depth: int = 8,
         max_states: int = 2_000,
         max_cost: float | None = None,
-        max_plans: int = 1,
+        max_plans: int = 3,
     ) -> PlanRecord:
         objective = self.agency.ledger.get_objective(objective_id)
         if objective.status is not ObjectiveStatus.ACTIVE:
