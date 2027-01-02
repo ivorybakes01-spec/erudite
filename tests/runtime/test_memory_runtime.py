@@ -78,6 +78,40 @@ class MemoryRuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.runtime.decisions(" ")
 
+    def test_typed_goal_metadata_identifies_a_persistent_candidate_without_promoting(self):
+        captured = self.runtime.capture(
+            self.draft(
+                "Maintain the Erudite beta goal",
+                kind=MemoryKind.GOAL,
+                origin=MemoryOrigin.USER_CONFIRMED,
+                epistemic_status=EpistemicStatus.ADJUDICATED,
+                importance=0.95,
+            ),
+            memory_id="typed-goal",
+        )
+        self.assertEqual(
+            captured.signal_basis, "TYPED_KIND_AND_EPISTEMIC_STATUS_HEURISTIC"
+        )
+        self.assertEqual(
+            captured.assessment.recommendation.value, "PERSISTENT_CANDIDATE"
+        )
+        self.assertEqual(self.store.count(), 0)
+        self.assertIn("typed-goal", self.core.working.ids())
+
+    def test_inferred_note_is_not_automatically_classified_as_persistent(self):
+        captured = self.runtime.capture(
+            self.draft(
+                "Possibly useful note",
+                kind=MemoryKind.NOTE,
+                origin=MemoryOrigin.INFERRED,
+                epistemic_status=EpistemicStatus.INFERRED,
+                importance=0.4,
+            ),
+            memory_id="inferred-note",
+        )
+        self.assertEqual(captured.assessment.recommendation.value, "WORKING_ONLY")
+        self.assertFalse(captured.persisted)
+
     def test_invalid_retention_signals_do_not_mutate_working_memory(self):
         with self.assertRaises(ValueError):
             self.runtime.capture(
