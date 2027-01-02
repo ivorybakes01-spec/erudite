@@ -66,6 +66,10 @@ class LearningEvolutionEngineTests(unittest.TestCase):
             )
 
     def test_concept_discovery_is_candidate_only_and_role_scoped(self):
+        self.learning.evolution.record_experience(
+            "EXP-CONCEPT", "materials", (self.p1.id, self.p2.id),
+            (self.e1.id, self.e2.id), source="lab-A",
+        )
         candidates = self.learning.evolution.discover_concepts()
         candidate = next(item for item in candidates if str(self.copper.id) in item.member_referent_ids)
         self.assertEqual(candidate.shared_role, "SUBJECT")
@@ -74,11 +78,18 @@ class LearningEvolutionEngineTests(unittest.TestCase):
         self.assertEqual(len(self.core.concepts()), 3)
 
     def test_generalization_and_transfer_do_not_cross_contexts_implicitly(self):
+        self.learning.evolution.record_experience(
+            "EXP-GENERAL", "materials", (self.p1.id, self.p3.id),
+            (self.e1.id, self.e3.id), source="lab-A",
+        )
         general = self.learning.evolution.discover_generalizations()
         conductive = next(item for item in general if item.predicate == "CONDUCTIVE")
         self.assertEqual(len(conductive.example_proposition_ids), 2)
         self.assertEqual(conductive.transfer_contexts, ())
         target, evidence = self.supported(self.iron, "CONDUCTIVE", "lab-B", context="new-lab")
+        self.learning.evolution.record_experience(
+            "EXP-TRANSFER", "new-lab", (target.id,), (evidence.id,), source="lab-B",
+        )
         transferred = self.learning.evolution.review_transfer(conductive, "new-lab")
         self.assertEqual(transferred.disposition, "TRANSFER_SUPPORTED")
         self.assertEqual(transferred.transfer_contexts, ("new-lab",))
