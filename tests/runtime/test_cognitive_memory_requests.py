@@ -120,7 +120,7 @@ class CognitiveMemoryRequestTests(unittest.TestCase):
         malformed = self.cognitive.handle(
             self.request("REQUEST_MEMORY_SEARCH", "observatory")
         )
-        self.assertEqual(malformed.status, "REFUSED")
+        self.assertEqual(malformed.status, "MALFORMED_REQUEST")
         wrong_subject = self.cognitive.handle(
             self.request(
                 "REQUEST_MEMORY_SEARCH",
