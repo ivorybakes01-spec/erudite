@@ -410,7 +410,7 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(result.reasoning_cycle.final_status, "READY_WITH_CAVEATS")
         self.assertEqual(result.outgoing.act, MessageAct.ANSWER)
         self.assertIn("STATUS: REVIEW_REQUIRED", result.outgoing.content)
-        self.assertIs(result.transition_review, result.transition_review)
+        self.assertEqual(result.transition_review.action_proposition_id, str(action.id))
         self.assertEqual(core.to_dict(), original)
 
 if __name__ == "__main__":
