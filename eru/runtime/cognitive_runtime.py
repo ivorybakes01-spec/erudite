@@ -1059,7 +1059,15 @@ class CognitiveRuntime:
             if predicate == "REQUEST_PLAN_PROGRESS":
                 plan_id = self._decode_cbit_reference(request.object, "PLAN_")
                 progress = self.runtime.planning.progress(plan_id)
-                output = [f"(ERU RETURN_PLAN_STATUS {progress.plan.status.value})"]
+                output = [
+                    f"(ERU RETURN_PLAN_STATUS {progress.plan.status.value})",
+                    f"(ERU RETURN_PLAN_LEARNING_OUTCOME_RECORDED {'TRUE' if progress.learning_outcome_recorded else 'FALSE'})",
+                ]
+                if progress.learning_error:
+                    output.append(
+                        f"(ERU RETURN_PLAN_LEARNING_ERROR "
+                        f"{self._encode_cbit_reference('EVENT_', progress.learning_error)})"
+                    )
                 output.extend(
                     f"(ERU RETURN_PLAN_STEP_{step.status.value} "
                     f"{self._encode_cbit_reference('STEP_', step.step_id)})"
@@ -1074,9 +1082,11 @@ class CognitiveRuntime:
                 readback = (
                     f"Plan {plan_id}: {progress.plan.status.value}; "
                     f"{progress.completed_steps}/{progress.total_steps} steps completed; "
-                    f"progress={progress.completion_ratio:.1%}."
+                    f"progress={progress.completion_ratio:.1%}; "
+                    f"learning_outcome_recorded={progress.learning_outcome_recorded}."
                     + ("\n" + "\n".join(lines) if lines else "")
                     + ("\nBlockers: " + "; ".join(progress.blockers) if progress.blockers else "")
+                    + ("\nLearning integration: " + progress.learning_error if progress.learning_error else "")
                 )
                 result = CognitiveRuntimeResult(
                     "plan_progress", "COMPLETED",
