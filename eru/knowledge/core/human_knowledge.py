@@ -60,6 +60,14 @@ class HumanKnowledgeSource:
                 raise ValueError(f"source {name} must be non-empty text")
         if not self.url.startswith("https://"):
             raise ValueError("source URL must use HTTPS")
+        reuse_note = self.license_note.casefold()
+        if not any(
+            marker in reuse_note
+            for marker in ("public domain", "cc by 4.0", "copyright as")
+        ):
+            raise ValueError(
+                "source must document an explicit public-domain or permissive reuse basis"
+            )
 
 
 @dataclass(frozen=True)
