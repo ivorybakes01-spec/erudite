@@ -65,10 +65,10 @@ demonstrations across changing environments.
 - Assumption challenges and evidence-backed disagreement.
 - Consequence evaluation and restraint.
 
-**Current foundation:** Agency v1-v3 and the shared agency/action guard.
-Remaining work includes stronger self-model integration, broader persistent
-goal continuity, and end-to-end validation of disagreements and action
-preflight in real adapters.
+**Current foundation:** Agency v1-v3, the shared agency/action guard, and
+Self-Model v1's additional action gate. Remaining work includes broader
+persistent goal continuity and end-to-end validation of disagreements and
+action preflight in real adapters.
 
 ### 5. Decision-making and planning
 
@@ -160,9 +160,9 @@ Every beta capability must satisfy all of the following:
 
 The following work remains open even when focused unit tests pass:
 
-- [ ] Memory salience: move beyond typed-kind and epistemic-status heuristics
-      toward semantic relevance while preserving inspectable reasons and
-      explicit adjudication.
+- [ ] Memory salience: move beyond typed-kind, epistemic-status, and
+      conversation-act heuristics toward semantic relevance while preserving
+      inspectable reasons and explicit adjudication.
 - [ ] Memory associations: improve beyond lexical/tag overlap; distinguish
       candidate identity, relation, contradiction, and causation without
       collapsing them.
@@ -182,8 +182,8 @@ The following work remains open even when focused unit tests pass:
       memory promotion/revision/associations and plan activation/replanning,
       and complete remaining capability request surfaces without free-text
       command guessing.
-- [ ] Self-model: explicit computational state and measurable emotion-like
-      signals, with tests showing how they influence decisions.
+- [ ] Self-model: broader automatic state measurement, signal calibration, and
+      consistent influence across reasoning/planning paths.
 - [ ] Beta integration: cross-system failure injection, persistence/restart
       tests, stale-state tests, and end-to-end acceptance scenarios.
 
