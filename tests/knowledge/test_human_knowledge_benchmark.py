@@ -10,8 +10,8 @@ class HumanKnowledgeQueryBenchmarkTests(unittest.TestCase):
     def test_cbit_retrieval_scope_unknowns_and_refusals(self):
         output = StringIO()
         self.assertEqual(run(stream=output), 0, msg=output.getvalue())
-        self.assertIn("32 cases", output.getvalue())
-        self.assertIn("32/32 (100.0%)", output.getvalue())
+        self.assertIn("48 cases", output.getvalue())
+        self.assertIn("48/48 (100.0%)", output.getvalue())
         self.assertIn("All benchmark cases passed.", output.getvalue())
 
 
