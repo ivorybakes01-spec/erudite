@@ -150,6 +150,44 @@ class PlanLifecycleTests(unittest.TestCase):
                 source="test",
             )
 
+    def test_activation_and_step_start_reject_inactive_objectives(self):
+        plan = self.create_proposal(
+            actions=("unlock",), risk_estimates={"unlock": 0.1}
+        )
+        self.agency_ledger.update_objective(
+            "reach-gate", status=ObjectiveStatus.COMPLETED,
+            actor="USER", reason="Goal already achieved",
+        )
+        with self.assertRaises(ValueError):
+            self.coordinator.activate(
+                plan.plan_id, adjudicator="USER", rationale="Approve",
+                evidence_refs=("evidence:world-state",),
+            )
+        self.assertEqual(
+            self.ledger.get_plan(plan.plan_id).status, PlanStatus.PROPOSED
+        )
+
+    def test_active_plan_cannot_start_steps_after_objective_closes(self):
+        plan = self.create_proposal(
+            actions=("unlock",), risk_estimates={"unlock": 0.1}
+        )
+        activation = self.activate(plan)
+        step = activation.progress.steps[0]
+        self.agency_ledger.update_objective(
+            "reach-gate", status=ObjectiveStatus.COMPLETED,
+            actor="USER", reason="Goal achieved externally",
+        )
+        with self.assertRaises(ValueError):
+            self.coordinator.start_step(
+                plan.plan_id, step.step_id, actor="ERU",
+                rationale="Attempt stale plan",
+                evidence_refs=("observation:preconditions",),
+            )
+        self.assertEqual(
+            self.ledger.get_step(plan.plan_id, step.step_id).status,
+            PlanStepStatus.PENDING,
+        )
+
     def test_activation_requires_risk_and_resource_assessments(self):
         plan = self.create_proposal(
             resource_requirements={0: {"key": 1.0}},
