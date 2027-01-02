@@ -129,6 +129,7 @@ class EpisodicMemoryStore:
         self.path = str(path)
         self._connection = sqlite3.connect(self.path)
         self._connection.row_factory = sqlite3.Row
+        self._closed = False
         self._connection.execute("""
             CREATE TABLE IF NOT EXISTS episodic_records (
                 id TEXT PRIMARY KEY,
@@ -322,7 +323,10 @@ class EpisodicMemoryStore:
         ).fetchone()[0])
 
     def close(self) -> None:
+        if self._closed:
+            return
         self._connection.close()
+        self._closed = True
 
     def __enter__(self) -> "EpisodicMemoryStore":
         return self
