@@ -225,6 +225,12 @@ class LearningEvolutionEngineTests(unittest.TestCase):
         replay = self.learning.evolution.replay_dependent_conclusions(str(self.p1.id))
         self.assertEqual(len(replay), 1)
         self.assertEqual(replay[0].disposition, "CURRENT_TRACE_CONSISTENT")
+        if isinstance(replay[0].trace, dict):
+            self.assertEqual(
+                replay[0].trace["trace_kind"],
+                "SEMANTIC_CORE_PROVENANCE_REPLAY",
+            )
+            self.assertEqual(len(replay[0].trace["derivations"]), 1)
         self.core.retract_evidence(self.e1.id, actor="reviewer", reason="premise withdrawn")
         replay_after_withdrawal = self.learning.evolution.replay_dependent_conclusions(str(self.p1.id))
         self.assertEqual(replay_after_withdrawal[0].disposition, "REASSESSMENT_REQUIRED")
