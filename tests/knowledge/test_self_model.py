@@ -7,7 +7,8 @@ from pathlib import Path
 
 from eru.knowledge.core.agency import AgencyLedger, ObjectiveStatus
 from eru.knowledge.core.self_model import (
-    CapabilityStatus, InternalSignal, SelfModelCoordinator, SelfModelLedger,
+    CapabilityStatus, InternalSignal, SelfModelActionGuard,
+    SelfModelCoordinator, SelfModelLedger,
 )
 from eru.knowledge.stores.episodic_memory import ActionAttribution
 from eru.dev import DeveloperInterface
@@ -137,6 +138,40 @@ class SelfModelLedgerTests(unittest.TestCase):
         self.assertIn("CHECK_TIME_CONSTRAINTS", guidance.directives)
         self.assertIn("REQUIRE_STRICTER_ACTION_PREFLIGHT", guidance.directives)
         self.assertEqual(guidance.evidence_refs, state.evidence_refs)
+
+    def test_self_model_action_guard_blocks_high_risk_state_and_persists_gate(self):
+        self.ledger.record_internal_state(
+            "planning", {InternalSignal.RISK: 0.95},
+            source="risk-assessor", evidence_refs=("trace:risk-1",),
+        )
+        base_calls = []
+        guard = SelfModelActionGuard(
+            lambda action_id, state: base_calls.append((action_id, dict(state))) or True,
+            self.model,
+        )
+        self.assertFalse(guard("move-forward", {"context": "planning"}))
+        self.assertEqual(base_calls[0][0], "move-forward")
+        self.assertEqual(guard.last_gate.blockers, ("REQUIRE_STRICTER_ACTION_PREFLIGHT",))
+        self.assertFalse(guard.last_gate.allowed)
+        history = self.ledger.action_gate_history("move-forward")
+        self.assertEqual(len(history), 1)
+        self.assertTrue(history[0].state_available)
+        self.assertEqual(history[0].evidence_refs, ("trace:risk-1",))
+
+    def test_missing_internal_state_does_not_override_existing_action_policy(self):
+        guard = SelfModelActionGuard(lambda action_id, state: True, self.model)
+        self.assertTrue(guard("inspect", {"context": "unmeasured"}))
+        self.assertFalse(guard.last_gate.state_available)
+        self.assertEqual(guard.last_gate.blockers, ())
+        self.assertEqual(
+            self.ledger.action_gate_history("inspect")[0].directives,
+            ("REQUEST_INTERNAL_STATE_ASSESSMENT",),
+        )
+
+    def test_base_action_policy_rejection_is_preserved(self):
+        guard = SelfModelActionGuard(lambda action_id, state: False, self.model)
+        self.assertFalse(guard("unsafe", {}))
+        self.assertFalse(guard.last_gate.allowed)
 
     def test_missing_internal_state_requests_assessment(self):
         guidance = self.model.deliberation_guidance(context="missing")
