@@ -20,7 +20,6 @@ from eru.knowledge.causal_reasoning import CausalAssessment, CausalMechanism, as
 from eru.knowledge.core.cbit_comparison import CBitComparison, compare_cbits
 from eru.knowledge.core.reasoning_controller import ReasoningController
 from eru.knowledge.core.planning import PlanningPattern
-from eru.knowledge.core.planning import PlanningPattern
 from eru.knowledge.core.reasoning_models import (
     ReasoningQueryPattern,
     ReasoningReport,
