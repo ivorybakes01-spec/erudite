@@ -359,6 +359,7 @@ parse English into a task:
 
 ```text
 message QUESTION: ASK (DOG CAN FLY)
+message QUESTION: ASK context="PSYCHOLOGY:PERSONALITY" (FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE)
 message ASSERTION: (ALICE READ BOOK)
 message REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
 ```
@@ -393,7 +394,8 @@ propositions or assert knowledge.
 Direct request replies contain a CBit ANSWER envelope with a status and a
 canonical CBit result when one exists. English readback is additional
 presentation, not a second input protocol. Unknown request predicates and
-unsupported components are refused.
+unsupported components are refused. CBit context is exact scope: include the
+matching context prefix in ASK when querying a scoped human-knowledge claim.
 
 The integrated runtime keeps its learning and agency journals in a companion
 SQLite file beside the selected workspace (for the default workspace:
