@@ -379,7 +379,7 @@ class CognitiveRuntimeTests(unittest.TestCase):
             scope=Scope.INDIVIDUAL,
             quantification=Quantification.NONE,
             context="TRANSITION_TEST",
-            data=StructuredData("STATE", "OFF"),
+            data=StructuredData("STATE", "\"OFF\""),
         )
         core.create_evidence(
             before_effect.id, EvidenceStance.SUPPORTS, "state-sensor-before", 0.9
@@ -391,7 +391,7 @@ class CognitiveRuntimeTests(unittest.TestCase):
             scope=Scope.INDIVIDUAL,
             quantification=Quantification.NONE,
             context="TRANSITION_TEST",
-            data=StructuredData("STATE", "ON"),
+            data=StructuredData("STATE", "\"ON\""),
         )
         core.create_evidence(effect.id, EvidenceStance.SUPPORTS, "state-sensor-after", 0.9)
         t0 = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
