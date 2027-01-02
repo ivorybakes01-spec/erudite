@@ -1,4 +1,5 @@
 from __future__ import annotations
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -134,7 +135,7 @@ class LongTermMemoryTests(unittest.TestCase):
                     CREATE TRIGGER fail_memory_event BEFORE INSERT ON memory_events
                     BEGIN SELECT RAISE(ABORT, 'simulated interrupted audit write'); END
                 """)
-                with self.assertRaisesRegex(Exception, "simulated interrupted audit write"):
+                with self.assertRaisesRegex(sqlite3.IntegrityError, "simulated interrupted audit write"):
                     store.add(draft("This record must not be half-commit."))
                 self.assertEqual(store.count(), 0)
                 self.assertEqual(store._connection.execute(
