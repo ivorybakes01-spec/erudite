@@ -5,8 +5,9 @@
 Human Knowledge v1 is a source-backed CBit catalog for personality,
 motivation, emotion, social behaviour, relationships, development, learning,
 memory, cognition, intelligence, culture, social groups, family, power, stress,
-coping, and competing ethical frameworks. It contains **155 manually authored
-CBit claims** linked to **40 exact source pages** and **12 publication
+coping, interpersonal communication, self-perception, listening, conflict,
+friendship, and competing ethical frameworks. It contains **188 manually
+authored CBit claims** linked to **51 exact source pages** and **13 publication
 identities**.
 
 | Area | Claims |
@@ -16,7 +17,7 @@ identities**.
 | Motivation | 4 |
 | Emotion and emotion theories | 13 |
 | Social behaviour, conformity, and prosocial behaviour | 13 |
-| Relationships and friendship | 9 |
+| Relationships and friendship | 15 |
 | Lifespan development | 4 |
 | Learning and conditioning | 15 |
 | Memory | 12 |
@@ -29,7 +30,13 @@ identities**.
 | Family and marriage | 4 |
 | Power and authority | 3 |
 | Ethical frameworks (including virtue ethics, egoism, contract theory, utilitarianism, and deontology) | 21 |
-| **Total** | **155** |
+| Interpersonal self-perception | 5 |
+| Self-disclosure | 3 |
+| Emotion in interpersonal communication | 4 |
+| Listening | 5 |
+| Conflict management | 7 |
+| Family communication | 3 |
+| **Total** | **188** |
 
 This is a foundation, not a complete account of humanity. It does not yet
 contain a comprehensive moral psychology model, a large cross-cultural
@@ -93,6 +100,30 @@ Source sections include:
 - [7.2 Groups](https://opentextbc.ca/introductiontosociology3rdedition/chapter/7-2-groups/)
 - [14.1 What Is Marriage? What Is a Family?](https://opentextbc.ca/introductiontosociology3rdedition/chapter/14-1-what-is-marriage-what-is-a-family/)
 - [17.1 Power and Authority](https://opentextbc.ca/introductiontosociology3rdedition/chapter/17-1-power-and-authority/)
+
+### Interpersonal communication and relationships: CC BY 3.0
+
+The individual chapters from [COMS 246: Interpersonal Communication
+(Leonard)](https://canyons.commons.libretexts.org/book/socialsci-53258) are
+explicitly marked CC BY 3.0 in their page metadata. The book-level LibreTexts
+catalog lists CC BY 4.0; for every imported chapter, the more specific
+chapter-page metadata is recorded as CC BY 3.0. Entries are original concise
+paraphrases of text sections only. Third-party images and separately licensed
+material are excluded. Attribute Victoria Leonard and College of the Canyons /
+LibreTexts.
+
+Source sections include:
+
+- [2.1 Self-Concept, Self-Esteem and Self-Efficacy](https://socialsci.libretexts.org/Courses/College_of_the_Canyons/COMS_246%3A_Interpersonal_Communication_%28Leonard%29/2%3A_Communication_and_the_Self/2.1%3A_Self-Concept_Self-Esteem_and_Self-Efficacy)
+- [2.5 Self-Disclosure and Interpersonal Communication](https://socialsci.libretexts.org/Courses/College_of_the_Canyons/COMS_246%3A_Interpersonal_Communication_%28Leonard%29/2%3A_Communication_and_the_Self/2.5%3A_Self-Disclosure_and_Interpersonal_Communication)
+- [3.1 Understanding Emotions](https://socialsci.libretexts.org/Courses/College_of_the_Canyons/COMS_246%3A_Interpersonal_Communication_%28Leonard%29/3%3A_Emotions_and_Interpersonal_Communication/3.1%3A_Understanding_Emotions)
+- [4.1 Understanding How and Why We Listen](https://socialsci.libretexts.org/Courses/College_of_the_Canyons/COMS_246%3A_Interpersonal_Communication_%28Leonard%29/4%3A_Interpersonal_Communication_and_Listening/4.1%3A_Understanding_How_and_Why_We_Listen)
+- [4.5 Improving Listening Competence](https://socialsci.libretexts.org/Courses/College_of_the_Canyons/COMS_246%3A_Interpersonal_Communication_%28Leonard%29/4%3A_Interpersonal_Communication_and_Listening/4.5%3A_Improving_Listening_Competence)
+- [5.2 Conflict Management Styles](https://socialsci.libretexts.org/Courses/College_of_the_Canyons/COMS_246%3A_Interpersonal_Communication_%28Leonard%29/5%3A_Conflict_and_Interpersonal_Communication/5.2%3A_Conflict_Management_Styles)
+- [5.4 Dealing with Conflict](https://socialsci.libretexts.org/Courses/College_of_the_Canyons/COMS_246%3A_Interpersonal_Communication_%28Leonard%29/5%3A_Conflict_and_Interpersonal_Communication/5.4%3A_Dealing_with_Conflict)
+- [6.1 Foundations of Relationships](https://socialsci.libretexts.org/Courses/College_of_the_Canyons/COMS_246%3A_Interpersonal_Communication_%28Leonard%29/6%3A_Communication_in_Relationships/6.1%3A_Foundations_of_Relationships)
+- [6.2 Communication and Friends](https://socialsci.libretexts.org/Courses/College_of_the_Canyons/COMS_246%3A_Interpersonal_Communication_%28Leonard%29/6%3A_Communication_in_Relationships/6.2%3A_Communication_and_Friends)
+- [6.3 Communication and Families](https://socialsci.libretexts.org/Courses/College_of_the_Canyons/COMS_246%3A_Interpersonal_Communication_%28Leonard%29/6%3A_Communication_in_Relationships/6.3%3A_Communication_and_Families)
 
 ### Ethical frameworks: CC BY 4.0
 
@@ -190,13 +221,13 @@ a calibrated probability. It must not be interpreted as a truth score.
 
 ## Known limitations and next work
 
-- The 155 claims are an introductory seed, not comprehensive human knowledge.
+- The 188 claims are an introductory seed, not comprehensive human knowledge.
 - The H5P psychology edition is based on an older first edition. Modern
   empirical claims need corroboration from newer permissively licensed or
   public-domain research.
 - More detailed motivation, emotion regulation, empathy, moral development,
-  cooperation, conflict, attachment, family systems, institutions, and social
-  history need substantial expansion.
+  cooperation, attachment, family systems, institutions, and social history
+  need substantial expansion.
 - Care ethics, rights theories, further metaethics, and cross-cultural moral
   philosophy need additional sources that permit reuse.
 - Public biography needs identity disambiguation, source-specific claims, and
