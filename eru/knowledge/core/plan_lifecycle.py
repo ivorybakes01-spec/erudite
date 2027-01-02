@@ -674,7 +674,30 @@ class PlanLifecycleLedger:
             f"{item.step_id}:{item.blocker or 'BLOCKED'}"
             for item in steps if item.status is PlanStepStatus.BLOCKED
         )
-        return PlanProgress(plan, steps, completed, len(steps), ratio, blockers)
+        learning_events = self._connection.execute(
+            """SELECT event_type, reason, payload_json
+               FROM lifecycle_plan_events
+               WHERE plan_id=? AND event_type IN (
+                   'LEARNING_OUTCOME_RECORDED',
+                   'LEARNING_INTEGRATION_FAILED',
+                   'LEARNING_INTEGRATION_SKIPPED'
+               )
+               ORDER BY event_id""",
+            (plan_id,),
+        ).fetchall()
+        learning_recorded = False
+        learning_error = None
+        for event in learning_events:
+            payload = json.loads(event["payload_json"])
+            if event["event_type"] == "LEARNING_OUTCOME_RECORDED":
+                learning_recorded = True
+                learning_error = None
+            else:
+                learning_error = payload.get("error") or event["reason"]
+        return PlanProgress(
+            plan, steps, completed, len(steps), ratio, blockers,
+            learning_recorded, learning_error,
+        )
 
     def get_plan(self, plan_id: str) -> PlanRecord:
         self._ensure_open()
@@ -878,11 +901,18 @@ class PlanLifecycleCoordinator:
             return progress
         step = self.ledger.get_step(plan_id, step_id)
         if progress.plan.context is None:
+            reason = (
+                "Plan has no explicit context; outcome was not assigned to a fabricated context."
+            )
+            self.ledger.record_integration_event(
+                plan_id, "LEARNING_INTEGRATION_SKIPPED", actor=source,
+                reason=reason,
+                payload={"step_id": step_id, "reason": "MISSING_CONTEXT"},
+            )
             return PlanProgress(
                 progress.plan, progress.steps, progress.completed_steps,
                 progress.total_steps, progress.completion_ratio, progress.blockers,
-                False,
-                "Plan has no explicit context; outcome was not assigned to a fabricated context.",
+                False, reason,
             )
         event_id = f"plan-outcome:{plan_id}:{step_id}"
         learning_committed = False
@@ -982,11 +1012,18 @@ class PlanLifecycleCoordinator:
         plan = self.ledger.get_plan(plan_id)
         if plan.context is None:
             progress = self.ledger.progress(plan_id)
+            reason = (
+                "Plan has no explicit context; outcome was not assigned to a fabricated context."
+            )
+            self.ledger.record_integration_event(
+                plan_id, "LEARNING_INTEGRATION_SKIPPED", actor="retry",
+                reason=reason,
+                payload={"step_id": step_id, "reason": "MISSING_CONTEXT", "retry": True},
+            )
             return PlanProgress(
                 progress.plan, progress.steps, progress.completed_steps,
                 progress.total_steps, progress.completion_ratio, progress.blockers,
-                False,
-                "Plan has no explicit context; outcome was not assigned to a fabricated context.",
+                False, reason,
             )
         outcome_events = tuple(
             event for event in self.ledger.history(plan_id)
