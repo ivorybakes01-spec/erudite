@@ -179,6 +179,7 @@ class DependentConclusionReplay:
     challenged_premise_ids: tuple[str, ...]
     disposition: str
     trace: Any
+    failure_reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -205,6 +206,7 @@ class LearningEvolutionReport:
     environment_changes: tuple[EnvironmentChangeAssessment, ...]
     knowledge_retention: KnowledgeRetentionReview
     dependent_reviews: tuple[DependentConclusionReview, ...]
+    dependent_replays: tuple[DependentConclusionReplay, ...]
     acquisition_candidates: tuple[InformationAcquisitionCandidate, ...]
     strategy_assessments: tuple[LearningStrategyAssessment, ...]
     warnings: tuple[str, ...]
@@ -828,7 +830,14 @@ class LearningEvolutionEngine:
         reasoner = self.interface.workspace.reasoner
         results = []
         for conclusion_id in dependency_review.dependent_proposition_ids:
-            trace = snapshot_reasoning_trace(reasoner, PropositionId(conclusion_id))
+            try:
+                trace = snapshot_reasoning_trace(reasoner, PropositionId(conclusion_id))
+            except (KeyError, ValueError, RuntimeError) as error:
+                results.append(DependentConclusionReplay(
+                    conclusion_id, "UNKNOWN", (), (), (),
+                    "TRACE_UNAVAILABLE", None, str(error),
+                ))
+                continue
             root = next(
                 (node for node in trace.nodes if node.proposition_id == conclusion_id),
                 None,
@@ -836,7 +845,7 @@ class LearningEvolutionEngine:
             if root is None:
                 results.append(DependentConclusionReplay(
                     conclusion_id, "UNKNOWN", (), (), (),
-                    "TRACE_UNAVAILABLE", trace,
+                    "TRACE_UNAVAILABLE", trace, "root proposition absent from trace",
                 ))
                 continue
             unresolved = tuple(sorted(
@@ -923,6 +932,13 @@ class LearningEvolutionEngine:
             if isinstance(item, dict) for value in item.get("premises", [])
         }) if isinstance(payload.get("derivations", []), list) else []
         dependent = tuple(self.dependent_conclusions(value) for value in premise_ids)
+        replay_by_conclusion: dict[str, DependentConclusionReplay] = {}
+        for premise in premise_ids:
+            for replay in self.replay_dependent_conclusions(premise):
+                replay_by_conclusion[replay.conclusion_id] = replay
+        dependent_replays = tuple(
+            replay_by_conclusion[key] for key in sorted(replay_by_conclusion)
+        )
         strategies = []
         rows = self._db.execute(
             "SELECT DISTINCT task_family,strategy,context FROM strategy_trials ORDER BY task_family,strategy,context"
@@ -944,8 +960,8 @@ class LearningEvolutionEngine:
             ))
         return LearningEvolutionReport(
             len(self.experiences()), concepts, generalizations, tuple(changes),
-            retention, dependent, self.acquire_information(limit=acquisition_limit),
-            tuple(strategies),
+            retention, dependent, dependent_replays,
+            self.acquire_information(limit=acquisition_limit), tuple(strategies),
             (
                 "DISCOVERIES_ARE_CANDIDATES_NOT_ASSERTIONS",
                 "GENERALIZATION_DOES_NOT_IMPLY_UNIVERSALITY_OR_CROSS_CONTEXT_TRANSFER",
