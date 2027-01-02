@@ -230,11 +230,10 @@ class MemoryIntelligence:
             review_kind = (
                 "POSSIBLE_CONTRADICTION"
                 if "POSSIBLE_POLARITY_DIFFERENCE" in signals
-                or ("POSSIBLE_VALUE_DIFFERENCE" in signals
-                    and "POSSIBLE_TEMPORAL_DIFFERENCE" not in signals)
                 else "POSSIBLE_UPDATE"
                 if "POSSIBLE_TEMPORAL_DIFFERENCE" in signals
-                or "POSSIBLE_VALUE_DIFFERENCE" in signals
+                else "POSSIBLE_VALUE_CONFLICT"
+                if "POSSIBLE_VALUE_DIFFERENCE" in signals
                 else "RELATED_OR_UNCLEAR"
             )
             earlier_markers = {"previously", "formerly", "earlier"}
