@@ -468,8 +468,9 @@ _SOURCES = (
         "About the Book",
         "https://opentextbc.ca/introductiontosociology3rdedition/front-matter/about-the-book/",
         "About the Book: adaptation history, author/editor, and CC BY license",
-        "The textbook is licensed under Creative Commons Attribution (CC BY). "
-        "The catalog uses original concise paraphrases of text sections only; "
+        "The textbook is licensed under Creative Commons Attribution (CC BY); "
+        "the About page does not state a license version. The catalog uses "
+        "original concise paraphrases of text sections only; "
         "third-party images and separately credited material are excluded. "
         "Attribute William Little and BCcampus Open Education.",
     ),
