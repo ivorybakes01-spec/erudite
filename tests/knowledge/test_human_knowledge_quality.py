@@ -20,11 +20,11 @@ from eru.knowledge.core.human_knowledge_quality import (
 class HumanKnowledgeQualityAuditTests(unittest.TestCase):
     def test_catalog_has_separate_unassessed_publication_reliability_records(self):
         report = audit_human_knowledge()
-        self.assertEqual(report.entry_count, 188)
-        self.assertEqual(report.source_page_count, 51)
-        self.assertEqual(report.publication_count, 13)
+        self.assertEqual(report.entry_count, 220)
+        self.assertEqual(report.source_page_count, 58)
+        self.assertEqual(report.publication_count, 14)
         self.assertEqual(report.assessed_publication_count, 0)
-        self.assertEqual(len(report.unassessed_publications), 13)
+        self.assertEqual(len(report.unassessed_publications), 14)
         self.assertTrue(report.structurally_clean, report)
         assessments = source_reliability_assessments()
         self.assertEqual(len(assessments), 13)
@@ -120,7 +120,7 @@ class HumanKnowledgeQualityAuditTests(unittest.TestCase):
             assessments=(reviewed,) + source_reliability_assessments()[1:],
         )
         self.assertEqual(report.assessed_publication_count, 1)
-        self.assertEqual(len(report.unassessed_publications), 12)
+        self.assertEqual(len(report.unassessed_publications), 13)
 
     def test_missing_or_orphaned_source_assessment_is_reported(self):
         assessments = source_reliability_assessments()
@@ -166,7 +166,7 @@ class HumanKnowledgeQualityAuditTests(unittest.TestCase):
             database = Path(directory) / "knowledge.sqlite"
             ledger = HumanKnowledgeSourceReliabilityLedger(str(database))
             try:
-                self.assertEqual(len(ledger.assessments()), 13)
+                self.assertEqual(len(ledger.assessments()), 14)
                 first_id = ledger.record_assessment(reviewed)
                 second_id = ledger.record_assessment(disputed)
                 self.assertNotEqual(first_id, second_id)
