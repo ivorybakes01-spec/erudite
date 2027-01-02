@@ -302,6 +302,36 @@ class PlanLifecycleTests(unittest.TestCase):
         finally:
             learning.close()
 
+    def test_learning_integration_failure_is_reported_and_journalled(self):
+        class FailingLearning:
+            def record_outcome(self, *args, **kwargs):
+                raise RuntimeError("learning journal unavailable")
+
+        coordinator = PlanLifecycleCoordinator(
+            self.ledger, self.agency, continuous_learning=FailingLearning()
+        )
+        plan = self.create_proposal(actions=("unlock",), risk_estimates={"unlock": 0.1})
+        coordinator.activate(
+            plan.plan_id, adjudicator="USER", rationale="Approve",
+            evidence_refs=("evidence:world-state",),
+        )
+        step = self.ledger.steps(plan.plan_id)[0]
+        coordinator.start_step(
+            plan.plan_id, step.step_id, actor="ERU", rationale="Start",
+            evidence_refs=("observation:preconditions",),
+        )
+        progress = coordinator.record_step_outcome(
+            plan.plan_id, step.step_id, observed_outcome="Gate unlocked",
+            success=True, source="environment",
+            evidence_refs=("observation:gate-unlocked",),
+        )
+        self.assertFalse(progress.learning_outcome_recorded)
+        self.assertIn("learning journal unavailable", progress.learning_error)
+        self.assertEqual(
+            self.ledger.history(plan.plan_id)[-1].event_type,
+            "LEARNING_INTEGRATION_FAILED",
+        )
+
     def test_missing_plan_context_is_not_fabricated_for_learning(self):
         learning = ContinuousLearningCoordinator(self.interface, self.path)
         coordinator = PlanLifecycleCoordinator(
