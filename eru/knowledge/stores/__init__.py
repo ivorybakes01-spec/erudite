@@ -1,5 +1,9 @@
 """Persistent and history-oriented knowledge stores."""
 
+from eru.knowledge.stores.memory_association import (
+    AssociatedMemoryResult,
+    AssociativeMemoryRetriever,
+)
 from eru.knowledge.stores.memory_intelligence import (
     EntityEvidence,
     EntityResolutionProposal,
@@ -53,6 +57,8 @@ from eru.knowledge.stores.memory_structure import (
 )
 
 __all__ = [
+    "AssociatedMemoryResult",
+    "AssociativeMemoryRetriever",
     "EntityEvidence",
     "EntityResolutionProposal",
     "ExperiencePattern",
