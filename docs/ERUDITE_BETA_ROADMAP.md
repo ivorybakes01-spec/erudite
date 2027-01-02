@@ -109,9 +109,11 @@ Status labels:
   adjudications use SQLite transactions with foreign-key enforcement, busy
   timeouts, and full synchronous durability. Supersession chain validation is
   serialized inside an immediate write transaction to prevent reciprocal
-  concurrent decisions from creating a cycle. Focused tests now cover injected
-  audit-write failure and competing supersession decisions; execution remains
-  pending.
+  concurrent decisions from creating a cycle. Typed-link creation/retraction
+  and waypoint creation/transitions now commit state and audit events atomically
+  too. Focused tests cover injected failures in memory, episode, link, waypoint,
+  and supersession writes, plus competing supersession decisions; execution
+  remains pending.
 
 **Remaining work**
 - Add evidence-backed calibration of uniqueness and source-quality signals;
