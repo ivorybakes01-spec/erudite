@@ -771,9 +771,12 @@ class CognitiveRuntimeTests(unittest.TestCase):
             CBitInput("DEVICE", "IS_A", "APPLIANCE", context="ADVANCED_RUNTIME"),
             source="test:advanced-runtime",
         )
-        request = AdvancedReasoningRequest(ProblemDecomposition((
-            ProblemPart("classification", "Check the device classification.", (str(proposition.id),)),
-        )))
+        request = AdvancedReasoningRequest(
+            ProblemDecomposition((
+                ProblemPart("classification", "Check the device classification.", (str(proposition.id),)),
+            )),
+            context="ADVANCED_RUNTIME",
+        )
         report = self.cognitive.reason_advanced(request)
         self.assertEqual(report.completed_parts, ("classification",))
         self.assertEqual(report.part_results[0].status, "COMPLETE")
