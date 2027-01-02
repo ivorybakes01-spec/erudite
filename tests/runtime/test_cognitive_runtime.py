@@ -9,10 +9,11 @@ from pathlib import Path
 
 from eru.dev import DeveloperInterface
 from eru.knowledge.core.reasoning_models import ReasoningTask
-from eru.knowledge.core.agency_coordinator import ActionDeliberationSpec
+from eru.knowledge.core.agency_coordinator import (
+    ActionDeliberationSpec, ConsequenceLevel,
+)
 from eru.knowledge.core.uncertain_decisions import (
-    ConsequenceLevel, DecisionContext, DecisionOutcome, UncertainAction,
-    UncertainDecisionPolicy,
+    DecisionContext, DecisionOutcome, UncertainAction, UncertainDecisionPolicy,
 )
 from eru.knowledge.core.action_evaluation import (
     ActionEvaluation, AssessmentBasis, AssessmentDirection, AssessmentMagnitude,
