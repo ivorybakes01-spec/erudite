@@ -46,6 +46,7 @@ jobs:
             tests.runtime.test_interactive_controller \
             tests.runtime.test_integrated_runtime \
             tests.runtime.test_memory_runtime \
+            tests.knowledge.test_self_model \
             tests.runtime.test_pre_output \
             tests.runtime.test_reasoning_cycle -v
 
