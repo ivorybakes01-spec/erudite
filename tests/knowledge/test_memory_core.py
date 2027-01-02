@@ -272,41 +272,37 @@ class MemoryCoreTests(unittest.TestCase):
             with LongTermMemoryStore(path) as setup:
                 setup.add(draft("First version."), memory_id="first")
                 setup.add(draft("Second version."), memory_id="second")
-            stores = [LongTermMemoryStore(path), LongTermMemoryStore(path)]
             barrier = threading.Barrier(2)
             outcomes = []
 
-            def adjudicate(store, prior, successor):
-                barrier.wait()
-                try:
-                    store.supersede(
-                        prior, successor, adjudicator="reviewer", source="race test",
-                        note="Competing order", approved=True,
-                    )
-                    outcomes.append("accepted")
-                except ValueError:
-                    outcomes.append("rejected")
+            def adjudicate(prior, successor):
+                with LongTermMemoryStore(path) as store:
+                    barrier.wait()
+                    try:
+                        store.supersede(
+                            prior, successor, adjudicator="reviewer", source="race test",
+                            note="Competing order", approved=True,
+                        )
+                        outcomes.append("accepted")
+                    except ValueError:
+                        outcomes.append("rejected")
 
             workers = [
-                threading.Thread(target=adjudicate, args=(stores[0], "first", "second")),
-                threading.Thread(target=adjudicate, args=(stores[1], "second", "first")),
+                threading.Thread(target=adjudicate, args=("first", "second")),
+                threading.Thread(target=adjudicate, args=("second", "first")),
             ]
             for worker in workers:
                 worker.start()
             for worker in workers:
                 worker.join(timeout=10)
-            try:
-                self.assertTrue(all(not worker.is_alive() for worker in workers))
-                self.assertCountEqual(outcomes, ["accepted", "rejected"])
-                with LongTermMemoryStore(path) as verify:
-                    first, second = verify.supersession_for("first")
-                    self.assertTrue(first is not None or second is not None)
-                    self.assertEqual(verify._connection.execute(
-                        "SELECT COUNT(*) FROM memory_supersessions"
-                    ).fetchone()[0], 1)
-            finally:
-                for store in stores:
-                    store.close()
+            self.assertTrue(all(not worker.is_alive() for worker in workers))
+            self.assertCountEqual(outcomes, ["accepted", "rejected"])
+            with LongTermMemoryStore(path) as verify:
+                first, second = verify.supersession_for("first")
+                self.assertTrue(first is not None or second is not None)
+                self.assertEqual(verify._connection.execute(
+                    "SELECT COUNT(*) FROM memory_supersessions"
+                ).fetchone()[0], 1)
 
     def test_supersession_rejects_cycles_kind_mismatch_and_duplicate_successors(self):
         with tempfile.TemporaryDirectory() as directory:
