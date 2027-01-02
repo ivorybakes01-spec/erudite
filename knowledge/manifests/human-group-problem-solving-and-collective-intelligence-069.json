@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-group-problem-solving-and-collective-intelligence-069",
+  "topic": "Human group problem solving, group cognition, and collective intelligence",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "COLLECTIVE_INTELLIGENCE",
+    "GROUP_PROBLEM_SOLVING",
+    "GROUP_DECISION_MAKING",
+    "GROUP_COGNITION",
+    "DISTRIBUTED_COGNITION",
+    "INFORMATION_SHARING",
+    "INFORMATION_POOLING",
+    "COLLABORATIVE_MEMORY",
+    "TRANSACTIVE_MEMORY_SYSTEM",
+    "SHARED_MENTAL_MODEL",
+    "BRAINSTORMING",
+    "GROUP_DELIBERATION",
+    "CONSENSUS_BUILDING",
+    "VOTING",
+    "SOCIAL_COMBINATION_MODEL",
+    "PROCESS_GAIN",
+    "PROCESS_LOSS",
+    "COORDINATION_LOSS",
+    "MOTIVATION_LOSS",
+    "SOCIAL_LOAFING",
+    "PRODUCTION_BLOCKING",
+    "EVALUATION_APPREHENSION",
+    "GROUP_POLARIZATION",
+    "HIDDEN_PROFILE_PROBLEM",
+    "EXPERTISE_DIVERSITY",
+    "TASK_INTERDEPENDENCE",
+    "GROUP_COMMUNICATION_NETWORK",
+    "COLLECTIVE_SENSEMAKING",
+    "WISDOM_OF_CROWDS",
+    "GROUP_LEARNING"
+  ],
+  "exclusions": [
+    "No individual intelligence inference from group performance",
+    "No universal group superiority claim",
+    "No universal group decision procedure",
+    "No performance prediction for a specific team"
+  ],
+  "source_ids": [
+    "human-group-problem-solving-and-collective-intelligence-069-s001",
+    "human-group-problem-solving-and-collective-intelligence-069-s002",
+    "human-group-problem-solving-and-collective-intelligence-069-s003",
+    "human-group-problem-solving-and-collective-intelligence-069-s004"
+  ],
+  "candidate_ids": [
+    "human-group-problem-solving-and-collective-intelligence-069-c001",
+    "human-group-problem-solving-and-collective-intelligence-069-c002",
+    "human-group-problem-solving-and-collective-intelligence-069-c003",
+    "human-group-problem-solving-and-collective-intelligence-069-c004",
+    "human-group-problem-solving-and-collective-intelligence-069-c005",
+    "human-group-problem-solving-and-collective-intelligence-069-c006",
+    "human-group-problem-solving-and-collective-intelligence-069-c007",
+    "human-group-problem-solving-and-collective-intelligence-069-c008",
+    "human-group-problem-solving-and-collective-intelligence-069-c009",
+    "human-group-problem-solving-and-collective-intelligence-069-c010",
+    "human-group-problem-solving-and-collective-intelligence-069-c011",
+    "human-group-problem-solving-and-collective-intelligence-069-c012",
+    "human-group-problem-solving-and-collective-intelligence-069-c013",
+    "human-group-problem-solving-and-collective-intelligence-069-c014",
+    "human-group-problem-solving-and-collective-intelligence-069-c015",
+    "human-group-problem-solving-and-collective-intelligence-069-c016",
+    "human-group-problem-solving-and-collective-intelligence-069-c017",
+    "human-group-problem-solving-and-collective-intelligence-069-c018",
+    "human-group-problem-solving-and-collective-intelligence-069-c019",
+    "human-group-problem-solving-and-collective-intelligence-069-c020",
+    "human-group-problem-solving-and-collective-intelligence-069-c021",
+    "human-group-problem-solving-and-collective-intelligence-069-c022",
+    "human-group-problem-solving-and-collective-intelligence-069-c023",
+    "human-group-problem-solving-and-collective-intelligence-069-c024",
+    "human-group-problem-solving-and-collective-intelligence-069-c025",
+    "human-group-problem-solving-and-collective-intelligence-069-c026",
+    "human-group-problem-solving-and-collective-intelligence-069-c027",
+    "human-group-problem-solving-and-collective-intelligence-069-c028",
+    "human-group-problem-solving-and-collective-intelligence-069-c029",
+    "human-group-problem-solving-and-collective-intelligence-069-c030"
+  ],
+  "unresolved_ids": [
+    "human-group-problem-solving-and-collective-intelligence-069-u001",
+    "human-group-problem-solving-and-collective-intelligence-069-u002",
+    "human-group-problem-solving-and-collective-intelligence-069-u003",
+    "human-group-problem-solving-and-collective-intelligence-069-u004",
+    "human-group-problem-solving-and-collective-intelligence-069-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

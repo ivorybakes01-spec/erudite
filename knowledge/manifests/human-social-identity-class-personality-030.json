@@ -1,0 +1,92 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-social-identity-class-personality-030",
+  "topic": "Human social life: sex traits, gender, sexual orientation, LGBTQ+ terminology, socioeconomic class, personality traits, prejudice, and family context",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-02",
+  "completed_at": "2027-01-02",
+  "scope": [
+    "sex traits and sex assignment",
+    "intersex variations",
+    "gender identity and expression",
+    "transgender, cisgender, and nonbinary terminology",
+    "sexual orientation dimensions and selected labels",
+    "LGBTQ+ umbrella terminology",
+    "socioeconomic status and social class",
+    "wealth transfer and social mobility",
+    "Big Five personality dimensions",
+    "stereotypes, prejudice, and discrimination",
+    "families in social and cultural context"
+  ],
+  "exclusions": [
+    "No explicit sexual content",
+    "No medical or legal advice",
+    "No claims that one moral or political view is universally accepted",
+    "No exhaustive list of identities or labels",
+    "No personality typing of individuals",
+    "No adjudication or promotion"
+  ],
+  "source_ids": [
+    "human-social-identity-class-personality-030-s001",
+    "human-social-identity-class-personality-030-s002",
+    "human-social-identity-class-personality-030-s003",
+    "human-social-identity-class-personality-030-s004",
+    "human-social-identity-class-personality-030-s005",
+    "human-social-identity-class-personality-030-s006",
+    "human-social-identity-class-personality-030-s007",
+    "human-social-identity-class-personality-030-s008",
+    "human-social-identity-class-personality-030-s009"
+  ],
+  "candidate_ids": [
+    "human-social-identity-class-personality-030-c001",
+    "human-social-identity-class-personality-030-c002",
+    "human-social-identity-class-personality-030-c003",
+    "human-social-identity-class-personality-030-c004",
+    "human-social-identity-class-personality-030-c005",
+    "human-social-identity-class-personality-030-c006",
+    "human-social-identity-class-personality-030-c007",
+    "human-social-identity-class-personality-030-c008",
+    "human-social-identity-class-personality-030-c009",
+    "human-social-identity-class-personality-030-c010",
+    "human-social-identity-class-personality-030-c011",
+    "human-social-identity-class-personality-030-c012",
+    "human-social-identity-class-personality-030-c013",
+    "human-social-identity-class-personality-030-c014",
+    "human-social-identity-class-personality-030-c015",
+    "human-social-identity-class-personality-030-c016",
+    "human-social-identity-class-personality-030-c017",
+    "human-social-identity-class-personality-030-c018",
+    "human-social-identity-class-personality-030-c019",
+    "human-social-identity-class-personality-030-c020",
+    "human-social-identity-class-personality-030-c021",
+    "human-social-identity-class-personality-030-c022",
+    "human-social-identity-class-personality-030-c023",
+    "human-social-identity-class-personality-030-c024",
+    "human-social-identity-class-personality-030-c025",
+    "human-social-identity-class-personality-030-c026",
+    "human-social-identity-class-personality-030-c027",
+    "human-social-identity-class-personality-030-c028",
+    "human-social-identity-class-personality-030-c029",
+    "human-social-identity-class-personality-030-c030",
+    "human-social-identity-class-personality-030-c031"
+  ],
+  "unresolved_ids": [
+    "human-social-identity-class-personality-030-u001",
+    "human-social-identity-class-personality-030-u002",
+    "human-social-identity-class-personality-030-u003",
+    "human-social-identity-class-personality-030-u004",
+    "human-social-identity-class-personality-030-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Generated batch-local structural checks; canonical CBit parser not available in this remote authoring step"
+    ],
+    "results": [
+      "31 unique candidate IDs; 31 matching CandidateEnvelope v2 records; 31 provenance links; 9 sources; all candidates DRAFT and all envelopes NOT_ADJUDICATED; 5 unresolved scope items; 0 conflicts asserted."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

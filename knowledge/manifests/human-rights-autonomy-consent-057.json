@@ -1,0 +1,102 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-rights-autonomy-consent-057",
+  "topic": "Human rights, autonomy, consent, and evolving capacities",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "HUMAN_DIGNITY",
+    "HUMAN_RIGHTS",
+    "EQUALITY_BEFORE_THE_LAW",
+    "NON_DISCRIMINATION",
+    "LIBERTY",
+    "SECURITY_OF_PERSON",
+    "RIGHT_TO_PRIVACY",
+    "FREEDOM_OF_THOUGHT",
+    "FREEDOM_OF_EXPRESSION",
+    "FREEDOM_OF_ASSOCIATION",
+    "RIGHT_TO_EDUCATION",
+    "RIGHT_TO_PARTICIPATION",
+    "CHILD_PRIVACY_RIGHT",
+    "BEST_INTERESTS_OF_THE_CHILD",
+    "EVOLVING_CAPACITIES",
+    "PERSONAL_AUTONOMY",
+    "SELF_GOVERNMENT",
+    "AGENCY",
+    "COERCION",
+    "MANIPULATION",
+    "INFORMED_CONSENT",
+    "VOLUNTARY_AUTHORIZATION",
+    "INFORMATIONAL_DISCLOSURE",
+    "UNDERSTANDING",
+    "DECISIONAL_CAPACITY",
+    "REFUSAL",
+    "ASSENT",
+    "RIGHTS_HOLDER",
+    "RIGHTS_LIMITATION",
+    "COMMUNITY_DUTY"
+  ],
+  "exclusions": [
+    "No jurisdiction-specific legal advice",
+    "No individual capacity or consent determination",
+    "No universal consent test",
+    "No simplification of children's rights into adult autonomy concepts"
+  ],
+  "source_ids": [
+    "human-rights-autonomy-consent-057-s001",
+    "human-rights-autonomy-consent-057-s002",
+    "human-rights-autonomy-consent-057-s003",
+    "human-rights-autonomy-consent-057-s004"
+  ],
+  "candidate_ids": [
+    "human-rights-autonomy-consent-057-c001",
+    "human-rights-autonomy-consent-057-c002",
+    "human-rights-autonomy-consent-057-c003",
+    "human-rights-autonomy-consent-057-c004",
+    "human-rights-autonomy-consent-057-c005",
+    "human-rights-autonomy-consent-057-c006",
+    "human-rights-autonomy-consent-057-c007",
+    "human-rights-autonomy-consent-057-c008",
+    "human-rights-autonomy-consent-057-c009",
+    "human-rights-autonomy-consent-057-c010",
+    "human-rights-autonomy-consent-057-c011",
+    "human-rights-autonomy-consent-057-c012",
+    "human-rights-autonomy-consent-057-c013",
+    "human-rights-autonomy-consent-057-c014",
+    "human-rights-autonomy-consent-057-c015",
+    "human-rights-autonomy-consent-057-c016",
+    "human-rights-autonomy-consent-057-c017",
+    "human-rights-autonomy-consent-057-c018",
+    "human-rights-autonomy-consent-057-c019",
+    "human-rights-autonomy-consent-057-c020",
+    "human-rights-autonomy-consent-057-c021",
+    "human-rights-autonomy-consent-057-c022",
+    "human-rights-autonomy-consent-057-c023",
+    "human-rights-autonomy-consent-057-c024",
+    "human-rights-autonomy-consent-057-c025",
+    "human-rights-autonomy-consent-057-c026",
+    "human-rights-autonomy-consent-057-c027",
+    "human-rights-autonomy-consent-057-c028",
+    "human-rights-autonomy-consent-057-c029",
+    "human-rights-autonomy-consent-057-c030"
+  ],
+  "unresolved_ids": [
+    "human-rights-autonomy-consent-057-u001",
+    "human-rights-autonomy-consent-057-u002",
+    "human-rights-autonomy-consent-057-u003",
+    "human-rights-autonomy-consent-057-u004"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

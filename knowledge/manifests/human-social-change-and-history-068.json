@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-social-change-and-history-068",
+  "topic": "Human social change, social movements, and historical context",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "SOCIAL_CHANGE",
+    "HISTORICAL_CHANGE",
+    "SOCIAL_MOVEMENT",
+    "COLLECTIVE_BEHAVIOR",
+    "TECHNOLOGICAL_CHANGE",
+    "DEMOGRAPHIC_CHANGE",
+    "ENVIRONMENTAL_CHANGE",
+    "INSTITUTIONAL_CHANGE",
+    "ECONOMIC_CHANGE",
+    "CULTURAL_CHANGE",
+    "POLITICAL_CHANGE",
+    "URBANIZATION",
+    "INDUSTRIALIZATION",
+    "MODERNIZATION",
+    "GLOBALIZATION",
+    "CULTURAL_DIFFUSION",
+    "INNOVATION_DIFFUSION",
+    "SOCIAL_REFORM",
+    "SOCIAL_RESISTANCE",
+    "ADVOCACY",
+    "SOCIAL_MOVEMENT_ORGANIZATION",
+    "RESOURCE_MOBILIZATION",
+    "SOCIAL_FRAMING",
+    "NORM_CHANGE",
+    "GENERATIONAL_CHANGE",
+    "SOCIAL_CONTINUITY",
+    "SOCIAL_TRANSFORMATION",
+    "HISTORICAL_CONTEXT",
+    "UNINTENDED_SOCIAL_CONSEQUENCE",
+    "SOCIAL_CHANGE_THEORY"
+  ],
+  "exclusions": [
+    "No political movement endorsement",
+    "No universal progress narrative",
+    "No single-cause historical explanations",
+    "No comprehensive history claims"
+  ],
+  "source_ids": [
+    "human-social-change-and-history-068-s001",
+    "human-social-change-and-history-068-s002",
+    "human-social-change-and-history-068-s003",
+    "human-social-change-and-history-068-s004"
+  ],
+  "candidate_ids": [
+    "human-social-change-and-history-068-c001",
+    "human-social-change-and-history-068-c002",
+    "human-social-change-and-history-068-c003",
+    "human-social-change-and-history-068-c004",
+    "human-social-change-and-history-068-c005",
+    "human-social-change-and-history-068-c006",
+    "human-social-change-and-history-068-c007",
+    "human-social-change-and-history-068-c008",
+    "human-social-change-and-history-068-c009",
+    "human-social-change-and-history-068-c010",
+    "human-social-change-and-history-068-c011",
+    "human-social-change-and-history-068-c012",
+    "human-social-change-and-history-068-c013",
+    "human-social-change-and-history-068-c014",
+    "human-social-change-and-history-068-c015",
+    "human-social-change-and-history-068-c016",
+    "human-social-change-and-history-068-c017",
+    "human-social-change-and-history-068-c018",
+    "human-social-change-and-history-068-c019",
+    "human-social-change-and-history-068-c020",
+    "human-social-change-and-history-068-c021",
+    "human-social-change-and-history-068-c022",
+    "human-social-change-and-history-068-c023",
+    "human-social-change-and-history-068-c024",
+    "human-social-change-and-history-068-c025",
+    "human-social-change-and-history-068-c026",
+    "human-social-change-and-history-068-c027",
+    "human-social-change-and-history-068-c028",
+    "human-social-change-and-history-068-c029",
+    "human-social-change-and-history-068-c030"
+  ],
+  "unresolved_ids": [
+    "human-social-change-and-history-068-u001",
+    "human-social-change-and-history-068-u002",
+    "human-social-change-and-history-068-u003",
+    "human-social-change-and-history-068-u004",
+    "human-social-change-and-history-068-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-everyday-judgment-and-decision-making-066",
+  "topic": "Human judgment, heuristics, risk perception, and everyday decision making",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "JUDGMENT",
+    "DECISION_MAKING",
+    "BOUNDED_RATIONALITY",
+    "HEURISTIC",
+    "AVAILABILITY_HEURISTIC",
+    "REPRESENTATIVENESS_HEURISTIC",
+    "ANCHORING_HEURISTIC",
+    "AFFECT_HEURISTIC",
+    "SATISFICING",
+    "MAXIMIZING",
+    "FRAMING_EFFECT",
+    "DEFAULT_EFFECT",
+    "LOSS_AVERSION",
+    "RISK_PERCEPTION",
+    "PROBABILITY_JUDGMENT",
+    "UNCERTAINTY",
+    "DECISION_CONTEXT",
+    "INFORMATION_SEARCH",
+    "OPTION_GENERATION",
+    "OPTION_EVALUATION",
+    "TRADEOFF",
+    "DECISION_PARALYSIS",
+    "REGRET",
+    "COUNTERFACTUAL_THINKING",
+    "HINDSIGHT_BIAS",
+    "OVERCONFIDENCE",
+    "CONFIDENCE_CALIBRATION",
+    "DECISION_QUALITY",
+    "RISK_AS_FEELINGS",
+    "RISK_AS_ANALYSIS"
+  ],
+  "exclusions": [
+    "No individual ability assessment",
+    "No claim that heuristics are always irrational",
+    "No personalized medical, legal, or financial advice",
+    "No universal decision procedure"
+  ],
+  "source_ids": [
+    "human-everyday-judgment-and-decision-making-066-s001",
+    "human-everyday-judgment-and-decision-making-066-s002",
+    "human-everyday-judgment-and-decision-making-066-s003",
+    "human-everyday-judgment-and-decision-making-066-s004"
+  ],
+  "candidate_ids": [
+    "human-everyday-judgment-and-decision-making-066-c001",
+    "human-everyday-judgment-and-decision-making-066-c002",
+    "human-everyday-judgment-and-decision-making-066-c003",
+    "human-everyday-judgment-and-decision-making-066-c004",
+    "human-everyday-judgment-and-decision-making-066-c005",
+    "human-everyday-judgment-and-decision-making-066-c006",
+    "human-everyday-judgment-and-decision-making-066-c007",
+    "human-everyday-judgment-and-decision-making-066-c008",
+    "human-everyday-judgment-and-decision-making-066-c009",
+    "human-everyday-judgment-and-decision-making-066-c010",
+    "human-everyday-judgment-and-decision-making-066-c011",
+    "human-everyday-judgment-and-decision-making-066-c012",
+    "human-everyday-judgment-and-decision-making-066-c013",
+    "human-everyday-judgment-and-decision-making-066-c014",
+    "human-everyday-judgment-and-decision-making-066-c015",
+    "human-everyday-judgment-and-decision-making-066-c016",
+    "human-everyday-judgment-and-decision-making-066-c017",
+    "human-everyday-judgment-and-decision-making-066-c018",
+    "human-everyday-judgment-and-decision-making-066-c019",
+    "human-everyday-judgment-and-decision-making-066-c020",
+    "human-everyday-judgment-and-decision-making-066-c021",
+    "human-everyday-judgment-and-decision-making-066-c022",
+    "human-everyday-judgment-and-decision-making-066-c023",
+    "human-everyday-judgment-and-decision-making-066-c024",
+    "human-everyday-judgment-and-decision-making-066-c025",
+    "human-everyday-judgment-and-decision-making-066-c026",
+    "human-everyday-judgment-and-decision-making-066-c027",
+    "human-everyday-judgment-and-decision-making-066-c028",
+    "human-everyday-judgment-and-decision-making-066-c029",
+    "human-everyday-judgment-and-decision-making-066-c030"
+  ],
+  "unresolved_ids": [
+    "human-everyday-judgment-and-decision-making-066-u001",
+    "human-everyday-judgment-and-decision-making-066-u002",
+    "human-everyday-judgment-and-decision-making-066-u003",
+    "human-everyday-judgment-and-decision-making-066-u004",
+    "human-everyday-judgment-and-decision-making-066-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

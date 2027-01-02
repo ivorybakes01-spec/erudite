@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-autobiographical-memory-and-narrative-identity-063",
+  "topic": "Autobiographical memory, personal life stories, and narrative identity",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "AUTOBIOGRAPHICAL_MEMORY",
+    "AUTOBIOGRAPHICAL_EPISODIC_MEMORY",
+    "AUTOBIOGRAPHICAL_SEMANTIC_MEMORY",
+    "PERSONAL_LIFE_STORY",
+    "NARRATIVE_IDENTITY",
+    "SELF_DEFINING_MEMORY",
+    "LIFE_SCRIPT",
+    "PERSONAL_TIMELINE",
+    "REMINISCENCE",
+    "MEMORY_RECONSTRUCTION",
+    "MEMORY_MALLEABILITY",
+    "MEMORY_CONFIDENCE",
+    "MEMORY_ACCURACY",
+    "FLASHBULB_MEMORY",
+    "INFANTILE_AMNESIA",
+    "REMINISCENCE_BUMP",
+    "SELF_CONTINUITY",
+    "LIFE_NARRATIVE",
+    "NARRATIVE_MEANING_MAKING",
+    "CULTURAL_LIFE_SCRIPT",
+    "SHARED_AUTOBIOGRAPHICAL_MEMORY",
+    "AUTOBIOGRAPHICAL_MEMORY_FUNCTION",
+    "SELF_DEFINITION_FUNCTION",
+    "SOCIAL_FUNCTION_OF_MEMORY",
+    "DIRECTIVE_FUNCTION_OF_MEMORY",
+    "EMOTIONAL_AUTOBIOGRAPHICAL_MEMORY",
+    "LIFE_CHAPTER",
+    "LIFE_TURNING_POINT",
+    "AUTOBIOGRAPHICAL_SPECIFICITY",
+    "PERSONAL_MEMORY_CUE"
+  ],
+  "exclusions": [
+    "No individual memory retrieval or profiling",
+    "No assumption that confidence implies accuracy",
+    "No universal cultural life script",
+    "No promotion of narrative recollections to historical facts"
+  ],
+  "source_ids": [
+    "human-autobiographical-memory-and-narrative-identity-063-s001",
+    "human-autobiographical-memory-and-narrative-identity-063-s002",
+    "human-autobiographical-memory-and-narrative-identity-063-s003",
+    "human-autobiographical-memory-and-narrative-identity-063-s004"
+  ],
+  "candidate_ids": [
+    "human-autobiographical-memory-and-narrative-identity-063-c001",
+    "human-autobiographical-memory-and-narrative-identity-063-c002",
+    "human-autobiographical-memory-and-narrative-identity-063-c003",
+    "human-autobiographical-memory-and-narrative-identity-063-c004",
+    "human-autobiographical-memory-and-narrative-identity-063-c005",
+    "human-autobiographical-memory-and-narrative-identity-063-c006",
+    "human-autobiographical-memory-and-narrative-identity-063-c007",
+    "human-autobiographical-memory-and-narrative-identity-063-c008",
+    "human-autobiographical-memory-and-narrative-identity-063-c009",
+    "human-autobiographical-memory-and-narrative-identity-063-c010",
+    "human-autobiographical-memory-and-narrative-identity-063-c011",
+    "human-autobiographical-memory-and-narrative-identity-063-c012",
+    "human-autobiographical-memory-and-narrative-identity-063-c013",
+    "human-autobiographical-memory-and-narrative-identity-063-c014",
+    "human-autobiographical-memory-and-narrative-identity-063-c015",
+    "human-autobiographical-memory-and-narrative-identity-063-c016",
+    "human-autobiographical-memory-and-narrative-identity-063-c017",
+    "human-autobiographical-memory-and-narrative-identity-063-c018",
+    "human-autobiographical-memory-and-narrative-identity-063-c019",
+    "human-autobiographical-memory-and-narrative-identity-063-c020",
+    "human-autobiographical-memory-and-narrative-identity-063-c021",
+    "human-autobiographical-memory-and-narrative-identity-063-c022",
+    "human-autobiographical-memory-and-narrative-identity-063-c023",
+    "human-autobiographical-memory-and-narrative-identity-063-c024",
+    "human-autobiographical-memory-and-narrative-identity-063-c025",
+    "human-autobiographical-memory-and-narrative-identity-063-c026",
+    "human-autobiographical-memory-and-narrative-identity-063-c027",
+    "human-autobiographical-memory-and-narrative-identity-063-c028",
+    "human-autobiographical-memory-and-narrative-identity-063-c029",
+    "human-autobiographical-memory-and-narrative-identity-063-c030"
+  ],
+  "unresolved_ids": [
+    "human-autobiographical-memory-and-narrative-identity-063-u001",
+    "human-autobiographical-memory-and-narrative-identity-063-u002",
+    "human-autobiographical-memory-and-narrative-identity-063-u003",
+    "human-autobiographical-memory-and-narrative-identity-063-u004",
+    "human-autobiographical-memory-and-narrative-identity-063-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

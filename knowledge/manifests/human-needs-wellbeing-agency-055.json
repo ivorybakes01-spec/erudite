@@ -1,0 +1,102 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-needs-wellbeing-agency-055",
+  "topic": "Human needs, wellbeing, and agency",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "HUMAN_NEED",
+    "PSYCHOLOGICAL_NEED",
+    "AUTONOMY",
+    "COMPETENCE",
+    "RELATEDNESS",
+    "SELF_DETERMINATION_THEORY",
+    "INTRINSIC_MOTIVATION",
+    "EXTRINSIC_MOTIVATION",
+    "AMOTIVATION",
+    "NEED_SATISFACTION",
+    "NEED_FRUSTRATION",
+    "WELLBEING",
+    "SUBJECTIVE_WELLBEING",
+    "LIFE_EVALUATION",
+    "LIFE_SATISFACTION",
+    "POSITIVE_AFFECT",
+    "NEGATIVE_AFFECT",
+    "EUDAIMONIC_WELLBEING",
+    "HEDONIC_WELLBEING",
+    "PSYCHOLOGICAL_WELLBEING",
+    "FLOURISHING",
+    "PURPOSE_IN_LIFE",
+    "PERSONAL_GROWTH",
+    "SELF_ACCEPTANCE",
+    "AGENCY",
+    "SELF_DETERMINATION",
+    "QUALITY_OF_LIFE",
+    "MATERIAL_CONDITIONS",
+    "SOCIAL_CONNECTIONS",
+    "ENVIRONMENTAL_QUALITY"
+  ],
+  "exclusions": [
+    "No universal hierarchy of needs",
+    "No individual wellbeing assessment",
+    "No prescriptive lifestyle advice",
+    "No universal cultural claims"
+  ],
+  "source_ids": [
+    "human-needs-wellbeing-agency-055-s001",
+    "human-needs-wellbeing-agency-055-s002",
+    "human-needs-wellbeing-agency-055-s003",
+    "human-needs-wellbeing-agency-055-s004"
+  ],
+  "candidate_ids": [
+    "human-needs-wellbeing-agency-055-c001",
+    "human-needs-wellbeing-agency-055-c002",
+    "human-needs-wellbeing-agency-055-c003",
+    "human-needs-wellbeing-agency-055-c004",
+    "human-needs-wellbeing-agency-055-c005",
+    "human-needs-wellbeing-agency-055-c006",
+    "human-needs-wellbeing-agency-055-c007",
+    "human-needs-wellbeing-agency-055-c008",
+    "human-needs-wellbeing-agency-055-c009",
+    "human-needs-wellbeing-agency-055-c010",
+    "human-needs-wellbeing-agency-055-c011",
+    "human-needs-wellbeing-agency-055-c012",
+    "human-needs-wellbeing-agency-055-c013",
+    "human-needs-wellbeing-agency-055-c014",
+    "human-needs-wellbeing-agency-055-c015",
+    "human-needs-wellbeing-agency-055-c016",
+    "human-needs-wellbeing-agency-055-c017",
+    "human-needs-wellbeing-agency-055-c018",
+    "human-needs-wellbeing-agency-055-c019",
+    "human-needs-wellbeing-agency-055-c020",
+    "human-needs-wellbeing-agency-055-c021",
+    "human-needs-wellbeing-agency-055-c022",
+    "human-needs-wellbeing-agency-055-c023",
+    "human-needs-wellbeing-agency-055-c024",
+    "human-needs-wellbeing-agency-055-c025",
+    "human-needs-wellbeing-agency-055-c026",
+    "human-needs-wellbeing-agency-055-c027",
+    "human-needs-wellbeing-agency-055-c028",
+    "human-needs-wellbeing-agency-055-c029",
+    "human-needs-wellbeing-agency-055-c030"
+  ],
+  "unresolved_ids": [
+    "human-needs-wellbeing-agency-055-u001",
+    "human-needs-wellbeing-agency-055-u002",
+    "human-needs-wellbeing-agency-055-u003",
+    "human-needs-wellbeing-agency-055-u004"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

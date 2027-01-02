@@ -1,0 +1,86 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-relationships-social-development-032",
+  "topic": "Human relationships, social support, attachment, peer influence, conflict, and emotional development",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-02",
+  "completed_at": "2027-01-02",
+  "scope": [
+    "friendship and interpersonal relationships",
+    "social support and attachment functions",
+    "caregiver, family, peer, and sibling relationships",
+    "adolescent autonomy and parent-adolescent conflict",
+    "conformity and social influence",
+    "prosocial behavior, reciprocity, and self-disclosure",
+    "emotion regulation and empathy",
+    "person-situation interaction and life-course change"
+  ],
+  "exclusions": [
+    "No single relationship type is treated as universally ideal or primary",
+    "No claim that attachment history determines a person's later relationships",
+    "No assumption that all adolescent families experience severe conflict",
+    "No inference of private belief from outward conformity",
+    "No prescription that reciprocity requires exact equality or unrestricted self-disclosure",
+    "No adjudication or promotion"
+  ],
+  "source_ids": [
+    "human-relationships-social-development-032-s001",
+    "human-relationships-social-development-032-s002",
+    "human-relationships-social-development-032-s003",
+    "human-relationships-social-development-032-s004",
+    "human-relationships-social-development-032-s005",
+    "human-relationships-social-development-032-s006",
+    "human-relationships-social-development-032-s007",
+    "human-relationships-social-development-032-s008",
+    "human-relationships-social-development-032-s009",
+    "human-relationships-social-development-032-s010",
+    "human-relationships-social-development-032-s011",
+    "human-relationships-social-development-032-s012",
+    "human-relationships-social-development-032-s013",
+    "human-relationships-social-development-032-s014",
+    "human-relationships-social-development-032-s015"
+  ],
+  "candidate_ids": [
+    "human-relationships-social-development-032-c001",
+    "human-relationships-social-development-032-c002",
+    "human-relationships-social-development-032-c003",
+    "human-relationships-social-development-032-c004",
+    "human-relationships-social-development-032-c005",
+    "human-relationships-social-development-032-c006",
+    "human-relationships-social-development-032-c007",
+    "human-relationships-social-development-032-c008",
+    "human-relationships-social-development-032-c009",
+    "human-relationships-social-development-032-c010",
+    "human-relationships-social-development-032-c011",
+    "human-relationships-social-development-032-c012",
+    "human-relationships-social-development-032-c013",
+    "human-relationships-social-development-032-c014",
+    "human-relationships-social-development-032-c015",
+    "human-relationships-social-development-032-c016",
+    "human-relationships-social-development-032-c017",
+    "human-relationships-social-development-032-c018",
+    "human-relationships-social-development-032-c019",
+    "human-relationships-social-development-032-c020",
+    "human-relationships-social-development-032-c021",
+    "human-relationships-social-development-032-c022"
+  ],
+  "unresolved_ids": [
+    "human-relationships-social-development-032-u001",
+    "human-relationships-social-development-032-u002",
+    "human-relationships-social-development-032-u003",
+    "human-relationships-social-development-032-u004",
+    "human-relationships-social-development-032-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Remote structural validation after commit"
+    ],
+    "results": [
+      "Pending post-commit structural checks; canonical parser, production loader, full suite, and corpus-wide duplicate scan not run."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

@@ -1,0 +1,86 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-communication-social-cognition-033",
+  "topic": "Human communication, social cognition, attribution, boundaries, persuasion, negotiation, and conflict",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-02",
+  "completed_at": "2027-01-02",
+  "scope": [
+    "communication forms, feedback, and noise",
+    "communication context and active listening",
+    "perspective-taking, empathy, and mentalizing",
+    "attribution biases and person-situation interaction",
+    "psychological boundaries and boundary-setting",
+    "interpersonal conflict and context-dependent conflict handling",
+    "constructive conflict responses and negotiation",
+    "persuasion routes and cognitive dissonance"
+  ],
+  "exclusions": [
+    "No inference of private intent from a single observable signal",
+    "No assumption that nonverbal signals have universal meanings",
+    "No diagnosis or personality judgment from attribution concepts",
+    "No assumption that one conflict style is always best",
+    "No manipulation or coercion guidance",
+    "No promotion into approved knowledge"
+  ],
+  "source_ids": [
+    "human-communication-social-cognition-033-s001",
+    "human-communication-social-cognition-033-s002",
+    "human-communication-social-cognition-033-s003",
+    "human-communication-social-cognition-033-s004",
+    "human-communication-social-cognition-033-s005",
+    "human-communication-social-cognition-033-s006",
+    "human-communication-social-cognition-033-s007",
+    "human-communication-social-cognition-033-s008",
+    "human-communication-social-cognition-033-s009",
+    "human-communication-social-cognition-033-s010",
+    "human-communication-social-cognition-033-s011",
+    "human-communication-social-cognition-033-s012",
+    "human-communication-social-cognition-033-s013"
+  ],
+  "candidate_ids": [
+    "human-communication-social-cognition-033-c001",
+    "human-communication-social-cognition-033-c002",
+    "human-communication-social-cognition-033-c003",
+    "human-communication-social-cognition-033-c004",
+    "human-communication-social-cognition-033-c005",
+    "human-communication-social-cognition-033-c006",
+    "human-communication-social-cognition-033-c007",
+    "human-communication-social-cognition-033-c008",
+    "human-communication-social-cognition-033-c009",
+    "human-communication-social-cognition-033-c010",
+    "human-communication-social-cognition-033-c011",
+    "human-communication-social-cognition-033-c012",
+    "human-communication-social-cognition-033-c013",
+    "human-communication-social-cognition-033-c014",
+    "human-communication-social-cognition-033-c015",
+    "human-communication-social-cognition-033-c016",
+    "human-communication-social-cognition-033-c017",
+    "human-communication-social-cognition-033-c018",
+    "human-communication-social-cognition-033-c019",
+    "human-communication-social-cognition-033-c020",
+    "human-communication-social-cognition-033-c021",
+    "human-communication-social-cognition-033-c022",
+    "human-communication-social-cognition-033-c023",
+    "human-communication-social-cognition-033-c024"
+  ],
+  "unresolved_ids": [
+    "human-communication-social-cognition-033-u001",
+    "human-communication-social-cognition-033-u002",
+    "human-communication-social-cognition-033-u003",
+    "human-communication-social-cognition-033-u004",
+    "human-communication-social-cognition-033-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Remote structural validation after commit"
+    ],
+    "results": [
+      "Pending post-commit structural checks; canonical parser, production loader, full suite, and corpus-wide duplicate scan not run."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

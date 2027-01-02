@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-family-community-practices-067",
+  "topic": "Human family, caregiving, and community practices",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "FAMILY",
+    "HOUSEHOLD",
+    "KINSHIP",
+    "NUCLEAR_FAMILY",
+    "EXTENDED_FAMILY",
+    "CHOSEN_FAMILY",
+    "PARENT_CHILD_RELATIONSHIP",
+    "CAREGIVER",
+    "CAREGIVING",
+    "PARENTING",
+    "CO_PARENTING",
+    "SIBLING_RELATIONSHIP",
+    "GRANDPARENT_GRANDCHILD_RELATIONSHIP",
+    "INTERGENERATIONAL_RELATIONSHIP",
+    "FAMILY_SOCIALIZATION",
+    "FAMILY_DIVERSITY",
+    "FAMILY_FUNCTION",
+    "HOUSEHOLD_LABOR",
+    "CARE_NETWORK",
+    "COMMUNITY",
+    "NEIGHBORHOOD",
+    "COMMUNITY_ORGANIZATION",
+    "COMMUNITY_SUPPORT",
+    "MUTUAL_AID",
+    "CIVIC_PARTICIPATION",
+    "COMMUNITY_RESILIENCE",
+    "SOCIAL_CAPITAL",
+    "LOCAL_INSTITUTION",
+    "INFORMAL_CARE",
+    "FORMAL_CARE"
+  ],
+  "exclusions": [
+    "No family-structure ranking",
+    "No individual family or parenting assessment",
+    "No assumptions about caregiving roles",
+    "No universal cultural claims"
+  ],
+  "source_ids": [
+    "human-family-community-practices-067-s001",
+    "human-family-community-practices-067-s002",
+    "human-family-community-practices-067-s003",
+    "human-family-community-practices-067-s004"
+  ],
+  "candidate_ids": [
+    "human-family-community-practices-067-c001",
+    "human-family-community-practices-067-c002",
+    "human-family-community-practices-067-c003",
+    "human-family-community-practices-067-c004",
+    "human-family-community-practices-067-c005",
+    "human-family-community-practices-067-c006",
+    "human-family-community-practices-067-c007",
+    "human-family-community-practices-067-c008",
+    "human-family-community-practices-067-c009",
+    "human-family-community-practices-067-c010",
+    "human-family-community-practices-067-c011",
+    "human-family-community-practices-067-c012",
+    "human-family-community-practices-067-c013",
+    "human-family-community-practices-067-c014",
+    "human-family-community-practices-067-c015",
+    "human-family-community-practices-067-c016",
+    "human-family-community-practices-067-c017",
+    "human-family-community-practices-067-c018",
+    "human-family-community-practices-067-c019",
+    "human-family-community-practices-067-c020",
+    "human-family-community-practices-067-c021",
+    "human-family-community-practices-067-c022",
+    "human-family-community-practices-067-c023",
+    "human-family-community-practices-067-c024",
+    "human-family-community-practices-067-c025",
+    "human-family-community-practices-067-c026",
+    "human-family-community-practices-067-c027",
+    "human-family-community-practices-067-c028",
+    "human-family-community-practices-067-c029",
+    "human-family-community-practices-067-c030"
+  ],
+  "unresolved_ids": [
+    "human-family-community-practices-067-u001",
+    "human-family-community-practices-067-u002",
+    "human-family-community-practices-067-u003",
+    "human-family-community-practices-067-u004",
+    "human-family-community-practices-067-u005"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}

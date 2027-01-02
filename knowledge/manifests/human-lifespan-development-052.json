@@ -1,0 +1,101 @@
+{
+  "manifest_version": 1,
+  "batch_id": "human-lifespan-development-052",
+  "topic": "Human development across the lifespan",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "HUMAN_DEVELOPMENT",
+    "LIFESPAN_DEVELOPMENT",
+    "PHYSICAL_DEVELOPMENT",
+    "COGNITIVE_DEVELOPMENT",
+    "PSYCHOSOCIAL_DEVELOPMENT",
+    "PRENATAL_DEVELOPMENT",
+    "INFANCY",
+    "EARLY_CHILDHOOD",
+    "MIDDLE_CHILDHOOD",
+    "ADOLESCENCE",
+    "ADULTHOOD",
+    "LATE_ADULTHOOD",
+    "AGING",
+    "MATURATION",
+    "LEARNING",
+    "DEVELOPMENTAL_TRANSITION",
+    "DEVELOPMENTAL_PLASTICITY",
+    "CONTINUOUS_DEVELOPMENT",
+    "DISCONTINUOUS_DEVELOPMENT",
+    "MULTIDIRECTIONAL_DEVELOPMENT",
+    "NATURE_NURTURE_INTERACTION",
+    "DEVELOPMENTAL_CONTEXT",
+    "DEVELOPMENTAL_COHORT",
+    "INDIVIDUAL_DIFFERENCES_IN_DEVELOPMENT",
+    "DEVELOPMENTAL_TIMING",
+    "DEVELOPMENTAL_MILESTONE",
+    "DEVELOPMENTAL_THEORY",
+    "BIOPSYCHOSOCIAL_DEVELOPMENT",
+    "LIFELONG_LEARNING",
+    "DEVELOPMENTAL_RESEARCH"
+  ],
+  "exclusions": [
+    "No individual developmental diagnosis",
+    "No rigid age deadlines",
+    "No deterministic predictions"
+  ],
+  "source_ids": [
+    "human-lifespan-development-052-s001",
+    "human-lifespan-development-052-s002",
+    "human-lifespan-development-052-s003",
+    "human-lifespan-development-052-s004"
+  ],
+  "candidate_ids": [
+    "human-lifespan-development-052-c001",
+    "human-lifespan-development-052-c002",
+    "human-lifespan-development-052-c003",
+    "human-lifespan-development-052-c004",
+    "human-lifespan-development-052-c005",
+    "human-lifespan-development-052-c006",
+    "human-lifespan-development-052-c007",
+    "human-lifespan-development-052-c008",
+    "human-lifespan-development-052-c009",
+    "human-lifespan-development-052-c010",
+    "human-lifespan-development-052-c011",
+    "human-lifespan-development-052-c012",
+    "human-lifespan-development-052-c013",
+    "human-lifespan-development-052-c014",
+    "human-lifespan-development-052-c015",
+    "human-lifespan-development-052-c016",
+    "human-lifespan-development-052-c017",
+    "human-lifespan-development-052-c018",
+    "human-lifespan-development-052-c019",
+    "human-lifespan-development-052-c020",
+    "human-lifespan-development-052-c021",
+    "human-lifespan-development-052-c022",
+    "human-lifespan-development-052-c023",
+    "human-lifespan-development-052-c024",
+    "human-lifespan-development-052-c025",
+    "human-lifespan-development-052-c026",
+    "human-lifespan-development-052-c027",
+    "human-lifespan-development-052-c028",
+    "human-lifespan-development-052-c029",
+    "human-lifespan-development-052-c030"
+  ],
+  "unresolved_ids": [
+    "human-lifespan-development-052-u001",
+    "human-lifespan-development-052-u002",
+    "human-lifespan-development-052-u003",
+    "human-lifespan-development-052-u004"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Batch-local structural generation checks"
+    ],
+    "results": [
+      "Unique IDs; three-component IS_A tuples; envelope alignment; provenance/source resolution; DRAFT; NOT_ADJUDICATED."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
