@@ -36,6 +36,11 @@ class HumanKnowledgeCatalogTests(unittest.TestCase):
         self.assertTrue(all(item.source_ids for item in entries))
         self.assertTrue(all(item.claim_kind for item in entries))
 
+    def test_sources_without_explicit_reuse_terms_are_rejected(self):
+        source = human_knowledge_sources()[0]
+        with self.assertRaisesRegex(ValueError, "explicit public-domain"):
+            replace(source, license_note="Reuse status has not been checked.")
+
     def test_invalid_source_and_duplicate_entry_ids_are_rejected(self):
         entries = human_knowledge_v1()
         sources = human_knowledge_sources()
