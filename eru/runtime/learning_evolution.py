@@ -833,9 +833,82 @@ class LearningEvolutionEngine:
             try:
                 trace = snapshot_reasoning_trace(reasoner, PropositionId(conclusion_id))
             except (KeyError, ValueError, RuntimeError) as error:
+                # A derivation can be present in SemanticCore before the
+                # reasoner has a replayable rule-specific trace (for example,
+                # imported or manually recorded provenance). Fall back to a
+                # clearly labelled provenance replay, never to an invented
+                # inference trace.
+                trace_nodes: dict[str, dict[str, Any]] = {}
+                trace_derivations: list[dict[str, Any]] = []
+                queue = [conclusion_id]
+                while queue:
+                    current_id = queue.pop(0)
+                    if current_id in trace_nodes:
+                        continue
+                    current_pid = PropositionId(current_id)
+                    current_proposition = self.core.get_proposition(current_pid)
+                    if current_proposition is None:
+                        continue
+                    current_assessment = self.core.assessment_for(current_pid)
+                    trace_nodes[current_id] = {
+                        "proposition_id": current_id,
+                        "predicate": current_proposition.predicate,
+                        "context": current_proposition.context,
+                        "assessment": current_assessment.value,
+                    }
+                    for derivation in self.core.derivations_for(current_pid):
+                        premise_ids = tuple(str(item) for item in derivation.premises)
+                        trace_derivations.append({
+                            "derivation_id": str(derivation.id),
+                            "conclusion_id": current_id,
+                            "rule": derivation.rule,
+                            "premise_ids": premise_ids,
+                            "confidence": derivation.confidence,
+                        })
+                        queue.extend(premise_ids)
+                if conclusion_id not in trace_nodes:
+                    results.append(DependentConclusionReplay(
+                        conclusion_id, "UNKNOWN", (), (), (),
+                        "TRACE_UNAVAILABLE", None, str(error),
+                    ))
+                    continue
+                unresolved_fallback = tuple(sorted(
+                    proposition_id for proposition_id, node in trace_nodes.items()
+                    if proposition_id != conclusion_id
+                    and node["assessment"] not in {
+                        PropositionAssessment.SUPPORTED.value,
+                        PropositionAssessment.INFERRED.value,
+                    }
+                ))
+                challenged_fallback = tuple(sorted(
+                    proposition_id for proposition_id, node in trace_nodes.items()
+                    if proposition_id != conclusion_id
+                    and node["assessment"] in {
+                        PropositionAssessment.CHALLENGED.value,
+                        PropositionAssessment.CONFLICTING.value,
+                    }
+                ))
+                root_assessment = trace_nodes[conclusion_id]["assessment"]
+                disposition = (
+                    "REASSESSMENT_REQUIRED"
+                    if unresolved_fallback or challenged_fallback
+                    or root_assessment not in {
+                        PropositionAssessment.SUPPORTED.value,
+                        PropositionAssessment.INFERRED.value,
+                    }
+                    else "CURRENT_TRACE_CONSISTENT"
+                )
+                provenance_trace = {
+                    "trace_kind": "SEMANTIC_CORE_PROVENANCE_REPLAY",
+                    "reasoner_trace_unavailable": str(error),
+                    "nodes": tuple(trace_nodes[key] for key in sorted(trace_nodes)),
+                    "derivations": tuple(trace_derivations),
+                }
                 results.append(DependentConclusionReplay(
-                    conclusion_id, "UNKNOWN", (), (), (),
-                    "TRACE_UNAVAILABLE", None, str(error),
+                    conclusion_id, root_assessment,
+                    tuple(sorted(trace_nodes)), unresolved_fallback,
+                    challenged_fallback, disposition, provenance_trace,
+                    "Rule-specific reasoner trace unavailable; replayed canonical SemanticCore provenance.",
                 ))
                 continue
             root = next(
