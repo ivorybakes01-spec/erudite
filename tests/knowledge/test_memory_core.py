@@ -229,8 +229,8 @@ class MemoryCoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "memory.sqlite"
             with LongTermMemoryStore(path) as store:
-                old = store.add(draft("The project uses design A."), memory_id="old")
-                new = store.add(draft("The project now uses design B."), memory_id="new")
+                old = store.add(draft("The project uses design alpha."), memory_id="old")
+                new = store.add(draft("The project now uses design beta."), memory_id="new")
                 with self.assertRaises(PermissionError):
                     store.supersede("old", "new", adjudicator="user",
                                     source="review", note="correction", approved=False)
@@ -244,7 +244,7 @@ class MemoryCoreTests(unittest.TestCase):
                 self.assertEqual(store.supersession_for("old")[0], decision)
                 self.assertNotIn("old", {item.id for item in store.list()})
                 self.assertIn("old", {item.id for item in store.list(include_superseded=True)})
-                self.assertEqual(store.search("project uses design A"), ())
+                self.assertEqual(store.search("design alpha"), ())
             with LongTermMemoryStore(path) as reopened:
                 self.assertEqual(reopened.supersession_for("new")[1].supersession_id,
                                  decision.supersession_id)
