@@ -157,5 +157,15 @@ tests (14 optional skips). The 155-claim expansion passed 76 focused tests and
 2d5513c2ea92b5c4261c7f2ef13a61c86cead895. This run includes the sociology
 and ethics sources, explicit reuse metadata, and CBit runtime-query coverage.
 
+A visible 32-case CBit retrieval regression benchmark is now implemented and
+passed with the expanded catalog. GitHub Actions on commit
+38c1a9a9572b1c75c5989162db66ca74ab19467d reports 76 focused tests and 2,049
+full-suite tests passed (14 optional skips). The benchmark checks exact
+retrieval, context-scoped open-slot queries, unknown results, malformed-query
+refusal, and workspace immutability. It is a visible regression set, not a
+hidden holdout or natural-language understanding evaluation.
+
 Keep the limitations and backlog above open; 155 claims are a broader seed,
-not comprehensive human knowledge.
+not comprehensive human knowledge. The next knowledge expansion needs more
+independent source families and deeper coverage of relationships, empathy,
+moral psychology, culture, and institutions.
