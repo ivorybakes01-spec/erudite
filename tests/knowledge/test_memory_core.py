@@ -246,7 +246,11 @@ class MemoryCoreTests(unittest.TestCase):
             path = Path(directory) / "memory.sqlite"
             with LongTermMemoryStore(path) as store:
                 old = store.add(draft("The project uses design alpha."), memory_id="old")
-                new = store.add(draft("The project now uses design beta."), memory_id="new")
+                new = store.add(draft(
+                    "The project now uses design beta.",
+                    origin=MemoryOrigin.USER_CONFIRMED,
+                    status=EpistemicStatus.ADJUDICATED,
+                ), memory_id="new")
                 with self.assertRaises(PermissionError):
                     store.supersede("old", "new", adjudicator="user",
                                     source="review", note="correction", approved=False)
@@ -258,7 +262,7 @@ class MemoryCoreTests(unittest.TestCase):
                 self.assertEqual(store.get("old").content, old.content)
                 self.assertEqual(store.get("new").content, new.content)
                 self.assertEqual(store.get("old").epistemic_status, EpistemicStatus.REPORTED)
-                self.assertEqual(store.get("new").epistemic_status, EpistemicStatus.REPORTED)
+                self.assertEqual(store.get("new").epistemic_status, EpistemicStatus.ADJUDICATED)
                 self.assertEqual(store.supersession_for("old")[0], decision)
                 with self.assertRaisesRegex(sqlite3.IntegrityError, "append-only"):
                     store._connection.execute(
