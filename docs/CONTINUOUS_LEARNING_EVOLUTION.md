@@ -96,8 +96,10 @@ or spend an unbounded acquisition budget.
 - `review_retention()` audits the canonical proposition set and flags
   multiple evidence records sharing an underlying origin.
 - `dependent_conclusions()` reads SemanticCore derivation provenance and
-  lists conclusions that depend on a selected premise. It marks conclusions
-  for reassessment; it does not automatically delete or rewrite them.
+  lists direct and transitive conclusions that depend on a selected premise.
+  `replay_dependent_conclusions()` then rebuilds their current proof traces
+  through the existing reasoner and flags unresolved/challenged premises.
+  It does not automatically delete or rewrite conclusions.
 - Existing evidence lifecycle, revision history, and provenance remain owned
   by SemanticCore. Freshness remains governed by the existing adjudicated
   policies and stale-evidence workflow.
@@ -138,9 +140,9 @@ The engine intentionally does not:
    automatically choose or alter the reasoner's inference algorithm.
 7. Active acquisition ranks known gaps but does not select external sources
    or execute experiments. Source reliability is reviewer-supplied.
-8. Dependent-conclusion review exposes the dependency set for replay. A
-   universal transactional replay/invalidation service across every derivation
-   engine remains incomplete.
+8. Dependent-conclusion review and current proof-trace replay are implemented.
+   A universal transactional invalidation/rebuild service across every
+   derivation engine remains incomplete.
 9. The canonical SemanticCore remains in-memory in this runtime composition;
    the evolution journal persists references and cannot restore missing
    SemanticCore state on its own.
