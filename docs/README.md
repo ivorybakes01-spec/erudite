@@ -31,6 +31,7 @@ automatically define current behavior.
 - [General knowledge](GENERAL_KNOWLEDGE.md) — curated knowledge catalog and import boundaries.
 - [Humanities knowledge](HUMANITIES_KNOWLEDGE.md) — curated humanities catalog and relationship data.
 - [Human knowledge expansion roadmap](HUMAN_KNOWLEDGE_ROADMAP.md) — source-backed CBit-native coverage, provenance policy, and expansion backlog.
+- [Human Knowledge v1](HUMAN_KNOWLEDGE_V1.md) — first 46 source-backed psychology and ethics CBits with document-level provenance.
 - [Datasets](DATASETS.md) — data sources, artifacts, provenance, and local indexes.
 - [Semantic dataset Phase 1](SEMANTIC_DATASET_PHASE1.md) — dataset schema and split contract.
 - [Semantic dataset Phase 2](SEMANTIC_DATASET_PHASE2.md) — generated corpus, validation, and quality limitations.
