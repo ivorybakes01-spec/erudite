@@ -1040,6 +1040,12 @@ class CognitiveRuntime:
                 plan = self.runtime.planning.propose_for_objective(objective_id)
                 token = self._encode_cbit_reference("PLAN_", plan.plan_id)
                 alternatives = self.runtime.planning.alternatives(plan.plan_id)
+                primary_steps = self.runtime.plan_lifecycle_ledger.steps(plan.plan_id)
+                alternative_summary = [
+                    f"Alternative {alternative.ordinal}: cost={alternative.total_cost}; "
+                    f"actions={', '.join(step.action for step in alternative.steps)}"
+                    for alternative in alternatives
+                ]
                 alternative_tokens = [
                     self._encode_cbit_reference(
                         "ALTERNATIVE_", f"{plan.plan_id}:{alternative.ordinal}"
@@ -1048,9 +1054,11 @@ class CognitiveRuntime:
                 ]
                 readback = (
                     f"Created plan proposal {plan.plan_id} version {plan.version} "
-                    f"for objective {objective_id} with {len(self.runtime.plan_lifecycle_ledger.steps(plan.plan_id))} step(s) "
-                    f"and {len(alternatives)} alternative(s). "
-                    "The proposal is not activated and no action was executed. "
+                    f"for objective {objective_id}; primary cost={plan.total_cost}; "
+                    f"primary actions={', '.join(step.action for step in primary_steps)}; "
+                    f"{len(alternatives)} alternative(s). "
+                    + ("\n" + "\n".join(alternative_summary) if alternative_summary else "")
+                    + "\nThe proposal is not activated and no action was executed. "
                     "Risk and resource assessments are required before activation."
                 )
                 result = CognitiveRuntimeResult(
