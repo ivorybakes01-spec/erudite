@@ -19,6 +19,8 @@ from uuid import uuid4
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.agency import AgencyLedger
 from eru.knowledge.core.agency_coordinator import AgencyCoordinator
+from eru.knowledge.stores.memory_core import MemoryCore
+from eru.knowledge.stores.project_memory import ProjectMemory
 from eru.knowledge.core.learning import LearningCoordinator, LearningQuestion, LearningReview
 from eru.runtime.conversation_loop import ConversationLoop, ConversationTurn
 from eru.runtime.learning_dialogue import (
@@ -76,13 +78,28 @@ class EruditeRuntime:
         *,
         session_id: str,
         conversation_loop: ConversationLoop | None = None,
+        memory_core: MemoryCore | None = None,
+        project_memory: ProjectMemory | None = None,
     ) -> None:
         if not isinstance(interface, DeveloperInterface):
             raise TypeError("interface must be a DeveloperInterface")
         if conversation_loop is not None and conversation_loop.interface is not interface:
             raise ValueError("conversation_loop must use the same DeveloperInterface")
+        if conversation_loop is not None and (memory_core is not None or project_memory is not None):
+            raise ValueError(
+                "memory configuration must be supplied through the provided conversation_loop"
+            )
+        if memory_core is not None and not isinstance(memory_core, MemoryCore):
+            raise TypeError("memory_core must be a MemoryCore or None")
+        if project_memory is not None and not isinstance(project_memory, ProjectMemory):
+            raise TypeError("project_memory must be a ProjectMemory or None")
+        if memory_core is not None and project_memory is not None:
+            if project_memory.store is not memory_core.long_term:
+                raise ValueError("project_memory and memory_core must share one long-term store")
         self.interface = interface
-        self.conversation = conversation_loop or ConversationLoop(interface)
+        self.conversation = conversation_loop or ConversationLoop(
+            interface, memory_core=memory_core, project_memory=project_memory
+        )
         self._owns_conversation = conversation_loop is None
         self.learning = LearningCoordinator(interface)
         self.dialogue = LearningDialogueBridge(
