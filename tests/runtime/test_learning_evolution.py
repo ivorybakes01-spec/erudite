@@ -180,10 +180,10 @@ class LearningEvolutionEngineTests(unittest.TestCase):
 
     def test_retention_checkpoint_detects_missing_ids_without_erasing_history(self):
         engine = self.learning.evolution
-        first = engine.review_retention((str(self.p1.id), str(self.p2.id)))
+        first = engine.review_retention()
         self.assertEqual(first.missing_proposition_ids, ())
-        second = engine.review_retention((str(self.p1.id),))
-        self.assertEqual(second.missing_proposition_ids, (str(self.p2.id),))
+        second = engine.review_retention((str(self.p1.id), "missing-proposition"))
+        self.assertEqual(second.missing_proposition_ids, ("missing-proposition",))
         self.assertIn(
             "CANONICAL_PROPOSITIONS_MISSING_SINCE_PREVIOUS_CHECKPOINT",
             second.warnings,
