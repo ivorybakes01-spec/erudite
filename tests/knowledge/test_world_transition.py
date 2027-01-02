@@ -38,7 +38,7 @@ class WorldTransitionReviewTests(unittest.TestCase):
             scope=Scope.INDIVIDUAL,
             quantification=Quantification.NONE,
             context="ROOM_A",
-            data=StructuredData("STATE", "OFF"),
+            data=StructuredData("STATE", "\"OFF\""),
         )
         self.core.create_evidence(
             self.before_effect.id, EvidenceStance.SUPPORTS, "state-sensor-before", 0.95,
@@ -50,7 +50,7 @@ class WorldTransitionReviewTests(unittest.TestCase):
             scope=Scope.INDIVIDUAL,
             quantification=Quantification.NONE,
             context="ROOM_A",
-            data=StructuredData("STATE", "ON"),
+            data=StructuredData("STATE", "\"ON\""),
         )
         self.effect_evidence = self.core.create_evidence(
             self.effect.id, EvidenceStance.SUPPORTS, "state-sensor-after", 0.95,
