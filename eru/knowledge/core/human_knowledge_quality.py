@@ -53,14 +53,17 @@ class SourceReliabilityAssessment:
     review_evidence_source_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if not self.publisher.strip() or not self.publication.strip():
+        if (
+            not isinstance(self.publisher, str) or not self.publisher.strip()
+            or not isinstance(self.publication, str) or not self.publication.strip()
+        ):
             raise ValueError("source assessment needs a publisher and publication")
         if not isinstance(self.source_ids, tuple) or not self.source_ids:
             raise ValueError("source assessment needs exact source page IDs")
-        if len(set(self.source_ids)) != len(self.source_ids):
-            raise ValueError("source assessment page IDs must be unique")
         if not all(isinstance(item, str) and item.strip() for item in self.source_ids):
             raise ValueError("source assessment page IDs must be non-empty text")
+        if len(set(self.source_ids)) != len(self.source_ids):
+            raise ValueError("source assessment page IDs must be unique")
         if not isinstance(self.status, SourceReliabilityStatus):
             raise TypeError("status must be a SourceReliabilityStatus")
         if not isinstance(self.level, SourceReliabilityLevel):
@@ -90,9 +93,9 @@ class SourceReliabilityAssessment:
                 raise ValueError("reviewed source needs an explicit scoped reliability level")
             if not self.scope:
                 raise ValueError("reviewed source needs an explicit scope")
-            if not self.reviewed_by or not self.reviewed_by.strip():
+            if not isinstance(self.reviewed_by, str) or not self.reviewed_by.strip():
                 raise ValueError("reviewed source needs a reviewer")
-            if not self.reviewed_on or not self.reviewed_on.strip():
+            if not isinstance(self.reviewed_on, str) or not self.reviewed_on.strip():
                 raise ValueError("reviewed source needs a review date")
             try:
                 date.fromisoformat(self.reviewed_on)
@@ -150,6 +153,8 @@ def source_reliability_assessments(
 ) -> tuple[SourceReliabilityAssessment, ...]:
     """Create one explicit UNASSESSED record per publication identity."""
     selected = tuple(human_knowledge_sources() if sources is None else sources)
+    if not all(isinstance(item, HumanKnowledgeSource) for item in selected):
+        raise TypeError("source reliability requires valid HumanKnowledgeSource records")
     grouped: dict[tuple[str, str], list[str]] = {}
     display: dict[tuple[str, str], tuple[str, str]] = {}
     for source in selected:
@@ -215,13 +220,13 @@ def audit_human_knowledge(
     """Return review findings without changing claims, evidence, or source data."""
     selected_entries = tuple(human_knowledge_v1() if entries is None else entries)
     selected_sources = tuple(human_knowledge_sources() if sources is None else sources)
-    selected_assessments = tuple(
-        source_reliability_assessments(selected_sources)
-        if assessments is None else assessments
-    )
     catalog_errors = list(validate_human_knowledge(selected_entries, selected_sources))
     valid_entries = tuple(item for item in selected_entries if isinstance(item, HumanKnowledgeEntry))
     valid_sources = tuple(item for item in selected_sources if isinstance(item, HumanKnowledgeSource))
+    selected_assessments = tuple(
+        source_reliability_assessments(valid_sources)
+        if assessments is None else assessments
+    )
     source_by_id = {item.id: item for item in valid_sources}
     publication_sources: dict[tuple[str, str], set[str]] = {}
     for item in valid_sources:
@@ -289,12 +294,14 @@ def audit_human_knowledge(
                     "this may be valid, but requires explicit review."
                 ),
             ))
-        if predicate in ACYCLIC_RELATIONS:
+        if predicate in ACYCLIC_RELATIONS and subject.casefold() != object_.casefold():
+            graph_subject = subject.casefold()
+            graph_object = object_.casefold()
             graph_key = (context, predicate)
             graph = relation_graphs.setdefault(graph_key, {})
-            graph.setdefault(subject, set()).add(object_)
-            graph.setdefault(object_, set())
-            edge_key = (context, predicate, subject, object_)
+            graph.setdefault(graph_subject, set()).add(graph_object)
+            graph.setdefault(graph_object, set())
+            edge_key = (context, predicate, graph_subject, graph_object)
             relation_edges.setdefault(edge_key, []).append(entry.id)
 
     for (context, predicate), graph in sorted(relation_graphs.items()):
