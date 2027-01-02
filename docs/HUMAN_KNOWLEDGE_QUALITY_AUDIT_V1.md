@@ -76,6 +76,9 @@ history through `human_knowledge_source_reliability_history(...)`.
 - 51 exact source pages.
 - 13 publication identities.
 - 13 publication reliability records, initially unassessed.
+- The current catalog audit has no self-reference or directed-cycle findings.
+- The 76 focused and 2,060 full-suite tests passed on commit
+  57176c82957221de771c6df44258442541871faf (14 optional skips).
 - Structural audit is read-only and conservative.
 - Review evidence currently references source-page IDs from the catalog.
 - There is no automatic source ranking, reputation score, or truth promotion.
