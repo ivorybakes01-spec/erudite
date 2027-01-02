@@ -228,6 +228,34 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             self.assertEqual(runtime.human_knowledge_audit.assessed_publication_count, 0)
             self.assertEqual(len(runtime.human_knowledge_audit.unassessed_publications), 13)
             self.assertTrue(runtime.human_knowledge_audit.structurally_clean)
+            from dataclasses import replace
+            from eru.knowledge.core.human_knowledge_quality import (
+                SourceReliabilityLevel, SourceReliabilityStatus,
+                source_reliability_assessments,
+            )
+            source_review = replace(
+                source_reliability_assessments()[0],
+                status=SourceReliabilityStatus.REVIEWED,
+                level=SourceReliabilityLevel.MODERATE_CONFIDENCE_FOR_SCOPE,
+                scope=("INTRODUCTORY_TEXTBOOK_CONTENT",),
+                basis="Test review limited to introductory textbook definitions.",
+                reviewed_by="TEST_REVIEWER",
+                reviewed_on="2027-01-01",
+                review_evidence_source_ids=(
+                    source_reliability_assessments()[0].source_ids[0],
+                ),
+            )
+            workspace_before_review = interface.snapshot()
+            review_id = runtime.record_human_knowledge_source_assessment(source_review)
+            self.assertTrue(review_id)
+            self.assertEqual(interface.snapshot(), workspace_before_review)
+            self.assertEqual(runtime.human_knowledge_audit.assessed_publication_count, 1)
+            self.assertEqual(
+                len(runtime.human_knowledge_source_reliability_history(
+                    source_review.publisher, source_review.publication
+                )),
+                1,
+            )
             unscoped = runtime.handle(
                 "QUESTION: ASK "
                 "(FIVE_FACTOR_MODEL CONTAINS_DIMENSION OPENNESS_TO_EXPERIENCE)"
