@@ -36,7 +36,7 @@ from eru.runtime.cognitive_runtime import (
 )
 from eru.runtime.continuous_learning import (
     ActionLearningRecommendation, ContinuousLearningCoordinator,
-    ContinuousLearningReview, EvidenceFreshness,
+    ContinuousLearningReview, EvidenceFreshness, FreshnessPolicy,
     LearningJournalEvent, StaleEvidenceCandidate,
 )
 from eru.runtime.integrated_runtime import (
@@ -50,7 +50,8 @@ __all__ = [
     "AgencyCBitQueryResult",
     "ActionLearningRecommendation", "ContinuousLearningCoordinator",
     "ContinuousLearningReview",
-    "EvidenceFreshness", "LearningJournalEvent", "StaleEvidenceCandidate",
+    "EvidenceFreshness", "FreshnessPolicy", "LearningJournalEvent",
+    "StaleEvidenceCandidate",
     "CognitiveRuntime", "CognitiveRuntimeResult", "CognitiveTraceStep",
     "ActionOutcomeReview", "ActionOutcomeReviewStatus",
     "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
