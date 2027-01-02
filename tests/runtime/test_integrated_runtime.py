@@ -222,11 +222,11 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         )
         try:
             self.assertIsNotNone(runtime.human_knowledge_report)
-            self.assertEqual(runtime.human_knowledge_report.total_entries, 188)
+            self.assertEqual(runtime.human_knowledge_report.total_entries, 220)
             self.assertIsNotNone(runtime.human_knowledge_audit)
-            self.assertEqual(runtime.human_knowledge_audit.publication_count, 13)
+            self.assertEqual(runtime.human_knowledge_audit.publication_count, 14)
             self.assertEqual(runtime.human_knowledge_audit.assessed_publication_count, 0)
-            self.assertEqual(len(runtime.human_knowledge_audit.unassessed_publications), 13)
+            self.assertEqual(len(runtime.human_knowledge_audit.unassessed_publications), 14)
             self.assertTrue(runtime.human_knowledge_audit.structurally_clean)
             from dataclasses import replace
             from eru.knowledge.core.human_knowledge_quality import (
