@@ -7,7 +7,7 @@ from pathlib import Path
 from eru.dev.interface import DeveloperInterface
 from eru.knowledge.core.agency import AgencyLedger, ObjectiveStatus
 from eru.knowledge.core.agency_coordinator import AgencyCoordinator
-from eru.knowledge.core.planning import PlanResult, PlannedStep, PlanningPattern
+from eru.knowledge.core.planning import PlanOption, PlanResult, PlannedStep, PlanningPattern
 from eru.runtime.continuous_learning import ContinuousLearningCoordinator
 from eru.knowledge.core.plan_lifecycle import (
     PlanLifecycleCoordinator, PlanLifecycleLedger, PlanStatus, PlanStepStatus,
@@ -87,6 +87,43 @@ class PlanLifecycleTests(unittest.TestCase):
         self.assertEqual(len(self.ledger.steps(plan.plan_id)), 2)
         self.assertEqual(self.ledger.steps(plan.plan_id)[0].status, PlanStepStatus.PENDING)
         self.assertEqual(self.ledger.history(plan.plan_id)[0].event_type, "PROPOSED")
+
+    def test_planner_alternatives_are_persisted_and_can_be_proposed_separately(self):
+        primary = PlannedStep(
+            "unlock", (("PERSON", "MIRA"),),
+            ("(MIRA AT GATE)",), cost=1.0,
+        )
+        alternative = PlannedStep(
+            "open", (("PERSON", "MIRA"),),
+            ("(MIRA AT GATE)",), cost=2.0,
+        )
+        result = PlanResult(
+            goal="(MIRA AT GATE)", context="quest", found=True,
+            steps=(primary,), explored_states=8, total_cost=1.0,
+            alternatives=(PlanOption(
+                actions=("open",), total_cost=2.0,
+                steps=(alternative,), state_trace=(),
+            ),),
+        )
+        plan = self.ledger.create_plan(
+            "reach-gate", result, description="Reach the gate",
+            source="planner", risk_estimates={"unlock": 0.1},
+        )
+        alternatives = self.coordinator.alternatives(plan.plan_id)
+        self.assertEqual(len(alternatives), 1)
+        self.assertEqual(alternatives[0].steps[0].action, "open")
+        replacement = self.coordinator.propose_alternative(plan.plan_id, 0)
+        self.assertEqual(replacement.version, 2)
+        self.assertEqual(
+            self.ledger.steps(replacement.plan_id)[0].action, "open"
+        )
+        self.assertEqual(self.ledger.get_plan(plan.plan_id).status, PlanStatus.PROPOSED)
+        self.assertEqual(
+            self.ledger.history(replacement.plan_id)[-1].event_type,
+            "ALTERNATIVE_DERIVED_FROM",
+        )
+        with self.assertRaises(ValueError):
+            self.coordinator.propose_alternative(plan.plan_id, 1)
 
     def test_activation_requires_risk_and_resource_assessments(self):
         plan = self.create_proposal(
