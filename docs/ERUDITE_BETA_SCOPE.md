@@ -82,8 +82,9 @@ action preflight in real adapters.
 **Current foundation:** Advanced Reasoning, ReasoningCycle, ScenarioReasoner,
 planning services, action evaluation, agency preflight, and Plan Lifecycle v1
 with persistent proposals, explicit activation, sequential progress tracking,
-evidence-backed outcomes, blockers, versioned replanning, and forwarding of
-verified outcomes into ContinuousLearning. Remaining work includes parallel
+stored alternative paths and separate alternative proposals, evidence-backed
+outcomes, blockers, versioned replanning, and forwarding of verified outcomes
+into ContinuousLearning. Remaining work includes parallel
 dependency graphs, resource inventory integration, calibrated risk estimates,
 and automatic pending-outcome replay after runtime restart.
 
