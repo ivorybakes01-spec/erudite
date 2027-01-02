@@ -398,6 +398,10 @@ class LongTermMemoryStore:
         for name, value in (("adjudicator", adjudicator), ("source", source), ("note", note)):
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be non-empty")
+        for name, value in (("prior_memory_id", prior_memory_id),
+                            ("successor_memory_id", successor_memory_id)):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be a non-empty string")
         if prior_memory_id == successor_memory_id:
             raise ValueError("a memory cannot supersede itself")
         timestamp = _now()
