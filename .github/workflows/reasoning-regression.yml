@@ -1,0 +1,40 @@
+name: Reasoning regression
+
+on:
+  push:
+    branches:
+      - "reasoning/**"
+  pull_request:
+    branches:
+      - "reasoning/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reasoning-regression-${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  reasoning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run reasoning and action-safety regression tests
+        run: |
+          python -m unittest \
+            tests.knowledge.test_world_transition \
+            tests.knowledge.test_scientific_environment \
+            tests.knowledge.test_scientific_exploration_session \
+            tests.knowledge.test_grid_world_benchmark \
+            tests.knowledge.test_interactive_scientific_exploration \
+            tests.runtime.test_cognitive_runtime \
+            tests.runtime.test_integrated_runtime \
+            tests.runtime.test_reasoning_cycle -v
