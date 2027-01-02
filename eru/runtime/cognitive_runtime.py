@@ -48,7 +48,9 @@ from eru.knowledge.world_transition import (
     ActionTransitionReview,
     review_action_transition as assess_action_transition,
 )
-from eru.knowledge.core.self_model import SelfModelGuidance, SelfModelSnapshot
+from eru.knowledge.core.self_model import (
+    SelfModelActionGuard, SelfModelGuidance, SelfModelSnapshot,
+)
 
 @dataclass(frozen=True)
 class CognitiveTraceStep:
@@ -324,7 +326,7 @@ class CognitiveRuntime:
     def create_action_guard(
         self,
         spec_provider: Callable[[str, Mapping[str, str]], ActionDeliberationSpec],
-    ) -> AgencyActionGuard:
+    ) -> SelfModelActionGuard:
         """Build the shared agency preflight adapter for environment action guards.
 
         The environment supplies a fresh, state-specific ActionDeliberationSpec
@@ -332,7 +334,8 @@ class CognitiveRuntime:
         to scientific runners and interactive environment sessions.
         """
         self._ensure_open()
-        return AgencyActionGuard(self.runtime.agency_coordinator, spec_provider)
+        agency_guard = AgencyActionGuard(self.runtime.agency_coordinator, spec_provider)
+        return SelfModelActionGuard(agency_guard, self.runtime.self_model)
 
     def review_action_outcome(
         self,
