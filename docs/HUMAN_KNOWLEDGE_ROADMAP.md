@@ -152,10 +152,10 @@ other EruditeRuntime clients can opt in. Runtime tests cover exact-context
 retrieval and confirm that unscoped queries do not cross into scoped claims.
 
 The earlier 122-claim catalog passed 75 focused tests and 2,047 full-suite
-tests (14 optional skips) in GitHub Actions. The 155-claim expansion, including
-new sociology and ethics sources, updated licensing validation, and new
-runtime-query coverage, is awaiting its own CI run. Do not treat the earlier
-green run as validation of this expansion.
+tests (14 optional skips). The 155-claim expansion passed 76 focused tests and
+2,048 full-suite tests (14 optional skips) in GitHub Actions on commit
+2d5513c2ea92b5c4261c7f2ef13a61c86cead895. This run includes the sociology
+and ethics sources, explicit reuse metadata, and CBit runtime-query coverage.
 
 Keep the limitations and backlog above open; 155 claims are a broader seed,
 not comprehensive human knowledge.
