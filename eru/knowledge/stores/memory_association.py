@@ -97,6 +97,8 @@ class AssociativeMemoryRetriever:
 
         for seed in seeds:
             add(seed, seed, 0, "DIRECT_QUERY_MATCH", (seed.record.id,))
+            if max_depth == 0:
+                continue
             memory_starts: list[tuple[str, tuple[str, ...], tuple[MemoryLink, ...], int]] = []
             if isinstance(seed.record, MemoryRecord):
                 memory_starts.append((seed.record.id, (seed.record.id,), (), 0))
@@ -124,9 +126,14 @@ class AssociativeMemoryRetriever:
                 )
                 for item in traversed:
                     reachable_memory_ids.add(item.record.id)
-                    links = initial_links + tuple(
-                        self.structure.get_link(link_id) for link_id in item.link_ids
-                    )
+                    try:
+                        links = initial_links + tuple(
+                            self.structure.get_link(link_id, include_inactive=False)
+                            for link_id in item.link_ids
+                        )
+                    except KeyError:
+                        # A link may be retracted after traversal; fail closed.
+                        continue
                     path = initial_path + (item.record.id,)
                     associated = UnifiedMemoryResult(
                         "LONG_TERM", item.record,
