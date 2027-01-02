@@ -127,6 +127,20 @@ class LongTermMemoryTests(unittest.TestCase):
         self.assertEqual(events[1].epistemic_status, EpistemicStatus.ADJUDICATED)
         self.assertEqual(revised.content, events[1].content_snapshot)
 
+    def test_interrupted_memory_event_write_rolls_back_record(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with LongTermMemoryStore(Path(directory) / "memory.sqlite") as store:
+                store._connection.execute("""
+                    CREATE TRIGGER fail_memory_event BEFORE INSERT ON memory_events
+                    BEGIN SELECT RAISE(ABORT, 'simulated interrupted audit write'); END
+                """)
+                with self.assertRaisesRegex(Exception, "simulated interrupted audit write"):
+                    store.add(draft("This record must not be half-commit."))
+                self.assertEqual(store.count(), 0)
+                self.assertEqual(store._connection.execute(
+                    "SELECT COUNT(*) FROM memory_events"
+                ).fetchone()[0], 0)
+
     def test_new_memory_has_one_creation_event(self):
         with tempfile.TemporaryDirectory() as directory:
             with LongTermMemoryStore(Path(directory) / "m.sqlite") as store:
