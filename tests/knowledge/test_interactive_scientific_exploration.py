@@ -156,6 +156,61 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
             session.run(max_actions=1)
         self.assertEqual(adapter.executed, [])
 
+    def test_live_state_change_during_authorization_prevents_execution(self):
+        adapter = SequentialBoardAdapter()
+
+        def guard(action, state):
+            self.assertEqual(action, "reveal:0")
+            self.assertEqual(state["revealed"], "0")
+            # Simulate an external actor changing the world while the guard
+            # evaluates the captured observation.
+            adapter.position = 1
+            return True
+
+        report = InteractiveScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            use_discriminating_experiments=False,
+            action_guard=guard,
+        ).run(max_actions=1)
+
+        self.assertEqual(
+            report.stop_reason, "LIVE_STATE_CHANGED_AFTER_AUTHORIZATION"
+        )
+        self.assertEqual(report.actions_executed, 0)
+        self.assertEqual(adapter.executed, [])
+        self.assertEqual(dict(report.final_observation)["revealed"], "1")
+
+    def test_action_removed_during_authorization_prevents_execution(self):
+        class ChangingLegalActionsAdapter(SequentialBoardAdapter):
+            def __init__(self):
+                super().__init__()
+                self.authorization_started = False
+
+            def available_actions(self):
+                if self.authorization_started:
+                    return ()
+                return super().available_actions()
+
+        adapter = ChangingLegalActionsAdapter()
+
+        def guard(action, state):
+            adapter.authorization_started = True
+            return True
+
+        report = InteractiveScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            use_discriminating_experiments=False,
+            action_guard=guard,
+        ).run(max_actions=1)
+
+        self.assertEqual(
+            report.stop_reason, "LIVE_STATE_CHANGED_AFTER_AUTHORIZATION"
+        )
+        self.assertEqual(report.actions_executed, 0)
+        self.assertEqual(adapter.executed, [])
+
     def test_rejects_context_for_a_different_environment(self):
         adapter = SequentialBoardAdapter()
         context = WorldContextEngine(WorldModel("another-environment"))
