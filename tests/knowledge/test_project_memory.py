@@ -121,14 +121,14 @@ class ProjectMemoryTests(unittest.TestCase):
         correction = self.projects.add_correction(
             project.id, old.id, "The device has ten sensors.", source="confirmed update"
         )
-        self.memory.supersede(
+        self.store.supersede(
             old.id, correction.id, adjudicator="user", source="confirmed update",
             note="The earlier sensor count was outdated.", approved=True,
         )
         context = self.projects.context(project.id)
         self.assertEqual(context.updates, ())
         self.assertEqual(context.corrections, (correction,))
-        self.assertEqual(self.memory.get(old.id).content, "The device has eight sensors.")
+        self.assertEqual(self.store.get(old.id).content, "The device has eight sensors.")
 
 if __name__ == "__main__":
     unittest.main()
