@@ -21,9 +21,9 @@ integrated demonstration are tracked separately.
 - Non-destructive revision and contradiction review.
 - Bounded short-term awareness and durable long-term continuity.
 
-**Current foundation:** Memory Core, episodic memory, typed-kind and
-epistemic-status salience review, typed memory relationships, waypoints,
-memory intelligence, Memory Runtime v1, and CBit read-only retrieval/review.
+**Current foundation:** Memory Core, episodic memory, conversation-act and
+typed-kind salience review, typed memory relationships, waypoints, memory
+intelligence, Memory Runtime v1, and CBit read-only retrieval/review.
 Remaining work includes stronger semantic salience, deeper associative
 retrieval, robust cross-session integration, and failure recovery across store
 and adjudication-journal boundaries.
