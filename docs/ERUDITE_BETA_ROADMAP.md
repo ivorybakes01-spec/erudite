@@ -13,10 +13,10 @@ communication, and self-model services without collapsing their separate
 responsibilities.
 
 **Validation note:** the user confirmed that the full suite passed after the
-previous memory-integration fix. The associative-retrieval and expanded
-formation-policy batch below has been implemented with focused tests authored;
-this new batch still requires execution in the project environment. No
-independent test run is claimed here.
+associative-retrieval and expanded formation-policy batch. The current
+contradiction/supersession and lifecycle batch has focused tests authored but
+has not yet been executed in the project environment. No independent test run
+is claimed here.
 
 ## Architectural invariants
 
@@ -98,10 +98,13 @@ Status labels:
 - Add policy-controlled working-memory consolidation/retrieval scheduling;
   durable retention is now available through explicit runtime approval, but
   conversation capture remains working-memory-first.
-- Add explicit contradiction and supersession review that proposes changes but
-  never overwrites earlier experience.
-- Test database reopen/recovery, concurrent access, corrupt snapshots, archived
-  records, stale project references, and store ownership/close behavior.
+- Expand contradiction review beyond lexical/polarity/temporal/value signals;
+  current classifications are candidates only and cannot establish semantic
+  contradiction. Explicit supersession adjudication is now available and
+  append-only; both original records remain intact.
+- Test concurrent access, corrupt snapshots, stale project references, and
+  crash injection around every multi-table write; current SQLite reopen and
+  supersession persistence paths have focused tests authored but not yet run.
 - Measure retrieval quality on held-out queries; lexical overlap is only a
   baseline and must not be described as semantic understanding.
 
@@ -275,13 +278,15 @@ important.
 
 The following are open until implemented and covered by focused tests:
 
-- [ ] Define and test caller-owned memory-store lifecycle, shared SQLite
-      connection behavior, concurrent access, and shutdown/reopen recovery.
+- [ ] Extend caller-owned memory-store lifecycle tests to concurrent access,
+      shared SQLite connection stress, and crash-injection recovery. Runtime now
+      closes only connections it creates; borrowed long-term stores remain open.
 - [ ] Calibrate caller-supplied uniqueness and source-quality assessments
       against source registries and duplicate/near-duplicate evaluation data.
 - [ ] Add policy-controlled background consolidation scheduling without
       silently persisting all conversation captures.
-- [ ] Memory contradiction/supersession review with preserved history.
+- [ ] Improve contradiction candidate recall/precision beyond lexical signals;
+      current candidate labels are heuristic, not adjudicated truth.
 - [ ] Common observation contract and entity continuity across perception.
 - [ ] Causal hypothesis and intervention-evidence workflow.
 - [ ] Shared provenance references across memory/world/learning/agency/plans.
