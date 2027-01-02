@@ -100,8 +100,8 @@ Status labels:
   supports it; polarity or value differences alone never choose which record
   wins. These labels remain heuristic candidates, not semantic proof. `runtime.supersede_memory()`
   records an explicit adjudication in an append-only table; it requires
-  approval, adjudicator, source, and note, rejects cycles and ambiguous
-  one-to-many chains, and never deletes or rewrites either memory. Default
+  approval, adjudicator, source, and note, rejects cycles and enforces a
+  linear one-to-one version chain, and never deletes or rewrites either memory. Default
   list/search omit superseded predecessors by default; explicit
   `include_superseded=True` history access can include them, and their
   source/event history remains intact. Superseded endpoints are also excluded
