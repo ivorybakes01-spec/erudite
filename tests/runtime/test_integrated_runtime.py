@@ -184,9 +184,23 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             episode = runtime.conversation.episodic_memory.get(captured.episode_id)
             self.assertEqual(episode.origin, MemoryOrigin.TOLD)
             self.assertEqual(len(runtime.conversation.episodic_memory.steps(episode.id)), 2)
+            recalled = runtime.retrieve_memories("runtime integration")
+            self.assertTrue(recalled)
+            self.assertTrue(all(item.source_type in {"LONG_TERM", "EPISODIC"} for item in recalled))
+            self.assertTrue(any(
+                item.source_type == "LONG_TERM" and item.record.id == project.id
+                for item in recalled
+            ))
         finally:
             runtime.close()
             store.close()
+
+    def test_memory_retrieval_requires_configuration_and_respects_close(self):
+        with self.assertRaisesRegex(RuntimeError, "memory_core configuration"):
+            self.runtime.retrieve_memories("anything")
+        self.runtime.close()
+        with self.assertRaisesRegex(RuntimeError, "runtime is closed"):
+            self.runtime.retrieve_memories("anything")
 
     def test_integrated_runtime_rejects_ambiguous_memory_ownership(self):
         supplied_loop = self.runtime.conversation
