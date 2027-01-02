@@ -236,7 +236,8 @@ class PlanLifecycleTests(unittest.TestCase):
 
     def test_coordinator_uses_existing_agency_planner(self):
         self.interface.assert_cbit(
-            parse_cbit_tuple("(MIRA HAS_KEY IRON_KEY)"), source="test-world"
+            parse_cbit_tuple("context=quest (MIRA HAS_KEY IRON_KEY)"),
+            source="test-world",
         )
         self.interface.register_action(parse_action_schema(
             "unlock (?PERSON HAS_KEY IRON_KEY) => (?PERSON AT GATE)"
