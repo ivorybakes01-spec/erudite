@@ -77,6 +77,24 @@ reasoning budgets, unknown task references, and integrity failures are
 explicitly treated as requiring caveats or review by pre-output deliberation.
 Review does not promote knowledge or rewrite the result.
 
+## Observed action-transition review
+
+The cognitive runtime also exposes
+`review_action_transition(before, after, action_proposition_id,
+action_observed_at)`. It composes the existing situation comparison and
+conservative causal assessment services.
+
+The action must be a currently supported proposition with active supporting
+evidence. Candidate effects must be supported in the later snapshot and share
+the action's context. Only explicit event timestamps are used for temporal
+ordering; an observation timestamp is not substituted for an event timestamp.
+
+The result is a review packet, not a causal conclusion or executable action
+model. It preserves alternative-cause/confounder warnings, does not infer
+deletions from missing observations, does not mutate SemanticCore, and does
+not register a Planning ActionSchema. One observed sequence is insufficient
+to validate a reusable transition model.
+
 ## Ownership and safety boundaries
 
 - The wrapped `EruditeRuntime` owns the shared interface, conversation loop,
