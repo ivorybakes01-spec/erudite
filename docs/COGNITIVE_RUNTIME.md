@@ -29,10 +29,27 @@ an explicit message envelope. It does not infer a task from arbitrary prose.
 | `(ERU REQUEST_REASONING_TASK GOAL_REFERENCE)` | Run bounded reasoning on one existing canonical CBit goal |
 | `(ERU REQUEST_REASONING_TASK TASK_REFERENCE)` | Resume an existing saved reasoning task using its CBit-safe reference |
 | `(ERU REQUEST_LEARNING_REVIEW ACTIVE)` | Run bounded learning review and issue selected CBit questions |
+| `(ERU REQUEST_MEMORY_SEARCH QUERY_<UTF8HEX>)` | Search working, long-term, and episodic memory |
+| `(ERU REQUEST_MEMORY_REVIEW MEMORY_<UTF8HEX>)` | Read-only retention, association, and revision review |
+| `(ERU REQUEST_MEMORY_DECISIONS MEMORY_<UTF8HEX>)` | Read memory adjudication history |
+| `(ERU REQUEST_SELF_MODEL_SNAPSHOT LATEST)` | Read capabilities, internal state, commitments, and action attribution |
+| `(ERU REQUEST_SELF_MODEL_GUIDANCE LATEST)` | Read current self-model deliberation guidance |
+| `(ERU REQUEST_SELF_MODEL_GUIDANCE CONTEXT_<UTF8HEX>)` | Read guidance for one explicit context |
 
 Unknown operations, malformed requests, and unsupported CBit components are
 refused. The runtime never silently drops a role, modifier, typed payload, or
 other component to make a request fit.
+
+Memory queries and IDs may contain characters that are not legal CBit labels.
+Obtain reversible uppercase-hex references with
+`CognitiveRuntime.encode_reference("QUERY_", query)`,
+`CognitiveRuntime.encode_reference("MEMORY_", memory_id)`, or
+`CognitiveRuntime.encode_reference("CONTEXT_", context)`. Search results
+return `RETURN_MEMORY_MATCH` or `RETURN_EPISODE_MATCH` references; the
+corresponding records remain in their source stores. Memory review and
+self-model requests are read-only. Promotion, revision, and relationship
+adjudication remain explicit runtime API operations; CBit mutation commands
+are not enabled until their adjudication envelope is specified.
 
 Saved task IDs and proposition IDs may contain characters that are not legal
 CBit labels. Obtain reversible CBit-safe references with
