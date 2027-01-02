@@ -115,6 +115,10 @@ class SideViewSandboxTests(unittest.TestCase):
         report = InteractiveScientificExplorationSession(
             cycle, world, action_policy=policy,
             use_discriminating_experiments=False,
+            action_guard=lambda action, state: (
+                dict(world.observe()) == dict(state)
+                and action in world.available_actions()
+            ),
         ).run(max_actions=8)
         self.assertEqual(report.actions_executed, 8)
         self.assertEqual(report.observations_recorded, 8)
