@@ -102,7 +102,8 @@ CBit remains the underlying communication protocol.
 **Current foundation:** CBit message envelopes, ConversationLoop, learning
 dialogue, CognitiveRuntime, shared pre-output review, output intelligence,
 and CBit-native memory/self-model read requests plus plan proposal/progress/
-history requests. Remaining work includes explicit adjudication envelopes for
+history/alternative-proposal requests. Remaining work includes explicit
+adjudication envelopes for
 memory and plan mutations, broader capability request coverage, and dialogue
 acceptance testing. Do not invent a CBit form where the existing parser/schema
 does not support it.
