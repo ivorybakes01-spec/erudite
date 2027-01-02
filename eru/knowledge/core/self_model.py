@@ -630,11 +630,24 @@ class SelfModelActionGuard:
         action_id = _text(action_id, "action ID")
         if not isinstance(state, Mapping):
             raise TypeError("state must be a mapping")
+        self.last_guidance = None
+        self.last_gate = None
         agency_allowed = bool(self.agency_guard(action_id, dict(state)))
         raw_context = state.get("context")
         context = raw_context if isinstance(raw_context, str) and raw_context.strip() else None
-        snapshot = self.coordinator.ledger.latest_internal_state(context=context)
-        self.last_guidance = self.coordinator.deliberation_guidance(context=context)
+        snapshot = (
+            self.coordinator.ledger.latest_internal_state(context=context)
+            if context is not None else None
+        )
+        self.last_guidance = (
+            self.coordinator.deliberation_guidance(context=context)
+            if snapshot is not None else SelfModelGuidance(
+                context,
+                ("REQUEST_INTERNAL_STATE_ASSESSMENT",),
+                ("No context-specific internal-state snapshot was supplied for this action.",),
+                (),
+            )
+        )
         blockers = (
             tuple(
                 directive for directive in self.last_guidance.directives
