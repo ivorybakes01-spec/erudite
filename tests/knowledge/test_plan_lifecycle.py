@@ -108,6 +108,7 @@ class PlanLifecycleTests(unittest.TestCase):
         started = self.ledger.start_step(
             plan.plan_id, first.step_id, actor="ERU",
             rationale="Begin the first reviewed step",
+            evidence_refs=("observation:ready-state",),
         )
         self.assertEqual(started.status, PlanStepStatus.IN_PROGRESS)
         progress = self.ledger.record_step_outcome(
@@ -120,6 +121,7 @@ class PlanLifecycleTests(unittest.TestCase):
         self.ledger.start_step(
             plan.plan_id, second.step_id, actor="ERU",
             rationale="Begin the next reviewed step",
+            evidence_refs=("observation:next-step-ready",),
         )
         progress = self.ledger.record_step_outcome(
             plan.plan_id, second.step_id,
@@ -137,6 +139,7 @@ class PlanLifecycleTests(unittest.TestCase):
         first = self.ledger.steps(plan.plan_id)[0]
         self.ledger.start_step(
             plan.plan_id, first.step_id, actor="ERU", rationale="Attempt step",
+            evidence_refs=("observation:step-preconditions",),
         )
         progress = self.ledger.record_step_outcome(
             plan.plan_id, first.step_id,
@@ -178,6 +181,7 @@ class PlanLifecycleTests(unittest.TestCase):
         first = self.ledger.steps(plan.plan_id)[0]
         self.ledger.start_step(
             plan.plan_id, first.step_id, actor="ERU", rationale="Attempt first step",
+            evidence_refs=("observation:step-preconditions",),
         )
         self.ledger.record_step_outcome(
             plan.plan_id, first.step_id,
@@ -265,6 +269,7 @@ class PlanLifecycleTests(unittest.TestCase):
             self.ledger.start_step(
                 plan.plan_id, second.step_id, actor="ERU",
                 rationale="Cannot skip first step",
+                evidence_refs=("observation:step-preconditions",),
             )
 
     def test_future_pending_step_cannot_be_blocked_out_of_order(self):
@@ -285,6 +290,7 @@ class PlanLifecycleTests(unittest.TestCase):
         self.ledger.start_step(
             plan.plan_id, first.step_id, actor="ERU",
             rationale="Begin current step",
+            evidence_refs=("observation:step-preconditions",),
         )
         with self.assertRaisesRegex(ValueError, "in progress"):
             self.ledger.abandon(
