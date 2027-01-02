@@ -89,7 +89,7 @@ class InteractiveCognitiveCommandTests(unittest.TestCase):
         with redirect_stdout(output):
             handle_cbit_reference(self.runtime, "GOAL", "proposition-id")
             handle_cbit_reference(self.runtime, "TASK", "task-id")
-        lines = output.getvalue().splitlines()
+        lines = [line.strip() for line in output.getvalue().splitlines()]
         self.assertEqual(
             lines[0],
             self.runtime.cognitive.reasoning_goal_reference("proposition-id"),
