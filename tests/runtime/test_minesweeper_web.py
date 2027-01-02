@@ -45,6 +45,10 @@ class MinesweeperWebSessionTests(unittest.TestCase):
         game.interactive_session = InteractiveScientificExplorationSession(
             game.learning_cycle, game.adapter, action_policy=game.action_policy,
             use_discriminating_experiments=False,
+            action_guard=lambda action, state: (
+                dict(game.adapter.observe()) == dict(state)
+                and action in game.adapter.available_actions()
+            ),
         )
         game.status = "playing"
         game.moves = 0
