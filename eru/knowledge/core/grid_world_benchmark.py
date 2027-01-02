@@ -32,6 +32,13 @@ _DELTAS = {
 _ENVIRONMENT_ID = "eru.grid-world.v1"
 
 
+def _current_legal_action(
+    adapter: "GridWorldAdapter", action: str, state: dict[str, str]
+) -> bool:
+    """Explicit local guard for this isolated synthetic benchmark adapter."""
+    return dict(adapter.observe()) == dict(state) and action in adapter.available_actions()
+
+
 class GridWorldAdapter:
     """A live grid world exposing only the current cell's four neighbors."""
 
@@ -167,7 +174,12 @@ class GridWorldBenchmark:
 
             episodes.append(
                 InteractiveScientificExplorationSession(
-                    self.cycle, adapter, action_policy=sweep_policy
+                    self.cycle,
+                    adapter,
+                    action_policy=sweep_policy,
+                    action_guard=lambda action, state, current=adapter: (
+                        _current_legal_action(current, action, dict(state))
+                    ),
                 ).run(max_actions=max_actions_per_layout)
             )
         models = SymbolicActionOutcomeModeler(self.cycle.learning).generate()
@@ -203,6 +215,13 @@ class GridWorldBenchmark:
             ]
             concrete = [item for item in predictions if item.outcome != UNKNOWN]
             outcomes = sorted({item.outcome for item in concrete})
+            # Held-out play is still a real adapter mutation. Use an
+            # explicit current-state/legal-action guard rather than bypassing
+            # the execution boundary merely because this is evaluation.
+            if not _current_legal_action(adapter, action, state):
+                raise PermissionError(
+                    "grid-world evaluation action is no longer current and legal"
+                )
             result = adapter.execute_action(action)
             if not outcomes:
                 predicted, status = UNKNOWN, "UNKNOWN"
