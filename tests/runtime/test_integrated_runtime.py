@@ -10,6 +10,10 @@ from eru.knowledge.core.semantic_core import (
 )
 from eru.runtime.integrated_runtime import EruditeRuntime
 from eru.runtime.message import ConversationMessage, MessageAct
+from eru.knowledge.stores.memory_core import (
+    LongTermMemoryStore, MemoryCore, MemoryOrigin, EpistemicStatus,
+)
+from eru.knowledge.stores.project_memory import ProjectMemory
 
 
 class EruditeRuntimeIntegrationTests(unittest.TestCase):
@@ -142,6 +146,63 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         self.assertIsNotNone(result.conversation_turn)
         self.assertIsNone(result.learning_answer)
         self.assertEqual(result.conversation_turn.status, "EVIDENCE_RECORDED")
+
+    def test_memory_and_project_continuity_are_wired_through_integrated_runtime(self):
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        projects = ProjectMemory(store)
+        project = projects.create_project(
+            "runtime integration",
+            source="test setup",
+            origin=MemoryOrigin.USER_CONFIRMED,
+            epistemic_status=EpistemicStatus.ADJUDICATED,
+        )
+        runtime = EruditeRuntime(
+            self.interface,
+            self.database,
+            session_id="memory-enabled-session",
+            memory_core=memory,
+            project_memory=projects,
+        )
+        try:
+            turn = runtime.handle(
+                ConversationMessage(
+                    MessageAct.GREETING, "HELLO", speaker="USER"
+                ),
+                project_id=project.id,
+            )
+            self.assertIsNotNone(turn.conversation_turn)
+            captured = turn.conversation_turn
+            self.assertIsNotNone(captured.memory_capture_id)
+            self.assertIsNotNone(captured.episode_id)
+            self.assertEqual(captured.project_context.project.id, project.id)
+            self.assertEqual(captured.project_context.updates, ())
+            record = memory.working.get(captured.memory_capture_id)
+            self.assertEqual(record.draft.origin, MemoryOrigin.TOLD)
+            self.assertEqual(record.draft.epistemic_status, EpistemicStatus.REPORTED)
+            self.assertEqual(
+                len(runtime.conversation.episodic_memory.episodes()),
+                1,
+            )
+        finally:
+            runtime.close()
+            store.close()
+
+    def test_integrated_runtime_rejects_ambiguous_memory_ownership(self):
+        supplied_loop = self.runtime.conversation
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        try:
+            with self.assertRaisesRegex(ValueError, "memory configuration"):
+                EruditeRuntime(
+                    self.interface,
+                    self.database,
+                    session_id="ambiguous-memory-owner",
+                    conversation_loop=supplied_loop,
+                    memory_core=memory,
+                )
+        finally:
+            store.close()
 
     def test_session_isolation_is_preserved_by_integrated_runtime(self):
         _, issued, _ = self._make_question()
