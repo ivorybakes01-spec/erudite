@@ -91,6 +91,20 @@ class WorldTransitionReviewTests(unittest.TestCase):
             "EFFECT_PRECEDES_CAUSE",
         )
 
+    def test_effect_event_time_outside_snapshot_interval_is_not_used(self):
+        result = self.review(event_at=T0 + timedelta(seconds=8))
+        self.assertEqual(
+            result.effect_reviews[0].causal_assessment.kind.value, "INSUFFICIENT"
+        )
+        self.assertIn("EFFECT_EVENT_TIME_OUTSIDE_SNAPSHOT_INTERVAL", result.warnings)
+
+    def test_caller_supplied_timestamps_are_explicitly_flagged(self):
+        result = self.review(event_at=T0 + timedelta(seconds=2))
+        self.assertIn(
+            "CALLER_SUPPLIED_EVENT_TIMESTAMPS_ARE_NOT_AUTHENTICATED_BY_THIS_REVIEW",
+            result.warnings,
+        )
+
     def test_action_must_be_inside_snapshot_interval(self):
         before, after = self.snapshots(event_at=T0 + timedelta(seconds=2))
         with self.assertRaisesRegex(ValueError, "within the before/after"):
