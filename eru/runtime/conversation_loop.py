@@ -59,6 +59,7 @@ class ConversationTurn:
     project_candidates: tuple[MemorySearchResult, ...] = ()
     project_context: ProjectContext | None = None
     memory_assessment: MemoryFormationAssessment | None = None
+    memory_rehearsals: int = 0
 
 
 class ConversationLoop:
@@ -120,6 +121,7 @@ class ConversationLoop:
             )
         capture_id: str | None = None
         memory_assessment: MemoryFormationAssessment | None = None
+        memory_rehearsals = 0
         episode_id: str | None = None
         if self.episodic_memory is not None:
             # Episodic recall precedes writing this turn, preventing self-recall.
@@ -144,16 +146,40 @@ class ConversationLoop:
                 tags=(f"ACT:{incoming.act.value}", f"SPEAKER:{incoming.speaker}"),
             )
             if self.memory_runtime is not None:
-                captured = self.memory_runtime.capture(
-                    draft,
-                    signals=MemoryRetentionSignals(
-                        future_relevance=future_relevance,
-                        consequence=consequence,
-                        basis="CONVERSATION_ACT_HEURISTIC",
+                matching = next(
+                    (
+                        item.record for item in recalled
+                        if item.record.id in self.memory_core.working.ids()
+                        and item.record.content.strip().casefold()
+                            == incoming.content.strip().casefold()
+                        and item.record.source == f"conversation:{incoming.speaker}"
                     ),
+                    None,
                 )
-                capture_id = captured.memory_id
-                memory_assessment = captured.assessment
+                if matching is not None and future_relevance >= 0.5:
+                    capture_id = matching.id
+                    memory_rehearsals = self.memory_runtime.rehearse(capture_id)
+                    reviewed = self.memory_runtime.review(
+                        capture_id,
+                        signals=MemoryRetentionSignals(
+                            rehearsals=memory_rehearsals,
+                            future_relevance=future_relevance,
+                            consequence=consequence,
+                            basis="CONVERSATION_ACT_REHEARSAL",
+                        ),
+                    )
+                    memory_assessment = reviewed.assessment
+                else:
+                    captured = self.memory_runtime.capture(
+                        draft,
+                        signals=MemoryRetentionSignals(
+                            future_relevance=future_relevance,
+                            consequence=consequence,
+                            basis="CONVERSATION_ACT_HEURISTIC",
+                        ),
+                    )
+                    capture_id = captured.memory_id
+                    memory_assessment = captured.assessment
             else:
                 capture_id = self.memory_core.remember_now(draft)
 
@@ -289,6 +315,7 @@ class ConversationLoop:
                 f"{memory_assessment.recommendation.value} "
                 f"(basis=CONVERSATION_ACT_HEURISTIC). "
                 + " ".join(memory_assessment.reasons)
+                + f" Rehearsals={memory_rehearsals}."
                 + " This is a retention recommendation, not a truth assessment."
             )
         return replace(
@@ -304,6 +331,7 @@ class ConversationLoop:
             project_candidates=project_candidates,
             project_context=project_context,
             memory_assessment=memory_assessment,
+            memory_rehearsals=memory_rehearsals,
         )
 
     @staticmethod
