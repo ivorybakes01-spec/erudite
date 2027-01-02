@@ -10,11 +10,12 @@ interface.
 - Runner: `python tools/human_knowledge_benchmark.py`
 - Tests: `tests/knowledge/test_human_knowledge_benchmark.py`
 - Dataset schema: `ERUDITE_HUMAN_KNOWLEDGE_QUERY_BENCHMARK_V1`
-- Cases: 32
+- Cases: 48
 
 The benchmark covers exact CBit questions across psychology, learning,
-memory, cognition, coping, culture, socialization, groups, family, power, and
-multiple ethical traditions. It also tests open-slot pattern retrieval,
+memory, cognition, coping, culture, socialization, groups, family, power,
+self-perception, self-disclosure, emotion communication, listening, conflict,
+friendship, and multiple ethical traditions. It also tests open-slot pattern retrieval,
 unknown claims, exact context scope, empty result sets, malformed-query
 refusal, and the requirement that a question must not mutate the source
 workspace.
@@ -26,9 +27,11 @@ A case passes only when the returned disposition matches the expected
 CBit matches or result count. The runner also compares workspace snapshots
 before and after each query.
 
-The expected ethics pattern counts are deliberately separated by context:
+The expected pattern counts are deliberately separated by context, including
 `PHILOSOPHY:ETHICS`, `ETHICS:MILL_UTILITARIANISM`,
-`ETHICS:KANTIAN_ETHICS`, and `ETHICS:ARISTOTELIAN_VIRTUE_ETHICS`.
+`ETHICS:KANTIAN_ETHICS`, `ETHICS:ARISTOTELIAN_VIRTUE_ETHICS`,
+`PSYCHOLOGY:SELF_PERCEPTION`, `PSYCHOLOGY:LISTENING`,
+`PSYCHOLOGY:CONFLICT`, and `PSYCHOLOGY:FRIENDSHIP`.
 A pattern query does not silently combine distinct scopes.
 
 ## Important limitations
@@ -46,10 +49,13 @@ question-answerer preserves the distinction between supported, inferred,
 conflicting, and unknown results.
 
 Validation: GitHub Actions commit
-38c1a9a9572b1c75c5989162db66ca74ab19467d passed this benchmark's test and the
-full project suite (2,049 tests passed, 14 optional skips). The test asserts
-32/32 exact dispositions and retrieval results. This result applies to the
-visible regression dataset only.
+b2c5769e2cfaf6d3635f7de7b930035e29810152 passed the expanded benchmark:
+48/48 exact dispositions and retrieval results. The same run passed 76
+focused tests and 2,049 full-suite tests (14 optional skips). A subsequent
+runtime-test commit b4be79516b5b7f7a1fa628b8b71157531e809f28 also passed
+76 focused and 2,049 full-suite tests (14 optional skips).
+
+This result applies to the visible regression dataset only.
 
 The persistent next step is a separately authored held-out benchmark that
 tests retrieval, context preservation, contradictory sources, stale or
