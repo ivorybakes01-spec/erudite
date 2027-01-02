@@ -21,6 +21,7 @@ from eru.knowledge.core.agency import AgencyLedger
 from eru.knowledge.core.agency_coordinator import AgencyCoordinator
 from eru.knowledge.stores.memory_core import MemoryCore
 from eru.knowledge.stores.project_memory import ProjectMemory
+from eru.knowledge.stores.memory_intelligence import MemoryIntelligence, UnifiedMemoryResult
 from eru.knowledge.core.learning import LearningCoordinator, LearningQuestion, LearningReview
 from eru.runtime.conversation_loop import ConversationLoop, ConversationTurn
 from eru.runtime.learning_dialogue import (
@@ -106,6 +107,14 @@ class EruditeRuntime:
             self.learning, database_path, session_id=session_id
         )
         self.recovery = RecoverableLearningDialogue(self.dialogue, database_path)
+        configured_memory = memory_core or self.conversation.memory_core
+        self.memory_intelligence = (
+            MemoryIntelligence(
+                configured_memory.long_term,
+                episodic=self.conversation.episodic_memory,
+            )
+            if configured_memory is not None else None
+        )
         self.agency = AgencyLedger(database_path)
         self.agency_coordinator = AgencyCoordinator(interface, self.agency)
         self._closed = False
@@ -195,6 +204,16 @@ class EruditeRuntime:
             proposition_id=proposition_id,
         )
         return IntegratedRuntimeTurn(incoming, learning_answer=result)
+
+    def retrieve_memories(
+        self, query: str, *, limit: int = 10
+    ) -> tuple[UnifiedMemoryResult, ...]:
+        """Retrieve long-term and episodic memories without merging their provenance."""
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        if self.memory_intelligence is None:
+            raise RuntimeError("memory retrieval requires memory_core configuration")
+        return self.memory_intelligence.retrieve(query, limit=limit)
 
     def open_learning_questions(self) -> tuple[LearningDialogueQuestion, ...]:
         if self._closed:
