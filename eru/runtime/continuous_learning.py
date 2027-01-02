@@ -18,7 +18,7 @@ from typing import Any
 from eru.knowledge.core.adaptation import AdaptationLedger, FeedbackRecord, DecisionOutcome
 from eru.knowledge.core.learning import LearningCoordinator, LearningReview
 from eru.knowledge.core.semantic_core import (
-    EvidenceId, EvidenceOrigin, EvidenceStance, KnowledgeStatus,
+    EvidenceId, EvidenceOrigin, EvidenceStance,
     PropositionAssessment, PropositionId,
 )
 from eru.knowledge.situation_model import SituationSnapshot
@@ -255,7 +255,7 @@ class ContinuousLearningCoordinator:
             with self._db:
                 for evidence in checked:
                     self._db.execute(
-                        "INSERT INTO evidence_freshness "
+                        "INSERT OR IGNORE INTO evidence_freshness "
                         "(evidence_id, proposition_id, observed_at, expires_at, reason, event_id) "
                         "VALUES (?, ?, ?, ?, ?, ?)",
                         (str(evidence.id), str(pid), payload["observed_at"],
