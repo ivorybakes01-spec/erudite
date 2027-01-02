@@ -28,6 +28,16 @@ from eru.knowledge.world_learning import (
 
 
 @dataclass(frozen=True)
+class FreshnessPolicy:
+    policy_id: str
+    predicate: str
+    context: str | None
+    valid_for_seconds: float | None
+    reason: str
+    actor: str
+
+
+@dataclass(frozen=True)
 class EvidenceFreshness:
     evidence_id: str
     proposition_id: str
@@ -151,6 +161,17 @@ class ContinuousLearningCoordinator:
                     REFERENCES continuous_learning_events(event_id),
                 PRIMARY KEY(evidence_id, event_id)
             );
+            CREATE TABLE IF NOT EXISTS freshness_policies (
+                policy_id TEXT PRIMARY KEY,
+                predicate_key TEXT NOT NULL,
+                context TEXT,
+                valid_for_seconds REAL,
+                reason TEXT NOT NULL,
+                actor TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_freshness_policy_lookup
+                ON freshness_policies(predicate_key, context, created_at);
             CREATE INDEX IF NOT EXISTS idx_continuous_events_kind_time
                 ON continuous_learning_events(kind, created_at);
             CREATE INDEX IF NOT EXISTS idx_evidence_freshness_expiry
@@ -210,6 +231,83 @@ class ContinuousLearningCoordinator:
             for row in rows
         )
 
+    def register_freshness_policy(
+        self,
+        policy_id: str,
+        predicate: str,
+        *,
+        context: str | None,
+        valid_for: timedelta | None,
+        reason: str,
+        actor: str,
+    ) -> FreshnessPolicy:
+        """Append a user-adjudicated validity policy for one predicate/context.
+
+        A policy with valid_for=None explicitly disables expiry for that
+        predicate/context. New policy IDs create new versions; old policies
+        remain in the journal for audit.
+        """
+        self._ensure_open()
+        if not all(isinstance(value, str) and value.strip() for value in (
+            policy_id, predicate, reason, actor
+        )):
+            raise ValueError("policy ID, predicate, reason, and actor are required")
+        if context is not None and (not isinstance(context, str) or not context.strip()):
+            raise ValueError("context must be non-empty when supplied")
+        if actor.strip().casefold() != "user":
+            raise PermissionError("freshness policy changes require explicit user adjudication")
+        if valid_for is not None and (
+            not isinstance(valid_for, timedelta) or valid_for.total_seconds() <= 0
+        ):
+            raise ValueError("valid_for must be a positive timedelta or None")
+        normalized = " ".join(predicate.casefold().split())
+        seconds = None if valid_for is None else valid_for.total_seconds()
+        payload = {
+            "predicate_key": normalized,
+            "context": context,
+            "valid_for_seconds": seconds,
+            "reason": reason,
+            "actor": "user",
+        }
+        event = self._append(policy_id, "FRESHNESS_POLICY", payload)
+        self._db.execute(
+            "INSERT OR IGNORE INTO freshness_policies "
+            "(policy_id, predicate_key, context, valid_for_seconds, reason, actor, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (policy_id, normalized, context, seconds, reason, "user", event.created_at),
+        )
+        self._db.commit()
+        row = self._db.execute(
+            "SELECT * FROM freshness_policies WHERE policy_id=?", (policy_id,)
+        ).fetchone()
+        if row is None:
+            raise RuntimeError("freshness policy event exists without its policy record")
+        return FreshnessPolicy(
+            row["policy_id"], row["predicate_key"], row["context"],
+            row["valid_for_seconds"], row["reason"], row["actor"],
+        )
+
+    def freshness_policy_for(
+        self, predicate: str, *, context: str | None
+    ) -> FreshnessPolicy | None:
+        self._ensure_open()
+        if not isinstance(predicate, str) or not predicate.strip():
+            raise ValueError("predicate must be non-empty")
+        if context is not None and not context.strip():
+            raise ValueError("context must be non-empty when supplied")
+        normalized = " ".join(predicate.casefold().split())
+        row = self._db.execute(
+            "SELECT * FROM freshness_policies WHERE predicate_key=? AND context IS ? "
+            "ORDER BY created_at DESC, rowid DESC LIMIT 1",
+            (normalized, context),
+        ).fetchone()
+        if row is None:
+            return None
+        return FreshnessPolicy(
+            row["policy_id"], row["predicate_key"], row["context"],
+            row["valid_for_seconds"], row["reason"], row["actor"],
+        )
+
     def record_observation(
         self,
         event_id: str,
@@ -246,8 +344,19 @@ class ContinuousLearningCoordinator:
             if evidence.source != source:
                 raise ValueError("observation source must match its canonical evidence source")
             checked.append(evidence)
+        policy = (
+            self.freshness_policy_for(proposition.predicate, context=proposition.context)
+            if valid_for is None else None
+        )
+        effective_valid_for = valid_for
+        if effective_valid_for is None and policy is not None and policy.valid_for_seconds is not None:
+            effective_valid_for = timedelta(seconds=policy.valid_for_seconds)
+        effective_reason = (
+            policy.reason if policy is not None and valid_for is None
+            else freshness_reason
+        )
         observed = _utc(observed_at)
-        expires = observed + valid_for if valid_for is not None else None
+        expires = observed + effective_valid_for if effective_valid_for is not None else None
         payload = {
             "proposition_id": str(pid),
             "predicate": proposition.predicate,
@@ -256,7 +365,10 @@ class ContinuousLearningCoordinator:
             "notes": notes,
             "observed_at": _timestamp(observed),
             "expires_at": None if expires is None else _timestamp(expires),
-            "freshness_reason": freshness_reason if expires is not None else None,
+            "freshness_reason": effective_reason if expires is not None else None,
+            "freshness_policy_id": (
+                policy.policy_id if policy is not None and valid_for is None else None
+            ),
         }
         # Persist the audit event before its optional freshness index.
         event = self._append(event_id, "OBSERVATION", payload)
@@ -268,7 +380,7 @@ class ContinuousLearningCoordinator:
                         "(evidence_id, proposition_id, observed_at, expires_at, reason, event_id) "
                         "VALUES (?, ?, ?, ?, ?, ?)",
                         (str(evidence.id), str(pid), payload["observed_at"],
-                         payload["expires_at"], freshness_reason, event_id),
+                         payload["expires_at"], effective_reason, event_id),
                     )
         return event
 
