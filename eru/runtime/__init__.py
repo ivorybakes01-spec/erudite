@@ -40,7 +40,8 @@ from eru.runtime.continuous_learning import (
     LearningJournalEvent, StaleEvidenceCandidate,
 )
 from eru.runtime.learning_evolution import (
-    ConceptDiscoveryCandidate, CorrectionValidation, DependentConclusionReview,
+    ConceptDiscoveryCandidate, CorrectionValidation, DependentConclusionReplay,
+    DependentConclusionReview,
     EnvironmentChangeAssessment, ExperienceRecord, GeneralizationCandidate,
     InformationAcquisitionCandidate, KnowledgeRetentionReview,
     LearningEvolutionEngine, LearningEvolutionReport, LearningStrategyAssessment,
@@ -63,7 +64,8 @@ __all__ = [
     "ConceptDiscoveryCandidate", "GeneralizationCandidate",
     "EnvironmentChangeAssessment", "MistakeDiagnosis", "CorrectionValidation",
     "LearningStrategyAssessment", "InformationAcquisitionCandidate",
-    "SourceAssessment", "PropositionHistory", "DependentConclusionReview", "KnowledgeRetentionReview",
+    "SourceAssessment", "PropositionHistory", "DependentConclusionReplay",
+    "DependentConclusionReview", "KnowledgeRetentionReview",
     "CognitiveRuntime", "CognitiveRuntimeResult", "CognitiveTraceStep",
     "ActionOutcomeReview", "ActionOutcomeReviewStatus",
     "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
