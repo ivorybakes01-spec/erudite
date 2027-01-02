@@ -65,6 +65,10 @@ class LearningEvolutionEngineTests(unittest.TestCase):
                 source="lab-A",
             )
 
+    def test_discovery_does_not_mistake_all_stored_facts_for_experiences(self):
+        self.assertEqual(self.learning.evolution.discover_concepts(), ())
+        self.assertEqual(self.learning.evolution.discover_generalizations(), ())
+
     def test_concept_discovery_is_candidate_only_and_role_scoped(self):
         self.learning.evolution.record_experience(
             "EXP-CONCEPT", "materials", (self.p1.id, self.p2.id),
