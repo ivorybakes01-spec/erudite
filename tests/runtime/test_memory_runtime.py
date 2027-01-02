@@ -65,6 +65,19 @@ class MemoryRuntimeTests(unittest.TestCase):
             self.runtime.capture(self.draft("Different temporary record"), memory_id="occupied")
         self.assertNotIn("occupied", self.core.working.ids())
 
+    def test_review_validates_limits_even_for_working_memory(self):
+        captured = self.runtime.capture(self.draft(), memory_id="review-limits")
+        with self.assertRaisesRegex(ValueError, "association_limit"):
+            self.runtime.review(captured.memory_id, association_limit=0)
+        with self.assertRaisesRegex(ValueError, "revision_limit"):
+            self.runtime.review(captured.memory_id, revision_limit=0)
+
+    def test_memory_id_inputs_are_validated(self):
+        with self.assertRaises(ValueError):
+            self.runtime.rehearse("")
+        with self.assertRaises(ValueError):
+            self.runtime.decisions(" ")
+
     def test_invalid_retention_signals_do_not_mutate_working_memory(self):
         with self.assertRaises(ValueError):
             self.runtime.capture(
