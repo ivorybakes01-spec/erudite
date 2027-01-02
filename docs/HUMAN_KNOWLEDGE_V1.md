@@ -2,29 +2,56 @@
 
 ## Scope
 
-Human Knowledge v1 is the first source-backed CBit catalog for personality
-measurement, historical psychology, friendship, and ethical theory. It contains
-**36 manually authored CBit claims** linked to **9 exact source pages**.
+Human Knowledge v1 is the first source-backed CBit catalog for personality,
+motivation, emotion, social behaviour, relationships, development, historical
+psychology, and ethical theory. It contains **73 manually authored CBit claims**
+linked to **18 exact source pages** and **10 publication identities**.
 
 | Area | Claims |
 |---|---:|
-| Personality measurement | 9 |
+| Personality and measurement | 13 |
 | Habit and will (historical psychology) | 7 |
-| Emotion (historical theories) | 5 |
-| Friendship (Aristotle) | 5 |
-| Ethical frameworks (Mill, Kant, Aristotle) | 10 |
-| **Total** | **36** |
+| Motivation | 4 |
+| Emotion and emotion theories | 13 |
+| Social behaviour, conformity, and prosocial behaviour | 13 |
+| Relationships and friendship | 9 |
+| Lifespan development | 4 |
+| Ethical frameworks | 10 |
+| **Total** | **73** |
 
-This is a small foundation, not a complete account of humanity. It does not yet
-contain a modern, broad social-psychology corpus, a comprehensive moral
-psychology model, or a public-person biography database.
+This is a foundation, not a complete account of humanity. It does not yet
+contain a comprehensive moral psychology model, a large cross-cultural
+ethnographic corpus, or a public-person biography database.
 
 ## Source policy
 
-The catalog deliberately uses sources whose reuse status is explicit and
-compatible with a source-backed knowledge base. It avoids importing content
-from sources that prohibit ingestion into AI offerings or have reuse
+The catalog uses sources with explicit public-domain or permissive reuse terms.
+It excludes sources that prohibit ingestion into AI offerings or have reuse
 restrictions incompatible with the intended project.
+
+### CC BY 4.0 introductory psychology
+
+[Psychology - H5P Edition](https://opentextbc.ca/h5ppsychology/) by Rose M.
+Spielman, Kathryn Dumper, William Jenkins, Arlene Lacombe, Marilyn Lovett, and
+Marion Perlmutter is licensed CC BY 4.0 except where otherwise noted. The
+edition is based on the original first edition of Psychology, not the later
+second edition. The CBit entries are original concise paraphrases of text
+sections. No images, H5P activities, or third-party materials are copied.
+
+Source pages used:
+
+- [58 What Is Personality?](https://opentextbc.ca/h5ppsychology/chapter/what-is-personality/)
+- [64 Trait Theorists](https://opentextbc.ca/h5ppsychology/chapter/trait-theorists/)
+- [53 Motivation](https://opentextbc.ca/h5ppsychology/chapter/motivation/)
+- [56 Emotion](https://opentextbc.ca/h5ppsychology/chapter/emotion/)
+- [68 What Is Social Psychology?](https://opentextbc.ca/h5ppsychology/chapter/what-is-social-psychology/)
+- [71 Conformity, Compliance, and Obedience](https://opentextbc.ca/h5ppsychology/chapter/conformity-compliance-and-obedience/)
+- [74 Prosocial Behavior](https://opentextbc.ca/h5ppsychology/chapter/prosocial-behavior/)
+- [48 What Is Lifespan Development?](https://opentextbc.ca/h5ppsychology/chapter/what-is-lifespan-development/)
+
+The later OpenStax Psychology 2e edition is deliberately not used: its preface
+contains an explicit restriction on ingestion into AI offerings. Do not
+substitute it for the CC BY 4.0 H5P edition.
 
 ### Public-domain personality measurement references
 
@@ -57,14 +84,16 @@ States.
 - [Aristotle, The Nicomachean Ethics](https://www.gutenberg.org/ebooks/8438)
   — virtue, practical wisdom, happiness, and friendship.
 
-## Important epistemic distinction
+## Important epistemic distinctions
 
-Several psychology claims in this first batch are explicitly marked as
-historical theories. James's account of emotion and Darwin's account of
-emotional expression are not presented as settled modern consensus. The
-Mill, Kant, and Aristotle entries record what those philosophers argued;
+James's account of emotion and Darwin's account of emotional expression are
+explicitly marked as historical theories, not settled modern consensus. The
+CC BY 4.0 introductory psychology source provides broader contemporary
+introductory coverage, but it is still a textbook and not a substitute for
+independent primary research on contested or high-consequence claims.
+
+The Mill, Kant, and Aristotle entries record what those philosophers argued;
 they do not assert that their ethical frameworks are universally correct.
-
 The IPIP entries describe instruments and dimensions. They do not diagnose
 people, turn trait scores into identities, or infer personality from isolated
 behaviour.
@@ -84,8 +113,8 @@ Each entry contains:
 
 - one simple CBit triple with an explicit context scope;
 - a domain and topic;
-- an epistemic kind (definition, measurement description, historical theory,
-  or normative framework);
+- an epistemic kind (definition, measurement description, empirical summary,
+  historical theory, theoretical model, or normative framework);
 - an explanatory audit statement and scope note;
 - one or more exact source-page references.
 
@@ -105,19 +134,19 @@ a calibrated probability. It must not be interpreted as a truth score.
 
 ## Known limitations and next work
 
-- The 36 claims are a deliberately small first batch.
-- The historical psychology entries need to be supplemented with modern,
-  permissively licensed or public-domain empirical research.
-- Motivation, emotion regulation, social behaviour, cooperation, conflict,
-  relationships beyond Aristotle's account, development, culture, institutions,
-  and moral psychology need substantial expansion.
-- Care ethics, rights theories, metaethics, moral development, and cultural
-  variation need additional sources that permit reuse.
+- The 73 claims are an introductory seed, not comprehensive human knowledge.
+- The H5P psychology edition is based on an older first edition. Modern
+  empirical claims need corroboration from newer permissively licensed or
+  public-domain research.
+- More detailed motivation, emotion regulation, empathy, moral development,
+  cooperation, conflict, attachment, family systems, culture, institutions,
+  and social history need substantial expansion.
+- Care ethics, rights theories, further metaethics, and cultural variation need
+  additional sources that permit reuse.
 - Public biography needs identity disambiguation, source-specific claims, and
   disputed-attribution support before bulk import.
-- The catalog does not use WordNet or ConceptNet as a substitute for human
-  world knowledge. WordNet remains a lexical graph; ConceptNet remains an
-  optional assertion index.
+- WordNet remains a lexical graph; ConceptNet remains an optional assertion
+  index. Neither substitutes for source-backed human world knowledge.
 - The catalog is not yet connected to automatic retrieval in the cognitive
   runtime. Import and retrieval remain separate tasks.
 
