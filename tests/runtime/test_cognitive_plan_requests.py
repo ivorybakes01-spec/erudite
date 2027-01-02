@@ -85,6 +85,40 @@ class CognitivePlanRequestTests(unittest.TestCase):
         for cbit in result.cbit_output.splitlines():
             self.assertIsNotNone(parse_cbit_tuple(cbit))
 
+    def test_cbit_progress_reports_verified_outcome_learning(self):
+        plan = self.runtime.planning.propose_for_objective(
+            "reach-gate", risk_estimates={"unlock": 0.1}
+        )
+        activation = self.runtime.planning.activate(
+            plan.plan_id, adjudicator="USER",
+            rationale="Approve the plan",
+            evidence_refs=("evidence:current-world-state",),
+        )
+        self.assertTrue(activation.activated)
+        step = activation.progress.steps[0]
+        self.runtime.planning.start_step(
+            plan.plan_id, step.step_id, actor="ERU",
+            rationale="Begin the reviewed action",
+            evidence_refs=("observation:preconditions-current",),
+        )
+        progress = self.runtime.planning.record_step_outcome(
+            plan.plan_id, step.step_id,
+            observed_outcome="Mira reached the gate",
+            success=True, source="environment-observer",
+            evidence_refs=("observation:at-gate",),
+        )
+        self.assertTrue(progress.learning_outcome_recorded)
+        plan_token = CognitiveRuntime.encode_reference("PLAN_", plan.plan_id)
+        result = self.cognitive.handle(
+            self.request("REQUEST_PLAN_PROGRESS", plan_token)
+        )
+        self.assertTrue(result.plan_progress.learning_outcome_recorded)
+        self.assertIn("RETURN_PLAN_LEARNING_OUTCOME_RECORDED TRUE", result.cbit_output)
+        self.assertEqual(
+            self.runtime.continuous_learning.outcome_summary(context="quest")[0][1],
+            1,
+        )
+
     def test_cbit_plan_history_returns_append_only_events(self):
         objective = CognitiveRuntime.encode_reference("OBJECTIVE_", "reach-gate")
         proposal = self.cognitive.handle(
