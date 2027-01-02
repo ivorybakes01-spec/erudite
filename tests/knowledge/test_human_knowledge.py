@@ -48,7 +48,6 @@ class HumanKnowledgeCatalogTests(unittest.TestCase):
             replace(source, license_note="Reuse status has not been checked.")
 
     def test_cc_by_source_with_unstated_version_is_not_mislabeled(self):
-        source = human_knowledge_sources()[-1]
         sociology_source = next(
             item for item in human_knowledge_sources()
             if item.id == "sociology-book-license"
@@ -60,6 +59,15 @@ class HumanKnowledgeCatalogTests(unittest.TestCase):
                 license_note="Creative Commons Attribution (CC BY); version not stated.",
             ).license_note,
             "Creative Commons Attribution (CC BY); version not stated.",
+        )
+        chapter_source = next(
+            item for item in human_knowledge_sources()
+            if item.id == "coms246-self-concept"
+        )
+        self.assertIn("CC BY 3.0", chapter_source.license_note)
+        replace(
+            chapter_source,
+            license_note="Creative Commons Attribution (CC BY 3.0).",
         )
 
     def test_invalid_source_and_duplicate_entry_ids_are_rejected(self):
