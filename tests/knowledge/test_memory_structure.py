@@ -126,6 +126,24 @@ class MemoryStructureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "already inactive"):
             self.structure.retract_link(link.id, note="again")
 
+    def test_interrupted_link_retraction_keeps_link_active(self):
+        link = self.structure.add_link(
+            self.project.id, MemoryRelationKind.RELATED_TO, self.goal.id,
+            origin=MemoryOrigin.TOLD, source="test",
+        )
+        self.structure._connection.execute("""
+            CREATE TRIGGER fail_link_retraction BEFORE INSERT ON memory_link_events
+            WHEN NEW.event_type = 'RETRACTED'
+            BEGIN SELECT RAISE(ABORT, 'simulated interrupted link retraction'); END
+        """)
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "simulated interrupted link retraction"):
+            self.structure.retract_link(link.id, note="must roll back")
+        self.assertTrue(self.structure.get_link(link.id).active)
+        self.assertEqual(
+            [event.event_type for event in self.structure.link_events(link.id)],
+            ["CREATED"],
+        )
+
     def test_traversal_follows_explicit_links_in_both_directions(self):
         link_a = self.structure.add_link(
             self.project.id, MemoryRelationKind.WORKS_TOWARD, self.goal.id,
