@@ -257,6 +257,8 @@ class MemoryCoreTests(unittest.TestCase):
                 self.assertEqual(decision.prior_memory_id, "old")
                 self.assertEqual(store.get("old").content, old.content)
                 self.assertEqual(store.get("new").content, new.content)
+                self.assertEqual(store.get("old").epistemic_status, EpistemicStatus.REPORTED)
+                self.assertEqual(store.get("new").epistemic_status, EpistemicStatus.REPORTED)
                 self.assertEqual(store.supersession_for("old")[0], decision)
                 with self.assertRaisesRegex(sqlite3.IntegrityError, "append-only"):
                     store._connection.execute(
