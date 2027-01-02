@@ -178,6 +178,14 @@ class KnowledgeRetentionReview:
 
 
 @dataclass(frozen=True)
+class PropositionHistory:
+    proposition_id: str
+    status_revisions: tuple[Any, ...]
+    evidence_lifecycle: tuple[Any, ...]
+    derivations: tuple[Any, ...]
+
+
+@dataclass(frozen=True)
 class LearningEvolutionReport:
     experience_count: int
     concept_candidates: tuple[ConceptDiscoveryCandidate, ...]
@@ -229,6 +237,10 @@ class LearningEvolutionEngine:
                 reviewer TEXT NOT NULL, reliability TEXT NOT NULL,
                 evidence_ids_json TEXT NOT NULL, reason TEXT NOT NULL,
                 created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS retention_snapshots(
+                snapshot_id TEXT PRIMARY KEY, created_at TEXT NOT NULL,
+                proposition_ids_json TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_evolution_events_kind
                 ON evolution_events(kind, created_at);
@@ -634,10 +646,15 @@ class LearningEvolutionEngine:
         assessment_id, source = _nonempty(assessment_id, "assessment_id"), _nonempty(source, "source")
         reviewer, reason = _nonempty(reviewer, "reviewer"), _nonempty(reason, "reason")
         score = _reward(reliability)
+        if not Decimal("0") <= score <= Decimal("1"):
+            raise ValueError("source reliability must be between 0 and 1")
         eids = tuple(dict.fromkeys(str(item) for item in evidence_ids))
         for raw in eids:
-            if self.core.get_evidence(EvidenceId(raw)) is None:
+            evidence = self.core.get_evidence(EvidenceId(raw))
+            if evidence is None:
                 raise KeyError(f"unknown source-assessment evidence: {raw}")
+            if evidence.source != source:
+                raise ValueError("source assessment evidence must match the assessed source")
         created = _now()
         self._db.execute(
             "INSERT INTO source_assessments VALUES(?,?,?,?,?,?,?)",
@@ -649,6 +666,36 @@ class LearningEvolutionEngine:
             "evidence_ids": list(eids), "reason": reason,
         })
         return SourceAssessment(source, reviewer, score, eids, reason, created)
+
+    def source_assessments(self, *, source: str | None = None) -> tuple[SourceAssessment, ...]:
+        self._ensure_open()
+        query = "SELECT * FROM source_assessments"
+        args: tuple[Any, ...] = ()
+        if source is not None:
+            query += " WHERE source=?"
+            args = (source,)
+        query += " ORDER BY created_at,assessment_id"
+        rows = self._db.execute(query, args).fetchall()
+        return tuple(SourceAssessment(
+            row["source"], row["reviewer"], Decimal(row["reliability"]),
+            tuple(json.loads(row["evidence_ids_json"])), row["reason"], row["created_at"],
+        ) for row in rows)
+
+    def proposition_history(self, proposition_id: str) -> PropositionHistory:
+        """Expose existing canonical revision/evidence/derivation history read-only."""
+        proposition_id = _nonempty(proposition_id, "proposition_id")
+        pid = PropositionId(proposition_id)
+        if self.core.get_proposition(pid) is None:
+            raise KeyError(f"unknown proposition: {proposition_id}")
+        evidence = self.core.evidence_for(pid)
+        lifecycle = tuple(
+            event for item in evidence
+            for event in self.core.evidence_lifecycle_for(item.id)
+        )
+        return PropositionHistory(
+            proposition_id, self.core.revisions_for(pid), lifecycle,
+            self.core.derivations_for(pid),
+        )
 
     def acquire_information(self, *, limit: int = 20) -> tuple[InformationAcquisitionCandidate, ...]:
         """Turn existing learning gaps/questions into ranked, bounded requests."""
@@ -713,27 +760,39 @@ class LearningEvolutionEngine:
         )
 
     def review_retention(self, proposition_ids: Iterable[str] | None = None) -> KnowledgeRetentionReview:
-        """Detect missing prior knowledge and likely duplicate evidence origins."""
-        ids = tuple(str(value) for value in (
+        """Compare current canonical IDs with the previous durable retention checkpoint."""
+        current_ids = tuple(sorted(set(str(value) for value in (
             proposition_ids if proposition_ids is not None
             else (item.id for item in self.core.propositions())
-        ))
-        missing = tuple(sorted(value for value in set(ids) if self.core.get_proposition(PropositionId(value)) is None))
+        ))))
+        previous = self._db.execute(
+            "SELECT proposition_ids_json FROM retention_snapshots ORDER BY created_at DESC,snapshot_id DESC LIMIT 1"
+        ).fetchone()
+        previous_ids = set(json.loads(previous["proposition_ids_json"])) if previous else set()
+        missing = tuple(sorted(previous_ids - set(current_ids)))
+        created = _now()
+        snapshot_id = f"RETENTION:{created}"
+        self._db.execute(
+            "INSERT INTO retention_snapshots VALUES(?,?,?)",
+            (snapshot_id, created, json.dumps(current_ids)),
+        )
+        self._db.commit()
         groups: dict[str, list[str]] = {}
         for proposition in self.core.propositions():
-            evidence = self.core.active_evidence_for(proposition.id)
-            for item in evidence:
+            for item in self.core.active_evidence_for(proposition.id):
                 origin = getattr(item, "underlying_origin_id", None)
                 if origin is not None:
                     groups.setdefault(str(origin), []).append(str(item.id))
-        duplicates = tuple(
-            tuple(sorted(values)) for values in groups.values() if len(values) > 1
-        )
+        duplicates = tuple(tuple(sorted(values)) for values in groups.values() if len(values) > 1)
         warnings = []
+        if previous is None:
+            warnings.append("FIRST_RETENTION_CHECKPOINT_ESTABLISHED")
+        if missing:
+            warnings.append("CANONICAL_PROPOSITIONS_MISSING_SINCE_PREVIOUS_CHECKPOINT")
         if duplicates:
             warnings.append("MULTIPLE_EVIDENCE_RECORDS_SHARE_UNDERLYING_ORIGIN")
         warnings.append("CANONICAL_KNOWLEDGE_IS_NOT_DELETED_OR_OVERWRITTEN_BY_THIS_ENGINE")
-        return KnowledgeRetentionReview(tuple(sorted(set(ids))), missing, duplicates, tuple(warnings))
+        return KnowledgeRetentionReview(current_ids, missing, duplicates, tuple(warnings))
 
     def review(self, *, acquisition_limit: int = 20) -> LearningEvolutionReport:
         """Run a complete, read-only evolution audit across all connected capabilities."""
