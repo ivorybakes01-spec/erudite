@@ -187,6 +187,37 @@ class MemoryStructureTests(unittest.TestCase):
         self.assertEqual(waypoint.target_memory_id, self.goal.id)
         self.assertEqual(len(self.structure.waypoint_events(waypoint_memory.id)), 1)
 
+    def test_interrupted_waypoint_event_rolls_back_create_and_transition(self):
+        waypoint_memory = add_record(
+            self.memory, MemoryKind.WAYPOINT, "Crash-safe waypoint"
+        )
+        self.structure._connection.execute("""
+            CREATE TRIGGER fail_waypoint_event BEFORE INSERT ON memory_waypoint_events
+            BEGIN SELECT RAISE(ABORT, 'simulated interrupted waypoint audit'); END
+        """)
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "simulated interrupted waypoint audit"):
+            self.structure.create_waypoint(waypoint_memory.id)
+        self.assertEqual(self.structure.list_waypoints(), ())
+        self.structure._connection.execute("DROP TRIGGER fail_waypoint_event")
+        self.structure.create_waypoint(waypoint_memory.id)
+        self.structure._connection.execute("""
+            CREATE TRIGGER fail_waypoint_transition BEFORE INSERT ON memory_waypoint_events
+            WHEN NEW.old_status IS NOT NULL
+            BEGIN SELECT RAISE(ABORT, 'simulated interrupted waypoint transition'); END
+        """)
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "simulated interrupted waypoint transition"):
+            self.structure.transition_waypoint(
+                waypoint_memory.id, WaypointStatus.ACTIVE, note="must roll back"
+            )
+        self.assertEqual(
+            self.structure.get_waypoint(waypoint_memory.id).status,
+            WaypointStatus.PLANNED,
+        )
+        self.assertEqual(
+            [event.new_status for event in self.structure.waypoint_events(waypoint_memory.id)],
+            [WaypointStatus.PLANNED],
+        )
+
     def test_waypoint_due_time_requires_timezone(self):
         waypoint_memory = add_record(self.memory, MemoryKind.WAYPOINT, "A waypoint")
         with self.assertRaisesRegex(ValueError, "timezone"):
