@@ -1317,18 +1317,22 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     legacy_language = args.legacy_language
 
-    kg = KnowledgeGraph()
-    sal = SAL()
-    sg = StructuralGrammarLearner(learned_grammar=sal.learned_grammar)
-    morph = MorphologyLearner()
-    comp = CompositionLearner()
-    affixes = AffixLearner()
-    lex = Lexicon(morphology=morph, composition=comp, affixes=affixes)
-    mem = MemoryStore(kg, lex, sg)
-    context = WorkingContext()
-    extractor = PassageExtractor()
-    inference = OneHopInference()
-    answers = AnswerLayer(inference)
+    if legacy_language:
+        kg = KnowledgeGraph()
+        sal = SAL()
+        sg = StructuralGrammarLearner(learned_grammar=sal.learned_grammar)
+        morph = MorphologyLearner()
+        comp = CompositionLearner()
+        affixes = AffixLearner()
+        lex = Lexicon(morphology=morph, composition=comp, affixes=affixes)
+        mem = MemoryStore(kg, lex, sg)
+        context = WorkingContext()
+        extractor = PassageExtractor()
+        inference = OneHopInference()
+        answers = AnswerLayer(inference)
+    else:
+        kg = sal = sg = morph = comp = affixes = lex = mem = None
+        context = extractor = inference = answers = None
     dev = DeveloperInterface()
     workspace_path = Path(
         os.environ.get("ERU_CBIT_WORKSPACE", "cbit_workspace.json")
