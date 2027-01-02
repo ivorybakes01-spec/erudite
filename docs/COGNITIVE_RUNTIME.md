@@ -38,6 +38,7 @@ an explicit message envelope. It does not infer a task from arbitrary prose.
 | `(ERU REQUEST_PLAN_PROPOSAL OBJECTIVE_<UTF8HEX>)` | Create a persistent, unactivated plan proposal using the existing planner |
 | `(ERU REQUEST_PLAN_PROGRESS PLAN_<UTF8HEX>)` | Read plan and step progress |
 | `(ERU REQUEST_PLAN_HISTORY PLAN_<UTF8HEX>)` | Read append-only plan lifecycle events |
+| `(ERU REQUEST_PLAN_ALTERNATIVE ALTERNATIVE_<UTF8HEX>)` | Create a separate proposal from a stored planner alternative |
 
 Unknown operations, malformed requests, and unsupported CBit components are
 refused. The runtime never silently drops a role, modifier, typed payload, or
