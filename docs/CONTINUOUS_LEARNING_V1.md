@@ -2,6 +2,12 @@
 
 ## Purpose
 
+The expanded experience extraction, concept/generalization candidates,
+environment recurrence, mistake diagnosis, meta-learning, information
+acquisition, retention, and dependency review capabilities are documented in
+[Continuous Learning Evolution](CONTINUOUS_LEARNING_EVOLUTION.md). They are
+available at `eru.continuous_learning.evolution`.
+
 The `ContinuousLearningCoordinator` composes the existing Learning v1-v6,
 AdaptationLedger, SemanticCore evidence lifecycle, and world-experience
 review. It adds a durable event journal and explicit freshness windows; it
