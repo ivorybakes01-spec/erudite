@@ -159,6 +159,50 @@ class ContinuousLearningCoordinatorTests(unittest.TestCase):
             self.core.assessment_for(self.proposition.id).value, "CHALLENGED"
         )
 
+    def test_versioned_freshness_policy_applies_and_can_be_disabled(self):
+        first = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        self.learning.register_freshness_policy(
+            "POLICY-MATERIALS-1", "conductive",
+            context="materials-lab", valid_for=timedelta(days=1),
+            reason="Conductivity measurements require daily confirmation.",
+            actor="user",
+        )
+        self.learning.record_observation(
+            "OBS-POLICY-1", self.proposition.id, (self.evidence.id,),
+            source="lab-observation", observed_at=first,
+        )
+        self.assertEqual(len(self.learning.stale_candidates(
+            now=first + timedelta(days=2)
+        )), 1)
+        with self.assertRaises(PermissionError):
+            self.learning.register_freshness_policy(
+                "POLICY-MATERIALS-BAD", "conductive",
+                context="materials-lab", valid_for=timedelta(days=2),
+                reason="unauthorized change", actor="system",
+            )
+        self.learning.register_freshness_policy(
+            "POLICY-MATERIALS-2", "CONDUCTIVE",
+            context="materials-lab", valid_for=None,
+            reason="The domain owner removed the expiry requirement.",
+            actor="user",
+        )
+        self.learning.record_observation(
+            "OBS-POLICY-2", self.proposition.id, (self.evidence.id,),
+            source="lab-observation",
+            observed_at=first + timedelta(days=2),
+        )
+        records = self.learning.freshness_records(
+            now=first + timedelta(days=3)
+        )
+        self.assertEqual(len(records), 2)
+        self.assertIsNone(records[-1].expires_at)
+        self.assertEqual(self.learning.stale_candidates(
+            now=first + timedelta(days=3)
+        ), ())
+        self.assertEqual(
+            len(self.learning.events(kind="FRESHNESS_POLICY")), 2
+        )
+
     def test_feedback_records_challenge_and_correction_with_provenance(self):
         object_concept = self.core.create_concept(label="electricity")
         actual = self.core.create_triple(
