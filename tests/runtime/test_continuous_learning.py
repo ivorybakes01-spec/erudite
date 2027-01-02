@@ -12,6 +12,7 @@ from eru.knowledge.core.semantic_core import (
 )
 from eru.runtime.continuous_learning import ContinuousLearningCoordinator
 from eru.runtime.integrated_runtime import EruditeRuntime
+from eru.knowledge.situation_model import SituationSnapshot
 
 
 class ContinuousLearningCoordinatorTests(unittest.TestCase):
@@ -131,6 +132,32 @@ class ContinuousLearningCoordinatorTests(unittest.TestCase):
         self.assertEqual(self.learning.stale_candidates(
             now=first + timedelta(days=2)
         ), ())
+
+    def test_environment_change_review_is_non_mutating_and_provenance_linked(self):
+        earlier = SituationSnapshot.capture(
+            self.core, (self.proposition.id,),
+            captured_at=datetime(2025, 1, 1, tzinfo=timezone.utc),
+        )
+        challenge = self.core.create_evidence(
+            self.proposition.id, EvidenceStance.CHALLENGES,
+            "new-lab-observation", 0.95,
+        )
+        later = SituationSnapshot.capture(
+            self.core, (self.proposition.id,),
+            captured_at=datetime(2025, 1, 2, tzinfo=timezone.utc),
+        )
+        packet = self.learning.review_environment_change(
+            "ENV-CHANGE-1", earlier, later
+        )
+        self.assertEqual(len(packet.candidates), 1)
+        self.assertEqual(packet.candidates[0].kind.value, "EXPLICIT_CONTRADICTION")
+        self.assertIn(str(challenge.id), tuple(
+            str(item) for item in packet.candidates[0].new_evidence_ids
+        ))
+        self.assertFalse(packet.canonical_state_changed)
+        self.assertEqual(
+            self.core.assessment_for(self.proposition.id).value, "CONTRADICTED"
+        )
 
     def test_feedback_records_challenge_and_correction_with_provenance(self):
         object_concept = self.core.create_concept(label="electricity")
