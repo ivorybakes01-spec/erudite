@@ -34,6 +34,7 @@ from eru.runtime.learning_recovery import (
     LearningAnswerIntent,
     RecoverableLearningDialogue,
 )
+from eru.runtime.continuous_learning import ContinuousLearningCoordinator
 from eru.runtime.message import ConversationMessage, MessageAct, parse_message
 
 if TYPE_CHECKING:
@@ -136,6 +137,9 @@ class EruditeRuntime:
         self.recovery = RecoverableLearningDialogue(self.dialogue, database_path)
         self.agency = AgencyLedger(database_path)
         self.agency_coordinator = AgencyCoordinator(interface, self.agency)
+        self.continuous_learning = ContinuousLearningCoordinator(
+            interface, database_path
+        )
         # Lazy import avoids a module cycle: CognitiveRuntime composes this runtime.
         from eru.runtime.cognitive_runtime import CognitiveRuntime
         self.cognitive = CognitiveRuntime(self)
@@ -348,6 +352,7 @@ class EruditeRuntime:
         self.cognitive.close()
         self.recovery.close()
         self.dialogue.close()
+        self.continuous_learning.close()
         self.agency.close()
         if self.human_knowledge_reliability_ledger is not None:
             self.human_knowledge_reliability_ledger.close()
