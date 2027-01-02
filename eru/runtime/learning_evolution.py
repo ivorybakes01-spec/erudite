@@ -366,6 +366,32 @@ class LearningEvolutionEngine:
                     "One referent participates in multiple directly supported predicates; "
                     "this supports a role/profile candidate, not a new ontological class.",
                 ))
+        # Also form multi-member clusters where distinct referents share
+        # the same observed predicate profile in the same role and context.
+        profile_groups: dict[tuple[str | None, str, tuple[str, ...]], list[str]] = {}
+        for (context, role), members in populations.items():
+            for ref, predicates in members.items():
+                signature = tuple(sorted(predicates))
+                if len(signature) >= minimum_predicates:
+                    profile_groups.setdefault((context, role, signature), []).append(ref)
+        for (context, role, signature), refs in sorted(profile_groups.items(), key=lambda item: repr(item[0])):
+            if len(refs) < 2:
+                continue
+            member_ids = tuple(sorted(refs))
+            prop_ids = tuple(sorted({
+                pid for ref in refs
+                for pid in proposition_ids[(context, role, ref)]
+            }))
+            ev_ids = tuple(sorted({
+                eid for ref in refs
+                for eid in evidence_ids[(context, role, ref)]
+            }))
+            candidates.append(ConceptDiscoveryCandidate(
+                f"CONCEPT-CLUSTER:{context or 'UNSCOPED'}:{role}:{','.join(member_ids)}",
+                context, member_ids, signature, prop_ids, ev_ids, role,
+                "Distinct referents share a repeated supported predicate profile "
+                "in one argument role and context; class membership remains unadjudicated.",
+            ))
         return tuple(candidates)
 
     def discover_generalizations(self, *, minimum_examples: int = 2) -> tuple[GeneralizationCandidate, ...]:
@@ -646,29 +672,44 @@ class LearningEvolutionEngine:
         return tuple(candidates[:limit])
 
     def dependent_conclusions(self, premise_id: str) -> DependentConclusionReview:
-        """Find derivations that cite a premise and reassess their current support."""
+        """Find direct and transitive derivation dependents for reassessment."""
         premise_id = _nonempty(premise_id, "premise_id")
         if self.core.get_proposition(PropositionId(premise_id)) is None:
             raise KeyError(f"unknown premise: {premise_id}")
-        payload = self.core.to_dict()
-        raw_derivations = payload.get("derivations", [])
-        dependents, derivation_ids, supported, unresolved = [], [], [], []
+        raw_derivations = self.core.to_dict().get("derivations", [])
+        by_premise: dict[str, list[dict[str, Any]]] = {}
         if isinstance(raw_derivations, list):
             for raw in raw_derivations:
-                if not isinstance(raw, dict) or premise_id not in [str(value) for value in raw.get("premises", [])]:
+                if not isinstance(raw, dict):
                     continue
+                for raw_premise in raw.get("premises", []):
+                    by_premise.setdefault(str(raw_premise), []).append(raw)
+        queue = [premise_id]
+        visited = {premise_id}
+        dependents: set[str] = set()
+        derivation_ids: set[str] = set()
+        while queue:
+            current = queue.pop(0)
+            for raw in by_premise.get(current, []):
                 conclusion_id = str(raw.get("conclusion", ""))
+                derivation_id = str(raw.get("id", ""))
                 if not conclusion_id:
                     continue
-                dependents.append(conclusion_id)
-                derivation_ids.append(str(raw.get("id", "")))
-                assessment = self.core.assessment_for(PropositionId(conclusion_id))
-                (supported if assessment is PropositionAssessment.SUPPORTED else unresolved).append(conclusion_id)
+                if derivation_id:
+                    derivation_ids.add(derivation_id)
+                dependents.add(conclusion_id)
+                if conclusion_id not in visited:
+                    visited.add(conclusion_id)
+                    queue.append(conclusion_id)
+        supported, unresolved = [], []
+        for conclusion_id in sorted(dependents):
+            assessment = self.core.assessment_for(PropositionId(conclusion_id))
+            (supported if assessment is PropositionAssessment.SUPPORTED else unresolved).append(conclusion_id)
         return DependentConclusionReview(
-            premise_id, tuple(sorted(set(dependents))),
-            tuple(sorted(value for value in derivation_ids if value)),
-            tuple(sorted(set(supported))), tuple(sorted(set(unresolved))),
-            "Dependent conclusions are listed for replay/reassessment only. This review does not retract or rewrite them.",
+            premise_id, tuple(sorted(dependents)), tuple(sorted(derivation_ids)),
+            tuple(supported), tuple(unresolved),
+            "Direct and transitive derivation dependents are listed for replay/reassessment. "
+            "Current support is reported separately; this review does not retract or rewrite conclusions.",
         )
 
     def review_retention(self, proposition_ids: Iterable[str] | None = None) -> KnowledgeRetentionReview:
