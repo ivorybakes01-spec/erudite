@@ -219,24 +219,53 @@ class LongTermMemoryStore:
             raise ValueError("memory_id must be non-empty")
         timestamp = _now()
         try:
-            self._connection.execute(
+            with self._connection:
+                self._connection.execute(
                 """INSERT INTO memory_records (
                     id, kind, content, origin, source, epistemic_status, importance,
                     tags_json, related_ids_json, created_at, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (identifier, draft.kind.value, draft.content.strip(), draft.origin.value,
-                 draft.source.strip(), draft.epistemic_status.value, float(draft.importance),
-                 json.dumps(tuple(dict.fromkeys(draft.tags))),
-                 json.dumps(tuple(dict.fromkeys(draft.related_ids))), timestamp, timestamp),
-            )
-            self._connection.commit()
+                    (identifier, draft.kind.value, draft.content.strip(), draft.origin.value,
+                     draft.source.strip(), draft.epistemic_status.value, float(draft.importance),
+                     json.dumps(tuple(dict.fromkeys(draft.tags))),
+                     json.dumps(tuple(dict.fromkeys(draft.related_ids))), timestamp, timestamp),
+                )
+                record = self.get(identifier)
+                self._record_event(record, "CREATED")
         except sqlite3.IntegrityError as error:
             raise ValueError(f"memory ID already exists: {identifier}") from error
-        record = self.get(identifier)
-        self._record_event(record, "CREATED")
         return record
 
     def revise(
+        self, memory_id: str, *, content: str, importance: float | None = None,
+        tags: Iterable[str] | None = None, related_ids: Iterable[str] | None = None,
+        epistemic_status: EpistemicStatus | None = None,
+    ) -> MemoryRecord:
+        current = self.get(memory_id)
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("memory content must be non-empty")
+        new_importance = current.importance if importance is None else float(importance)
+        if not 0.0 <= new_importance <= 1.0:
+            raise ValueError("importance must be between 0 and 1")
+        new_tags = current.tags if tags is None else tuple(tags)
+        new_related = current.related_ids if related_ids is None else tuple(related_ids)
+        if any(not isinstance(item, str) or not item.strip() for item in (*new_tags, *new_related)):
+            raise ValueError("tags and related IDs must be non-empty strings")
+        status = current.epistemic_status if epistemic_status is None else epistemic_status
+        if not isinstance(status, EpistemicStatus):
+            raise TypeError("epistemic_status must be an EpistemicStatus")
+            with self._connection:
+                        self._connection.execute(
+                """UPDATE memory_records SET content=?, importance=?, tags_json=?,
+                   related_ids_json=?, epistemic_status=?, updated_at=? WHERE id=?""",
+                (content.strip(), new_importance, json.dumps(tuple(dict.fromkeys(new_tags))),
+                 json.dumps(tuple(dict.fromkeys(new_related))), status.value, _now(), memory_id),
+            )
+            record = self.get(memory_id)
+        self._record_event(record, "REVISED")
+        return record
+
+def revise(
         self, memory_id: str, *, content: str, importance: float | None = None,
         tags: Iterable[str] | None = None, related_ids: Iterable[str] | None = None,
         epistemic_status: EpistemicStatus | None = None,
@@ -323,24 +352,24 @@ class LongTermMemoryStore:
 
     def archive(self, memory_id: str) -> MemoryRecord:
         self.get(memory_id)
-        self._connection.execute(
+        with self._connection:
+            self._connection.execute(
             "UPDATE memory_records SET archived=1, updated_at=? WHERE id=?",
             (_now(), memory_id),
         )
-        self._connection.commit()
-        record = self.get(memory_id)
-        self._record_event(record, "ARCHIVED")
+            record = self.get(memory_id)
+            self._record_event(record, "ARCHIVED")
         return record
 
     def restore(self, memory_id: str) -> MemoryRecord:
         self.get(memory_id)
-        self._connection.execute(
+        with self._connection:
+            self._connection.execute(
             "UPDATE memory_records SET archived=0, updated_at=? WHERE id=?",
             (_now(), memory_id),
         )
-        self._connection.commit()
-        record = self.get(memory_id)
-        self._record_event(record, "RESTORED")
+            record = self.get(memory_id)
+            self._record_event(record, "RESTORED")
         return record
 
     def events(self, memory_id: str) -> tuple[MemoryEvent, ...]:
@@ -373,7 +402,6 @@ class LongTermMemoryStore:
             (record.id, event_type, record.content, record.origin.value,
              record.epistemic_status.value, record.source, _now()),
         )
-        self._connection.commit()
 
 
     def supersede(
