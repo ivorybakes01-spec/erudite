@@ -292,9 +292,7 @@ class ContinuousLearningCoordinator:
         actual = self.core.get_proposition(PropositionId(str(actual_proposition_id)))
         if actual is None:
             raise KeyError(f"unknown actual proposition: {actual_proposition_id}")
-        if len(actual.arguments) != 2 or {
-            item.role for item in actual.arguments
-        } != {"SUBJECT", "OBJECT"}:
+        if actual.subject is None or actual.object is None:
             raise ValueError(
                 "AdaptationLedger feedback currently requires a canonical SUBJECT/OBJECT triple"
             )
@@ -304,9 +302,7 @@ class ContinuousLearningCoordinator:
             )
             if corrected is None:
                 raise KeyError(f"unknown corrected proposition: {corrected_proposition_id}")
-            if len(corrected.arguments) != 2 or {
-                item.role for item in corrected.arguments
-            } != {"SUBJECT", "OBJECT"}:
+            if corrected.subject is None or corrected.object is None:
                 raise ValueError(
                     "AdaptationLedger correction currently requires a canonical SUBJECT/OBJECT triple"
                 )
