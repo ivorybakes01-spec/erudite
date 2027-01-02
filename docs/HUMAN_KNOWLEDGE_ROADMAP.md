@@ -161,10 +161,15 @@ retrieval, scoped open-slot patterns, unknown results, malformed-query
 refusal, and workspace immutability. It is a regression set, not a hidden
 holdout or an evaluation of English understanding.
 
+The family systems expansion adds 32 claims from six exact chapter pages in
+the CC BY 4.0 Child, Family, and Community textbook. Its 1.1 chapter is used
+only for the Bioecological Systems Theory and Family Systems Theory summaries;
+OpenStax-derived and other third-party excerpts are excluded.
+
 The read-only quality audit flags self-references and cycles for the explicit
 directed predicates `BEFORE`, `IS_A`, `PART_OF`, `IS_PART_OF`, and
 `CONTAINS`, without deleting or rewriting claims. Source reliability is
-tracked separately from concepts at publication identity level. All 13
+tracked separately from concepts at publication identity level. All 14
 publication identities currently remain UNASSESSED; licensing and publisher
 identity are not treated as reliability evidence. Explicit reviews are stored
 append-only in a separate SQLite table, and runtime tests verify that a source
