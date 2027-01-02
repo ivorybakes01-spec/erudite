@@ -180,10 +180,10 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             record = memory.working.get(captured.memory_capture_id)
             self.assertEqual(record.draft.origin, MemoryOrigin.TOLD)
             self.assertEqual(record.draft.epistemic_status, EpistemicStatus.REPORTED)
-            self.assertEqual(
-                len(runtime.conversation.episodic_memory.episodes()),
-                1,
-            )
+            self.assertEqual(runtime.conversation.episodic_memory.count(), 1)
+            episode = runtime.conversation.episodic_memory.get(captured.episode_id)
+            self.assertEqual(episode.origin, MemoryOrigin.TOLD)
+            self.assertEqual(len(runtime.conversation.episodic_memory.steps(episode.id)), 2)
         finally:
             runtime.close()
             store.close()
