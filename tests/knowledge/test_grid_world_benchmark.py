@@ -70,6 +70,32 @@ class GridWorldBenchmarkTests(unittest.TestCase):
         self.assertEqual(report.unknown, 1)
         self.assertEqual(report.cases[0].predicted_outcome, "UNKNOWN")
 
+    def test_held_out_evaluation_refuses_state_change_before_execution(self):
+        class ChangingAdapter(GridWorldAdapter):
+            def __init__(self):
+                super().__init__((".G",))
+                self.legal_action_calls = 0
+                self.execution_calls = 0
+
+            def available_actions(self):
+                self.legal_action_calls += 1
+                if self.legal_action_calls == 2:
+                    # Simulate an external transition after selection but
+                    # before the evaluation guard's final check.
+                    self._position = (0, 1)
+                return super().available_actions()
+
+            def execute_action(self, action):
+                self.execution_calls += 1
+                return super().execute_action(action)
+
+        adapter = ChangingAdapter()
+        with self.assertRaisesRegex(
+            PermissionError, "no longer current and legal"
+        ):
+            GridWorldBenchmark().evaluate(adapter, (), max_actions=1)
+        self.assertEqual(adapter.execution_calls, 0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
