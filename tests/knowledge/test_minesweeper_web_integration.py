@@ -48,6 +48,10 @@ class MinesweeperWebIntegrationTests(unittest.TestCase):
             action_policy=game.action_policy,
             use_discriminating_experiments=False,
             context=game.world_context,
+            action_guard=lambda action, state: (
+                dict(game.adapter.observe()) == dict(state)
+                and action in game.adapter.available_actions()
+            ),
         )
         return game
 
