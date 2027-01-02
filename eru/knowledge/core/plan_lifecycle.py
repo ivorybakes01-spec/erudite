@@ -951,6 +951,60 @@ class PlanLifecycleCoordinator:
             resource_requirements=resource_requirements,
         )
 
+
+    def alternatives(self, plan_id: str) -> tuple[PlanAlternativeRecord, ...]:
+        return self.ledger.alternatives(plan_id)
+
+    def propose_alternative(
+        self, plan_id: str, ordinal: int, *,
+        risk_estimates: Mapping[str, float] | None = None,
+        resource_budget: Mapping[str, float] | None = None,
+        resource_requirements: Mapping[int, Mapping[str, float]] | None = None,
+    ) -> PlanRecord:
+        plan = self.ledger.get_plan(plan_id)
+        if plan.status is not PlanStatus.PROPOSED:
+            raise ValueError("alternatives can be selected only from a proposed plan")
+        if isinstance(ordinal, bool) or not isinstance(ordinal, int) or ordinal < 0:
+            raise ValueError("alternative ordinal must be a non-negative integer")
+        alternatives = self.ledger.alternatives(plan_id)
+        if ordinal >= len(alternatives):
+            raise ValueError("alternative ordinal is out of range")
+        metadata = self.ledger.proposal_metadata(plan_id)
+        alternative = alternatives[ordinal]
+        result = PlanResult(
+            goal=str(metadata["goal"]),
+            context=plan.context,
+            found=True,
+            steps=alternative.steps,
+            explored_states=0,
+            total_cost=alternative.total_cost,
+        )
+        replacement = self.ledger.create_plan(
+            plan.objective_id, result,
+            description=plan.description,
+            source=f"alternative:{plan_id}:{ordinal}",
+            risk_estimates=risk_estimates,
+            resource_budget=resource_budget,
+            resource_requirements=resource_requirements,
+        )
+        self.ledger.record_integration_event(
+            plan_id, "ALTERNATIVE_PROPOSED", actor="PLANNER",
+            reason="A stored alternative was selected as a separate proposal.",
+            payload={
+                "alternative_ordinal": ordinal,
+                "replacement_plan_id": replacement.plan_id,
+            },
+        )
+        self.ledger.record_integration_event(
+            replacement.plan_id, "ALTERNATIVE_DERIVED_FROM", actor="PLANNER",
+            reason="This proposal was derived from a stored alternative.",
+            payload={
+                "source_plan_id": plan_id,
+                "alternative_ordinal": ordinal,
+            },
+        )
+        return replacement
+
     def activate(
         self, plan_id: str, *, adjudicator: str, rationale: str, evidence_refs
     ) -> PlanActivation:
