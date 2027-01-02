@@ -150,10 +150,14 @@ class EruditeRuntime:
             if getattr(self.conversation, "memory_core", None) is None:
                 self.conversation.memory_core = configured_memory_core
             if getattr(self.conversation, "episodic_memory", None) is None:
-                self.conversation.episodic_memory = EpisodicMemoryStore(
-                    configured_memory_core.long_term.path
-                )
-                self._owns_episodic_memory = True
+                existing_episodic = getattr(self.memory_runtime, "episodic", None)
+                if existing_episodic is not None:
+                    self.conversation.episodic_memory = existing_episodic
+                else:
+                    self.conversation.episodic_memory = EpisodicMemoryStore(
+                        configured_memory_core.long_term.path
+                    )
+                    self._owns_episodic_memory = True
             if self.memory_runtime is None:
                 self.memory_runtime = MemoryRuntime(
                     configured_memory_core, episodic=self.conversation.episodic_memory
