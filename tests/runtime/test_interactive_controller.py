@@ -125,8 +125,8 @@ class InteractiveControllerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             workspace_path = Path(directory) / "workspace.json"
             output = StringIO()
-            with patch.dict(os.environ, {"ERU_CBIT_WORKSPACE": str(workspace_path)}), \\
-                    patch("eru.runtime.interactive._NATIVE_DATASET", workspace_path / "missing.gz"), \\
+            with patch.dict(os.environ, {"ERU_CBIT_WORKSPACE": str(workspace_path)}), \
+                    patch("eru.runtime.interactive._NATIVE_DATASET", workspace_path / "missing.gz"), \
                     patch(
                         "builtins.input",
                         side_effect=[
