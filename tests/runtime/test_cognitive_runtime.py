@@ -409,6 +409,55 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(guard.last_preflight.action_id, "inspect-state")
         self.assertEqual(len(self.integrated.agency.records(kind="ACTION_PREFLIGHT")), 1)
 
+
+    def test_self_model_state_can_block_otherwise_approved_action(self):
+        from eru.knowledge.core.self_model import InternalSignal
+
+        core = self.interface.workspace.reasoner.core
+        subject = core.create_concept(label="SELF_MODEL_GUARD_SUBJECT")
+        state = core.create_concept(label="SELF_MODEL_GUARD_STATE")
+        claim = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", subject.id), Argument("OBJECT", state.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        evidence = core.create_evidence(
+            claim.id, EvidenceStance.SUPPORTS, "self-model-guard-sensor", 0.95
+        )
+        self.integrated.self_model_ledger.record_internal_state(
+            "high-risk-context",
+            {InternalSignal.RISK: 0.95},
+            source="risk-assessor",
+            evidence_refs=("trace:self-model-risk",),
+        )
+
+        def provide(action_id, visible_state):
+            return ActionDeliberationSpec(
+                model=UncertainAction(
+                    action_id,
+                    (DecisionOutcome("success", 1.0, 1.0),),
+                    "agency preflight is otherwise approved",
+                ),
+                context=DecisionContext.GAME,
+                consequence=ConsequenceLevel.LOW,
+                reversible=True,
+                human_authorized=False,
+                evidence_basis=((str(claim.id), (str(evidence.id),)),),
+                policy=UncertainDecisionPolicy(),
+            )
+
+        guard = self.cognitive.create_action_guard(provide)
+        self.assertFalse(guard(
+            "advance", {"visible": "current", "context": "high-risk-context"}
+        ))
+        self.assertIsNotNone(guard.last_preflight)
+        self.assertTrue(guard.last_preflight.may_request_execution)
+        gate = self.integrated.self_model_ledger.action_gate_history("advance")[0]
+        self.assertFalse(gate.allowed)
+        self.assertEqual(gate.blockers, ("REQUIRE_STRICTER_ACTION_PREFLIGHT",))
+
     def _action_evaluations(self, evidence_ids):
         predicted = ActionEvaluation(
             "switch-on", "test-lab",
