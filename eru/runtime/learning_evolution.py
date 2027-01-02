@@ -858,7 +858,8 @@ class LearningEvolutionEngine:
             ))
             challenged = tuple(sorted(
                 node.proposition_id for node in trace.nodes
-                if node.assessment in {
+                if node.proposition_id != conclusion_id
+                and node.assessment in {
                     PropositionAssessment.CHALLENGED,
                     PropositionAssessment.CONFLICTING,
                 }
