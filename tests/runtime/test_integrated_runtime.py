@@ -9,6 +9,7 @@ from eru.knowledge.core.semantic_core import (
     Argument, EvidenceStance, Polarity, Quantification, Scope,
 )
 from eru.runtime.integrated_runtime import EruditeRuntime
+from eru.runtime.conversation_loop import ConversationLoop
 from eru.runtime.message import ConversationMessage, MessageAct
 from eru.knowledge.stores.memory_core import (
     LongTermMemoryStore, MemoryCore, MemoryDraft, MemoryKind, MemoryOrigin, EpistemicStatus,
@@ -359,6 +360,25 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         self.assertEqual(store.get(old.id).content, "Old project status")
         self.assertEqual(store.supersession_for(new.id)[1].prior_memory_id, old.id)
         store.close()
+
+    def test_runtime_does_not_close_borrowed_conversation_loop(self):
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        supplied_loop = ConversationLoop(self.interface, memory_core=memory)
+        runtime = EruditeRuntime(
+            self.interface, self.database, session_id="borrowed-conversation",
+            conversation_loop=supplied_loop,
+        )
+        runtime.close()
+        try:
+            turn = supplied_loop.handle(ConversationMessage(
+                MessageAct.GREETING, "Borrowed loop remains alive", speaker="USER"
+            ))
+            self.assertEqual(turn.status, "EVIDENCE_RECORDED")
+            self.assertEqual(supplied_loop.episodic_memory.count(), 2)
+        finally:
+            supplied_loop.close()
+            store.close()
 
     def test_runtime_reopens_memory_and_episode_history_after_restart(self):
         store = LongTermMemoryStore(self.database)
