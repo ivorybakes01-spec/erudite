@@ -50,6 +50,7 @@ jobs:
             tests.runtime.test_cognitive_memory_requests \
             tests.knowledge.test_plan_lifecycle \
             tests.runtime.test_cognitive_plan_requests \
+            tests.runtime.test_conversation_memory_formation \
             tests.runtime.test_pre_output \
             tests.runtime.test_reasoning_cycle -v
 
