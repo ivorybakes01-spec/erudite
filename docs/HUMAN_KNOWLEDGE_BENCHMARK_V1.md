@@ -10,12 +10,13 @@ interface.
 - Runner: `python tools/human_knowledge_benchmark.py`
 - Tests: `tests/knowledge/test_human_knowledge_benchmark.py`
 - Dataset schema: `ERUDITE_HUMAN_KNOWLEDGE_QUERY_BENCHMARK_V1`
-- Cases: 48
+- Cases: 66
 
 The benchmark covers exact CBit questions across psychology, learning,
 memory, cognition, coping, culture, socialization, groups, family, power,
 self-perception, self-disclosure, emotion communication, listening, conflict,
-friendship, and multiple ethical traditions. It also tests open-slot pattern retrieval,
+friendship, family systems, development systems, parenting, and family
+engagement alongside multiple ethical traditions. It also tests open-slot pattern retrieval,
 unknown claims, exact context scope, empty result sets, malformed-query
 refusal, and the requirement that a question must not mutate the source
 workspace.
@@ -31,7 +32,10 @@ The expected pattern counts are deliberately separated by context, including
 `PHILOSOPHY:ETHICS`, `ETHICS:MILL_UTILITARIANISM`,
 `ETHICS:KANTIAN_ETHICS`, `ETHICS:ARISTOTELIAN_VIRTUE_ETHICS`,
 `PSYCHOLOGY:SELF_PERCEPTION`, `PSYCHOLOGY:LISTENING`,
-`PSYCHOLOGY:CONFLICT`, and `PSYCHOLOGY:FRIENDSHIP`.
+`PSYCHOLOGY:CONFLICT`, `PSYCHOLOGY:FRIENDSHIP`,
+`HUMAN:DEVELOPMENT_SYSTEMS`, `HUMAN:FAMILY_SYSTEMS`,
+`HUMAN:PARENTING`, `HUMAN:FAMILY_ENGAGEMENT`,
+`HUMAN:SOCIALIZATION`, and `HUMAN:FAMILY`.
 A pattern query does not silently combine distinct scopes.
 
 ## Important limitations
@@ -48,14 +52,10 @@ established truth. The importer leaves knowledge unpromoted, and the
 question-answerer preserves the distinction between supported, inferred,
 conflicting, and unknown results.
 
-Validation: GitHub Actions commit
-b2c5769e2cfaf6d3635f7de7b930035e29810152 passed the expanded benchmark:
-48/48 exact dispositions and retrieval results. The same run passed 76
-focused tests and 2,049 full-suite tests (14 optional skips). A subsequent
-runtime-test commit b4be79516b5b7f7a1fa628b8b71157531e809f28 also passed
-76 focused and 2,049 full-suite tests (14 optional skips).
-
-This result applies to the visible regression dataset only.
+The previous 48-case set passed 48/48 in GitHub Actions. The expanded
+66-case set adds family systems, ecological development contexts, parenting
+frameworks, and family-engagement practices. Its validation is pending; do
+not carry the earlier benchmark result forward to this expanded dataset.
 
 The persistent next step is a separately authored held-out benchmark that
 tests retrieval, context preservation, contradictory sources, stale or
