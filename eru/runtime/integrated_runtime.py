@@ -107,9 +107,12 @@ class EruditeRuntime:
             raise ValueError("memory configuration must be supplied through either conversation_loop or runtime, not both")
         self.interface = interface
         self.human_knowledge_report = None
+        self.human_knowledge_audit = None
         if load_human_knowledge_catalog:
             from eru.knowledge.core.human_knowledge import load_human_knowledge
+            from eru.knowledge.core.human_knowledge_quality import audit_human_knowledge
             self.human_knowledge_report = load_human_knowledge(self.interface)
+            self.human_knowledge_audit = audit_human_knowledge()
         self.conversation = conversation_loop or ConversationLoop(
             interface,
             memory_core=memory_core,
