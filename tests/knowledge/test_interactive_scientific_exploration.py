@@ -11,6 +11,10 @@ from eru.knowledge.core.world_context import WorldContextEngine
 from eru.knowledge.core.world_model import WorldModel
 
 
+def current_legal_action(adapter, action, state):
+    return dict(adapter.observe()) == dict(state) and action in adapter.available_actions()
+
+
 class SequentialBoardAdapter:
     environment_id = "sequential-board-test"
 
@@ -48,9 +52,10 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
     def test_advances_live_state_without_replaying_or_exposing_hidden_layout(self):
         adapter = SequentialBoardAdapter()
         cycle = ScientificLearningCycle()
-        report = InteractiveScientificExplorationSession(cycle, adapter).run(
-            max_actions=5
-        )
+        report = InteractiveScientificExplorationSession(
+            cycle, adapter,
+            action_guard=lambda action, state: current_legal_action(adapter, action, state),
+        ).run(max_actions=5)
 
         self.assertEqual(report.bootstrap_actions, 2)
         self.assertEqual(report.discriminating_experiments, 0)
@@ -78,6 +83,7 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
             ScientificLearningCycle(),
             adapter,
             context=context,
+            action_guard=lambda action, state: current_legal_action(adapter, action, state),
         ).run(max_actions=2)
 
         self.assertIsNotNone(report.context)
@@ -114,6 +120,7 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
             action_policy=policy,
             context=context,
             use_discriminating_experiments=False,
+            action_guard=lambda action, state: current_legal_action(adapter, action, state),
         )
 
         session.run(max_actions=1)
@@ -154,7 +161,10 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
         context = WorldContextEngine(WorldModel("another-environment"))
         with self.assertRaisesRegex(ValueError, "context environment"):
             InteractiveScientificExplorationSession(
-                ScientificLearningCycle(), adapter, context=context
+                ScientificLearningCycle(),
+                adapter,
+                context=context,
+                action_guard=lambda action, state: current_legal_action(adapter, action, state),
             )
 
     def test_rejects_action_policy_choice_outside_current_legal_actions(self):
@@ -163,6 +173,7 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
             ScientificLearningCycle(),
             adapter,
             action_policy=lambda state, actions: "reveal:999",
+            action_guard=lambda action, state: current_legal_action(adapter, action, state),
         )
         with self.assertRaisesRegex(ValueError, "currently legal"):
             session.run(max_actions=1)
@@ -175,10 +186,18 @@ class InteractiveScientificExplorationTests(unittest.TestCase):
                     "anything", "stale",
                 )
 
+        adapter = StaleAdapter()
         with self.assertRaisesRegex(ValueError, "different from the current observation"):
             InteractiveScientificExplorationSession(
-                ScientificLearningCycle(), StaleAdapter()
+                ScientificLearningCycle(),
+                adapter,
+                action_guard=lambda action, state: current_legal_action(adapter, action, state),
             ).run(max_actions=1)
+
+    def test_missing_guard_is_rejected_at_construction(self):
+        adapter = SequentialBoardAdapter()
+        with self.assertRaises(TypeError):
+            InteractiveScientificExplorationSession(ScientificLearningCycle(), adapter)
 
 
 if __name__ == "__main__":
