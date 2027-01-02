@@ -89,6 +89,11 @@ class MemoryIntelligenceTests(unittest.TestCase):
         self.assertEqual(review.review_kind, "POSSIBLE_CONTRADICTION")
         self.assertIn("POSSIBLE_POLARITY_DIFFERENCE", review.signals)
         self.assertIn("POSSIBLE_VALUE_DIFFERENCE", review.signals)
+        self.assertEqual(review.first_evidence.record_id, first.id)
+        self.assertEqual(review.first_evidence.origin, MemoryOrigin.TOLD.value)
+        self.assertEqual(review.first_evidence.epistemic_status, EpistemicStatus.REPORTED.value)
+        self.assertEqual(review.first_evidence.source, "test source")
+        self.assertEqual(review.second_evidence.record_id, second.id)
 
         third = self.add("The gateway service currently runs on port 8080")
         fourth = self.add("The gateway service previously ran on port 8081")
@@ -126,6 +131,10 @@ class MemoryIntelligenceTests(unittest.TestCase):
             self.intelligence.propose_associations(first.id, limit=0)
         with self.assertRaises(ValueError):
             self.intelligence.review_revisions(first.id, minimum_similarity=1.1)
+        with self.assertRaises(ValueError):
+            self.intelligence.review_revisions(first.id, minimum_similarity=True)
+        with self.assertRaises(ValueError):
+            self.intelligence.review_revisions(first.id, limit=True)
 
 
     def test_entity_resolution_uses_explicit_labels_and_preserves_evidence(self):
