@@ -13,6 +13,7 @@ from eru.knowledge.core.plan_lifecycle import (
 )
 from eru.runtime.cbit_conversation import parse_cbit_tuple
 from eru.runtime.cbit_planning import parse_action_schema
+from eru.runtime.integrated_runtime import EruditeRuntime
 
 
 class PlanLifecycleTests(unittest.TestCase):
@@ -65,6 +66,19 @@ class PlanLifecycleTests(unittest.TestCase):
             rationale="Reviewed the proposed plan",
             evidence_refs=("evidence:current-world-state",),
         )
+
+    def test_integrated_runtime_exposes_shared_plan_lifecycle(self):
+        runtime_path = Path(self.temp.name) / "integrated-runtime.sqlite3"
+        runtime = EruditeRuntime(
+            DeveloperInterface(), runtime_path, session_id="plan-lifecycle-integration"
+        )
+        try:
+            self.assertIsInstance(runtime.plan_lifecycle_ledger, PlanLifecycleLedger)
+            self.assertIsInstance(runtime.planning, PlanLifecycleCoordinator)
+            self.assertIs(runtime.planning.agency, runtime.agency_coordinator)
+            self.assertIs(runtime.planning.ledger, runtime.plan_lifecycle_ledger)
+        finally:
+            runtime.close()
 
     def test_plan_is_persisted_as_proposal_and_never_auto_activated(self):
         plan = self.create_proposal(risk_estimates={"unlock": 0.1, "cross": 0.2})
