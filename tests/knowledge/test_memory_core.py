@@ -242,6 +242,9 @@ class MemoryCoreTests(unittest.TestCase):
                 self.assertEqual(store.get("old").content, old.content)
                 self.assertEqual(store.get("new").content, new.content)
                 self.assertEqual(store.supersession_for("old")[0], decision)
+                self.assertNotIn("old", {item.id for item in store.list()})
+                self.assertIn("old", {item.id for item in store.list(include_superseded=True)})
+                self.assertEqual(store.search("project uses design A"), ())
             with LongTermMemoryStore(path) as reopened:
                 self.assertEqual(reopened.supersession_for("new")[1].supersession_id,
                                  decision.supersession_id)
