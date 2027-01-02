@@ -113,6 +113,7 @@ class AssociativeMemoryRetriever:
                         (seed.record.id, record.id))
                     memory_starts.append((record.id, (seed.record.id, record.id), (), 1))
 
+            reachable_memory_ids = {item[0] for item in memory_starts}
             for start_id, initial_path, initial_links, initial_depth in memory_starts:
                 remaining = max_depth - initial_depth
                 if remaining <= 0:
@@ -122,6 +123,7 @@ class AssociativeMemoryRetriever:
                     limit=max(1, limit * 4),
                 )
                 for item in traversed:
+                    reachable_memory_ids.add(item.record.id)
                     links = initial_links + tuple(
                         self.structure.get_link(link_id) for link_id in item.link_ids
                     )
@@ -136,12 +138,7 @@ class AssociativeMemoryRetriever:
 
             # Episodes explicitly reference long-term records. Follow those
             # references in the reverse direction without treating them as proof.
-            related_ids = {
-                memory_id for start_id, _, _, _ in memory_starts
-                for memory_id in (start_id,)
-            }
-            for start_id, _, _, _ in memory_starts:
-                related_ids.add(start_id)
+            related_ids = reachable_memory_ids
             for episode in self.episodic.list(limit=10000):
                 shared = tuple(sorted(related_ids.intersection(episode.related_memory_ids)))
                 if not shared:
