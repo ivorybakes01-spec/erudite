@@ -95,6 +95,8 @@ class CognitivePlanRequestTests(unittest.TestCase):
             alternatives[0].steps[0].action,
         )
         self.assertIn("no action was activated or executed", selected.english_readback)
+        for cbit in selected.cbit_output.splitlines():
+            self.assertIsNotNone(parse_cbit_tuple(cbit))
 
     def test_cbit_plan_progress_returns_persisted_status_and_step_references(self):
         objective = CognitiveRuntime.encode_reference("OBJECTIVE_", "reach-gate")
