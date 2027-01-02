@@ -195,8 +195,11 @@ class MemoryIntelligence:
         Text similarity cannot determine whether facts contradict or circumstances
         changed, and no record is revised or superseded.
         """
-        if not 0.0 <= minimum_similarity <= 1.0 or limit < 1:
-            raise ValueError("minimum_similarity must be in [0, 1] and limit positive")
+        if (isinstance(minimum_similarity, bool)
+                or not isinstance(minimum_similarity, (int, float))
+                or not 0.0 <= minimum_similarity <= 1.0
+                or isinstance(limit, bool) or not isinstance(limit, int) or limit < 1):
+            raise ValueError("minimum_similarity must be numeric in [0, 1] and limit a positive integer")
         source = self.long_term.get(memory_id, include_archived=False)
         source_terms = _terms(source.content)
         candidates: list[RevisionReview] = []
