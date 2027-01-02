@@ -30,20 +30,37 @@ class HumanKnowledgeCatalogTests(unittest.TestCase):
         entries = human_knowledge_v1()
         sources = human_knowledge_sources()
         self.assertGreaterEqual(len(entries), 35)
-        self.assertGreaterEqual(len(sources), 28)
+        self.assertGreaterEqual(len(sources), 40)
         self.assertEqual(validate_human_knowledge(entries, sources), ())
         self.assertTrue(all(item.cbit.context for item in entries))
         self.assertTrue(all(item.source_ids for item in entries))
         self.assertTrue(all(item.claim_kind for item in entries))
         topics = {item.topic for item in entries}
         self.assertTrue({
-            "learning", "memory", "problem-solving", "intelligence", "stress", "coping"
+            "learning", "memory", "problem-solving", "intelligence", "stress", "coping",
+            "culture", "socialization", "groups", "family", "power", "virtue-ethics",
+            "egoism", "social-contract", "utilitarianism", "deontology",
         }.issubset(topics))
 
     def test_sources_without_explicit_reuse_terms_are_rejected(self):
         source = human_knowledge_sources()[0]
         with self.assertRaisesRegex(ValueError, "explicit public-domain"):
             replace(source, license_note="Reuse status has not been checked.")
+
+    def test_cc_by_source_with_unstated_version_is_not_mislabeled(self):
+        source = human_knowledge_sources()[-1]
+        sociology_source = next(
+            item for item in human_knowledge_sources()
+            if item.id == "sociology-book-license"
+        )
+        self.assertIn("version", sociology_source.license_note.lower())
+        self.assertEqual(
+            replace(
+                sociology_source,
+                license_note="Creative Commons Attribution (CC BY); version not stated.",
+            ).license_note,
+            "Creative Commons Attribution (CC BY); version not stated.",
+        )
 
     def test_invalid_source_and_duplicate_entry_ids_are_rejected(self):
         entries = human_knowledge_v1()
