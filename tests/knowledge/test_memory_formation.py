@@ -29,13 +29,14 @@ class MemoryFormationPolicyTests(unittest.TestCase):
 
     def test_rehearsal_and_future_relevance_make_persistent_candidate(self):
         result = MemoryFormationPolicy().assess(
-            self.draft(importance=0.7), rehearsals=3, future_relevance=0.8
+            self.draft(importance=0.7), rehearsals=3, future_relevance=0.8,
+            uniqueness=0.8, source_quality=0.9
         )
         self.assertEqual(result.recommendation, RetentionRecommendation.PERSISTENT_CANDIDATE)
 
     def test_high_consequence_and_importance_make_candidate(self):
         result = MemoryFormationPolicy().assess(
-            self.draft(importance=0.8), consequence=0.9
+            self.draft(importance=0.8), consequence=0.9, source_quality=0.9
         )
         self.assertEqual(result.recommendation, RetentionRecommendation.PERSISTENT_CANDIDATE)
 
@@ -65,6 +66,32 @@ class MemoryFormationPolicyTests(unittest.TestCase):
     def test_policy_thresholds_are_validated(self):
         with self.assertRaises(ValueError):
             MemoryFormationPolicy(review_rehearsals=4, persistent_rehearsals=3)
+
+    def test_repetition_without_uniqueness_or_future_value_is_not_persistent(self):
+        result = MemoryFormationPolicy().assess(
+            self.draft(importance=0.8), rehearsals=20,
+            future_relevance=0.9, uniqueness=0.1, source_quality=0.9,
+        )
+        self.assertNotEqual(result.recommendation, RetentionRecommendation.PERSISTENT_CANDIDATE)
+
+    def test_low_source_quality_blocks_persistent_candidate(self):
+        result = MemoryFormationPolicy().assess(
+            self.draft(importance=0.9), rehearsals=10,
+            future_relevance=0.95, uniqueness=0.9, source_quality=0.2,
+        )
+        self.assertNotEqual(result.recommendation, RetentionRecommendation.PERSISTENT_CANDIDATE)
+
+    def test_explicit_keep_overrides_automated_signal_thresholds(self):
+        result = MemoryFormationPolicy().assess(
+            self.draft(), explicitly_keep=True, uniqueness=0.0, source_quality=0.0,
+        )
+        self.assertEqual(result.recommendation, RetentionRecommendation.PERSISTENT_CANDIDATE)
+
+    def test_source_quality_and_uniqueness_are_validated(self):
+        with self.assertRaises(ValueError):
+            MemoryFormationPolicy().assess(self.draft(), uniqueness=1.1)
+        with self.assertRaises(ValueError):
+            MemoryFormationPolicy().assess(self.draft(), source_quality=-0.1)
 
 
 if __name__ == "__main__":
