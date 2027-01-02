@@ -162,6 +162,15 @@ class MemoryRuntime:
         """Assess and place a new record in working memory, never auto-persisting."""
         self._ensure_open()
         self._validate_signals(signals)
+        if memory_id is not None:
+            if not isinstance(memory_id, str) or not memory_id.strip():
+                raise ValueError("memory_id must be non-empty text")
+            try:
+                self.long_term.get(memory_id)
+            except KeyError:
+                pass
+            else:
+                raise ValueError("memory_id already exists in long-term memory")
         assessment = self.formation_policy.assess(
             draft,
             rehearsals=signals.rehearsals,
@@ -315,8 +324,14 @@ class MemoryRuntime:
         if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
             raise ValueError("limit must be a positive integer")
         results: list[UnifiedMemoryResult] = []
+        persisted_ids = {
+            item.record.id
+            for item in self.long_term.search(query, limit=limit * 4)
+        }
         for item in self.memory_core.recall(query, limit=limit * 4):
-            source_type = "WORKING" if item.record.id in self.memory_core.working.ids() else "LONG_TERM"
+            source_type = (
+                "LONG_TERM" if item.record.id in persisted_ids else "WORKING"
+            )
             results.append(UnifiedMemoryResult(
                 source_type, item.record, item.score, item.matched_terms
             ))
