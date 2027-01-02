@@ -92,8 +92,9 @@ Status labels:
   explicit approval argument. It does not alter epistemic status.
 - `MemoryIntelligence.review_revisions()` labels candidate pairs as
   POSSIBLE_CONTRADICTION, POSSIBLE_UPDATE, or RELATED_OR_UNCLEAR from
-  polarity, temporal, and numeric-difference signals. These labels are
-  heuristic review candidates, not semantic proof. `runtime.supersede_memory()`
+  polarity, temporal, and numeric-difference signals. Each review now carries
+  both source records' origin, epistemic status, and source provenance. These
+  labels are heuristic review candidates, not semantic proof. `runtime.supersede_memory()`
   records an explicit adjudication in an append-only table; it requires
   approval, adjudicator, source, and note, rejects cycles and ambiguous
   one-to-many chains, and never deletes or rewrites either memory. Default
@@ -106,7 +107,11 @@ Status labels:
   and is not silently persisted. Long-term record mutations and their audit
   events now commit atomically; episodic multi-row writes and supersession
   adjudications use SQLite transactions with foreign-key enforcement, busy
-  timeouts, and full synchronous durability.
+  timeouts, and full synchronous durability. Supersession chain validation is
+  serialized inside an immediate write transaction to prevent reciprocal
+  concurrent decisions from creating a cycle. Focused tests now cover injected
+  audit-write failure and competing supersession decisions; execution remains
+  pending.
 
 **Remaining work**
 - Add evidence-backed calibration of uniqueness and source-quality signals;
