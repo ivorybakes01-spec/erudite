@@ -142,9 +142,13 @@ class LearningEvolutionEngineTests(unittest.TestCase):
     def test_meta_learning_is_context_and_task_scoped(self):
         engine = self.learning.evolution
         for index, reward in enumerate(("0.4", "0.8", "0.6")):
+            trial_evidence = self.core.create_evidence(
+                self.p1.id, EvidenceStance.SUPPORTS, "lab-A", 0.9,
+                content=f"independent calibration record {index}",
+            )
             result = engine.record_strategy_trial(
                 f"TRIAL-{index}", "classification", "evidence-first", reward,
-                context="materials", source="lab-A", evidence_ids=(str(self.e1.id),),
+                context="materials", source="lab-A", evidence_ids=(str(trial_evidence.id),),
             )
         self.assertEqual(result.disposition, "EVALUATED")
         self.assertEqual(result.mean_reward, Decimal("0.6"))
@@ -172,8 +176,8 @@ class LearningEvolutionEngineTests(unittest.TestCase):
             quantification=Quantification.GENERIC,
             context="materials",
         )
-        self.core.add_derivation(
-            derived.id, rule="TEST_RULE", premises=(self.p1.id,),
+        self.core.create_derivation(
+            derived.id, "TEST_RULE", (self.p1.id,),
         )
         review = self.learning.evolution.dependent_conclusions(str(self.p1.id))
         self.assertIn(str(derived.id), review.dependent_proposition_ids)
