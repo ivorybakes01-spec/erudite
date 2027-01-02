@@ -104,7 +104,9 @@ Status labels:
   one-to-many chains, and never deletes or rewrites either memory. Default
   list/search omit superseded predecessors by default; explicit
   `include_superseded=True` history access can include them, and their
-  source/event history remains intact.
+  source/event history remains intact. Superseded endpoints are also excluded
+  from active typed-link traversal and episode-to-memory association, while
+  historical links and episode references remain preserved.
 - Runtime shutdown closes its owned auxiliary memory-structure and
   conversation/episodic connections while leaving caller-owned long-term
   memory stores open. Durable episodic and adjudication records survive
