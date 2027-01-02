@@ -348,7 +348,7 @@ CBIT_HELP_TEXT = """
 CBit-only interactive commands:
 
   message <ACT: CBit message>
-      Send an explicit CBit ASSERTION, QUESTION, or REQUEST envelope.
+      Send an explicit CBit ASSERTION, QUESTION, REQUEST, GREETING, THANKS, or GOODBYE envelope.
       e.g. message QUESTION: ASK (DOG CAN FLY)
       e.g. message ASSERTION: (ALICE READ BOOK)
       e.g. message REQUEST: (ERU REQUEST_AGENCY_OBJECTIVES ACTIVE)
