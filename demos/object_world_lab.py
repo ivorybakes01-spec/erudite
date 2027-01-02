@@ -42,6 +42,12 @@ def main():
             cycle,
             world,
             action_policy=lambda _state, _actions, selected=action: selected,
+            # This is an isolated toy world: authorize only if the requested
+            # action is still legal in the exact visible state being reviewed.
+            action_guard=lambda requested, visible: (
+                dict(world.observe()) == dict(visible)
+                and requested in world.available_actions()
+            ),
             use_discriminating_experiments=False,
         ).run(max_actions=1)
         transition = world.history[-1]
