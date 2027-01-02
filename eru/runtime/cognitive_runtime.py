@@ -130,6 +130,7 @@ class CognitiveRuntime:
         "REQUEST_PLAN_PROPOSAL",
         "REQUEST_PLAN_PROGRESS",
         "REQUEST_PLAN_HISTORY",
+        "REQUEST_PLAN_ALTERNATIVE",
     })
     SELF_MODEL_REQUESTS = frozenset({
         "REQUEST_SELF_MODEL_SNAPSHOT",
@@ -740,7 +741,7 @@ class CognitiveRuntime:
         """Encode arbitrary UTF-8 text as a CBit-safe uppercase hexadecimal label."""
         if prefix not in {
             "QUERY_", "MEMORY_", "EPISODE_", "CONTEXT_",
-            "OBJECTIVE_", "PLAN_", "STEP_", "EVENT_",
+            "OBJECTIVE_", "PLAN_", "STEP_", "EVENT_", "ALTERNATIVE_",
         }:
             raise ValueError("unsupported CBit reference prefix")
         return CognitiveRuntime._encode_cbit_reference(prefix, value)
@@ -1038,9 +1039,17 @@ class CognitiveRuntime:
                 objective_id = self._decode_cbit_reference(request.object, "OBJECTIVE_")
                 plan = self.runtime.planning.propose_for_objective(objective_id)
                 token = self._encode_cbit_reference("PLAN_", plan.plan_id)
+                alternatives = self.runtime.planning.alternatives(plan.plan_id)
+                alternative_tokens = [
+                    self._encode_cbit_reference(
+                        "ALTERNATIVE_", f"{plan.plan_id}:{alternative.ordinal}"
+                    )
+                    for alternative in alternatives
+                ]
                 readback = (
                     f"Created plan proposal {plan.plan_id} version {plan.version} "
-                    f"for objective {objective_id} with {len(self.runtime.plan_lifecycle_ledger.steps(plan.plan_id))} step(s). "
+                    f"for objective {objective_id} with {len(self.runtime.plan_lifecycle_ledger.steps(plan.plan_id))} step(s) "
+                    f"and {len(alternatives)} alternative(s). "
                     "The proposal is not activated and no action was executed. "
                     "Risk and resource assessments are required before activation."
                 )
@@ -1049,6 +1058,44 @@ class CognitiveRuntime:
                     (CognitiveTraceStep(
                         "propose_objective_plan", "COMPLETED",
                         "Existing symbolic planner produced a persistent proposal; no action was executed.",
+                        plan.plan_id,
+                    ),),
+                    plan_record=plan,
+                    english_readback=readback,
+                    cbit_output="\n".join(
+                        [f"(ERU RETURN_PLAN {token})"]
+                        + [
+                            f"(ERU RETURN_PLAN_ALTERNATIVE {alternative_token})"
+                            for alternative_token in alternative_tokens
+                        ]
+                    ),
+                )
+                return self._review_result(result, request_text, readback)
+            if predicate == "REQUEST_PLAN_ALTERNATIVE":
+                encoded = self._decode_cbit_reference(
+                    request.object, "ALTERNATIVE_"
+                )
+                try:
+                    source_plan_id, ordinal_text = encoded.rsplit(":", 1)
+                    ordinal = int(ordinal_text)
+                except (ValueError, TypeError) as error:
+                    raise ValueError(
+                        "alternative reference must encode plan ID and ordinal"
+                    ) from error
+                plan = self.runtime.planning.propose_alternative(
+                    source_plan_id, ordinal
+                )
+                token = self._encode_cbit_reference("PLAN_", plan.plan_id)
+                readback = (
+                    f"Created separate proposal {plan.plan_id} from alternative "
+                    f"{ordinal} of {source_plan_id}. It remains PROPOSED; "
+                    "no action was activated or executed."
+                )
+                result = CognitiveRuntimeResult(
+                    "plan_alternative", "PROPOSAL_CREATED",
+                    (CognitiveTraceStep(
+                        "propose_plan_alternative", "COMPLETED",
+                        "Stored alternative as a separate proposal; no action was executed.",
                         plan.plan_id,
                     ),),
                     plan_record=plan,
