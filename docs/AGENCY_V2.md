@@ -114,12 +114,18 @@ requires an action guard before it can execute a selected experiment.
 `ScientificExplorationSession` applies the same guard before every bootstrap
 trial and every later discriminating experiment. The live
 `InteractiveScientificExplorationSession` also requires a guard and calls it
-immediately before every live-environment mutation. A missing guard is a
-construction error; a false result, non-boolean result, or guard exception
-prevents the adapter call. The toy object-world demos provide an explicit
-state-and-legality guard for their isolated simulated environments; real
-environment adapters should wire `AgencyActionGuard` to the current
-SemanticCore evidence and consequence policy.
+immediately before every live-environment mutation. After the guard returns,
+the session observes the environment again and verifies that the visible state
+is unchanged and the action remains legal. A state change, terminal transition,
+or withdrawn legal action stops the session before the adapter call. The
+adapter must still validate state and legality atomically inside its execution
+method; orchestration-level revalidation cannot eliminate races originating
+inside an external environment. A missing guard is a construction error; a
+false result, non-boolean result, or guard exception prevents the adapter call.
+The toy object-world demos provide an explicit state-and-legality guard for
+their isolated simulated environments; real environment adapters should wire
+`AgencyActionGuard` to the current SemanticCore evidence and consequence
+policy.
 
 ## Example
 
