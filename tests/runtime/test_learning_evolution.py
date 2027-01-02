@@ -185,7 +185,7 @@ class LearningEvolutionEngineTests(unittest.TestCase):
         second = engine.review_retention((str(self.p1.id), "missing-proposition"))
         self.assertEqual(second.missing_proposition_ids, ("missing-proposition",))
         self.assertIn(
-            "CANONICAL_PROPOSITIONS_MISSING_SINCE_PREVIOUS_CHECKPOINT",
+            "CANONICAL_PROPOSITIONS_MISSING_SINCE_BASELINE",
             second.warnings,
         )
 
