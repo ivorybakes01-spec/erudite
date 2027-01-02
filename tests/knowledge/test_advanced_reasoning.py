@@ -211,7 +211,8 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
     def test_no_external_action_is_executed(self):
         proposition, _ = self.assert_fact("DEVICE", "IS_A", "APPLIANCE")
         report = self.coordinator.reason(AdvancedReasoningRequest(
-            ProblemDecomposition((ProblemPart("base", "Check device.", (str(proposition.id),)),)),\n            context="advanced-test"
+            ProblemDecomposition((ProblemPart("base", "Check device.", (str(proposition.id),)),)),
+            context="advanced-test"
         ))
         self.assertIn("No external action is executed", report.limitations[-2])
 
