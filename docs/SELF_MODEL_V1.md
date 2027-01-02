@@ -90,7 +90,9 @@ produces an explicit request for an internal-state assessment.
   with a self-model gate. High uncertainty, low confidence, unresolved
   objective conflict, high cognitive load, or high risk can block an otherwise
   approved action. The agency preflight still runs first and is retained.
-  Missing internal state is recorded but does not override the existing agency
+  Only a state snapshot matching the action's explicit context is used; a
+  global or different-context snapshot is never silently reused. Missing
+  context-specific state is recorded but does not override the existing agency
   policy in this version.
 
 ## CBit read-only interface
