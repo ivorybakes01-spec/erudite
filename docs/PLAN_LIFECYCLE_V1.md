@@ -19,7 +19,8 @@ unblocking, replanning, and abandonment are explicit lifecycle operations.
 3. **Activate:** require an adjudicator, rationale, and evidence references.
    Activation does not execute the first action; it only makes the first step
    READY for an external executor.
-4. **Start:** explicitly mark the next ready step IN_PROGRESS.
+4. **Start:** explicitly mark the next ready step IN_PROGRESS with fresh
+   precondition/current-state evidence references.
 5. **Verify:** record observed outcome, success/failure, source, and evidence.
    A failed step marks the plan FAILED; it does not automatically replan.
 6. **Block/unblock:** blockers require evidence; unblocking requires explicit
@@ -66,6 +67,9 @@ goal is already satisfied.
 - Resource requirements are treated as per-step availability needs, not as
   automatically consumed inventory.
 - The lifecycle ledger does not invent risk or resource estimates.
+- Start evidence is recorded, but v1 does not independently replay every
+  planner precondition against a fresh environment snapshot; the adapter must
+  supply trustworthy current-state references.
 
 ## Integration
 
@@ -95,7 +99,9 @@ actions.
 - A proposal is not an activated plan.
 - Activation requires explicit adjudication and evidence.
 - No step execution occurs in this module.
-- Outcomes require evidence references and a declared success/failure result.
+- Step starts and outcomes require evidence references and a declared
+  success/failure result. The ledger preserves start and outcome references
+  separately.
 - Failure does not silently trigger a replacement plan.
 - Replanning preserves prior plan versions and their histories.
 - Stale, blocked, failed, or superseded plans cannot be advanced through
