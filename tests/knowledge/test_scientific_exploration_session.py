@@ -7,6 +7,9 @@ from eru.knowledge.core.scientific_exploration_session import ScientificExplorat
 from eru.knowledge.core.scientific_learning_cycle import ScientificLearningCycle
 
 
+ALLOW = lambda action, state: True
+
+
 class ScriptedAdapter:
     environment_id = "session-test-lab"
 
@@ -23,6 +26,7 @@ class ScriptedAdapter:
         )
 
     def execute_experiment(self, proposal):
+        self.calls += 1
         return EnvironmentExperimentResult(
             self.environment_id, dict(proposal.state_before), "odd",
             f"selected:{proposal.id}"
@@ -33,7 +37,7 @@ class ScientificExplorationSessionTests(unittest.TestCase):
     def test_runs_bootstrap_then_discriminating_experiment_within_budget(self):
         adapter = ScriptedAdapter()
         cycle = ScientificLearningCycle(minimum_support=2)
-        session = ScientificExplorationSession(cycle, adapter)
+        session = ScientificExplorationSession(cycle, adapter, action_guard=ALLOW)
 
         report = session.run(
             candidate_states=({"control": "same"},),
@@ -68,7 +72,9 @@ class ScientificExplorationSessionTests(unittest.TestCase):
                 raise AssertionError("no experiment should be selected")
 
         cycle = ScientificLearningCycle()
-        report = ScientificExplorationSession(cycle, StableAdapter()).run(
+        report = ScientificExplorationSession(
+            cycle, StableAdapter(), action_guard=ALLOW
+        ).run(
             candidate_states=({"mode": "fixed"},),
             candidate_actions=("sample",),
             repetitions_per_pair=2,
@@ -91,7 +97,7 @@ class ScientificExplorationSessionTests(unittest.TestCase):
                 raise AssertionError("not reached")
 
         session = ScientificExplorationSession(
-            ScientificLearningCycle(), LyingAdapter()
+            ScientificLearningCycle(), LyingAdapter(), action_guard=ALLOW
         )
         with self.assertRaisesRegex(ValueError, "different from the requested"):
             session.run(
@@ -99,6 +105,62 @@ class ScientificExplorationSessionTests(unittest.TestCase):
                 candidate_actions=("sample",),
                 max_trials=1,
             )
+
+    def test_refused_bootstrap_action_never_reaches_adapter(self):
+        adapter = ScriptedAdapter()
+        session = ScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            action_guard=lambda action, state: False,
+        )
+        with self.assertRaisesRegex(PermissionError, "refused the bootstrap"):
+            session.run(
+                candidate_states=({"control": "same"},),
+                candidate_actions=("sample",),
+                max_trials=1,
+            )
+        self.assertEqual(adapter.calls, 0)
+
+    def test_guard_must_return_a_boolean_before_bootstrap_execution(self):
+        adapter = ScriptedAdapter()
+        session = ScientificExplorationSession(
+            ScientificLearningCycle(),
+            adapter,
+            action_guard=lambda action, state: "yes",
+        )
+        with self.assertRaisesRegex(TypeError, "must return a boolean"):
+            session.run(
+                candidate_states=({"control": "same"},),
+                candidate_actions=("sample",),
+                max_trials=1,
+            )
+        self.assertEqual(adapter.calls, 0)
+
+    def test_guard_is_rechecked_before_each_selected_experiment(self):
+        adapter = ScriptedAdapter()
+        calls = 0
+
+        def guard(action, state):
+            nonlocal calls
+            calls += 1
+            # Four bootstrap actions are allowed; the selected experiment is not.
+            return calls <= 4
+
+        session = ScientificExplorationSession(
+            ScientificLearningCycle(minimum_support=2),
+            adapter,
+            action_guard=guard,
+        )
+        with self.assertRaisesRegex(PermissionError, "refused the experiment"):
+            session.run(
+                candidate_states=({"control": "same"},),
+                candidate_actions=("sample",),
+                repetitions_per_pair=4,
+                initial_trial_budget=4,
+                max_trials=5,
+            )
+        self.assertEqual(adapter.calls, 4)
+        self.assertEqual(calls, 5)
 
 
 if __name__ == "__main__":
