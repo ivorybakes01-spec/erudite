@@ -224,6 +224,47 @@ class HumanKnowledgeQualityAuditTests(unittest.TestCase):
             finally:
                 ledger.close()
 
+    def test_causal_feedback_is_not_assumed_to_be_an_invalid_cycle(self):
+        template = human_knowledge_v1()[0]
+        first = replace(
+            template,
+            id="audit-causes-a",
+            cbit=CBitInput("EVENT_A", "CAUSES", "EVENT_B", context="AUDIT:CAUSE"),
+        )
+        second = replace(
+            template,
+            id="audit-causes-b",
+            cbit=CBitInput("EVENT_B", "CAUSES", "EVENT_A", context="AUDIT:CAUSE"),
+        )
+        report = audit_human_knowledge(
+            entries=(first, second),
+            sources=human_knowledge_sources(),
+        )
+        self.assertFalse(any(
+            item.code == "DIRECTED_RELATION_CYCLE" for item in report.findings
+        ))
+
+    def test_new_source_page_invalidates_old_publication_review_set(self):
+        sources = human_knowledge_sources()
+        assessments = source_reliability_assessments(sources)
+        first = sources[0]
+        added_page = replace(
+            first,
+            id="new-page-after-review",
+            title="Additional page added after review",
+            url="https://example.org/new-page",
+            locator="New section",
+        )
+        report = audit_human_knowledge(
+            entries=human_knowledge_v1(),
+            sources=sources + (added_page,),
+            assessments=assessments,
+        )
+        self.assertTrue(any(
+            "source assessment page set does not match publication pages" in error
+            for error in report.catalog_errors
+        ))
+
     def test_reliability_is_publication_scoped_not_concept_scoped(self):
         entries = human_knowledge_v1()
         changed_concept = replace(entries[0], statement="Changed audit note only.")
