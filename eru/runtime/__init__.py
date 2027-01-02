@@ -44,7 +44,7 @@ from eru.runtime.learning_evolution import (
     EnvironmentChangeAssessment, ExperienceRecord, GeneralizationCandidate,
     InformationAcquisitionCandidate, KnowledgeRetentionReview,
     LearningEvolutionEngine, LearningEvolutionReport, LearningStrategyAssessment,
-    MistakeDiagnosis, SourceAssessment,
+    MistakeDiagnosis, PropositionHistory, SourceAssessment,
 )
 from eru.runtime.integrated_runtime import (
     AgencyCBitQueryResult, EruditeRuntime, IntegratedLearningQuestion, IntegratedRuntimeTurn,
@@ -63,7 +63,7 @@ __all__ = [
     "ConceptDiscoveryCandidate", "GeneralizationCandidate",
     "EnvironmentChangeAssessment", "MistakeDiagnosis", "CorrectionValidation",
     "LearningStrategyAssessment", "InformationAcquisitionCandidate",
-    "SourceAssessment", "DependentConclusionReview", "KnowledgeRetentionReview",
+    "SourceAssessment", "PropositionHistory", "DependentConclusionReview", "KnowledgeRetentionReview",
     "CognitiveRuntime", "CognitiveRuntimeResult", "CognitiveTraceStep",
     "ActionOutcomeReview", "ActionOutcomeReviewStatus",
     "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
