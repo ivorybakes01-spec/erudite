@@ -152,19 +152,21 @@ ethical frameworks. The CBit-only interactive shell loads it by default;
 other EruditeRuntime clients can opt in. Runtime tests cover exact-context
 retrieval and confirm that unscoped queries do not cross into scoped claims.
 
-The 155-claim catalog passed 76 focused tests and 2,048 full-suite tests
-(14 optional skips) in GitHub Actions. The interpersonal-communication
-expansion adds 33 claims from 10 chapter pages with explicit CC BY 3.0
-page-level metadata. The 188-claim catalog and 48-case retrieval benchmark
-are awaiting their own CI run; do not carry earlier green results forward.
+The 188-claim catalog contains 51 exact source pages from 13 publication
+identities. The interpersonal-communication expansion adds 33 claims from 10
+chapter pages whose individual page metadata explicitly identifies CC BY 3.0.
+The 48-case CBit retrieval benchmark passed 48/48 cases in GitHub Actions on
+commit b2c5769e2cfaf6d3635f7de7b930035e29810152. That run passed 76 focused
+tests and 2,049 full-suite tests (14 optional skips). A subsequent runtime
+integration commit b4be79516b5b7f7a1fa628b8b71157531e809f28 also passed the
+same focused and full suites.
 
-The earlier 32-case visible CBit retrieval regression benchmark passed
-32/32 cases in CI. It checks exact retrieval, context-scoped open-slot
-queries, unknown results, malformed-query refusal, and workspace immutability.
-The expanded 48-case set adds listening, self-perception, self-disclosure,
-emotion communication, conflict, friendship, and family communication.
-Neither visible benchmark is a hidden holdout or a natural-language
-understanding evaluation.
+The benchmark checks exact retrieval, context-scoped open-slot queries,
+unknown results, malformed-query refusal, and workspace immutability. It
+covers listening, self-perception, self-disclosure, emotion communication,
+conflict, friendship, and family communication as well as the earlier
+psychology, social, and ethical domains. It remains a visible regression set,
+not a hidden holdout or a natural-language understanding evaluation.
 
 Keep the limitations and backlog above open; 188 claims are a broader seed,
 not comprehensive human knowledge. The next knowledge expansion needs more
