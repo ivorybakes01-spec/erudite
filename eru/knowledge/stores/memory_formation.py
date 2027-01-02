@@ -79,6 +79,8 @@ class MemoryFormationPolicy:
             raise TypeError("explicitly_keep must be a boolean")
         for name, value in (("future_relevance", future_relevance), ("consequence", consequence),
                             ("uniqueness", uniqueness), ("source_quality", source_quality)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise TypeError(f"{name} must be a numeric signal")
             if not 0.0 <= float(value) <= 1.0:
                 raise ValueError(f"{name} must be between 0 and 1")
 
