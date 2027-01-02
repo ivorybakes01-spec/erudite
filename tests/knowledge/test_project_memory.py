@@ -113,5 +113,22 @@ class ProjectMemoryTests(unittest.TestCase):
             self.assertIn(tag, record.tags)
 
 
+    def test_project_context_hides_superseded_entries_without_erasing_them(self):
+        project = self.projects.create_project("Project lifecycle", source="user")
+        old = self.projects.add_update(
+            project.id, "The device has eight sensors.", source="user"
+        )
+        correction = self.projects.add_correction(
+            project.id, old.id, "The device has ten sensors.", source="confirmed update"
+        )
+        self.memory.supersede(
+            old.id, correction.id, adjudicator="user", source="confirmed update",
+            note="The earlier sensor count was outdated.", approved=True,
+        )
+        context = self.projects.context(project.id)
+        self.assertEqual(context.updates, ())
+        self.assertEqual(context.corrections, (correction,))
+        self.assertEqual(self.memory.get(old.id).content, "The device has eight sensors.")
+
 if __name__ == "__main__":
     unittest.main()
