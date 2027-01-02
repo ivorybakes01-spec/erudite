@@ -52,6 +52,15 @@ class StaleEvidenceCandidate:
 
 
 @dataclass(frozen=True)
+class ActionLearningRecommendation:
+    context: str
+    action: str
+    observations: int
+    mean_reward: Decimal
+    disposition: str = "RECOMMENDATION_ONLY"
+
+
+@dataclass(frozen=True)
 class ContinuousLearningReview:
     learning: LearningReview
     freshness: tuple[EvidenceFreshness, ...]
@@ -357,6 +366,31 @@ class ContinuousLearningCoordinator:
         return tuple(
             (action, len(values), sum(values, Decimal(0)) / len(values))
             for action, values in sorted(grouped.items())
+        )
+
+    def recommend_action(
+        self, *, context: str, minimum_observations: int = 3
+    ) -> ActionLearningRecommendation | None:
+        """Return a cautious context-local recommendation; never execute it."""
+        if isinstance(minimum_observations, bool) or not isinstance(minimum_observations, int) or minimum_observations < 1:
+            raise ValueError("minimum_observations must be a positive integer")
+        eligible = tuple(
+            item for item in self.outcome_summary(context=context)
+            if item[1] >= minimum_observations
+        )
+        if not eligible:
+            return None
+        action, count, mean = max(eligible, key=lambda item: (item[2], item[0]))
+        return ActionLearningRecommendation(context, action, count, mean)
+
+    def analyze_proposition(self, proposition_id: PropositionId | str):
+        """Inspect a proposition's current reasoning error/uncertainty without changing it."""
+        self._ensure_open()
+        pid = PropositionId(str(proposition_id))
+        if self.core.get_proposition(pid) is None:
+            raise KeyError(f"unknown proposition: {proposition_id}")
+        return AdaptationLedger.analyze_error(
+            self.interface.workspace.reasoner, pid
         )
 
     def review_environment_change(
