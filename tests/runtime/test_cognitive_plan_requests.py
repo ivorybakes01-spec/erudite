@@ -98,6 +98,16 @@ class CognitivePlanRequestTests(unittest.TestCase):
         for cbit in selected.cbit_output.splitlines():
             self.assertIsNotNone(parse_cbit_tuple(cbit))
 
+    def test_cbit_unknown_plan_alternative_is_refused(self):
+        token = CognitiveRuntime.encode_reference(
+            "ALTERNATIVE_", "missing-plan:0"
+        )
+        result = self.cognitive.handle(
+            self.request("REQUEST_PLAN_ALTERNATIVE", token)
+        )
+        self.assertEqual(result.status, "REFUSED")
+        self.assertIn("no action was executed", result.english_readback.lower())
+
     def test_cbit_plan_progress_returns_persisted_status_and_step_references(self):
         objective = CognitiveRuntime.encode_reference("OBJECTIVE_", "reach-gate")
         proposal = self.cognitive.handle(
