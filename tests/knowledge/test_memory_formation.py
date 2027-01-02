@@ -75,6 +75,13 @@ class MemoryFormationPolicyTests(unittest.TestCase):
         )
         self.assertNotEqual(result.recommendation, RetentionRecommendation.PERSISTENT_CANDIDATE)
 
+    def test_low_importance_blocks_persistent_candidate(self):
+        result = MemoryFormationPolicy().assess(
+            self.draft(importance=0.2), rehearsals=10,
+            future_relevance=0.95, uniqueness=0.9, source_quality=0.9,
+        )
+        self.assertNotEqual(result.recommendation, RetentionRecommendation.PERSISTENT_CANDIDATE)
+
     def test_low_source_quality_blocks_persistent_candidate(self):
         result = MemoryFormationPolicy().assess(
             self.draft(importance=0.9), rehearsals=10,
