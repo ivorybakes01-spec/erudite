@@ -9,7 +9,15 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import datetime
+from enum import Enum
 
+from eru.knowledge.core.agency import SelfEvaluation
+from eru.knowledge.core.action_evaluation import (
+    ActionEvaluation,
+    ActionEvaluator,
+    ActionOutcomeComparison,
+    OutcomeComparisonStatus,
+)
 from eru.knowledge.core.cbit_mathematical_derivation import (
     CBitMathematicalDeriver,
     DerivedCBitMathematicalResult,
@@ -39,6 +47,25 @@ class CognitiveTraceStep:
     result_reference: str | None = None
 
 
+class ActionOutcomeReviewStatus(str, Enum):
+    MATCH = "MATCH"
+    INCONCLUSIVE = "INCONCLUSIVE"
+    UNVERIFIED_MISMATCH = "UNVERIFIED_MISMATCH"
+    EVIDENCE_REJECTED = "EVIDENCE_REJECTED"
+    MISMATCH_RECORDED = "MISMATCH_RECORDED"
+
+
+@dataclass(frozen=True)
+class ActionOutcomeReview:
+    """Prediction/observation comparison plus any evidence-validated mistake signal."""
+
+    comparison: ActionOutcomeComparison
+    status: ActionOutcomeReviewStatus
+    self_evaluation: SelfEvaluation | None
+    evidence_basis: tuple[tuple[str, tuple[str, ...]], ...]
+    reasons: tuple[str, ...]
+
+
 @dataclass(frozen=True)
 class CognitiveRuntimeResult:
     """One dispatch result with the selected operation and an inspectable trace."""
@@ -56,6 +83,7 @@ class CognitiveRuntimeResult:
     outgoing: ConversationMessage | None = None
     learning_questions: tuple[IntegratedLearningQuestion, ...] = ()
     transition_review: ActionTransitionReview | None = None
+    action_outcome_review: ActionOutcomeReview | None = None
 
 
 class CognitiveRuntime:
@@ -259,6 +287,142 @@ class CognitiveRuntime:
             reasoning=cycle.reasoning,
             reasoning_cycle=cycle,
         )
+
+    def review_action_outcome(
+        self,
+        predicted: ActionEvaluation,
+        observed: ActionEvaluation,
+        *,
+        decision_id: str,
+        evidence_basis: tuple[tuple[str, tuple[str, ...]], ...],
+        source: str,
+        context: str | None = None,
+    ) -> CognitiveRuntimeResult:
+        """Compare predicted/observed action outcomes and record evidenced mismatches."""
+        self._ensure_open()
+        if not isinstance(predicted, ActionEvaluation) or not isinstance(observed, ActionEvaluation):
+            raise TypeError("predicted and observed must be ActionEvaluation instances")
+        comparison = ActionEvaluator().compare_prediction_to_observation(
+            predicted, observed
+        )
+        mismatches = tuple(
+            item for item in comparison.dimensions
+            if item.status is OutcomeComparisonStatus.DIFFERENT
+        )
+        uncertain = tuple(
+            item for item in comparison.dimensions
+            if item.status is not OutcomeComparisonStatus.MATCH
+            and item.status is not OutcomeComparisonStatus.DIFFERENT
+        )
+        normalized_basis = tuple(
+            (str(proposition_id), tuple(str(item) for item in evidence_ids))
+            for proposition_id, evidence_ids in evidence_basis
+        )
+        reasons = [
+            "ACTION_EVIDENCE_TO_DIMENSION_LINKS_ARE_CALLER_SUPPLIED",
+            "DECISION_REFERENCE_IS_CALLER_SUPPLIED",
+            "A_PREDICTION_MISMATCH_DOES_NOT_IDENTIFY_ITS_ROOT_CAUSE",
+        ]
+        self_evaluation = None
+        if not mismatches:
+            status = (
+                ActionOutcomeReviewStatus.INCONCLUSIVE
+                if uncertain else ActionOutcomeReviewStatus.MATCH
+            )
+            if uncertain:
+                reasons.append("ONE_OR_MORE_DIMENSIONS_ARE_UNKNOWN_OR_UNPAIRED")
+        else:
+            required_evidence = {
+                evidence_id
+                for item in mismatches
+                if item.observed is not None
+                for evidence_id in item.observed.evidence_ids
+            }
+            supplied_evidence = {
+                evidence_id
+                for _, evidence_ids in normalized_basis
+                for evidence_id in evidence_ids
+            }
+            if not required_evidence or not required_evidence.issubset(supplied_evidence):
+                status = ActionOutcomeReviewStatus.UNVERIFIED_MISMATCH
+                reasons.append(
+                    "EVERY_MISMATCHED_OBSERVED_DIMENSION_REQUIRES_EXPLICIT_PROPOSITION_EVIDENCE_BINDING"
+                )
+            else:
+                expected = "; ".join(
+                    f"{item.dimension.value}={item.predicted.direction.value}/{item.predicted.magnitude.value}"
+                    for item in mismatches if item.predicted is not None
+                )
+                actual = "; ".join(
+                    f"{item.dimension.value}={item.observed.direction.value}/{item.observed.magnitude.value}"
+                    for item in mismatches if item.observed is not None
+                )
+                try:
+                    self_evaluation = self.runtime.agency_coordinator.evaluate_self(
+                        decision_id,
+                        expected,
+                        actual,
+                        evidence_basis=normalized_basis,
+                        source=source,
+                        context=context,
+                    )
+                except (KeyError, TypeError, ValueError) as error:
+                    status = ActionOutcomeReviewStatus.EVIDENCE_REJECTED
+                    reasons.append(str(error))
+                else:
+                    status = ActionOutcomeReviewStatus.MISMATCH_RECORDED
+                    reasons.append(
+                        "MISMATCH_RECORDED_AS_A_REVIEW_SIGNAL_ONLY_NO_CORRECTION_WAS_PROMOTED"
+                    )
+
+        review = ActionOutcomeReview(
+            comparison, status, self_evaluation, normalized_basis, tuple(reasons)
+        )
+        readback = (
+            f"Action outcome review: {status.value}; "
+            f"{len(mismatches)} mismatched dimension(s); "
+            f"{len(uncertain)} inconclusive dimension(s)."
+        )
+        cycle = self.reasoning_cycle.run(ReasoningCycleRequest(
+            question="Review the predicted and observed action outcomes.",
+            draft=readback,
+            upstream_status=(
+                "NEEDS_REVIEW"
+                if status in {
+                    ActionOutcomeReviewStatus.UNVERIFIED_MISMATCH,
+                    ActionOutcomeReviewStatus.EVIDENCE_REJECTED,
+                    ActionOutcomeReviewStatus.MISMATCH_RECORDED,
+                    ActionOutcomeReviewStatus.INCONCLUSIVE,
+                } else "COMPLETED"
+            ),
+            answer_basis=(
+                "Existing ActionEvaluator comparison plus AgencyCoordinator evidence validation."
+            ),
+            context_considerations=review.reasons,
+        ))
+        trace = (
+            CognitiveTraceStep(
+                "action_outcome_comparison",
+                status.value,
+                f"Compared {len(comparison.dimensions)} independent evaluation dimensions.",
+                comparison.predicted_evaluation_id,
+            ),
+            *tuple(
+                CognitiveTraceStep(
+                    stage.name, stage.status.value,
+                    f"{stage.rationale} {stage.summary}",
+                )
+                for stage in cycle.stages
+            ),
+        )
+        return self._review_result(CognitiveRuntimeResult(
+            "action_outcome_review",
+            status.value,
+            trace,
+            english_readback=readback,
+            reasoning_cycle=cycle,
+            action_outcome_review=review,
+        ), "REVIEW PREDICTED ACTION OUTCOME", readback, cycle=cycle)
 
     def review_action_transition(
         self,
@@ -603,6 +767,7 @@ class CognitiveRuntime:
             cbit_output=result.cbit_output,
             learning_questions=result.learning_questions,
             transition_review=result.transition_review,
+            action_outcome_review=result.action_outcome_review,
             outgoing=ConversationMessage(
                 act=MessageAct.ANSWER,
                 content=(
