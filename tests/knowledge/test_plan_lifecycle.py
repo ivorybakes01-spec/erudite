@@ -332,6 +332,53 @@ class PlanLifecycleTests(unittest.TestCase):
             "LEARNING_INTEGRATION_FAILED",
         )
 
+    def test_failed_learning_integration_can_be_retried_idempotently(self):
+        class FailingLearning:
+            def record_outcome(self, *args, **kwargs):
+                raise RuntimeError("temporary learning failure")
+
+        coordinator = PlanLifecycleCoordinator(
+            self.ledger, self.agency, continuous_learning=FailingLearning()
+        )
+        plan = self.create_proposal(actions=("unlock",), risk_estimates={"unlock": 0.1})
+        coordinator.activate(
+            plan.plan_id, adjudicator="USER", rationale="Approve",
+            evidence_refs=("evidence:world-state",),
+        )
+        step = self.ledger.steps(plan.plan_id)[0]
+        coordinator.start_step(
+            plan.plan_id, step.step_id, actor="ERU", rationale="Start",
+            evidence_refs=("observation:preconditions",),
+        )
+        failed = coordinator.record_step_outcome(
+            plan.plan_id, step.step_id, observed_outcome="Gate unlocked",
+            success=True, source="environment",
+            evidence_refs=("observation:gate-unlocked",),
+        )
+        self.assertFalse(failed.learning_outcome_recorded)
+
+        learning = ContinuousLearningCoordinator(self.interface, self.path)
+        try:
+            coordinator.continuous_learning = learning
+            retried = coordinator.retry_learning_outcome(plan.plan_id, step.step_id)
+            self.assertTrue(retried.learning_outcome_recorded)
+            self.assertIsNone(retried.learning_error)
+            summary = learning.outcome_summary(context="quest")
+            self.assertEqual(summary[0][1], 1)
+            self.assertEqual(str(summary[0][2]), "1.0")
+            event_types = [
+                event.event_type for event in self.ledger.history(plan.plan_id)
+            ]
+            self.assertIn("LEARNING_INTEGRATION_FAILED", event_types)
+            self.assertIn("LEARNING_OUTCOME_RECORDED", event_types)
+            retried_again = coordinator.retry_learning_outcome(plan.plan_id, step.step_id)
+            self.assertTrue(retried_again.learning_outcome_recorded)
+            self.assertEqual(
+                len(learning.outcome_summary(context="quest")), 1
+            )
+        finally:
+            learning.close()
+
     def test_missing_plan_context_is_not_fabricated_for_learning(self):
         learning = ContinuousLearningCoordinator(self.interface, self.path)
         coordinator = PlanLifecycleCoordinator(
