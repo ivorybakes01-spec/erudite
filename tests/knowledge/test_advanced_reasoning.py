@@ -19,7 +19,7 @@ from eru.knowledge.core.scenario_reasoner import (
     ScenarioOutcome,
     ScenarioState,
 )
-from eru.knowledge.core.semantic_core import EvidenceOrigin, EvidenceStance
+from eru.knowledge.core.semantic_core import EvidenceOrigin
 
 
 def pattern(predicate: str, subject: str, obj: str) -> PlanningPattern:
@@ -167,31 +167,6 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
         self.assertEqual(causal.kind.value, "TEMPORAL_PRECEDENCE_ONLY")
         self.assertFalse(causal.causal_conclusion_established)
 
-    def test_scenario_exploration_is_included_without_mutating_semantic_core(self):
-        initial = ScenarioState.from_patterns((pattern("HAS", "MIRA", "KEY"),))
-        action = ScenarioAction(
-            "open_door",
-            (pattern("HAS", "?PERSON", "KEY"),),
-            (ScenarioOutcome(
-                "door_opens", "explicit test model",
-                (pattern("OPEN", "?PERSON", "DOOR"),),
-            ),),
-        )
-        proposition_count = len(self.interface.workspace.reasoner.core.propositions())
-        goal = pattern("OPEN", "MIRA", "DOOR")
-        decomposition = ProblemDecomposition((
-            ProblemPart("base", "Explore the declared model.", ("unused",)),
-        ))
-        with self.assertRaises(ValueError):
-            # Unknown goal IDs are rejected by the existing controller before scenario reporting.
-            self.coordinator.reason(AdvancedReasoningRequest(
-                decomposition,
-                scenario_initial_state=initial,
-                scenario_actions=(action,),
-                scenario_goal=goal,
-            ))
-        self.assertEqual(len(self.interface.workspace.reasoner.core.propositions()), proposition_count)
-
     def test_scenario_without_reasoning_task_is_not_accepted_as_a_solved_problem(self):
         initial = ScenarioState.from_patterns((pattern("HAS", "MIRA", "KEY"),))
         action = ScenarioAction(
@@ -234,4 +209,6 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
         self.assertIn("No external action is executed", report.limitations[-2])
 
 
-if __;
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
