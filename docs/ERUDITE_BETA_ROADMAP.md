@@ -101,7 +101,8 @@ Status labels:
   wins. These labels remain heuristic candidates, not semantic proof. `runtime.supersede_memory()`
   records an explicit adjudication in an append-only table; it requires
   approval, adjudicator, source, and note, rejects cycles and enforces a
-  linear one-to-one version chain, and never deletes or rewrites either memory. Default
+  linear one-to-one version chain. SQLite triggers reject edits or deletion of
+  adjudication rows, and neither memory record is rewritten or deleted. Default
   list/search omit superseded predecessors by default; explicit
   `include_superseded=True` history access can include them, and their
   source/event history remains intact. Superseded endpoints are also excluded
