@@ -33,7 +33,9 @@ class ScientificExplorationSessionTests(unittest.TestCase):
     def test_runs_bootstrap_then_discriminating_experiment_within_budget(self):
         adapter = ScriptedAdapter()
         cycle = ScientificLearningCycle(minimum_support=2)
-        session = ScientificExplorationSession(cycle, adapter)
+        session = ScientificExplorationSession(
+            cycle, adapter, action_guard=lambda action, state: True
+        )
 
         report = session.run(
             candidate_states=({"control": "same"},),
@@ -68,7 +70,9 @@ class ScientificExplorationSessionTests(unittest.TestCase):
                 raise AssertionError("no experiment should be selected")
 
         cycle = ScientificLearningCycle()
-        report = ScientificExplorationSession(cycle, StableAdapter()).run(
+        report = ScientificExplorationSession(
+            cycle, StableAdapter(), action_guard=lambda action, state: True
+        ).run(
             candidate_states=({"mode": "fixed"},),
             candidate_actions=("sample",),
             repetitions_per_pair=2,
@@ -77,6 +81,19 @@ class ScientificExplorationSessionTests(unittest.TestCase):
         self.assertEqual(report.initial_trials, 2)
         self.assertEqual(report.discriminating_experiments, 0)
         self.assertEqual(report.stop_reason, "NO_DISCRIMINATING_EXPERIMENT_AVAILABLE")
+
+    def test_missing_guard_blocks_bootstrap_and_later_experiments(self):
+        adapter = ScriptedAdapter()
+        report = ScientificExplorationSession(
+            ScientificLearningCycle(), adapter
+        ).run(
+            candidate_states=({"control": "same"},),
+            candidate_actions=("sample",),
+            max_trials=3,
+        )
+        self.assertEqual(report.stop_reason, "ACTION_GUARD_ABSTAINED")
+        self.assertEqual(report.trials_executed, 0)
+        self.assertEqual(adapter.calls, 0)
 
     def test_rejects_adapter_that_reports_wrong_initial_state(self):
         class LyingAdapter:
@@ -91,7 +108,8 @@ class ScientificExplorationSessionTests(unittest.TestCase):
                 raise AssertionError("not reached")
 
         session = ScientificExplorationSession(
-            ScientificLearningCycle(), LyingAdapter()
+            ScientificLearningCycle(), LyingAdapter(),
+            action_guard=lambda action, state: True,
         )
         with self.assertRaisesRegex(ValueError, "different from the requested"):
             session.run(
