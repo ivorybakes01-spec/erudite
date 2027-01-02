@@ -89,6 +89,7 @@ class MemoryIntelligenceTests(unittest.TestCase):
         self.assertEqual(review.review_kind, "POSSIBLE_CONTRADICTION")
         self.assertIn("POSSIBLE_POLARITY_DIFFERENCE", review.signals)
         self.assertIn("POSSIBLE_VALUE_DIFFERENCE", review.signals)
+        self.assertIsNone(review.proposed_supersession)
         self.assertEqual(review.first_evidence.record_id, first.id)
         self.assertEqual(review.first_evidence.origin, MemoryOrigin.TOLD.value)
         self.assertEqual(review.first_evidence.epistemic_status, EpistemicStatus.REPORTED.value)
@@ -100,6 +101,7 @@ class MemoryIntelligenceTests(unittest.TestCase):
         update = self.intelligence.review_revisions(third.id, minimum_similarity=0.3)[0]
         self.assertEqual(update.second_memory_id, fourth.id)
         self.assertEqual(update.review_kind, "POSSIBLE_UPDATE")
+        self.assertEqual(update.proposed_supersession, (fourth.id, third.id))
 
     def test_revision_review_does_not_change_records_or_events(self):
         first = self.add("The project uses a local database")
