@@ -15,6 +15,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Iterable
 
+from eru.knowledge.core.adaptation import snapshot_reasoning_trace
 from eru.knowledge.core.semantic_core import (
     EvidenceId, EvidenceStance, KnowledgeStatus, PropositionAssessment,
     PropositionId,
@@ -167,6 +168,17 @@ class DependentConclusionReview:
     supported_dependents: tuple[str, ...]
     unresolved_dependents: tuple[str, ...]
     warning: str
+
+
+@dataclass(frozen=True)
+class DependentConclusionReplay:
+    conclusion_id: str
+    root_assessment: str
+    trace_proposition_ids: tuple[str, ...]
+    unresolved_premise_ids: tuple[str, ...]
+    challenged_premise_ids: tuple[str, ...]
+    disposition: str
+    trace: Any
 
 
 @dataclass(frozen=True)
@@ -758,6 +770,57 @@ class LearningEvolutionEngine:
             "Direct and transitive derivation dependents are listed for replay/reassessment. "
             "Current support is reported separately; this review does not retract or rewrite conclusions.",
         )
+
+    def replay_dependent_conclusions(self, premise_id: str) -> tuple[DependentConclusionReplay, ...]:
+        """Rebuild current proof traces for all direct/transitive dependents.
+
+        This is a read-only replay through the existing reasoner. It does not
+        mutate a derivation or retract a conclusion.
+        """
+        dependency_review = self.dependent_conclusions(premise_id)
+        reasoner = self.interface.workspace.reasoner
+        results = []
+        for conclusion_id in dependency_review.dependent_proposition_ids:
+            trace = snapshot_reasoning_trace(reasoner, PropositionId(conclusion_id))
+            root = next(
+                (node for node in trace.nodes if node.proposition_id == conclusion_id),
+                None,
+            )
+            if root is None:
+                results.append(DependentConclusionReplay(
+                    conclusion_id, "UNKNOWN", (), (), (),
+                    "TRACE_UNAVAILABLE", trace,
+                ))
+                continue
+            unresolved = tuple(sorted(
+                node.proposition_id for node in trace.nodes
+                if node.proposition_id != conclusion_id
+                and node.assessment not in {
+                    PropositionAssessment.SUPPORTED,
+                    PropositionAssessment.INFERRED,
+                }
+            ))
+            challenged = tuple(sorted(
+                node.proposition_id for node in trace.nodes
+                if node.assessment in {
+                    PropositionAssessment.CHALLENGED,
+                    PropositionAssessment.CONFLICTING,
+                }
+            ))
+            disposition = (
+                "REASSESSMENT_REQUIRED" if unresolved or challenged
+                or root.assessment not in {
+                    PropositionAssessment.SUPPORTED,
+                    PropositionAssessment.INFERRED,
+                }
+                else "CURRENT_TRACE_CONSISTENT"
+            )
+            results.append(DependentConclusionReplay(
+                conclusion_id, root.assessment.value,
+                tuple(node.proposition_id for node in trace.nodes),
+                unresolved, challenged, disposition, trace,
+            ))
+        return tuple(results)
 
     def review_retention(self, proposition_ids: Iterable[str] | None = None) -> KnowledgeRetentionReview:
         """Compare the current workspace with an explicit or prior durable baseline.
