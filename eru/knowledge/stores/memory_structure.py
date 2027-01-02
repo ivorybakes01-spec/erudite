@@ -337,6 +337,8 @@ class MemoryStructureStore:
 
     def _active_record(self, memory_id: str) -> MemoryRecord:
         record = self.memory.get(memory_id, include_archived=False)
+        if self.memory.supersession_for(memory_id)[0] is not None:
+            raise KeyError(f"superseded memory is not active: {memory_id}")
         return record
 
     def add_link(
