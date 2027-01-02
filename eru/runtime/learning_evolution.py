@@ -760,16 +760,22 @@ class LearningEvolutionEngine:
         )
 
     def review_retention(self, proposition_ids: Iterable[str] | None = None) -> KnowledgeRetentionReview:
-        """Compare current canonical IDs with the previous durable retention checkpoint."""
-        current_ids = tuple(sorted(set(str(value) for value in (
-            proposition_ids if proposition_ids is not None
-            else (item.id for item in self.core.propositions())
-        ))))
+        """Compare the current workspace with an explicit or prior durable baseline.
+
+        When proposition_ids is supplied it is the expected baseline, not the
+        current inventory. Otherwise the previous checkpoint is used.
+        """
+        current_ids = tuple(sorted(str(item.id) for item in self.core.propositions()))
         previous = self._db.execute(
             "SELECT proposition_ids_json FROM retention_snapshots ORDER BY created_at DESC,snapshot_id DESC LIMIT 1"
         ).fetchone()
-        previous_ids = set(json.loads(previous["proposition_ids_json"])) if previous else set()
-        missing = tuple(sorted(previous_ids - set(current_ids)))
+        baseline_ids = (
+            set(str(value) for value in proposition_ids)
+            if proposition_ids is not None
+            else set(json.loads(previous["proposition_ids_json"])) if previous
+            else set(current_ids)
+        )
+        missing = tuple(sorted(baseline_ids - set(current_ids)))
         created = _now()
         snapshot_id = f"RETENTION:{created}"
         self._db.execute(
@@ -785,10 +791,10 @@ class LearningEvolutionEngine:
                     groups.setdefault(str(origin), []).append(str(item.id))
         duplicates = tuple(tuple(sorted(values)) for values in groups.values() if len(values) > 1)
         warnings = []
-        if previous is None:
+        if previous is None and proposition_ids is None:
             warnings.append("FIRST_RETENTION_CHECKPOINT_ESTABLISHED")
         if missing:
-            warnings.append("CANONICAL_PROPOSITIONS_MISSING_SINCE_PREVIOUS_CHECKPOINT")
+            warnings.append("CANONICAL_PROPOSITIONS_MISSING_SINCE_BASELINE")
         if duplicates:
             warnings.append("MULTIPLE_EVIDENCE_RECORDS_SHARE_UNDERLYING_ORIGIN")
         warnings.append("CANONICAL_KNOWLEDGE_IS_NOT_DELETED_OR_OVERWRITTEN_BY_THIS_ENGINE")
