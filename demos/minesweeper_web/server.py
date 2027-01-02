@@ -409,6 +409,10 @@ class GameSession:
             action_policy=game.action_policy,
             use_discriminating_experiments=False,
             context=game.world_context,
+            action_guard=lambda action, state: (
+                dict(game.adapter.observe()) == dict(state)
+                and action in game.adapter.available_actions()
+            ),
         )
         if game.decision_mode == "learn":
             game.action_policy.learning_memory.record_game_started()
