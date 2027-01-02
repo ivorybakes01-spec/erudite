@@ -21,9 +21,10 @@ integrated demonstration are tracked separately.
 - Non-destructive revision and contradiction review.
 - Bounded short-term awareness and durable long-term continuity.
 
-**Current foundation:** Memory Core, episodic memory, memory formation review,
-typed memory relationships, waypoints, memory intelligence, and Memory Runtime
-v1. Remaining work includes stronger semantic salience, deeper associative
+**Current foundation:** Memory Core, episodic memory, typed-kind and
+epistemic-status salience review, typed memory relationships, waypoints,
+memory intelligence, Memory Runtime v1, and CBit read-only retrieval/review.
+Remaining work includes stronger semantic salience, deeper associative
 retrieval, robust cross-session integration, and failure recovery across store
 and adjudication-journal boundaries.
 
@@ -157,8 +158,9 @@ Every beta capability must satisfy all of the following:
 
 The following work remains open even when focused unit tests pass:
 
-- [ ] Memory salience: move beyond caller-supplied retention signals while
-      preserving inspectable reasons and explicit adjudication.
+- [ ] Memory salience: move beyond typed-kind and epistemic-status heuristics
+      toward semantic relevance while preserving inspectable reasons and
+      explicit adjudication.
 - [ ] Memory associations: improve beyond lexical/tag overlap; distinguish
       candidate identity, relation, contradiction, and causation without
       collapsing them.
