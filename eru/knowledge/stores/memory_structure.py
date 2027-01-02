@@ -285,6 +285,9 @@ class MemoryStructureStore:
         self.memory = memory
         self._connection = sqlite3.connect(memory.path)
         self._connection.row_factory = sqlite3.Row
+        self._connection.execute("PRAGMA foreign_keys=ON")
+        self._connection.execute("PRAGMA busy_timeout=5000")
+        self._connection.execute("PRAGMA synchronous=FULL")
         self._connection.execute("PRAGMA foreign_keys = ON")
         self._connection.executescript(
             """
