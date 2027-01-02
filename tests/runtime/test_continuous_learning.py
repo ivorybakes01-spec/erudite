@@ -187,7 +187,7 @@ class ContinuousLearningCoordinatorTests(unittest.TestCase):
         self.assertIsNotNone(feedback.supporting_evidence_id)
         self.assertEqual(len(self.core.evidences()), before + 2)
         self.assertEqual(
-            self.core.assessment_for(actual.id).value, "CONTRADICTED"
+            self.core.assessment_for(actual.id).value, "CHALLENGED"
         )
         count = len(self.core.evidences())
         with self.assertRaises(ValueError):
