@@ -458,8 +458,18 @@ class LearningEvolutionEngine:
 
     def review_transfer(self, candidate: GeneralizationCandidate, target_context: str) -> GeneralizationCandidate:
         """Assess transfer only from explicit supported target-context instances."""
+        self._ensure_open()
         if not isinstance(candidate, GeneralizationCandidate):
             raise TypeError("candidate must be a GeneralizationCandidate")
+        for raw_id in candidate.example_proposition_ids:
+            example = self.core.get_proposition(PropositionId(raw_id))
+            if (
+                example is None or example.predicate != candidate.predicate
+                or example.context != candidate.context
+                or self._role_signature(example) != candidate.role_signature
+                or self.core.assessment_for(example.id) is not PropositionAssessment.SUPPORTED
+            ):
+                raise ValueError("generalization candidate examples are stale or do not match its signature")
         target_context = _nonempty(target_context, "target_context")
         matching = tuple(
             item for item in self.core.propositions()
@@ -489,6 +499,16 @@ class LearningEvolutionEngine:
 
     def assess_environment_change(self, event_id: str, earlier: SituationSnapshot, later: SituationSnapshot) -> tuple[EnvironmentChangeAssessment, ...]:
         """Classify a change as recurring only after repeated observed comparisons."""
+        self._ensure_open()
+        for snapshot in (earlier, later):
+            for observation in snapshot.observations:
+                canonical = self.core.get_proposition(observation.proposition.id)
+                if canonical is None or canonical != observation.proposition:
+                    raise ValueError("environment snapshot contains a non-canonical proposition")
+        if self._db.execute(
+            "SELECT 1 FROM evolution_events WHERE event_id=?", (event_id,)
+        ).fetchone() is not None:
+            raise ValueError("environment assessment event ID has already been used")
         comparison = compare_situations(earlier, later)
         observed_at = later.captured_at.isoformat(timespec="microseconds")
         result = []
@@ -634,6 +654,7 @@ class LearningEvolutionEngine:
         return self.assess_strategy(task_family, strategy, context=context)
 
     def assess_strategy(self, task_family: str, strategy: str, *, context: str) -> LearningStrategyAssessment:
+        self._ensure_open()
         rows = self._db.execute(
             "SELECT reward FROM strategy_trials WHERE task_family=? AND strategy=? AND context=? ORDER BY created_at",
             (task_family, strategy, context),
@@ -655,8 +676,15 @@ class LearningEvolutionEngine:
 
     def assess_source(self, assessment_id: str, source: str, reliability: Decimal | int | float | str,
                       *, reviewer: str, evidence_ids: Iterable[str], reason: str) -> SourceAssessment:
+        self._ensure_open()
         assessment_id, source = _nonempty(assessment_id, "assessment_id"), _nonempty(source, "source")
         reviewer, reason = _nonempty(reviewer, "reviewer"), _nonempty(reason, "reason")
+        if self._db.execute(
+            "SELECT 1 FROM source_assessments WHERE assessment_id=?", (assessment_id,)
+        ).fetchone() is not None or self._db.execute(
+            "SELECT 1 FROM evolution_events WHERE event_id=?", (assessment_id,)
+        ).fetchone() is not None:
+            raise ValueError("source assessment ID has already been used")
         score = _reward(reliability)
         if not Decimal("0") <= score <= Decimal("1"):
             raise ValueError("source reliability must be between 0 and 1")
@@ -865,6 +893,7 @@ class LearningEvolutionEngine:
 
     def review(self, *, acquisition_limit: int = 20) -> LearningEvolutionReport:
         """Run a complete, read-only evolution audit across all connected capabilities."""
+        self._ensure_open()
         concepts = self.discover_concepts()
         generalizations = self.discover_generalizations()
         retention = self.review_retention()
