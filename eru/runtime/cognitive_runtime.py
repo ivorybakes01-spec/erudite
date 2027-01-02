@@ -230,6 +230,10 @@ class CognitiveRuntime:
                     agency=agency,
                     english_readback=agency.message,
                 ), incoming.content, agency.message)
+            if predicate in self.MEMORY_REQUESTS:
+                return self._query_memory_cbit(request, incoming.content)
+            if predicate in self.SELF_MODEL_REQUESTS:
+                return self._query_self_model_cbit(request, incoming.content)
             if predicate == "REQUEST_MATHEMATICAL_DERIVATION":
                 return self._derive_for_subject(
                     request.subject, request.object, incoming.content
@@ -718,6 +722,272 @@ class CognitiveRuntime:
                 outputs.append(format_cbit(core, cbit.proposition))
         return "\n".join(outputs) if outputs else None
 
+
+    @staticmethod
+    def _encode_cbit_reference(prefix: str, value: str) -> str:
+        if not isinstance(prefix, str) or not prefix.endswith("_"):
+            raise ValueError("CBit reference prefix must end with an underscore")
+        if not isinstance(value, str) or not value:
+            raise ValueError("CBit reference value must be non-empty text")
+        return prefix + value.encode("utf-8").hex().upper()
+
+    @staticmethod
+    def _decode_cbit_reference(token: str, prefix: str) -> str:
+        if not isinstance(token, str) or not token.startswith(prefix):
+            raise ValueError(f"reference must use the {prefix} prefix")
+        encoded = token[len(prefix):]
+        if (
+            not encoded
+            or len(encoded) % 2
+            or any(character not in "0123456789ABCDEF" for character in encoded)
+        ):
+            raise ValueError(f"reference must contain uppercase hexadecimal UTF-8 after {prefix}")
+        try:
+            value = bytes.fromhex(encoded).decode("utf-8")
+        except (ValueError, UnicodeDecodeError) as error:
+            raise ValueError("reference does not contain valid UTF-8") from error
+        if not value or CognitiveRuntime._encode_cbit_reference(prefix, value) != token:
+            raise ValueError("reference is not canonical")
+        return value
+
+    def _query_memory_cbit(self, request, request_text: str) -> CognitiveRuntimeResult:
+        if request.subject.strip().upper() != "ERU":
+            return self._review_result(CognitiveRuntimeResult(
+                "memory_query", "REFUSED",
+                (CognitiveTraceStep(
+                    "validate_memory_request", "REFUSED",
+                    "Memory requests must use ERU as the subject.",
+                ),),
+            ), request_text, "The memory request used an invalid subject.")
+        memory = self.runtime.memory_runtime
+        if memory is None:
+            return self._review_result(CognitiveRuntimeResult(
+                "memory_query", "MEMORY_UNAVAILABLE",
+                (CognitiveTraceStep(
+                    "resolve_memory_runtime", "REFUSED",
+                    "No autobiographical MemoryCore is configured for this runtime.",
+                ),),
+            ), request_text, "Autobiographical memory is not configured.")
+        predicate = request.predicate.upper()
+        try:
+            if predicate == "REQUEST_MEMORY_SEARCH":
+                query = self._decode_cbit_reference(request.object, "QUERY_")
+                if len(query) > 256:
+                    raise ValueError("memory search query is limited to 256 characters")
+                results = memory.retrieve(query, limit=20)
+                output = []
+                lines = []
+                for item in results:
+                    record = item.record
+                    if isinstance(record, MemoryRecord):
+                        ref = self._encode_cbit_reference("MEMORY_", record.id)
+                        output.append(f"(ERU RETURN_MEMORY_MATCH {ref})")
+                        detail = record.content
+                        kind = record.kind.value
+                    elif isinstance(record, Episode):
+                        ref = self._encode_cbit_reference("EPISODE_", record.id)
+                        output.append(f"(ERU RETURN_EPISODE_MATCH {ref})")
+                        detail = f"{record.title}: {record.summary}"
+                        kind = "EPISODIC"
+                    else:
+                        continue
+                    lines.append(
+                        f"- [{kind} {record.id}] {detail} "
+                        f"(origin={record.origin.value}; "
+                        f"status={record.epistemic_status.value}; "
+                        f"source={record.source}; score={item.score:.3f}; "
+                        f"matched={','.join(item.matched_terms)})"
+                    )
+                readback = (
+                    f"Memory search returned {len(lines)} record(s). "
+                    "Records are historical context, not proof of current truth."
+                    + ("\n" + "\n".join(lines) if lines else "")
+                )
+                result = CognitiveRuntimeResult(
+                    "memory_query", "COMPLETED" if results else "NO_MATCHES",
+                    (CognitiveTraceStep(
+                        "retrieve_memory", "COMPLETED" if results else "NO_MATCHES",
+                        "Explicit CBit query searched working, long-term, and episodic memory without promoting records.",
+                        f"results:{len(results)}",
+                    ),),
+                    memory_results=results,
+                    english_readback=readback,
+                    cbit_output="\n".join(output) if output else None,
+                )
+                return self._review_result(result, request_text, readback)
+            if predicate == "REQUEST_MEMORY_REVIEW":
+                memory_id = self._decode_cbit_reference(request.object, "MEMORY_")
+                review = memory.review(memory_id)
+                output = [f"(ERU RETURN_MEMORY_REVIEW {self._encode_cbit_reference('MEMORY_', memory_id)})"]
+                output.extend(
+                    f"(ERU RETURN_MEMORY_ASSOCIATION_CANDIDATE {self._encode_cbit_reference('MEMORY_', item.target_memory_id)})"
+                    for item in review.associations
+                )
+                output.extend(
+                    f"(ERU RETURN_MEMORY_REVISION_CANDIDATE {self._encode_cbit_reference('MEMORY_', item.second_memory_id)})"
+                    for item in review.revisions
+                )
+                readback = (
+                    f"Memory review for {memory_id}: {review.assessment.recommendation.value}. "
+                    f"{len(review.associations)} association candidate(s), "
+                    f"{len(review.revisions)} possible revision candidate(s). "
+                    + " ".join(review.assessment.reasons)
+                )
+                result = CognitiveRuntimeResult(
+                    "memory_review", "REVIEW_READY",
+                    (CognitiveTraceStep(
+                        "review_memory", "COMPLETED",
+                        "Read-only retention, association, and revision review; no memory was changed.",
+                        memory_id,
+                    ),),
+                    memory_review=review,
+                    english_readback=readback,
+                    cbit_output="\n".join(output),
+                )
+                return self._review_result(result, request_text, readback)
+            if predicate == "REQUEST_MEMORY_DECISIONS":
+                memory_id = self._decode_cbit_reference(request.object, "MEMORY_")
+                decisions = memory.decisions(memory_id)
+                output = "\n".join(
+                    f"(ERU RETURN_MEMORY_DECISION DECISION_{item.decision_id})"
+                    for item in decisions
+                )
+                lines = [
+                    f"- [{item.decision_id}] {item.action}: {item.status}; "
+                    f"adjudicator={item.adjudicator}; rationale={item.rationale}"
+                    for item in decisions
+                ]
+                readback = (
+                    f"Memory {memory_id} has {len(decisions)} recorded adjudication decision(s)."
+                    + ("\n" + "\n".join(lines) if lines else "")
+                )
+                result = CognitiveRuntimeResult(
+                    "memory_decisions", "COMPLETED" if decisions else "NO_DECISIONS",
+                    (CognitiveTraceStep(
+                        "retrieve_memory_decisions", "COMPLETED",
+                        "Read-only retrieval of the memory adjudication journal.",
+                        memory_id,
+                    ),),
+                    memory_decisions=decisions,
+                    english_readback=readback,
+                    cbit_output=output or None,
+                )
+                return self._review_result(result, request_text, readback)
+        except (TypeError, ValueError, KeyError, RuntimeError) as error:
+            return self._review_result(CognitiveRuntimeResult(
+                "memory_query", "REFUSED",
+                (CognitiveTraceStep("validate_memory_request", "REFUSED", str(error)),),
+            ), request_text, "The memory request was refused; no memory was changed.")
+
+    def _query_self_model_cbit(self, request, request_text: str) -> CognitiveRuntimeResult:
+        if request.subject.strip().upper() != "ERU":
+            return self._review_result(CognitiveRuntimeResult(
+                "self_model_query", "REFUSED",
+                (CognitiveTraceStep(
+                    "validate_self_model_request", "REFUSED",
+                    "Self-model requests must use ERU as the subject.",
+                ),),
+            ), request_text, "The self-model request used an invalid subject.")
+        predicate = request.predicate.upper()
+        try:
+            if predicate == "REQUEST_SELF_MODEL_SNAPSHOT":
+                if request.object.strip().upper() != "LATEST":
+                    raise ValueError("self-model snapshot requests require object LATEST")
+                snapshot = self.inspect_self_model()
+                output = []
+                lines = []
+                for item in snapshot.capabilities:
+                    output.append(
+                        f"(ERU RETURN_SELF_MODEL_CAPABILITY "
+                        f"{self._encode_cbit_reference('CAPABILITY_', item.name)})"
+                    )
+                    lines.append(
+                        f"- Capability {item.name}: {item.status.value}; "
+                        f"{item.description}; limitation={item.limitation or 'NONE'}; "
+                        f"source={item.source}; evidence={','.join(item.evidence_refs)}"
+                    )
+                for item in snapshot.commitments:
+                    output.append(
+                        f"(ERU RETURN_SELF_MODEL_COMMITMENT "
+                        f"{self._encode_cbit_reference('OBJECTIVE_', item.objective_id)})"
+                    )
+                    lines.append(
+                        f"- Commitment {item.objective_id}: {item.status.value}; "
+                        f"priority={item.priority}; {item.description}"
+                    )
+                if snapshot.internal_state is not None:
+                    output.append(
+                        f"(ERU RETURN_SELF_MODEL_STATE STATE_{snapshot.internal_state.state_id})"
+                    )
+                    lines.append(
+                        "- Internal state: "
+                        + ", ".join(
+                            f"{signal.value}={value:.3f}"
+                            for signal, value in snapshot.internal_state.signals
+                        )
+                        + f"; source={snapshot.internal_state.source}; "
+                        f"evidence={','.join(snapshot.internal_state.evidence_refs)}"
+                    )
+                for item in snapshot.action_attributions:
+                    output.append(
+                        f"(ERU RETURN_SELF_MODEL_ACTION "
+                        f"{self._encode_cbit_reference('ACTION_', item.action_id)})"
+                    )
+                    lines.append(
+                        f"- Action {item.action_id}: {item.attribution.value}; "
+                        f"source={item.source}; evidence={','.join(item.evidence_refs)}"
+                    )
+                readback = (
+                    f"Self-model snapshot: {len(snapshot.capabilities)} capability(s), "
+                    f"{len(snapshot.commitments)} commitment(s), "
+                    f"{1 if snapshot.internal_state is not None else 0} latest internal-state snapshot, "
+                    f"{len(snapshot.action_attributions)} action-attribution record(s)."
+                    + ("\n" + "\n".join(lines) if lines else "")
+                )
+                result = CognitiveRuntimeResult(
+                    "self_model_snapshot", "COMPLETED",
+                    (CognitiveTraceStep(
+                        "inspect_self_model", "COMPLETED",
+                        "Read-only snapshot composed from the capability ledger, internal-state ledger, and AgencyLedger.",
+                    ),),
+                    self_model_snapshot=snapshot,
+                    english_readback=readback,
+                    cbit_output="\n".join(output) if output else None,
+                )
+                return self._review_result(result, request_text, readback)
+            if predicate == "REQUEST_SELF_MODEL_GUIDANCE":
+                raw = request.object.strip()
+                if raw.upper() == "LATEST":
+                    context = None
+                else:
+                    context = self._decode_cbit_reference(raw, "CONTEXT_")
+                guidance = self.self_model_guidance(context=context)
+                output = "\n".join(
+                    f"(ERU RETURN_SELF_MODEL_DIRECTIVE {item})"
+                    for item in guidance.directives
+                )
+                readback = (
+                    f"Self-model guidance for {guidance.context or 'latest context'}: "
+                    + ", ".join(guidance.directives)
+                    + (" " + " ".join(guidance.reasons) if guidance.reasons else "")
+                )
+                result = CognitiveRuntimeResult(
+                    "self_model_guidance", "COMPLETED",
+                    (CognitiveTraceStep(
+                        "derive_self_model_guidance", "COMPLETED",
+                        "Deterministic guidance was derived from the latest recorded computational state; no action was executed.",
+                    ),),
+                    self_model_guidance_result=guidance,
+                    english_readback=readback,
+                    cbit_output=output,
+                )
+                return self._review_result(result, request_text, readback)
+        except (TypeError, ValueError, KeyError, RuntimeError) as error:
+            return self._review_result(CognitiveRuntimeResult(
+                "self_model_query", "REFUSED",
+                (CognitiveTraceStep("validate_self_model_request", "REFUSED", str(error)),),
+            ), request_text, "The self-model request was refused.")
+
     def _derive_for_subject(
         self, subject: str, problem_label: str, request_text: str
     ) -> CognitiveRuntimeResult:
@@ -835,6 +1105,11 @@ class CognitiveRuntime:
             learning_questions=result.learning_questions,
             transition_review=result.transition_review,
             action_outcome_review=result.action_outcome_review,
+            memory_results=result.memory_results,
+            memory_review=result.memory_review,
+            memory_decisions=result.memory_decisions,
+            self_model_snapshot=result.self_model_snapshot,
+            self_model_guidance_result=result.self_model_guidance_result,
             outgoing=ConversationMessage(
                 act=MessageAct.ANSWER,
                 content=(
