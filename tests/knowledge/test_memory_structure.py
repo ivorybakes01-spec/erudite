@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,6 +45,21 @@ class MemoryStructureTests(unittest.TestCase):
         self.assertEqual(link.epistemic_status, EpistemicStatus.ADJUDICATED)
         self.assertEqual(link.source, "project planning")
         self.assertEqual(link.importance, 0.9)
+
+    def test_interrupted_link_event_rolls_back_link(self):
+        self.structure._connection.execute("""
+            CREATE TRIGGER fail_link_event BEFORE INSERT ON memory_link_events
+            BEGIN SELECT RAISE(ABORT, 'simulated interrupted link audit'); END
+        """)
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "simulated interrupted link audit"):
+            self.structure.add_link(
+                self.project.id, MemoryRelationKind.RELATED_TO, self.goal.id,
+                origin=MemoryOrigin.TOLD, source="test",
+            )
+        self.assertEqual(self.structure.links_from(self.project.id), ())
+        self.assertEqual(self.structure._connection.execute(
+            "SELECT COUNT(*) FROM memory_link_events"
+        ).fetchone()[0], 0)
 
     def test_link_requires_existing_active_endpoints(self):
         with self.assertRaises(KeyError):
