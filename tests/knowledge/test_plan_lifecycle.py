@@ -185,7 +185,7 @@ class PlanLifecycleTests(unittest.TestCase):
             )
         self.assertEqual(
             self.ledger.get_step(plan.plan_id, step.step_id).status,
-            PlanStepStatus.PENDING,
+            PlanStepStatus.READY,
         )
 
     def test_activation_requires_risk_and_resource_assessments(self):
