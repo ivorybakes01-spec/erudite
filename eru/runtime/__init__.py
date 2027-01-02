@@ -54,6 +54,11 @@ from eru.runtime.memory_runtime import (
     MemoryCaptureResult, MemoryDecision, MemoryRetentionSignals,
     MemoryRuntime, MemoryRuntimeReview,
 )
+from eru.knowledge.core.self_model import (
+    ActionAttributionRecord, CapabilityAssessment, CapabilityStatus,
+    InternalSignal, InternalStateSnapshot, SelfModelCoordinator,
+    SelfModelGuidance, SelfModelLedger, SelfModelSnapshot,
+)
 
 __all__ = [
     "LearningDialogueAnswer", "LearningDialogueBridge", "LearningDialogueQuestion",
@@ -62,6 +67,9 @@ __all__ = [
     "AgencyCBitQueryResult",
     "MemoryRuntime", "MemoryRetentionSignals", "MemoryCaptureResult",
     "MemoryRuntimeReview", "MemoryDecision",
+    "SelfModelLedger", "SelfModelCoordinator", "SelfModelSnapshot",
+    "SelfModelGuidance", "CapabilityAssessment", "CapabilityStatus",
+    "InternalSignal", "InternalStateSnapshot", "ActionAttributionRecord",
     "ActionLearningRecommendation", "ContinuousLearningCoordinator",
     "ContinuousLearningReview",
     "EvidenceFreshness", "FreshnessPolicy", "LearningJournalEvent",
