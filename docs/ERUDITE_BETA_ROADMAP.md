@@ -91,7 +91,8 @@ Status labels:
   `runtime.retain_memory()` persists only a persistent candidate after an
   explicit approval argument. It does not alter epistemic status.
 - `MemoryIntelligence.review_revisions()` labels candidate pairs as
-  POSSIBLE_CONTRADICTION, POSSIBLE_UPDATE, or RELATED_OR_UNCLEAR from
+  POSSIBLE_CONTRADICTION, POSSIBLE_UPDATE, POSSIBLE_VALUE_CONFLICT,
+  or RELATED_OR_UNCLEAR from
   polarity, temporal, and numeric-difference signals. Each review now carries
   both source records' origin, epistemic status, and source provenance.
   `runtime.review_memory_revisions()` exposes these reports. Directional
