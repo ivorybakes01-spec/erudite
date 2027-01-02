@@ -67,10 +67,14 @@ Status labels:
   before capture, and stores episodes.
 - Project context is attached only when a caller supplies an explicit project
   ID. Lexical project candidates are not automatic project selection.
-- The integrated runtime previously did not expose MemoryCore or ProjectMemory
-  configuration. The current branch now accepts both and passes them to its
-  owned ConversationLoop. A caller-supplied ConversationLoop remains the
-  owner of its own memory configuration.
+- The integrated runtime accepts MemoryCore and ProjectMemory and passes them
+  to its owned ConversationLoop. A caller-supplied ConversationLoop remains
+  the owner of its own memory configuration; mixing both ownership paths is
+  rejected.
+- `runtime.retrieve_memories()` exposes MemoryIntelligence cross-store
+  retrieval while retaining LONG_TERM versus EPISODIC source labels. It is
+  unavailable when memory is not configured and refuses calls after runtime
+  closure.
 
 **Remaining work**
 - Define and test a memory-formation policy using durable relevance, future
@@ -257,8 +261,8 @@ important.
 
 The following are open until implemented and covered by focused tests:
 
-- [ ] Integrated runtime owns or receives a single, explicit memory lifecycle;
-      no hidden duplicate connections or ambiguous ownership.
+- [ ] Define and test caller-owned memory-store lifecycle, shared SQLite
+      connection behavior, concurrent access, and shutdown/reopen recovery.
 - [ ] Memory formation policy and cross-store associative retrieval.
 - [ ] Memory contradiction/supersession review with preserved history.
 - [ ] Common observation contract and entity continuity across perception.
