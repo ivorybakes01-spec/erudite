@@ -232,9 +232,31 @@ class PlanLifecycleLedger:
             raise TypeError("result must be a PlanResult")
         if not result.found:
             raise ValueError("cannot create a plan from an unsuccessful planning result")
+        _text(result.goal, "plan goal")
+        if result.context is not None:
+            _text(result.context, "plan context")
         if any(not isinstance(step, PlannedStep) for step in result.steps):
             raise TypeError("planning result contains an invalid step")
+        for step in result.steps:
+            _text(step.action, "planned action")
+            if (
+                isinstance(step.cost, bool)
+                or not isinstance(step.cost, (int, float))
+                or not math.isfinite(float(step.cost))
+                or step.cost < 0
+            ):
+                raise ValueError("planned step cost must be finite and non-negative")
+            if any(
+                not isinstance(pair, tuple) or len(pair) != 2
+                or not all(isinstance(value, str) and value.strip() for value in pair)
+                for pair in step.bindings
+            ):
+                raise ValueError("planned step bindings must be non-empty text pairs")
+            if any(not isinstance(item, str) or not item.strip() for item in (*step.effects, *step.deleted_effects)):
+                raise ValueError("planned step effects must be non-empty text")
         identifier = _text(plan_id, "plan ID") if plan_id is not None else f"PLAN_{uuid4().hex.upper()}"
+        if risk_estimates is not None and not isinstance(risk_estimates, Mapping):
+            raise TypeError("risk_estimates must be a mapping")
         risks = {} if risk_estimates is None else dict(risk_estimates)
         if any(not isinstance(key, str) or not key.strip() for key in risks):
             raise ValueError("risk estimate action names must be non-empty text")
@@ -251,7 +273,7 @@ class PlanLifecycleLedger:
                 raise ValueError("risk estimates must be finite and between 0 and 1")
             normalized_risks[action] = numeric
         budget = _quantities(resource_budget, "resource budget")
-        requirements = resource_requirements or {}
+        requirements = {} if resource_requirements is None else resource_requirements
         if not isinstance(requirements, Mapping):
             raise TypeError("resource_requirements must be a mapping")
         normalized_requirements: dict[int, tuple[tuple[str, float], ...]] = {}
@@ -492,7 +514,7 @@ class PlanLifecycleLedger:
         if plan.status is not PlanStatus.ACTIVE:
             raise ValueError("only active plans can be blocked")
         step = self.get_step(plan_id, step_id)
-        if step.status not in {PlanStepStatus.READY, PlanStepStatus.IN_PROGRESS, PlanStepStatus.PENDING}:
+        if step.status not in {PlanStepStatus.READY, PlanStepStatus.IN_PROGRESS}:
             raise ValueError("step cannot be blocked from its current status")
         now = _now()
         with self._connection:
@@ -611,6 +633,8 @@ class PlanLifecycleLedger:
         plan = self.get_plan(plan_id)
         if plan.status in {PlanStatus.COMPLETED, PlanStatus.SUPERSEDED, PlanStatus.ABANDONED}:
             raise ValueError("plan cannot be abandoned from its current status")
+        if any(step.status is PlanStepStatus.IN_PROGRESS for step in self.steps(plan_id)):
+            raise ValueError("cannot abandon a plan while a step is in progress")
         now = _now()
         with self._connection:
             self._connection.execute(
