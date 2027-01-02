@@ -33,9 +33,10 @@ and match the declared source. Duplicate event IDs are idempotent only when
 the complete event payload is identical.
 
 `discover_concepts()` identifies recurring referent/role profiles across
-multiple supported predicates. These are **concept-discovery candidates**:
-the engine does not create a new SemanticCore concept or assert that two
-referents belong to one class.
+multiple supported predicates. These are **concept-discovery candidates**. Extraction is restricted to
+propositions explicitly included in recorded experience episodes; the engine
+does not treat every stored fact as an experience. It does not create a new
+SemanticCore concept or assert that two referents belong to one class.
 
 `discover_generalizations()` groups repeated supported propositions by
 predicate, context, and exact argument-role signature. Explicitly challenged
