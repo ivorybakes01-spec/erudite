@@ -1,0 +1,82 @@
+{
+  "manifest_version": 1,
+  "batch_id": "commonsense-water-cycle-ocean-chemistry-029",
+  "topic": "Earth systems: hydrologic cycle and ocean acidification chemistry",
+  "branch": "knowledge/human-morality-foundations-v1",
+  "protocol_version": "1",
+  "started_at": "2027-01-01",
+  "completed_at": "2027-01-01",
+  "scope": [
+    "HYDROLOGIC_CYCLE",
+    "EVAPORATION",
+    "TRANSPIRATION",
+    "CONDENSATION",
+    "PRECIPITATION",
+    "SURFACE_RUNOFF",
+    "INFILTRATION",
+    "GROUNDWATER",
+    "SUBLIMATION",
+    "GLOBAL_WATER_BALANCE",
+    "OCEAN_ACIDIFICATION",
+    "CARBON_DIOXIDE_UPTAKE",
+    "SEAWATER_CARBONATE_CHEMISTRY",
+    "CALCIFICATION",
+    "MARINE_BIOLOGICAL_EFFECTS"
+  ],
+  "exclusions": [
+    "No quantitative global estimates",
+    "No local hydrology forecasts",
+    "No claim that all marine species respond identically",
+    "No adjudication or promotion",
+    "No inferred causal rules beyond source wording"
+  ],
+  "source_ids": [
+    "commonsense-water-cycle-ocean-chemistry-029-s001",
+    "commonsense-water-cycle-ocean-chemistry-029-s002",
+    "commonsense-water-cycle-ocean-chemistry-029-s003"
+  ],
+  "candidate_ids": [
+    "commonsense-water-cycle-ocean-chemistry-029-c001",
+    "commonsense-water-cycle-ocean-chemistry-029-c002",
+    "commonsense-water-cycle-ocean-chemistry-029-c003",
+    "commonsense-water-cycle-ocean-chemistry-029-c004",
+    "commonsense-water-cycle-ocean-chemistry-029-c005",
+    "commonsense-water-cycle-ocean-chemistry-029-c006",
+    "commonsense-water-cycle-ocean-chemistry-029-c007",
+    "commonsense-water-cycle-ocean-chemistry-029-c008",
+    "commonsense-water-cycle-ocean-chemistry-029-c009",
+    "commonsense-water-cycle-ocean-chemistry-029-c010",
+    "commonsense-water-cycle-ocean-chemistry-029-c011",
+    "commonsense-water-cycle-ocean-chemistry-029-c012",
+    "commonsense-water-cycle-ocean-chemistry-029-c013",
+    "commonsense-water-cycle-ocean-chemistry-029-c014",
+    "commonsense-water-cycle-ocean-chemistry-029-c015",
+    "commonsense-water-cycle-ocean-chemistry-029-c016",
+    "commonsense-water-cycle-ocean-chemistry-029-c017",
+    "commonsense-water-cycle-ocean-chemistry-029-c018",
+    "commonsense-water-cycle-ocean-chemistry-029-c019",
+    "commonsense-water-cycle-ocean-chemistry-029-c020",
+    "commonsense-water-cycle-ocean-chemistry-029-c021",
+    "commonsense-water-cycle-ocean-chemistry-029-c022",
+    "commonsense-water-cycle-ocean-chemistry-029-c023",
+    "commonsense-water-cycle-ocean-chemistry-029-c024",
+    "commonsense-water-cycle-ocean-chemistry-029-c025"
+  ],
+  "unresolved_ids": [
+    "commonsense-water-cycle-ocean-chemistry-029-u001",
+    "commonsense-water-cycle-ocean-chemistry-029-u002",
+    "commonsense-water-cycle-ocean-chemistry-029-u003",
+    "commonsense-water-cycle-ocean-chemistry-029-u004"
+  ],
+  "conflict_ids": [],
+  "validation": {
+    "commands": [
+      "Generated batch-local structural checks"
+    ],
+    "results": [
+      "25 unique candidate IDs; 25 matching envelope records; 25 provenance links; 3 sources; all records DRAFT and NOT_ADJUDICATED; 4 unresolved scope items; no conflicts asserted."
+    ],
+    "tests_run": false
+  },
+  "promotion_performed": false
+}
