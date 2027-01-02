@@ -41,6 +41,7 @@ jobs:
             tests.knowledge.test_advanced_reasoning \
             tests.runtime.test_cognitive_runtime \
             tests.runtime.test_continuous_learning \
+            tests.runtime.test_learning_evolution \
             tests.runtime.test_interactive_cognitive \
             tests.runtime.test_interactive_controller \
             tests.runtime.test_integrated_runtime \
