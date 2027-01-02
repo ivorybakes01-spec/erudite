@@ -555,7 +555,9 @@ class ContinuousLearningCoordinator:
         self._ensure_open()
         current = _utc(now)
         rows = self._db.execute(
-            "SELECT * FROM evidence_freshness ORDER BY observed_at, event_id, evidence_id"
+            "SELECT f.* FROM evidence_freshness f "
+            "JOIN continuous_learning_events e ON e.event_id=f.event_id "
+            "ORDER BY f.observed_at, e.created_at, f.event_id, f.evidence_id"
         ).fetchall()
         result = []
         for row in rows:
