@@ -215,7 +215,28 @@ class MemoryRuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.runtime.retrieve("observatory", limit=0)
 
-    def test_experience_pattern_review_requires_episodic_memory(self):
+    def test_experience_patterns_report_recurrence_without_causal_claim(self):
+        for index in range(2):
+            self.runtime.record_episode(
+                EpisodeDraft(
+                    title=f"Door check {index}",
+                    summary="Eru checked the observatory door",
+                    source="test environment",
+                    origin=MemoryOrigin.OBSERVED,
+                    epistemic_status=EpistemicStatus.OBSERVED,
+                ),
+                (EpisodeStepDraft(
+                    actor="ERU", action="checked", target="observatory door",
+                    result="open", origin=MemoryOrigin.SELF_RECORDED,
+                    attribution=ActionAttribution.SELF,
+                ),),
+            )
+        patterns = self.runtime.experience_patterns(minimum_episodes=2)
+        self.assertEqual(len(patterns), 1)
+        self.assertEqual(len(patterns[0].episode_ids), 2)
+        self.assertIn("does not establish causation", patterns[0].reason)
+
+    def test_experience_pattern_review_validates_minimum(self):
         with self.assertRaises(ValueError):
             self.runtime.experience_patterns(minimum_episodes=1)
 
