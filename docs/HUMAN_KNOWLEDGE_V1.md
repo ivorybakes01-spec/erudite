@@ -38,6 +38,11 @@ identities**.
 | Family communication | 3 |
 | **Total** | **188** |
 
+The read-only quality audit and append-only publication-level reliability
+ledger are documented in [Human Knowledge Quality Audit v1](HUMAN_KNOWLEDGE_QUALITY_AUDIT_V1.md).
+Source reliability is stored separately from concept/proposition records and
+remains unassessed until a reviewer supplies scoped evidence.
+
 This is a foundation, not a complete account of humanity. It does not yet
 contain a comprehensive moral psychology model, a large cross-cultural
 ethnographic corpus, or a public-person biography database.
@@ -46,7 +51,10 @@ ethnographic corpus, or a public-person biography database.
 
 The catalog uses sources with explicit public-domain or permissive reuse terms.
 It excludes sources that prohibit ingestion into AI offerings or have reuse
-restrictions incompatible with the intended project.
+restrictions incompatible with the intended project. For example, OpenStax
+Introduction to Anthropology is excluded: its own chapter pages prohibit
+training or ingestion into LLMs and generative-AI offerings without prior
+written permission. No claims in this catalog are sourced from that book.
 
 ### CC BY 4.0 introductory psychology
 
