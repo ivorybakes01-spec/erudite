@@ -362,20 +362,22 @@ class MemoryStructureStore:
             raise ValueError("importance must be between 0 and 1")
         if source_memory_id == target_memory_id:
             raise ValueError("a memory cannot link to itself")
-        self._active_record(source_memory_id)
-        self._active_record(target_memory_id)
-        cursor = self._connection.execute(
-            """INSERT INTO memory_links (
-                source_memory_id, relation, target_memory_id, origin,
-                epistemic_status, source, importance, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (source_memory_id, relation.value, target_memory_id, origin.value,
-             epistemic_status.value, source.strip(), float(importance), _now()),
-        )
-        link_id = int(cursor.lastrowid)
-        self._record_link_event(link_id, "CREATED", "")
-        self._connection.commit()
-        return self.get_link(link_id)
+        with self._connection:
+            self._connection.execute("BEGIN IMMEDIATE")
+            self._active_record(source_memory_id)
+            self._active_record(target_memory_id)
+            cursor = self._connection.execute(
+                """INSERT INTO memory_links (
+                    source_memory_id, relation, target_memory_id, origin,
+                    epistemic_status, source, importance, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (source_memory_id, relation.value, target_memory_id, origin.value,
+                 epistemic_status.value, source.strip(), float(importance), _now()),
+            )
+            link_id = int(cursor.lastrowid)
+            self._record_link_event(link_id, "CREATED", "")
+            link = self.get_link(link_id)
+        return link
 
     def get_link(self, link_id: int, *, include_inactive: bool = True) -> MemoryLink:
         row = self._connection.execute(
@@ -428,15 +430,17 @@ class MemoryStructureStore:
     def retract_link(self, link_id: int, *, note: str) -> MemoryLink:
         if not isinstance(note, str) or not note.strip():
             raise ValueError("a non-empty retraction note is required")
-        link = self.get_link(link_id)
-        if not link.active:
-            raise ValueError("memory link is already inactive")
-        self._connection.execute(
-            "UPDATE memory_links SET active=0 WHERE id=?", (link_id,)
-        )
-        self._record_link_event(link_id, "RETRACTED", note.strip())
-        self._connection.commit()
-        return self.get_link(link_id)
+        with self._connection:
+            self._connection.execute("BEGIN IMMEDIATE")
+            link = self.get_link(link_id)
+            if not link.active:
+                raise ValueError("memory link is already inactive")
+            self._connection.execute(
+                "UPDATE memory_links SET active=0 WHERE id=?", (link_id,)
+            )
+            self._record_link_event(link_id, "RETRACTED", note.strip())
+            updated = self.get_link(link_id)
+        return updated
 
     def link_events(self, link_id: int) -> tuple[MemoryLinkEvent, ...]:
         self.get_link(link_id)
