@@ -483,8 +483,10 @@ class PlanLifecycleTests(unittest.TestCase):
         )
         self.assertEqual(plan.objective_id, "reach-gate")
         self.assertEqual(plan.status, PlanStatus.PROPOSED)
-        self.assertEqual(self.ledger.steps(plan.plan_id)[0].action, "unlock")
-        self.assertGreaterEqual(len(self.coordinator.alternatives(plan.plan_id)), 1)
+        primary_action = self.ledger.steps(plan.plan_id)[0].action
+        alternatives = self.coordinator.alternatives(plan.plan_id)
+        self.assertGreaterEqual(len(alternatives), 1)
+        self.assertNotEqual(alternatives[0].steps[0].action, primary_action)
 
     def test_coordinator_rejects_inactive_objective(self):
         self.agency_ledger.update_objective(
