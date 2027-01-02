@@ -134,6 +134,8 @@ class EruditeRuntime:
             memory_recall_limit=memory_recall_limit,
         )
         self._owns_conversation = conversation_loop is None
+        self._owns_memory_runtime = False
+        self._owns_episodic_memory = False
         configured_memory_core = (
             memory_core if memory_core is not None
             else getattr(self.conversation, "memory_core", None)
@@ -146,11 +148,13 @@ class EruditeRuntime:
                 self.conversation.episodic_memory = EpisodicMemoryStore(
                     configured_memory_core.long_term.path
                 )
+                self._owns_episodic_memory = True
             if self.memory_runtime is None:
                 self.memory_runtime = MemoryRuntime(
                     configured_memory_core, episodic=self.conversation.episodic_memory
                 )
                 self.conversation.memory_runtime = self.memory_runtime
+                self._owns_memory_runtime = True
         self.learning = LearningCoordinator(interface)
         self.dialogue = LearningDialogueBridge(
             self.learning, database_path, session_id=session_id
@@ -381,7 +385,7 @@ class EruditeRuntime:
         self.recovery.close()
         self.dialogue.close()
         self.continuous_learning.close()
-        if self.memory_runtime is not None:
+        if self._owns_memory_runtime and self.memory_runtime is not None:
             self.memory_runtime.close()
         self.plan_lifecycle_ledger.close()
         self.agency.close()
@@ -390,6 +394,8 @@ class EruditeRuntime:
             self.human_knowledge_reliability_ledger.close()
         if self._owns_conversation:
             self.conversation.close()
+        elif self._owns_episodic_memory and self.conversation.episodic_memory is not None:
+            self.conversation.episodic_memory.close()
         self._closed = True
 
     def __enter__(self) -> "EruditeRuntime":
