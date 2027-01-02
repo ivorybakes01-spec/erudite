@@ -208,6 +208,7 @@ class MemoryIntelligenceTests(unittest.TestCase):
         self.add("The workshop is not open")
         reviews = self.intelligence.review_revisions(first.id, minimum_similarity=0.5)
         self.assertIn("POSSIBLE_POLARITY_DIFFERENCE", reviews[0].signals)
+        self.assertEqual(reviews[0].review_kind, "POSSIBLE_CONTRADICTION")
         self.assertIn("adjudication required", reviews[0].reason)
 
     def test_revision_review_reports_temporal_signal(self):
@@ -215,6 +216,15 @@ class MemoryIntelligenceTests(unittest.TestCase):
         self.add("The project was formerly active")
         reviews = self.intelligence.review_revisions(first.id, minimum_similarity=0.3)
         self.assertIn("POSSIBLE_TEMPORAL_DIFFERENCE", reviews[0].signals)
+        self.assertEqual(reviews[0].review_kind, "POSSIBLE_UPDATE")
+
+    def test_revision_review_detects_possible_numeric_value_change(self):
+        first = self.add("The machine operates at 40 units")
+        self.add("The machine operates at 60 units")
+        reviews = self.intelligence.review_revisions(first.id, minimum_similarity=0.5)
+        self.assertTrue(reviews)
+        self.assertIn("POSSIBLE_VALUE_DIFFERENCE", reviews[0].signals)
+        self.assertEqual(reviews[0].review_kind, "POSSIBLE_UPDATE")
 
 
 if __name__ == "__main__":
