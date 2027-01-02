@@ -75,6 +75,8 @@ class MemoryFormationPolicy:
         LongTermMemoryStore._validate_draft(draft)
         if isinstance(rehearsals, bool) or not isinstance(rehearsals, int) or rehearsals < 0:
             raise ValueError("rehearsals must be a non-negative integer")
+        if not isinstance(explicitly_keep, bool):
+            raise TypeError("explicitly_keep must be a boolean")
         for name, value in (("future_relevance", future_relevance), ("consequence", consequence),
                             ("uniqueness", uniqueness), ("source_quality", source_quality)):
             if not 0.0 <= float(value) <= 1.0:
@@ -110,11 +112,12 @@ class MemoryFormationPolicy:
             consequence >= self.persistent_consequence
             and draft.importance >= self.review_importance
             and source_quality >= self.persistent_source_quality
+            and uniqueness >= self.persistent_uniqueness
         ):
             reasons.extend((
                 "The supplied consequence signal is high.",
                 "The draft's importance meets the review threshold.",
-                "The supplied source-quality signal meets the persistent threshold.",
+                "The supplied source-quality and uniqueness signals meet persistent thresholds.",
             ))
             recommendation = RetentionRecommendation.PERSISTENT_CANDIDATE
         elif (
