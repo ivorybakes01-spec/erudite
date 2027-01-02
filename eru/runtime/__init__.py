@@ -61,8 +61,9 @@ from eru.knowledge.core.self_model import (
     SelfModelLedger, SelfModelSnapshot,
 )
 from eru.knowledge.core.plan_lifecycle import (
-    PlanActivation, PlanEvent, PlanLifecycleCoordinator, PlanLifecycleLedger,
-    PlanProgress, PlanRecord, PlanStatus, PlanStepRecord, PlanStepStatus,
+    PlanActivation, PlanAlternativeRecord, PlanEvent, PlanLifecycleCoordinator,
+    PlanLifecycleLedger, PlanProgress, PlanRecord, PlanStatus, PlanStepRecord,
+    PlanStepStatus,
 )
 
 __all__ = [
@@ -78,7 +79,7 @@ __all__ = [
     "SelfModelActionGate", "SelfModelActionGuard",
     "PlanLifecycleLedger", "PlanLifecycleCoordinator", "PlanRecord",
     "PlanStepRecord", "PlanEvent", "PlanProgress", "PlanActivation",
-    "PlanStatus", "PlanStepStatus",
+    "PlanStatus", "PlanStepStatus", "PlanAlternativeRecord",
     "ActionLearningRecommendation", "ContinuousLearningCoordinator",
     "ContinuousLearningReview",
     "EvidenceFreshness", "FreshnessPolicy", "LearningJournalEvent",
