@@ -107,9 +107,12 @@ against the current SemanticCore before recording a `SELF_EVALUATION`
 mismatch. Missing or unbound evidence leaves the mismatch unverified.
 
 A recorded mismatch is a review signal, not an automatic diagnosis of root
-cause and not an automatic correction. No proposition is changed, no candidate
-correction is promoted, and the caller-supplied decision reference and
-evidence-to-dimension mapping remain explicit trust boundaries.
+cause and not an automatic correction. The existing agency correction workflow
+can later accept a separately supported candidate, but it requires the mistake
+signal's evidence to remain current and leaves the correction in
+`REVIEW_REQUIRED` until adjudication. No proposition is changed by mismatch
+review. The caller-supplied decision reference and evidence-to-dimension
+mapping remain explicit trust boundaries.
 
 ## Observed action-transition review
 
