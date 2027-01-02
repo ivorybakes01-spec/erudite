@@ -115,8 +115,9 @@ class AssociativeMemoryRetriever:
                         (seed.record.id, record.id))
                     memory_starts.append((record.id, (seed.record.id, record.id), (), 1))
 
-            reachable_memory_ids = {item[0] for item in memory_starts}
+            reachable: dict[str, tuple[int, tuple[str, ...], tuple[MemoryLink, ...]]] = {}
             for start_id, initial_path, initial_links, initial_depth in memory_starts:
+                reachable[start_id] = (initial_depth, initial_path, initial_links)
                 remaining = max_depth - initial_depth
                 if remaining <= 0:
                     continue
@@ -125,7 +126,6 @@ class AssociativeMemoryRetriever:
                     limit=max(1, limit * 4),
                 )
                 for item in traversed:
-                    reachable_memory_ids.add(item.record.id)
                     try:
                         links = initial_links + tuple(
                             self.structure.get_link(link_id, include_inactive=False)
@@ -135,26 +135,41 @@ class AssociativeMemoryRetriever:
                         # A link may be retracted after traversal; fail closed.
                         continue
                     path = initial_path + (item.record.id,)
+                    depth = initial_depth + item.depth
+                    previous = reachable.get(item.record.id)
+                    if previous is None or depth < previous[0]:
+                        reachable[item.record.id] = (depth, path, links)
                     associated = UnifiedMemoryResult(
                         "LONG_TERM", item.record,
-                        seed.score * (0.8 ** (initial_depth + item.depth)),
+                        seed.score * (0.8 ** depth),
                         seed.matched_terms,
                     )
-                    add(associated, seed, initial_depth + item.depth,
-                        "TYPED_MEMORY_LINK", path, links)
+                    add(associated, seed, depth, "TYPED_MEMORY_LINK", path, links)
 
             # Episodes explicitly reference long-term records. Follow those
-            # references in the reverse direction without treating them as proof.
-            related_ids = reachable_memory_ids
+            # references in either direction, retaining the full typed-link path.
             for episode in self.episodic.list(limit=10000):
-                shared = tuple(sorted(related_ids.intersection(episode.related_memory_ids)))
-                if not shared:
+                candidates = [
+                    (memory_id, reachable[memory_id])
+                    for memory_id in episode.related_memory_ids
+                    if memory_id in reachable
+                ]
+                if not candidates:
+                    continue
+                memory_id, (memory_depth, memory_path, memory_links) = min(
+                    candidates, key=lambda item: (item[1][0], item[0])
+                )
+                depth = memory_depth + 1
+                if depth > max_depth:
                     continue
                 associated = UnifiedMemoryResult(
-                    "EPISODIC", episode, seed.score * 0.8, seed.matched_terms
+                    "EPISODIC", episode, seed.score * (0.8 ** depth),
+                    seed.matched_terms,
                 )
-                add(associated, seed, 1, "EPISODE_RELATED_MEMORY_ID",
-                    (seed.record.id, *shared, episode.id))
+                add(
+                    associated, seed, depth, "EPISODE_RELATED_MEMORY_ID",
+                    memory_path + (episode.id,), memory_links,
+                )
 
         ranked = sorted(
             found.values(),
