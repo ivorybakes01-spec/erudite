@@ -70,8 +70,9 @@ goal is already satisfied.
 - Start evidence is recorded, but v1 does not independently replay every
   planner precondition against a fresh environment snapshot; the adapter must
   supply trustworthy current-state references.
-- Verified outcomes are forwarded to ContinuousLearning, but cross-store
-  failure recovery remains incomplete.
+- Verified outcomes are forwarded to ContinuousLearning, and failed forwarding
+  can be retried idempotently. Automatic pending-event replay on restart
+  remains incomplete.
 
 ## Integration
 
@@ -128,8 +129,9 @@ actions.
   source, and evidence references. Missing context is not fabricated.
 - Plan outcome persistence and ContinuousLearning journaling use separate
   transactions. Integration failure is recorded in plan history and surfaced
-  on the returned progress report, but automatic replay/recovery is not yet
-  implemented.
+  on the returned progress report. `retry_learning_outcome` provides an
+  idempotent explicit retry, but automatic replay on runtime restart is not
+  yet implemented.
 - No general executor is provided. External adapters remain responsible for
   action execution and immediate verification.
 - CBit proposal/progress/history requests are the communication integration
