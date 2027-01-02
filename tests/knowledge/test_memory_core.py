@@ -225,5 +225,46 @@ class MemoryCoreTests(unittest.TestCase):
                 )
 
 
+    def test_supersession_is_explicit_append_only_and_survives_reopen(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "memory.sqlite"
+            with LongTermMemoryStore(path) as store:
+                old = store.add(draft("The project uses design A."), memory_id="old")
+                new = store.add(draft("The project now uses design B."), memory_id="new")
+                with self.assertRaises(PermissionError):
+                    store.supersede("old", "new", adjudicator="user",
+                                    source="review", note="correction", approved=False)
+                decision = store.supersede(
+                    "old", "new", adjudicator="user", source="direct confirmation",
+                    note="The earlier design statement is outdated.", approved=True,
+                )
+                self.assertEqual(decision.prior_memory_id, "old")
+                self.assertEqual(store.get("old").content, old.content)
+                self.assertEqual(store.get("new").content, new.content)
+                self.assertEqual(store.supersession_for("old")[0], decision)
+            with LongTermMemoryStore(path) as reopened:
+                self.assertEqual(reopened.supersession_for("new")[1].supersession_id,
+                                 decision.supersession_id)
+                self.assertEqual(reopened.get("old").content, "The project uses design A.")
+
+    def test_supersession_rejects_cycles_kind_mismatch_and_duplicate_successors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with LongTermMemoryStore(Path(directory) / "memory.sqlite") as store:
+                for key, kind in (("a", MemoryKind.NOTE), ("b", MemoryKind.NOTE),
+                                  ("c", MemoryKind.NOTE), ("goal", MemoryKind.GOAL)):
+                    store.add(draft(key, kind=kind), memory_id=key)
+                store.supersede("a", "b", adjudicator="user", source="test",
+                                note="newer", approved=True)
+                with self.assertRaisesRegex(ValueError, "cycle"):
+                    store.supersede("b", "a", adjudicator="user", source="test",
+                                    note="cycle", approved=True)
+                with self.assertRaisesRegex(ValueError, "matching memory kinds"):
+                    store.supersede("b", "goal", adjudicator="user", source="test",
+                                    note="wrong kind", approved=True)
+                with self.assertRaisesRegex(ValueError, "already has"):
+                    store.supersede("c", "b", adjudicator="user", source="test",
+                                    note="duplicate successor", approved=True)
+
+
 if __name__ == "__main__":
     unittest.main()
