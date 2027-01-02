@@ -149,6 +149,30 @@ class PatternPair:
 
 
 @dataclass(frozen=True)
+class PatternCluster:
+    predicate: str
+    context: str | None
+    roles: tuple[str, ...]
+    cbit_ids: tuple[str, ...]
+    assessments: tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True)
+class EntityConnection:
+    referent_id: str
+    label: str
+    context: str | None
+    appearances: tuple[tuple[str, str, str], ...]
+
+
+@dataclass(frozen=True)
+class PatternDiscovery:
+    clusters: tuple[PatternCluster, ...]
+    connections: tuple[EntityConnection, ...]
+    included_assessments: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class ProblemPartResult:
     part_id: str
     status: str
@@ -162,6 +186,8 @@ class AdvancedReasoningRequest:
     premise_ids: tuple[str, ...] = ()
     assumptions: tuple[str, ...] = ()
     pattern_pairs: tuple[PatternPair, ...] = ()
+    pattern_context: str | None = None
+    include_inferred_patterns: bool = False
     causal_questions: tuple[CausalQuestion, ...] = ()
     scenario_initial_state: ScenarioState | None = None
     scenario_actions: tuple[ScenarioAction, ...] = ()
@@ -199,6 +225,7 @@ class AdvancedReasoningReport:
     part_results: tuple[ProblemPartResult, ...]
     critical_review: CriticalThinkingReview
     pattern_comparisons: tuple[tuple[PatternPair, CBitComparison], ...]
+    pattern_discovery: PatternDiscovery
     causal_assessments: tuple[CausalAssessment, ...]
     scenario_run: ScenarioRun | None
     overall_status: str
@@ -302,6 +329,72 @@ class AdvancedReasoningCoordinator:
             ),
         )
 
+    def discover_patterns(
+        self, *, context: str | None = None, include_inferred: bool = False
+    ) -> PatternDiscovery:
+        """Find recurring CBit frames and shared-entity connections in one context."""
+        core = self.interface.workspace.reasoner.core
+        allowed = {PropositionAssessment.SUPPORTED}
+        if include_inferred:
+            allowed.add(PropositionAssessment.INFERRED)
+        grouped: dict[tuple[str, str | None, tuple[str, ...]], list[tuple[str, str]]] = {}
+        entity_uses: dict[tuple[str, str | None], list[tuple[str, str, str]]] = {}
+        included: list[str] = []
+        labels: dict[tuple[str, str | None], str] = {}
+        for cbit in core.cbits():
+            proposition = cbit.proposition
+            if proposition.context != context:
+                continue
+            assessment = core.assessment_for(proposition.id)
+            if assessment not in allowed:
+                continue
+            cbit_id = str(cbit.id)
+            included.append(assessment.value)
+            roles = tuple(sorted(argument.role for argument in proposition.arguments))
+            key = (proposition.predicate.casefold(), proposition.context, roles)
+            grouped.setdefault(key, []).append((cbit_id, assessment.value))
+            for argument in proposition.arguments:
+                referent = core.resolve_referent(argument.referent)
+                label = getattr(referent, "label", None)
+                if not isinstance(label, str) or not label.strip():
+                    label = str(argument.referent)
+                entity_key = (str(argument.referent), proposition.context)
+                labels[entity_key] = label
+                entity_uses.setdefault(entity_key, []).append(
+                    (cbit_id, argument.role, proposition.predicate)
+                )
+        clusters = tuple(
+            PatternCluster(
+                predicate=key[0],
+                context=key[1],
+                roles=key[2],
+                cbit_ids=tuple(sorted(item[0] for item in values)),
+                assessments=tuple(sorted(values)),
+            )
+            for key, values in sorted(
+                grouped.items(),
+                key=lambda item: (
+                    "" if item[0][1] is None else item[0][1],
+                    item[0][0], item[0][2],
+                ),
+            )
+            if len(values) >= 2
+        )
+        connections = tuple(
+            EntityConnection(
+                referent_id=key[0],
+                label=labels[key],
+                context=key[1],
+                appearances=tuple(sorted(set(uses))),
+            )
+            for key, uses in sorted(
+                entity_uses.items(),
+                key=lambda item: ("" if item[0][1] is None else item[0][1], item[0][0]),
+            )
+            if len({item[0] for item in uses}) >= 2
+        )
+        return PatternDiscovery(clusters, connections, tuple(included))
+
     def reason(self, request: AdvancedReasoningRequest) -> AdvancedReasoningReport:
         if not isinstance(request, AdvancedReasoningRequest):
             raise TypeError("request must be an AdvancedReasoningRequest")
@@ -346,6 +439,11 @@ class AdvancedReasoningCoordinator:
                     f"pattern pair references unknown CBit: {pair.left_cbit_id}, {pair.right_cbit_id}"
                 )
             comparisons.append((pair, compare_cbits(left, right)))
+
+        pattern_discovery = self.discover_patterns(
+            context=request.pattern_context,
+            include_inferred=request.include_inferred_patterns,
+        )
 
         causal = tuple(
             assess_causality(
@@ -395,7 +493,8 @@ class AdvancedReasoningCoordinator:
             else "COMPLETED_WITH_LIMITATIONS"
         )
         return AdvancedReasoningReport(
-            tuple(results), critical, tuple(comparisons), causal, scenario, overall,
+            tuple(results), critical, tuple(comparisons), pattern_discovery,
+            causal, scenario, overall,
             (
                 "Completion means the supplied subproblem goals were resolved by the configured operations; it is not a universal proof of correctness.",
                 "Causal assessments remain candidate classifications and do not establish causation.",
