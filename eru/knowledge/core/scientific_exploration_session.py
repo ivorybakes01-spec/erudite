@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from eru.knowledge.core.initial_exploration_policy import InitialExplorationPolicy
 from eru.knowledge.core.scientific_environment import (
+    ActionGuard,
     EnvironmentExperimentResult,
     ScientificEnvironmentAdapter,
     ScientificExperimentRunner,
@@ -49,7 +50,7 @@ class ScientificExplorationSession:
         adapter: ScientificEnvironmentAdapter,
         *,
         initial_policy: InitialExplorationPolicy | None = None,
-        action_guard=None,
+        action_guard: ActionGuard | None = None,
     ) -> None:
         if not adapter.environment_id.strip():
             raise ValueError("adapter environment_id must not be empty")
