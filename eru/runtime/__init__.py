@@ -31,6 +31,7 @@ from eru.runtime.output import (
     TextRuleTransformation, Transformation,
 )
 from eru.runtime.cognitive_runtime import (
+    ActionOutcomeReview, ActionOutcomeReviewStatus,
     CognitiveTraceStep, CognitiveRuntime, CognitiveRuntimeResult,
 )
 from eru.runtime.integrated_runtime import (
@@ -43,6 +44,7 @@ __all__ = [
     "EruditeRuntime", "IntegratedLearningQuestion", "IntegratedRuntimeTurn",
     "AgencyCBitQueryResult",
     "CognitiveRuntime", "CognitiveRuntimeResult", "CognitiveTraceStep",
+    "ActionOutcomeReview", "ActionOutcomeReviewStatus",
     "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
     "ReasoningCycleRequest", "ContentDeliberation", "CommunicationDeliberation",
     "ContextDeliberation", "OutputDisposition", "PreOutputDeliberation",
