@@ -139,10 +139,13 @@ def review_action_transition(
     ]
 
     eligible_changes = {
-        ChangeKind.NEWLY_SUPPORTED,
         ChangeKind.VALUE_CHANGED,
         ChangeKind.RELATION_CHANGED,
     }
+    if any(change.kind is ChangeKind.NEWLY_SUPPORTED for change in comparison.changes):
+        warnings.append(
+            "NEWLY_SUPPORTED_CLAIMS_ARE_NOT_ASSUMED_TO_BE_NEW_WORLD_EFFECTS"
+        )
     for change in comparison.changes:
         later = change.later
         if change.kind is ChangeKind.UNCHANGED and later is not None:
