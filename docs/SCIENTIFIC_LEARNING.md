@@ -225,11 +225,19 @@ returns an `EnvironmentExperimentResult` containing the actual visible
 pre-action state, outcome, and source label.
 
 `ScientificExperimentRunner` checks that the proposal belongs to its
-learning cycle and adapter environment, verifies that the returned state
-matches the proposed starting state, and records the result through the
-cycle. The runner never receives the environment object, hidden state, or
-transition rules. The adapter remains responsible for safety and feasibility;
-the runner cannot independently verify that an adapter is honest or safe.
+learning cycle and adapter environment, requires an explicit action guard
+immediately before execution, verifies that the returned state matches the
+proposed starting state, and records the result through the cycle. A missing,
+refusing, or non-boolean guard blocks execution. Provider exceptions propagate
+without executing the adapter. `ScientificExplorationSession` applies the same
+guard to bootstrap trials as well as selected experiments. Grid-world training
+and held-out evaluation also require an explicit guard and evaluation rechecks
+visible state and action legality after authorization.
+
+The adapter remains responsible for validating environment feasibility and
+for any atomic state-version check the environment supports. The guard is
+caller-supplied; it is not yet a universal authenticated consequence policy.
+The runner cannot independently verify that an adapter is honest or safe.
 
 This is the boundary implemented by `MinesweeperEnvironmentAdapter`: expose
 only the visible board and legal player actions, not the hidden mine layout.
