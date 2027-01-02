@@ -563,7 +563,8 @@ class ContinuousLearningCoordinator:
             result.append(EvidenceFreshness(
                 row["evidence_id"], row["proposition_id"], row["observed_at"],
                 row["expires_at"], row["reason"], active,
-                active and _parse_timestamp(row["expires_at"]) <= current,
+                active and row["expires_at"] is not None
+                and _parse_timestamp(row["expires_at"]) <= current,
             ))
         return tuple(result)
 
