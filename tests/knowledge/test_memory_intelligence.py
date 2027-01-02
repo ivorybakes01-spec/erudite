@@ -81,6 +81,21 @@ class MemoryIntelligenceTests(unittest.TestCase):
         self.assertIn("adjudication required", reviews[0].reason)
         self.assertNotIn(other_kind.id, [item.second_memory_id for item in reviews])
 
+    def test_revision_review_classifies_conflict_and_update_signals_cautiously(self):
+        first = self.add("The server is online on port 8080")
+        second = self.add("The server is not online on port 8081")
+        review = self.intelligence.review_revisions(first.id, minimum_similarity=0.3)[0]
+        self.assertEqual(review.second_memory_id, second.id)
+        self.assertEqual(review.review_kind, "POSSIBLE_CONTRADICTION")
+        self.assertIn("POSSIBLE_POLARITY_DIFFERENCE", review.signals)
+        self.assertIn("POSSIBLE_VALUE_DIFFERENCE", review.signals)
+
+        third = self.add("The server currently runs on port 8080")
+        fourth = self.add("The server previously ran on port 8081")
+        update = self.intelligence.review_revisions(third.id, minimum_similarity=0.3)[0]
+        self.assertEqual(update.second_memory_id, fourth.id)
+        self.assertEqual(update.review_kind, "POSSIBLE_UPDATE")
+
     def test_revision_review_does_not_change_records_or_events(self):
         first = self.add("The project uses a local database")
         second = self.add("The project uses a local database today")
