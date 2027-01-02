@@ -24,6 +24,7 @@ from eru.knowledge.core.agency_coordinator import AgencyCoordinator
 from eru.knowledge.core.learning import LearningCoordinator, LearningQuestion, LearningReview
 from eru.runtime.conversation_loop import ConversationLoop, ConversationTurn
 from eru.knowledge.stores.memory_core import MemoryCore
+from eru.runtime.memory_runtime import MemoryRuntime
 from eru.knowledge.stores.project_memory import ProjectMemory
 from eru.runtime.learning_dialogue import (
     LearningDialogueAnswer,
@@ -130,6 +131,17 @@ class EruditeRuntime:
             memory_recall_limit=memory_recall_limit,
         )
         self._owns_conversation = conversation_loop is None
+        configured_memory_core = (
+            memory_core if memory_core is not None
+            else getattr(self.conversation, "memory_core", None)
+        )
+        self.memory_runtime = (
+            MemoryRuntime(
+                configured_memory_core,
+                episodic=self.conversation.episodic_memory,
+            )
+            if configured_memory_core is not None else None
+        )
         self.learning = LearningCoordinator(interface)
         self.dialogue = LearningDialogueBridge(
             self.learning, database_path, session_id=session_id
@@ -353,6 +365,8 @@ class EruditeRuntime:
         self.recovery.close()
         self.dialogue.close()
         self.continuous_learning.close()
+        if self.memory_runtime is not None:
+            self.memory_runtime.close()
         self.agency.close()
         if self.human_knowledge_reliability_ledger is not None:
             self.human_knowledge_reliability_ledger.close()
