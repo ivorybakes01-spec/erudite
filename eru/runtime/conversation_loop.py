@@ -310,12 +310,16 @@ class ConversationLoop:
     def _message_retention_profile(act: MessageAct) -> tuple[float, float, float]:
         """Return importance, future relevance, and consequence from the typed act."""
         profiles = {
-            MessageAct.CORRECTION: (0.90, 0.90, 0.90),
+            MessageAct.DISAGREEMENT: (0.85, 0.85, 0.85),
             MessageAct.CLARIFICATION: (0.70, 0.70, 0.70),
             MessageAct.ANSWER: (0.65, 0.65, 0.60),
             MessageAct.REQUEST: (0.55, 0.60, 0.55),
             MessageAct.ASSERTION: (0.50, 0.55, 0.50),
             MessageAct.QUESTION: (0.25, 0.30, 0.20),
+            MessageAct.GREETING: (0.10, 0.10, 0.10),
+            MessageAct.ACKNOWLEDGMENT: (0.10, 0.10, 0.10),
+            MessageAct.THANKS: (0.10, 0.10, 0.10),
+            MessageAct.GOODBYE: (0.10, 0.10, 0.10),
         }
         if not isinstance(act, MessageAct):
             raise TypeError("act must be a MessageAct")
