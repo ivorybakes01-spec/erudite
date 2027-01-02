@@ -173,6 +173,26 @@ class SelfModelLedgerTests(unittest.TestCase):
         self.assertFalse(guard("unsafe", {}))
         self.assertFalse(guard.last_gate.allowed)
 
+    def test_action_guard_never_reuses_state_from_another_context(self):
+        self.ledger.record_internal_state(
+            "task-a", {InternalSignal.RISK: 0.95},
+            source="risk-assessor", evidence_refs=("trace:task-a-risk",),
+        )
+        guard = SelfModelActionGuard(lambda action_id, state: True, self.model)
+        self.assertTrue(guard("inspect", {}))
+        self.assertFalse(guard.last_gate.state_available)
+        self.assertEqual(
+            guard.last_guidance.directives,
+            ("REQUEST_INTERNAL_STATE_ASSESSMENT",),
+        )
+        self.assertTrue(guard("inspect", {"context": "task-b"}))
+        self.assertFalse(guard.last_gate.state_available)
+        self.assertFalse(guard("inspect", {"context": "task-a"}))
+        self.assertTrue(guard.last_gate.state_available)
+        self.assertEqual(
+            guard.last_gate.blockers, ("REQUIRE_STRICTER_ACTION_PREFLIGHT",)
+        )
+
     def test_missing_internal_state_requests_assessment(self):
         guidance = self.model.deliberation_guidance(context="missing")
         self.assertEqual(guidance.directives, ("REQUEST_INTERNAL_STATE_ASSESSMENT",))
