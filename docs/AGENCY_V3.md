@@ -85,6 +85,7 @@ No overall "independent agency complete" claim until all six criteria are implem
 ## Validation record — reasoning and action-safety slice
 
 - GitHub Actions workflow `Reasoning regression`, commit `9ea297dc4488d7f3bad21d9f53c02ac4b354e0ae`: **68 tests passed**.
+- GitHub Actions workflow `Reasoning regression`, commit `7d1461e58c7eddf9c7fe39c8493071ae47b1ecc1`: **75 tests passed** after adding evidence-backed mismatch review and shared agency-guard integration.
 - This focused run includes semantic action-transition review, cognitive-runtime integration, scientific experiment authorization, bootstrap authorization, grid-world training/evaluation, interactive exploration, and reasoning-cycle regression tests.
 - The general `Python tests` workflow on the same commit failed during its focused import step before the full suite could run. The blocker is in the concurrently maintained knowledge catalog: `eru/knowledge/core/human_knowledge.py` rejects the new claim kind `METHODOLOGICAL_LIMIT` at import time.
 - The knowledge catalog was not modified in this reasoning batch. The full project suite therefore remains unverified; do not interpret the focused 68-test pass as a full-suite pass.
