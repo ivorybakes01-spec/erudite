@@ -56,6 +56,7 @@ class RevisionReview:
     similarity: float
     reason: str
     signals: tuple[str, ...] = ()
+    review_kind: str = "RELATED_OR_UNCLEAR"
 
 
 @dataclass(frozen=True)
@@ -216,10 +217,20 @@ class MemoryIntelligence:
                         "yesterday", "since", "until", "still"}
             if (first_terms & temporal) != (second_terms & temporal):
                 signals.append("POSSIBLE_TEMPORAL_DIFFERENCE")
+            first_numbers = set(re.findall(r"(?<![\\w.])-?\\d+(?:\\.\\d+)?", source.content))
+            second_numbers = set(re.findall(r"(?<![\\w.])-?\\d+(?:\\.\\d+)?", target.content))
+            if first_numbers and second_numbers and first_numbers != second_numbers:
+                signals.append("POSSIBLE_VALUE_DIFFERENCE")
+            review_kind = (
+                "POSSIBLE_CONTRADICTION" if "POSSIBLE_POLARITY_DIFFERENCE" in signals
+                else "POSSIBLE_UPDATE" if "POSSIBLE_TEMPORAL_DIFFERENCE" in signals
+                or "POSSIBLE_VALUE_DIFFERENCE" in signals
+                else "RELATED_OR_UNCLEAR"
+            )
             candidates.append(RevisionReview(
                 source.id, target.id, shared, similarity,
-                "Similar content may reflect a correction, changed circumstances, or a related but distinct record; adjudication required.",
-                tuple(signals),
+                "Similar content may reflect a correction, changed circumstances, a conflicting value, or a related but distinct record; adjudication required.",
+                tuple(signals), review_kind,
             ))
         candidates.sort(key=lambda item: (-item.similarity, item.second_memory_id))
         return tuple(candidates[:limit])
