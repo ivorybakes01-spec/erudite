@@ -86,6 +86,12 @@ produces an explicit request for an internal-state assessment.
 - `EruditeRuntime.self_model` composes it with the shared AgencyLedger.
 - `CognitiveRuntime.inspect_self_model()` returns a snapshot.
 - `CognitiveRuntime.self_model_guidance()` returns current review directives.
+- `CognitiveRuntime.create_action_guard()` wraps the existing agency preflight
+  with a self-model gate. High uncertainty, low confidence, unresolved
+  objective conflict, high cognitive load, or high risk can block an otherwise
+  approved action. The agency preflight still runs first and is retained.
+  Missing internal state is recorded but does not override the existing agency
+  policy in this version.
 
 ## Safeguards
 
@@ -104,8 +110,8 @@ produces an explicit request for an internal-state assessment.
   this version does not autonomously measure all internal computational state.
 - Signal thresholds are deterministic and not yet calibrated against a broad
   benchmark.
-- Guidance is exposed through the runtime API but is not yet a universal gate
-  inside every reasoning, planning, and action path.
+- Guidance is integrated into the shared CognitiveRuntime action-guard path,
+  but is not yet a universal gate inside every reasoning and planning path.
 - Capability evidence references are not independently fetched or verified by
   the ledger.
 - Action attribution is recorded but not yet universally integrated into every
