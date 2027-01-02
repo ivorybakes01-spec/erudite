@@ -97,10 +97,10 @@ class ConversationMemoryFormationTests(unittest.TestCase):
 
     def test_integrated_runtime_attaches_memory_to_supplied_conversation_loop(self):
         interface = DeveloperInterface()
-        custom_loop = ConversationLoop(interface)
+        custom_loop = ConversationLoop(interface, memory_core=self.core)
         runtime = EruditeRuntime(
             interface, self.path, session_id="custom-conversation",
-            conversation_loop=custom_loop, memory_core=self.core,
+            conversation_loop=custom_loop,
         )
         try:
             self.assertIs(runtime.memory_runtime, custom_loop.memory_runtime)
@@ -108,8 +108,8 @@ class ConversationMemoryFormationTests(unittest.TestCase):
             self.assertIs(
                 custom_loop.memory_runtime.episodic, custom_loop.episodic_memory
             )
-            self.assertTrue(runtime._owns_memory_runtime)
-            self.assertTrue(runtime._owns_episodic_memory)
+            self.assertFalse(runtime._owns_memory_runtime)
+            self.assertFalse(runtime._owns_episodic_memory)
         finally:
             runtime.close()
             custom_loop.close()
