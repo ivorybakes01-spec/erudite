@@ -39,6 +39,13 @@ from eru.runtime.continuous_learning import (
     ContinuousLearningReview, EvidenceFreshness, FreshnessPolicy,
     LearningJournalEvent, StaleEvidenceCandidate,
 )
+from eru.runtime.learning_evolution import (
+    ConceptDiscoveryCandidate, CorrectionValidation, DependentConclusionReview,
+    EnvironmentChangeAssessment, ExperienceRecord, GeneralizationCandidate,
+    InformationAcquisitionCandidate, KnowledgeRetentionReview,
+    LearningEvolutionEngine, LearningEvolutionReport, LearningStrategyAssessment,
+    MistakeDiagnosis, SourceAssessment,
+)
 from eru.runtime.integrated_runtime import (
     AgencyCBitQueryResult, EruditeRuntime, IntegratedLearningQuestion, IntegratedRuntimeTurn,
 )
@@ -52,6 +59,11 @@ __all__ = [
     "ContinuousLearningReview",
     "EvidenceFreshness", "FreshnessPolicy", "LearningJournalEvent",
     "StaleEvidenceCandidate",
+    "LearningEvolutionEngine", "LearningEvolutionReport", "ExperienceRecord",
+    "ConceptDiscoveryCandidate", "GeneralizationCandidate",
+    "EnvironmentChangeAssessment", "MistakeDiagnosis", "CorrectionValidation",
+    "LearningStrategyAssessment", "InformationAcquisitionCandidate",
+    "SourceAssessment", "DependentConclusionReview", "KnowledgeRetentionReview",
     "CognitiveRuntime", "CognitiveRuntimeResult", "CognitiveTraceStep",
     "ActionOutcomeReview", "ActionOutcomeReviewStatus",
     "CycleStage", "CycleStageStatus", "ReasoningCycle", "ReasoningCycleReport",
