@@ -90,6 +90,18 @@ Status labels:
   quality, returning an inspectable recommendation without writing memory.
   `runtime.retain_memory()` persists only a persistent candidate after an
   explicit approval argument. It does not alter epistemic status.
+- `MemoryIntelligence.review_revisions()` labels candidate pairs as
+  POSSIBLE_CONTRADICTION, POSSIBLE_UPDATE, or RELATED_OR_UNCLEAR from
+  polarity, temporal, and numeric-difference signals. These labels are
+  heuristic review candidates, not semantic proof. `runtime.supersede_memory()`
+  records an explicit adjudication in an append-only table; it requires
+  approval, adjudicator, source, and note, rejects cycles and ambiguous
+  one-to-many chains, and never deletes or rewrites either memory.
+- Runtime shutdown closes its owned auxiliary memory-structure and
+  conversation/episodic connections while leaving caller-owned long-term
+  memory stores open. Durable episodic and adjudication records survive
+  reopening the same SQLite database; working memory remains session-local
+  and is not silently persisted.
 
 **Remaining work**
 - Add evidence-backed calibration of uniqueness and source-quality signals;
