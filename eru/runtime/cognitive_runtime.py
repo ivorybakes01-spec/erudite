@@ -1300,7 +1300,7 @@ class CognitiveRuntime:
             agency=result.agency,
             mathematics=result.mathematics,
             reasoning=result.reasoning,
-            english_readback=result.english_readback,
+            english_readback=result.english_readback or answer,
             reasoning_cycle=cycle,
             cbit_output=result.cbit_output,
             learning_questions=result.learning_questions,
