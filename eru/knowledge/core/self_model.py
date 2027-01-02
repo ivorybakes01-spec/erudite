@@ -118,6 +118,7 @@ class SelfModelSnapshot:
     internal_state: InternalStateSnapshot | None
     commitments: tuple[Objective, ...]
     action_attributions: tuple[ActionAttributionRecord, ...]
+    action_gates: tuple[SelfModelActionGate, ...]
 
 
 class SelfModelLedger:
@@ -534,6 +535,7 @@ class SelfModelCoordinator:
             internal_state=self.ledger.latest_internal_state(),
             commitments=commitments,
             action_attributions=self.ledger.action_attribution_history(limit=action_limit),
+            action_gates=self.ledger.action_gate_history(limit=action_limit),
         )
 
     def active_commitments(self) -> tuple[Objective, ...]:
