@@ -174,8 +174,8 @@ GitHub Actions on commit
 57176c82957221de771c6df44258442541871faf passed 76 focused tests and 2,060
 full-suite tests (14 optional skips). The quality audit, append-only source
 reliability ledger, runtime integration, and 48-case retrieval benchmark were
-included in this run. A later test-only commit adds two more audit boundary
-tests; its run is pending.
+included in this run, including the audit boundary tests for context-separated
+cycles and stale publication page sets.
 
 Keep the limitations and backlog above open. The catalog is still a small,
 introductory seed rather than comprehensive human knowledge. The next major
