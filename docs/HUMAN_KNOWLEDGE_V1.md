@@ -2,11 +2,12 @@
 
 ## Scope
 
-Human Knowledge v1 is the first source-backed CBit catalog for personality,
+Human Knowledge v1 is a source-backed CBit catalog for personality,
 motivation, emotion, social behaviour, relationships, development, learning,
-memory, cognition, intelligence, historical psychology, stress, coping, and
-ethical theory. It contains **122 manually authored CBit claims** linked to
-**28 exact source pages** and **10 publication identities**.
+memory, cognition, intelligence, culture, social groups, family, power, stress,
+coping, and competing ethical frameworks. It contains **155 manually authored
+CBit claims** linked to **40 exact source pages** and **12 publication
+identities**.
 
 | Area | Claims |
 |---|---:|
@@ -22,8 +23,13 @@ ethical theory. It contains **122 manually authored CBit claims** linked to
 | Cognition and problem solving | 10 |
 | Intelligence | 5 |
 | Stress and coping | 7 |
-| Ethical frameworks | 10 |
-| **Total** | **122** |
+| Culture | 6 |
+| Socialization and identity | 3 |
+| Social groups | 6 |
+| Family and marriage | 4 |
+| Power and authority | 3 |
+| Ethical frameworks (including virtue ethics, egoism, contract theory, utilitarianism, and deontology) | 21 |
+| **Total** | **155** |
 
 This is a foundation, not a complete account of humanity. It does not yet
 contain a comprehensive moral psychology model, a large cross-cultural
@@ -68,6 +74,40 @@ Source pages used:
 The later OpenStax Psychology 2e edition is deliberately not used: its preface
 contains an explicit restriction on ingestion into AI offerings. Do not
 substitute it for the CC BY 4.0 H5P edition.
+
+### Sociology: culture, identity, groups, family, and power
+
+[Introduction to Sociology – 3rd Canadian Edition](https://opentextbc.ca/introductiontosociology3rdedition/front-matter/about-the-book/)
+adapted by William Little and published by BCcampus Open Education is
+identified by its book information page as Creative Commons Attribution (CC
+BY). That page does not state a version number, so the catalog records the
+license as CC BY without inventing a version. The imported entries are original
+paraphrases of text sections; third-party images and separately credited
+materials are excluded.
+
+Source sections include:
+
+- [3.1 What Is Culture?](https://opentextbc.ca/introductiontosociology3rdedition/chapter/3-1-what-is-culture/)
+- [3.2 Elements of Culture](https://opentextbc.ca/introductiontosociology3rdedition/chapter/3-2-elements-of-culture/)
+- [5.1 Theories of Self Development](https://opentextbc.ca/introductiontosociology3rdedition/chapter/5-1-theories-of-self-development/)
+- [7.2 Groups](https://opentextbc.ca/introductiontosociology3rdedition/chapter/7-2-groups/)
+- [14.1 What Is Marriage? What Is a Family?](https://opentextbc.ca/introductiontosociology3rdedition/chapter/14-1-what-is-marriage-what-is-a-family/)
+- [17.1 Power and Authority](https://opentextbc.ca/introductiontosociology3rdedition/chapter/17-1-power-and-authority/)
+
+### Ethical frameworks: CC BY 4.0
+
+[Introduction to Philosophy: Ethics](https://press.rebus.community/intro-to-phil-ethics/)
+by the named chapter authors and edited by George Matthews and Christina
+Hendricks is licensed CC BY 4.0 except where otherwise noted. The catalog
+records concise original descriptions of arguments and theories; it does not
+endorse any one theory.
+
+Source chapters include:
+
+- [Virtue Ethics](https://press.rebus.community/intro-to-phil-ethics/chapter/how-can-i-be-a-better-person-on-virtue-ethics/)
+- [Egoism and Social Contract Theory](https://press.rebus.community/intro-to-phil-ethics/chapter/whats-in-it-for-me-on-egoism-and-social-contract-theory/)
+- [Utilitarianism](https://press.rebus.community/intro-to-phil-ethics/chapter/utilitarianism/)
+- [Kantian Deontology](https://press.rebus.community/intro-to-phil-ethics/chapter/kantian-deontology/)
 
 ### Public-domain personality measurement references
 
@@ -150,15 +190,15 @@ a calibrated probability. It must not be interpreted as a truth score.
 
 ## Known limitations and next work
 
-- The 122 claims are an introductory seed, not comprehensive human knowledge.
+- The 155 claims are an introductory seed, not comprehensive human knowledge.
 - The H5P psychology edition is based on an older first edition. Modern
   empirical claims need corroboration from newer permissively licensed or
   public-domain research.
 - More detailed motivation, emotion regulation, empathy, moral development,
-  cooperation, conflict, attachment, family systems, culture, institutions,
-  and social history need substantial expansion.
-- Care ethics, rights theories, further metaethics, and cultural variation need
-  additional sources that permit reuse.
+  cooperation, conflict, attachment, family systems, institutions, and social
+  history need substantial expansion.
+- Care ethics, rights theories, further metaethics, and cross-cultural moral
+  philosophy need additional sources that permit reuse.
 - Public biography needs identity disambiguation, source-specific claims, and
   disputed-attribution support before bulk import.
 - WordNet remains a lexical graph; ConceptNet remains an optional assertion
