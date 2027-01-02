@@ -557,7 +557,7 @@ class CognitiveRuntimeTests(unittest.TestCase):
             original_evidence.id, actor="test", reason="original evidence withdrawn"
         )
 
-        with self.assertRaisesRegex(ValueError, "current mistake signal"):
+        with self.assertRaisesRegex(ValueError, "no longer current"):
             self.integrated.agency_coordinator.propose_correction(
                 signal.signal_id,
                 str(original.id),
