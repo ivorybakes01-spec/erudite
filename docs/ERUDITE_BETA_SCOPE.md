@@ -96,10 +96,12 @@ CBit remains the underlying communication protocol.
 - Appropriate response detail.
 
 **Current foundation:** CBit message envelopes, ConversationLoop, learning
-dialogue, CognitiveRuntime, shared pre-output review, and output intelligence.
-Remaining work includes a complete CBit-native interface for memory and other
-integrated capabilities, plus broader dialogue acceptance testing. Do not
-invent a new CBit form where the existing parser/schema does not support it.
+dialogue, CognitiveRuntime, shared pre-output review, output intelligence,
+and CBit-native memory/self-model read requests plus plan proposal/progress/
+history requests. Remaining work includes explicit adjudication envelopes for
+memory and plan mutations, broader capability request coverage, and dialogue
+acceptance testing. Do not invent a CBit form where the existing parser/schema
+does not support it.
 
 ### 7. Self-model and internal state
 
@@ -177,8 +179,9 @@ The following work remains open even when focused unit tests pass:
 - [ ] Planning: parallel dependency graphs, resource inventory integration,
       calibrated risk estimates, and outcome-to-learning integration.
 - [ ] Communication: add CBit-native, adjudication-safe mutation envelopes for
-      memory promotion/revision/associations and complete remaining capability
-      request surfaces without free-text command guessing.
+      memory promotion/revision/associations and plan activation/replanning,
+      and complete remaining capability request surfaces without free-text
+      command guessing.
 - [ ] Self-model: explicit computational state and measurable emotion-like
       signals, with tests showing how they influence decisions.
 - [ ] Beta integration: cross-system failure injection, persistence/restart
