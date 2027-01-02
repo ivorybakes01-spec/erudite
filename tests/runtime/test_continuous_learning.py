@@ -161,21 +161,15 @@ class ContinuousLearningCoordinatorTests(unittest.TestCase):
 
     def test_feedback_records_challenge_and_correction_with_provenance(self):
         object_concept = self.core.create_concept(label="electricity")
-        arguments = (
-            Argument("SUBJECT", self.subject.id),
-            Argument("OBJECT", object_concept.id),
-        )
-        actual = self.core.create_proposition(
-            "CONDUCTIVE", arguments, polarity=Polarity.POSITIVE,
-            scope=Scope.KIND, quantification=Quantification.GENERIC,
+        actual = self.core.create_triple(
+            self.subject.id, "CONDUCTIVE", object_concept.id,
             context="materials-lab",
         )
         self.core.create_evidence(
             actual.id, EvidenceStance.SUPPORTS, "review-source", 0.9
         )
-        corrected = self.core.create_proposition(
-            "NON_CONDUCTIVE", arguments, polarity=Polarity.POSITIVE,
-            scope=Scope.KIND, quantification=Quantification.GENERIC,
+        corrected = self.core.create_triple(
+            self.subject.id, "NON_CONDUCTIVE", object_concept.id,
             context="materials-lab",
         )
         before = len(self.core.evidences())
