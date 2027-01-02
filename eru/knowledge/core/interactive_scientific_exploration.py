@@ -142,6 +142,9 @@ class InteractiveScientificExplorationSession:
                 if not self._authorize_action(proposal.action, state):
                     stop_reason = "ACTION_GUARD_ABSTAINED"
                     break
+                if not self._revalidate_authorized_action(proposal.action, state):
+                    stop_reason = "LIVE_STATE_CHANGED_AFTER_AUTHORIZATION"
+                    break
                 context_action = self._record_context_action(proposal.action, context_observation_id)
                 result = self._execute_and_validate(state, proposal.action)
                 self._complete_context_action(context_action)
@@ -161,6 +164,9 @@ class InteractiveScientificExplorationSession:
                     raise ValueError("action_policy must choose one of the currently legal actions or abstain with None")
                 if not self._authorize_action(action, state):
                     stop_reason = "ACTION_GUARD_ABSTAINED"
+                    break
+                if not self._revalidate_authorized_action(action, state):
+                    stop_reason = "LIVE_STATE_CHANGED_AFTER_AUTHORIZATION"
                     break
                 context_action = self._record_context_action(action, context_observation_id)
                 result = self._execute_and_validate(state, action)
@@ -205,6 +211,27 @@ class InteractiveScientificExplorationSession:
         if not isinstance(result, bool):
             raise TypeError("action_guard must return a boolean")
         return result
+
+    def _revalidate_authorized_action(
+        self, action: str, authorized_state: Mapping[str, str]
+    ) -> bool:
+        """Reject a state/action change that occurred while authorization ran.
+
+        The adapter must still validate atomically inside execute_action(); this
+        second observation closes the orchestration-level authorization gap.
+        """
+        if self.adapter.is_terminal:
+            return False
+        current_state = self._visible_state(self.adapter.observe())
+        if current_state != dict(authorized_state):
+            return False
+        current_actions = tuple(self.adapter.available_actions())
+        if any(
+            not isinstance(item, str) or not item.strip()
+            for item in current_actions
+        ):
+            raise ValueError("adapter returned an invalid legal action")
+        return action in current_actions
 
     def _choose_policy_action(
         self, state: Mapping[str, str], actions: tuple[str, ...]
