@@ -9,6 +9,11 @@ from pathlib import Path
 
 from eru.dev import DeveloperInterface
 from eru.knowledge.core.reasoning_models import ReasoningTask
+from eru.knowledge.core.agency_coordinator import ActionDeliberationSpec
+from eru.knowledge.core.uncertain_decisions import (
+    ConsequenceLevel, DecisionContext, DecisionOutcome, UncertainAction,
+    UncertainDecisionPolicy,
+)
 from eru.knowledge.core.action_evaluation import (
     ActionEvaluation, AssessmentBasis, AssessmentDirection, AssessmentMagnitude,
     ConfidenceLevel, DimensionAssessment, EvaluationDimension,
@@ -361,6 +366,45 @@ class CognitiveRuntimeTests(unittest.TestCase):
             self.cognitive.handle("QUESTION: ASK (DOG CAN FLY)")
         self.assertEqual(self.integrated.open_learning_questions(), ())
 
+
+    def test_cognitive_runtime_builds_shared_agency_action_guard(self):
+        core = self.interface.workspace.reasoner.core
+        subject = core.create_concept(label="GUARD_SUBJECT")
+        state = core.create_concept(label="GUARD_STATE")
+        claim = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", subject.id), Argument("OBJECT", state.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        evidence = core.create_evidence(
+            claim.id, EvidenceStance.SUPPORTS, "guard-sensor", 0.95
+        )
+        supplied = []
+
+        def provide(action_id, visible_state):
+            supplied.append((action_id, dict(visible_state)))
+            return ActionDeliberationSpec(
+                model=UncertainAction(
+                    action_id,
+                    (DecisionOutcome("success", 1.0, 1.0),),
+                    "state-specific reviewed outcome model",
+                ),
+                context=DecisionContext.GAME,
+                consequence=ConsequenceLevel.LOW,
+                reversible=True,
+                human_authorized=False,
+                evidence_basis=((str(claim.id), (str(evidence.id),)),),
+                policy=UncertainDecisionPolicy(),
+            )
+
+        guard = self.cognitive.create_action_guard(provide)
+        self.assertTrue(guard("inspect-state", {"visible": "current"}))
+        self.assertEqual(supplied, [("inspect-state", {"visible": "current"})])
+        self.assertIsNotNone(guard.last_preflight)
+        self.assertEqual(guard.last_preflight.action_id, "inspect-state")
+        self.assertEqual(len(self.integrated.agency.records(kind="ACTION_PREFLIGHT")), 1)
 
     def _action_evaluations(self, evidence_ids):
         predicted = ActionEvaluation(
