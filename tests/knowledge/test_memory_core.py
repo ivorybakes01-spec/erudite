@@ -258,6 +258,16 @@ class MemoryCoreTests(unittest.TestCase):
                 self.assertEqual(store.get("old").content, old.content)
                 self.assertEqual(store.get("new").content, new.content)
                 self.assertEqual(store.supersession_for("old")[0], decision)
+                with self.assertRaisesRegex(sqlite3.IntegrityError, "append-only"):
+                    store._connection.execute(
+                        "UPDATE memory_supersessions SET note='rewritten' WHERE supersession_id=?",
+                        (decision.supersession_id,),
+                    )
+                with self.assertRaisesRegex(sqlite3.IntegrityError, "append-only"):
+                    store._connection.execute(
+                        "DELETE FROM memory_supersessions WHERE supersession_id=?",
+                        (decision.supersession_id,),
+                    )
                 self.assertNotIn("old", {item.id for item in store.list()})
                 self.assertIn("old", {item.id for item in store.list(include_superseded=True)})
                 self.assertEqual(store.search("design alpha"), ())
