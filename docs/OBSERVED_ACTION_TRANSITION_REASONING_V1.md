@@ -48,10 +48,30 @@ missing support, or insufficient evidence produces an insufficient assessment.
 - No probabilities are inferred.
 - One sequence is not a validated reusable transition model.
 
+## Existing complementary systems and integration gap
+
+This semantic review is deliberately not a second experiment learner.
+Erudite already has separate systems for:
+
+- `WorldContextEngine` — explicit environment action records and provisional
+  attribution over `WorldModel` observations;
+- `ActionOutcomeHypothesisGenerator` — repeated, exactly matched experiment
+  observations and provisional outcome hypotheses;
+- `SymbolicActionOutcomeModeler` — exact-state and bounded state-condition
+  candidate models, plus disagreement-based probes;
+- `ActionEvaluator` — predicted-versus-observed outcome evaluation.
+
+Those systems use different record types and persistence/ownership boundaries.
+This module currently does not silently convert SemanticCore snapshots into
+scientific experiment observations or world-model records.
+
 ## Next work
 
-A later milestone can compare multiple independent action trials, explicit
-no-action controls, and alternative explanations. It must preserve the
-distinction between repeated association and intervention-backed causation.
-Only after separate validation and explicit adjudication should a reviewed
-model become available to scenario simulation or planning.
+The next integration step is to preserve links between these existing systems:
+connect CBit proposition/evidence references to the corresponding environment
+action and observation records, without copying claims into a second truth
+store. Then compare repeated trials and controls through the existing
+experiment learner. A candidate must retain its trial provenance, contradictory
+outcomes, and unresolved confounders. Repeated association is still not
+intervention-backed causation; a reviewed model must remain provisional until
+explicit adjudication and held-out validation.
