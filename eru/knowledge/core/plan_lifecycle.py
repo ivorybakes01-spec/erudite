@@ -131,6 +131,7 @@ class PlanAlternativeRecord:
     ordinal: int
     total_cost: float
     steps: tuple[PlannedStep, ...]
+    state_trace: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -303,6 +304,7 @@ class PlanLifecycleLedger:
             alternatives_payload.append({
                 "ordinal": ordinal,
                 "total_cost": float(option.total_cost),
+                "state_trace": option.state_trace,
                 "steps": [
                     {
                         "action": step.action,
@@ -815,7 +817,8 @@ class PlanLifecycleLedger:
             )
             result.append(
                 PlanAlternativeRecord(
-                    int(item["ordinal"]), float(item["total_cost"]), steps
+                    int(item["ordinal"]), float(item["total_cost"]), steps,
+                    tuple(item.get("state_trace", ())),
                 )
             )
         return tuple(result)
