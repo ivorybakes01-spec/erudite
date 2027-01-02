@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import datetime
 
 from eru.knowledge.core.cbit_mathematical_derivation import (
     CBitMathematicalDeriver,
@@ -29,8 +30,6 @@ from eru.knowledge.world_transition import (
     ActionTransitionReview,
     review_action_transition as assess_action_transition,
 )
-from datetime import datetime
-
 
 @dataclass(frozen=True)
 class CognitiveTraceStep:
@@ -78,7 +77,7 @@ class CognitiveRuntime:
         "REFUSED", "MALFORMED_REQUEST", "UNSUPPORTED_COMPONENTS",
         "UNKNOWN_OPERATION", "UNKNOWN_QUERY", "UNKNOWN_PROBLEM",
         "AMBIGUOUS_PROBLEM", "INTEGRITY_FAILURE", "NO_RESULT", "UNKNOWN_GOAL",
-        "UNRESOLVED", "BUDGET_EXHAUSTED", "UNKNOWN_TASK",
+        "UNRESOLVED", "REVIEW_REQUIRED", "BUDGET_EXHAUSTED", "UNKNOWN_TASK",
         "AMBIGUOUS_TASK_REFERENCE", "NOT_ESTABLISHED", "UNVERIFIED",
     })
 
@@ -309,14 +308,14 @@ class CognitiveRuntime:
                 for stage in cycle.stages
             ),
         )
-        return CognitiveRuntimeResult(
+        return self._review_result(CognitiveRuntimeResult(
             "action_transition_review",
             review.status.value,
             trace,
             english_readback=readback,
             reasoning_cycle=cycle,
             transition_review=review,
-        )
+        ), "REVIEW OBSERVED ACTION TRANSITION", readback, cycle=cycle)
 
     def review_learning(
         self,
@@ -603,6 +602,7 @@ class CognitiveRuntime:
             reasoning_cycle=cycle,
             cbit_output=result.cbit_output,
             learning_questions=result.learning_questions,
+            transition_review=result.transition_review,
             outgoing=ConversationMessage(
                 act=MessageAct.ANSWER,
                 content=(
