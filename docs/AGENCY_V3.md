@@ -82,6 +82,13 @@ For each acceptance criterion report separately:
 
 No overall "independent agency complete" claim until all six criteria are implemented and cross-system tests pass. A passing unit suite alone is not evidence of general autonomy, consciousness, or reliable real-world behavior.
 
+## Validation record — reasoning and action-safety slice
+
+- GitHub Actions workflow `Reasoning regression`, commit `9ea297dc4488d7f3bad21d9f53c02ac4b354e0ae`: **68 tests passed**.
+- This focused run includes semantic action-transition review, cognitive-runtime integration, scientific experiment authorization, bootstrap authorization, grid-world training/evaluation, interactive exploration, and reasoning-cycle regression tests.
+- The general `Python tests` workflow on the same commit failed during its focused import step before the full suite could run. The blocker is in the concurrently maintained knowledge catalog: `eru/knowledge/core/human_knowledge.py` rejects the new claim kind `METHODOLOGICAL_LIMIT` at import time.
+- The knowledge catalog was not modified in this reasoning batch. The full project suite therefore remains unverified; do not interpret the focused 68-test pass as a full-suite pass.
+
 ## Implementation log
 
 ### Batch 6 — semantic action-transition review
