@@ -87,6 +87,27 @@ class WorldTransitionReviewTests(unittest.TestCase):
                       result.warnings)
         self.assertFalse(result.canonical_state_changed)
 
+    def test_newly_supported_claim_is_not_assumed_to_be_a_new_effect(self):
+        before = SituationSnapshot.capture(
+            self.core, (), captured_at=T0, scope="DEVICE_SESSION",
+        )
+        after = SituationSnapshot.capture(
+            self.core, (self.effect.id,), captured_at=T0 + timedelta(seconds=5),
+            event_times={self.effect.id: T0 + timedelta(seconds=2)},
+            scope="DEVICE_SESSION",
+        )
+        result = review_action_transition(
+            self.core, before, after,
+            action_proposition_id=str(self.action.id),
+            action_observed_at=T0 + timedelta(seconds=1),
+        )
+        self.assertEqual(result.status, TransitionReviewStatus.NO_SUPPORTED_EFFECTS)
+        self.assertEqual(result.effect_reviews, ())
+        self.assertIn(
+            "NEWLY_SUPPORTED_CLAIMS_ARE_NOT_ASSUMED_TO_BE_NEW_WORLD_EFFECTS",
+            result.warnings,
+        )
+
     def test_observation_time_is_not_substituted_for_missing_event_time(self):
         result = self.review()
         self.assertEqual(len(result.effect_reviews), 1)
