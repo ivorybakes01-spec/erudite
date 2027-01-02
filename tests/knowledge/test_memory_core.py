@@ -248,7 +248,7 @@ class MemoryCoreTests(unittest.TestCase):
             with LongTermMemoryStore(path) as reopened:
                 self.assertEqual(reopened.supersession_for("new")[1].supersession_id,
                                  decision.supersession_id)
-                self.assertEqual(reopened.get("old").content, "The project uses design A.")
+                self.assertEqual(reopened.get("old").content, "The project uses design alpha.")
 
     def test_supersession_rejects_cycles_kind_mismatch_and_duplicate_successors(self):
         with tempfile.TemporaryDirectory() as directory:
