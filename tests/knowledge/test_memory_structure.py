@@ -125,6 +125,16 @@ class MemoryStructureTests(unittest.TestCase):
         self.assertEqual(by_id[self.goal.id].link_ids, (link_a.id,))
         self.assertEqual(by_id[self.experience.id].link_ids, (link_a.id, link_b.id))
 
+    def test_traversal_skips_archived_link_endpoints_without_erasing_links(self):
+        link = self.structure.add_link(
+            self.project.id, MemoryRelationKind.RELATED_TO, self.goal.id,
+            origin=MemoryOrigin.TOLD, source="test",
+        )
+        self.memory.archive(self.goal.id)
+        self.assertEqual(self.structure.traverse(self.project.id), ())
+        self.assertTrue(self.structure.get_link(link.id).active)
+        self.assertEqual(self.structure.link_events(link.id)[0].event_type, "CREATED")
+
     def test_traversal_can_filter_relationship_type(self):
         self.structure.add_link(
             self.project.id, MemoryRelationKind.WORKS_TOWARD, self.goal.id,
