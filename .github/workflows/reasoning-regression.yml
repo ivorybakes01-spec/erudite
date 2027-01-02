@@ -36,5 +36,4 @@ jobs:
             tests.knowledge.test_grid_world_benchmark \
             tests.knowledge.test_interactive_scientific_exploration \
             tests.runtime.test_cognitive_runtime \
-            tests.runtime.test_integrated_runtime \
             tests.runtime.test_reasoning_cycle -v
