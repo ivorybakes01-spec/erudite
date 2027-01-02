@@ -147,8 +147,13 @@ a calibrated probability. It must not be interpreted as a truth score.
   disputed-attribution support before bulk import.
 - WordNet remains a lexical graph; ConceptNet remains an optional assertion
   index. Neither substitutes for source-backed human world knowledge.
-- The catalog is not yet connected to automatic retrieval in the cognitive
-  runtime. Import and retrieval remain separate tasks.
+- The CBit-only interactive shell loads this catalog by default. Other
+  EruditeRuntime clients can opt in with load_human_knowledge_catalog=True.
+  There is not yet broad relevance-based retrieval, autonomous research, or
+  source discovery; questions still use the existing exact CBit query model.
+- Context is part of proposition identity. A question without a context prefix
+  does not match a scoped claim; include the exact context in ASK rather than
+  treating missing context as a wildcard.
 
 Focused tests are in tests/knowledge/test_human_knowledge.py. They cover
 CBit parser validation, source completeness, provenance links, no automatic
