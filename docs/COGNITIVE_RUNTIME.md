@@ -77,6 +77,23 @@ reasoning budgets, unknown task references, and integrity failures are
 explicitly treated as requiring caveats or review by pre-output deliberation.
 Review does not promote knowledge or rewrite the result.
 
+## Prediction/outcome mistake review
+
+The cognitive runtime exposes `review_action_outcome(predicted, observed,
+decision_id, evidence_basis, source)`. It composes the existing
+`ActionEvaluator` comparison with `AgencyCoordinator.evaluate_self`.
+
+Only a concrete predicted-versus-observed dimension difference is considered
+a mismatch. Every mismatched observed dimension must have an explicit
+proposition/evidence binding. The AgencyCoordinator revalidates that evidence
+against the current SemanticCore before recording a `SELF_EVALUATION`
+mismatch. Missing or unbound evidence leaves the mismatch unverified.
+
+A recorded mismatch is a review signal, not an automatic diagnosis of root
+cause and not an automatic correction. No proposition is changed, no candidate
+correction is promoted, and the caller-supplied decision reference and
+evidence-to-dimension mapping remain explicit trust boundaries.
+
 ## Observed action-transition review
 
 The cognitive runtime also exposes
