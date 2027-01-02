@@ -31,7 +31,7 @@ automatically define current behavior.
 - [General knowledge](GENERAL_KNOWLEDGE.md) — curated knowledge catalog and import boundaries.
 - [Humanities knowledge](HUMANITIES_KNOWLEDGE.md) — curated humanities catalog and relationship data.
 - [Human knowledge expansion roadmap](HUMAN_KNOWLEDGE_ROADMAP.md) — source-backed CBit-native coverage, provenance policy, and expansion backlog.
-- [Human Knowledge v1](HUMAN_KNOWLEDGE_V1.md) — 155 source-backed psychology, culture, social groups, family, power, learning, memory, cognition, relationships, personality, and competing ethics CBits with document-level provenance.
+- [Human Knowledge v1](HUMAN_KNOWLEDGE_V1.md) — 188 source-backed psychology, culture, social groups, family, power, learning, memory, cognition, interpersonal communication, relationships, personality, and competing ethics CBits with document-level provenance.
 - [Human Knowledge CBit Retrieval Benchmark v1](HUMAN_KNOWLEDGE_BENCHMARK_V1.md) — visible regression benchmark for CBit query, scope, unknown, and refusal behavior.
 - [Datasets](DATASETS.md) — data sources, artifacts, provenance, and local indexes.
 - [Semantic dataset Phase 1](SEMANTIC_DATASET_PHASE1.md) — dataset schema and split contract.
