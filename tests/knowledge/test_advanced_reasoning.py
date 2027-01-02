@@ -213,5 +213,25 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
 
 
 
+    def test_pattern_discovery_finds_repeated_frames_and_shared_entities(self):
+        first, _ = self.assert_fact("MIRA", "USES", "HAMMER")
+        second, _ = self.assert_fact("MIRA", "USES", "SAW")
+        report = self.coordinator.reason(AdvancedReasoningRequest(
+            ProblemDecomposition((ProblemPart(
+                "inspect", "Inspect the supplied patterns.",
+                query_patterns=(ReasoningQueryPattern(predicate="USES"),),
+            ),)),
+            pattern_context="advanced-test",
+        ))
+        self.assertTrue(any(
+            set(cluster.cbit_ids) == {str(first.id), str(second.id)}
+            for cluster in report.pattern_discovery.clusters
+        ))
+        self.assertTrue(any(
+            connection.label == "MIRA"
+            and {item[0] for item in connection.appearances} == {str(first.id), str(second.id)}
+            for connection in report.pattern_discovery.connections
+        ))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
