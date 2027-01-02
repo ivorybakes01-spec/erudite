@@ -7,9 +7,13 @@ permission and publisher identity are not treated as evidence of truth.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timezone
 from enum import Enum
+import json
+import sqlite3
+from threading import RLock
 from typing import Iterable
+from uuid import uuid4
 
 from eru.knowledge.core.human_knowledge import (
     HumanKnowledgeEntry,
@@ -349,3 +353,186 @@ def audit_human_knowledge(
         findings=tuple(findings),
         catalog_errors=tuple(catalog_errors) + tuple(assessment_errors),
     )
+
+
+class HumanKnowledgeSourceReliabilityLedger:
+    """Append-only SQLite ledger, independent of proposition/concept records."""
+
+    def __init__(
+        self,
+        database_path: str,
+        *,
+        sources: Iterable[HumanKnowledgeSource] | None = None,
+    ) -> None:
+        self._sources = tuple(human_knowledge_sources() if sources is None else sources)
+        if not all(isinstance(item, HumanKnowledgeSource) for item in self._sources):
+            raise TypeError("reliability ledger requires valid HumanKnowledgeSource records")
+        self._publication_pages: dict[tuple[str, str], tuple[str, ...]] = {}
+        display: dict[tuple[str, str], tuple[str, str]] = {}
+        grouped: dict[tuple[str, str], list[str]] = {}
+        for source in self._sources:
+            key = (source.publisher.casefold(), source.publication.casefold())
+            grouped.setdefault(key, []).append(source.id)
+            display[key] = (source.publisher, source.publication)
+        self._publication_pages = {
+            key: tuple(sorted(ids)) for key, ids in grouped.items()
+        }
+        self._publication_display = display
+        self._connection = sqlite3.connect(
+            str(database_path), timeout=30.0, check_same_thread=False
+        )
+        self._connection.row_factory = sqlite3.Row
+        self._lock = RLock()
+        self._closed = False
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS human_knowledge_source_reliability (
+                sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                assessment_id TEXT NOT NULL UNIQUE,
+                publisher TEXT NOT NULL,
+                publication TEXT NOT NULL,
+                source_ids_json TEXT NOT NULL,
+                status TEXT NOT NULL CHECK(status IN ('REVIEWED', 'DISPUTED')),
+                level TEXT NOT NULL,
+                scope_json TEXT NOT NULL,
+                basis TEXT NOT NULL,
+                reviewed_by TEXT NOT NULL,
+                reviewed_on TEXT NOT NULL,
+                review_evidence_source_ids_json TEXT NOT NULL,
+                recorded_at TEXT NOT NULL
+            )
+            """
+        )
+        self._connection.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_human_knowledge_source_reliability_identity
+            ON human_knowledge_source_reliability(publisher, publication, sequence)
+            """
+        )
+        self._connection.commit()
+
+    def _ensure_open(self) -> None:
+        if self._closed:
+            raise RuntimeError("source reliability ledger is closed")
+
+    def record_assessment(self, assessment: SourceReliabilityAssessment) -> str:
+        """Append a reviewed/disputed assessment; existing history is never overwritten."""
+        self._ensure_open()
+        if not isinstance(assessment, SourceReliabilityAssessment):
+            raise TypeError("assessment must be a SourceReliabilityAssessment")
+        if assessment.status is SourceReliabilityStatus.UNASSESSED:
+            raise ValueError("UNASSESSED is implicit and must not be written as a review")
+        key = (assessment.publisher.casefold(), assessment.publication.casefold())
+        expected_pages = self._publication_pages.get(key)
+        if expected_pages is None:
+            raise ValueError("assessment publication is not in the source catalog")
+        if tuple(sorted(assessment.source_ids)) != expected_pages:
+            raise ValueError("assessment must enumerate every exact page for its publication")
+        assessment_id = uuid4().hex
+        recorded_at = datetime.now(timezone.utc).isoformat(timespec="microseconds")
+        with self._lock:
+            self._ensure_open()
+            self._connection.execute("BEGIN IMMEDIATE")
+            try:
+                self._connection.execute(
+                    """
+                    INSERT INTO human_knowledge_source_reliability (
+                        assessment_id, publisher, publication, source_ids_json,
+                        status, level, scope_json, basis, reviewed_by, reviewed_on,
+                        review_evidence_source_ids_json, recorded_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        assessment_id,
+                        assessment.publisher,
+                        assessment.publication,
+                        json.dumps(assessment.source_ids),
+                        assessment.status.value,
+                        assessment.level.value,
+                        json.dumps(assessment.scope),
+                        assessment.basis,
+                        assessment.reviewed_by,
+                        assessment.reviewed_on,
+                        json.dumps(assessment.review_evidence_source_ids),
+                        recorded_at,
+                    ),
+                )
+                self._connection.commit()
+            except Exception:
+                self._connection.rollback()
+                raise
+        return assessment_id
+
+    @staticmethod
+    def _from_row(row: sqlite3.Row) -> SourceReliabilityAssessment:
+        return SourceReliabilityAssessment(
+            publisher=str(row["publisher"]),
+            publication=str(row["publication"]),
+            source_ids=tuple(json.loads(row["source_ids_json"])),
+            status=SourceReliabilityStatus(str(row["status"])),
+            level=SourceReliabilityLevel(str(row["level"])),
+            scope=tuple(json.loads(row["scope_json"])),
+            basis=str(row["basis"]),
+            reviewed_by=str(row["reviewed_by"]),
+            reviewed_on=str(row["reviewed_on"]),
+            review_evidence_source_ids=tuple(
+                json.loads(row["review_evidence_source_ids_json"])
+            ),
+        )
+
+    def assessments(self) -> tuple[SourceReliabilityAssessment, ...]:
+        """Return the latest review per publication, defaulting to UNASSESSED."""
+        self._ensure_open()
+        with self._lock:
+            rows = self._connection.execute(
+                """
+                SELECT * FROM human_knowledge_source_reliability
+                ORDER BY sequence ASC
+                """
+            ).fetchall()
+        latest: dict[tuple[str, str], sqlite3.Row] = {}
+        for row in rows:
+            key = (str(row["publisher"]).casefold(), str(row["publication"]).casefold())
+            latest[key] = row
+        result: list[SourceReliabilityAssessment] = []
+        for key in sorted(self._publication_pages):
+            row = latest.get(key)
+            if row is not None:
+                result.append(self._from_row(row))
+                continue
+            publisher, publication = self._publication_display[key]
+            result.append(SourceReliabilityAssessment(
+                publisher=publisher,
+                publication=publication,
+                source_ids=self._publication_pages[key],
+            ))
+        return tuple(result)
+
+    def history(
+        self, publisher: str, publication: str
+    ) -> tuple[SourceReliabilityAssessment, ...]:
+        self._ensure_open()
+        with self._lock:
+            rows = self._connection.execute(
+                """
+                SELECT * FROM human_knowledge_source_reliability
+                WHERE lower(publisher) = lower(?) AND lower(publication) = lower(?)
+                ORDER BY sequence ASC
+                """,
+                (publisher, publication),
+            ).fetchall()
+        return tuple(self._from_row(row) for row in rows)
+
+    def close(self) -> None:
+        with self._lock:
+            if self._closed:
+                return
+            self._connection.close()
+            self._closed = True
+
+    def __enter__(self) -> "HumanKnowledgeSourceReliabilityLedger":
+        self._ensure_open()
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
