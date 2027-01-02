@@ -86,10 +86,10 @@ No overall "independent agency complete" claim until all six criteria are implem
 
 - GitHub Actions workflow `Reasoning regression`, commit `9ea297dc4488d7f3bad21d9f53c02ac4b354e0ae`: **68 tests passed**.
 - GitHub Actions workflow `Reasoning regression`, commit `7d1461e58c7eddf9c7fe39c8493071ae47b1ecc1`: **75 tests passed** after adding evidence-backed mismatch review and shared agency-guard integration.
-- Latest verification: commit `c965b74cf682511b946cd25f53d893177a40ffd7` also passed the focused workflow: **75 tests passed**. The general workflow remains blocked before full-suite execution by the unrelated `METHODOLOGICAL_LIMIT` knowledge-catalog import error.
+- Historical verification note: commit `c965b74cf682511b946cd25f53d893177a40ffd7` passed 75 focused tests. Its general workflow was blocked by a knowledge-catalog claim-kind mismatch; that mismatch has since been corrected in commit `328873dd62386e83a6bdaee7926e16a8857042de`, with a regression test added in `42e3c408499419cbff57e50778ddb4c79dff4f87`. The fix is committed but awaits a local full-suite rerun.
 - Latest reasoning verification: commit `badd310b6e94c9dab9beee0f0aa21a7655a08b15` passed **77 focused tests**, including the complete mismatch-to-provisional-correction path and stale-evidence refusal.
 - This focused run includes semantic action-transition review, cognitive-runtime integration, scientific experiment authorization, bootstrap authorization, grid-world training/evaluation, interactive exploration, and reasoning-cycle regression tests.
-- The general `Python tests` workflow on the same commit failed during its focused import step before the full suite could run. The blocker is in the concurrently maintained knowledge catalog: `eru/knowledge/core/human_knowledge.py` rejects the new claim kind `METHODOLOGICAL_LIMIT` at import time.
+- The general `Python tests` workflow on the earlier commit failed during its focused import step before the full suite could run. The catalogue validator and scientific-runner tests have since been updated; see the verification note above. Full-suite validation remains pending.
 - The knowledge catalog was not modified in this reasoning batch. The full project suite therefore remains unverified; do not interpret the focused 68-test pass as a full-suite pass.
 
 ## Implementation log
