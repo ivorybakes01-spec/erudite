@@ -33,6 +33,7 @@ automatically define current behavior.
 - [Human knowledge expansion roadmap](HUMAN_KNOWLEDGE_ROADMAP.md) — source-backed CBit-native coverage, provenance policy, and expansion backlog.
 - [Human Knowledge v1](HUMAN_KNOWLEDGE_V1.md) — 188 source-backed psychology, culture, social groups, family, power, learning, memory, cognition, interpersonal communication, relationships, personality, and competing ethics CBits with document-level provenance.
 - [Human Knowledge CBit Retrieval Benchmark v1](HUMAN_KNOWLEDGE_BENCHMARK_V1.md) — visible regression benchmark for CBit query, scope, unknown, and refusal behavior.
+- [Human Knowledge Quality Audit v1](HUMAN_KNOWLEDGE_QUALITY_AUDIT_V1.md) — separate publication-level source reliability ledger and read-only CBit self-reference/cycle audit.
 - [Datasets](DATASETS.md) — data sources, artifacts, provenance, and local indexes.
 - [Semantic dataset Phase 1](SEMANTIC_DATASET_PHASE1.md) — dataset schema and split contract.
 - [Semantic dataset Phase 2](SEMANTIC_DATASET_PHASE2.md) — generated corpus, validation, and quality limitations.
