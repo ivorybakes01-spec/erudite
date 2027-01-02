@@ -7,6 +7,7 @@ permission and publisher identity are not treated as evidence of truth.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from enum import Enum
 from typing import Iterable
 
@@ -72,6 +73,13 @@ class SourceReliabilityAssessment:
             raise ValueError("assessment basis must be non-empty text")
         if not isinstance(self.review_evidence_source_ids, tuple):
             raise TypeError("review evidence source IDs must be a tuple")
+        if not all(
+            isinstance(item, str) and item.strip()
+            for item in self.review_evidence_source_ids
+        ):
+            raise ValueError("review evidence source IDs must be non-empty text")
+        if len(set(self.review_evidence_source_ids)) != len(self.review_evidence_source_ids):
+            raise ValueError("review evidence source IDs must be unique")
         if self.status is SourceReliabilityStatus.UNASSESSED:
             if self.level is not SourceReliabilityLevel.NOT_ASSESSED:
                 raise ValueError("unassessed source cannot have a reliability level")
@@ -86,6 +94,15 @@ class SourceReliabilityAssessment:
                 raise ValueError("reviewed source needs a reviewer")
             if not self.reviewed_on or not self.reviewed_on.strip():
                 raise ValueError("reviewed source needs a review date")
+            try:
+                date.fromisoformat(self.reviewed_on)
+            except ValueError as error:
+                raise ValueError("review date must be ISO YYYY-MM-DD") from error
+            if self.status is SourceReliabilityStatus.DISPUTED:
+                if self.level is not SourceReliabilityLevel.DISPUTED:
+                    raise ValueError("disputed source must use DISPUTED reliability level")
+            elif self.level is SourceReliabilityLevel.DISPUTED:
+                raise ValueError("reviewed source cannot use DISPUTED level")
             if not self.review_evidence_source_ids:
                 raise ValueError("reviewed source needs evidence references")
             if not set(self.review_evidence_source_ids).issubset(self.source_ids):
@@ -202,15 +219,21 @@ def audit_human_knowledge(
         source_reliability_assessments(selected_sources)
         if assessments is None else assessments
     )
-    catalog_errors = validate_human_knowledge(selected_entries, selected_sources)
-    source_by_id = {item.id: item for item in selected_sources}
-    publication_keys = {
-        (item.publisher.casefold(), item.publication.casefold())
-        for item in selected_sources
-    }
+    catalog_errors = list(validate_human_knowledge(selected_entries, selected_sources))
+    valid_entries = tuple(item for item in selected_entries if isinstance(item, HumanKnowledgeEntry))
+    valid_sources = tuple(item for item in selected_sources if isinstance(item, HumanKnowledgeSource))
+    source_by_id = {item.id: item for item in valid_sources}
+    publication_sources: dict[tuple[str, str], set[str]] = {}
+    for item in valid_sources:
+        key = (item.publisher.casefold(), item.publication.casefold())
+        publication_sources.setdefault(key, set()).add(item.id)
+    publication_keys = set(publication_sources)
     assessment_by_key: dict[tuple[str, str], SourceReliabilityAssessment] = {}
     assessment_errors: list[str] = []
     for assessment in selected_assessments:
+        if not isinstance(assessment, SourceReliabilityAssessment):
+            assessment_errors.append("all source reliability records must be SourceReliabilityAssessment")
+            continue
         key = (assessment.publisher.casefold(), assessment.publication.casefold())
         if key in assessment_by_key:
             assessment_errors.append(
@@ -221,6 +244,13 @@ def audit_human_knowledge(
         if key not in publication_keys:
             assessment_errors.append(
                 f"orphan source reliability assessment: {assessment.publisher} / {assessment.publication}"
+            )
+        assessment_page_ids = set(assessment.source_ids)
+        expected_page_ids = publication_sources.get(key, set())
+        if assessment_page_ids != expected_page_ids:
+            assessment_errors.append(
+                f"source assessment page set does not match publication pages: "
+                f"{assessment.publisher} / {assessment.publication}"
             )
         for source_id in assessment.source_ids:
             source = source_by_id.get(source_id)
@@ -242,7 +272,7 @@ def audit_human_knowledge(
     relation_edges: dict[
         tuple[str, str, str, str], list[str]
     ] = {}
-    for entry in selected_entries:
+    for entry in valid_entries:
         subject = entry.cbit.subject.strip()
         predicate = entry.cbit.predicate.strip().upper()
         object_ = entry.cbit.object.strip()
@@ -304,8 +334,8 @@ def audit_human_knowledge(
         if assessment.status is SourceReliabilityStatus.UNASSESSED
     ))
     return HumanKnowledgeAuditReport(
-        entry_count=len(selected_entries),
-        source_page_count=len(selected_sources),
+        entry_count=len(valid_entries),
+        source_page_count=len(valid_sources),
         publication_count=len(publication_keys),
         assessed_publication_count=len(assessed),
         unassessed_publications=unassessed,
