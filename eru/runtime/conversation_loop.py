@@ -9,6 +9,7 @@ from eru.knowledge.stores.project_memory import ProjectContext, ProjectMemory
 from eru.knowledge.stores.episodic_memory import (
     ActionAttribution, EpisodeDraft, EpisodeSearchResult, EpisodeStepDraft, EpisodicMemoryStore,
 )
+from eru.knowledge.stores.memory_formation import MemoryFormationAssessment
 from eru.knowledge.stores.memory_core import (
     EpistemicStatus,
     MemoryCore,
@@ -32,6 +33,7 @@ from eru.runtime.output_intelligence import (
 )
 from eru.runtime.pre_output import PreOutputDeliberation
 from eru.runtime.reasoning_cycle import ReasoningCycle, ReasoningCycleReport, ReasoningCycleRequest
+from eru.runtime.memory_runtime import MemoryRetentionSignals, MemoryRuntime
 
 
 @dataclass(frozen=True)
@@ -56,6 +58,7 @@ class ConversationTurn:
     recalled_memories: tuple[MemorySearchResult, ...] = ()
     project_candidates: tuple[MemorySearchResult, ...] = ()
     project_context: ProjectContext | None = None
+    memory_assessment: MemoryFormationAssessment | None = None
 
 
 class ConversationLoop:
@@ -87,6 +90,10 @@ class ConversationLoop:
             EpisodicMemoryStore(memory_core.long_term.path)
             if memory_core is not None else None
         )
+        self.memory_runtime = (
+            MemoryRuntime(memory_core, episodic=self.episodic_memory)
+            if memory_core is not None else None
+        )
         self.memory_recall_limit = memory_recall_limit
         self.project_memory = project_memory
         self.communicative_reasoner = CommunicativeReasoner()
@@ -112,6 +119,7 @@ class ConversationLoop:
                 incoming.content, limit=self.memory_recall_limit
             )
         capture_id: str | None = None
+        memory_assessment: MemoryFormationAssessment | None = None
         episode_id: str | None = None
         if self.episodic_memory is not None:
             # Episodic recall precedes writing this turn, preventing self-recall.
@@ -123,15 +131,31 @@ class ConversationLoop:
             recalled = self.memory_core.recall(
                 incoming.content, limit=self.memory_recall_limit
             )
-            capture_id = self.memory_core.remember_now(MemoryDraft(
+            importance, future_relevance, consequence = self._message_retention_profile(
+                incoming.act
+            )
+            draft = MemoryDraft(
                 kind=MemoryKind.EXPERIENCE,
                 content=incoming.content,
                 origin=MemoryOrigin.TOLD,
                 source=f"conversation:{incoming.speaker}",
                 epistemic_status=EpistemicStatus.REPORTED,
-                importance=0.25,
+                importance=importance,
                 tags=(f"ACT:{incoming.act.value}", f"SPEAKER:{incoming.speaker}"),
-            ))
+            )
+            if self.memory_runtime is not None:
+                captured = self.memory_runtime.capture(
+                    draft,
+                    signals=MemoryRetentionSignals(
+                        future_relevance=future_relevance,
+                        consequence=consequence,
+                        basis="CONVERSATION_ACT_HEURISTIC",
+                    ),
+                )
+                capture_id = captured.memory_id
+                memory_assessment = captured.assessment
+            else:
+                capture_id = self.memory_core.remember_now(draft)
 
         turn = self._handle_message(incoming)
         output_plan = self.output_planner.plan(OutputRequest(
@@ -259,6 +283,14 @@ class ConversationLoop:
                 "as user-reported experience. It was not automatically "
                 "consolidated into persistent memory."
             )
+        if memory_assessment is not None:
+            traced_reasoning += (
+                f"\nMEMORY FORMATION REVIEW: "
+                f"{memory_assessment.recommendation.value} "
+                f"(basis=CONVERSATION_ACT_HEURISTIC). "
+                + " ".join(memory_assessment.reasons)
+                + " This is a retention recommendation, not a truth assessment."
+            )
         return replace(
             turn,
             reasoning=traced_reasoning,
@@ -271,10 +303,29 @@ class ConversationLoop:
             recalled_memories=recalled,
             project_candidates=project_candidates,
             project_context=project_context,
+            memory_assessment=memory_assessment,
         )
 
+    @staticmethod
+    def _message_retention_profile(act: MessageAct) -> tuple[float, float, float]:
+        """Return importance, future relevance, and consequence from the typed act."""
+        profiles = {
+            MessageAct.CORRECTION: (0.90, 0.90, 0.90),
+            MessageAct.CLARIFICATION: (0.70, 0.70, 0.70),
+            MessageAct.ANSWER: (0.65, 0.65, 0.60),
+            MessageAct.REQUEST: (0.55, 0.60, 0.55),
+            MessageAct.ASSERTION: (0.50, 0.55, 0.50),
+            MessageAct.QUESTION: (0.25, 0.30, 0.20),
+        }
+        if not isinstance(act, MessageAct):
+            raise TypeError("act must be a MessageAct")
+        return profiles[act]
+
     def close(self) -> None:
-        """Release the episodic database connection owned by this loop."""
+        """Release memory and episodic database connections owned by this loop."""
+        if self.memory_runtime is not None:
+            self.memory_runtime.close()
+            self.memory_runtime = None
         if self.episodic_memory is not None:
             self.episodic_memory.close()
             self.episodic_memory = None
