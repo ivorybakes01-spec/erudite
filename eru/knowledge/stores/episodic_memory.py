@@ -256,7 +256,12 @@ class EpisodicMemoryStore:
                           step.attribution.value,
                           _timestamp(step.occurred_at, "step occurred_at") or started))
         except sqlite3.IntegrityError as error:
-            raise ValueError(f"episode ID already exists: {identifier}") from error
+            existing = self._connection.execute(
+                "SELECT 1 FROM episodic_records WHERE id=?", (identifier,)
+            ).fetchone()
+            if existing is not None:
+                raise ValueError(f"episode ID already exists: {identifier}") from error
+            raise
         return self.get(identifier)
 
     def get(self, episode_id: str) -> Episode:
