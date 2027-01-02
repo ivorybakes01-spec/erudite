@@ -310,14 +310,18 @@ class LongTermMemoryStore:
 
     def search(
         self, query: str, *, kind: MemoryKind | None = None,
-        include_archived: bool = False, limit: int = 20,
+        include_archived: bool = False, include_superseded: bool = False,
+        limit: int = 20,
     ) -> tuple[MemorySearchResult, ...]:
         if not isinstance(query, str):
             raise TypeError("query must be a string")
         if limit < 1:
             raise ValueError("limit must be positive")
         query_terms = _terms(query)
-        candidates = self.list(kind=kind, include_archived=include_archived, limit=10000)
+        candidates = self.list(
+            kind=kind, include_archived=include_archived,
+            include_superseded=include_superseded, limit=10000,
+        )
         results: list[MemorySearchResult] = []
         for record in candidates:
             searchable = _terms(record.content) | _terms(" ".join(record.tags))
