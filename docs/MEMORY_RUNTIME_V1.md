@@ -89,6 +89,24 @@ retention does not adjudicate the truth of the content.
 - `record_episode(draft, steps)`: record a structured experience when the
   episodic store is configured.
 
+## CBit read-only interface
+
+The CognitiveRuntime exposes these read-only requests:
+
+- `(ERU REQUEST_MEMORY_SEARCH QUERY_<UTF8HEX>)`
+- `(ERU REQUEST_MEMORY_REVIEW MEMORY_<UTF8HEX>)`
+- `(ERU REQUEST_MEMORY_DECISIONS MEMORY_<UTF8HEX>)`
+
+Use `CognitiveRuntime.encode_reference("QUERY_", query)` or
+`CognitiveRuntime.encode_reference("MEMORY_", memory_id)` to create reversible
+uppercase-hex labels. Search results return CBit memory/episode references and
+a readback that retains origin, epistemic status, source, score, and matched
+terms. Review and decision requests do not mutate memory.
+
+Promotion, revision, and typed-link adjudication remain explicit runtime API
+operations. There are no CBit mutation requests until their adjudication
+envelope is fully specified.
+
 ## Safeguards
 
 - Retention signals are explicit caller inputs. The runtime does not infer
