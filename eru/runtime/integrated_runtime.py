@@ -97,6 +97,7 @@ class EruditeRuntime:
         memory_core: MemoryCore | None = None,
         project_memory: ProjectMemory | None = None,
         memory_recall_limit: int = 5,
+        load_human_knowledge_catalog: bool = False,
     ) -> None:
         if not isinstance(interface, DeveloperInterface):
             raise TypeError("interface must be a DeveloperInterface")
@@ -105,6 +106,10 @@ class EruditeRuntime:
         if conversation_loop is not None and (memory_core is not None or project_memory is not None):
             raise ValueError("memory configuration must be supplied through either conversation_loop or runtime, not both")
         self.interface = interface
+        self.human_knowledge_report = None
+        if load_human_knowledge_catalog:
+            from eru.knowledge.core.human_knowledge import load_human_knowledge
+            self.human_knowledge_report = load_human_knowledge(self.interface)
         self.conversation = conversation_loop or ConversationLoop(
             interface,
             memory_core=memory_core,
