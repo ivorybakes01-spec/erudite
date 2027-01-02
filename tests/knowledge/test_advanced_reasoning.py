@@ -14,6 +14,7 @@ from eru.knowledge.core.advanced_reasoning import (
     ProblemPart,
 )
 from eru.knowledge.core.planning import PlanningPattern
+from eru.knowledge.core.reasoning_models import ReasoningQueryPattern
 from eru.knowledge.core.scenario_reasoner import (
     ScenarioAction,
     ScenarioOutcome,
@@ -126,8 +127,7 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
             ProblemDecomposition((ProblemPart(
                 "inspect", "Inspect the supplied pattern pair.",
                 query_patterns=(
-                    __import__("eru.knowledge.core.reasoning_models", fromlist=["ReasoningQueryPattern"])
-                    .ReasoningQueryPattern(predicate="BORROWS"),
+                    ReasoningQueryPattern(predicate="BORROWS"),
                 ),
             ),)),
             pattern_pairs=(PatternPair(str(first.id), str(second.id)),),
@@ -139,7 +139,10 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
 
     def test_unknown_pattern_cbit_is_rejected(self):
         decomposition = ProblemDecomposition((
-            ProblemPart("inspect", "Inspect a pair.", ("unused",)),
+            ProblemPart(
+                "inspect", "Inspect a pair.",
+                query_patterns=(ReasoningQueryPattern(predicate="BORROWS"),),
+            ),
         ))
         with self.assertRaises(KeyError):
             self.coordinator.reason(AdvancedReasoningRequest(
