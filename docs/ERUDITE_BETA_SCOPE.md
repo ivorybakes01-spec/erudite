@@ -177,7 +177,7 @@ The following work remains open even when focused unit tests pass:
 - [ ] Agency: unified self-model, persistent goal lifecycle, and integrated
       disagreement review.
 - [ ] Planning: parallel dependency graphs, resource inventory integration,
-      calibrated risk estimates, and outcome-to-learning integration.
+      calibrated risk estimates, and cross-store learning-outcome recovery.
 - [ ] Communication: add CBit-native, adjudication-safe mutation envelopes for
       memory promotion/revision/associations and plan activation/replanning,
       and complete remaining capability request surfaces without free-text
