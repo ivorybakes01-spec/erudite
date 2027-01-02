@@ -59,6 +59,7 @@ class RevisionReview:
     review_kind: str = "RELATED_OR_UNCLEAR"
     first_evidence: EntityEvidence | None = None
     second_evidence: EntityEvidence | None = None
+    proposed_supersession: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -236,9 +237,20 @@ class MemoryIntelligence:
                 or "POSSIBLE_VALUE_DIFFERENCE" in signals
                 else "RELATED_OR_UNCLEAR"
             )
+            earlier_markers = {"previously", "formerly", "earlier"}
+            current_markers = {"currently", "now", "today"}
+            first_earlier = bool(first_terms & earlier_markers)
+            second_earlier = bool(second_terms & earlier_markers)
+            first_current = bool(first_terms & current_markers)
+            second_current = bool(second_terms & current_markers)
+            proposed_supersession = None
+            if first_earlier and second_current and not second_earlier:
+                proposed_supersession = (source.id, target.id)
+            elif second_earlier and first_current and not first_earlier:
+                proposed_supersession = (target.id, source.id)
             candidates.append(RevisionReview(
                 source.id, target.id, shared, similarity,
-                "Similar content may reflect a correction, changed circumstances, a conflicting value, or a related but distinct record; inspect both provenance records before adjudication.",
+                "Similar content may reflect a correction, changed circumstances, a conflicting value, or a related but distinct record; inspect both provenance records before adjudication. Any directional supersession is only a textual proposal.",
                 tuple(signals), review_kind,
                 EntityEvidence(
                     "LONG_TERM", source.id, source.content, source.origin.value,
@@ -248,6 +260,7 @@ class MemoryIntelligence:
                     "LONG_TERM", target.id, target.content, target.origin.value,
                     target.epistemic_status.value, target.source,
                 ),
+                proposed_supersession,
             ))
         candidates.sort(key=lambda item: (-item.similarity, item.second_memory_id))
         return tuple(candidates[:limit])
