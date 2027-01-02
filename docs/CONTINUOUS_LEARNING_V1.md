@@ -70,7 +70,12 @@ observation. The journal stores the observation time, expiry, and reason.
 `stale_candidates()` flags expired evidence that is still active.
 No default time-to-live is imposed: stable facts do not become stale merely
 because time passed unless a domain policy explicitly gave them a validity
-window.
+window. Use `register_freshness_policy()` to append a user-adjudicated
+predicate/context policy. New policies version rather than overwrite prior
+policies; a policy with `valid_for=None` explicitly disables expiry for
+future observations in that scope. An observation can also supply an explicit
+`valid_for` override. Policy changes do not retroactively rewrite existing
+freshness assessments.
 
 A later freshness assessment is appended rather than overwriting the earlier
 one. The latest assessment for an evidence ID determines whether it is
@@ -104,7 +109,8 @@ reject them, and stale evidence is flagged rather than retracted.
 - Feedback and outcome APIs are typed Python interfaces integrated into
   EruditeRuntime. They are not yet separate CBit request predicates.
 - The environment adapter supplies actual observations and snapshots; this
-  coordinator does not perceive the physical world by itself.
+  coordinator does not perceive the physical world by itself. The service is
+  event-driven and does not run a background sensor or autonomous daemon.
 - A stale record is a review candidate, not an automatic deletion or proof
   that the proposition is false.
 - Action recommendations do not authorize or execute external actions.
