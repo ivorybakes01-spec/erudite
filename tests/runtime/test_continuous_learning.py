@@ -197,6 +197,15 @@ class ContinuousLearningCoordinatorTests(unittest.TestCase):
             )
         self.assertEqual(len(self.core.evidences()), count)
 
+    def test_feedback_rejects_unary_propositions_without_mutating_evidence(self):
+        before = len(self.core.evidences())
+        with self.assertRaisesRegex(ValueError, "SUBJECT/OBJECT triple"):
+            self.learning.record_feedback(
+                "FEEDBACK-UNARY", self.proposition.id, None,
+                source="review-source",
+            )
+        self.assertEqual(len(self.core.evidences()), before)
+
     def test_outcome_learning_is_context_scoped_and_durable(self):
         self.learning.record_outcome(
             "DECISION-1", "lab-A", "strategy-X", "0.8", source="experiment",
