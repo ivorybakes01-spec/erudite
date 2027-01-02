@@ -634,7 +634,7 @@ class SelfModelActionGuard:
         self.last_gate = None
         agency_allowed = bool(self.agency_guard(action_id, dict(state)))
         raw_context = state.get("context")
-        context = raw_context if isinstance(raw_context, str) and raw_context.strip() else None
+        context = raw_context.strip() if isinstance(raw_context, str) and raw_context.strip() else None
         snapshot = (
             self.coordinator.ledger.latest_internal_state(context=context)
             if context is not None else None
