@@ -190,7 +190,7 @@ class AdvancedReasoningRequest:
     causal_questions: tuple[CausalQuestion, ...] = ()
     scenario_initial_state: ScenarioState | None = None
     scenario_actions: tuple[ScenarioAction, ...] = ()
-    scenario_goal: object | None = None
+    scenario_goal: PlanningPattern | None = None
     scenario_changes: tuple[ScenarioChange, ...] = ()
     context: str | None = None
     max_steps_per_part: int = 12
