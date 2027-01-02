@@ -124,6 +124,32 @@ class PlanLifecycleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.coordinator.propose_alternative(plan.plan_id, 1)
 
+    def test_invalid_alternative_shape_and_nonfinite_cost_are_rejected(self):
+        step = PlannedStep(
+            "unlock", (("PERSON", "MIRA"),),
+            ("(MIRA AT GATE)",), cost=1.0,
+        )
+        invalid_shape = PlanResult(
+            goal="(MIRA AT GATE)", context="quest", found=True,
+            steps=(step,), explored_states=1, total_cost=1.0,
+            alternatives=("not-a-plan-option",),
+        )
+        with self.assertRaises(TypeError):
+            self.ledger.create_plan(
+                "reach-gate", invalid_shape, description="Invalid alternative",
+                source="test",
+            )
+        invalid_cost = PlanResult(
+            goal="(MIRA AT GATE)", context="quest", found=True,
+            steps=(step,), explored_states=1, total_cost=1.0,
+            alternatives=(PlanOption(steps=(step,), total_cost=float("nan")),),
+        )
+        with self.assertRaises(ValueError):
+            self.ledger.create_plan(
+                "reach-gate", invalid_cost, description="Invalid cost",
+                source="test",
+            )
+
     def test_activation_requires_risk_and_resource_assessments(self):
         plan = self.create_proposal(
             resource_requirements={0: {"key": 1.0}},
