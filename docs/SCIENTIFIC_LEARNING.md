@@ -749,3 +749,20 @@ The two modes share the world and evidence model, but only one controls actions
 at a time. Switching modes does not erase observations. Resetting the world
 starts a fresh session and learning ledger. In player mode, Eru observes the
 visible state and consequences; it is not given hidden terrain information.
+
+
+## Mandatory execution authorization
+
+Every adapter execution through the scientific runners now requires an explicit
+`ActionGuard`. The selected-experiment runner checks it immediately before
+execution; the bounded exploration session checks it before both bootstrap
+trials and selected experiments; the live interactive session checks it before
+every action. Missing guards are rejected at construction. Refusal, a
+non-boolean result, or a raised guard exception prevents the adapter call.
+
+A production guard should be an `AgencyActionGuard` backed by a fresh
+`ActionDeliberationSpec` for the current visible state, including current
+SemanticCore evidence, consequence level, reversibility, and authorization.
+A local legality check in a synthetic demo is not a substitute for this
+evidence-backed gate in a real environment. Direct adapter calls outside these
+orchestration classes remain a separate audit requirement.
