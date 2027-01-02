@@ -320,6 +320,9 @@ The following are open until implemented and covered by focused tests:
       silently persisting all conversation captures.
 - [ ] Improve contradiction candidate recall/precision beyond lexical signals;
       current candidate labels are heuristic, not adjudicated truth.
+- [ ] Add append-only supersession reconsideration/reversal and explicit
+      multi-source convergence; current adjudications are immutable linear
+      one-to-one version links and cannot merge multiple predecessors.
 - [ ] Common observation contract and entity continuity across perception.
 - [ ] Causal hypothesis and intervention-evidence workflow.
 - [ ] Shared provenance references across memory/world/learning/agency/plans.
