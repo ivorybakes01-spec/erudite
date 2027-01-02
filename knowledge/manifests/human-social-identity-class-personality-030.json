@@ -84,7 +84,7 @@
       "Generated batch-local structural checks; canonical CBit parser not available in this remote authoring step"
     ],
     "results": [
-      "30 unique candidate IDs; 30 aligned CandidateEnvelope v2 records; 30 provenance links; 9 sources; all candidates DRAFT; all envelopes NOT_ADJUDICATED; 5 unresolved scope items; 0 conflicts asserted."
+      "31 unique candidate IDs; 31 matching CandidateEnvelope v2 records; 31 provenance links; 9 sources; all candidates DRAFT and all envelopes NOT_ADJUDICATED; 5 unresolved scope items; 0 conflicts asserted."
     ],
     "tests_run": false
   },
