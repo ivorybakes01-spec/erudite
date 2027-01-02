@@ -100,6 +100,16 @@ class AssociativeMemoryRetrieverTests(unittest.TestCase):
         results = self.retriever.retrieve("Project memory root")
         self.assertNotIn(second.id, {item.result.record.id for item in results})
 
+    def test_zero_depth_returns_only_direct_query_matches(self):
+        project = self.add("Memory root for depth boundary", kind=MemoryKind.PROJECT)
+        goal = self.add("Associated but not directly queried goal", kind=MemoryKind.GOAL)
+        self.structure.add_link(
+            project.id, MemoryRelationKind.WORKS_TOWARD, goal.id,
+            origin=MemoryOrigin.TOLD, source="test",
+        )
+        results = self.retriever.retrieve("Memory root for depth boundary", max_depth=0)
+        self.assertEqual({item.result.record.id for item in results}, {project.id})
+
     def test_invalid_bounds_and_relation_are_rejected(self):
         self.add("Memory query seed")
         with self.assertRaises(ValueError):
