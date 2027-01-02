@@ -71,7 +71,7 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
             ProblemPart("second", "Check appliance energy use.", (str(second.id),), depends_on=("first",)),
             ProblemPart("first", "Check device classification.", (str(first.id),)),
         ))
-        report = self.coordinator.reason(AdvancedReasoningRequest(decomposition))
+        report = self.coordinator.reason(AdvancedReasoningRequest(decomposition, context="advanced-test"))
         self.assertEqual(report.completed_parts, ("first", "second"))
         self.assertEqual(report.blocked_parts, ())
         self.assertEqual(report.overall_status, "COMPLETED_WITH_LIMITATIONS")
@@ -159,7 +159,7 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
         ))
         report = self.coordinator.reason(AdvancedReasoningRequest(
             decomposition,
-            causal_questions=(CausalQuestion(
+            context="advanced-test",\n            causal_questions=(CausalQuestion(
                 str(cause.id), str(effect.id),
                 cause_observed_at=t0,
                 effect_observed_at=t0 + timedelta(minutes=5),
@@ -185,7 +185,7 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
         ))
         report = self.coordinator.reason(AdvancedReasoningRequest(
             decomposition,
-            scenario_initial_state=initial,
+            context="advanced-test",\n            scenario_initial_state=initial,
             scenario_actions=(action,),
             scenario_goal=goal,
         ))
@@ -207,7 +207,7 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
     def test_no_external_action_is_executed(self):
         proposition, _ = self.assert_fact("DEVICE", "IS_A", "APPLIANCE")
         report = self.coordinator.reason(AdvancedReasoningRequest(
-            ProblemDecomposition((ProblemPart("base", "Check device.", (str(proposition.id),)),))
+            ProblemDecomposition((ProblemPart("base", "Check device.", (str(proposition.id),)),)),\n            context="advanced-test"
         ))
         self.assertIn("No external action is executed", report.limitations[-2])
 
@@ -221,7 +221,7 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
                 "inspect", "Inspect the supplied patterns.",
                 query_patterns=(ReasoningQueryPattern(predicate="USES"),),
             ),)),
-            pattern_context="advanced-test",
+            context="advanced-test",\n            pattern_context="advanced-test",
         ))
         self.assertTrue(any(
             set(cluster.cbit_ids) == {str(first.id), str(second.id)}
