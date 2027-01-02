@@ -227,7 +227,7 @@ class MemoryIntelligenceTests(unittest.TestCase):
         self.add("The project was formerly active")
         reviews = self.intelligence.review_revisions(first.id, minimum_similarity=0.3)
         self.assertIn("POSSIBLE_TEMPORAL_DIFFERENCE", reviews[0].signals)
-        self.assertEqual(reviews[0].review_kind, "POSSIBLE_UPDATE")
+        self.assertEqual(reviews[0].review_kind, "POSSIBLE_VALUE_CONFLICT")
 
     def test_revision_review_detects_possible_numeric_value_change(self):
         first = self.add("The machine operates at 40 units")
