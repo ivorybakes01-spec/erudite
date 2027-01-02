@@ -93,6 +93,20 @@ produces an explicit request for an internal-state assessment.
   Missing internal state is recorded but does not override the existing agency
   policy in this version.
 
+## CBit read-only interface
+
+CognitiveRuntime supports:
+
+- `(ERU REQUEST_SELF_MODEL_SNAPSHOT LATEST)`
+- `(ERU REQUEST_SELF_MODEL_GUIDANCE LATEST)`
+- `(ERU REQUEST_SELF_MODEL_GUIDANCE CONTEXT_<UTF8HEX>)`
+
+Encode context labels with
+`CognitiveRuntime.encode_reference("CONTEXT_", context)`. Snapshot responses
+return CBit references for capabilities, commitments, internal-state snapshots,
+action-attribution records, and action-gate records. Guidance responses return
+one `RETURN_SELF_MODEL_DIRECTIVE` CBit tuple per directive.
+
 ## Safeguards
 
 - Capability and state history are append-only.
