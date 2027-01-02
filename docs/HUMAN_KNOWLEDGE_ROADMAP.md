@@ -97,10 +97,13 @@ public-domain or permissive reuse statements:
 
 Sources that explicitly prohibit ingestion into AI offerings, or whose reuse
 terms are incompatible with the intended project, are excluded from the
-imported catalog unless written permission is obtained. In particular, the
-later OpenStax Psychology 2e edition is excluded because its preface contains
-an explicit AI-ingestion restriction; the CC BY 4.0 H5P edition is a distinct
-adaptation of the first edition.
+imported catalog unless written permission is obtained. The later OpenStax
+Psychology 2e edition and OpenStax Introduction to Anthropology are excluded
+because their own pages explicitly prohibit LLM training or ingestion into AI
+offerings without prior written permission. The CC BY 4.0 H5P Psychology
+edition is a distinct adaptation of the first edition, not the restricted
+second edition. A third-party rehost or adaptation is not used to bypass an
+original source's explicit restriction.
 
 Every imported source identity remains UNKNOWN unless the source identity is
 independently verified. Source identity verification and claim truth are
@@ -123,9 +126,10 @@ separate questions.
 
 ## Persistent backlog
 
-- [ ] Expand the first human-knowledge batch beyond introductory psychology
-      into relationships, development, culture, institutions, and moral
-      psychology.
+- [ ] Expand beyond the 188-claim seed into deeper moral psychology,
+      cross-cultural knowledge, institutions, economics, history, biology, and
+      everyday practical knowledge using independently reviewed permissive
+      sources.
 - [ ] Add multiple independent sources for contested or high-consequence claims.
 - [ ] Add source-specific disagreement and supersession handling without
       deleting older evidence.
@@ -135,40 +139,45 @@ separate questions.
       coverage; migrate them without losing proposition identity or history.
 - [ ] Connect knowledge retrieval to the CBit cognitive runtime while keeping
       retrieval evidence distinct from accepted conclusions.
-- [ ] Add held-out human-knowledge benchmarks that measure retrieval,
-      contradiction handling, scope preservation, and refusal—not just the
-      number of imported CBits.
+- [ ] Add a separately authored held-out human-knowledge benchmark for
+      retrieval, contradiction handling, scope preservation, and refusal.
+- [ ] Add a CBit-native source-reliability review/query interface; current
+      review entry is programmatic and reviewer identity is not authenticated.
+- [ ] Add independent source corroboration and dispute/supersession workflows
+      without deleting original assertions or provenance.
 
 ## Current implementation status
 
-The CBit communication runtime is implemented and its latest GitHub Actions
-run passed. Human Knowledge v1 now contains 188 CBit claims and 51 exact source
-pages from 13 publication identities. Every claim is manually authored as a
-CBit, scoped, assigned an epistemic kind, and linked to one or more document
-origins. The catalog includes introductory psychology, learning, memory, cognition,
-culture, social groups, family, power, interpersonal communication,
-self-perception, listening, conflict, friendship, and several competing
-ethical frameworks. The CBit-only interactive shell loads it by default;
-other EruditeRuntime clients can opt in. Runtime tests cover exact-context
-retrieval and confirm that unscoped queries do not cross into scoped claims.
+The CBit communication runtime is implemented. Human Knowledge v1 contains
+188 manually authored CBit claims across 51 exact source pages and 13
+publication identities. The catalog covers introductory psychology, learning,
+memory, cognition, culture, social groups, family, power, interpersonal
+communication, self-perception, listening, conflict, friendship, and
+competing ethical frameworks. The CBit-only interactive shell loads it by
+default; other EruditeRuntime clients can opt in.
 
-The 188-claim catalog contains 51 exact source pages from 13 publication
-identities. The interpersonal-communication expansion adds 33 claims from 10
-chapter pages whose individual page metadata explicitly identifies CC BY 3.0.
-The 48-case CBit retrieval benchmark passed 48/48 cases in GitHub Actions on
-commit b2c5769e2cfaf6d3635f7de7b930035e29810152. That run passed 76 focused
-tests and 2,049 full-suite tests (14 optional skips). A subsequent runtime
-integration commit b4be79516b5b7f7a1fa628b8b71157531e809f28 also passed the
-same focused and full suites.
+A visible 48-case CBit retrieval benchmark passes 48/48. It tests exact
+retrieval, scoped open-slot patterns, unknown results, malformed-query
+refusal, and workspace immutability. It is a regression set, not a hidden
+holdout or an evaluation of English understanding.
 
-The benchmark checks exact retrieval, context-scoped open-slot queries,
-unknown results, malformed-query refusal, and workspace immutability. It
-covers listening, self-perception, self-disclosure, emotion communication,
-conflict, friendship, and family communication as well as the earlier
-psychology, social, and ethical domains. It remains a visible regression set,
-not a hidden holdout or a natural-language understanding evaluation.
+The read-only quality audit flags self-references and cycles for the explicit
+directed predicates `BEFORE`, `IS_A`, `PART_OF`, `IS_PART_OF`, and
+`CONTAINS`, without deleting or rewriting claims. Source reliability is
+tracked separately from concepts at publication identity level. All 13
+publication identities currently remain UNASSESSED; licensing and publisher
+identity are not treated as reliability evidence. Explicit reviews are stored
+append-only in a separate SQLite table, and runtime tests verify that a source
+review does not mutate the SemanticCore workspace.
 
-Keep the limitations and backlog above open; 188 claims are a broader seed,
-not comprehensive human knowledge. The next knowledge expansion needs more
-independent source families and deeper coverage of moral psychology,
-institutions, cross-cultural perspectives, and everyday practical knowledge.
+GitHub Actions on commit
+57176c82957221de771c6df44258442541871faf passed 76 focused tests and 2,060
+full-suite tests (14 optional skips). The quality audit, append-only source
+reliability ledger, runtime integration, and 48-case retrieval benchmark were
+included in this run.
+
+Keep the limitations and backlog above open. The catalog is still a small,
+introductory seed rather than comprehensive human knowledge. The next major
+step is a separately authored held-out evaluation and a broader, more
+independent source base; the current CBit query model still needs more
+generalized retrieval and CBit-native source-review commands.
