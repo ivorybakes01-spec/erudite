@@ -724,6 +724,13 @@ class CognitiveRuntime:
 
 
     @staticmethod
+    def encode_reference(prefix: str, value: str) -> str:
+        """Encode arbitrary UTF-8 text as a CBit-safe uppercase hexadecimal label."""
+        if prefix not in {"QUERY_", "MEMORY_", "EPISODE_", "CONTEXT_"}:
+            raise ValueError("unsupported CBit reference prefix")
+        return CognitiveRuntime._encode_cbit_reference(prefix, value)
+
+    @staticmethod
     def _encode_cbit_reference(prefix: str, value: str) -> str:
         if not isinstance(prefix, str) or not prefix.endswith("_"):
             raise ValueError("CBit reference prefix must end with an underscore")
