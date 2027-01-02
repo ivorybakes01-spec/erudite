@@ -470,6 +470,102 @@ class CognitiveRuntimeTests(unittest.TestCase):
         self.assertEqual(self.integrated.agency.records(kind="CORRECTION_CANDIDATE"), ())
         self.assertEqual(result.outgoing.act, MessageAct.ANSWER)
 
+    def test_mistake_signal_can_only_produce_a_provisional_supported_correction(self):
+        core = self.interface.workspace.reasoner.core
+        subject = core.create_concept(label="CORRECTION_SUBJECT")
+        old_state = core.create_concept(label="CORRECTION_OLD_STATE")
+        new_state = core.create_concept(label="CORRECTION_NEW_STATE")
+        original = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", subject.id), Argument("OBJECT", old_state.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            context="CORRECTION_TEST",
+        )
+        original_evidence = core.create_evidence(
+            original.id, EvidenceStance.SUPPORTS, "outcome-sensor", 0.9
+        )
+        candidate = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", subject.id), Argument("OBJECT", new_state.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+            context="CORRECTION_TEST",
+        )
+        candidate_evidence = core.create_evidence(
+            candidate.id, EvidenceStance.SUPPORTS, "independent-review", 0.95
+        )
+        predicted, observed = self._action_evaluations((str(original_evidence.id),))
+        self.cognitive.review_action_outcome(
+            predicted, observed,
+            decision_id="decision-correction-1",
+            evidence_basis=((str(original.id), (str(original_evidence.id),)),),
+            source="correction-review-test",
+        )
+        signal = self.integrated.agency_coordinator.mistake_signals()[0]
+        original_status = core.status_for(original.id)
+
+        correction = self.integrated.agency_coordinator.propose_correction(
+            signal.signal_id,
+            str(original.id),
+            str(candidate.id),
+            evidence_ids=(str(candidate_evidence.id),),
+            rationale="A separately supported candidate explanation should be reviewed.",
+        )
+
+        self.assertEqual(correction.status, "REVIEW_REQUIRED")
+        self.assertEqual(core.status_for(original.id), original_status)
+        record = self.integrated.agency.records(kind="CORRECTION_CANDIDATE")[-1]
+        self.assertFalse(record["payload"]["adjudicated"])
+
+    def test_withdrawn_mistake_evidence_blocks_correction_proposal(self):
+        core = self.interface.workspace.reasoner.core
+        subject = core.create_concept(label="WITHDRAWN_CORRECTION_SUBJECT")
+        old_state = core.create_concept(label="WITHDRAWN_OLD_STATE")
+        new_state = core.create_concept(label="WITHDRAWN_NEW_STATE")
+        original = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", subject.id), Argument("OBJECT", old_state.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        original_evidence = core.create_evidence(
+            original.id, EvidenceStance.SUPPORTS, "outcome-sensor", 0.9
+        )
+        candidate = core.create_proposition(
+            "HAS_STATE",
+            (Argument("SUBJECT", subject.id), Argument("OBJECT", new_state.id)),
+            polarity=Polarity.POSITIVE,
+            scope=Scope.INDIVIDUAL,
+            quantification=Quantification.NONE,
+        )
+        candidate_evidence = core.create_evidence(
+            candidate.id, EvidenceStance.SUPPORTS, "candidate-source", 0.95
+        )
+        predicted, observed = self._action_evaluations((str(original_evidence.id),))
+        self.cognitive.review_action_outcome(
+            predicted, observed,
+            decision_id="decision-correction-stale",
+            evidence_basis=((str(original.id), (str(original_evidence.id),)),),
+            source="correction-review-test",
+        )
+        signal = self.integrated.agency_coordinator.mistake_signals()[0]
+        core.retract_evidence(
+            original_evidence.id, actor="test", reason="original evidence withdrawn"
+        )
+
+        with self.assertRaisesRegex(ValueError, "current mistake signal"):
+            self.integrated.agency_coordinator.propose_correction(
+                signal.signal_id,
+                str(original.id),
+                str(candidate.id),
+                evidence_ids=(str(candidate_evidence.id),),
+                rationale="This must not proceed after signal evidence is withdrawn.",
+            )
+
     def test_action_outcome_mismatch_without_explicit_evidence_binding_is_unverified(self):
         predicted, observed = self._action_evaluations(("unbound-evidence",))
         result = self.cognitive.review_action_outcome(
