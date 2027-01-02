@@ -137,8 +137,13 @@ class EruditeRuntime:
         self._owns_memory_runtime = False
         self._owns_episodic_memory = False
         configured_memory_core = (
-            memory_core if memory_core is not None
+            memory_core
+            if memory_core is not None
             else getattr(self.conversation, "memory_core", None)
+            or getattr(
+                getattr(self.conversation, "memory_runtime", None),
+                "memory_core", None,
+            )
         )
         self.memory_runtime = getattr(self.conversation, "memory_runtime", None)
         if configured_memory_core is not None:
