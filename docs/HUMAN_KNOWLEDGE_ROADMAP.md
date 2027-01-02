@@ -148,11 +148,12 @@ idempotent import. The CBit-only interactive shell loads the catalog by
 default; other EruditeRuntime clients can opt in. A scoped CBit question test
 confirms that an unscoped query does not silently cross proposition contexts.
 
-The earlier 73-claim catalog passed 75 focused tests and 2,047 full-suite
-tests (14 optional skips). The expanded 122-claim catalog, new source pages,
-and updated runtime test are awaiting their own CI run. Do not carry the earlier
-test result forward as validation of this larger dataset.
+The expanded 122-claim catalog passed 75 focused tests and 2,047 full-suite
+tests (14 optional skips) in GitHub Actions on commits
+636beb670c9e6001cd1dac53b3b54507e07dd45d and
+341c7794e69c187636da59e6c611b4b4f22a6ae1. The latter run is the current
+branch-head run and passed the same focused and full suites.
 
 Later commits in this branch update documentation only. Keep the limitations
-and backlog above open; 73 claims are a foundation, not comprehensive human
+and backlog above open; 122 claims are a foundation, not comprehensive human
 knowledge.
