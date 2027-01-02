@@ -108,6 +108,7 @@ class PlanStepRecord:
     expected_outcome: str
     observed_outcome: str | None
     evidence_refs: tuple[str, ...]
+    start_evidence_refs: tuple[str, ...]
     blocker: str | None
     created_at: str
     updated_at: str
@@ -184,6 +185,7 @@ class PlanLifecycleLedger:
                 expected_outcome TEXT NOT NULL,
                 observed_outcome TEXT,
                 evidence_refs_json TEXT NOT NULL,
+                start_evidence_refs_json TEXT NOT NULL DEFAULT '[]',
                 blocker TEXT,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
@@ -205,6 +207,17 @@ class PlanLifecycleLedger:
                 ON lifecycle_plan_events(plan_id, event_id);
             """
         )
+        columns = {
+            row["name"]
+            for row in self._connection.execute(
+                "PRAGMA table_info(lifecycle_plan_steps)"
+            ).fetchall()
+        }
+        if "start_evidence_refs_json" not in columns:
+            self._connection.execute(
+                "ALTER TABLE lifecycle_plan_steps ADD COLUMN "
+                "start_evidence_refs_json TEXT NOT NULL DEFAULT '[]'"
+            )
         self._connection.commit()
         self._closed = False
 
@@ -314,8 +327,8 @@ class PlanLifecycleLedger:
                        (step_id, plan_id, ordinal, action, bindings_json, effects_json,
                         deleted_effects_json, cost, risk, resource_requirements_json,
                         status, expected_outcome, observed_outcome, evidence_refs_json,
-                        blocker, created_at, updated_at)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, '[]', NULL, ?, ?)""",
+                        start_evidence_refs_json, blocker, created_at, updated_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, '[]', '[]', NULL, ?, ?)""",
                     (
                         step_id, identifier, ordinal, step.action,
                         json.dumps(step.bindings), json.dumps(step.effects),
@@ -401,12 +414,16 @@ class PlanLifecycleLedger:
                 )
         return PlanActivation(self.progress(plan_id), True, ())
 
-    def start_step(self, plan_id: str, step_id: str, *, actor: str, rationale: str) -> PlanStepRecord:
+    def start_step(
+        self, plan_id: str, step_id: str, *, actor: str, rationale: str,
+        evidence_refs,
+    ) -> PlanStepRecord:
         self._ensure_open()
         plan_id = _text(plan_id, "plan ID")
         step_id = _text(step_id, "step ID")
         actor = _text(actor, "step actor")
         rationale = _text(rationale, "step start rationale")
+        refs = _refs(evidence_refs, "step-start evidence references", required=True)
         plan = self.get_plan(plan_id)
         if plan.status is not PlanStatus.ACTIVE:
             raise ValueError("steps can start only on an active plan")
@@ -416,12 +433,12 @@ class PlanLifecycleLedger:
         now = _now()
         with self._connection:
             self._connection.execute(
-                "UPDATE lifecycle_plan_steps SET status=?, updated_at=? WHERE step_id=?",
-                (PlanStepStatus.IN_PROGRESS.value, now, step_id),
+                "UPDATE lifecycle_plan_steps SET status=?, start_evidence_refs_json=?, updated_at=? WHERE step_id=?",
+                (PlanStepStatus.IN_PROGRESS.value, json.dumps(refs), now, step_id),
             )
             self._append_event(
                 plan_id, step_id, "STEP_STARTED", actor, rationale,
-                {"action": step.action},
+                {"action": step.action, "precondition_evidence_refs": refs},
             )
         return self.get_step(plan_id, step_id)
 
@@ -739,6 +756,7 @@ class PlanLifecycleLedger:
             tuple((str(item[0]), float(item[1])) for item in json.loads(row["resource_requirements_json"])),
             PlanStepStatus(row["status"]), row["expected_outcome"],
             row["observed_outcome"], tuple(json.loads(row["evidence_refs_json"])),
+            tuple(json.loads(row["start_evidence_refs_json"])),
             row["blocker"], row["created_at"], row["updated_at"],
         )
 
