@@ -133,24 +133,39 @@ class ContinuousLearningCoordinatorTests(unittest.TestCase):
         ), ())
 
     def test_feedback_records_challenge_and_correction_with_provenance(self):
-        corrected, _ = self._supported(
-            self.subject, "CONDUCTIVE_CORRECTED", "review-source"
+        object_concept = self.core.create_concept(label="electricity")
+        arguments = (
+            Argument("SUBJECT", self.subject.id),
+            Argument("OBJECT", object_concept.id),
+        )
+        actual = self.core.create_proposition(
+            "CONDUCTIVE", arguments, polarity=Polarity.POSITIVE,
+            scope=Scope.KIND, quantification=Quantification.GENERIC,
+            context="materials-lab",
+        )
+        self.core.create_evidence(
+            actual.id, EvidenceStance.SUPPORTS, "review-source", 0.9
+        )
+        corrected = self.core.create_proposition(
+            "NON_CONDUCTIVE", arguments, polarity=Polarity.POSITIVE,
+            scope=Scope.KIND, quantification=Quantification.GENERIC,
+            context="materials-lab",
         )
         before = len(self.core.evidences())
         feedback = self.learning.record_feedback(
-            "FEEDBACK-1", self.proposition.id, corrected.id,
+            "FEEDBACK-1", actual.id, corrected.id,
             source="review-source", notes="The original conclusion was incorrect.",
         )
         self.assertIsNotNone(feedback.challenging_evidence_id)
         self.assertIsNotNone(feedback.supporting_evidence_id)
         self.assertEqual(len(self.core.evidences()), before + 2)
         self.assertEqual(
-            self.core.assessment_for(self.proposition.id).value, "CONTRADICTED"
+            self.core.assessment_for(actual.id).value, "CONTRADICTED"
         )
         count = len(self.core.evidences())
         with self.assertRaises(ValueError):
             self.learning.record_feedback(
-                "FEEDBACK-1", self.proposition.id, corrected.id,
+                "FEEDBACK-1", actual.id, corrected.id,
                 source="review-source", notes="retry",
             )
         self.assertEqual(len(self.core.evidences()), count)
