@@ -87,7 +87,9 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
             ProblemPart("dependent", "Plan after the requirement is known.", (str(unresolved.id),), depends_on=("base",)),
             ProblemPart("base", "Establish the requirement.", (str(unresolved.id),)),
         ))
-        report = self.coordinator.reason(AdvancedReasoningRequest(decomposition))
+        report = self.coordinator.reason(AdvancedReasoningRequest(
+            decomposition, context="advanced-test"
+        ))
         self.assertEqual(report.part_results[0].status, "UNRESOLVED")
         self.assertEqual(report.part_results[1].status, "BLOCKED")
         self.assertEqual(report.part_results[1].blocked_by, ("base",))
@@ -159,7 +161,8 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
         ))
         report = self.coordinator.reason(AdvancedReasoningRequest(
             decomposition,
-            context="advanced-test",\n            causal_questions=(CausalQuestion(
+            context="advanced-test",
+            causal_questions=(CausalQuestion(
                 str(cause.id), str(effect.id),
                 cause_observed_at=t0,
                 effect_observed_at=t0 + timedelta(minutes=5),
@@ -185,7 +188,8 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
         ))
         report = self.coordinator.reason(AdvancedReasoningRequest(
             decomposition,
-            context="advanced-test",\n            scenario_initial_state=initial,
+            context="advanced-test",
+            scenario_initial_state=initial,
             scenario_actions=(action,),
             scenario_goal=goal,
         ))
@@ -221,7 +225,8 @@ class AdvancedReasoningCoordinatorTests(unittest.TestCase):
                 "inspect", "Inspect the supplied patterns.",
                 query_patterns=(ReasoningQueryPattern(predicate="USES"),),
             ),)),
-            context="advanced-test",\n            pattern_context="advanced-test",
+            context="advanced-test",
+            pattern_context="advanced-test",
         ))
         self.assertTrue(any(
             set(cluster.cbit_ids) == {str(first.id), str(second.id)}
