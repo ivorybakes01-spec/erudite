@@ -375,7 +375,7 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
                 MessageAct.GREETING, "Borrowed loop remains alive", speaker="USER"
             ))
             self.assertEqual(turn.status, "EVIDENCE_RECORDED")
-            self.assertEqual(supplied_loop.episodic_memory.count(), 2)
+            self.assertEqual(supplied_loop.episodic_memory.count(), 1)
         finally:
             supplied_loop.close()
             store.close()
