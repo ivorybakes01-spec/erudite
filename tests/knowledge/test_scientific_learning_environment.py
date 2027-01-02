@@ -229,10 +229,10 @@ class ScientificLearningEnvironmentTests(unittest.TestCase):
         evaluation = ScientificExperimentRunner(
             cycle,
             adapter,
-            action_guard=lambda action, state: (
-                dict(adapter.observe()) == dict(state)
-                and action == proposal.action
-            ),
+            # The adapter intentionally exposes no observe() method. Its
+            # execute_experiment boundary validates reachability and the actual
+            # pre-action state; this guard checks the agency-level action choice.
+            action_guard=lambda action, state: action == proposal.action,
         ).execute(proposal)
 
         self.assertEqual(evaluation.observation.outcome, "resonant")
