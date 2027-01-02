@@ -15,7 +15,8 @@ from eru.knowledge.stores.episodic_memory import (
     Episode, EpisodeDraft, EpisodeStepDraft, EpisodicMemoryStore,
 )
 from eru.knowledge.stores.memory_core import (
-    EpistemicStatus, MemoryCore, MemoryDraft, MemoryKind, MemoryOrigin, MemoryRecord,
+    EpistemicStatus, LongTermMemoryStore, MemoryCore, MemoryDraft, MemoryKind,
+    MemoryOrigin, MemoryRecord,
 )
 from eru.knowledge.stores.memory_formation import (
     MemoryFormationAssessment, MemoryFormationPolicy,
@@ -167,6 +168,7 @@ class MemoryRuntime:
         """Derive conservative retention signals from typed memory metadata only."""
         if not isinstance(draft, MemoryDraft):
             raise TypeError("draft must be a MemoryDraft")
+        LongTermMemoryStore._validate_draft(draft)
         defaults = {
             MemoryKind.GOAL: (0.90, 0.90),
             MemoryKind.PROJECT: (0.85, 0.85),
@@ -237,6 +239,12 @@ class MemoryRuntime:
         """Return a read-only retention/association/revision review packet."""
         self._ensure_open()
         self._validate_memory_id(memory_id)
+        for name, value in (
+            ("association_limit", association_limit),
+            ("revision_limit", revision_limit),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
         if signals is None:
             if memory_id in self.memory_core.working.ids():
                 signals = self._default_signals(self.memory_core.working.get(memory_id))
@@ -253,12 +261,6 @@ class MemoryRuntime:
                     related_ids=record_for_signals.related_ids,
                 ))
         self._validate_signals(signals)
-        for name, value in (
-            ("association_limit", association_limit),
-            ("revision_limit", revision_limit),
-        ):
-            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-                raise ValueError(f"{name} must be a positive integer")
         if memory_id in self.memory_core.working.ids():
             draft = self.memory_core.working.get(memory_id)
             assessment = self.formation_policy.assess(
@@ -292,7 +294,7 @@ class MemoryRuntime:
         return MemoryRuntimeReview(
             memory_id, assessment, associations, revisions,
             (
-                "Retention signals are caller-supplied; text is not treated as proof of importance.",
+                "Retention signals are caller-supplied or derived from typed memory metadata; free text is not treated as proof of importance.",
                 "Associations and revision candidates are suggestions, not established relationships or contradictions.",
                 "This review does not write, promote, revise, archive, or adjudicate any memory.",
                 "Default retention signals, when used, are derived from typed memory kind and epistemic status rather than free-text meaning.",
