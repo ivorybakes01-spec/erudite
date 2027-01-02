@@ -31,6 +31,7 @@ jobs:
         run: |
           python -m unittest \
             tests.knowledge.test_world_transition \
+            tests.knowledge.test_advanced_reasoning \
             tests.knowledge.test_scientific_environment \
             tests.knowledge.test_scientific_exploration_session \
             tests.knowledge.test_grid_world_benchmark \
