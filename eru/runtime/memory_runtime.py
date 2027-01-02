@@ -125,6 +125,11 @@ class MemoryRuntime:
         self._closed = False
 
     @staticmethod
+    def _validate_memory_id(memory_id: str) -> None:
+        if not isinstance(memory_id, str) or not memory_id.strip():
+            raise ValueError("memory_id must be non-empty text")
+
+    @staticmethod
     def _validate_signals(signals: MemoryRetentionSignals) -> None:
         if not isinstance(signals, MemoryRetentionSignals):
             raise TypeError("signals must be MemoryRetentionSignals")
@@ -183,6 +188,7 @@ class MemoryRuntime:
 
     def rehearse(self, memory_id: str) -> int:
         self._ensure_open()
+        self._validate_memory_id(memory_id)
         return self.memory_core.working.rehearse(memory_id)
 
     def review(
@@ -195,7 +201,14 @@ class MemoryRuntime:
     ) -> MemoryRuntimeReview:
         """Return a read-only retention/association/revision review packet."""
         self._ensure_open()
+        self._validate_memory_id(memory_id)
         self._validate_signals(signals)
+        for name, value in (
+            ("association_limit", association_limit),
+            ("revision_limit", revision_limit),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
         if memory_id in self.memory_core.working.ids():
             draft = self.memory_core.working.get(memory_id)
             assessment = self.formation_policy.assess(
@@ -245,6 +258,7 @@ class MemoryRuntime:
     ) -> MemoryRecord | None:
         """Persist a working-memory record only after explicit adjudication."""
         self._ensure_open()
+        self._validate_memory_id(memory_id)
         self._validate_adjudication(adjudicator, rationale)
         if not isinstance(accepted, bool):
             raise TypeError("accepted must be bool")
@@ -277,6 +291,7 @@ class MemoryRuntime:
     ) -> MemoryRecord:
         """Apply an adjudicated revision while the store preserves prior snapshots."""
         self._ensure_open()
+        self._validate_memory_id(memory_id)
         self._validate_adjudication(adjudicator, rationale)
         record = self.long_term.revise(
             memory_id, content=content, importance=importance, tags=tags,
@@ -361,6 +376,7 @@ class MemoryRuntime:
 
     def decisions(self, memory_id: str) -> tuple[MemoryDecision, ...]:
         self._ensure_open()
+        self._validate_memory_id(memory_id)
         rows = self._connection.execute(
             "SELECT * FROM memory_runtime_decisions WHERE memory_id=? ORDER BY decision_id",
             (memory_id,),
