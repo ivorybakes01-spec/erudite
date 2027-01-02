@@ -335,5 +335,62 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             store.close()
 
 
+    def test_runtime_supersession_api_and_borrowed_store_survive_shutdown(self):
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        old = store.add(MemoryDraft(
+            MemoryKind.NOTE, "Old project status", MemoryOrigin.TOLD,
+            "user", EpistemicStatus.REPORTED,
+        ))
+        new = store.add(MemoryDraft(
+            MemoryKind.NOTE, "Corrected project status", MemoryOrigin.USER_CONFIRMED,
+            "user confirmation", EpistemicStatus.ADJUDICATED,
+        ))
+        runtime = EruditeRuntime(
+            self.interface, self.database, session_id="supersession-runtime",
+            memory_core=memory,
+        )
+        runtime.supersede_memory(
+            old.id, new.id, adjudicator="user", source="explicit confirmation",
+            note="The earlier status is outdated.", approved=True,
+        )
+        runtime.close()
+        # Runtime owns its auxiliary structure/episode connections, not this store.
+        self.assertEqual(store.get(old.id).content, "Old project status")
+        self.assertEqual(store.supersession_for(new.id)[1].prior_memory_id, old.id)
+        store.close()
+
+    def test_runtime_reopens_memory_and_episode_history_after_restart(self):
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        runtime = EruditeRuntime(
+            self.interface, self.database, session_id="lifecycle-first",
+            memory_core=memory,
+        )
+        turn = runtime.handle(ConversationMessage(
+            MessageAct.GREETING, "Persistent lifecycle marker", speaker="USER"
+        ))
+        episode_id = turn.conversation_turn.episode_id
+        memory_id = turn.conversation_turn.memory_capture_id
+        runtime.close()
+        store.close()
+
+        reopened_store = LongTermMemoryStore(self.database)
+        reopened_memory = MemoryCore(reopened_store)
+        reopened_runtime = EruditeRuntime(
+            self.interface, self.database, session_id="lifecycle-second",
+            memory_core=reopened_memory,
+        )
+        try:
+            self.assertEqual(reopened_store.count(), 0)
+            self.assertIsNotNone(reopened_runtime.conversation.episodic_memory.get(episode_id))
+            # Conversation capture remains working-memory-first and is intentionally
+            # not durable unless separately approved and retained.
+            self.assertNotIn(memory_id, reopened_memory.working.ids())
+        finally:
+            reopened_runtime.close()
+            reopened_store.close()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
