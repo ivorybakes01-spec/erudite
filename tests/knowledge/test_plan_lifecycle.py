@@ -111,6 +111,9 @@ class PlanLifecycleTests(unittest.TestCase):
             evidence_refs=("observation:ready-state",),
         )
         self.assertEqual(started.status, PlanStepStatus.IN_PROGRESS)
+        self.assertEqual(
+            started.start_evidence_refs, ("observation:ready-state",)
+        )
         progress = self.ledger.record_step_outcome(
             plan.plan_id, first.step_id,
             observed_outcome="The gate is unlocked",
