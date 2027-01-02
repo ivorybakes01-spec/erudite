@@ -50,12 +50,18 @@ from eru.runtime.learning_evolution import (
 from eru.runtime.integrated_runtime import (
     AgencyCBitQueryResult, EruditeRuntime, IntegratedLearningQuestion, IntegratedRuntimeTurn,
 )
+from eru.runtime.memory_runtime import (
+    MemoryCaptureResult, MemoryDecision, MemoryRetentionSignals,
+    MemoryRuntime, MemoryRuntimeReview,
+)
 
 __all__ = [
     "LearningDialogueAnswer", "LearningDialogueBridge", "LearningDialogueQuestion",
     "LearningAnswerIntent", "RecoverableLearningDialogue",
     "EruditeRuntime", "IntegratedLearningQuestion", "IntegratedRuntimeTurn",
     "AgencyCBitQueryResult",
+    "MemoryRuntime", "MemoryRetentionSignals", "MemoryCaptureResult",
+    "MemoryRuntimeReview", "MemoryDecision",
     "ActionLearningRecommendation", "ContinuousLearningCoordinator",
     "ContinuousLearningReview",
     "EvidenceFreshness", "FreshnessPolicy", "LearningJournalEvent",
