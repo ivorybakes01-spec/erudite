@@ -253,6 +253,14 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
                 "CULTURE INCLUDES SHARED_PRACTICES_AND_MEANINGS",
                 culture.conversation_turn.outgoing.content,
             )
+            listening = runtime.handle(
+                'QUESTION: ASK context="PSYCHOLOGY:LISTENING" '
+                "(HEARING IS_NOT_IDENTICAL_TO LISTENING)"
+            )
+            self.assertIn(
+                "STATUS: ANSWERED",
+                listening.conversation_turn.outgoing.content,
+            )
         finally:
             runtime.close()
 
