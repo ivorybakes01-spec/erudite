@@ -11,9 +11,11 @@ from eru.knowledge.core.semantic_core import (
 from eru.runtime.integrated_runtime import EruditeRuntime
 from eru.runtime.message import ConversationMessage, MessageAct
 from eru.knowledge.stores.memory_core import (
-    LongTermMemoryStore, MemoryCore, MemoryOrigin, EpistemicStatus,
+    LongTermMemoryStore, MemoryCore, MemoryDraft, MemoryKind, MemoryOrigin, EpistemicStatus,
 )
 from eru.knowledge.stores.project_memory import ProjectMemory
+from eru.knowledge.stores.memory_structure import MemoryRelationKind
+from eru.knowledge.stores.memory_formation import RetentionRecommendation
 
 
 class EruditeRuntimeIntegrationTests(unittest.TestCase):
@@ -228,6 +230,109 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
             self.assertEqual(issued.question_id, self.runtime.open_learning_questions()[0].question_id)
         finally:
             other.close()
+
+    def test_runtime_associative_retrieval_connects_project_episode_and_typed_links(self):
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        projects = ProjectMemory(store)
+        project = projects.create_project(
+            "Eru associative memory integration",
+            source="confirmed project",
+            origin=MemoryOrigin.USER_CONFIRMED,
+            epistemic_status=EpistemicStatus.ADJUDICATED,
+        )
+        update = projects.add_update(
+            project.id, "Associative traversal is being integrated",
+            source="project update",
+        )
+        goal = store.add(MemoryDraft(
+            MemoryKind.GOAL, "Finish the cross-store memory retrieval",
+            MemoryOrigin.INFERRED, "agency proposal", EpistemicStatus.INFERRED,
+            0.8, ("agency",),
+        ))
+        runtime = EruditeRuntime(
+            self.interface, self.database, session_id="associative-runtime",
+            memory_core=memory, project_memory=projects,
+        )
+        try:
+            runtime.memory_structure.add_link(
+                project.id, MemoryRelationKind.WORKS_TOWARD, goal.id,
+                origin=MemoryOrigin.INFERRED,
+                epistemic_status=EpistemicStatus.INFERRED,
+                source="agency proposal",
+            )
+            turn = runtime.handle(
+                ConversationMessage(MessageAct.GREETING, "HELLO", speaker="USER"),
+                project_id=project.id,
+            )
+            episode = runtime.conversation.episodic_memory.get(turn.conversation_turn.episode_id)
+            self.assertEqual(set(episode.related_memory_ids), {project.id, update.id})
+            results = runtime.retrieve_associated_memories("Eru associative memory integration")
+            by_id = {item.result.record.id: item for item in results}
+            self.assertIn(goal.id, by_id)
+            self.assertIn(episode.id, by_id)
+            self.assertEqual(by_id[goal.id].links[0].relation, MemoryRelationKind.WORKS_TOWARD)
+            self.assertEqual(by_id[goal.id].links[0].epistemic_status, EpistemicStatus.INFERRED)
+            self.assertEqual(by_id[episode.id].result.record.epistemic_status, EpistemicStatus.REPORTED)
+        finally:
+            runtime.close()
+            store.close()
+
+    def test_runtime_memory_formation_requires_policy_and_explicit_approval(self):
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        runtime = EruditeRuntime(
+            self.interface, self.database, session_id="formation-runtime",
+            memory_core=memory,
+        )
+        draft = MemoryDraft(
+            MemoryKind.EXPERIENCE, "A unique high-value learning event",
+            MemoryOrigin.OBSERVED, "trusted sensor", EpistemicStatus.OBSERVED,
+            0.9, ("learning",),
+        )
+        try:
+            assessment = runtime.assess_memory_formation(
+                draft, rehearsals=4, future_relevance=0.9,
+                uniqueness=0.9, source_quality=0.95,
+            )
+            self.assertEqual(assessment.recommendation, RetentionRecommendation.PERSISTENT_CANDIDATE)
+            with self.assertRaises(PermissionError):
+                runtime.retain_memory(
+                    draft, approved=False, rehearsals=4, future_relevance=0.9,
+                    uniqueness=0.9, source_quality=0.95,
+                )
+            record = runtime.retain_memory(
+                draft, approved=True, rehearsals=4, future_relevance=0.9,
+                uniqueness=0.9, source_quality=0.95,
+            )
+            self.assertEqual(store.get(record.id).epistemic_status, EpistemicStatus.OBSERVED)
+            self.assertEqual(store.events(record.id)[0].event_type, "CREATED")
+        finally:
+            runtime.close()
+            store.close()
+
+    def test_runtime_refuses_persistence_when_source_quality_is_insufficient(self):
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        runtime = EruditeRuntime(
+            self.interface, self.database, session_id="weak-source-runtime",
+            memory_core=memory,
+        )
+        draft = MemoryDraft(
+            MemoryKind.EXPERIENCE, "Repeated but poorly sourced event",
+            MemoryOrigin.INFERRED, "unverified inference", EpistemicStatus.INFERRED,
+            0.9,
+        )
+        try:
+            with self.assertRaises(ValueError):
+                runtime.retain_memory(
+                    draft, approved=True, rehearsals=8, future_relevance=0.95,
+                    uniqueness=0.9, source_quality=0.1,
+                )
+            self.assertEqual(store.count(), 0)
+        finally:
+            runtime.close()
+            store.close()
 
 
 if __name__ == "__main__":
