@@ -45,6 +45,12 @@ established truth. The importer leaves knowledge unpromoted, and the
 question-answerer preserves the distinction between supported, inferred,
 conflicting, and unknown results.
 
+Validation: GitHub Actions commit
+38c1a9a9572b1c75c5989162db66ca74ab19467d passed this benchmark's test and the
+full project suite (2,049 tests passed, 14 optional skips). The test asserts
+32/32 exact dispositions and retrieval results. This result applies to the
+visible regression dataset only.
+
 The persistent next step is a separately authored held-out benchmark that
 tests retrieval, context preservation, contradictory sources, stale or
 withdrawn evidence, and justified refusal without reusing the visible
