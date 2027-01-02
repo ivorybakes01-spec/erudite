@@ -208,14 +208,15 @@ Update this section only with evidence from actual test runs or demonstrations.
 | Capability | Implementation status | Automated tests | Integrated demonstration |
 |---|---|---|---|
 | Memory stores and structure | Implemented | Existing suite and memory tests | Partial |
-| Memory Runtime v1 | Implemented on its feature branch | Focused and full CI passed on commit 8c06675; later hardening is undergoing CI | Not yet independently demonstrated |
+| Memory Runtime v1 + ConversationLoop integration | Implemented on this beta branch | Focused integration tests and full Python suite passed: 2,230 tests, 14 skipped, on code commit cf53692 | In-process integration tests; no independent environment demonstration |
 | World Understanding v4 | Implemented | User-confirmed passing tests | Partial |
 | Learning v1-v6 | Implemented | User-confirmed passing tests | Partial |
 | Continuous Learning Evolution | Implemented | User-confirmed full suite passing after provenance fallback | Partial |
 | Agency v1-v3 | Implemented | Agency v2 user-confirmed; v3 branch requires its own validation | Partial |
 | Advanced Reasoning | Implemented | CI previously passed its reasoning regression and full suite | Partial |
-| Communication and CognitiveRuntime | Implemented | Existing CI suite | Partial |
-| Self-Model v1 | Implemented on this feature branch | CI pending for latest integration | Not yet independently demonstrated |
+| Communication and CognitiveRuntime | Implemented for memory, self-model, plan proposal/progress/history, and alternative proposals | Included in the 2,230-test full suite; 111 reasoning/action-safety regression tests passed on code commit cf53692 | In-process CBit/runtime integration tests; no independent environment demonstration |
+| Plan Lifecycle v1 | Implemented | Focused lifecycle tests and full Python suite passed: 2,230 tests, 14 skipped; 111 reasoning/action-safety regression tests passed on code commit cf53692 | In-process integration tests; no external action execution |
+| Self-Model v1 | Implemented with context-specific action gating | Included in the 2,230-test full suite and 111 reasoning/action-safety regression tests on code commit cf53692 | In-process action-gate tests; no independent environment demonstration |
 | Practical capabilities | Deferred | Not a beta requirement | Post-beta |
 
 A passing test suite validates only the behavior exercised by that suite. It
