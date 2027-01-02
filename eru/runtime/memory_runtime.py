@@ -12,7 +12,7 @@ import sqlite3
 from typing import Iterable
 
 from eru.knowledge.stores.episodic_memory import (
-    EpisodeDraft, EpisodicMemoryStore,
+    EpisodeDraft, EpisodeStepDraft, EpisodicMemoryStore,
 )
 from eru.knowledge.stores.memory_core import (
     EpistemicStatus, MemoryCore, MemoryDraft, MemoryOrigin, MemoryRecord,
@@ -370,7 +370,9 @@ class MemoryRuntime:
             row["adjudicator"], row["rationale"], row["status"], row["occurred_at"],
         ) for row in rows)
 
-    def record_episode(self, draft: EpisodeDraft, steps=()):
+    def record_episode(
+        self, draft: EpisodeDraft, steps: Iterable[EpisodeStepDraft] = ()
+    ):
         self._ensure_open()
         if self.episodic is None:
             raise RuntimeError("episodic memory is not configured")
