@@ -100,7 +100,9 @@ or spend an unbounded acquisition budget.
   lists direct and transitive conclusions that depend on a selected premise.
   `replay_dependent_conclusions()` then rebuilds their current proof traces
   through the existing reasoner and flags unresolved/challenged premises.
-  It does not automatically delete or rewrite conclusions.
+  The full `review()` report includes these replay results and explicit
+  trace-unavailable failures. It does not automatically delete or rewrite
+  conclusions.
 - Existing evidence lifecycle, revision history, and provenance remain owned
   by SemanticCore. Freshness remains governed by the existing adjudicated
   policies and stale-evidence workflow.
