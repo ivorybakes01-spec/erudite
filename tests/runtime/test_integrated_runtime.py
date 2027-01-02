@@ -386,6 +386,20 @@ class EruditeRuntimeIntegrationTests(unittest.TestCase):
         self.assertEqual(store.supersession_for(new.id)[1].prior_memory_id, old.id)
         store.close()
 
+    def test_runtime_closes_its_owned_conversation_loop(self):
+        store = LongTermMemoryStore(self.database)
+        memory = MemoryCore(store)
+        runtime = EruditeRuntime(
+            self.interface, self.database, session_id="owned-conversation",
+            memory_core=memory,
+        )
+        runtime.close()
+        with self.assertRaisesRegex(RuntimeError, "conversation loop is closed"):
+            runtime.conversation.handle(ConversationMessage(
+                MessageAct.GREETING, "Should be refused", speaker="USER"
+            ))
+        store.close()
+
     def test_runtime_does_not_close_borrowed_conversation_loop(self):
         store = LongTermMemoryStore(self.database)
         memory = MemoryCore(store)
