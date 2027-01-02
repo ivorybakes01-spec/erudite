@@ -107,11 +107,29 @@ Promotion, revision, and typed-link adjudication remain explicit runtime API
 operations. There are no CBit mutation requests until their adjudication
 envelope is fully specified.
 
+## Conversation integration
+
+ConversationLoop and EruditeRuntime share one MemoryRuntime instance. Every
+incoming turn is retained in working memory and the episodic history, while a
+typed message-act heuristic supplies an inspectable retention assessment:
+
+- DISAGREEMENT: persistent candidate, pending explicit review.
+- CLARIFICATION: review required.
+- ANSWER, REQUEST, ASSERTION, QUESTION, and social acknowledgments use lower
+  retention signals.
+- GREETING, THANKS, and GOODBYE remain working-only.
+
+The heuristic does not interpret free text as truth and does not automatically
+promote any turn. The recommendation and its reasons are included in the
+conversation trace. A later explicit review/adjudication is still required to
+consolidate a record into long-term memory.
+
 ## Safeguards
 
 - Caller-supplied retention signals are accepted. When omitted, conservative
   defaults are derived from typed memory kind and epistemic status, never from
-  arbitrary prose. The signal basis is returned with each assessment.
+  arbitrary prose. ConversationLoop supplies a separate typed message-act
+  profile. The signal basis is returned with each capture assessment.
 - Capture never automatically promotes a record.
 - Promotion requires an explicit boolean decision, adjudicator, and rationale.
 - Declining promotion leaves the working-memory record available.
