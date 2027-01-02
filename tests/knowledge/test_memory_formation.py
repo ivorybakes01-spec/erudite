@@ -36,7 +36,8 @@ class MemoryFormationPolicyTests(unittest.TestCase):
 
     def test_high_consequence_and_importance_make_candidate(self):
         result = MemoryFormationPolicy().assess(
-            self.draft(importance=0.8), consequence=0.9, source_quality=0.9
+            self.draft(importance=0.8), consequence=0.9, source_quality=0.9,
+            uniqueness=0.9
         )
         self.assertEqual(result.recommendation, RetentionRecommendation.PERSISTENT_CANDIDATE)
 
@@ -92,6 +93,10 @@ class MemoryFormationPolicyTests(unittest.TestCase):
             MemoryFormationPolicy().assess(self.draft(), uniqueness=1.1)
         with self.assertRaises(ValueError):
             MemoryFormationPolicy().assess(self.draft(), source_quality=-0.1)
+        with self.assertRaises(TypeError):
+            MemoryFormationPolicy().assess(self.draft(), source_quality=True)
+        with self.assertRaises(TypeError):
+            MemoryFormationPolicy().assess(self.draft(), explicitly_keep="yes")
 
 
 if __name__ == "__main__":
