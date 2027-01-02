@@ -89,6 +89,10 @@ Review does not promote knowledge or rewrite the result.
   speaker and bind the answer to a canonical proposition with direct evidence.
 - Mathematical derivations use supported relationship/operand CBits, preserve
   provenance, and remain inferred/provisional.
+- The CBit-only interactive shell opts into the source-backed Human Knowledge
+  v1 catalog at startup. Other callers can opt in with
+  load_human_knowledge_catalog=True; the default runtime constructor remains
+  opt-in to avoid silently changing existing workspaces.
 - Agency queries are read-only. This runtime does not execute external actions.
 - CBit reasoning requests can reference an existing canonical CBit goal or a
   saved task. They cannot create a proposition from prose or silently turn a
