@@ -196,11 +196,15 @@ if preflight.may_request_execution:
    and outcome-driven objective revision remain incomplete.
 5. **External action enforcement:** the scientific experiment runner,
    bootstrap exploration session, and live interactive exploration session now
-   require an `ActionGuard` before execution. This closes the previous
-   unguarded bootstrap and live-action paths. Other environment adapters,
-   including game-specific runtimes and direct execution helpers, still need
-   equivalent enforcement. A prior preflight must not be reused after
-   evidence, context, or state changes.
+   require an `ActionGuard` before execution. Live interactive exploration
+   also re-observes state and rechecks legality after authorization; adapters
+   must still validate atomically at the actual execution boundary. The
+   synthetic grid-world benchmark uses an explicit local state-and-legality
+   guard for training and held-out evaluation. This is not a substitute for
+   evidence-backed `AgencyActionGuard` in real environments. Other
+   environment adapters, including game-specific runtimes and direct
+   execution helpers, still need an audit. A prior preflight must not be
+   reused after evidence, context, or state changes.
 6. **Persistence boundary:** agency records and SemanticCore evidence remain
    separate logical stores. The coordinator validates references at use time,
    but a transaction spanning both stores is not provided.
